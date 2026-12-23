@@ -29,14 +29,15 @@ def _inteiro(v, x):
     q = abs(v) * x; q = max(1, math.floor(q + 0.5) if x > 1 else math.ceil(q - 0.5)); return -q if v < 0 else q
 
 
-def _quarto(k, v, fundo):
-    """um número de efeito, um quarto mais forte (fundo) ou mais fraco: a conta de cada grupo está nas tabelas"""
-    if k in V.DENTRO and isinstance(v, dict): return {a: _um_quarto(b, fundo) if isinstance(b, dict) else _quarto(a, b, fundo) for a, b in v.items()}
-    if k in V.FILETES and isinstance(v, (list, tuple)): return [round(v[0] * (V.MAIS_FUNDO if fundo else V.MENOS_LEVE), 3)] + list(v[1:])
+def _quarto(k, v, x):
+    """um número de efeito, x vezes mais forte (1,25: um quarto a mais) ou mais fraco (0,75): a conta de cada grupo está nas tabelas; o que anda por passos anda um passo, seja o x qual for"""
+    fundo = x > 1
+    if k in V.DENTRO and isinstance(v, dict): return {a: _um_quarto(b, x) if isinstance(b, dict) else _quarto(a, b, x) for a, b in v.items()}
+    if k in V.FILETES and isinstance(v, (list, tuple)): return [round(v[0] * x, 3)] + list(v[1:])
     if k in V.DADO and isinstance(v, str):
         a, _, b = v.partition('d'); i = V.DADOS.index(int(b)) + (1 if fundo else -1); return f'{a}d{V.DADOS[max(0, min(len(V.DADOS) - 1, i))]}'
     if not _num(v) or v == 0 or abs(v) == V.SEM_FIM: return v
-    x = V.MAIS_FUNDO if fundo else V.MENOS_LEVE; teto = V.TETO.get(k)
+    teto = V.TETO.get(k)
     if k in V.PASSOS: return round(v + V.PASSOS[k] * (1 if fundo else -1), 3)
     if k in V.MENOS_E_MELHOR: y = 1 / x; return _inteiro(v, y) if isinstance(v, int) and v > 1 else v if v == 1 and not fundo else round(min(1, v * y), 3)
     if k in V.SOBRE_UM: w = 1 + (v - 1) * x if v > 1 else v * x
@@ -46,12 +47,12 @@ def _quarto(k, v, fundo):
     return round(w, 3) if isinstance(w, float) else w
 
 
-def _um_quarto(n, fundo): return {k: v if _do_preco(n, k) else _quarto(k, v, fundo) for k, v in n.items()}
+def _um_quarto(n, x): return {k: v if _do_preco(n, k) else _quarto(k, v, x) for k, v in n.items()}
 
 
 def _do_preco(n, k):
     """a chave k, nestes números, é do preço ou da janela (e não do efeito)? O cansaço que SAI, o fio que VOLTA são efeito; os golpes guardados, as peças e as pedras são janela quando são o próprio limite"""
-    if k in ('cansaco', 'durabilidade'): return (n[k] or 0) > 0 if k == 'cansaco' else (n[k] or 0) < 0
+    if k in ('cansaco', 'durabilidade'): return (n[k] or 0) >= 0 if k == 'cansaco' else (n[k] or 0) <= 0      # (o zero é o preço que o LEVE apagou, e não um efeito)
     if k in U.VIVOS and k not in V.JANELA: return not n.get('por') and k == next((x for x in U.VIVOS if n.get(x)), None)
     return k in V.PONTOS or k == V.MATERIA or k in V.DO_DEGRAU or k in V.JANELA
 
@@ -65,6 +66,11 @@ def _cresce(a, b):
     a, b = _efeito(a), _efeito(b); return any(a.get(k) != b.get(k) for k in set(a) | set(b) if not (_castigo(k, a.get(k)) or _castigo(k, b.get(k))))
 
 
+def _perde(a, b):
+    """o efeito a é menor que o b em alguma coisa (o castigo que mudou só conta se piorou: a guarda aberta pela metade é preço, e não perda)?"""
+    a, b = _efeito(a), _efeito(b); return any(a.get(k) != b.get(k) and not (_castigo(k, b.get(k)) and (a.get(k) or 0) > b[k]) for k in set(a) | set(b))
+
+
 def _troca_efeito(n, m):
     """o preço e a janela de n com o efeito de m (o do degrau vizinho): na ordem de n, e o que só m tem no fim"""
     e = _efeito(m); out = {}
@@ -75,10 +81,10 @@ def _troca_efeito(n, m):
 
 
 def _pontos(n, f):
-    """o preço em pontos pela conta f, e a matéria"""
+    """o preço em pontos pela conta f, e a matéria (a que fica em nada sai da conta)"""
     for k in V.PONTOS:
         if n.get(k) and _do_preco(n, k): n[k] = f(k, n[k])
-    if n.get(V.MATERIA): n[V.MATERIA] = {b: f(V.MATERIA, q) for b, q in n[V.MATERIA].items()}
+    if n.get(V.MATERIA): n[V.MATERIA] = {b: q for b, q in ((b, f(V.MATERIA, q)) for b, q in n[V.MATERIA].items()) if q}
     return n
 
 
@@ -96,10 +102,20 @@ def _metade(k, v):
 def _tem_pontos(n): return bool(n.get(V.MATERIA)) or any(n.get(k) and _do_preco(n, k) for k in V.PONTOS)
 
 
+def _ate_tres(n, k):
+    """o que se põe no inimigo não passa de 3 turnos, no FUNDO como em tudo"""
+    return {c: _ate_tres(v, k) if isinstance(v, dict) else min(v, V.ATE_NELE) if _num(v) and (c in V.SEMPRE_NELE or c == 'turnos' and k in V.TURNOS_NELE) else v for c, v in n.items()}
+
+
+def _mais_fundo(o, g, lado):
+    """o efeito da FUNDA, com o preço ainda do degrau dele: o do degrau de cima; na luta, e mais um quarto; onde não há degrau de cima (ou ele não muda nada), o número dele um quarto maior (na luta, metade)"""
+    n = _base(o, g, lado); m = _base(o, g + 1, lado) if g < 2 else {}; sobe = bool(m) and _cresce(n, m)
+    x = V.FUNDO_LUTA[0 if sobe else 1] if lado == 'luta' else 1 if sobe else V.MAIS_FUNDO; n = _troca_efeito(n, m) if sobe else dict(n)
+    return _ate_tres(_um_quarto(n, x) if x != 1 else n, _sem(o['chave']))
+
+
 def _fundo(o, g, lado):
-    n = _base(o, g, lado); m = _base(o, g + 1, lado) if g < 2 else {}
-    n = _troca_efeito(n, m) if m and _cresce(n, m) else _um_quarto(n, True)
-    tinha = _tem_pontos(n); _pontos(n, _dobro)
+    n = _mais_fundo(o, g, lado); tinha = _tem_pontos(n); _pontos(n, _dobro)
     if lado == 'luta':
         if not tinha: n['folego_custa'] = V.PRECO_MINIMO
     elif not (n.get('cansaco') or 0) > 0: n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_FUNDO
@@ -107,12 +123,20 @@ def _fundo(o, g, lado):
 
 
 def _leve(o, g, lado):
-    n = _base(o, g, lado); m = _base(o, g - 1, lado) if g > 0 else {}
-    n = _troca_efeito(n, m) if m and _cresce(m, n) else _um_quarto(n, False)
-    _pontos(n, _metade)
-    if n.get('acao'): n['acao'] = 0
+    b = _base(o, g, lado); m = _base(o, g - 1, lado) if g > 0 else {}; s = _sem(o['chave'])
+    n = _meio_preco(o, _troca_efeito(b, m) if m and _cresce(m, b) else _um_quarto(b, V.MENOS_LEVE), b)
     for (k, c), v in V.MINIMO.items():
-        if k == _sem(o['chave']) and c in n: n[c] = max(n[c], v)
+        if k == s and c in n: n[c] = max(n[c], v)
+    if s in V.LEVE_PERDE and V.LEVE_PERDE[s][0] in b and not _perde(n, b): c, q = V.LEVE_PERDE[s]; n[c] = (n.get(c) or 0) + q
+    return n
+
+
+def _meio_preco(o, n, b):
+    """o preço do LEVE: metade, sem ação; a folha do caminho não se conta, e a guarda aberta abre pela metade"""
+    n = _pontos(dict(n), _metade); s = _sem(o['chave'])
+    if n.get('acao'): n['acao'] = 0
+    if s in V.SOBRA and n.get(V.MATERIA): n[V.MATERIA] = {m: q for m, q in n[V.MATERIA].items() if b[V.MATERIA][m] > 1}
+    if s in V.GUARDA_ABERTA and (b.get('defesa') or 0) < 0: n['defesa'] = _metade('defesa', b['defesa'])
     return n
 
 
@@ -145,8 +169,8 @@ def serve(o, g, v, lado):
 def _serve(o, g, v, lado):
     n = _base(o, g, lado); k = _sem(o['chave'])
     if not n or (k, v) in V.SEM_VEIO: return False
-    if v == 'fundo': return g < 2 and _cresce(n, _base(o, g + 1, lado)) or _um_quarto(n, True) != n
-    if v == 'leve': m = _leve(o, g, lado); return _efeito(m) != _efeito(n) and (bool(n.get('acao')) or _pontos(dict(n), _metade) != n)      # sem perder nada do efeito seria só o desconto, e ninguém escolheria outra
+    if v == 'fundo': return _cresce(n, _mais_fundo(o, g, lado))
+    if v == 'leve': m = _leve(o, g, lado); return _perde(m, n) and _meio_preco(o, n, n) != n      # sem perder nada do efeito seria só o desconto, e ninguém escolheria outra
     por = n.get('por')                                       # o LARGO pede a conta por vezes, numa janela que volta sozinha
     if not (n.get('usos') or 0) or n.get('a_cada_dias') or n.get('descanso_dias'): return False
     return por in (None, 'luta', 'dia') if lado == 'luta' else k not in V.SO_UMA and por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
@@ -164,15 +188,15 @@ def deve(S, f):
     if not f.get('veio_deve'): f['veio_deve'] = S['r']; S['veio_deve'] = True
 
 
-def cobra(S):
-    """(o unica_luta.comeco e o fim_rodada) quem usou a FUNDA fica exposto: até o fim da rodada seguinte à do uso"""
+def cobra(S, acabou=False):
+    """(o unica_luta.comeco e o fim_rodada) quem usou a FUNDA fica exposto pelo que resta da rodada. acabou: a rodada já acabou, e quem foi fundo por último não tem a quem se expor"""
     import luta as L
     S['veio_deve'] = False
     for f in S['L']:
         r = f.pop('veio_deve', None)
         if r is None or f['estado'] != 'pe' or S['fim']: continue
         q = V.EXPOE - (S['r'] - r)
-        if q > 0: L._prazo(S, f, 'exposto', q); L.diz(S, f"  {f['nome']} foi fundo e ficou exposto (+50% no dano que leva), até o fim da rodada {f['exposto']}") if f['exposto'] >= S['r'] else None
+        if q > (1 if acabou else 0): L._prazo(S, f, 'exposto', q); L.diz(S, f"  {f['nome']} foi fundo e ficou exposto (+50% no dano que leva), até o fim da rodada {f['exposto']}") if f['exposto'] >= S['r'] else None
 
 
 def na_ficha(us, p):
@@ -267,11 +291,15 @@ def _preco_diz(o, n, v, lado, extra=None):
     return t
 
 
+def _linha(o, n, v, lado, extra=None):
+    import unica
+    lim = unica.limite_diz(n) or (f"{n['usos']} por luta" if lado == 'luta' and n.get('usos') else ''); return ' · '.join(x for x in (lim, _efeito_diz(n, _sem(o['chave']), lado), 'o preço: ' + _preco_diz(o, n, v, lado, extra)) if x)
+
+
 def lado_diz(o, g, v, lado):
     """a linha de um lado: a conta, o efeito e o preço no veio dele"""
-    import unica
     if not serve(o, g, v, lado): return f"o {NOME(v)} não muda nada neste degrau: é a de todo mundo"
-    n = numeros(o, g, v, lado); lim = unica.limite_diz(n) or (f"{n['usos']} por luta" if lado == 'luta' and n.get('usos') else ''); return (f'{lim} · ' if lim else '') + _efeito_diz(n, _sem(o['chave']), lado) + ' · o preço: ' + _preco_diz(o, n, v, lado, numeros(o, g, v, lado, True) if v == 'largo' else None)
+    return _linha(o, numeros(o, g, v, lado), v, lado, numeros(o, g, v, lado, True) if v == 'largo' else None)
 
 
 def NOME(v): return V.NOME[v]
@@ -310,3 +338,122 @@ def nas_ordens(f, linhas):
         if not v: continue
         o = U.hab(a['k']); n = luta(f, a['k'], o, u); a['faz'] = sem_numero(a['faz']); a['veio'] = f"{NOME(v)}: {_efeito_diz(n, _sem(a['k']), 'luta')}"; a['preco'] = _preco_diz(o, n, v, 'luta')
     return linhas
+
+
+# ================================================================ A ESCOLHA: ao nascer, e uma vez ao chegar a Firmada ================================================================
+def valida(E, pid, p):
+    """(o estado.valida) os problemas de marca.veio_unica: {'v': o veio, 'abriu': o dia em que a troca se abriu (só enquanto está aberta)}"""
+    m = (p.get('marca') or {}).get(MARCA)
+    if m is None: return []
+    if not isinstance(m, dict) or m.get('v') not in V.VEIOS + (V.COMUM,) or set(m) - {'v', 'abriu'}: return [f'marca.{MARCA} é {{v: fundo, largo, leve ou comum}}, e o dia da troca enquanto ela está aberta (abriu)']
+    d = m.get('abriu'); return [f'marca.{MARCA}: a troca do veio abriu num dia que não houve ({d})'] if d is not None and (not isinstance(d, int) or isinstance(d, bool) or not 1 <= d <= E['relogio']['dia']) else []
+
+
+def le(t):
+    """o veio que se disse, por nome ou pela letra da pergunta ("fundo", "a", "como todo mundo"): a chave; None se não é nenhum"""
+    t = str(t or '').strip().lower(); return t if t in V.VEIOS + (V.COMUM,) else V.LETRA[t] if t in V.LETRA else V.COMUM if t in ('todo mundo', 'como todo mundo', 'nenhum', 'normal') else None
+
+
+def serve_a(k, v, g=0): return v in V.VEIOS and any(serve(U.hab(k), g, v, q) for q in _lados(U.hab(k)))      # o veio muda alguma coisa na habilidade k, neste degrau, em algum dos lados dela
+
+
+def ao_nascer(classe, v):
+    """(o cria.nasce) o veio pedido por quem nasce com esta classe: (a marca, o aviso ou ''). O que não serve à única dela não se cobra nem se finge: ele nasce como todo mundo, e a escolha continua dele"""
+    import unica
+    k = a_unica(dict(classe=dict(chave=classe))); v = le(v) if v else None
+    if v in V.VEIOS and not serve_a(k, v): return {'v': V.COMUM}, f"o {NOME(v)} não muda nada em {U.hab(k)['nome']} enquanto a classe está na Recebida ({V.PORQUE[v]}): ela nasce como a de todo mundo, e a escolha do veio fica para quando a classe chegar a Firmada."
+    return {'v': v or V.COMUM}, ''
+
+
+def nasceu_diz(E, pid):
+    """a linha do nascimento: o veio em que a única nasceu, com os números dele"""
+    p = E['gente'][pid]; k = a_unica(p, E); v = do_corpo(p)
+    if not k or not marca(p): return []
+    o = U.hab(k)
+    if not v: return [f"O veio da única: {o['nome']} nasceu como a de todo mundo. Quando a classe chegar a Firmada, o veio se escolhe, uma vez."]
+    return [f"O veio da única: {o['nome']} nasceu {NOME(v)}: {V.DIZ[v]}."] + [f"  {_onde(o, q)}: {lado_diz(o, _grau_de(p), v, q)}" for q in _lados(o)] + ["  Quando a classe chegar a Firmada, o veio se troca, uma vez."]
+
+
+def _onde(o, q): return 'na luta' if q == 'luta' else 'fora da luta' if len(_lados(o)) > 1 else 'agora'
+def _grau_de(p): return max(0, min(2, (p.get('classe') or {}).get('degrau') or 0))
+
+
+def firmou(E, pid, ef, L):
+    """(o classe._degrau_ef) a classe principal fica Firmada: quem nasceu com a escolha do veio pode trocá-lo, uma vez"""
+    p = E['gente'][pid]; m = marca(p); k = a_unica(p, E)
+    if m and k: ef.append(['pessoa', pid, f'marca.{MARCA}', 'poe', dict(m, abriu=E['relogio']['dia'])]); L.append(f"o veio de {U.hab(k)['nome']} pode mudar, uma vez (hoje: {NOME(m['v'])}): `python3 veio.py ver` mostra os números, e `python3 veio.py troca` muda ou guarda")
+
+
+def aberta(p): return 'abriu' in (marca(p) or {})
+
+
+def _outros(p, E):
+    """os veios que ele pode tomar agora: os que servem à única dele neste degrau, e o de todo mundo"""
+    k = a_unica(p, E); return [v for v in V.VEIOS + (V.COMUM,) if v != marca(p)['v'] and (v == V.COMUM or serve_a(k, v, _grau_de(p)))] if k else []
+
+
+def voce(E):
+    """(estado.modulos) a linha do "Você": só enquanto a troca está aberta"""
+    import estado
+    pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
+    if not p or not aberta(p) or not a_unica(p, E): return []
+    return [f"O VEIO DA ÚNICA PODE MUDAR, uma vez (a classe firmou): {U.hab(a_unica(p, E))['nome']} hoje é {NOME(marca(p)['v'])}. `python3 veio.py ver` mostra os números de cada um; `python3 veio.py troca {'|'.join(_outros(p, E))}` muda, `python3 veio.py troca fica` guarda este."]
+
+
+def troca(E, pid, qual):
+    """a troca, uma vez: muda o veio (ou guarda o de hoje) e fecha a escolha. Nada se paga, nada se rola"""
+    import estado
+    p = E['gente'][pid]; m = marca(p); k = a_unica(p, E)
+    if not m: sys.exit(f"{p['nome']} nasceu antes de haver veio: a única dele é a de todo mundo. Nada mudou.")
+    if not k: sys.exit(f"{p['nome']} não tem classe acesa com habilidade que se use: não há veio a trocar. Nada mudou.")
+    if not aberta(p): sys.exit(f"o veio só se troca uma vez, quando a classe chega a Firmada (hoje: {NOME(m['v'])}). Nada mudou.")
+    if estado.luta_aberta(E): sys.exit('no meio de uma luta não se troca o veio: feche a luta primeiro. Nada mudou.')
+    v = m['v'] if str(qual or '').strip().lower() == 'fica' else le(qual); o = U.hab(k); g = _grau_de(p)
+    if not v: sys.exit(f"diga o veio: `python3 veio.py troca {'|'.join(_outros(p, E))}`, ou `python3 veio.py troca fica` para guardar o de hoje ({NOME(m['v'])}). Nada mudou.")
+    if v in V.VEIOS and v != m['v'] and not serve_a(k, v, g): sys.exit(f"o {NOME(v)} não muda nada em {o['nome']} ({V.PORQUE[v]}). Nada mudou.")
+    estado.aplica(E, 'classe', [['pessoa', pid, f'marca.{MARCA}', 'poe', {'v': v}]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} guarda o veio da única: {NOME(v)}" if v == m['v'] else f"o veio de {o['nome']} muda: {NOME(m['v'])} → {NOME(v)}")
+    return '\n'.join([f"{o['nome']} fica {NOME(v)}, e o veio não muda mais nesta classe." if v == m['v'] else f"{o['nome']} era {NOME(m['v'])} e agora é {NOME(v)}, e o veio não muda mais nesta classe."] + mostra(o, g, v, so=v))
+
+
+def mostra(o, g, dele_, so=None):
+    """os quatro jeitos da mesma habilidade, com os números deste degrau (so: um só)"""
+    L = []
+    for v in (V.COMUM,) + V.VEIOS:
+        if so and v != so: continue
+        L.append(f"  {NOME(v)}{' (o dele)' if v == dele_ and not so else ''}: {V.DIZ[v]}." if v != V.COMUM else f"  {NOME(v)}{' (o dele)' if v == dele_ and not so else ''}: a regra de sempre.")
+        for q in _lados(o):
+            if v == V.COMUM: n = _base(o, g, q); L.append(f"    {_onde(o, q)}: {_linha(o, n, v, q)}")
+            else: L.append(f"    {_onde(o, q)}: {lado_diz(o, g, v, q)}")
+    return L
+
+
+def de_quem(E, t):
+    """a habilidade que se quer ver: a chave dela, a da classe, ou o nome da build de um berço"""
+    if U.hab(t): return U.hab(t)
+    import tabelas_build as TB
+    liso = lambda x: U.sem_acento(str(x)).lower().strip(); b = next((b for bs in TB.BUILDS.values() for b in bs if liso(b['nome']) == liso(t)), None); c = b['classe'] if b else t
+    k = a_unica(dict(classe=dict(chave=c)), E) if TC.existe(c) else None; return U.hab(k) if k else None
+
+
+def main():
+    import estado
+    a = sys.argv[1:]; c = a[0] if a else 'ver'; x = dict(y.split('=', 1) for y in a[1:] if '=' in y); pos = [y for y in a[1:] if '=' not in y]
+    if c not in ('ver', 'troca'): sys.exit(__doc__ + '\n\n  python3 veio.py ver [HABILIDADE|CLASSE|"BUILD"] [degrau=0|1|2]\n  python3 veio.py troca fundo|largo|leve|comum|fica')
+    E = estado.carrega(); pid = x.get('quem') or estado.eu(E); p = E['gente'].get(pid) if pid else None
+    if c == 'troca':
+        if not p: sys.exit('o personagem ainda não nasceu: o veio se diz na sexta pergunta da criação')
+        t = troca(E, pid, pos[0] if pos else ''); estado.grava(E); print(t); return
+    if pos:
+        o = de_quem(E, ' '.join(pos)) or sys.exit(f'não há a habilidade, a classe nem a build "{" ".join(pos)}"')
+        if o['quando'] == 'passiva': sys.exit(f"{o['nome']} vale sempre e não se paga: não tem veio")
+        g = int(x['degrau']) if x.get('degrau') in ('0', '1', '2') else 0; print('\n'.join([f"{o['nome'].upper()} ({TC.DEGRAUS[g]}): {sem_numero(o['faz'])}."] + mostra(o, g, None))); return
+    k = a_unica(p, E) if p else None
+    if not k: sys.exit('sem classe acesa não há veio: `python3 veio.py ver HABILIDADE` (ou a classe, ou o nome da build) mostra os quatro jeitos de qualquer uma')
+    m = marca(p); o = U.hab(k); g = _grau_de(p)
+    print('\n'.join([f"{o['nome'].upper()} ({TC.DEGRAUS[g]}), a única de {p['nome']}: " + ('nasceu antes de haver veio, e é a de todo mundo' if not m else f"no veio {NOME(m['v'])}" + (' · A TROCA ESTÁ ABERTA, uma vez: `python3 veio.py troca`' if aberta(p) else ''))] + mostra(o, g, (m or {}).get('v') or V.COMUM)))
+
+
+if __name__ == '__main__':
+    import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    sys.modules.setdefault('veio', sys.modules['__main__'])
+    main()
