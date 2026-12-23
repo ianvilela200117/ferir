@@ -593,7 +593,14 @@ def _forca(x, porte):
     return V.PESA_BASE[porte] + sum(w[porte == 'grande'] * vs.get(c, 0) for c, w in V.PESA.items())
 
 
-def _encolhe(v, u): return v if u == 1 else (round(v[0] * u, 2) if isinstance(v[0], float) else math.ceil(abs(v[0]) * u) * (1 if v[0] > 0 else -1), v[1]) if isinstance(v, (tuple, list)) else round(v * u, 2) if isinstance(v, float) else math.ceil(v * u)
+def _cinco(x): return math.floor(20 * x + .5) / 20      # em passos de 5%, que é como a mesa lê
+
+
+def _encolhe(v, u):
+    """o número do efeito com u do que era (nunca some): a fração em passos de 5%, o inteiro para cima"""
+    if u == 1: return v
+    if isinstance(v, (tuple, list)): return (max(.05, _cinco(v[0] * u)) if isinstance(v[0], float) else math.ceil(abs(v[0]) * u) * (1 if v[0] > 0 else -1), v[1])
+    return max(.05, _cinco(v * u)) if isinstance(v, float) else math.ceil(v * u)
 
 
 def _piso(g, gb, porte): return tuple(min(x, y) if porte == 'grande' else min(y, 0) for x, y in zip(gb.get('acerto', (0,) * 6), g['acerto']))      # o acerto que não encolhe: na que paga Mana, o que já é dela; na pequena, zero
@@ -601,14 +608,14 @@ def _piso(g, gb, porte): return tuple(min(x, y) if porte == 'grande' else min(y,
 
 def _cabe(g, gb, porte, mana=0):
     """O TETO (V.TETO): do Grão-Mestre para o Iniciante, cada grau fica com o maior passo de V.TETO_PASSOS que cabe na faixa do porte; e nenhum grau fica acima do seguinte. O que a técnica que dá o golpe traz de seu não
-    encolhe: só o acerto e o dano que a trança tem a mais, e o que a outra põe"""
+    encolhe: só o acerto e o dano que a trança tem a mais, e o que a outra põe; se nem a metade basta, o golpe da pequena bate mais leve"""
     piso = _piso(g, gb, porte); dela = [c for c in V.CARREGA if c in g and c not in gb]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
     out = {c: list(v) for c, v in g.items()}; teto = V.TETO['miuda' if 0 < mana <= V.MIUDA else porte]
     for i in reversed(range(6)):
         x = {c: v[i] for c, v in g.items()}; mais = x['acerto'] - piso[i]
-        for t, u in V.TETO_PASSOS:
+        for t, u, leve in V.TETO_PASSOS:
             y = dict(x, acerto=piso[i] + round(mais * t), **{c: _encolhe(x[c], u) for c in dela})
-            if x.get('dano', 1.0) > 1: y['dano'] = round(1 + (x['dano'] - 1) * t, 2)
+            if 'dano' in x: y['dano'] = x['dano'] if t == leve == 1 else _cinco((1 + (x['dano'] - 1) * t if x['dano'] > 1 else x['dano']) * leve)
             if _forca(y, porte) <= teto[i]: break
         if i < 5:                                           # nenhum grau acima do seguinte (o acerto que já é da que dá o golpe não se mexe)
             y['acerto'] = max(piso[i], min(y['acerto'], out['acerto'][i + 1])); y.update({c: out[c][i + 1] for c in ('dano', *dela) if c in y and vale(y[c]) > vale(out[c][i + 1])})
