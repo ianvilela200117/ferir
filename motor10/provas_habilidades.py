@@ -622,6 +622,11 @@ def _hb12_ordem():
         f = luta.por_nome(S, 'Aldric'); x = luta.por_nome(S, 'Ali'); x['estado'] = 'caido'; x['pv'] = 0; x['x'] = f['x']; x['morte'] = [0, 1]
         luta.ordem(S, 'Aldric: atar Ali'); ac = luta._decide(S, f, False); luta._ata(S, f, ac[1])
         ok[f'estanca_{quer}'] = (x['morte'][0] >= 3 and x['estado'] == 'caido') if quer == 'firma' else (x['estado'] == 'pe' and x['pv'] > 0)
+    ditos = []                                                # (a equipe, o jogador de ofício) a atadura e a poção que o teto da cura do dia corta dizem que foi o teto; e nada de "1 filete(s) (pilha 1)"
+    for curado in (0, 10 ** 6):
+        S = luta.nova([lado('Aldric', dict(estanca=0), 'espada', controla=True)], [lado('Bruto', None, 'espada')], inicio='longe'); f = luta.por_nome(S, 'Aldric'); f.update(pv=f['pvmax'] // 4, sangra=[7, 3], curado=min(curado, int(f['pvmax'] * T.CURA_TETO)), carga={'cura:0': 1}); n0 = len(S['log'])
+        habilidade.ata(S, f); ditos.append(' '.join(S['log'][n0:])); f['curado'] = int(f['pvmax'] * T.CURA_TETO) - 1 if curado else 0; n0 = len(S['log']); __import__('magia').bebe(S, f, 'cura:0'); ditos.append(' '.join(S['log'][n0:]))
+    ok['teto_dito'] = ['chegou ao teto' in x for x in ditos] == [False, False, True, True] and 'corta 1 filete,' in ditos[0] and not any('filete(s)' in x or 'pilha' in x for x in ditos)
     return ok
 
 

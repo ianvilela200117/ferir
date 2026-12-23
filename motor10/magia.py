@@ -1197,7 +1197,7 @@ def bebe(S, f, bem, alvo=None):
     if n == 'cura':
         bo = (f.get('doses_boas') or {}).get(bem); vz = bo[1] if bo and bo[0] > 0 else 1      # (a etapa 310, a parte 10) a dose do meio da fervura cura mais
         if vz != 1: bo[0] -= 1
-        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0, vezes=vz); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + ('' if g else ': a cura do dia já chegou ao teto'))      # (fase 3) a dose certa: quem dá a poção, +1
+        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0, vezes=vz); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + (': a cura do dia já chegou ao teto' if not g or a['pv'] < a['pvmax'] and a['curado'] >= int(a['pvmax'] * T.CURA_TETO) else ''))      # (fase 3) a dose certa: quem dá a poção, +1; (a equipe, o jogador de ofício) a poção que o teto cortou no meio também diz
         if a['estado'] == 'caido': _firma(S, a)
     elif n == 'antídoto':
         ok = bool(a.get('veneno')) and a.get('veneno_cat', 0) <= c
