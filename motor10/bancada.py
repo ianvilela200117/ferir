@@ -51,7 +51,7 @@ def junta_nome(pos, nomes):
     """(a linha de comando) ["pede", "poção", "de", "cura", "Comum"] → ["pede", "cura", "Comum"]: o nome da receita ou do feitiço numa palavra ou em várias, com ou sem acento, hífen e maiúscula.
     nomes: {a chave: o outro nome dela}. O que não se acha volta como veio (quem confere recusa, com a lista do que há)"""
     for k in range(len(pos), 1, -1):
-        a = sem_acento(' '.join(pos[1:k])); q = next((n for n, y in nomes.items() if a in (sem_acento(n), sem_acento(y))), None)
+        a = sem_acento(' '.join(pos[1:k])); a = a[3:] if a.startswith('de ') else a; q = next((n for n, y in nomes.items() if a in (sem_acento(n), sem_acento(y))), None)      # ("pedra de seta Comum": a ordem já é a palavra pedra)
         if q: return [pos[0], q] + list(pos[k:])
     return pos
 
@@ -105,6 +105,21 @@ def bebeu(S, a, n, c, quem):
         L.diz(S, f"  {quem}: os olhos se abrem, e o escuro não pesa mais nele")
 
 
+def o_gole(f, cab):
+    """(magia.ordem) a poção da ordem de luta como se fala: "folego", "poção de fôlego", "cura Incomum" → o bem que ele leva; a ordem de sempre ("cura", "cura:1") passa como veio, e o que ele não leva também (quem confere recusa)"""
+    MG = _mg(); n = cab[0].partition(':')[0] if cab else ''
+    if len(cab) == 1 and (n in TM.NAO_SE_BEBE or MG.pocoes(f, n)): return cab
+    b = acha_bem(sorted((k for k, q in (f.get('carga') or {}).items() if q > 0), key=lambda k: -(M.le_materia(k)[1] or 0)), ' '.join(cab)) if cab else None
+    return [b] if b else cab
+
+
+def o_encanto(es, cab):
+    """(magia.ordem) a pedra de feitiço como se fala: "a pedra de seta", "pedra seta" → o nome dela, entre os encantos prontos [(índice, encanto)]; o resto passa como veio"""
+    sem = lambda t: ' '.join(w for w in sem_acento(t).split() if w not in ('a', 'o', 'de', 'do', 'da', 'minha')); q = sem(' '.join(cab))
+    nm = next((e['nome'] for _, e in es if e.get('solta') and q and q in sem(e['nome'])), None)
+    return nm.split() if nm else cab
+
+
 def vale_beber(S, f, n):
     """a poção nova serve de alguma coisa agora? (a mesa só mostra a que serve)"""
     outros = [e for e in S['L'] if e['lado'] != f['lado'] and e['estado'] == 'pe']; tr = lambda *ts: any(t in (e.get('tracos') or ()) for e in outros for t in ts)
@@ -130,7 +145,7 @@ def nome_frasco(n, c): return f"{B.FRASCO[n]} {T.CATS[c]}"
 
 def le_ordem(S, f, cab, o):
     """`atirar fogo em Rui` · `atirar frasco de fogo casa 7`: conferida inteira antes de qualquer dado"""
-    sa = _mg()._sem_acento; pal = [x for x in cab if sa(x) not in ('frasco', 'de')]; fr = frascos(f); leva = ', '.join(f'{n} ({q})' for n, _, _, q in fr) or 'nenhum frasco'
+    sa = _mg()._sem_acento; pal = [x for x in cab if sa(x) not in ('frasco', 'de', 'o', 'um', 'do')]; fr = frascos(f); leva = ', '.join(f'{n} ({q})' for n, _, _, q in fr) or 'nenhum frasco'
     n = next((k for k in B.FRASCO if pal and sa(k) == sa(pal[0].partition(':')[0])), None)
     if n is None or len(pal) != 1: sys.exit(f'atirar o quê? {f["nome"]} leva: {leva} (a ordem: atirar fogo em NOME, ou atirar fogo casa N)')
     if n not in [x[0] for x in fr]: sys.exit(f'{f["nome"]} não leva {B.FRASCO[n]} (leva: {leva})')
@@ -278,6 +293,23 @@ def leva(E, p, d, m, t):
 def _E(): import estado; return estado
 
 
+def o_oleo(E, pid, dito):
+    """(alquimia.py oleo) a ordem como se fala: "brasa", "brasa:1", "óleo de brasa Comum", "de fera na espada", "brasa i0007", "brasa em Dente do Brejo" → (o óleo, a arma, a categoria)"""
+    from itens import FEM
+    sem = lambda t: [w for w in sem_acento(t).split() if w not in ('oleo', 'de', 'do', 'da', 'na', 'no', 'em', 'a', 'o')]; cat = None; resto = []
+    for x in dito:
+        w = sem(x)
+        if not w: continue
+        c = next((i for i, k in enumerate(T.CATS) if w in ([sem_acento(k)], [sem_acento(FEM[i])])), None)
+        if c is not None and cat is None: cat = c
+        else: resto.append(x)
+    tipo = resto[0] if resto else None; quer = ' '.join(resto[1:])
+    if tipo and ':' in tipo: tipo, _, c = tipo.partition(':'); cat = int(c) if c.isdigit() else cat
+    if tipo and len(sem(tipo)) == 1: tipo = sem(tipo)[0]     # ("óleo de brasa" entre aspas)
+    dele = sorted(((not it.get('uso'), i, it) for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('tipo') == 'arma'), key=lambda z: z[:2])
+    return tipo, (quer if quer in E['itens']['itens'] else next((i for _, i, it in dele if sem(quer) in (sem(it['nome']), sem(it.get('familia') or ''))), quer)) if quer else None, cat
+
+
 def passa_oleo(E, pid, tipo, arma=None, cat=None):
     """passa uma dose de óleo na arma: leva UM banho só (o óleo tira o veneno, e o veneno tira o óleo); seca em um dia ou com os golpes que rende"""
     from itens import FEM
@@ -290,8 +322,8 @@ def passa_oleo(E, pid, tipo, arma=None, cat=None):
     if it.get('dono') != pid or it.get('tipo') != 'arma': sys.exit(f"{it['nome']} não é uma arma de {p['nome']}")
     if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada")
     ds = sorted((M.le_materia(k)[1], k) for k, q in (p.get('carga') or {}).items() if q > 0 and M.le_materia(k)[0] == tipo and estado.e_pocao(k))
-    if cat is not None: from oficio import cat_i; ds = [x for x in ds if x[0] == cat_i(cat)]
-    if not ds: sys.exit(f"{p['nome']} não leva {B.OLEO[tipo]}" + (f' {cat}' if cat is not None else ''))
+    if cat is not None: from oficio import cat_i; cat = cat_i(cat); ds = [x for x in ds if x[0] == cat]
+    if not ds: sys.exit(f"{p['nome']} não leva {B.OLEO[tipo]}" + (f' {T.CATS[cat]}' if cat is not None else '') + '. Nada mudou.')
     c, chave = ds[-1]; tirou = it.get('veneno')
     estado.aplica(E, 'beber', [['pessoa', pid, 'carga.' + chave, 'soma', -1], ['item', iid, 'veneno', 'poe', dict(cat=c, ate=estado.agora(E) + M.VENENO_DURA, tipo=tipo)]], onde=estado.onde(E, pid), quem=[pid],
                   texto=f"{p['nome']} passa {B.OLEO[tipo]} em {it['nome']}")
@@ -439,8 +471,8 @@ def volta(E, S, f, pid, ja=()):
         if iid not in novo and len(novo) >= B.LACO_PEGA: continue
         x = novo.setdefault(iid, dict(n=0, grau=0, forte=0)); x['n'] += pts; x['forte'] = max(x['forte'], d if venceu else 0); g = x['grau']
         while g < 3 and x['n'] >= B.LACO[g] and x['forte'] >= B.LACO_VENCE[g]:
-            g += 1; ef += _laco_da(E, pid, it, g, ef)
-            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('pede 10 a menos do atributo, só para você; dê um nome a ela (`oficio.py batiza ' + iid + ' "Nome"`)' if g == 1 else
+            g += 1; da = _laco_da(E, pid, it, g, ef); ef += da; veio = g == 3 or any(y[2] == ('sob_medida' if g == 1 else 'efeitos_livres') for y in da)
+            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, ela já tinha' if not veio else 'pede 10 a menos do atributo, só para você; dê um nome a ela (`oficio.py batiza ' + iid + ' "Nome"`)' if g == 1 else
                                                  f'mais um efeito por escolher (`oficio.py efeito {iid}`)' if g == 2 else f'aceita o REFORÇO: volta à bigorna e sobe de categoria guardando o nome e os efeitos (`oficio.py forjar ... reforca={iid}`)')))
         x['grau'] = g
     return ([['pessoa', pid, 'marca.laco', 'poe', novo]] if novo != m else []) + ef
@@ -452,6 +484,7 @@ def _laco_da(E, pid, it, g, ja=()):
     if g < 3 and any(str(y).endswith(diz) for y in it.get('historia') or []): return []      # o laço que se largou e se refez com a mesma pessoa não dá outra vez o que já deu
     if g == 1:
         sm = it.get('sob_medida') or {}; grau = min(T.SOB_MEDIDA_GRAUS[1], (sm.get('grau', 0) if sm.get('dono') == p['nome'] else 0) + 1)
+        if sm.get('dono') == p['nome'] and grau <= sm.get('grau', 0): return [h]      # (o sob medida já estava no topo)
         return [['item', iid, 'sob_medida', 'poe', dict(dono=p['nome'], grau=grau, id=pid)], h]
     if g == 2:
         import tabelas_oficio as O

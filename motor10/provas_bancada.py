@@ -10,9 +10,13 @@ BA6 A RECEITA PRÓPRIA: batiza, soma no dado e na mesa pela mesma parcela, cresc
 BA7 A ENCOMENDA COM HISTÓRIA: as sete, do pedido ao desfecho (entregue, recusada, prometida e não entregue, e com quem pediu morto): fecha, o estado fica inteiro e nenhuma prata nasce; a obra tem de ser
     da mão dele; em todo lugar há quem peça ao alcance; `oficio.py entrega` funciona num processo novo; e em 60 dias ela chega sozinha.
 BA8 O PRATO DO DIA: os oito, um por dia, com o que cada um promete no corpo e na luta; o que hoje não faria nada não gasta a matéria; o pão de estrada dura os dois dias dele.
-BA9 O ELIXIR DE SANGUE: só do Épico para cima, um de cada categoria na vida, paga em treino do atributo.
+BA9 O ELIXIR DE SANGUE: só do Épico para cima, um de cada categoria na vida, paga em treino do atributo; o atributo se confere antes do gole, e sem ele a chance do Vigor é dita e nada rola.
 BA10 A ENTRADA NO SAVE: a prata do mundo é a mesma, o estado é inteiro, a segunda vez recusa, e a prateleira repõe o que se compra.
 BA11 A FAIXA NA LUTA (N duelos de iguais): nenhum item sozinho passa de +16, e nenhum tira mais de 4 pontos de quem o leva.
+BA12 A LINHA DE COMANDO: o nome como se fala (várias palavras, sem acento, a categoria no feminino) vale na botica, no óleo, na pedra, no beber e na luta; o que não se leva se recusa com o que se leva; e cada
+    ordem que a bancada de agora escreve abre a obra que promete.
+BA13 O REFORÇO: arma, escudo, malha, couro e foco sobem de categoria com o nome, a história, os efeitos e o lugar no corpo; a peça sem nome próprio troca só a categoria do nome; outra peça é recusada.
+BA14 A ENCOMENDA NÃO É MINA: em todo lugar, para todo ofício e toda mão, o que ela paga além da matéria, no ritmo dela, fica na faixa da casa.
 Uso: python3 provas_bancada.py [N]      (N: os duelos de cada linha da BA11; sem ele, 200)
 """
 import contextlib, copy, io, json, os, shutil, subprocess, sys, tempfile
@@ -20,6 +24,9 @@ import tabelas as T, tabelas_mundo as M, tabelas_magia_mundo as W, tabelas_merca
 import estado, bancada, encomendas, cozinha, alquimia, encanto, oficio, luta, agora, pessoas, caixa
 import provas as P
 from itens import item
+
+
+GENERO = __import__('re').compile(r'\b(ele|ela|dele|dela|nele|nela)\b')      # o motor não sabe o gênero de ninguém (a encomenda e a obra são "ela" de direito: a BA7 tira essas duas frases)
 
 
 def quieto(f, *a, **k):
@@ -57,7 +64,7 @@ def ba1():
             pior = max(pior, (0.8 * vale - custo) / __import__('tabelas_oficio').blocos(c) / 6 ** c)
     for f, k in B.PEDRA_DE.items():
         for c in range(k, 3):
-            g = max(1, T.FEITICOS[f]['grau']); custo = sum(C.base(f'{a}:{c}') * q for a, q in B.PEDRA_MATERIA.items()); vale = B.PEDRA_RENDE[g] * C.base(f'pedra de {f}:{c}'); R[f'pedra de {f} {T.CATS[c]}: {custo / vale:.2f}'] = custo / vale >= 0.66
+            g = max(1, T.FEITICOS[f]['grau']); custo = sum(C.base(f'{a}:{c}') * q for a, q in B.PEDRA_MATERIA.items()); vale = B.PEDRA_RENDE[g] * C.base(f'pedra de {f}:{c}'); R[f'pedra de {f} {T.CATS[c]}: {custo / vale:.2f}'] = custo / vale >= 0.66; pior = max(pior, (0.8 * vale - custo) / __import__('tabelas_oficio').blocos(c) / 6 ** c)
     R[f'com 80% da loja e nenhuma leva perdida, o bloco rende no máximo {pior:.1f} de prata na Comum'] = pior <= 1.7      # 3,5 blocos por dia: 5,6 antes do que se perde; com 83% de acerto a conta cai abaixo de 3
     return _fim('BA1 A CONTA DAS RECEITAS', R)
 
@@ -101,6 +108,9 @@ def ba4():
         R[f'o frasco de {n} sai e gasta a dose'] = f['carga'].get(f'{n}:0', 0) == 1 or f['estado'] != 'pe'
         S, f = abre({f'{n}:0': 2}); R[f'a mesa da luta oferece o de {n}'] = any(str(o.get('ordem')).startswith(f'atirar {n}') for o in agora.opcoes(S, f))
     S, f = abre({'fogo:0': 1}); R['atirar sem dizer onde é recusado'] = bool(recusa(luta.ordem, S, 'Rui: atirar fogo')); R['atirar o que não tem é recusado'] = bool(recusa(luta.ordem, S, 'Rui: atirar visgo em Mau 1')); R['atirar poção é recusado'] = bool(recusa(luta.ordem, S, 'Rui: atirar cura em Mau 1'))
+    R['a casa longe de toda gente é recusada, e os próprios pés também: o turno não se perde'] = 'não há ninguém perto' in (recusa(luta.ordem, S, 'Rui: atirar fogo casa 99') or '') and all('próprios pés' in (recusa(luta.ordem, S, o) or '') for o in (f"Rui: atirar fogo casa {f['x']}", 'Rui: atirar fogo em Rui'))
+    S, f = abre({'fogo:0': 1, 'fôlego:0': 1}); R['"atirar o frasco de fogo em", "beber folego" e "beber poção de fôlego" valem'] = not any(recusa(luta.ordem, S, 'Rui: ' + o) for o in ('atirar o frasco de fogo em Mau 1', 'beber folego', 'beber poção de fôlego'))
+    R['a recusa de beber não oferece o frasco'] = 'fogo' not in (recusa(luta.ordem, S, 'Rui: beber cura') or 'fogo')
     return _fim('BA4 O FRASCO NA LUTA', R)
 
 
@@ -116,6 +126,9 @@ def ba5():
     livres = E['itens']['itens'][a].get('efeitos_livres') or 0; [luta_(3, 'B') for _ in range(6)]; R['vitória dura vale para o grau 2'] = bancada.laco_grau(E['gente'][pid], a) == 2 and (E['itens']['itens'][a].get('efeitos_livres') or 0) == livres + 1
     R['o reforço ainda não abre'] = bool(recusa(oficio.forjar, E, pid, oficio.molde('arma', 2, familia='espada'), reforca=a)); [luta_(3) for _ in range(15)]; R['40 pontos sem a vitória de dureza 4 não bastam'] = bancada.laco_grau(E['gente'][pid], a) == 2
     luta_(4); R['com ela, o grau 3'] = bancada.laco_grau(E['gente'][pid], a) == 3; descansa(E, pid); r = quieto(oficio.forjar, E, pid, oficio.molde('arma', 2, familia='espada'), reforca=a, blocos=0); R['e o reforço abre'] = bool(r.get('obra'))
+    b = nasce(E, pid, 'arma', 1, familia='lança'); it = lambda: E['itens']['itens'][b]; E['gente'][pid]['marca']['laco'] = {b: dict(n=B.LACO[1] - 1, grau=1, forte=0)}; estado.aplica(E, 'vestir', [['item', a, 'uso', 'poe', None], ['item', b, 'uso', 'poe', 'arma']], quem=[pid]); a = b
+    luta_(3); tinha = (it().get('teto_efeitos'), it().get('efeitos_livres')); R['a vaga se larga pela ordem, e a peça que não tem laço é recusada'] = 'os pontos se perdem' in bancada.larga(E, pid, b) and not bancada.laco(E['gente'][pid], b) and 'nenhuma' in (recusa(bancada.larga, E, pid, b) or ''); ditas = [t for _ in range(9) for _, t in luta_(3)]
+    R['largar e refazer o laço não dá o efeito outra vez, e a mesa não o promete'] = bancada.laco_grau(E['gente'][pid], b) == 2 and bool(tinha[1]) and (it().get('teto_efeitos'), it().get('efeitos_livres')) == tinha and 'efeito por escolher' not in ' '.join(ditas) and 'já tinha' in ' '.join(ditas)
     outro = next(k for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid); R['outro dono recomeça do zero'] = not bancada.laco(E['gente'][outro], a); R['o estado inteiro'] = not estado.valida(E)
     return _fim('BA5 A PEÇA QUE CRESCE', R)
 
@@ -132,6 +145,8 @@ def ba6():
     F = copy.deepcopy(E); F['gente'][pid]['carga']['erva:0'] = 60; quieto(bancada.batiza, F, pid, 'esquece', 'Leite de Pedra'); quieto(bancada.batiza, F, pid, 'cura', 'Leite Novo')
     for _ in range(9): descansa(F, pid); quieto(alquimia.fazer, F, pid, 'cura', 'Comum')
     R['esquecer e batizar de novo não paga fama outra vez'] = F['gente'][pid]['marca']['receitas']['Leite Novo']['feitas'] >= 5 and F['gente'][pid]['fama'] == E['gente'][pid]['fama']
+    F = copy.deepcopy(E); p = F['gente'][pid]; p['marca']['correu'] = [f'leva|{x}' for x in ('mana', 'guarda', 'vigília', 'fôlego')]; f0 = p['fama']; p['marca']['receitas'] = {'Bafo': dict(tipo='leva', q='fogo', cat=0, efeitos=[], feitas=4, dia=1)}; ef = bancada.receita_feita(F, pid, 'leva', 'fogo'); estado.aplica(F, 'mestre', ef, texto='a 5ª obra da quinta receita')
+    R['da quinta receita em diante, a notícia corre e a fama não'] = F['gente'][pid]['fama'] == f0 and any('Bafo é receita' in x['texto'] for x in F['mundo']['noticias'].values()) and 'de fama' not in bancada.receita_diz(E, pid, ef)
     E['gente'][pid]['carga']['mana:0'] = 1; R['sem vaga, só o nome'] = 'sem vaga' in (recusa(bancada.batiza, E, pid, 'mana:0', 'Água Clara') or ''); quieto(bancada.batiza, E, pid, 'esquece', 'Leite de Pedra'); R['a vaga volta'] = len(E['gente'][pid]['marca']['receitas']) == 1; R['o estado inteiro'] = not estado.valida(E)
     return _fim('BA6 A RECEITA PRÓPRIA', R)
 
@@ -151,7 +166,7 @@ def _motivos(E0, pid):
 
 
 def ba7():
-    E0, pid = mundo(); R = {}; ex = _motivos(E0, pid); n = 0; daqui = lambda E: E['gente'][pid]
+    E0, pid = mundo(); R = {}; ex = _motivos(E0, pid); n = 0; so_ele = []; daqui = lambda E: E['gente'][pid]
     R[f'as sete histórias têm motivo (há {len(ex)})'] = len(ex) == len(X.MODELOS)
     for mod, (de, mais) in ex.items():
         for of in X.PEDE[mod]:
@@ -167,14 +182,31 @@ def ba7():
                 if como == 'falta': E['relogio']['dia'] = encomendas._m(E, pid)['L'][0]['ate'] + 1; quieto(encomendas.virada, E)
                 if como == 'morre': estado.aplica(E, 'mestre', [['pessoa', de, 'estado', 'poe', 'morto']], texto='morre quem pediu'); R.setdefault('quem morreu não recebe', True); R['quem morreu não recebe'] &= 'não está mais entre os vivos' in (recusa(encomendas.entrega, E, pid, None) or '')
                 else: E['relogio']['dia'] = encomendas._m(E, pid)['L'][0]['depois']
-                f0 = daqui(E)['fama']; quieto(encomendas.virada, E); m = encomendas._m(E, pid); n += 1; R[f'{h}: fecha, inteiro, sem prata nova'] = not m['L'] and bool(m.get('fim')) and not estado.valida(E) and prata(E) == m0
+                f0 = daqui(E)['fama']; na_mesa = encomendas.mesa(E); quieto(encomendas.virada, E); m = encomendas._m(E, pid); n += 1; ditos = na_mesa + (m.get('fim') or []) + encomendas.mesa(E) + [x['o_que'] for q in E['gente'].values() for x in q.get('memoria') or [] if x.get('de') == pid] + [x['texto'] for x in E['mundo']['noticias'].values()]; so_ele += [f'{h}: {t[:90]}' for t in ditos if GENERO.search(t.replace('O que saiu dela', '').replace('sem ela: ', ''))]
+                R[f'{h}: fecha, inteiro, sem prata nova'] = not m['L'] and bool(m.get('fim')) and not estado.valida(E) and prata(E) == m0
                 if mod == 'nome' and como == 'entrega': R.setdefault('o nome no mundo dá +2 no desfecho, e não mais', True); R['o nome no mundo dá +2 no desfecho, e não mais'] &= daqui(E)['fama'] - f0 in (0, 2)
-    R.update(_encomenda_de_perto(E0, pid, ex)); E, pid = mundo(); import ato; veio = False
+    R[f'nenhum texto da mesa, da notícia ou da memória diz ele ou ela de quem o motor não sabe {so_ele[:2] or ""}'] = not so_ele
+    R.update(_encomenda_de_perto(E0, pid, ex)); R.update(_encomenda_a_risca(E0, pid, ex)); E, pid = mundo(); import ato; veio = False
     for _ in range(60):
         E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); quieto(ato.esperar, E, pid, 6)
         if any(x['fase'] == 'pedida' for x in encomendas._m(E, pid).get('L') or []): veio = True; break
     R['em 60 dias ela chega sozinha'] = veio
     return _fim(f'BA7 A ENCOMENDA COM HISTÓRIA ({n} histórias)', R)
+
+
+def _encomenda_a_risca(E0, pid, ex):
+    """o que o texto promete e o dado não vê: por inimigo ninguém pede remédio nem guarda luto; a bolsa que encolheu paga o que tem, e diz; a receita que corre traz a encomenda sem a fama; e o que a obra fez longe só chega à mesa com a notícia"""
+    import regiao
+    R = {}; E = copy.deepcopy(E0); G = E['gente']; p = G[pid]; povo = [k for k in sorted(G) if G[k]['estado'] == 'vivo' and k != pid and G[k].get('papel') != 'criança' and (E['lugares'].get(G[k].get('lugar')) or {}).get('pop')]; a, b, c = povo[:3]
+    G[b]['lacos'] = {}; G[c]['lacos'] = {}; G[a]['lacos'] = {b: 'inimigo', c: 'inimigo'}; G[c]['estado'] = 'morto'; [q['lacos'].pop(a, None) for k, q in G.items() if k != a and q.get('lacos')]
+    R['por inimigo ninguém pede remédio nem guarda luto'] = not [x for x in encomendas._candidatos(E, pid, [G[a]['lugar']]) if x[1] == a and x[0] in ('doente', 'luto', 'filho')]
+    E = copy.deepcopy(E0); p = E['gente'][pid]; de, mais = ex['filho'] if 'filho' in ex else ex['guarda']; mod = 'filho' if 'filho' in ex else 'guarda'; E['gente'][de]['moedas'] = 900; p['lugar'] = E['gente'][de]['lugar']; p['maestria'].update({k: 0 for k in X.OFICIOS}); p['maestria']['alquimia'] = 4; quieto(caixa.responde, E, quieto(encomendas.pede, E, pid, (mod, de, mais)), 'a'); x = encomendas.aberta(E, pid)
+    p = E['gente'][pid]; bem = x['pede']['bem']; p['carga'][bem] = p['carga'].get(bem, 0) + x['pede']['n']; p['marca']['fez'] = {bem: x['pede']['n']}; E['gente'][de]['moedas'] = 3; m0 = prata(E); t = quieto(encomendas.entrega, E, pid, None); R['a bolsa que encolheu paga o que tem, e a frase diz'] = f"por 3 de prata (a bolsa só tinha isso: o trato era {x['prata']})" in t and E['gente'][de]['moedas'] == 0 and prata(E) == m0
+    longe = max((k for k, l in E['lugares'].items() if l.get('pop')), key=lambda k: regiao.saltos(E, k, so_abertas=False).get(p['lugar'], 0)); d = regiao.saltos(E, longe, so_abertas=False).get(p['lugar'], 0); estado.aplica(E, 'mestre', [['pessoa', pid, 'lugar', 'poe', longe]], texto='foi embora'); E['relogio']['dia'] = encomendas._m(E, pid)['L'][0]['depois']; quieto(encomendas.virada, E)
+    hoje = ' '.join(encomendas.mesa(E)); E['relogio']['dia'] += d; depois = ' '.join(encomendas.mesa(E)); R[f'o que a obra fez a {d} estradas chega à mesa {d} dias depois'] = d >= 1 and 'O que saiu dela ainda não se sabe' in hoje and 'O que a sua obra fez' not in hoje and 'O que a sua obra fez' in depois
+    E = copy.deepcopy(E0); G = E['gente']; p = G[pid]; av = next((k for k in povo if G[k]['estado'] == 'vivo' and G[k].get('papel') == 'aventureiro'), povo[0]); G[av]['papel'] = 'aventureiro'; p['fama'] = 0; p['maestria'].update({k: 0 for k in X.OFICIOS}); p['maestria']['alquimia'] = 4; tem = lambda: any(x[0] == 'nome' and x[1] == av for x in encomendas._candidatos(E, pid, [G[av]['lugar']])); antes = tem()
+    p['marca'].update(correu=['leva|visgo'], receitas={'Baba de Sapo': dict(tipo='leva', q='visgo', cat=0, efeitos=[], feitas=5, dia=1)}); R['a receita que corre o mundo traz a encomenda por ela, mesmo sem fama'] = not antes and tem() and encomendas._peca_de(E, 'nome', 'alquimia', av, 1, pid)['bem'] == 'visgo:1'
+    return R
 
 
 def _encomenda_de_perto(E0, pid, ex):
@@ -251,9 +283,92 @@ def ba11(n):
     nome, deu, ok = _fim('BA11 A FAIXA NA LUTA', R); return nome, deu + ' · ' + ' · '.join(out), ok
 
 
+def linha(E, modulo, *a):
+    """o comando do jogo como o Mestre o escreve, com o mundo da memória no lugar do save: (o que saiu na tela, o motivo da recusa ou None)"""
+    m = __import__(modulo); c0, g0 = estado.carrega, estado.grava; b = io.StringIO(); por = None; estado.carrega = lambda *x, **k: E; estado.grava = lambda *x, **k: None
+    try:
+        with contextlib.redirect_stdout(b): m.main([x for y in a for x in y.split()])
+    except SystemExit as e: por = str(e.code) if e.code is not None else ''
+    finally: estado.carrega, estado.grava = c0, g0
+    return b.getvalue(), por
+
+
+def ba12():
+    E, pid = mundo(); R = {}; p = E['gente'][pid]
+    R['a conta do plural'] = [bancada.quantos(*x) for x in ((2, 'pedra de seta:2'), (1, 'pedra de seta:2'), (2, 'fogo:0'), (3, 'cura:1'), (2, 'brasa:1'))] == ['2 pedras de seta Raras', '1 pedra de seta Rara', '2 frascos de fogo Comuns', '3 doses de poção de cura Incomum', '2 doses de óleo de brasa Incomum']
+    igual = lambda m, certa, *outras: all(linha(E, m, o) == linha(E, m, certa) for o in outras) and not linha(E, m, certa)[1]
+    R['a receita como se fala, na botica'] = igual('alquimia', 'pede fôlego Comum', 'pede folego Comum', 'pede poção de fôlego Comum', 'pede Pocao de Folego Comum') and igual('alquimia', 'pede fogo Comum', 'pede frasco de fogo Comum') and igual('alquimia', 'pede brasa Incomum', 'pede óleo de brasa Incomum')
+    n0 = E['itens']['oseq']; R['a pedra como se fala, e a conta não abre obra nem gasta'] = igual('encanto', 'pedra seta Comum conta', 'pedra de seta Comum conta', 'pedra conta seta Comum', 'pedra Seta Comum conta') and igual('encanto', 'pedra lança-de-fogo Incomum conta', 'pedra de lanca de fogo Incomum conta') and E['itens']['oseq'] == n0
+    out, _ = bancada.da_agora(E, pid); mau = []            # cada ordem que a mesa escreve abre a obra que ela promete, com a chance que ela diz
+    for nome, ch, o in out:
+        F = copy.deepcopy(E); descansa(F, pid); t, por = linha(F, o.split('.py ')[0], o.split('.py ')[1]); obra = next(reversed(F['itens'].get('obras', {}).values()), None)
+        if por or not ('aberta' in t or F['itens']['oseq'] > n0): mau.append(f'{o}: {por or t[:60]}')
+        elif not 0 <= ch <= 1: mau.append(f'{o}: a chance {ch}')
+    R[f'cada ordem da bancada de agora abre a obra ({len(out)} ordens; caem: {mau[:2]})'] = len(out) >= 18 and not mau; t = bancada.agora_mesa(E, pid); R['a bancada de agora é uma linha, com a chance e a ordem'] = len(t) == 1 and t[0].count('%') >= B.AGORA_MOSTRA and '`' in t[0]
+    p['carga'].update({'cura:0': 1, 'brasa:0': 1, 'brasa:1': 1}); c0 = dict(p['carga']); t, por = linha(E, 'alquimia', 'beber banana'); R['beber o que não se leva diz o que se leva, e nada muda'] = 'não leva "banana"' in (por or '') and '1 dose de poção de cura Comum' in por and 'Nada mudou' in por and E['gente'][pid]['carga'] == c0
+    E['gente'][pid]['pv'] -= 5; R['beber a poção como se fala'] = not linha(E, 'alquimia', 'beber poção de cura')[1] and not E['gente'][pid]['carga'].get('cura:0')
+    a = nasce(E, pid, 'arma', 0, familia='espada'); estado.aplica(E, 'vestir', [['item', i, 'uso', 'poe', None] for i, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso') == 'arma'] + [['item', a, 'uso', 'poe', 'arma']], quem=[pid])
+    F = copy.deepcopy(E); cat = lambda W_: (W_['itens']['itens'][a].get('veneno') or {}).get('cat'); r1 = linha(F, 'alquimia', 'oleo de brasa Comum na espada')[1]; c1 = cat(F); F = copy.deepcopy(E); r2 = linha(F, 'alquimia', 'oleo brasa:1')[1]; R['o óleo como se fala, na categoria dita'] = not r1 and not r2 and c1 == 0 and cat(F) == 1 and 'não leva' in (linha(E, 'alquimia', 'oleo brasa Rara')[1] or '')
+    x = nasce(E, pid, 'elixir', 3, pocao='sangue'); s0 = json.dumps(E['gente'][pid], sort_keys=True); ev = E['relogio'].get('eventos'); por = linha(E, 'alquimia', f'beber {x} atributo=banana')[1]
+    R['o elixir confere o atributo antes do dado: nada rola, nada se gasta'] = '"banana" não é um atributo' in (por or '') and json.dumps(E['gente'][pid], sort_keys=True) == s0 and x in E['itens']['itens'] and E['relogio'].get('eventos') == ev
+    E['gente'][pid]['atributos']['Força'] = 100; R['o atributo no teto do treino se recusa'] = 'não passa de 100' in (linha(E, 'alquimia', f'beber {x} atributo=Força')[1] or ''); v0 = E['gente'][pid]['atributos']['Vigor']; R['o elixir pelo nome, e o atributo sem acento e em minúscula'] = not linha(E, 'alquimia', 'beber elixir de sangue atributo=vigor')[1] and E['gente'][pid]['atributos']['Vigor'] > v0
+    R['o estado inteiro'] = not estado.valida(E); return _fim('BA12 A LINHA DE COMANDO', R)
+
+
+def ba13():
+    E0, pid = mundo(); p = E0['gente'][pid]; p['maestria'].update(forja=6, couro=6, encanto=6); p['carga'].update({f'{m}:{c}': 200 for m in ('erva', 'osso', 'madeira', 'metal', 'couro') for c in range(3)}); R = {}
+    casos = dict(arma=(dict(familia='espada'), 'forjar arma espada Incomum', 'arma', 'forjar arma machado Incomum'), escudo=({}, 'forjar escudo Incomum', 'escudo', None), malha=(dict(material='malha', cobre=['cabeça']), 'forjar armadura malha Incomum cobre=cabeça', 'veste', 'forjar armadura malha Incomum'),
+                 couro=(dict(material='couro', cobre=['tronco']), 'forjar armadura couro Incomum cobre=tronco', 'veste', 'forjar armadura malha Incomum cobre=tronco'), foco=(dict(forma='varinha'), 'forjar foco varinha Incomum', 'foco', 'forjar foco cajado Incomum'))
+    for nm, (k, ordem, uso, outra) in casos.items():
+        for proprio in (True, False):                       # com nome próprio (e um efeito por escolher), e sem
+            E = copy.deepcopy(E0); i = nasce(E, pid, nm if nm in ('arma', 'escudo', 'foco') else 'armadura', 0, **k); it = E['itens']['itens'][i]; it['teto_efeitos'] = __import__('tabelas_oficio').efeitos_max(0) + 1; it['efeitos_livres'] = 1; velho = it['nome']
+            if proprio: it['nome'] = 'Teimosa'
+            it['historia'] = ['Dia 1: matou um lobo']; estado.aplica(E, 'vestir', [['item', j, 'uso', 'poe', None] for j, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso') == uso] + [['item', i, 'uso', 'poe', uso]], quem=[pid]); E['gente'][pid]['marca']['laco'] = {i: dict(n=40, grau=3, forte=4)}
+            if proprio and outra: R[f'{nm}: outra peça não serve de reforço'] = 'o reforço' in (linha(E, 'oficio', f'{outra} reforca={i}')[1] or '')
+            m0 = prata(E); novo = None
+            for _ in range(10):                             # até o dado dizer sim
+                descansa(E, pid); por = linha(E, 'oficio', f'{ordem} reforca={i}')[1]
+                if por: break
+                for _ in range(12):
+                    if not oficio.obras_de(E, pid): break
+                    descansa(E, pid); linha(E, 'oficio', 'continua')
+                if i not in E['itens']['itens']: novo = E['itens']['itens'].get(f"i{E['itens']['seq']:04d}"); break
+            q = novo or {}; h = f'{nm}{"" if proprio else ", sem nome próprio"}'; lc = E['gente'][pid]['marca'].get('laco') or {}
+            R[f'{h}: sobe, com o nome, a história, o efeito por escolher e o lugar no corpo'] = q.get('cat', 0) >= 1 and q.get('nome') == ('Teimosa' if proprio else velho.replace('Comum', T.CATS[q.get('cat', 0)])) and q.get('historia', [''])[0] == 'Dia 1: matou um lobo' and (q.get('efeitos_livres') or 0) >= 1 and q.get('uso') == uso
+            R[f'{h}: o laço passa ao grau 2 da peça nova, a velha some, e a prata é a mesma'] = list(lc) == [q.get('id')] and lc[q['id']]['grau'] == 2 and prata(E) == m0 and not estado.valida(E)
+    return _fim('BA13 O REFORÇO', R)
+
+
+def _custo(sp, of):
+    """a matéria da encomenda, a preço de tabela"""
+    if sp.get('bem'): r, c = M.le_materia(sp['bem']); mat = alquimia.materia_leva(r, c) if of == 'alquimia' else {f'{k}:{c}': n for k, n in B.PEDRA_MATERIA.items()}
+    else: mat = oficio.materia_de(oficio.molde(sp['tipo'], sp['cat'], familia=sp.get('familia'), material=sp.get('material'), cobre=sp.get('cobre')))
+    return sum((C.base(k) or 0) * v for k, v in mat.items())
+
+
+def ba14():
+    """seis encomendas seguidas em cada lugar de povo, para cada ofício e cada mão, pelo `encomendas.pede` de verdade (quem já pediu não pede de novo, e a bolsa de quem pagou fica menor): o que elas pagam além da
+    matéria a preço de tabela, no ritmo de uma por ciclo (o intervalo mais os dias do desfecho), sem contar a obra que se perde na bancada: é o mais que se pode ganhar"""
+    E, pid = mundo(); ciclo = sum(X.INTERVALO) / 2 + sum(sum(Y['dias']) / 2 for Y in X.MODELOS.values()) / len(X.MODELOS); R = {}; diz = []; bolsas = {k: q.get('moedas') for k, q in E['gente'].items()}; dia = E['relogio']['dia']; seis = 6
+    for of in X.OFICIOS:
+        for mao in (2, 4, 8):
+            L = {}
+            for lid in sorted(k for k, l in E['lugares'].items() if l.get('pop')):
+                for k, v in bolsas.items(): E['gente'][k]['moedas'] = v
+                p = E['gente'][pid]; p['lugar'] = lid; p['maestria'].update({k: 0 for k in X.OFICIOS}); p['maestria'][of] = mao; p['marca']['encomendas'] = dict(L=[], prox=0); g = 0
+                for i in range(seis):
+                    E['relogio']['dia'] = dia + 20 * i; E['mundo']['caixa'] = {}
+                    if not quieto(encomendas.pede, E, pid): break
+                    x = encomendas._m(E, pid)['L'][0]; g += max(0, x['prata'] - _custo(x['pede'], of)); E['gente'][x['de']]['moedas'] -= x['prata']; E['gente'][pid]['marca']['encomendas']['L'] = []
+                L[lid] = g / seis / ciclo
+            m, topo = sum(L.values()) / len(L), max(L.values()); R[f'{of}, mão {mao}: {m:.1f} de prata por dia em média, {topo:.1f} no melhor lugar'] = m <= 2 and topo <= (4 if mao == 2 else 8)
+        diz.append(f'{of} {m:.1f} (até {topo:.1f})')
+    nome, deu, ok = _fim('BA14 A ENCOMENDA NÃO É MINA', R); return nome, deu + ' · por dia, com a mão de Lendário: ' + ' · '.join(diz), ok
+
+
 def provas(n=200):
     out = []
-    for f in (ba1, ba2, ba3, ba4, ba5, ba6, ba7, ba8, ba9, ba10, lambda: ba11(n)):
+    for f in (ba1, ba2, ba3, ba4, ba5, ba6, ba7, ba8, ba9, ba10, ba12, ba13, ba14, lambda: ba11(n)):
         try: out.append(f())
         except SystemExit as e: out.append((getattr(f, '__name__', 'BA').upper(), f'QUEBROU: {e}', False))
         except Exception as e: import traceback; out.append((getattr(f, '__name__', 'BA').upper(), f'QUEBROU: {type(e).__name__}: {e} · {traceback.format_exc().splitlines()[-3].strip()[:200]}', False))

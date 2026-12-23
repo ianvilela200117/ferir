@@ -1447,6 +1447,7 @@ def ordem(S, f, acao, pal):
         o.update(feitico=k, sempre='sempre' in fl, osso='osso' in fl, campo=next((x for x in fl if x in ('neblina', 'lama')), None), dominio='dominio' in fl)
     elif acao == 'atirar': import bancada; bancada.le_ordem(S, f, cab, o)      # (a bancada inteira) o frasco
     elif acao == 'beber':
+        import bancada; cab = bancada.o_gole(f, cab)      # (a bancada inteira) a poção como se fala: "poção de fôlego", "folego"
         if len(cab) != 1: sys.exit(f'beber o quê? {f["nome"]} leva: {", ".join(_leva(f)) or "nenhuma poção"}')
         b = cab[0]; n = b.partition(':')[0]
         if n in TM.NAO_SE_BEBE: sys.exit(f'{TM.NAO_SE_BEBE[n]}')
@@ -1455,6 +1456,7 @@ def ordem(S, f, acao, pal):
         o['bem'] = b
     else:
         es = [(i, e) for i, e in enumerate(f.get('encantos') or []) if e['carregado'] and not e['dorme']]
+        import bancada; cab = bancada.o_encanto(es, cab)      # (a bancada inteira) a pedra como se fala: "a pedra de seta", "pedra seta"
         if cab: es = [(i, e) for i, e in es if _sem_acento(' '.join(cab)) in _sem_acento(e['nome']) or _sem_acento(' '.join(cab)) in ('arma', 'escudo', 'armadura') and _sem_acento(' '.join(cab)) in _sem_acento(e['nome'] + ' ' + _tipo(S, e))]
         if not es: sys.exit(f'{f["nome"]} não tem encanto pronto' + (f' em "{" ".join(cab)}"' if cab else '') + ' (o encanto sai uma vez por luta; a peça que dorme não solta)')
         i, e = es[0]; _confere_feitico(S, f, e['feitico'], o); o['encanto'] = i
@@ -1464,7 +1466,7 @@ def ordem(S, f, acao, pal):
 def _tipo(S, e): return S['itens'][e['item']].get('tipo', '') if isinstance(e['item'], str) else e['item'].get('tipo', '')
 
 
-def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0] + ['elixir:' + x['id'] for x in f.get('elixires') or []]
+def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0 and b.partition(':')[0] not in TM.NAO_SE_BEBE] + ['elixir:' + x['id'] for x in f.get('elixires') or []]
 
 
 def _confere_feitico(S, f, k, o):

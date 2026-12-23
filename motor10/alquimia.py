@@ -340,7 +340,7 @@ def main(a=None):
     elif pos[0] == 'larga': out = oficio.larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual leva largar', 'larga o0001'))['texto']
     elif pos[0] == 'beber': out = beber(E, pid, pos[1], alvo=op.get('alvo'), mid=op.get('maldicao') or op.get('atributo'))['texto']
     elif pos[0] == 'lamina': out = lamina(E, pid, pos[1] if len(pos) > 1 else None, cat=op.get('cat'), dono=op.get('dono'))
-    elif pos[0] == 'oleo': import bancada; out = bancada.passa_oleo(E, pid, pos[1] if len(pos) > 1 else None, pos[2] if len(pos) > 2 else None, cat=op.get('cat'))      # (a bancada inteira)
+    elif pos[0] == 'oleo': import bancada; tp_, ar_, ct_ = bancada.o_oleo(E, pid, pos[1:]); out = bancada.passa_oleo(E, pid, tp_, ar_, cat=op.get('cat', ct_))      # (a bancada inteira)
     elif pos[0] == 'jornal': out = oficio.jornal(E, pid, int(pos[1]), oficio='alquimia')['texto']
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da botica, de 0 ({W.BOTICAS[0]}) a {len(W.BOTICAS) - 1} ({W.BOTICAS[-1]}), ou "nada"', 'botica 1 "como foi"')
