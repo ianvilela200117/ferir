@@ -3227,8 +3227,9 @@ def _hoje_nao(S, f, k, n, quando, quem=None, alvo=None, **x):
         return None
     c = quem
     if quando != 'aliado_caiu' or not c or c is f or c['estado'] != 'caido' or L.dist(f, c) > n['casas'] or f.get('uni_hoje') and f['uni_hoje'] != c['nome'] and any(o['nome'] == f['uni_hoje'] and o['estado'] == 'pe' for o in S['L']) or unica.luta_pode(S, f, k, n): return None
-    unica.luta_gasta(S, f, k, n); ds = [L.D.d(20) + n['morte_mais']]
-    if ds[0] < T.MORTE_CD and n['rola_de_novo']: ds.append(L.D.d(20) + n['morte_mais'])
+    import habilidade; mais = n['morte_mais'] + habilidade.teima(c)      # (a equipe, catálogo) a Teima do caído vale também neste dado
+    unica.luta_gasta(S, f, k, n); ds = [L.D.d(20) + mais]
+    if ds[0] < T.MORTE_CD and n['rola_de_novo']: ds.append(L.D.d(20) + mais)
     ok = ds[-1] >= T.MORTE_CD; c['morte'][0 if ok else 1] += 1; c['uni_hoje_por'] = f['nome']; L.diz(S, f"  {f['nome']}: HOJE NÃO: o dado de {c['nome']} contra a morte, {' e depois '.join(map(str, ds))} contra {T.MORTE_CD}: {'agarra-se' if ok else 'escorrega'}")
     return None
 

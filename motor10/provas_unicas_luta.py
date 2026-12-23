@@ -312,7 +312,7 @@ def nao_cresce(m):
     """(a equipe, catálogo) o que não se sente da Recebida à Plena: nas que se usam (a passiva não), a Plena rende pelo menos 3 pontos a mais, ou dá um uso a mais. O motivo, ou None"""
     k = m['k']; o = U.HABS[k]
     if o['quando'] == 'passiva' or k in CRESCE_FORA: return None
-    a, z = (U.numeros_luta(o, g) for g in (0, 2)); x, y = m['p']; vezes = lambda n: (n.get('usos') or 0) * (n.get('golpes') or 1)      # (a que pega um segundo homem vale um uso a mais)
+    a, z = (U.numeros_luta(o, g) for g in (0, 2)); x, y = m['p']; vezes = lambda n: (n.get('usos') or 1) * (n.get('golpes') or 1)      # (a que pega um segundo homem vale um uso a mais; a que não conta usos, como o Troco, conta os golpes)
     return None if vezes(z) > vezes(a) or y - x >= CRESCE - 1e-9 else f'{k} não cresce ({x:+.1f} na Recebida, {y:+.1f} na Plena)'
 
 
