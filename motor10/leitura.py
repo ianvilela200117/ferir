@@ -585,9 +585,9 @@ def _agiu(S, f):
     return f"  ({f['nome']} já agiu nesta rodada: a ordem vale na próxima" + (f"; antes dela ainda age{'m' if len(antes) > 1 else ''} {_junta(antes)}" if antes else '') + ')'
 
 
-def _desenha(S, blocos, ler, n, m, passa=0):
-    """a tela com o texto do que a ordem faz em n letras e m linhas de ordem por comandado. `passa`: os bytes que ainda sobram com tudo encolhido: a linha "também" perde as ordens que menos rendem (as saídas,
-    nunca) e diz quantas"""
+def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
+    """a tela com o texto do que a ordem faz em n letras e m linhas de ordem por comandado (`avisa`: com o "não agora" e o "valem sozinhas"). `passa`: os bytes que ainda sobram com tudo encolhido: a linha
+    "também" perde as ordens que menos rendem (as saídas, nunca) e diz quantas"""
     L = _lt(); out = [ler] if ler else []; com_outros = len(L.de_pe(S, 'A')) > 1
     if S['r'] == 0: out.append('(tira e leva: a média até você poder mandar de novo, sem contar o que eles ainda não mostraram)')
     for b in blocos:
@@ -598,8 +598,8 @@ def _desenha(S, blocos, ler, n, m, passa=0):
         tambem = [(f"`{o['ordem']}`" + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
         while passa and tam() > cabe and not all(s for _, s in tambem): tambem.pop(max(i for i, (_, s) in enumerate(tambem) if not s)); foram += 1
         if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
-        if b['nao'] and n: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
-        if b['soz'] and n: out.append('  valem sozinhas: ' + _corta(' · '.join(b['soz']), TL.SOZINHAS_BYTES))
+        if b['nao'] and avisa: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
+        if b['soz'] and avisa: out.append('  valem sozinhas: ' + _corta(' · '.join(b['soz']), TL.SOZINHAS_BYTES))
     if n and any(not a.get('controla') and a['papel'] != 'guarda' for a in L.de_pe(S, 'A')): out.append('  os outros: `grupo: atacar` · `grupo: segurar` · `grupo: recuar`')
     return out
 
@@ -608,11 +608,11 @@ def _cabe(S, blocos, ler, gasto):
     """a tela que cabe no que sobra dos bytes do celular (`gasto`: o que o registro e o quadro já tomaram): o texto encolhe, depois as linhas, até caber, e nunca ficam menos de três ordens; a que não coube vai na
     linha "também" com a ordem exata. As ordens só saem dessa linha se é isso que faz a tela caber"""
     tam = lambda x: len('\n'.join(x).encode()); out = []
-    for n, menos in zip(TL.TEXTO, TL.TEXTO_LINHAS):          # encolhe primeiro o texto, e só depois tira linhas
+    for n, menos, avisa in TL.TEXTO:                         # encolhe primeiro o texto, e só depois tira linhas
         for m in range(TL.LINHAS, menos - 1, -1):
-            out = _desenha(S, blocos, ler, n, m)
+            out = _desenha(S, blocos, ler, n, m, avisa)
             if gasto + tam(out) <= TL.TELA: return out
-    curto = _desenha(S, blocos, ler, 0, TL.MINIMO, gasto + tam(out) - TL.TELA)
+    curto = _desenha(S, blocos, ler, n, m, avisa, gasto + tam(out) - TL.TELA)
     return curto if gasto + tam(curto) <= TL.TELA else out
 
 
