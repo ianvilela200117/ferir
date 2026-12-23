@@ -11,14 +11,14 @@ Este arquivo existe só enquanto a obra não acaba. Quando ela acabar, ele é ap
 ## O que está pronto neste ramo
 - A etapa inteira: a forja de quatro partes, o peso novo, os povos, a matéria Rara (a feira rara e o contrato), o mundo mágico (a Maré, as poções, 37 variantes de classe, 11 berços), as 24 Artes, as 359 únicas, as 33 builds, as ORDENS DE AGORA, a economia, a entrada (`etapa310.py`), a oferta enxuta e os quatro livros.
 - A revisão: 51 defeitos achados, todos consertados em quatro frentes, e cada conserto conferido por outra pessoa (`projeto/etapa_310/revisao_achados.json`).
-- Da equipe, já montado: a bancada inteira (`bancada.py`, `encomendas.py`, `cozinha.py`) e a segunda leva de feitiços (`tabelas_feiticos.py`, `magia_cena.py`, `tempero.py`, `leva_magia.py`).
+- Da equipe, **as treze frentes já estão juntas neste ramo** (código, prova e regra; as linhas de cada uma no `etapa310.FRENTES` e no `tabelas_mundo.MODULOS`): a bancada (conferida), a porta, o nome na lâmina, o duelo, o ladino (sombra), o veio da única, a leitura da luta, as habilidades novas e os gestos, o catálogo das únicas, a técnica que evolui, a magia, o céu e os acertos.
+- Os quatro livros já contam tudo isso (REGRAS, capítulos 40 a 48; MUDANCAS; LEIA; GUIA).
 
-## O que está sendo montado (a equipe)
-O contrato é o `projeto/etapa_310/DESENHO_EQUIPE.md`, uma seção por frente: 1 bancada (por conferir) · 2 porta · 3 nome · 4 duelo · 5 sombra · 6 veio · 7 leitura · 8 novas · 9 catálogo · 10 evolui · 11 magia (terminar) · 12 céu · 13 acertos.
-Cada frente tem um construtor e um conferente, numa árvore de trabalho própria (fora do GitHub até ser junta). **Se a sessão cair, o que não foi junto neste ramo se perde: a frente que faltar fica de fora, ou se refaz pelo contrato.** O que entrou está em `etapa310.FRENTES` e tem o `provas_<frente>.py` dele.
+## O que está em curso (a equipe)
+O contrato é o `projeto/etapa_310/DESENHO_EQUIPE.md`, uma seção por frente. Cada frente tem um construtor e, depois, um conferente que tenta derrubar e conserta, numa árvore de trabalho própria (fora do GitHub até ser junta). **Se a sessão cair, o que falta é só a conferência das frentes que ainda não a tiveram: o que está aqui já funciona, e a bateria do item 2 diz se algo quebrou.**
 
 ## O que falta, nesta ordem
-1. **Juntar as frentes** que ficarem prontas (a união em `etapa310.FRENTES` e `tabelas_mundo.MODULOS`; os livros: os `projeto/etapa_310/regra_<frente>.md` entram no REGRAS como capítulos 40 em diante, e no MUDANCAS, LEIA e GUIA).
+1. **Juntar os últimos consertos** dos conferentes, se a sessão ainda os tiver; senão, seguir.
 2. **A bateria inteira com N=300**, de dentro de `motor10/`. Falhas ANTIGAS, que já existiam antes da etapa e não são dela: provas M10, provas_habilidades HB1, provas_dons DN1, provas_ano AN5 e AN7 (acaso).
 3. **Refazer a entrada numa cópia do save** e conferir a saída (`saidas/entrada_310.txt`): a prata do mundo igual, o estado inteiro, a segunda vez recusa; nascer pelo caminho do jogador e tocar uma luta pela linha de comando.
 4. **Levar ao save, na mão do Mestre, de dentro de `motor10/`, nesta ordem:**
