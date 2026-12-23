@@ -62,6 +62,8 @@ def a_beber(E, pid, pos):
     dita = [k for k in tem if acha_bem([k], quer)]; elix = {i: it for i, it in E['itens']['itens'].items() if it.get('tipo') == 'elixir' and it.get('dono') == pid}
     if not dita: dita = [i for i, it in elix.items() if a in (sem_acento(it['nome']), sem_acento(M.POCAO_NOME.get(it.get('pocao'))), sem_acento(it.get('pocao')))]
     if len(dita) == 1: return ['beber', dita[0]]
+    if dita and dita[0] in ca: return ['beber', M.le_materia(dita[0])[0]]      # ("poção de cura", e leva a Comum e a Rara: a recusa da botica diz as categorias que ele leva)
+    if dita: sys.exit(f'{p["nome"]} leva mais de um "{quer}": diga qual pelo número (' + ', '.join(f"{elix[i]['nome']}, {i}" for i in dita) + '). Nada mudou.')
     if not dita and M.le_materia(pos[1])[0] not in M.POCOES and sem_acento(pos[1]) != 'remedio':
         leva = ', '.join([quantos(ca[k], k) for k in tem] + [it['nome'] + f' ({i})' for i, it in elix.items()])
         sys.exit(f'{p["nome"]} não leva "{quer}"' + (f' (leva: {leva})' if leva else ': não há poção nenhuma na carga') + '. Nada mudou.')
@@ -407,6 +409,11 @@ def pedra_pede(E, pid, f, cat, com=None):
     if oficio.banca(E, p['lugar'], 'encanto') is None: sys.exit(f"{E['lugares'][p['lugar']]['nome']} não tem mesa de runas: não se grava aqui")
     s = encanto._quem_sabe(E, pid, f, com)
     return c, s, {M.materia(k, c): n for k, n in B.PEDRA_MATERIA.items()}, O.blocos(c)
+
+
+def pedra_convida(p):
+    """(encanto.ver) quem sabe um feitiço que se guarda em pedra lê aqui que ela existe, com a ordem pronta"""
+    f = next((k for k in B.PEDRA_DE if k in (p.get('feiticos') or [])), None); return f", ou solto, em pedra que qualquer um usa (`encanto.py pedra {f} {T.CATS[B.PEDRA_DE[f]]}`)" if f else ''
 
 
 def grava_pedra(E, pid, f, cat, com=None, blocos=None, so_conta=False, fogo=None):

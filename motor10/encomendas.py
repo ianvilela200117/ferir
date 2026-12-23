@@ -85,6 +85,11 @@ def _peca_de(E, mod, of, de, cat, pid=None):
     return dict(d, cat=cat)
 
 
+def _da_receita(q, r):
+    """o que se pede é mesmo a obra da receita falada? (quem grava o raio com a ajuda de outro não ouve o pedido da pedra: ouve o do amuleto, e a frase da receita cala)"""
+    return M.le_materia(q['bem'])[0] in (r['q'], f"pedra de {r['q']}") if q.get('bem') else q['tipo'] == r['tipo'] and (q['tipo'] == 'escudo' or r['q'] in (q.get('familia'), q.get('material')))
+
+
 def _valor(q):
     import tabelas_mercado as C
     if q.get('bem'): return C.base(q['bem']) * q['n']
@@ -123,7 +128,7 @@ def pede(E, pid, escolha=None):
         v = _paga(s)
         if v <= bolsa or c == 0: sp = s; paga = min(v, bolsa) if bolsa >= v * X.PAGA_MIN else 0; break
     if not sp: return None
-    fr = frentes.todas(E).get(mais.get('frente')); nomes = dict(de=q['nome'], alvo=_nome(E, mais.get('alvo')) if mais.get('alvo') else '', frente=fr['nome'] if fr else '', fato=mais.get('fato') or ''); falada = _receita_falada(p) if mod == 'nome' else None
+    fr = frentes.todas(E).get(mais.get('frente')); nomes = dict(de=q['nome'], alvo=_nome(E, mais.get('alvo')) if mais.get('alvo') else '', frente=fr['nome'] if fr else '', fato=mais.get('fato') or ''); falada = _receita_falada(p) if mod == 'nome' else None; falada = falada if falada and _da_receita(sp, falada[1]) else None
     hoje = _dia(E); reg = dict(id=f"h{hoje}", mod=mod, de=de, lugar=q['lugar'], pede=sp, prata=paga, ate=hoje + X.RESPOSTA + Y.get('prazo', X.PRAZO), fase='aberta', **{k: v for k, v in mais.items() if v and k != 'fato'})
     base = dict(m, quem=((m.get('quem') or []) + [de])[-12:]); olha = max((p['atributos'].get('Empatia') or 50), (p['atributos'].get('Percepção') or 50)) >= X.MARCA_OLHAR
     motivo = f"{Y['titulo']}. {_Mai(Y['conta'].format(**nomes))}" + ('; mas o olhar diz que a porta não é a dessa pessoa' if mod == 'gazua' and olha else '')

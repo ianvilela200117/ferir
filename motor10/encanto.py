@@ -217,7 +217,7 @@ def poe_runas(E, lid, nivel, como=''):
 def ver(E, pid):
     p = E['gente'][pid]; lid = p['lugar']; v = oficio.banca(E, lid, 'encanto'); L = []
     if estado.fora(E, pid): return []
-    if v is not None: L.append(f"**{E['lugares'][lid]['nome']}:** {oficio.nome_banca('encanto', v)} · faz-se foco e amuleto (`encanto.py pede amuleto Comum`) e grava-se feitiço em peça (`encanto.py gravar ITEM FEITICO`)")
+    if v is not None: L.append(f"**{E['lugares'][lid]['nome']}:** {oficio.nome_banca('encanto', v)} · faz-se foco e amuleto (`encanto.py pede amuleto Comum`) e grava-se feitiço em peça (`encanto.py gravar ITEM FEITICO`)" + __import__('bancada').pedra_convida(p))      # (a bancada inteira) ... ou em pedra, se ele sabe um que se guarde nela
     if oficio.mao(p, 'encanto') or oficio.bancada(p, 'encanto'): L.append(f"Mão de encanto: {T.MAESTRIAS[oficio.mao(p, 'encanto')]} ({tantos(oficio.bancada(p, 'encanto'), 'bloco')} de runas)")
     for oid, o in oficio.obras_de(E, pid).items():
         if o.get('oficio') == 'encanto': L.append(f"Obra aberta {oid}: {oficio._nome_obra(E, o)}, {o['blocos']} de {o['pede']} blocos (`encanto.py continua {oid}`)")
