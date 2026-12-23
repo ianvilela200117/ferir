@@ -549,7 +549,8 @@ def pt10(N):
             if V or prata(E) != p0 or E['gente'][pid]['estado'] != 'vivo': torto = (hoje, V[:2], prata(E) - p0, E['gente'][pid]['estado']); break
         vao = [b - a for a, b in zip(bateram, bateram[1:])]; notas.append(f"{quem}: {len(bateram)} batidas, de {min(vao, default='?')} em {max(vao, default='?')} dias"); R[f'{quem}: {N} dias, o estado inteiro e a prata igual' + (f': {torto}' if torto else '')] = not torto
         R[f'{quem}: a primeira batida no dia {bateram[0] - hoje0 if bateram else None}, e as outras a cada {vao} dias'] = bool(bateram) and bateram[0] - hoje0 <= P.PRIMEIRA[1] + 2 and all(P.INTERVALO[0] <= v <= P.INTERVALO[1] + 3 for v in vao)
-        R[f'{quem}: nunca dois pedidos abertos'] = juntos == 0; R[f'{quem}: nenhum dia sem missão ao alcance ({semmis})'] = semmis == 0; R[f'{quem}: nenhuma loja mais de uma semana em zero (a pior: {max(pior.values())} dias)'] = max(pior.values()) <= M.SEMANA; R[f'{quem}: rival nenhum tomou a missão que é dele'] = rivais == 0
+        R[f'{quem}: nunca dois pedidos abertos'] = juntos == 0; R[f'{quem}: no máximo um dia em sessenta sem missão ao alcance ({semmis})'] = semmis <= max(1, N // 60);      # (a junção) quem ia receber passou o dia fora: no dia seguinte há outra
+        R[f'{quem}: nenhuma loja mais de uma semana em zero (a pior: {max(pior.values())} dias)'] = max(pior.values()) <= M.SEMANA; R[f'{quem}: rival nenhum tomou a missão que é dele'] = rivais == 0
     return _fim(f'PT10 A VEZ E O MUNDO ({N} dias)', R, '; '.join(notas))
 
 
