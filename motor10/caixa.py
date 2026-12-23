@@ -67,6 +67,13 @@ def quita(E):
         t['respondidas'].append(dict(n=q.get('n'), texto=q['texto'], cod=str(x['fim']), opcao=f"{x['opcoes'].get(x['fim'], 'resolvido')} (já valeu)"))
 
 
+def do_morto(E):
+    """(a equipe, a estrada) a cadeira mudou de dono (cria.py): o que se pedia a quem morreu sai da caixa, sem efeito nenhum. O desafio a Marta esperava a estranha que nasceu depois, apostando a lança da morta, e o sim caía no corpo"""
+    ab = abertos(E); t = E['turno']; fora = {k for k, _ in ab}
+    if ab: estado.aplica(E, 'caixa', [['mundo', 'caixa', k, 'fim', 'poe', x['padrao']] for k, x in ab], texto=f"o que se pedia a quem morreu sai da caixa: {', '.join(sorted(fora))}")
+    t['perguntas'] = [q for q in t['perguntas'] if q.get('caixa') not in fora]
+
+
 def vence(E, xid, forcado=False):
     """o prazo venceu (ou a caixa encheu): vale o padrão. Se o padrão não cabe mais (faltou a prata, a coisa), vale só o custo dele na opinião."""
     x = E['mundo']['caixa'][xid]
@@ -111,7 +118,9 @@ def mesa(E):
 def recusa_fecha(E):
     if not tem(E) or not estado.eu(E) or E['gente'][estado.eu(E)]['estado'] != 'vivo': return []      # (a equipe, a estrada) o pedido feito a quem morreu não vira pergunta: o prazo o leva
     hoje = E['relogio']['dia']; ligadas = {q.get('caixa') for q in E['turno']['perguntas']}
-    return [f"o pedido {xid} da caixa vence {'hoje' if x['prazo'] <= hoje else 'amanhã'} e não está nas perguntas abertas: `caixa.py pergunta {xid}`" for xid, x in abertos(E) if x['prazo'] <= hoje + 1 and xid not in ligadas]
+    dito = {r['texto'][1:].split(']')[0]: r['cod'] for r in E['turno'].get('respondidas', []) if r['texto'].startswith('[cx')}      # (a equipe, a estrada) o jogador já respondeu, e ninguém cumpriu: a resposta sumia com o turno, e no prazo o mundo lia "calou"
+    return [f"o jogador já respondeu ao pedido {xid} ({dito[xid]}), e falta cumprir: `caixa.py responde {xid} {dito[xid] if dito[xid] in x['opcoes'] else 'LETRA'}` (se já não cabe, `caixa.py pergunta {xid}` pergunta de novo)" if xid in dito
+            else f"o pedido {xid} da caixa vence {'hoje' if x['prazo'] <= hoje else 'amanhã'} e não está nas perguntas abertas: `caixa.py pergunta {xid}`" for xid, x in abertos(E) if (x['prazo'] <= hoje + 1 or xid in dito) and xid not in ligadas]
 
 
 if __name__ == '__main__':

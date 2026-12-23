@@ -243,7 +243,7 @@ def abre_ef(E, F):
             ef += dons.fama(E, pid, TF.FAMA_CAMADA); L.append('os da casa contam a história: a fama sobe')
     elif k == 1:
         lo, quem = onde_heranca(E, F)
-        L.append(f"A SEGUNDA CAMADA: {F['heranca']['nome']} está " + (f"com {_nm(E, quem)}, " if quem else '') + (estado.em(E, lo) if lo in E['lugares'] else 'perdida'))
+        L.append(f"A SEGUNDA CAMADA: {F['heranca']['nome']} {'estão' if F['heranca'].get('tipo') in ('selo', 'tumulo') else 'está'} " + (f"com {_nm(E, quem)}, " if quem else '') + (estado.em(E, lo) if lo in E['lugares'] else 'perdida'))
     elif k == 2:
         q = inimigo(E, F); g = E['gente'].get(q) or {}
         L.append(f"A TERCEIRA CAMADA: o herdeiro do erro tem nome: {g.get('nome', q)}" + (f", {estado.em(E, g['lugar'])}" if g.get('estado') == 'vivo' else ' (e já morreu)') + (f" ({F['titulos'][F['ativo']]})" if F.get('titulos') else ''))

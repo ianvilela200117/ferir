@@ -504,7 +504,7 @@ def reabre(E, mesmo=False):
 def _deixa_cadeira(E, mortos):
     """o que morreu sem herdeiro sai da cadeira do jogador (a vida segue com um estranho)"""
     if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos] + [['pessoa', k, 'herdeiro', 'poe', None] for k in mortos if E['gente'][k].get('herdeiro')],      # (turno 53) o herdeiro morto também sai
-                             texto='o personagem morto sai da cadeira do jogador'); __import__('encomendas').orfas(E)      # (a bancada inteira) o pedido que esperava a resposta dele sai da caixa
+                             texto='o personagem morto sai da cadeira do jogador'); __import__('encomendas').orfas(E); __import__('caixa').do_morto(E)      # (a bancada inteira) o pedido que esperava a resposta dele sai da caixa
 
 
 def _familia_diz(E, lacos):
@@ -562,7 +562,7 @@ def herda(E):
     if p.get('casa') and E['gente'][h].get('casa') != p['casa']: ef.append(['pessoa', h, 'casa', 'poe', p['casa']])
     ef += [['pessoa', eu, 'herdeiro', 'poe', None], ['pessoa', eu, 'jogador', 'poe', None], ['pessoa', h, 'jogador', 'poe', True]]
     estado.aplica(E, 'heranca', ef, onde=E['gente'][h]['lugar'], quem=[h], texto=f"{E['gente'][h]['nome']} herda de {p['nome']}: a casa, {len(fica)} peças, e os amigos e os inimigos dele")
-    __import__('encomendas').orfas(E)                       # (a bancada inteira) o pedido que esperava a resposta do morto sai da caixa; a obra entregue segue o caminho dela
+    __import__('encomendas').orfas(E); __import__('caixa').do_morto(E)                       # (a bancada inteira) o pedido que esperava a resposta do morto sai da caixa; a obra entregue segue o caminho dela
     if mat: frentes.nemesis(E, h, mat if mat in E['gente'] else f"esp:{mat}@{onde}", onde or E['gente'][h]['lugar']); L.append(f"Quem matou {p['nome']} vira o nêmesis da casa.")
     return f"O jogo segue com {E['gente'][h]['nome']} ({estado.em(E, E['gente'][h]['lugar'])})." + (' ' + ' '.join(L) if L else '')
 
