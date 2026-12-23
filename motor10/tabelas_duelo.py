@@ -65,6 +65,7 @@ HOMENS = (0, 3)            # os homens (ou os goblins) que traz, tirados do band
 ALVO = 0.40                # ... para vencer com esta chance (a volta dele vence de 35 a 50% das vezes)
 ALVO_FOLGA = 0.05          # ... e para de juntar quando chega a tanto disto
 SOBRA = 0.55               # gente demais (mais que esta chance dele): então vem sozinho, e mais bem armado
+MAL_SARADO = (0.85, 0.7, 0.55, 0.4)      # sozinho e ainda assim demais (mais que SOBRA): vem antes de sarar, com esta fração do PV, até chegar perto do alvo
 VESTE = 2                  # a arma e a armadura com que ele volta: até esta categoria (2 é o Raro), e nunca acima da que o personagem usa (quem ficou forte de verdade deixa os velhos inimigos para trás)
 NOVATO = 4                 # o nível do homem mais fraco que ele junta (os outros são os da estrada: o nível de lá)
 ENSAIOS_VOLTA = 24         # as lutas de ensaio que apontam com quantos homens e com que armas ele vem...
