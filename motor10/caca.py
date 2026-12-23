@@ -631,7 +631,9 @@ def _risco(E, pid, enc):
     if enc.get('toca'): import criaturas; B = criaturas.toca(E, s['ermo'], enc['n'])
     else: B = bichos.bando(enc['especie'], estado.sorte_fixa(E, f"porta|bando|{enc['especie']}"), n=enc['n'])
     for b, fd in zip(B, enc.get('feridos') or []): b['pv'] = fd['pv']; b['feridas'] = [list(x) for x in fd['feridas']]
-    return __import__('porta').conta_do_encontro(E, pid, B, s.get('com') or (), ini, surp, tempo=['escuro'] if enc.get('escuro') else None, aberto=True)
+    import porta, masmorra; vs = [v for v in ('alto',) if posicao(enc)[1]]; tiro = 'longe' in inis and (masmorra._de_tras(E, pid) or porta._fere(E['gente'][pid]))      # quem atira (ou lança) e viu primeiro abre de longe, e do alto se pode: do meio o javali matava a arqueira em 30 de 100; de longe e do alto, em 2, e a tela só dizia o 30
+    if tiro: x = porta.conta_do_encontro(E, pid, B, s.get('com') or (), 'longe', surp, lugar=dict(K.VANTAGENS[v] for v in vs), tempo=['escuro'] if enc.get('escuro') else None, aberto=True); return x.replace('A CONTA, com', f"A CONTA, abrindo com `caca.py atacar inicio=longe{' vantagem=alto' if vs else ''}`, com", 1)
+    return porta.conta_do_encontro(E, pid, B, s.get('com') or (), ini, surp, tempo=['escuro'] if enc.get('escuro') else None, aberto=True)
 
 
 def _le_encontro(E, pid, enc, restam):

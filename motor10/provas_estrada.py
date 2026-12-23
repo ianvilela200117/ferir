@@ -334,7 +334,7 @@ def et17():
 
 def et18():
     """(o jogador de guerra) a mesma conta em toda tela: a pergunta do pedido e a caixa; a caça também diz a conta e a fuga em cem, e o dado foge nessa medida; o jeito da técnica sai uma vez só"""
-    import batida, caca, caixa, evolui, leitura, turno
+    import batida, caca, caixa, evolui, leitura, masmorra, turno
     R = {}; E, pid = mundo(); de, al = [k for k, g in sorted(E['gente'].items()) if g['estado'] == 'vivo' and k != pid][:2]; lid = E['gente'][pid]['lugar']; dia = E['relogio']['dia']; pc = lambda t: re.findall(r'\d+%', t)
     L = dict(id='b1', xid='cx9001', mod='divida', onde=lid, desde=dia, ate=dia + 9, fase='pedida', ev0=0, de=de, alvo=al, valor=20, contra=30, paga=3); ops = batida._opcoes(E, pid, L)
     E['mundo'].setdefault('caixa', {})['cx9001'] = dict(de=de, pede='x', prazo=dia + 3, opcoes=ops, padrao='c', motivo=batida._motivo(E, pid, L), desde=dia, fim=None); E['gente'][pid]['marca']['porta'] = dict(E['gente'][pid]['marca'].get('porta') or {}, L=L)
@@ -345,6 +345,11 @@ def et18():
     try:
         for viu in ('bicho', 'caçador'):
             enc = dict(especie='lobo', n=1, viu=viu, margem=2, persegue=True, escuro=False); E['gente'][pid]['marca']['caca'] = dict(ermo=er, casa=E['gente'][pid]['lugar'], quer='caça', alvo=None, restam=1, com=[], fase='encontro', encontro=enc); t = str(caca._le_encontro(E, pid, enc, 1)); R[f'na caça, quando viu {viu}, a conta vem antes'] = 'A CONTA, com o corpo de agora' in t
+            if viu == 'caçador':
+                E['gente'][pid]['pv'] = estado.pv_max(E['gente'][pid]); velho = masmorra._de_tras; masmorra._de_tras = lambda E, k: True
+                try: x = str(caca._le_encontro(E, pid, dict(enc, margem=20), 1)); y = str(caca._le_encontro(E, pid, dict(enc, margem=0), 1))
+                finally: masmorra._de_tras = velho
+                R['quem atira lê a conta de abrir longe, e do alto quando pode'] = 'atacar inicio=longe vantagem=alto`, com o corpo' in x and 'atacar inicio=longe`, com o corpo' in y and 'inicio=longe`' not in t
             m = re.search(r'contra (\d+), (\d+)% de escapar', t)
             if viu == 'bicho':
                 import teste
