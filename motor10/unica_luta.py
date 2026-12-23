@@ -3350,7 +3350,10 @@ def decide(S, f, o, pagou):
     _volta_antes(S, f, o)
     if m: L.diz(S, f"  {f['nome']}: {m}"); L._para(S, f, f"a ordem de {f['nome']} não pôde: {m}", so_controlado=True) if minha else None; return None
     if o.get('sempre'): f.setdefault('uni_sempre', {})[k] = [o.get('alvos') or [], o.get('casa'), o.get('como')]
-    if not (n.get('acao') or 0): faz(S, f, ac); return None
+    if not (n.get('acao') or 0):
+        faz(S, f, ac)
+        if S.get('magia'): __import__('magia').sem_ordem(S, f)      # (a equipe, leitura) O MAGO NÃO ANDA SOZINHO (40.8): mandada só a única, ele ia ao inimigo bater de adaga com a vez que sobrava
+        return None
     return ac
 
 

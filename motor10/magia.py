@@ -1359,7 +1359,7 @@ def _da_vez(S, f):
 
 def _volta(S, f, txt=None):
     """a ordem de magia acabou (ou não pôde): volta a ordem de antes; a frase, se vier, para a luta. A Arte que espera em cima dela fica (a Mana que acabava levava a Arte, e não a seta)"""
-    o, cima = _da_vez(S, f); antes = o.get('antes')
+    o, cima = _da_vez(S, f); antes = o.get('antes'); antes = None if (antes or {}).get('so_chega') else antes      # (a equipe, leitura) o passo que só levava a Arte até o alvo não é ordem de ninguém
     if cima: cima['antes'] = antes
     elif antes: S['ordens'][f['nome']] = antes
     elif o.get('acao') == 'lancar' and f.get('controla'):   # (a equipe, MAGIA) O MAGO NÃO ANDA SOZINHO: quem só tinha o feitiço por ordem segura onde está (bate em quem chega), e a luta para e pergunta

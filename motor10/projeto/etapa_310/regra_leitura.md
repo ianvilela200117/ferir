@@ -59,6 +59,10 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
 
 **A ação que a única dá também lança** (a conferência do motor junto). A Hora Emprestada é da classe que lança, e a ação dela só servia para golpear: quem estava de feitiço pagava o PV e lançava as mesmas duas vezes; e as Gotas, que prometem "sem gastar a ação", perdiam o turno do rito de duas ações. Agora ela vale para o que ele mandar.
 
+**O mago não anda sozinho, também com a Arte** (entra no 40.8; a conferência do motor junto). Valia para o feitiço, e não para a Arte: solto o Dardo de Mana, ele ia ao inimigo bater de cajado com o resto da vez. Agora, sem outra ordem, quem luta de longe solta a Arte, segura onde está, e a luta pergunta. Se o alvo estava longe demais, ele anda só até a Arte alcançar. **E o alvo do feitiço que segue:** quando ele cai, a ordem `lancar ... sempre` acaba com ele, e a luta para na hora (antes, a vez seguinte ia inteira só para perguntar). O golpe, como sempre, passa ao inimigo mais perto.
+
+**A única que não gasta ação, de quem lança** (entra no 3.18; a mesma conferência). Mandada sozinha por quem está sem ordem, ela saía e o resto da vez virava golpe de adaga. Agora ele segura e a luta pergunta, e a linha já a escreve com o feitiço que vai junto: `fazer hora` e `lancar sangria em Rui sempre`. São as duas ordens de um comando só, e a conta é a das duas; quem já tem um feitiço que segue lê a única sozinha.
+
 ## 2. As linhas velhas a trocar (achar pelo texto; o número da linha anda)
 
 - **3.14, o último parágrafo:** "a escolha é do jogador: seguir, recuar, ou render-se" passa a "a escolha é do jogador: seguir, recuar, fugir (3.19) ou render-se".

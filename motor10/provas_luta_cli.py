@@ -161,7 +161,7 @@ def lc2(n):
 # ---------- LC3 largar ----------
 def lc3(n):
     P = []; r = random.Random(313); meio = fechadas = 0; diz = ''
-    for j, (m, i) in enumerate([('guarda', 0), ('forja', 1), ('nobre', 0), ('mercador', 1)][:max(2, min(4, n // 20))]):
+    for j, (m, i) in enumerate([('guarda', 0), ('forja', 1), ('nobre', 0), ('mercador', 1)]):      # (as quatro sempre: com duas, a luta acabava antes de largar, e a prova não provava nada)
         b = TB.BUILDS[m][i]
         # (a) a luta largada no meio: nada volta ao estado, e a saída diz o que ficou de fora (o PV da luta e o do save, as feridas)
         with save_de_prova(m, 'abc'[i]) as (d, pid):

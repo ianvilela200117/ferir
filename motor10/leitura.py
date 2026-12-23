@@ -266,7 +266,7 @@ def conta(S, f, ops, X=None, todas=False, reparte=1):
             except (SystemExit, Exception): o['conta'] = None
         for o in vivas:
             o['conta'] = dict.fromkeys(CONTA, 0)
-            try: Y = pickle.loads(base); L.leva(Y, [o['ordem'] if o.get('de') else f"{f['nome']}: {o['ordem']}"]); prontas[id(o)] = pickle.dumps(Y, -1)
+            try: Y = pickle.loads(base); L.leva(Y, [o['ordem'] if o.get('de') else f"{f['nome']}: {o['ordem']}"] + ([f"{f['nome']}: {o['com']}"] if o.get('com') else [])); prontas[id(o)] = pickle.dumps(Y, -1)
             except (SystemExit, Exception): o['conta'] = None
         vivas = [o for o in vivas if o['conta']]; q = max(1, len(vivas)) * volta; n1 = max(TL.PISO_PENEIRA, min(TL.PENEIRA, total // 3 // q)); anota = lambda: [o.update(nota=_nota(o['conta'], f, S)) for o in vivas if o['conta']]
         for o in vivas: passa(o, 0, n1)
@@ -368,7 +368,17 @@ def opcoes(S, f):
         k = ' '.join(str(o.get('ordem') or '').lower().split())
         if k and k in ja: continue
         ja.add(k); out.append(o)
+    com = _com_o_que(S, f, out)
+    for o in out:
+        if com and o.get('unica') and o['pode'] and str(o.get('preco')).startswith('sem gastar ação'): o['com'] = com
     return out
+
+
+def _com_o_que(S, f, ops):
+    """o feitiço que vai junto da única que não gasta ação, na linha de quem luta de longe e não segue ordem nenhuma: mandada sozinha, ela saía e a vez ficava por usar"""
+    L = _lt(); mg = _mg(); fica = next((x for x in L._fila(S, f) if not L.de_uma_vez(x)), None)
+    if not S.get('magia') or not mg.de_longe(S, f) or fica and fica['acao'] != 'segurar' and not _alvo_caiu(S, f): return None
+    fere = [o for o in ops if o['pode'] and str(o['ordem']).startswith('lancar ') and o['ordem'].endswith(' sempre')]; return min(fere, key=lambda o: '(longe' in o['faz'], default=dict(ordem=None))['ordem']
 
 
 # ---------- 5. a aberta ----------
@@ -383,12 +393,23 @@ def _como_abriu(S, e):
     return 'turno' if e['perde_turno'] else 'chao' if e['chao'] else 'preso' if _lt()._nao_anda(S, e) else 'folego' if e['fol'] <= 0 else None
 
 
+def _alvo_caiu(S, f):
+    """o nome do alvo da ordem que ele segue, se é um inimigo que já não está de pé"""
+    o = S['ordens'].get(f['nome']); e = _lt().por_nome(S, o['alvo']) if isinstance(o, dict) and o.get('alvo') else None
+    return e['nome'] if e and e['lado'] != f['lado'] and e['estado'] != 'pe' else None
+
+
 def abriu(S):
     """A ABERTA (o luta.passo chama, acabado o turno de cada um): um inimigo ao alcance de quem o jogador comanda foi ao chão, ficou tonto, preso ou sem fôlego AGORA: a luta para e diz. No máximo uma vez por
     rodada, nunca na rodada que já parou por outra coisa, e nunca se ele se levanta (ou respira) antes de alguém dos seus poder agir. Só para: não rola, não escreve no registro"""
     if S.get('ensaio') or not LIGADA: return
     L = _lt(); meus = _meus(S)
     if not meus: return
+    for m in meus:                                          # O FEITIÇO QUE SEGUE ACABA COM O ALVO DELE. Se o alvo caiu no último gesto da vez, ou por outra mão, a vez seguinte inteira ia só para perguntar: pergunta-se já
+        o = S['ordens'].get(m['nome']); q = _alvo_caiu(S, m)
+        if q and o['acao'] in ('lancar', 'fazer') and (o.get('antes') or dict(so_chega=1)).get('so_chega') and not o.get('avisou') and not m.get('canaliza') and L.inimigos(S, m):
+            o['avisou'] = True; S['paradas'].append(f"o alvo de {m['nome']} ({q}) não está mais de pé: a ordem `{L._escrita(o)}` acabou"); S['houve_parada'] = True
+        if S.get('magia') and m['turnos_n'] and L.inimigos(S, m): _mg().sem_ordem(S, m)      # o mago que gastou a ordem (a Arte, a única, a poção) e ficou sem nenhuma: a pergunta vem já, e não na vez seguinte
     for e in S['L']:
         if e['lado'] != 'B': continue
         q = _como_abriu(S, e); era = e.get('abertura'); e['abertura'] = q
@@ -587,14 +608,16 @@ def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
     foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else (_curto(o, n) if o.get('veio') and o.get('unica') and n <= TL.TEXTO[0][0] else _corta(_curto(o, n), n)) if n > 0 else ''; preco = _preco(o, n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
-    c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
+    c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" e `{o['com']}`" if o.get('com') else '') + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 
 def cabeca(S, f, ops, curta=False):
     """a linha de cima das ordens de alguém: como se escreve, o que ele faz sem ordem nova, e o que sai uma vez só (a ordem de magia e a Arte não ficam: com `sempre`, sim). A `curta`, da tela cheia, só diz o que ele faz sem ordem nova"""
     L = _lt(); H = _hb().H; q = [nm for nm, tem in (('o feitiço', any(str(o.get('ordem')).startswith('lancar ') for o in ops)), ('a Arte', any(o.get('k') in H.ARTES for o in ops))) if tem]
     uma = f"; {' e '.join(q)} {'saem' if len(q) > 1 else 'sai'} uma vez, e com `sempre` no fim {'seguem' if len(q) > 1 else 'segue'}" if q and not curta else ''; era = S['ordens'].get(f['nome']); era = era if isinstance(era, dict) else None; pos = (era or {}).get('postura') or f.get('postura')
-    mg = _mg(); segura = not era and S.get('magia') and hasattr(mg, 'sem_ordem') and mg.de_longe(S, f)      # (com a regra da MAGIA junto: quem luta de longe e está sem ordem não vai para cima, segura e pergunta)
+    cai = era and era.get('acao') != 'unica' and _alvo_caiu(S, f) and era['acao']      # o alvo da ordem não está mais de pé: o feitiço e a Arte acabam com ele (vale a de debaixo, ou nenhuma), e o golpe passa ao mais perto
+    if cai: era = era.get('antes') if cai in ('lancar', 'fazer') else era; era = None if not era or era.get('so_chega') else dict(era, alvo=None) if (_lt().por_nome(S, era.get('alvo') or '') or {}).get('estado', 'pe') != 'pe' else era
+    mg = _mg(); segura = not era and (cai == 'lancar' or S.get('magia') and hasattr(mg, 'sem_ordem') and mg.de_longe(S, f))      # (com a regra da MAGIA junto: quem luta de longe e está sem ordem não vai para cima, segura e pergunta)
     segue = 'segura e pergunta' if segura else 'ataca' if not era else 'vale a de antes' if era.get('acao') == 'unica' else f"segue `{L._escrita(era)}{' ' + pos if pos not in (None, 'firme') else ''}`"
     como = '' if curta else f"escreva `{f['nome']}: ORDEM`; "; return f"ORDENS DE AGORA, {f['nome']} ({como}sem ordem nova, {segue}{uma}):"
 

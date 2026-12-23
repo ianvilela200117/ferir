@@ -239,9 +239,9 @@ def le6(n):
 
 
 # ---------- LE7 a conta é a do motor ----------
-def _joga(b, ordem, s):
+def _joga(b, ordem, s, com=None):
     """a luta de verdade daquele ponto, com esta ordem, até ser de novo a vez dele (o feitiço longo sai no começo dela: entra): (o que ele tirou, o que perdeu, o que a ordem lhe devolveu no turno dele, se caiu, se morreu)"""
-    Y = pickle.loads(b); _semeia(s); luta.leva(Y, [f'Prova: {ordem}']); g = luta.por_nome(Y, 'Prova'); pe = [e for e in Y['L'] if e['lado'] == 'B']; vida = lambda: sum(max(0, e['pv']) for e in pe); v0, pv, t0 = vida(), g['pv'], g['turnos_n']; voltas = 2 if luta.habilidade.tem(g, 'olho_luta') and Y.get('hab') else 1; cura = 0
+    Y = pickle.loads(b); _semeia(s); luta.leva(Y, [f'Prova: {x}' for x in (ordem, com) if x]); g = luta.por_nome(Y, 'Prova'); pe = [e for e in Y['L'] if e['lado'] == 'B']; vida = lambda: sum(max(0, e['pv']) for e in pe); v0, pv, t0 = vida(), g['pv'], g['turnos_n']; voltas = 2 if luta.habilidade.tem(g, 'olho_luta') and Y.get('hab') else 1; cura = 0
     for _ in range(200):
         if Y['fim'] or g['estado'] != 'pe' or Y['fila'] and g['turnos_n'] >= t0 + voltas and Y['fila'][0] == 'Prova': break
         if not Y['fila']: luta._abre_rodada(Y); continue
@@ -264,7 +264,7 @@ def le7(n):
     def confere(rotulo, o, b):
         """cada número desta linha contra as lutas jogadas"""
         nonlocal pior, erra, linhas, mortes
-        xs = [_joga(b, o['ordem'], 910_000 + s) for s in range(q)]; nc = o['conta']['n']
+        xs = [_joga(b, o['ordem'], 910_000 + s, o.get('com')) for s in range(q)]; nc = o['conta']['n']
         for j, k in enumerate(('tira', 'leva', 'cura', 'cai', 'morre')):
             v = [x[j] for x in xs]; me = sum(v) / q; dp = (sum((x - me) ** 2 for x in v) / q) ** 0.5; vez = k in ('cai', 'morre'); erro = 3.3 * dp * (1 / q + 1 / nc) ** 0.5 + (0.03 if vez else 1); dif = abs(me - o['conta'][k] / nc); linhas += me > 0 or k in ('tira', 'leva'); pior = pior if vez else max(pior, dif); erra = max(erra, dif) if vez else erra; mortes += k == 'morre' and me > 0
             if dif > erro: R[f"{rotulo}, `{o['ordem']}`: diz que {k} {o['conta'][k] / nc:.2f}, e sai {me:.2f}"] = False
@@ -279,6 +279,9 @@ def le7(n):
     # a poção: o que devolve vem dito, o que ele leva é o que os golpes tiram, e no aperto ela sobe para o meio das saídas
     _semeia(5); S = abre([heroi(carga={'cura:0': 2})], [homem('Rui')], 'colado'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); f['pv'] = int(f['pvmax'] * 0.35); ops = leitura.conta(S, f, leitura.opcoes(S, f), todas=True); o = next(o for o in ops if o['ordem'].startswith('beber cura'))
     x = leitura.diz_conta(o); confere('a poção', o, pickle.dumps(S)); R[f'a poção diz o que devolve ("{x}")'] = bool(re.match(r'devolve uns \d+, (tira uns \d+, )?leva ', x)); R['no aperto, a poção vem com as saídas'] = any(y is o for y in leitura.arruma(S, f, ops)[0])
+    # a única que não gasta ação, de quem lança e está sem ordem: a conta é a das duas ordens da linha
+    bx = next(x for x in PB.TODAS if x[2]['nome'] == 'Sangue Pago'); _semeia(3); S2 = abre([heroi(*bx[:2])], [homem('Rui'), homem('Davi')], 'perto', quieto=False, surpresa='B'); luta.corre(S2, interativo=True); g = luta.por_nome(S2, 'Prova'); o = next((o for o in leitura.conta(S2, g, leitura.opcoes(S2, g), todas=True) if o['ordem'] == 'fazer hora' and o.get('com') and o.get('conta')), None); R['a única com o feitiço tem a conta dos dois'] = bool(o)
+    if o: confere('a única com o feitiço', o, pickle.dumps(S2))
     f['pv'] = int(f['pvmax'] * 0.9); ops = leitura.conta(S, f, leitura.opcoes(S, f), todas=True); R['fora do aperto, não há saída que passe na frente'] = not leitura.arruma(S, f, ops)[0]
     R['toda conta bate com a luta jogada'] = not any(v is False for v in R.values()); R[f'e a de morrer foi conferida onde se morre ({mortes} linhas)'] = mortes >= 4
     # cair e morrer, na linha: sozinho, quem cai perde o campo e rola a vida; quem só pode morrer lê uma coisa só
@@ -539,6 +542,19 @@ def le16(n):
     # os três primeiros lugares são os que o Mestre oferece: ao mago de longe, a segunda oferta era `atacar goblin 1`, que não tira nada, na frente do feitiço que feria (o que "pesa diferente" era pesar menos)
     _semeia(3); S = abre([heroi()], [homem('Rui')], 'perto'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); mk = lambda k, tira, leva, nota: dict(leitura._op(k, '', k), nota=nota, conta=dict(dict.fromkeys(leitura.CONTA, 0), n=10, tira=10 * tira, leva=10 * leva)); vem = lambda *x: [o['k'] for o in leitura.arruma(S, f, [mk(*y) for y in x])[1]]
     R['a que perde em tudo não toma o lugar de escolha'] = vem(('seta', 20, 0, .5), ('cheia', 15, 0, .4), ('atacar', 0, 0, 0)) == ['seta', 'cheia', 'atacar']; R['e a que troca uma coisa por outra passa a que só é igual'] = vem(('bigorna', 35, 20, .3), ('igual', 34, 20, .29), ('guarda', 10, 10, .1)) == ['bigorna', 'guarda', 'igual']
+    # O MAGO NÃO ANDA SOZINHO (40.8) valia para o feitiço e não para a Arte: solto o Dardo de Mana, ele ia bater de cajado com o resto da vez. E o alvo do `sempre` que caía por outra mão custava a vez seguinte
+    mg = next(x for x in PB.TODAS if x[2]['nome'] == 'Voz da Torre'); _semeia(3); S = abre([heroi(*mg[:2])], [homem('Rui'), homem('Davi')], 'perto', quieto=False, surpresa='B'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); x0 = f['x']; luta.leva(S, ['Prova: fazer dardo de mana em Rui']); S['paradas'] = []; q = 0
+    while f['turnos_n'] < 1 and q < 9: luta.passo(S); q += 1
+    R['solta a Arte que voa, o mago segura onde está, e a luta pergunta'] = f['x'] == x0 and any('DARDO' in l for l in S['log']) and not any('Prova avança' in l for l in S['log']) and any('segura onde está' in x for x in S['paradas'])
+    _semeia(3); S = abre([heroi(*mg[:2])], [homem('Rui'), homem('Davi')], 'longe'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); diz = lambda: leitura.cabeca(S, f, []); S['paradas'] = []; luta.leva(S, ['Prova: lancar seta em Rui sempre']); ruim = luta.por_nome(S, 'Rui'); antes_ = diz(); ruim['estado'] = 'morto'; leitura.abriu(S); q = list(S['paradas']); leitura.abriu(S)
+    R['caiu o alvo do feitiço que segue: a luta para já, uma vez só, e o cabeçalho não diz que ele segue'] = 'segue `lancar seta em Rui sempre`' in antes_ and any('(Rui) não está mais de pé: a ordem `lancar seta em Rui sempre` acabou' in x for x in q) and S['paradas'] == q and 'sem ordem nova, segura e pergunta' in diz()
+    ruim['estado'] = 'pe'; luta.leva(S, ['Prova: atacar Rui agressiva']); ruim['estado'] = 'fugiu'; R['a de golpe passa ao mais perto, e o cabeçalho diz'] = 'segue `atacar agressiva`' in diz()
+    bx = next(x for x in PB.TODAS if x[2]['nome'] == 'Sangue Pago'); _semeia(3); S = abre([heroi(*bx[:2])], [homem('Rui'), homem('Davi')], 'perto', quieto=False, surpresa='B'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); x0 = f['x']; da = lambda: next((l.strip() for l in leitura._monta(S) if '`fazer hora`' in l), ''); ln = da(); par = re.findall(r'`([^`]+)`', ln)[:2]
+    R[f'a única que não gasta ação, de quem lança e está sem ordem, vem escrita com o feitiço, e com a conta dos dois ({ln[:110]})'] = bool(re.match(r'`fazer hora` e `lancar [^`]+ em \w+ sempre` Hora Emprestada: tira uns ', ln))
+    luta.leva(S, [f'Prova: {x}' for x in par]); q = [x.get('acao') for x in luta._fila(S, f)]; S['ordens'].clear(); luta.leva(S, [f'Prova: {par[1]}']); R['os dois juntos valem, e com o feitiço já mandado ela vem sozinha'] = q == ['unica', 'lancar'] and '` e `' not in da()
+    S['ordens'].clear(); luta.leva(S, ['Prova: fazer hora']); S['paradas'] = []; q = 0
+    while f['turnos_n'] < 1 and q < 9: luta.passo(S); q += 1
+    R['mandada só ela, ele não vai ao inimigo de adaga na mão, e a luta pergunta'] = f['x'] == x0 and any('A HORA EMPRESTADA' in l for l in S['log']) and any('segura onde está' in x for x in S['paradas'])
     Y = dict(L=[dict(nome='Prova', lado='A')] + [dict(nome=f'goblin {i}', lado='B') for i in (1, 2, 3)], avisos=[f'{x} está sem proteção em: {o}' for x, o in (('Prova', 'cabeça'), ('goblin 1', 'cabeça'), ('goblin 2', 'cabeça'), ('goblin 3', 'cabeça, mãos'))] + ['o céu: chove'])
     R['num bando, a mesma falta numa frase só, e a dele à parte'] = leitura.avisos(Y) == ['Prova está sem proteção em: cabeça', 'goblin 1 e 2 estão sem proteção em: cabeça', 'goblin 3 está sem proteção em: cabeça, mãos', 'o céu: chove']
     # o conjurador que só mostrou o que não fere: o ensaio, sem o resto, dizia "vem e bate", e ele lançava
