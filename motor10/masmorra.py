@@ -1176,7 +1176,7 @@ def _luta_abre(E, pid, ini, surp, onde, L):
     quem = _diz_bando(enc['n'], enc.get('chefe') and {'qual': enc['chefe']}, dr)
     _marca(E, pid, d, f"o grupo luta com {quem} {_em(E, onde)} (começa {ini}" + ({'A': ', e o grupo perde o primeiro turno', 'B': ', eles surpreendidos'}.get(surp, '') or '') + ')')
     L = L + [_txt(f"A LUTA ABRE {_em(E, onde)} ({_largura_diz(E['lugares'][onde])}{'' if 'escuro' not in tempo else ', no ESCURO'}{', na água' if 'água' in tempo else ''}), começando {ini}" + ({'A': ': o grupo perde o primeiro turno', 'B': ': eles foram surpreendidos (perdem o primeiro turno)'}.get(surp, '') or '') + '.'),
-             quadro, f'Siga com `masmorra.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {d["luta"]} "{p["nome"]}: ordem"`); acabada a luta, as contas saem sozinhas.' + unica_oficio.aviso(E, pid)]
+             quadro, f'Siga com `masmorra.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {d["luta"]} "{p["nome"]}: ORDEM"`); acabada a luta, as contas saem sozinhas.' + unica_oficio.aviso(E, pid)]
     return dict(fase='luta', luta=estado.arq_abre(d['luta']), encontro=enc, texto='\n'.join(L))
 
 

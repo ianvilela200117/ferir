@@ -660,10 +660,10 @@ def ac12():
         try: estado.aplica(E, 'mestre', [['lugar', e, 'bando', 'poe', 3], ['estoque', e, 'prata', 'soma', 30]], texto='a prova'); quieto(viagem.ir, E, pid, o)
         finally: RG.VIAGEM['base'] = base; RG.VIAGEM['bicho'] = bicho
         return E
-    R = {}; mau = []; k = 0
+    R = {}; mau = []; k = ofer = 0
     with PU.rascunho() as raiz:
         for nome, abre, marca in (('na caçada', cacada, 'caca'), ('na descida', descida, 'masmorra'), ('na estrada', estrada, 'viagem')):
-            d = os.path.join(raiz, 'fora_' + marca); os.makedirs(d, exist_ok=True); os.environ['MOTOR10_MUNDO'] = d; E = abre(); R[f'{nome}: a saída está aberta'] = isinstance((E['gente'][pid].get('marca') or {}).get(marca), dict); m = _Mesa(d, E)
+            d = os.path.join(raiz, 'fora_' + marca); os.makedirs(d, exist_ok=True); os.environ['MOTOR10_MUNDO'] = d; E = abre(); R[f'{nome}: a saída está aberta'] = isinstance((E['gente'][pid].get('marca') or {}).get(marca), dict); m = _Mesa(d, E); vistos = []
             outro = next(q for q in E['gente'] if q != pid and E['gente'][q].get('lugar') == casa); longe = regiao.estradas(E, casa)[0][1]; peca = next((i for i, x in E['itens']['itens'].items() if x.get('dono') == pid), 'i0001')
             for c in (f'caca.py sair {ermo}', f'caca.py sair {ermo} blocos=1', f'caca.py coletar madeira:0 {ermo}', 'caca.py segue', 'caca.py atacar', 'caca.py volta', 'masmorra.py descer luz=tocha', 'masmorra.py sair', 'masmorra.py recuar', 'masmorra.py procurar', f'viagem.py ir {longe}', 'viagem.py segue',
                       'viagem.py acampa 1', 'ato.py dormir 1', 'ato.py comer', 'ato.py comer carga', 'ato.py trabalhar 1', 'ato.py treinar 1 espada', 'ato.py descansar 1', 'ato.py esperar 1', 'oficio.py forjar arma adaga Comum', 'oficio.py jornal 1', f'oficio.py consertar {peca}', 'encanto.py jornal 1',
@@ -672,10 +672,13 @@ def ac12():
                 if 'Traceback (most recent' in t or rc in (99, -9): mau.append(f"{nome}, `{c}`: erro de programa ({t.strip().splitlines()[-1][:90] if t.strip() else rc})")
                 elif l: mau.append(f"{nome}, `{c}`: registro cru na tela ({l[:80]})")
                 elif rc and mudou: mau.append(f"{nome}, `{c}`: recusou e mudou o save")
+                if not c.endswith(('atacar', 'abre')):        # (a conferência) e o que a frase oferece ali, ali se aceita (diante do bicho, a vila oferecia `caca.py volta`, que se recusava; `atacar` oferece o que vem DEPOIS da luta)
+                    for o in _oferecidos(t):
+                        if o not in vistos: vistos.append(o); r2, t2, _ = m.da(o); ofer += 1; r2 and mau.append(f"{nome}, `{c}` oferece `{' '.join(o)}`, que se recusa: {(t2.strip().splitlines() or [''])[-1][:110]}")
             rc, t, _ = m.da([marca + '.py', 'larga', 'a', 'cena', 'mudou'], volta=False); ev = open(os.path.join(d, 'eventos.jsonl'), encoding='utf-8').read()      # (a conferência) a razão sem aspas: guardava só a primeira palavra, ou recusava
             R[f'{nome}: `{marca}.py larga a cena mudou` fecha, e guarda a razão inteira' + ('' if not rc and 'a cena mudou' in ev else f': {t.strip()[-160:]}')] = not rc and 'a cena mudou' in ev and not isinstance((estado.carrega()['gente'][pid].get('marca') or {}).get(marca), dict)
         os.environ['MOTOR10_MUNDO'] = raiz
-    R[f"{k} comandos" + (f": {len(mau)} maus: " + '; '.join(mau[:8]) if mau else '')] = not mau
+    R[f"{k} comandos, e {ofer} que as frases deles oferecem" + (f": {len(mau)} maus: " + '; '.join(mau[:8]) if mau else '')] = not mau
     E = estrada(); v = E['gente'][pid]['marca']['viagem']; a = recusa(viagem.segue, E, pid) or ''; v['encontro'] = dict(tipo='bicho', especie='lobo', n=2, viu='eles', escuro=False); b = recusa(viagem.segue, E, pid) or ''
     R['na estrada, o pedágio só se oferece ao bando: diante do bicho, atacar ou fugir'] = 'viagem.py pagar' in a and 'pagar' not in b and 'viagem.py atacar' in b and 'pedágio' in (recusa(viagem.pagar, E, pid) or '')
     return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)

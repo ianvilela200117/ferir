@@ -391,15 +391,21 @@ def _nota_da_luta(E, efeitos):
                                  and ef[4].get('fase') == 'luta' and ef[4].get('luta') in abertas for ef in efeitos)
 
 
+def _livre(E, q, marca, frase):
+    """(a equipe, acertos) a frase do comando que segue ou volta, ou '' com alguém à frente da saída que q comanda: diante do bicho ou do bando esse comando se recusa, e é o `ver` que diz o que cabe"""
+    m = (E['gente'].get(q) or {}).get('marca') or {}; m = m.get(marca); m = (((E['gente'].get(m.get('de')) or {}).get('marca') or {}).get(marca) if isinstance(m, dict) and m.get('de') else m)
+    return '' if isinstance(m, dict) and m.get('fase') == 'encontro' else frase
+
+
 def presente(E, pid, o_que='agir aqui'):
     """a condição de todo ato da vila: a pessoa existe, está viva, está NO LUGAR ONDE MORA (sem saída aberta) e não há luta aberta no mundo. Senão, recusa com a frase. Devolve a pessoa."""
     p = E['gente'].get(pid) or sys.exit(falta_pessoa(pid))
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {morte_diz(E, p)}")
     sem_luta(E)
     f = fora(E, pid)
-    if f and viajante(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na viagem (a viagem está aberta): não pode {o_que}. `viagem.py ver` diz o que há à frente; `viagem.py segue` continua o caminho.")
-    if f and quem_desce(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na descida (a descida está aberta): não pode {o_que}. `masmorra.py ver` diz onde o grupo está; `masmorra.py sair` volta para casa.")
-    if f: sys.exit(f"{p['nome']} está fora, {em(E, f)} (a saída está aberta): não pode {o_que}. `caca.py ver` diz o que há à frente; `caca.py volta` fecha a saída.")
+    if f and viajante(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na viagem (a viagem está aberta): não pode {o_que}. `viagem.py ver` diz o que há à frente" + _livre(E, viajante(E, pid), 'viagem', '; `viagem.py segue` continua o caminho') + '.')
+    if f and quem_desce(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na descida (a descida está aberta): não pode {o_que}. `masmorra.py ver` diz onde o grupo está" + _livre(E, quem_desce(E, pid), 'masmorra', '; `masmorra.py sair` volta para casa') + '.')
+    if f: sys.exit(f"{p['nome']} está fora, {em(E, f)} (a saída está aberta): não pode {o_que}. `caca.py ver` diz o que há à frente" + _livre(E, pid, 'caca', '; `caca.py volta` fecha a saída') + '.')
     em_cena(E, pid)
     return E['gente'][pid]
 

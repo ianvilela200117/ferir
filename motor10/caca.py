@@ -340,7 +340,7 @@ def sobe(E, pid, oficio='caça'):
 def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=False):
     p = _vivo(E, pid); aqui = p['lugar']
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: não abre outra")
-    if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)}). Feche-a antes: `caca.py volta`")
+    if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)})." + (' Feche-a antes: `caca.py volta`' if saida(p).get('fase') == 'procura' else ''))      # (a equipe, acertos) com o bicho à frente, o `volta` se recusa: a frase de antes já diz o que cabe
     if estado.fora(E, pid): estado.presente(E, pid, 'sair para o ermo')      # (a equipe, acertos) na descida ou na estrada: a frase, e não o registro cru do evento recusado
     viz = ermos(E, aqui)
     if ermo is None:
@@ -670,7 +670,7 @@ def _luta_abre(E, pid, ini, lugar, surp, vs, L):
     enc.update(n=n, inicio=ini, vantagens=vs, surpresa=surp); s.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), lutas=k, encontro=enc)
     _marca(E, pid, s, f"{p['nome']} luta com {_nome(esp, n)} {_em(E, s['ermo'])} (começa {ini}" + (f", {', '.join(vs)}" if vs else '') + ({'A': ', e perde o primeiro turno', 'B': _s(n, ', o bicho surpreendido', ', os bichos surpreendidos')}.get(surp, '')) + ')')
     L = L + [f"A LUTA ABRE: {p['nome']} contra {_nome(esp, n)}, começando {ini}" + (f"; terreno: {', '.join(vs)}" if vs else '') + ({'A': _s(n, '; a surpresa é do bicho', '; a surpresa é dos bichos') + ': VOCÊ perde o primeiro turno', 'B': _s(n, '; o bicho foi surpreendido (perde o primeiro turno)', '; os bichos foram surpreendidos (perdem o primeiro turno)')}.get(surp, '')) + '.',
-             quadro, f'Siga com `caca.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {s["luta"]} "{p["nome"]}: ordem"`); acabada a luta, `caca.py segue` ou `caca.py volta`.' + unica_oficio.aviso(E, pid)]
+             quadro, f'Siga com `caca.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {s["luta"]} "{p["nome"]}: ORDEM"`); acabada a luta, `caca.py segue` ou `caca.py volta`.' + unica_oficio.aviso(E, pid)]
     return dict(fase='luta', luta=_arq(s), encontro=enc, texto='\n'.join(L))
 
 
