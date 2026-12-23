@@ -701,10 +701,10 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         if e_['dias'] or tr['dias']: t += ' (' + ' e '.join(x for x in (f"a Mão que Esquenta +{f'{e_['dias']:g}'.replace('.', ',')}" if e_['dias'] else '', f"o Trato de Campo +{f'{tr['dias']:g}'.replace('.', ',')}" if tr['dias'] else '') if x) + ')'
         partes.append(t + (f"; {b['nome']} pagou {preco} de prata" if preco else ''))
     out = '. '.join(partes) + (f" (o Trato de Campo: os dois no mesmo bloco)" if segundo else '')
-    sb = habilidade.sobe(E, pid)
+    sb = habilidade.sobe_mesa(E, pid)
     if sb: out += '. ' + '; '.join(sb)
     if dom and talento.visto(E['gente'][pid]): out += f". As mãos de {p['nome']} fecham a ferida mais depressa do que deviam: é um dom."
-    fim = sobe(E, pid, 'cura') + (f'. PAROU: {pq}' if pq else '.')
+    fim = sobe(E, pid, 'cura').replace('MAESTRIA:', 'MAESTRIA:' if p.get('jogador') else f"MAESTRIA de {p['nome']}:") + (f'. PAROU: {pq}' if pq else '.')
     return out + (fim[1:] if out.endswith('.') and fim.startswith('.') else fim)      # (o conserto H) a frase do dom já fecha com ponto: o do fim (ou o '. ' do grau, do PAROU) não se repete; antes, 'é um dom..'
 
 

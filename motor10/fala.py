@@ -285,7 +285,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
         import turno
         try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ensino.opcoes(E, ouvinte, en) or ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', catalogo.prata_justa(E, pid, ouvinte, c['degrau']), 'd=desisto do pedido']); ensino.guarda(E, ouvinte, en)      # (a equipe, catálogo) o Olho de Avaliador do Adepto sabe o preço mais baixo; (a equipe, MAGIA) o pedido de ensino tem os preços dele
         except SystemExit: pass
-    sb = habilidade.sobe(E, pid)
+    sb = habilidade.sobe_mesa(E, pid)
     if sb: txt += '\n' + '\n'.join(sb)
     return dict(faixa=fx, margem=margem, rolagem=r, ganhou=ganhou, conta=c), txt
 

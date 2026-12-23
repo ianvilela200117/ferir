@@ -1180,7 +1180,7 @@ def _remata_valor(E, o, fecha=False):
            + f" (o teto: {FEM[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + (f", e o teto da Lendária: {c['corte']} do que ele soma não contou" if c.get('corte') else '') + ')'
            + (f" · {_diz_fx_obra(E, pid, of, c, fx)}" if _diz_fx_obra(E, pid, of, c, fx) else '') + '\n' + txt + un_txt
            + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else ''), _diz_dom(E, pid, r), '' if gr_fim else gr)      # (o conserto H) a frase do dom que decidiu entra pelo _cola: com o ponto antes dela
-           + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
+           + ''.join(f'\n{x}' for x in habilidade.sobe_mesa(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
            + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else '') + (f"\n{gr[2:]}" if gr_fim else ''))
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out, sai=sai, cat=cat, efeitos=ce)
 
