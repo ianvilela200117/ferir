@@ -326,16 +326,19 @@ def fera(E, pid, esp, memo=None):
 def chance_fera(E, pid, esp, memo=None): return fera(E, pid, esp, memo)[0]
 
 
+def cem(x): return max(1, min(99, round(100 * x)))      # de cada 100: luta nenhuma é certa, nem para vencer nem para morrer
+
+
 def briga(esp, c, m, n=None):
     """a conta da briga, em palavras: `contra uma, de dia, você vence 97 de 100 e morre em 3`"""
-    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia, você vence {100 * c:.0f} de 100 e morre em {100 * m:.0f}"
+    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia, você vence {cem(c)} de 100 e morre em {cem(m)}"
 
 
 def aviso(E, pid, esp):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece"""
     a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a)
     if b <= a: return f"Descansado, {briga(esp, c, m)}; no escuro é pior."
-    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {100 * c2:.0f} e morre em {100 * m2:.0f}. O bando que não serve, `caca.py deixar`; no escuro é pior."
+    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`; no escuro é pior."
 
 
 def _ha_fera(E, er, esp, n):

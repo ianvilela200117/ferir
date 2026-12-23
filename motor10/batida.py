@@ -276,7 +276,7 @@ def chance_curta(E, pid, L):
 
 def chance_diz(E, pid, L):
     """a chance de cada jeito de fazer, com a conta inteira e o comando (o aceite e o `porta.py ver`)"""
-    if L['mod'] == 'vigia': return f"de cada 100 lutas como esta, descansado, você vence {100 * L['chance']:.0f} e morre em {100 * L.get('risco', 0):.0f}" + (f", com {_nm(E, L['junto'])} ao seu lado" if L.get('junto') else '')
+    if L['mod'] == 'vigia': return f"de cada 100 lutas como esta, descansado, você vence {porta.cem(L['chance'])} e morre em {porta.cem(L.get('risco', 0))}" + (f", com {_nm(E, L['junto'])} ao seu lado" if L.get('junto') else '')
     if L['mod'] not in P.TESTE: return ''
     out = []
     for modo, t in P.TESTE[L['mod']].items():
@@ -287,7 +287,7 @@ def chance_diz(E, pid, L):
 
 def _opcoes(E, pid, L):
     """as respostas do pedido, com a chance de hoje ao lado de aceitar: é o que o jogador lê antes de escolher"""
-    if L['mod'] == 'vigia': c = f"vence {100 * L['chance']:.0f} de 100 noites destas, e morre em {100 * L.get('risco', 0):.0f}"
+    if L['mod'] == 'vigia': c = f"vence {porta.cem(L['chance'])} de 100 noites destas, e morre em {porta.cem(L.get('risco', 0))}"
     elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'])
     else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and 'hoje, ' + c
     c = f' ({c})' if c else ''; paga = L.get('paga') or L.get('troca')
@@ -298,7 +298,7 @@ def noite_hoje(E, pid, L):
     """(porta.py ver) a mesma noite de guarda, com o corpo de agora: a frase, ou ''"""
     if L['mod'] != 'vigia' or L['fase'] != 'aberta': return ''
     junto = L.get('junto') if L.get('junto') and _vivo(E, L['junto']) else None
-    c, _, m = porta.mede(E, [estado.lutador(E, k) for k in (pid, junto) if k], _bando(E, L)); return f"Com o corpo de agora, de cada 100 noites destas, você vence {100 * c:.0f} e morre em {100 * m:.0f}."
+    c, _, m = porta.mede(E, [estado.lutador(E, k) for k in (pid, junto) if k], _bando(E, L)); return f"Com o corpo de agora, de cada 100 noites destas, você vence {porta.cem(c)} e morre em {porta.cem(m)}."
 
 
 def como(E, pid, L, curto=False):

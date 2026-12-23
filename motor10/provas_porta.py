@@ -60,7 +60,7 @@ def diz(f, *a, **k):
     except SystemExit as e: return 'RECUSA: ' + _ouve(str(e))
 
 
-def _fim(nome, R): mau = [k for k, v in R.items() if not v]; return (nome, f"{len(R)} conferidas" + (': ERRADO: ' + ' · '.join(mau[:8]) if mau else ''), not mau)
+def _fim(nome, R, nota=''): mau = [k for k, v in R.items() if not v]; return (nome, f"{len(R)} conferidas" + (f' ({nota})' if nota else '') + (': ERRADO: ' + ' · '.join(mau[:8]) if mau else ''), not mau)
 prata = mercado.prata_do_mundo
 _B = {}
 
@@ -123,7 +123,7 @@ def pt1():
         R[f'{t}: {n[k]} de 33'] = n[k] == 33
     R['nenhuma falta' + (f': {faltas[:6]}' if faltas else '')] = not faltas
     ruim = [b for b in brigas if b[3] < b[2][0] - 0.20 or b[4] > b[2][1] + 0.18]; R[f'a caça do quadro é a que se vence ({len(brigas)} medidas de novo, com outro dado)' + (f': {ruim[:3]}' if ruim else '')] = not ruim
-    return _fim('PT1 O PRIMEIRO DIA', R)
+    return _fim('PT1 O PRIMEIRO DIA', R, f"33 nascimentos: fio {n['fio']}, missão ao alcance {n['missao']}, mato {n['mato']}, loja com prata {n['loja']}, casa {n['casa']}")
 
 
 def _mede(E, pid, esp, n, k, com=()):
@@ -180,26 +180,31 @@ def _caca_ate(E, pid, er, esp, feito, vezes=40):
         for _ in range(12):
             s = caca.saida(E['gente'][pid])
             if not s or s['fase'] not in ('encontro', 'luta'): break
-            if s['fase'] == 'luta': descansa_nada = diz(caca.luta_roda, E, pid, []); continue
+            if s['fase'] == 'luta': diz(caca.luta_roda, E, pid, []); continue
             e = s['encontro']; diz(caca.atacar if e['especie'] == esp and e['n'] <= estado.especie(esp)['bando'][0] else caca.deixar, E, pid)
         if E['gente'][pid]['estado'] == 'vivo' and caca.saida(E['gente'][pid]): diz(caca.volta, E, pid)
 
 
 def pt3():
     R = {}; daqui = lambda tipo: lambda E, pid: next((k for k in alcance(E, pid) if missoes.todas(E)[k].get('perto') and missoes.todas(E)[k]['tipo'] == tipo and not missoes.todas(E)[k].get('troca') and missoes.todas(E)[k]['de'] in E['gente']), None)
-    # a caça, do quadro à paga
-    E, pid, mid = None, None, None
-    for i, j in ((2, 0), (1, 1), (8, 0), (1, 2), (2, 2), (6, 0), (10, 0)):
-        E, pid = nascido(i, j); mid = daqui('caça')(E, pid)
-        if mid: break
-    m = missoes.todas(E)[mid]; p0 = prata(E); s = diz(missoes.toma, E, pid, mid)
-    R['ao tomar a caça, a mesa diz o comando e a conta da briga'] = f"caca.py sair {m['ermo']} alvo={m['alvo']}" in s and 'você vence' in s and 'morre em' in s
-    R['antes de caçar, entregar é recusado'] = bool(recusa(missoes.entrega, E, pid, mid)); feito = lambda: missoes.confere(E, mid, pid)[0]
-    _caca_ate(E, pid, m['ermo'], m['alvo'], feito)
-    if E['gente'][pid]['estado'] == 'vivo' and feito():
-        b0, a0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas']; diz(missoes.entrega, E, pid, mid); R['a caça feita se paga da bolsa de quem pediu'] = E['gente'][pid]['moedas'] == b0 + m['paga'] and E['gente'][m['de']]['moedas'] == a0 - m['paga'] and missoes.todas(E)[mid]['estado'] not in ('aberta', 'tomada')
-    else: R[f"a caça do quadro se faz em 40 saídas (ele: {E['gente'][pid]['estado']})"] = False
-    R['a prata do mundo é a mesma'] = prata(E) == p0 and not estado.valida(E)
+    # a caça, do quadro à paga: seis caçadas inteiras, com o dado de verdade, seguindo só o que a tela aconselha (de dia, descansado, o bando maior deixado ir)
+    vez = []
+    for i, j in ((1, 0), (1, 1), (2, 0), (8, 0), (1, 2), (2, 2), (6, 0), (10, 0)) + tuple((i, j) for i in range(11) for j in range(3)):
+        E, pid = nascido(i, j); mid = daqui('caça')(E, pid); vez += [(E, pid, mid)] if mid else []
+        if len(vez) == 2: break
+    feitas = mortes = 0; promessa = []; erros = []
+    for r in range(6 if vez else 0):
+        E, pid, mid = copy.deepcopy(vez[r % len(vez)]); m = missoes.todas(E)[mid]; p0 = prata(E); promessa.append(1 - (1 - m['briga'][1]) ** m['n']); s = diz(missoes.toma, E, pid, mid)
+        if f"caca.py sair {m['ermo']} alvo={m['alvo']}" not in s or 'você vence' not in s or 'morre em' not in s or 'caca.py deixar' not in s: erros.append('ao tomar, a mesa não disse o comando e a conta da briga')
+        if not recusa(missoes.entrega, E, pid, mid): erros.append('entregou sem caçar')
+        feito = lambda: missoes.confere(E, mid, pid)[0]; _caca_ate(E, pid, m['ermo'], m['alvo'], feito)
+        if E['gente'][pid]['estado'] == 'vivo' and feito():
+            b0, a0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas']; diz(missoes.entrega, E, pid, mid); feitas += 1
+            if E['gente'][pid]['moedas'] != b0 + m['paga'] or E['gente'][m['de']]['moedas'] != a0 - m['paga'] or missoes.todas(E)[mid]['estado'] != 'cumprida': erros.append('a paga não saiu da bolsa de quem pediu')
+        mortes += E['gente'][pid]['estado'] != 'vivo'
+        if prata(E) != p0 or estado.valida(E): erros.append(f'prata {prata(E) - p0:+}, estado {estado.valida(E)[:1]}')
+    R['a caça do quadro: a mesa diz o comando e a conta da briga, não se entrega sem caçar, e a paga sai da bolsa de quem pediu' + (f': {erros[:3]}' if erros else '')] = bool(vez) and not erros
+    R[f'seis caçadas inteiras: {feitas} feitas e {mortes} mortes, onde a conta da tela esperava {sum(promessa):.1f}'] = feitas >= 2 and mortes <= sum(promessa) + 3
     # a colheita
     E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['gente'][pid]['carga'][m['alvo']] = m['n']; s = recusa(missoes.entrega, E, pid, mid) or ''
     R['levar o comprado não é colher: a entrega é recusada, e a mesa diz quanto ele colheu'] = 'colheu 0' in s; E['gente'][pid]['carga'].pop(m['alvo'])
@@ -208,29 +213,29 @@ def pt3():
         descansa(E, pid); diz(caca.coletar, E, pid, m['alvo'], m['ermo'], 4)
     b0, a0, p0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas'], prata(E); s = diz(missoes.entrega, E, pid, mid); R['a colheita da mão dele se paga'] = E['gente'][pid]['moedas'] == b0 + m['paga'] and E['gente'][m['de']]['moedas'] == a0 - m['paga'] and prata(E) == p0
     # o lugar sem prata
+    import random
     tipos = {}
     for i, j in ((0, 0), (1, 0), (4, 0), (6, 1), (9, 0), (10, 1), (3, 2), (5, 0)):
-        E, pid = nascido(i, j); lid = E['gente'][pid]['lugar']; longe = next(k for k in E['lugares'] if k != lid and E['lugares'][k].get('tipo') in M.POVOADOS and k not in porta.a_um_dia(E, lid)); ef = []; tot = 0
+        E, pid = nascido(i, j); lid = E['gente'][pid]['lugar']; longe = next(k for k in E['lugares'] if k != lid and E['lugares'][k].get('tipo') in M.POVOADOS and k not in porta.a_um_dia(E, lid)); ef = []; tot = 0; p0 = prata(E)
         for k in porta._moradores(E, lid): v = E['gente'][k]['moedas']; ef.append(['pessoa', k, 'moedas', 'soma', -v]); tot += v
-        v = E['lugares'][lid]['estoque'].get('prata', 0); ef += [['estoque', lid, 'prata', 'soma', -v], ['estoque', longe, 'prata', 'soma', tot + v]] + [['mundo', 'missoes', k, 'estado', 'poe', 'vencida'] for k, z in missoes.abertas(E, lid).items()]
+        v = E['lugares'][lid]['estoque'].get('prata', 0); ef += [['estoque', lid, 'prata', 'soma', -v], ['estoque', longe, 'prata', 'soma', tot + v]] + [['mundo', 'missoes', k, 'estado', 'poe', 'venceu'] for k, z in missoes.abertas(E, lid).items()]
+        if i % 2: ef.append(['pessoa', porta._m(E, pid)['criou'], 'lugar', 'poe', longe])      # e, em metade deles, sem a casa de quem o criou (a paga em casa só vale a quem não tem onde ficar)
         estado.aplica(E, 'mestre', [x for x in ef if x[-1] != 0], texto='a prova: um lugar sem uma moeda')
-        for d in range(4):
-            mid = porta.cria_perto(E, pid, lid)
-            if not mid: continue
-            m = missoes.todas(E)[mid]; t = m.get('troca')
-            if not t: R[f'{lid}: sem prata, a paga não é prata'] = False; continue
-            if t['k'] not in tipos:
-                X = copy.deepcopy(E); p = X['gente'][pid]; ef = porta.paga_ef(X, m, pid); antes = (dict(p.get('carga') or {}), dict(p.get('treino') or {})); estado.aplica(X, 'missao', ef, onde=lid, quem=[pid], texto='a paga da prova'); p = X['gente'][pid]
-                tipos[t['k']] = (porta.lar(X, pid, lid) is not None and p['marca']['hospede']['ate'] == X['relogio']['dia'] + t['dias']) if t['k'] == 'casa' else (p['carga'].get(t['bem'], 0) == antes[0].get(t['bem'], 0) + t['n']) if t['k'] == 'materia' else (p['treino'].get(t['arte'], 0) == antes[1].get(t['arte'], 0) + t['n'])
-                R[f"sem prata: {porta.paga_diz(E, m)}"] = tipos[t['k']] and not estado.valida(X)
-            estado.aplica(E, 'mestre', [['mundo', 'missoes', mid, 'estado', 'poe', 'vencida']], texto='a prova'); quieto(ato.esperar, E, pid, 1)
-    R[f"as pagas sem prata que apareceram: {', '.join(sorted(tipos))}"] = len(tipos) >= 2
+        mid = porta.cria_perto(E, pid, lid); m = missoes.todas(E).get(mid) or {}
+        if mid: R[f'{BERCO[i]}: num lugar sem uma moeda, a missão paga sem prata, e o quadro diz com quê'] = bool(m.get('troca')) and m['paga'] == 0 and porta.paga_diz(E, m) in '\n'.join(missoes.mesa(E))
+        for s in range(16):
+            quem, t = porta._troca(E, lid, pid, 12, ('taverneiro', 'lavrador'), random.Random(s))
+            if not t or t['k'] in tipos: continue
+            X = copy.deepcopy(E); m = dict(de=quem, onde=lid, paga=0, troca=t); p = X['gente'][pid]; antes = (dict(p.get('carga') or {}), dict(p.get('treino') or {})); estado.aplica(X, 'missao', porta.paga_ef(X, m, pid), onde=lid, quem=[pid], texto='a paga da prova'); p = X['gente'][pid]
+            tipos[t['k']] = (porta.lar(X, pid, lid) is not None and p['marca']['hospede']['ate'] == X['relogio']['dia'] + t['dias']) if t['k'] == 'casa' else (p['carga'].get(t['bem'], 0) == antes[0].get(t['bem'], 0) + t['n'] and X['lugares'][lid]['estoque'][t['bem']] == E['lugares'][lid]['estoque'][t['bem']] - t['n']) if t['k'] == 'materia' else (p['treino'].get(t['arte'], 0) == antes[1].get(t['arte'], 0) + t['n'])
+            R[f"sem prata: {porta.paga_diz(X, m)}, e chega"] = tipos[t['k']] and not estado.valida(X) and prata(X) == p0
+    R[f"as três pagas sem prata aparecem: {', '.join(sorted(tipos))}"] = len(tipos) == 3
     # a missão do mato encostado, posta noutra vila
     E, pid = nascido(8, 0); lid = E['gente'][pid]['lugar']; er = porta.matos(E, lid)[0]; cap = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'capital' or (l.get('tipo') == 'cidade' and k != lid)); esp = next(iter(caca.bichos_de(E, er))); de = next(k for k, g in E['gente'].items() if g.get('lugar') == cap and g['estado'] == 'vivo')
     reg = dict(de=de, onde=cap, tipo='caça', alvo=esp, n=1, paga=5, prazo=E['relogio']['dia'] + 9, frente=None, estado='aberta', quem=None, desde=E['relogio']['dia'], cat=0, ermo=er)
     estado.aplica(E, 'querer', [['mundo', 'seq', 'missao', 'soma', 1], ['mundo', 'missoes', 'm0999', 'poe', reg]], onde=cap, texto='a prova: uma missão da capital'); mesa = '\n'.join(missoes.mesa(E))
     R['a missão do mato encostado aqui aparece neste quadro, com o lugar onde foi posta'] = 'm0999' in mesa and 'posta' in mesa; R['e aqui se toma'] = recusa(missoes.toma, E, pid, 'm0999') is None and missoes.todas(E)['m0999']['quem'] == pid
-    return _fim('PT3 O QUADRO DE PERTO', R)
+    return _fim('PT3 O QUADRO DE PERTO', R, f'caçadas: {feitas} feitas, {mortes} mortes, de 6')
 
 
 # ---------- PT4 ----------
@@ -260,7 +265,7 @@ def pt5():
     R['nenhuma prata nasce'] = prata(E) == p0 and not estado.valida(E); R['quem tem até o pão da semana não gasta'] = all(E['gente'][k]['moedas'] >= 0 for k in E['gente'])
     dias = {lid: [d for d in range(1, 22) if porta.e_feira(dict(E, relogio=dict(E['relogio'], dia=d)), lid)] for lid in lojas}; R['cada lugar tem um dia de feira por semana'] = all(len(v) == 3 and v[1] - v[0] == M.SEMANA == v[2] - v[1] for v in dias.values())
     E = base(); lid = lojas[0]; R['a loja que já tem a prata dela não faz feira'] = porta.feira(dict(E, lugares={**E['lugares'], lid: dict(E['lugares'][lid], estoque=dict(E['lugares'][lid]['estoque'], prata=10 ** 6))}), lid) == ([], 0)
-    return _fim('PT5 A FEIRA DA SEMANA', R)
+    return _fim('PT5 A FEIRA DA SEMANA', R, f'{len(lojas)} lojas esvaziadas: {cheio} a 30%, {pouco} ao que as bolsas dão')
 
 
 # ---------- PT6 e PT7 ----------
@@ -392,7 +397,7 @@ def pt8():
     E, pid, x, p0 = pedido('marca'); L = batida._L(E, pid); a = batida.conta(E, pid, L); b = batida.conta(E, pid, L, '', True); R['a calma soma no dado e na tela'] = b['mais'] == a['mais'] + P.CALMA and b['chance'] > a['chance']
     ch = [batida.conta(*pedido(k)[:2], batida._L(*pedido(k)[:2]))['chance'] for k in P.TESTE if pedido(k)[2] and P.CONTRA[0] < batida._L(*pedido(k)[:2])['contra'] < P.CONTRA[1]]; R[f"procuram-no para o que está ao alcance dele: de {100 * min(ch):.0f}% a {100 * max(ch):.0f}%"] = min(ch) >= P.CHANCE_ALVO[0] - 0.001 and max(ch) <= P.CHANCE_ALVO[1] + 0.06
     descansa(E, pid); c = batida.conta(E, pid, L); n = sum(teste.rola(E, 'a prova', c['atributo'], c['contra'], mais=c['mais'], quem=pid)['passou'] for _ in range(4000)) / 4000; R[f"4.000 dados: {100 * n:.1f}% onde a tela diz {100 * c['chance']:.1f}%"] = abs(n - c['chance']) < 0.03
-    return _fim('PT8 A PORTA BATE PARA TODOS', R)
+    return _fim('PT8 A PORTA BATE PARA TODOS', R, f'{sum(1 for k in P.BATE if pedido(k)[2])} moldes de {len(P.BATE)}; chance de {100 * min(ch):.0f}% a {100 * max(ch):.0f}%')
 
 
 # ---------- PT9 ----------
@@ -401,7 +406,7 @@ def pt9():
     if not x: return _fim('PT9 A NOITE DE GUARDA', {'alguém de 33 é procurado para guardar uma casa': False})
     L = batida._L(E, pid); aceita = 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b'; s = diz(caixa.responde, E, x, aceita); R['ao aceitar, a mesa diz em quantas ele vence e em quantas morre'] = 'você vence' in s and 'morre em' in s
     v, m = _briga([porta.inteiro(E, k) for k in (pid, L.get('junto')) if k], batida._bando(E, L), 200); R[f"a noite dita ({100 * L['chance']:.0f} e {100 * L['risco']:.0f}) é a que se mede com outro dado ({100 * v:.0f} e {100 * m:.0f})"] = abs(v - L['chance']) <= 0.13 and m <= L['risco'] + 0.09
-    descansa(E, pid)
+    nota = f"dita: vence {porta.cem(L['chance'])} e morre em {porta.cem(L['risco'])}; medida de novo: {100 * v:.0f} e {100 * m:.0f}"; descansa(E, pid)
     while E['relogio']['bloco'] in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
     R['de dia, a guarda é recusada, e a frase diz a hora'] = 'eles vêm de noite' in (recusa(batida.faz, E, pid, []) or '')
     while E['relogio']['bloco'] not in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
@@ -421,12 +426,12 @@ def pt9():
         if json.load(open(estado.arq_abre(L1['luta']), encoding='utf-8'))['fim']: break
         diz(ato.luta_roda, E, estado.arq_abre(L1['luta']), [])
     R['a luta corrida até o fim fecha o pedido sozinha'] = batida._L(E, pid) is None and bool(porta._m(E, pid).get('fim')) and prata(E) == p0 and not estado.valida(E)
-    return _fim('PT9 A NOITE DE GUARDA', R)
+    return _fim('PT9 A NOITE DE GUARDA', R, nota)
 
 
 # ---------- PT10 ----------
 def pt10(N):
-    R = {}
+    R = {}; notas = []
     for i, j in ((9, 0), (0, 1)):
         E, pid = nascido(i, j); p0 = prata(E); quem = _nome_de(i, j); bateram = []; vistos = set(); juntos = semmis = 0; zero = {}; pior = {}; torto = None; hoje0 = E['relogio']['dia']; rivais = 0
         for d in range(N):
@@ -442,10 +447,10 @@ def pt10(N):
             rivais += sum(1 for z in missoes.todas(E).values() if z.get('perto') and z.get('quem') and z['quem'] != pid)
             V = estado.valida(E)
             if V or prata(E) != p0 or E['gente'][pid]['estado'] != 'vivo': torto = (hoje, V[:2], prata(E) - p0, E['gente'][pid]['estado']); break
-        vao = [b - a for a, b in zip(bateram, bateram[1:])]; R[f'{quem}: {N} dias, o estado inteiro e a prata igual' + (f': {torto}' if torto else '')] = not torto
+        vao = [b - a for a, b in zip(bateram, bateram[1:])]; notas.append(f"{quem}: {len(bateram)} batidas, de {min(vao, default='?')} em {max(vao, default='?')} dias"); R[f'{quem}: {N} dias, o estado inteiro e a prata igual' + (f': {torto}' if torto else '')] = not torto
         R[f'{quem}: a primeira batida no dia {bateram[0] - hoje0 if bateram else None}, e as outras a cada {vao} dias'] = bool(bateram) and bateram[0] - hoje0 <= P.PRIMEIRA[1] + 2 and all(P.INTERVALO[0] <= v <= P.INTERVALO[1] + 3 for v in vao)
         R[f'{quem}: nunca dois pedidos abertos'] = juntos == 0; R[f'{quem}: nenhum dia sem missão ao alcance ({semmis})'] = semmis == 0; R[f'{quem}: nenhuma loja mais de uma semana em zero (a pior: {max(pior.values())} dias)'] = max(pior.values()) <= M.SEMANA; R[f'{quem}: rival nenhum tomou a missão que é dele'] = rivais == 0
-    return _fim(f'PT10 A VEZ E O MUNDO ({N} dias)', R)
+    return _fim(f'PT10 A VEZ E O MUNDO ({N} dias)', R, '; '.join(notas))
 
 
 # ---------- PT11 ----------
