@@ -673,7 +673,7 @@ def magia_luta(n):
 
 
 def _no_mundo():
-    """a luta de magia do mundo (ato.py luta, numa pasta de rascunho): a maga do mundo chega ferida (40% do PV) e lança e bebe sozinha (o jogador não a comanda nesta prova),
+    """a luta de magia do mundo (ato.py luta, numa pasta de rascunho): a maga do mundo chega ferida (40% do PV), bebe e lança pela ordem do jogador,
     contra um salteador fraco; a luta volta ao estado por um evento: a Mana que sobrou, a poção bebida, o desgaste do foco; o estado fica inteiro. Três lutas, com os dados
     delas (semente 1 a 3, à parte das outras provas): em toda luta em que a maga vive a volta é conferida inteira, e ela tem de viver e beber em pelo menos uma."""
     import contextlib, io, json, os, shutil, tempfile
@@ -695,13 +695,14 @@ def _no_mundo():
                     json.dump(dict(inicio='longe', A=[dict(id='eu')], B=[dict(nome='o salteador', nivel=10, veste=dict(arma=['espada', 'Comum'], armadura=['couro', 'Comum']))]), open(arq_c, 'w', encoding='utf-8'), ensure_ascii=False)
                     ato.luta_nova(E, arq_c, arq_l)
                     for _ in range(60):
-                        E = estado.carrega(); S = json.load(open(arq_l, encoding='utf-8'))
+                        E = estado.carrega(); S = json.load(open(arq_l, encoding='utf-8')); q = S['L'][0]
                         if S['fim']: break
-                        ato.luta_roda(E, arq_l, []); estado.grava(E)
+                        ordem = 'beber cura' if not (q.get('gastou') or {}).get('cura:2') else 'lancar seta sempre'      # (a equipe, MAGIA) a maga sem ordem segura e a luta pergunta: a prova responde como o jogador
+                        ato.luta_roda(E, arq_l, [f"{q['nome']}: {ordem}"]); estado.grava(E)
                 E = estado.carrega(); S = json.load(open(arq_l, encoding='utf-8')); f = S['L'][0]; p = E['gente']['eu']
                 nl = sum(json.loads(x)['tipo'] == 'luta' for x in open(os.path.join(pasta, 'eventos.jsonl'), encoding='utf-8').read().splitlines())
                 bebeu = (f.get('gastou') or {}).get('cura:2', 0); foco = [i for i in novos if E['itens']['itens'][i]['tipo'] == 'foco'][0]; vivo = p['estado'] == 'vivo'
-                volta = (estado.mana(p) == max(0, min(estado.mana_max(p), f['mana'])) < mana0 and p.get('carga', {}).get('cura:2', 0) == 2 - bebeu and E['itens']['itens'][foco]['dur'][0] == dur0[foco] - 1) if vivo else None
+                volta = (estado.mana(p) == max(0, min(estado.mana_max(p), f['mana'])) < mana0 and p.get('carga', {}).get('cura:2', 0) == 2 - bebeu and E['itens']['itens'][foco]['dur'][0] == S['itens'][foco]['dur'][0] < dur0[foco]) if vivo else None      # (o lance no 1 gasta o foco uma vez a mais)
                 vidas.append(dict(fim=S['fim'], r=S['r'], vivo=vivo, bebeu=bebeu, mana=(mana0, estado.mana(p)), foco=(dur0[foco], E['itens']['itens'][foco]['dur'][0]), nl=nl, magia=bool(S.get('magia')),
                                   volta=volta, erro=estado.valida(E)))
             finally: shutil.rmtree(pasta, ignore_errors=True)
@@ -711,7 +712,7 @@ def _no_mundo():
     certo = (all(v['fim'] and v['nl'] == 1 and v['magia'] and not v['erro'] and (v['volta'] or not v['vivo']) for v in vidas) and any(v['vivo'] and v['bebeu'] >= 1 and v['volta'] for v in vidas))
     diz = '; '.join(f"luta {k + 1}: acabou ({v['fim']}, {v['r']} rodadas), a maga {'viva' if v['vivo'] else 'MORTA'}, Mana {v['mana'][0]} → {v['mana'][1]}, bebeu {v['bebeu']} poção(ões), o foco {v['foco'][0]} → {v['foco'][1]}"
                     + (f", a volta {'confere' if v['volta'] else 'NÃO CONFERE'}" if v['vivo'] else '') + f", {v['nl']} evento de luta, estado {'inteiro' if not v['erro'] else 'QUEBRADO: ' + v['erro'][0]}" for k, v in enumerate(vidas))
-    return ('A LUTA DE MAGIA VOLTA AO ESTADO (ato.py luta, no mundo de prova): a maga do mundo, ferida, lança e bebe sozinha, e a luta volta por um evento só: a Mana que sobrou, a poção bebida, o foco que gastou; o estado fica inteiro; '
+    return ('A LUTA DE MAGIA VOLTA AO ESTADO (ato.py luta, no mundo de prova): a maga do mundo, ferida, bebe e lança pela ordem, e a luta volta por um evento só: a Mana que sobrou, a poção bebida, o foco que gastou; o estado fica inteiro; '
             'a volta é conferida em toda luta em que ela vive, e ela vive e bebe em pelo menos uma', diz, certo)
 
 
