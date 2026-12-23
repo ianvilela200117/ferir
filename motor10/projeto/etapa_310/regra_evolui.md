@@ -42,6 +42,8 @@ As que não são de luta (a de fala, a de casa e a de oficina que se mandam faze
 | o Benzimento | FORTE: a coragem e a Firmeza que ele dá valem 1 a mais | LARGO: alcança metade a mais de gente |
 | o Risco do Talho | AGUDO: +2 no estudo da peça | FARTO: cada talho abre 1 obra a mais por mês |
 
+(Medido no Adepto, com doze ouvintes da vila: a ameaça seca passa de 69% para 76% no pedido médio e de 45% para 53% no grande; o Penhor firme, de 81% para 87% e de 60% para 68%. Estes números são os do catálogo novo, a frente CATÁLOGO: sem ele, estas cinco não perguntam nada.)
+
 - **Quais não perguntam:** a passiva, a reação, a postura e a acesa (a Roda, a Sanha); o gesto que todo mundo sabe; a que já é trança; e a de fala ou de oficina que só tem um número a crescer (a Língua de Feira, a Voz da Praça, a Têmpera Certa, o Colher o Jeito): não haveria o que escolher.
 - **Para sempre, com uma volta atrás na vida:** `evolui.py volta CHAVE com=PID [blocos=N]`: 10 blocos de treino junto de quem tenha a mesma técnica no Mestre, de graça ou pelo preço do ensino dele (29.6). No último bloco o jeito some e a pergunta abre de novo. Não há segunda, com esta nem com outra técnica.
 - **Quem copia** (29.6) leva a técnica **sem o jeito**: o segredo não vai junto. Ela pergunta de novo, a ele, quando chegar ao Adepto na mão dele.
