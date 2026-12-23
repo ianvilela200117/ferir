@@ -18,8 +18,9 @@ da entrada no mundo (`vale`), nada se pergunta e ninguém do mundo tem jeito.
   python3 evolui.py volta CHAVE com=PID [blocos=N]    desfaz o jeito com um mestre da técnica: 10 blocos de treino juntos, uma vez na vida; no fim, a pergunta abre de novo
   python3 evolui.py tranca CHAVE CHAVE        abre de novo a pergunta da trança (as três lutas ganhas continuam a valer)
   python3 evolui.py treina [blocos=N]         o treino da trança: 10 blocos; no último, ela nasce
+  python3 evolui.py larga                     desiste da trança que está em treino (os blocos feitos se perdem; as duas seguem como são)
   python3 evolui.py nome "..."                troca o nome da trança que está em treino (a que já nasceu tem o dela para sempre)
-  python3 evolui.py entrada                   a entrada desta frente num save que ainda não a tem (o `etapa310.py entrada` já a chama)
+  python3 evolui.py entrada                   a entrada desta frente num save que ainda não a tem (o mundo novo já nasce com ela; num save em que a etapa 310 já entrou, roda-se este comando uma vez)
 """
 import sys, re, math, functools, contextlib
 if __name__ == '__main__': sys.modules.setdefault('evolui', sys.modules[__name__])      # rodando como comando: o habilidade.py fala com ESTE módulo (e não com uma segunda cópia dele)
@@ -516,10 +517,14 @@ def recusa_fecha(E):
     return [f"falta cumprir a escolha da técnica ({r['texto'].split(' andam ')[0] if r['evolui'].get('tipo') == 'tranca' else r['texto'].split(' quer um jeito')[0]}: {r['opcao']}): `python3 evolui.py cumpre`" for r in _por_cumprir(E)]
 
 
+def _adia(x): return bool(re.fullmatch(V.DEPOIS, _liso(str(x)).strip(' .!')))
+
+
 def _qual(k, x):
     """o jeito dito: a letra, ou o nome dele no masculino ou no feminino, ou None"""
-    ps = par(k); x = (x or '').strip().lower().rstrip('.')
+    ps = par(k); x = (x or '').strip().lower().rstrip('.)')
     if x in ('a', 'b') and ps: return ps['ab'.index(x)]
+    if any(y in V.NEGA for y in re.findall(r'\w+', _liso(x))): return None      # "não quero o fundo", "menos o seguido": quem decide é o Mestre, que leu a frase
     c = [j for j in ps if x == j or re.search(rf"\b(?:{'|'.join(map(re.escape, V.JEITO[j]))})\b", x)]
     return c[0] if len(c) == 1 else None
 
@@ -555,7 +560,7 @@ def cumpre(E, nome=None):
         if not p or (m['k'] not in faltam(p) if m['tipo'] == 'pendor' else any(k not in (p.get('habilidades') or {}) for k in ks)):      # entre a resposta e o comando ela se foi (esquecida, já com jeito, ele morreu): não prende o turno
             out.append(_some(ks, p)); m['feito'] = True; continue
         if m['tipo'] == 'pendor':
-            if _qual(m['k'], x) is None and re.match(V.DEPOIS, _liso(nome or x).strip()):      # "ainda não", "depois": a escolha é para a vida toda, e ninguém é obrigado a fazê-la hoje
+            if _qual(m['k'], x) is None and _adia(nome or x) and not any(_qual(m['k'], y) for y in re.findall(r'\w{2,}', _liso(nome or x))):      # "ainda não", "depois": a escolha é para a vida toda, e ninguém é obrigado a fazê-la hoje
                 m['feito'] = True; out.append(f"{_HB().Nome(m['k'])} fica por ora sem jeito: a escolha espera por ele."); continue
             if _qual(m['k'], x) is None: sys.exit(f"não entendi o jeito que o jogador quer {_HB().em(m['k'])} (\"{r['opcao']}\"): diga qual com `python3 evolui.py pendor {m['k']} a` (ou b), que a resposta fica cumprida; ou `python3 evolui.py cumpre nome=nao`, para decidir depois")
             out.append(escolhe(E, m['pid'], m['k'], x))
@@ -915,7 +920,7 @@ def _artigo(ps):
 
 def arruma_nome(txt):
     """o nome como ele se guarda: sem aspas nem ponto, com o artigo (o que falta se deduz da primeira palavra) e as maiúsculas de nome de técnica"""
-    n = re.sub(r'\s+', ' ', re.sub(r'["“”«»`.!]', ' ', str(txt))).strip().strip("'"); n = re.sub(r'^(?:o nome (?:é|e|dela é)|com o nome|chama(?:-se|r)?|pode ser|quero|vai ser|trançar|trancar)\s*:?\s*', '', n, flags=re.I).strip()
+    n = re.sub(r'\s+', ' ', re.sub(r'["“”«»`.!]', ' ', str(txt))).strip().strip("'"); n = re.sub(r'^(?:o nome (?:é|e|dela é)|com o nome|que se chame|quero que se chame|chama(?:-se|r)?|nome\s*:|pode ser|quero|vai ser|trançar|trancar)\s*:?\s*', '', n, flags=re.I).strip()
     if not n: return n
     ps = n.split(' ')
     if ps[0].lower() not in ('o', 'a', 'os', 'as') or len(ps) == 1: ps = [_artigo(ps)] + ps
@@ -926,6 +931,7 @@ def nome_ruim(E, nome, menos=None):
     """por que este nome não serve a uma técnica (None: serve): ele vira ordem na luta (`fazer NOME em ALVO`), e nada pode se confundir com ele. `menos`: a chave da própria trança (que já pode estar no catálogo deste comando)"""
     import tabelas_unicas as U, tabelas as T
     s = _sem_artigo(nome); ps = _liso(s).split()
+    if all(x in V.SIM for x in ps): return 'falta o nome que ela leva'
     if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ' -]+", s): return 'o nome é só de letras'
     if not V.NOME_LETRAS[0] <= len(s) <= V.NOME_LETRAS[1] or len(ps) > V.NOME_PALAVRAS: return f'o nome tem de {V.NOME_LETRAS[0]} a {V.NOME_LETRAS[1]} letras, e até {V.NOME_PALAVRAS} palavras'
     ruim = next((x for x in ps if x in V.NOME_NAO), None)
@@ -984,6 +990,12 @@ def colhe(p, ks):
     """(o Eco de Golpe, a aposta e o olho de quem assiste a um duelo: catalogo.py, duelo.py) destas técnicas, as que esta pessoa pode colher de vista: a que já virou trança na mão dela não volta, e a trança dos outros só
     se pega levando-a três vezes (`_levou`) ou pela cópia de sempre. Devolve o mesmo tipo que recebeu: a lista, ou o {técnica: conta}"""
     fora = gastas(p); serve = [k for k in ks if k not in fora and not (H.ARTES.get(k) or {}).get('tranca')]; return {k: ks[k] for k in serve} if isinstance(ks, dict) else serve
+
+
+def some_de_vez(p, k):
+    """(habilidade.esquece) o aviso antes de esquecer a trança: nem ela nem as duas que ela gastou voltam"""
+    ns = [_HB().nome(x) for t in p.get('trancas') or () if t.get('chave') == k for x in t['de']]
+    return f"{_HB().Nome(k)} é trança: esquecida, some para sempre" + (f", e {' e '.join(ns)} também não voltam" if ns else '') + ". Nada mudou. Se é isso mesmo: `python3 habilidade.py esquece \"" + _sem_artigo(_HB().nome(k)) + "\" mesmo`"
 
 
 def nao_se_ensina(p, k):
@@ -1086,7 +1098,7 @@ def _cumpre_tranca(E, r, nome=None):
     import estado
     m = r['evolui']; pid = m['pid']; p = E['gente'][pid]; HB = _HB(); k1, k2 = m['de']; x = nome or (r['opcao'] if r['cod'] == 'livre' else m.get(r['cod']) if r['cod'] != m['nao'] else None)
     if r['cod'] == 'livre' and not nome and str(x).strip().lower().rstrip(').') in ('a', 'b', 'c'): y = str(x).strip().lower().rstrip(').'); x = None if y == m['nao'] else m.get(y)
-    if x is None or not nome and re.match(r'(?:ainda\s+)?n[ãa]o\b', str(x).strip(), flags=re.I):
+    if x is None or _adia(x):
         n = ((p.get('marca') or {}).get('pares') or {}).get(f'{k1}+{k2}', 0); ja = dict((p.get('marca') or {}).get('pares_nao') or {}, **{f'{k1}+{k2}': n})
         estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.pares_nao', 'poe', ja]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} ainda não trança {HB.nome(k1)} com {HB.nome(k2)}")
         return f"{HB.Nome(k1)} e {HB.nome(k2)} seguem cada um{'a' if _os2(k1, k2) == 'as duas' else ''} por si (a pergunta volta depois de mais {V.TRANCA_DE_NOVO} lutas ganhas com {_os2(k1, k2)}, ou quando ele quiser: `python3 evolui.py tranca {k1} {k2}`)."
@@ -1104,6 +1116,16 @@ def troca_nome(E, pid, txt):
     nm = arruma_nome(txt); e = nome_ruim(E, nm)
     if e: sys.exit(f'{e}. O nome segue o de antes: {t["nome"]}')
     estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.tranca', 'poe', dict(t, nome=nm)]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} troca o nome da trança: {t['nome']} vira {nm}"); return f"O nome da trança é {nm} (era {t['nome']})."
+
+
+def larga(E, pid):
+    """a trança que ainda está em treino se larga: os blocos feitos se perdem, as duas seguem como são, e a pergunta volta como a de quem disse "ainda não"."""
+    import estado
+    p = E['gente'][pid]; t = (p.get('marca') or {}).get('tranca'); HB = _HB()
+    if not isinstance(t, dict): sys.exit(f"{p['nome']} não tem trança em treino (a que já nasceu é para sempre)")
+    ks = '+'.join(sorted(t['de'])); m = p['marca']; ja = dict(m.get('pares_nao') or {}, **{ks: (m.get('pares') or {}).get(ks, 0)})
+    estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.tranca', 'poe', None], ['pessoa', pid, 'marca.pares_nao', 'poe', ja]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} larga a trança em treino: {t['nome']}")
+    return f"{t['nome'][:1].upper() + t['nome'][1:]} fica pelo caminho: o treino feito se perde ({t.get('n', 0)} de {V.TRANCA_BLOCOS} blocos), e {HB.nome(t['de'][0])} e {HB.nome(t['de'][1])} seguem como são."
 
 
 def treina(E, pid, blocos=None):
@@ -1194,7 +1216,7 @@ def entrada(E):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     a = sys.argv[1:]
-    if not a or a[0] not in ('ver', 'cumpre', 'pendor', 'volta', 'tranca', 'treina', 'nome', 'entrada'): print(__doc__); sys.exit()
+    if not a or a[0] not in ('ver', 'cumpre', 'pendor', 'volta', 'tranca', 'treina', 'larga', 'nome', 'entrada'): print(__doc__); sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]; E_ = estado.carrega()
     if pos[0] == 'entrada': t_ = entrada(E_); estado.grava(E_); print(t_); sys.exit()
@@ -1204,6 +1226,7 @@ if __name__ == '__main__':
     if pos[0] == 'ver': print(ver(E_, pid_)); sys.exit()
     if pos[0] == 'cumpre' and len(pos) == 1: t_ = cumpre(E_, op.get('nome'))
     elif pos[0] == 'treina' and len(pos) == 1: t_ = treina(E_, pid_, op.get('blocos'))
+    elif pos[0] == 'larga' and len(pos) == 1: t_ = larga(E_, pid_)
     elif pos[0] == 'tranca' and len(pos) == 3: t_ = pede_tranca(E_, pid_, pos[1], pos[2])
     elif pos[0] == 'nome' and len(pos) >= 2: t_ = troca_nome(E_, pid_, ' '.join(pos[1:]))
     elif pos[0] == 'pendor' and len(pos) >= 3:

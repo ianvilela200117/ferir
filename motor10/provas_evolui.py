@@ -672,6 +672,14 @@ def ev20():
         E, pid = mundo(True, 'corte_brasa'); quieto(HB.sobe, E, pid); quieto(turno.livre, E, perguntas(E)[0]['n'], x); r = recusa(EV.cumpre, E)
         R[f'"{x}" adia, e o turno não fica preso'] = r is None and not EV.recusa_fecha(E) and not E['gente'][pid]['habilidades']['corte_brasa'].get('pendor') and len(perguntas(E)) == 1
     E, pid = mundo(True, 'corte_brasa'); quieto(EV.escolhe, E, pid, 'corte_brasa', 'a'); r = recusa(EV.escolhe, E, pid, 'corte_brasa', 'b') or ''; R['o segundo jeito é recusado em português de mesa'] = 'já tem jeito' in r and 'evento' not in r
+    for x, quer in (('não quero o fundo', None), ('não sei, talvez o fundo', None), ('b)', 'seguido')):
+        E, pid = mundo(True, 'corte_brasa'); quieto(HB.sobe, E, pid); quieto(turno.livre, E, perguntas(E)[0]['n'], x); r = recusa(EV.cumpre, E); R[f'"{x}" não grava o contrário do que ele disse'] = E['gente'][pid]['habilidades']['corte_brasa'].get('pendor') == quer and ('não entendi' in (r or '')) == (quer is None)
+    # o "sim" e o "agora não" da trança não viram nome, e a que está em treino se larga
+    E0, pid = mundo(True, 'corte_brasa', 'passo_fantasma'); hb = E0['gente'][pid]['habilidades']; hb['corte_brasa']['pendor'] = 'fundo'; hb['passo_fantasma']['pendor'] = 'fechado'; _ganha(E0, pid, dict(corte_brasa=1, passo_fantasma=1), 3); quieto(HB.sobe, E0, pid)
+    for x, quer in (('sim', None), ('agora não', None), ('depois', None), ('Depois da Queda', 'epois da Queda'), ('quero que se chame Raposa Velha', 'a Raposa Velha')):
+        E = copy.deepcopy(E0); quieto(turno.livre, E, perguntas(E, 'tranca')[0]['n'], x); r = recusa(EV.cumpre, E); n = (E['gente'][pid]['marca'].get('tranca') or {}).get('nome'); R[f'a trança com a resposta "{x}"'] = (n is None and (x != 'sim' or 'falta o nome' in (r or ''))) if quer is None else (n or '').endswith(quer)
+    if hasattr(EV, 'larga'): t = quieto(EV.larga, E, pid); quieto(HB.sobe, E, pid); R['a que está em treino se larga, e as duas ficam'] = 'fica pelo caminho' in t and not E['gente'][pid]['marca'].get('tranca') and {'corte_brasa', 'passo_fantasma'} <= set(E['gente'][pid]['habilidades']) and not perguntas(E, 'tranca') and not estado.valida(E)
+    else: R['a que está em treino se larga'] = False
     # a que virou trança não volta pelo Eco de Golpe, e a luta fecha
     E, pid, ch = _trancado(nivel=40, mais=('eco_golpe',)); p = E['gente'][pid]; g = p['trancas'][0]['de'][0]; E['gente'][pid]['habilidades']['eco_golpe'] = reg(3); eco = []
     for dia in range(300, 330):
@@ -680,6 +688,8 @@ def ev20():
     for dia in range(300, 330):
         E2 = copy.deepcopy(E); E2['relogio']['dia'] = dia; quieto(catalogo.eco, E2, dict(L=[dict(id=q, estado='pe', nome='x', eco={ch: 1})]), [q]); pegou += ch in E2['gente'][q]['habilidades']
     R['e ninguém pega a trança de um golpe só por ele'] = not pegou
+    ks = set(E['gente'][pid]['habilidades']); r = recusa(HB.esquece, E, pid, ch) or ''; R['esquecer a trança avisa antes que é para sempre'] = 'para sempre' in r and 'mesmo' in r and set(E['gente'][pid]['habilidades']) == ks
+    E3 = copy.deepcopy(E); R['e com a confirmação, ela se vai'] = recusa(HB.esquece, E3, pid, ch, True) is None and ch not in E3['gente'][pid]['habilidades'] and not estado.valida(E3)
     # o duelo e o ensino
     E['gente'][q]['habilidades'] = {g: reg(3)}; E['gente'][q]['lugar'] = p['lugar']; R['a que virou trança não se aposta'] = DU.tecnica_de(E, pid, q) != g; k2 = 'riposta'; E['gente'][q]['habilidades'][k2] = reg(3); R['e a outra, sim'] = DU.tecnica_de(E, pid, q) == k2
     olho = lambda usos: [(E.__setitem__('relogio', dict(E['relogio'], dia=d)), DU._quem_olhou(E, dict(L=[dict(id=pid, hab_usos=usos)]), pid, q)[0])[1] for d in range(300, 360)]; dia0 = E['relogio']['dia']; so_ela = olho({ch: 2}); com = olho({ch: 2, k2: 1}); E['relogio']['dia'] = dia0

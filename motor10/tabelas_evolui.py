@@ -43,7 +43,9 @@ DEIXA = dict(queima='o fogo que {ele} deixa', sangra='o sangue que {ele} tira', 
 FRASE = dict(fundo='{deixa} metade a mais', seguido='se fere, devolve 1 de fôlego (uma vez por turno)', fechado='depois {dele}, +2 na Defesa até o próximo turno', cheio='+2 no acerto e 15% a mais de dano',
              poupado='custa 1 de Mana a menos')
 CURTA = dict(seguido='se fere, 1 de fôlego volta', fechado='+2 na Defesa depois', cheio='+2 no acerto, 15% a mais de dano', fundo='o que deixa, metade a mais')      # nas ORDENS DE AGORA, onde a linha é curta
-DEPOIS = r'(?:ainda |por ora |agora )*n(?:ao)\b|depois|mais tarde|espera|talvez'      # a resposta de quem ainda não quer escolher o jeito (sem acento, minúscula)
+DEPOIS = r'(?:(?:ainda|por ora|agora|hoje),? )*nao\b.*|(?:depois|mais tarde|espera|talvez|sei la|deixa|outra hora)(?:,? (?:eu|a gente|para|pra|mais|quem sabe)\b.*)?'      # a resposta inteira de quem ainda não quer escolher (sem acento, minúscula): "agora não", "depois eu vejo"
+NEGA = ('nao', 'nem', 'menos', 'talvez', 'exceto')      # com uma destas na resposta, o jeito dito não se grava sem o Mestre conferir: é para a vida toda
+SIM = tuple('sim quero claro aceito ok isso bora beleza pode topo vamos'.split())      # quem só diz que sim ainda não deu o nome
 FRASE_DE = {      # as que dizem outra coisa: (a técnica, o jeito) ou (o caso, o jeito)
     ('defesa', 'fundo'): 'dá 2 a mais de Defesa (o teto segue em 8, com a do escudo)', ('defesa', 'seguido'): 'se você chega ao próximo turno sem perder vida, devolve 1 de fôlego',
     ('ponta', 'seguido'): 'se a ponta fere quem chega, devolve 1 de fôlego (uma vez por turno)', ('sem dado', 'cheio'): '+2 no acerto',

@@ -1703,10 +1703,11 @@ def legado_luta(E, S, f, pid):
     return ([['pessoa', pid, 'marca.legado', 'poe', novo]] if novo != m else []) + ef
 
 
-def esquece(E, pid, k):
+def esquece(E, pid, k, mesmo=False):
     import estado
     p = E['gente'][pid]; k = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}"')
     if k not in (p.get('habilidades') or {}): sys.exit(f"{p['nome']} não tem {nome(k)}")
+    if not mesmo and k.startswith('tr_'): sys.exit(__import__('evolui').some_de_vez(p, k))      # (a equipe, evolui) a trança esquecida não volta, e as duas que ela gastou também não
     estado.aplica(E, 'habilidade', [['pessoa', pid, 'habilidade', 'esquece', k]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} esquece {nome(k)} (as marcas se perdem)")
     return f"{p['nome']} esqueceu {nome(k)}: a vaga volta; as marcas se perderam."
 
@@ -2080,6 +2081,7 @@ if __name__ == '__main__':
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'mao': print(mao(E, pid)); sys.exit()
     if pos[0] == 'sobe': out = '\n'.join(sobe(E, pid)) or 'nada sobe agora.'
+    elif pos[0] == 'esquece' and len(pos) == 3 and pos[2] == 'mesmo': out = esquece(E, pid, pos[1], True)      # (a equipe, evolui)
     elif pos[0] == 'esquece' and len(pos) == 2: out = esquece(E, pid, pos[1])
     elif pos[0] == 'copia' and len(pos) == 3 and pos[2] == 'chance' and op.get('de'): print(copia_chance(E, pid, pos[1], op['de'])); sys.exit()
     elif pos[0] == 'copia' and len(pos) == 2 and op.get('de'): out = copia(E, pid, pos[1], op['de'])
