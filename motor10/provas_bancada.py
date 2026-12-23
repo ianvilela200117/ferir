@@ -2,9 +2,10 @@
 """provas_bancada.py — MOTOR 10: AS PROVAS DA BANCADA INTEIRA (os ofícios como caminho).
 
 BA1 A CONTA DAS RECEITAS: cada receita e cada pedra gasta matéria do motor e custa de dois terços do que rende para cima, em toda categoria; vendida na loja (80%), a melhor mão não vira mina.
-BA2 A BOTICA NOVA: as onze receitas saem da bancada, a que não cabe na categoria é recusada, a poção que se bebe antes da luta chega à ficha de luta, o óleo vai à arma e o frasco não se bebe.
+BA2 A BOTICA NOVA: as onze receitas saem da bancada, a que não cabe na categoria é recusada, a poção que se bebe antes da luta chega à ficha de luta, o óleo vai à arma e o frasco não se bebe; a cinza e o sapo
+    valem contra todo fogo e todo veneno que o motor tem, e a mesa só os oferece quando o fogo ou o veneno já se viu (o que o mago sabe é do Mestre).
 BA3 A PEDRA: grava-se o feitiço que se sabe (o que não se sabe, a cura e a categoria baixa demais são recusados), solta-se na luta sem Mana, e some da carga.
-BA4 O FRASCO NA LUTA: a ordem é lida, pega a casa inteira (também os seus), gasta a dose; e a mesa da luta o oferece.
+BA4 O FRASCO NA LUTA: a ordem é lida, pega a casa inteira (também os seus), gasta a dose; e a mesa da luta o oferece; cada um faz o que a frase dele diz (o fogo queima, o ácido gasta e expõe, o visgo prende, o fumo cega).
 BA5 A PEÇA QUE CRESCE: a luta fácil não conta, a dura conta, o grau vem com o que promete, outro dono recomeça, e o reforço só abre no grau 3.
 BA6 A RECEITA PRÓPRIA: batiza, soma no dado e na mesa pela mesma parcela, cresce com as obras, respeita as vagas, e larga-se.
 BA7 A ENCOMENDA COM HISTÓRIA: as sete, do pedido ao desfecho (entregue, recusada, prometida e não entregue, com quem pediu morto, e com quem fez morto): fecha, o estado fica inteiro e nenhuma prata nasce; a obra tem de ser
@@ -21,7 +22,7 @@ Uso: python3 provas_bancada.py [N]      (N: os duelos de cada linha da BA11; sem
 """
 import contextlib, copy, io, json, os, shutil, subprocess, sys, tempfile
 import tabelas as T, tabelas_mundo as M, tabelas_magia_mundo as W, tabelas_mercado as C, tabelas_bancada as B, tabelas_encomendas as X, tabelas_cozinha as K
-import estado, bancada, encomendas, cozinha, alquimia, encanto, oficio, luta, agora, pessoas, caixa
+import estado, bancada, encomendas, cozinha, alquimia, encanto, oficio, luta, agora, pessoas, caixa, mercado
 import provas as P
 from itens import item
 
@@ -69,8 +70,35 @@ def ba1():
     return _fim('BA1 A CONTA DAS RECEITAS', R)
 
 
+def _pele():
+    """(a BA2) quem bebeu cinza ou sapo leva a parte a menos de cada fogo e de cada veneno do motor: o sopro do dragão, o corpo que arde e a ferida que ele abre, todo feitiço de fogo, o óleo de brasa, o espinho e o enxame"""
+    import magia; import tabelas_magia as TM; R = {}; g = lambda n, **k: dict(P._g(n, None, 10, 0, 0, 'igual', 'espada'), **k); mal = lambda m, c=2: {m: B.RESISTE[c]} if m else {}
+    def par(males, outro, x=1, **k):
+        luta.semente(7); S = luta.nova([g('Rui', controla=True, **k)], [outro], 'perto', quieto=True); f, e = S['L']; f['pv'] = f['pvmax'] = 9000; f['x'], e['x'] = 0, x; f['males'] = dict(males); return S, f, e
+    def tira(males, outro, faz):
+        t = 0
+        for s in range(30): S, f, e = par(males, outro); luta.semente(s); pv = f['pv']; quieto(faz, S, f, e); t += pv - f['pv']
+        return t
+    menos = lambda m, outro, faz: (lambda a, b: a > 0 and abs(b / a - (1 - B.RESISTE[2])) < 0.04)(tira({}, outro, faz), tira(mal(m), outro, faz)); dr, el = dict(bicho='dragão', nome='Fera'), dict(bicho='elemental-do-fogo', nome='Fera'); sopra = lambda S, f, e: luta.golpe(S, e, f, e['sopro'], livre='o sopro')
+    R['o sopro do dragão fere pela metade quem bebeu a cinza Rara; o da serpe, que não é fogo, fere igual'] = menos('fogo', dr, sopra) and tira({}, dict(bicho='serpe', nome='Fera'), sopra) == tira(mal('fogo'), dict(bicho='serpe', nome='Fera'), sopra) > 0
+    R['e o corpo que arde devolve a metade'] = menos('fogo', el, lambda S, f, e: magia.fogo_de_volta(S, f, e, dict(distancia=False)))
+    fogos = [k for k, v in TM.FEITICOS.items() if v.get('elem') == 'fogo' and v.get('dado')]; R[f'e os {len(fogos)} feitiços de fogo também'] = len(fogos) >= 4 and all(menos('fogo', g('Mau'), lambda S, f, e, k=k: magia.fere(S, e, f, 100, False, k, 0)) for k in fogos)
+    def ferida(m): S, f, e = par(mal(m) if m else {}, el); quieto(luta._ferida, S, f, 'braços', False, dict(efeitos={}, queima=True, corpo=True), 200); return f['sangra'][0]
+    def oleo(m): S, f, e = par(mal(m) if m else {}, g('Mau')); e['arma']['banho'] = dict(tipo='brasa', cat=0, n=3); S['quieto'] = False; quieto(bancada.oleo_feriu, S, e, f, e['arma'], 100); return f['filetes'][0][0], ' '.join(map(str, S['log']))
+    R['e a ferida que ele abre queima a metade'] = ferida('fogo') == int(ferida(None) / 2); (q0, _), (q1, t1) = oleo(None), oleo('fogo'); R[f'e o óleo de brasa queima a metade ({q0} e {q1}), e a mesa diz o que ficou'] = q1 == int(q0 / 2) and f'({q1} por rodada)' in t1
+    def envenena(m, k):
+        for s in range(60):
+            S, f, e = par(mal(m) if m else {}, g('Mau', feiticos=[k], tradicao='verde'), 2); luta.semente(s); quieto(magia.resolve, S, e, k, *(('Rui',) if TM.FEITICOS[k]['tipo'] == 'dano' else (None, f['x'])))
+            if f['veneno']: return f['veneno'][0]
+    R['o sapo segura o veneno do espinho e o do enxame'] = all(envenena('veneno', k) == max(1, int(envenena(None, k) * (1 - B.RESISTE[2]))) for k in ('espinho', 'enxame'))
+    oferta = lambda S, f: {str(o.get('ordem')) for o in agora.opcoes(S, f)}; tem = {'cinza:0': 1, 'sapo:0': 1}; mago = lambda *k: g('Mau', feiticos=list(k), tradicao='arcano'); S, f, e = par({}, mago('seta', 'lança-de-fogo'), 6, carga=dict(tem)); antes = oferta(S, f); quieto(magia.resolve, S, e, 'lança-de-fogo', 'Rui'); depois = oferta(S, f)
+    R['a mesa não conta que o mago sabe um feitiço de fogo: a cinza só se oferece depois que ele o lança'] = 'beber cinza' not in antes and 'beber cinza' in depois; S, f, e = par({}, mago('seta', 'bola-de-fogo'), 6, carga=dict(tem)); e['canaliza'] = dict(nome='bola-de-fogo'); c1 = 'beber cinza' in oferta(S, f)
+    S, f, e = par({}, dr, 6, carga=dict(tem)); c2 = oferta(S, f); S, f, e = par({}, dict(bicho='serpe', nome='Fera'), 6, carga=dict(tem)); c3 = oferta(S, f); R['ou quando ele o canaliza, e contra o dragão; contra a serpe, a de sapo'] = c1 and 'beber cinza' in c2 and 'beber cinza' not in c3 and 'beber sapo' in c3
+    return R
+
+
 def ba2():
-    E, pid = mundo(); R = {}
+    E, pid = mundo(); R = _pele()
     for r in list(B.RECEITAS)[:10]:
         ok = False
         for _ in range(6):
@@ -114,6 +142,21 @@ def ba4():
     R['a casa longe de toda gente é recusada, e os próprios pés também: o turno não se perde'] = 'não há ninguém perto' in (recusa(luta.ordem, S, 'Rui: atirar fogo casa 99') or '') and all('próprios pés' in (recusa(luta.ordem, S, o) or '') for o in (f"Rui: atirar fogo casa {f['x']}", 'Rui: atirar fogo em Rui'))
     S, f = abre({'fogo:0': 1, 'fôlego:0': 1}); R['"atirar o frasco de fogo em", "beber folego" e "beber poção de fôlego" valem'] = not any(recusa(luta.ordem, S, 'Rui: ' + o) for o in ('atirar o frasco de fogo em Mau 1', 'beber folego', 'beber poção de fôlego'))
     R['a recusa de beber não oferece o frasco'] = 'fogo' not in (recusa(luta.ordem, S, 'Rui: beber cura') or 'fogo')
+    def voa(n, c, serve):                                   # dois inimigos e um dos seus na mesma casa; a semente em que o frasco pega os três
+        for s in range(400):
+            luta.semente(s); S = luta.nova([g('Rui', controla=True, carga={f'{n}:{c}': 1}), g('Tilo')], [g('Mau'), g('Pior')], 'perto', quieto=True); f, *al = S['L']; f['x'] = 0; S['r'] = 1
+            for e in al: e['x'] = 2; e['pv'] = e['pvmax'] = 900
+            quieto(bancada.atira, S, f, f'{n}:{c}', 2)
+            if all(serve(e) for e in al): return S, al
+        return None, []
+    dur = lambda S, e: S['itens'][e['partes']['tronco']['item']]['dur']
+    for c in range(3):
+        S, al = voa('ácido', c, lambda e: e['pv'] < e['pvmax']); d = B.FRASCOS['ácido']['gasta'][c]
+        R[f'o ácido {T.CATS[c]} fere os três da casa, o seu também, gasta {d} da armadura de cada um e os deixa expostos só até o fim da rodada'] = bool(al) and all(dur(S, e)[1] - dur(S, e)[0] == d and e['exposto'] == S['r'] for e in al)
+        S, al = voa('fumo', c, lambda e: (e.get('est') or {}).get('cego')); R[f'o fumo {T.CATS[c]} cega os três por {B.FRASCOS["fumo"]["cego"][c]}'] = bool(al) and all(e['est']['cego'] == B.FRASCOS['fumo']['cego'][c] for e in al)
+    S, al = voa('visgo', 0, lambda e: (e.get('est') or {}).get('preso')); R['o visgo prende os três por 2 turnos'] = bool(al) and all(e['est']['preso'] == B.FRASCOS['visgo']['preso'] for e in al)
+    S, al = voa('fogo', 0, lambda e: e['pv'] < e['pvmax']); _, a2 = voa('fogo', 2, lambda e: e['pv'] < e['pvmax'] and (not e['feridas'] or e.get('queimando'))); R['o fogo fere os três, e a ferida que ele abre queima'] = len(al) == len(a2) == 3
+    luta.semente(3); S = luta.nova([g('Rui', controla=True)], [g('Mau')], 'perto', quieto=True); quieto(bancada._mg().fere, S, S['L'][0], S['L'][1], 40, True, 'frasco-fogo', 0, True); R['a queimadura do frasco fica escrita como fogo'] = bool(S['L'][1]['feridas']) and bool(S['L'][1].get('queimando'))
     return _fim('BA4 O FRASCO NA LUTA', R)
 
 
@@ -125,7 +168,7 @@ def ba5():
         if ef: estado.aplica(E, 'mestre', ef, texto='a volta')
         return S.get('hab_mesa') or []
     luta_(1); R['a luta fácil não conta'] = not bancada.laco(E['gente'][pid], a); [luta_(3) for _ in range(2)]; R['4 pontos ainda não é grau'] = bancada.laco_grau(E['gente'][pid], a) == 0
-    diz = luta_(3); R['o grau 1 sobe o sob medida e avisa'] = bancada.laco_grau(E['gente'][pid], a) == 1 and (E['itens']['itens'][a].get('sob_medida') or {}).get('id') == pid and bool(diz)
+    ac = lambda: pessoas.ficha(estado.lutador(E, pid))['arma']['acerto']; ac0 = ac(); diz = luta_(3); R['o grau 1 faz a espada acertar mais, e avisa'] = bancada.laco_grau(E['gente'][pid], a) == 1 and ac() > ac0 and bool(diz)
     livres = E['itens']['itens'][a].get('efeitos_livres') or 0; [luta_(3, 'B') for _ in range(6)]; R['vitória dura vale para o grau 2'] = bancada.laco_grau(E['gente'][pid], a) == 2 and (E['itens']['itens'][a].get('efeitos_livres') or 0) == livres + 1
     R['o reforço ainda não abre'] = bool(recusa(oficio.forjar, E, pid, oficio.molde('arma', 2, familia='espada'), reforca=a)); [luta_(3) for _ in range(15)]; R['40 pontos sem a vitória de dureza 4 não bastam'] = bancada.laco_grau(E['gente'][pid], a) == 2
     luta_(4); R['com ela, o grau 3'] = bancada.laco_grau(E['gente'][pid], a) == 3; descansa(E, pid); r = quieto(oficio.forjar, E, pid, oficio.molde('arma', 2, familia='espada'), reforca=a, blocos=0); R['e o reforço abre'] = bool(r.get('obra'))
@@ -135,6 +178,22 @@ def ba5():
     c = nasce(E, pid, 'escudo', 1); F = copy.deepcopy(E); F['gente'][pid]['marca']['laco'] = {b: dict(n=20, grau=2, forte=3), c: dict(n=40, grau=3, forte=4)}; ms = bancada.laco_mesa(F, pid)
     R['duas peças, uma linha só na mesa, com o que falta a cada uma'] = len(ms) == 1 and '20 de 40 pontos para o grau 3, e falta uma vitória de dureza 4 com ela' in ms[0] and f'aceita o reforço (`oficio.py forjar ... reforca={c}`)' in ms[0]
     outro = next(k for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid); R['outro dono recomeça do zero'] = not bancada.laco(E['gente'][outro], a); R['o estado inteiro'] = not estado.valida(E)
+    for tipo, kw, uso in (('arma', dict(familia='martelo'), 'arma'), ('escudo', {}, 'escudo'), ('armadura', dict(material='malha', cobre=['tronco']), 'veste'), ('foco', dict(forma='cajado'), 'foco')):      # o grau 1 muda a ficha de luta em toda peça, só na mão do dono, e a mesa diz quanto
+        E, pid = mundo(); E['gente'][pid]['atributos'].update({'Força': 40, 'Afinidade': 50}); x = nasce(E, pid, tipo, 1, **kw); nu = [['item', i, 'uso', 'poe', None] for i, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso')]
+        estado.aplica(E, 'vestir', nu + [['item', x, 'uso', 'poe', uso]], quem=[pid]); F0 = pessoas.ficha(estado.lutador(E, pid)); mede = lambda F: {'arma': (F['arma'] or {}).get('acerto'), 'escudo': (F['escudo'] or {}).get('bonus'), 'armadura': (F['partes'].get('tronco') or {}).get('rd'), 'foco': pessoas.conj_ficha(F)[1]}[tipo]
+        g_ = dict(estado='pe', lado='A', partes={'tronco': dict(item=x)} if tipo == 'armadura' else {}, escudo=dict(item=x) if tipo == 'escudo' else None); S = dict(mundo=True, dureza={'A': 5}, fim='A', usadas=[x] if tipo in ('arma', 'foco') else [], itens={x: dict(id=x, dur=[9, 10])})
+        ou = next(k for k, p in sorted(E['gente'].items()) if p['estado'] == 'vivo' and k != pid and p.get('papel') == 'aventureiro')
+        def alheia():                                       # o que a mesma peça faz na mão de outra pessoa
+            G = copy.deepcopy(E); nu = [['item', i, 'uso', 'poe', None] for i, y in G['itens']['itens'].items() if y.get('dono') == ou and y.get('uso')]; estado.aplica(G, 'mestre', nu + [['item', x, 'uso', 'poe', None], ['item', x, 'dono', 'poe', ou], ['item', x, 'uso', 'poe', uso]], texto='de mão em mão'); return mede(pessoas.ficha(estado.lutador(G, ou)))
+        v0, a0 = mercado.valor(E['itens']['itens'][x]), alheia(); [estado.aplica(E, 'mestre', bancada.volta(E, S, g_, pid), texto='a volta') for _ in range(2)]; d0, d1 = mede(F0), mede(pessoas.ficha(estado.lutador(E, pid)))
+        R[f'o grau 1 do laço muda a ficha de quem usa {tipo} ({d0:g} e {d1:g}), e a mesa diz o que dá'] = d1 > d0 and B.LACO_ASSENTA[tipo] in S['hab_mesa'][0][1]
+        R[f'e {tipo} vale e serve a outra pessoa como antes'] = mercado.valor(E['itens']['itens'][x]) == v0 and alheia() == a0
+        if tipo == 'arma':                                  # a que a oficina já cortou para ele: o laço soma um grau, até o topo; e quem já tem nome não o ganha de novo
+            fala = {}
+            for gr in (2, 4):
+                G = copy.deepcopy(E); y = G['itens']['itens'][x]; y.update(sob_medida=dict(dono=G['gente'][pid]['nome'], grau=gr, id=pid), nome='Dente'); G['gente'][pid]['atributos']['Força'] = 1; falta = lambda: pessoas._assenta(estado.lutador(G, pid)['equip']['arma'], estado.lutador(G, pid), False)[1]
+                G['gente'][pid]['marca'].pop('laco'); q0 = falta(); Z = dict(S, hab_mesa=[]); [estado.aplica(G, 'mestre', bancada.volta(G, Z, g_, pid), texto='a volta') for _ in range(2)]; fala[gr] = (q0 - falta(), Z['hab_mesa'][0][1])
+            R['a cortada para ele ganha mais um grau, e a que está no topo não o promete'] = fala[2][0] == 10 and 'pede 10 a menos do atributo, só com você' in fala[2][1] and fala[4][0] == 0 and 'já tinha' in fala[4][1] and 'batiza' not in fala[2][1] + fala[4][1]
     return _fim('BA5 A PEÇA QUE CRESCE', R)
 
 
@@ -329,8 +388,9 @@ def ba9():
 def ba10():
     E, pid = mundo(False); m0 = prata(E); quieto(bancada.entrada, E); R = {'a prata é a mesma': prata(E) == m0, 'o estado inteiro': not estado.valida(E), 'a segunda vez recusa': 'não roda duas vezes' in (recusa(bancada.entrada, E) or '')}
     L = [k for k, l in E['lugares'].items() if l.get('pop')]; cap = next(k for k in L if E['lugares'][k]['tipo'] == 'capital'); est = E['lugares'][cap]['estoque']; R['a capital tem as dez poções e as pedras'] = all(est.get(f'{n}:0') for n in B.NOVAS) and sum(1 for n in B.PEDRAS if est.get(f'{n}:0')) >= 5
-    import mercado; E['gente'][pid]['lugar'] = cap; nv = [b for b in est if bancada.e_nova(b) and est[b] >= 1]; ln = [x for x in mercado.ver(E, pid) if 'frasco de' in x or 'pedra de' in x or 'óleo de' in x]
-    R[f'na mesa do mercado as {len(nv)} novas cabem numa linha só ({len(ln[0].encode()) if ln else 0} bytes), cada uma com o preço que a compra cobra'] = len(ln) == 1 and len(ln[0].encode()) <= 1700 and all(f"{mercado.nome_bem(b).rsplit(' ', 1)[0]} {mercado._m(est[b])}, a {mercado._m(mercado.custa(E, cap, b, 1, pid))} (" in bancada.na_loja(E, pid, cap, [b])[1] for b in nv)
+    import mercado; F = copy.deepcopy(E); F['gente'][pid].update(lugar=cap, moedas=9999); nv = [b for b in est if bancada.e_nova(b) and est[b] >= 1]; ver = lambda: [x for x in mercado.ver(F, pid) if 'frasco de' in x or 'pedra de' in x or 'óleo de' in x]; ln = ver()
+    R[f'na mesa do mercado as {len(nv)} novas cabem numa linha só ({len(ln[0].encode()) if ln else 0} bytes), cada uma com o preço que a compra cobra'] = len(ln) == 1 and len(ln[0].encode()) <= 1700 and all(f"{mercado.nome_bem(b).rsplit(' ', 1)[0]} {mercado._m(est[b])}, a {mercado._m(mercado.custa(F, cap, b, 1, pid))} (" in bancada.na_loja(F, pid, cap, [b])[1] for b in nv)
+    F['gente'][pid]['moedas'] = 15; ln = ver(); pr = [mercado.custa(F, cap, b, 1, pid) for b in nv if M.le_materia(b)[1] == 2]; R['a bolsa curta vê o que paga, e do resto só a conta'] = len(ln) == 1 and 'frasco de fogo' in ln[0] and f'**Rara:** {len(pr)} acima da sua bolsa, de {mercado._m(min(pr))} a {mercado._m(max(pr))}' in ln[0] and len(ln[0].encode()) <= 900
     R['todo lugar com botica tem as novas'] = all(E['lugares'][k]['estoque'].get('fogo:0') for k in L if (E['lugares'][k].get('botica') or 0) >= 1); import ato; est['fogo:0'] = est['pedra de seta:0'] = 0
     for _ in range(40): E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); quieto(ato.esperar, E, pid, 6)
     R[f"em 40 dias a prateleira repõe o frasco ({E['lugares'][cap]['estoque'].get('fogo:0')}) e a pedra ({E['lugares'][cap]['estoque'].get('pedra de seta:0')})"] = E['lugares'][cap]['estoque'].get('fogo:0', 0) >= 1 and E['lugares'][cap]['estoque'].get('pedra de seta:0', 0) >= 1; R['a mesa cabe: até 2.000 bytes'] = len('\n'.join(bancada.mesa(E) + encomendas.mesa(E) + cozinha.mesa(E)).encode()) <= 2000

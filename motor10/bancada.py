@@ -131,13 +131,22 @@ def o_encanto(es, cab):
     return nm.split() if nm else cab
 
 
+def a_vista(S, f, mal):
+    """o fogo ou o veneno do outro lado que a mesa já viu: o corpo da fera, o feitiço que alguém canaliza, o que já saiu nesta luta. O que o mago sabe e ainda não lançou é do Mestre: a oferta da poção não o conta"""
+    MG = _mg(); outros = [e for e in S['L'] if e['lado'] != f['lado'] and e['estado'] == 'pe']
+    for e in outros:
+        tr = e.get('tracos') or (); c = (e.get('canaliza') or {}).get('nome')
+        if mal in (e.get('soltou') or ()): return True
+        if mal == 'fogo' and ('ardente' in tr or (e.get('sopro') and str(e.get('bicho') or '').startswith('dragão')) or (c and MG.de_fogo(c))): return True
+        if mal == 'veneno' and ('veneno' in tr or (c and TM.FEITICOS[c].get('veneno'))): return True
+    return False
+
+
 def vale_beber(S, f, n):
     """a poção nova serve de alguma coisa agora? (a mesa só mostra a que serve)"""
-    outros = [e for e in S['L'] if e['lado'] != f['lado'] and e['estado'] == 'pe']; tr = lambda *ts: any(t in (e.get('tracos') or ()) for e in outros for t in ts)
     if n == 'fôlego': return f['fol'] < f['folmax']
     if n == 'coruja': return 'escuro' in S['tempo'] and 'noturno' not in (f.get('tracos') or ())
-    if n == 'cinza': return bool(f.get('males', {}).get('fogo', 0) == 0 and (any(e.get('sopro') for e in outros) or tr('ardente') or any(_mg().de_fogo(k) for e in outros for k in e.get('feiticos') or ())))
-    if n == 'sapo': return bool(f.get('males', {}).get('veneno', 0) == 0 and (tr('veneno') or any(k == 'espinho' for e in outros for k in e.get('feiticos') or ())))
+    if n in B.PELE: return not (f.get('males') or {}).get(B.PELE[n], 0) and a_vista(S, f, B.PELE[n])
     return True
 
 
@@ -187,6 +196,7 @@ def atira(S, f, bem, x):
     de Agilidade + o bônus da categoria do frasco, contra a Defesa sem escudo e sem arma; o dano divide pela guarda (o amuleto, ou 0,6 da armadura do tronco). O fumo não erra."""
     MG = _mg(); L = _L(); n, _, c = bem.partition(':'); c = int(c); d = B.FRASCOS[n]
     f['carga'][bem] -= 1; gs = f.setdefault('gastou', {}); gs[bem] = gs.get(bem, 0) + 1; f['_atirou'] = S['r']; MG.conta(S, 'frascos')
+    if n == 'fogo': f.setdefault('soltou', []).append('fogo')
     if f['carga'][bem] <= 0: f['carga'].pop(bem)
     al = [e for e in L.de_pe(S) if e['x'] == x and e is not f][:TM.AREA_ALVOS]
     L.diz(S, f"  {f['nome']} atira {nome_frasco(n, c)} na casa {x}" + ('' if al else ': quebra no chão, em ninguém'))
@@ -207,7 +217,9 @@ def atira(S, f, bem, x):
             if tr and L.inteiro(S, tr['item']): L._gasta_armadura(S, e, tr['nome'], tr['item'], d['gasta'][c])
         if n == 'fogo' and e.get('males'): import unica_oficio; dano = unica_oficio.morde(e, 'fogo', dano)
         MG.fere(S, f, e, dano, j['crit'], 'frasco-' + ('fogo' if n == 'fogo' else 'ácido'), c, d.get('queima', False))
-        if d.get('expoe') and e['estado'] == 'pe': e['exposto'] = max(e.get('exposto', -1), S['r'] + d['expoe']); L.diz(S, f"    o ácido deixa {e['nome']} exposto (+50% no dano que leva)")
+        if d.get('expoe') and e['estado'] == 'pe':          # (o prazo é o do efeito Expõe: soma uma vez por rodada, e a classe que aguenta o exposto o testa)
+            L._prazo(S, e, 'exposto', d['expoe'])
+            if e['exposto'] >= S['r']: L.diz(S, f"    o ácido deixa {e['nome']} exposto (+50% no dano que leva)")
 
 
 def robo(S, f):
@@ -253,9 +265,9 @@ def oleo_feriu(S, a, e, w, dano):
     b['n'] -= 1; iid = (S['itens'].get(w['item']) or {}).get('id')
     if iid and iid not in a.setdefault('venenos_gastos', []): a['venenos_gastos'].append(iid)
     if b['tipo'] == 'brasa' and e['estado'] == 'pe':
-        q = max(1, int(dano * B.OLEO_BRASA[0] * _rende(w)))
-        if e.get('males'): import unica_oficio; q = unica_oficio.morde(e, 'fogo', q)
-        L._filete(S, e, q, B.OLEO_BRASA[1], 'fogo', soma=True); L.diz(S, f"    o óleo de brasa pega em {e['nome']} ({q} por rodada)")
+        tinha = list(e['filetes']); L._filete(S, e, max(1, int(dano * B.OLEO_BRASA[0] * _rende(w))), B.OLEO_BRASA[1], 'fogo', soma=True); a.setdefault('soltou', []).append('fogo')
+        novo = next((x for x in e['filetes'] if not any(x is y for y in tinha)), None)      # (o _filete já desconta a pele de cinza, e em quem o fogo não pega não abre nada: a mesa diz o que ficou)
+        if novo: L.diz(S, f"    o óleo de brasa pega em {e['nome']} ({novo[0]} por rodada)")
     if b['n'] == 0: L.diz(S, f"    o {B.OLEO[b['tipo']]} na arma de {a['nome']} acabou")
 
 
@@ -489,8 +501,9 @@ def laco_grau(p, iid): return (laco(p, iid) or {}).get('grau', 0)
 
 
 def volta(E, S, f, pid, ja=()):
-    """(ato.luta_fecha) O LAÇO: a peça usada numa luta de verdade pelo dono ganha pontos pela dureza dela; o grau que chega muda a peça na hora:
-      1. CONHECE A MÃO: o sob medida sobe um grau (pede 10 a menos do atributo, só para o dono; na armadura, protege 1,1 vez), e a peça ganha nome (`oficio.py batiza ITEM "Nome"`)
+    """(ato.luta_fecha) O LAÇO: a peça usada numa luta de verdade pelo dono ganha pontos pela dureza dela; o grau que chega vale na hora:
+      1. CONHECE A MÃO: assenta em quem a usa como se fosse sob medida (pede 10 a menos do atributo, e o que o LACO_ASSENTA diz de cada peça), e aceita nome (`oficio.py batiza ITEM "Nome"`). Isto é da pessoa,
+         e não da peça (estado.lutador, pessoas._assenta): ela não fica cortada para um corpo só, e a outra pessoa, e na loja, serve e vale o mesmo que antes
       2. TEM VONTADE PRÓPRIA: mais um efeito por escolher, uma casa acima do teto dela (`oficio.py efeito ITEM`)
       3. CRESCE COM O DONO: aceita o REFORÇO (`oficio.py forjar ... reforca=ITEM`): sobe de categoria guardando nome, história e efeitos, pagando a obra nova
     A luta fácil não conta; quem fugiu, rendeu-se ou morreu não conta; outro dono recomeça do zero (o laço é da pessoa com a peça); a peça que quebrou nesta luta não ganha."""
@@ -508,8 +521,9 @@ def volta(E, S, f, pid, ja=()):
         if iid not in novo and len(novo) >= B.LACO_PEGA: continue
         x = novo.setdefault(iid, dict(n=0, grau=0, forte=0)); x['n'] += pts; x['forte'] = max(x['forte'], d if venceu else 0); g = x['grau']
         while g < 3 and x['n'] >= B.LACO[g] and x['forte'] >= B.LACO_VENCE[g]:
-            g += 1; da = _laco_da(E, pid, it, g, ef); ef += da; veio = g == 3 or any(y[2] == ('sob_medida' if g == 1 else 'efeitos_livres') for y in da)
-            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, ela já tinha' if not veio else 'pede 10 a menos do atributo, só para você; dê um nome a ela (`oficio.py batiza ' + iid + ' "Nome"`)' if g == 1 else
+            g += 1; da = _laco_da(E, pid, it, g, ef); ef += da; sm = it.get('sob_medida') or {}; dele = sm.get('dono') == p['nome']      # (a que a oficina já cortou para esta pessoa, e no topo, não assenta mais do que já assenta)
+            veio = any(y[2] == 'efeitos_livres' for y in da) if g == 2 else not (g == 1 and dele and sm.get('grau', 1) >= T.SOB_MEDIDA_GRAUS[1])
+            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, a peça já tinha' if not veio else 'pede 10 a menos do atributo' + ('' if dele else f" e {B.LACO_ASSENTA[it['tipo']]}") + ', só com você' + (f'; dê-lhe um nome (`oficio.py batiza {iid} "Nome"`)' if it['nome'] == _padrao(it) else '') if g == 1 else
                                                  f'mais um efeito por escolher (`oficio.py efeito {iid}`)' if g == 2 else f'aceita o REFORÇO: volta à bigorna e sobe de categoria guardando o nome e os efeitos (`oficio.py forjar ... reforca={iid}`)')))
         x['grau'] = g
     return ([['pessoa', pid, 'marca.laco', 'poe', novo]] if novo != m else []) + ef
@@ -518,11 +532,7 @@ def volta(E, S, f, pid, ja=()):
 def _laco_da(E, pid, it, g, ja=()):
     """o que o grau novo do laço muda na peça"""
     iid = it['id']; dia = E['relogio']['dia']; p = E['gente'][pid]; diz = f"{B.LACO_NOME[g]}, de {p['nome']}"; h = ['item', iid, 'historia', 'junta', f'Dia {dia}: {diz}']
-    if g < 3 and any(str(y).endswith(diz) for y in it.get('historia') or []): return []      # o laço que se largou e se refez com a mesma pessoa não dá outra vez o que já deu
-    if g == 1:
-        sm = it.get('sob_medida') or {}; grau = min(T.SOB_MEDIDA_GRAUS[1], (sm.get('grau', 0) if sm.get('dono') == p['nome'] else 0) + 1)
-        if sm.get('dono') == p['nome'] and grau <= sm.get('grau', 0): return [h]      # (o sob medida já estava no topo)
-        return [['item', iid, 'sob_medida', 'poe', dict(dono=p['nome'], grau=grau, id=pid)], h]
+    if g < 3 and any(str(y).endswith(diz) for y in it.get('historia') or []): return []      # o laço que se largou e se refez com a mesma pessoa não dá outra vez o efeito que já deu
     if g == 2:
         import tabelas_oficio as O
         te = it.get('teto_efeitos') or O.efeitos_max(it['cat'])
@@ -582,12 +592,12 @@ def reforca_foco(E, o, it, ef):
 
 
 def larga(E, pid, iid=None):
-    """`bancada.py larga ITEM`: desfaz o laço com uma peça e abre a vaga (cabem duas por pessoa). O que o laço já deu fica na peça; os pontos se perdem"""
+    """`bancada.py larga ITEM`: desfaz o laço com uma peça e abre a vaga (cabem duas por pessoa). O efeito que o laço já deu fica na peça; os pontos se perdem, e o assento da mão com eles"""
     estado = _E(); p = E['gente'][pid]; m = {k: v for k, v in ((p.get('marca') or {}).get('laco') or {}).items()}; nm = lambda k: (E['itens']['itens'].get(k) or {}).get('nome', k)
     tem = ', '.join(f'{nm(k)} ({k})' for k in m) or 'nenhuma'
     if iid not in m: sys.exit(f"diga a peça que já tem laço com {p['nome']}: `python3 bancada.py larga ITEM` (as que há: {tem}). Nada mudou.")
     m.pop(iid); estado.aplica(E, 'mestre', [['pessoa', pid, 'marca.laco', 'poe', m]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} deixa de se fiar em {nm(iid)}")
-    return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, e a vaga abre para outra peça (cabem {B.LACO_PEGA}). O que ela já ganhou fica nela."
+    return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, a peça volta a pedir o que pedia, e a vaga abre para outra (cabem {B.LACO_PEGA}). O nome e o efeito que ela já ganhou ficam nela."
 
 
 def laco_mesa(E, pid):
@@ -760,14 +770,18 @@ def e_nova(bem): return M.le_materia(bem)[0] in B.NOVAS or M.le_materia(bem)[0] 
 
 
 def na_loja(E, pid, lid, bens):
-    """as poções novas, os óleos, os frascos e as pedras à venda aqui, numa linha só (como a feira rara): uma linha por bem punha mais 2 KB na MESA de toda vila. Junta os que têm o mesmo tanto e o mesmo preço"""
+    """as poções novas, os óleos, os frascos e as pedras à venda aqui, numa linha só (como a feira rara): uma linha por bem punha mais 2 KB na MESA de toda vila. Junta os que têm o mesmo tanto e o mesmo preço;
+    o que a bolsa de hoje não paga (e ele não leva) entra só na conta: quantas são, e de quanto a quanto"""
     import mercado
     from itens import FEM
-    est = E['lugares'][lid]['estoque']; ca = E['gente'][pid].get('carga') or {}; m = mercado._m; g = {}
+    est = E['lugares'][lid]['estoque']; p = E['gente'][pid]; ca = p.get('carga') or {}; m = mercado._m; g = {}; caro = {}
     for b in bens:
-        t = est.get(b, 0); lv = ca.get(b, 0); g.setdefault(M.le_materia(b)[1], {}).setdefault((f"{m(t)}, a {m(mercado.custa(E, lid, b, 1, pid))}" if t >= 1 else 'acabou') + f" ({m(mercado.paga(E, pid, b, 1, vista=True))}{f'; você leva {m(lv)}' if lv else ''})", []).append(mercado.nome_bem(b).rsplit(' ', 1)[0])
+        t = est.get(b, 0); lv = ca.get(b, 0); c = M.le_materia(b)[1]; pr = mercado.custa(E, lid, b, 1, pid) if t >= 1 else None
+        if pr and pr > p.get('moedas', 0) and not lv: caro.setdefault(c, []).append(pr); continue
+        g.setdefault(c, {}).setdefault((f"{m(t)}, a {m(pr)}" if pr else 'acabou') + f" ({m(mercado.paga(E, pid, b, 1, vista=True))}{f'; você leva {m(lv)}' if lv else ''})", []).append(mercado.nome_bem(b).rsplit(' ', 1)[0])
     curto = lambda ns: ', '.join(n.split(' ', 1)[1] if i and n.split(' ', 1)[0] == ns[i - 1].split(' ', 1)[0] else n for i, n in enumerate(ns))
-    return ['', '**As poções novas, os óleos, os frascos e as pedras** (quantos há, o preço de um, e o que a loja paga): ' + ' · '.join(f"**{FEM[c]}:** " + '; '.join(f'{curto(ns)} {r}' for r, ns in sorted(g[c].items(), key=lambda z: z[1][0])) for c in sorted(g)) + '. A conta de mais de um: `mercado.py preco fogo:0 3`'] if g else []
+    linha = lambda c: [f'{curto(ns)} {r}' for r, ns in sorted((g.get(c) or {}).items(), key=lambda z: z[1][0])] + ([f"{'e mais ' if c in g else ''}{len(caro[c])} acima da sua bolsa, " + (f'de {m(min(caro[c]))} a {m(max(caro[c]))}' if min(caro[c]) < max(caro[c]) else f'a {m(caro[c][0])}')] if c in caro else [])
+    return ['', '**As poções novas, os óleos, os frascos e as pedras** (quantos há, o preço de um, e o que a loja paga): ' + ' · '.join(f"**{FEM[c]}:** " + '; '.join(linha(c)) for c in sorted(set(g) | set(caro))) + '. A conta de qualquer um: `mercado.py preco fogo:0 3`'] if g or caro else []
 
 
 def efeitos_loja(E, lid):

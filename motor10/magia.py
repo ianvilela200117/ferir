@@ -125,7 +125,7 @@ def foco(S, f, trad):
     k = f.get('foco')
     if k and L.inteiro(S, k) and f.get('foco_cat') is not None:
         fo = T.FOCOS[S['itens'][k]['forma']]; c = f['foco_cat'] - (0 if trad in fo['de'] else TM.FOCO_OUTRA)
-        if c >= 0: return c, -f.get('foco_falta', 0), fo['vezes']
+        if c >= 0: return c, f.get('foco_mais', 0) - f.get('foco_falta', 0), fo['vezes']
     return 0, TM.SEM_FOCO, 1.0
 
 
@@ -298,7 +298,9 @@ def dano_aco(S, a, e, w, dano):
 def fogo_de_volta(S, a, e, w):
     """o corpo ardente: quem o golpeia de perto leva o fogo de volta (4 por degrau da categoria do corpo: tabelas_magia.ardente_fogo)"""
     if w['distancia'] or w.get('area') or a['estado'] != 'pe' or L.dist(a, e) > 1 or tem(a, 'ardente'): return
-    q = TM.ardente_fogo(e.get('cat_corpo', 0)); a['pv'] -= q; S['dano_r'] += q / a['pvmax']
+    q = TM.ardente_fogo(e.get('cat_corpo', 0))
+    if a.get('males'): import unica_oficio; q = unica_oficio.morde(a, 'fogo', q)      # (a bancada inteira) a pele de cinza
+    a['pv'] -= q; S['dano_r'] += q / a['pvmax']
     L.diz(S, f"    o fogo de {e['nome']} queima {a['nome']} ({max(a['pv'], 0)}/{a['pvmax']})")
     if a['pv'] <= 0: L._cai(S, a, 0)
 
@@ -592,6 +594,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
     (rola de novo, contra ele; o dano devolvido leva a Chama de quem lançou)"""
     sp = ficha(k, cheio); nm = _que(k, cheio); t = sp['tipo']; bon, c, vezes, dom, fm = conj(S, f, k, fonte); bon += TM.FORCADO * forc + sp.get('conj', 0); conta(S, 'lances')
     if cheio: conta(S, 'cheios')
+    if de_fogo(k) or sp.get('veneno'): f.setdefault('soltou', []).append('fogo' if de_fogo(k) else 'veneno')      # (a bancada inteira) o fogo e o veneno que a mesa já viu sair dele (bancada.a_vista)
     if dominio: bon += TE.DOMINIO_CONJ                              # (fase 5b) o Domínio também firma a mão: soma na Conjuração do feitiço que ele solta
     if S.get('ceu') and sp.get('elem'): bon += __import__('ceu').nao_perde(S, sp)      # (a equipe, céu) o raio corre na água: a chuva não lhe tira a mira
     if fonte is None and f.pop('_sangue', None) and T.FEITICOS[k]['grau'] < 4:      # (fase 3) a Jura do Sangue no Feitiço: o feitiço sai um grau acima no efeito (um dado a mais; o prazo, uma rodada a mais), nunca acima do grau 4
@@ -635,6 +638,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             if tirou > 0 and sp.get('rouba') and f['estado'] == 'pe' and f['pv'] < f['pvmax']:
                 g = min(f['pvmax'] - f['pv'], int(tirou * sp['rouba'])); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")
             if tirou > 0 and sp.get('veneno') and e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
+                if e.get('males'): sp = dict(sp, veneno=(sp['veneno'][0] * (1 - e['males'].get('veneno', 0)), sp['veneno'][1]))      # (a bancada inteira) a pele de sapo
                 q = max(1, int(tirou * sp['veneno'][0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), max(1, sp['veneno'][1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
                 L.diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             return
@@ -776,6 +780,7 @@ def _rouba(S, f, tirou, fr):
 
 def _envenena(S, e, tirou, v, c):
     if e['estado'] != 'pe' or sem_vida(e) or L._jura(e) == 'corpo_pedra' or (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')): return
+    if e.get('males'): v = (v[0] * (1 - e['males'].get('veneno', 0)), v[1])      # (a bancada inteira) a pele de sapo
     q = max(1, int(tirou * v[0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), max(1, v[1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
     L.diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
 

@@ -631,6 +631,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if e.get('dons'):
         if w.get('golpe') == 'sopro' and _fdom(e, 'lambido_fogo') and str(a.get('bicho') or '').startswith('dragão'): dano = int(dano * TD.LAMBIDO)          # (fase 3) o LAMBIDO DO FOGO: o FOGO tira dele um terço a menos (o conserto: o sopro do dragão; o bafo do verme e da serpe, não)
         if _raro(e) == 'couro_bigorna' and vestida and 0 < dano < e['pvmax'] * T.FERIDA <= dano * TD.COURO: e['raro_fez'] = True      # o golpe que, sem o couro, abria ferida
+    if w.get('golpe') == 'sopro' and e.get('males') and str(a.get('bicho') or '').startswith('dragão'): import unica_oficio; dano = unica_oficio.morde(e, 'fogo', dano)      # (a bancada inteira) a pele de cinza segura o sopro do dragão
     if S.get('unicas'): dano = unica_luta.dano(S, a, e, w, dano, j, hoje)      # (a parte 10) o que a única tira do golpe levado
     if S.get('da_gente'): import unica_gente; dano = unica_gente.golpe(S, a, e, w, dano)      # (a parte 10) o que se levou pronto à luta: o giz de pedra
     # o aço gasta o aço
@@ -959,6 +960,7 @@ def _ferida(S, e, parte, grave, w, dano):
     if sangra and e.get('classe') and classe.aguenta(S, e, 'fogo' if w.get('queima') else 'sangue', 'o fogo' if w.get('queima') else 'o sangrar'): sangra = False
     if sangra:
         n = T.SANGRA_RODADAS[1 if grave or sangria5 or w.get('queima') else 0]; q = max(1, int(dano * T.SANGRA)); ant = e['sangra'] or [0, 0]
+        if w.get('queima') and w.get('corpo') and e.get('males'): import unica_oficio; q = unica_oficio.morde(e, 'fogo', q)      # (a bancada inteira) a ferida que o corpo ardente abre queima menos (a do feitiço de fogo já veio menor)
         ag = por_nome(S, e.get('agressor') or '')
         if ag is not None and _vicio(ag, 'corte_limpo') and not w.get('queima'): n += 1      # (fase 3) o corte limpo (o vício do fio): a ferida que ele abre sangra 1 rodada a mais
         e['sangra'] = [max(q, ant[0]), max(n, ant[1])]; txt += f' · {"queima" if w.get("queima") else "sangra"} {e["sangra"][0]} por {e["sangra"][1]} rodadas'

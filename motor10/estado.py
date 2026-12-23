@@ -2432,6 +2432,7 @@ def lutador(E, pid, visivel=False, **mais):
         if _num(c.get('benta')) and c['benta'] < t: c.pop('benta')
         if 'veneno' in c and not (isinstance(c['veneno'], dict) and _num(c['veneno'].get('ate')) and c['veneno']['ate'] >= t): c.pop('veneno')
         for enc in c.get('encantos') or []: enc['carregado'] = encanto_carregado(E, enc)
+        if (((p.get('marca') or {}).get('laco') or {}).get(c.get('id')) or {}).get('grau'): c['laco'] = True      # (a bancada inteira) a peça que conhece a mão DESTA pessoa assenta nela (pessoas._assenta); no Livro nada muda: a outra pessoa, e na loja, ela serve e vale o mesmo
         return c
     d = dict(id=pid, nome=p['nome'], nivel=p['nivel'], atributos=dict(p['atributos']), maestria=dict(p.get('maestria', {})), pv=p['pv'],
              feridas=[[f['parte'], f['grave']] for f in p['feridas']], pena=corpo.pena(p, t), fol_menos=corpo.folego_menos(p),
