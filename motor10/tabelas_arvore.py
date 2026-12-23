@@ -136,7 +136,7 @@ ARVORES = {
     R('a Erva', N('alq_coleta', 'a Mão de Erva', M('coleta', 1)), N('alq_venda', 'o Frasco Vendido', M('venda', .04)), N('alq_compra', 'a Erva Barata', M('compra', .04)),
       N('alq_rastro', 'o Olho de Brejo', M('rastro', 2)), N('alq_fala', 'o Boticário', M('fala', 2))),
     R('o Corpo', N('alq_pv', 'o Corpo Curtido', M('pv', .04)), N('alq_firmeza', 'o Sangue Amargo', M('firmeza', 1)), N('alq_mana', 'o Vapor', M('mana', 2)),
-      N('alq_paciencia', 'a Paciência', H('paciencia')), N('alq_calejo', 'o Calejo do Veneno', M('pv', .05)))],
+      N('alq_paciencia', 'a Medida Certa', H('medida_certa')), N('alq_calejo', 'o Calejo do Veneno', M('pv', .05)))],
     selo=N('alq_selo', 'a Pedra do Boticário', M('soma', 3))),
  'encanto': dict(nome='o Encanto', ramos=[
     R('a Runa', N('enc_olho', 'o Olho de Runa', M('soma', 1)), N('enc_funda', 'a Runa Funda', M('soma', 2)), N('enc_traco', 'o Traço Largo', M('prumo', 2)),
@@ -191,6 +191,7 @@ ARVORES = {
 
 # AS ARTES (a etapa 310): a linha de cada uma mora no tabelas_habilidades.ARTES (o motor é por dados); daqui sai só o nó: `arte_CHAVE`, no degrau II a pequena, no IV a grande
 for _k, _h in TH.ARTES.items():
+    if not _h.get('arvore'): continue      # (a equipe, catálogo) o Romper a Linha é Arte e não é de árvore nenhuma: quem o tem o trouxe do berço, do estalo ou da lição
     ARVORES[_h['arvore']]['ramos'][_h['ramo']].setdefault('artes', {})[2 if _h['porte'] == 'pequena' else 4] = dict(N('arte_' + _k, _h['nome'], H(_k)), arte=True)
 
 # OS CRUZAMENTOS: pedem o degrau II (um nó de degrau 2 ou mais) nas duas árvores; custam CUSTO['cruz']

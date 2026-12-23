@@ -738,7 +738,7 @@ def hb15(n):
     nn = max(400, n // 8); luta.semente(82001); linhas = []; bom = True
     def feitico(k, q): return por_uso(lambda: provas.mago('a', sabe=(k,)), lambda S, a, bs: magia.lanca(S, a, k, bs[0]['nome'], None), nn, q, longe=4)
     fogo = feitico('lança-de-fogo', 1)[0]; bola = feitico('bola-de-fogo', 3)[0]; prende = feitico('prender', 1)[1]
-    FAM = dict(fio='espada', haste='lança', peso='martelo')
+    FAM = dict(fio='espada', haste='lança', peso='martelo'); FAM.setdefault(None, 'espada')      # (a equipe, catálogo) a Arte que não é de árvore nenhuma
     for k, h in H.ARTES.items():
         if h['porte'] != 'grande' or h['alvo'] == 'si': continue
         quem = (lambda k=k: arqueiro('a', {k: 3})) if h['arvore'] == 'tiro' else (lambda k=k, h=h: lado('a', {k: 3}, FAM[h['arvore']])); casa = h['alvo'] == 'casa'
@@ -755,7 +755,7 @@ def hb16(n):
     """HB16 AS ARTES NA MESA: cada Arte sai pela ordem e faz o que a linha dela diz; o preço sai do fôlego ou da Mana; o que falta recusa antes do dado; a ordem espera o alcance; uma por
     turno; o amuleto guarda e a Firmeza caleja; a luta sem Arte é a mesma, dado por dado"""
     ok = {}; H_ = habilidade
-    FAM = dict(fio='espada', haste='lança', peso='martelo', tiro='arco')
+    FAM = dict(fio='espada', haste='lança', peso='martelo', tiro='arco'); FAM.setdefault(None, 'espada')      # (a equipe, catálogo) o Romper a Linha
     def luta_de(ha, fam='espada', fb='espada', inicio='colado', quantos=1, **kw):
         a = arqueiro('Aldric', ha) if fam == 'arco' else lado('Aldric', ha, fam); a['controla'] = True
         S = luta.nova([a], [lado(f'Bruto{i or ""}', None, fb, **kw) for i in range(quantos)], inicio=inicio, quieto=True); S['comecou'] = True

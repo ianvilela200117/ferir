@@ -129,7 +129,7 @@ def ar6():
     """AR6 AS ARTES NA ÁRVORE: os nós e as regras da compra deles"""
     import tabelas_habilidades as H
     erros = []; nos = {k: n for k, n in arvore.NOS.items() if n.get('arte')}
-    if len(nos) != 24 or {n['ef'][0][1] for n in nos.values()} != set(H.ARTES): erros.append(f'{len(nos)} nós de Arte (esperado: as 24 da tabela)')
+    if len(nos) != 24 or {n['ef'][0][1] for n in nos.values()} != {k for k, h in H.ARTES.items() if h.get('arvore')}: erros.append(f'{len(nos)} nós de Arte (esperado: as 24 da tabela)')
     for arv in FAM:
         for ri, r in enumerate(A.ARVORES[arv]['ramos']):
             a = r.get('artes') or {}

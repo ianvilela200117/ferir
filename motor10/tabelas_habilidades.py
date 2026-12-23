@@ -450,3 +450,7 @@ PRECO_RECUSA = dict(pequeno=-1, medio=-2, grande=-2, absurdo=-3)       # o preç
 CAIXA_PRAZO = 2             # o pedido da caixa negociado: mais prazo (pequeno) dá tantos dias
 CAIXA_PAGA = dict(medio=0.25, grande=0.50)    # mais paga: médio +25%, grande +50%
 MISSAO_PAGA = 0.50          # a paga da missão +50% (grande)
+
+
+# ---------- O CATÁLOGO QUE SE SENTE (a equipe, catálogo): os números das quatorze que ninguém lia, os dos degraus mudos, o Romper a Linha e as frases ----------
+import tabelas_catalogo as TC; TC.entra(globals())      # (a equipe, catálogo) por cima, sem mexer em linha velha: tabelas_catalogo.py

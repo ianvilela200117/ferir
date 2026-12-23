@@ -106,7 +106,7 @@ def bn1(n):
         e = lambda x: P.append(f"{b['nome']}: {x}")
         if len(set(ts)) != 2 or any(hb.get(k, {}).get('grau') != TB.GRAU or hb[k].get('classe') for k in ts): e('as duas técnicas não nasceram no Aprendiz')
         if any(H.HABILIDADES[k]['armas'] and arma not in H.HABILIDADES[k]['armas'] for k in ts): e(f'a técnica não serve à arma ({arma})')
-        if any(k not in H.LUTA or k in ('romper_linha', 'eco_golpe') for k in ts): e('a técnica não é de luta')
+        if any(k not in H.LUTA for k in ts): e('a técnica não é de luta')
         cl = p.get('classe') or {}; f = TC.catalogo(1)[b['classe']]
         if cl.get('chave') != b['classe'] or f['rar'] != 'Comum' or not all((hb.get(h) or {}).get('classe') for h in f['H']): e('a classe (Comum, com a habilidade dela) não nasceu')
         if arvore.vagas_usadas(p) > arvore.vagas(p) if hasattr(arvore, 'vagas_usadas') else habilidade.vagas_usadas(p) != 2: e('as duas técnicas ocupam duas vagas, e a da classe, nenhuma')
@@ -150,8 +150,8 @@ def bn2(n):
         if not un[0] or un[0][1:] not in t: e('a oferta não diz a única da classe')
         if b['contra'] not in t: e('a oferta esconde a desvantagem')
         if ('de ofício' in ls[0]) != (not b.get('luta', True)): e('a de ofício não diz que perde na luta')
-    for k in H.LUTA:                                        # as ORDENS DE AGORA usam a mesma frase: nenhuma habilidade de luta sem ela (menos as que a luta não lê)
-        if k not in TB.FAZ and k not in agora.ARTE_GRANDE_FAZ and k not in ('romper_linha', 'eco_golpe'): P.append(f'{k}: sem a frase do que faz')
+    for k in H.LUTA:                                        # as ORDENS DE AGORA usam a mesma frase: nenhuma habilidade de luta sem ela (a frente do catálogo: já não há a que a luta não lê)
+        if k not in TB.FAZ and k not in agora.ARTE_GRANDE_FAZ: P.append(f'{k}: sem a frase do que faz')
     for k, (c, _) in TB.FAZ_NUM.items():
         if '{}' not in TB.FAZ[k] or not all(re.search(r'\d', TB.faz(k, g)) for g in range(6)): P.append(f'{k}: o número da frase não sai da tabela')
     P += [f'{k}: o feitiço de luta sem frase' for k, f in __import__('tabelas_magia').FEITICOS.items() if f['tipo'] != 'rito' and not agora.FEITICO_FAZ.get(k)]
