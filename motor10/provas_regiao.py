@@ -19,6 +19,7 @@ RG13 A CRIAÇÃO: cada povo nasce inteiro num berço do mundo (a soma dos atribu
     a segunda inclinação só no humano, e o segundo personagem vivo é recusado.
 RG14 O HERDEIRO: só um parente, aprendiz ou jurado; morto o personagem, o herdeiro assume (a cadeira do jogador, as peças do morto, a casa, a memória pela metade).
 RG15 O TURNO DO MUNDO NOVO: a MESA da criação; a MESA do personagem com as estradas, o quadro e o ranking; o RETOMAR do primeiro turno sem o ruído do gerador; o save antigo sem nada disto.
+RG16 O PLANO DO GRUPO: quem vai junto com o rival não solta o plano por vir antes dele na lista; o grupo que se marcou é o que vai; quem perdeu o líder volta para casa.
 Uso: python3 provas_regiao.py [N]      (o provas_mundo.py também roda este banco)
 """
 import contextlib, copy, io, json, os, random, shutil, sys, tempfile, time
@@ -351,9 +352,37 @@ def rg15():
             f"o save antigo (ensaio/, numa cópia) abre sem nada disto e grava sem o mundo.json: {sn(antigo)}", criacao and mesa_ok and limpo and antigo)
 
 
+def rg16(dias=57):
+    """o plano do grupo: quem vai junto não solta o plano antes do líder, venha antes ou depois dele na lista; quem perdeu o líder volta para casa"""
+    import rivais, ato
+    E = mundo(1); todos = rivais.rivais(E); hoje = E['relogio']['dia']; foi = []; rivais._r_prova = lambda E, pid, ids, pl: foi.append(ids)
+    try:
+        lider = todos[10]; antes, depois = todos[3:5], todos[20:21]; ids = [lider] + antes + depois; poe = lambda E, ate: rivais._marca_plano(E, ids, dict(o_que='prova', ate=ate), 'a prova')
+        cheio = lambda: sum(rivais.plano(E['gente'][k]) is not None for k in ids); poe(E, hoje + 1); rivais.virada(E); cedo = not foi and cheio() == 4; E['relogio']['dia'] = hoje + 1; rivais.virada(E)
+        juntos = [sorted(x) for x in foi] == [sorted(ids)] and foi[0][0] == lider and cheio() == 0
+        F = mundo(1); F['relogio']['dia'] = hoje + 1; poe(F, hoje + 1); F['gente'][lider]['estado'] = 'morto'; foi.clear(); rivais.virada(F); orfao = not foi and all(rivais.plano(F['gente'][k]) is None for k in ids[1:])
+    finally: del rivais._r_prova
+    # e no mundo que anda sozinho: de quem foi marcado para ir junto, quantos vão com o líder no dia
+    E = mundo(2); era = rivais.resolve; marcados = {}; grupos = com = 0
+    def conta(E_, pid):
+        nonlocal grupos, com
+        pl = rivais.plano(E_['gente'][pid]); vai = [k for k in rivais.rivais(E_) if (rivais.plano(E_['gente'][k]) or {}).get('de') == pid]; quer = [k for k in marcados.get(pid, []) if E_['gente'][k]['estado'] == 'vivo']
+        if pl['o_que'] != 'junto' and quer: grupos += 1; com += set(quer) <= set(vai)
+        return era(E_, pid)
+    marca = rivais._marca_plano
+    def anota(E_, ids_, *x, **k): marcados[ids_[0]] = list(ids_[1:]); return marca(E_, ids_, *x, **k)
+    rivais.resolve, rivais._marca_plano = conta, anota
+    try:
+        for _ in range(dias): estado.aplica(E, 'tempo', [['relogio', M.BLOCOS_DIA - E['relogio']['bloco']]], texto='o dia vira'); ato._mundo_vira(E)
+    finally: rivais.resolve, rivais._marca_plano = era, marca
+    ok = cedo and juntos and orfao and grupos > 5 and com == grupos and estado.valida(E) == []
+    return ('RG16 O PLANO DO GRUPO', f"o líder vai com os três da guilda, venham antes ou depois dele na lista: {sn(juntos)}; ninguém volta antes do dia: {sn(cedo)}; quem perdeu o líder volta para casa: {sn(orfao)}; "
+            f"em {dias} dias de mundo, {com} de {grupos} grupos foram inteiros", ok)
+
+
 def provas(n=300):
     out = []
-    for f in (rg1, rg2, rg3, rg4, rg5, rg6, rg7, rg8, rg9, rg10, rg11, rg12, rg13, rg14, rg15):
+    for f in (rg1, rg2, rg3, rg4, rg5, rg6, rg7, rg8, rg9, rg10, rg11, rg12, rg13, rg14, rg15, rg16):
         try: out.append(f())
         except SystemExit as e: out.append((f.__name__.upper(), f'QUEBROU: {e}', False))
         except Exception as e:

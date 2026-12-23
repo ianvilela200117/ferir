@@ -95,7 +95,7 @@ def virada(E):
     hoje = E['relogio']['dia']
     for pid in rivais(E):                                    # o dia: quem tem plano para hoje, resolve
         p = E['gente'].get(pid)
-        if p and p['estado'] == 'vivo' and plano(p) and plano(p).get('ate', 0) <= hoje: resolve(E, pid)
+        if p and p['estado'] == 'vivo' and plano(p) and plano(p).get('ate', 0) <= hoje and not segue_lider(E, p): resolve(E, pid)
     if (hoje - 1) % M.SEMANA == 0:
         for pid in sorted(rivais(E), key=lambda k: -E['gente'][k]['nivel']):
             p = E['gente'].get(pid)
@@ -105,6 +105,13 @@ def virada(E):
     if hoje % R.RIVAL['leilao_cada'] == R.RIVAL['leilao_dia']: leilao(E)
     if (hoje - 1) % M.ANO + 1 == R.RIVAL['torneio_dia']: torneio(E)
     janela(E)
+
+
+def segue_lider(E, p):
+    """vai junto num grupo cujo líder está vivo e ainda não resolveu o plano: o dia dele é o do líder (o `resolve` do líder leva o grupo e fecha o plano de todos). Quem perdeu o líder resolve
+    sozinho: volta para casa. Sem isto, o companheiro que vinha antes do líder na lista soltava o plano, e o líder ia só à luta escolhida para o grupo"""
+    pl = plano(p); q = E['gente'].get(pl.get('de')) if pl and pl.get('o_que') == 'junto' else None
+    return bool(q and q.get('estado') == 'vivo' and (plano(q) or {}).get('o_que') not in (None, 'junto'))
 
 
 def _marca_plano(E, ids, pl, texto, mais=()):
