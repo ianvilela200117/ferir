@@ -282,11 +282,11 @@ def _conta(E, pid, esp, n):
 
 def mede(E, A, B, basta=0, risco=1, k=None):
     """k lutas de verdade do lado A contra o B, com um dado à parte (o da luta do jogo não anda): (vence, morre alguém de A, morre o primeiro de A). Para cedo quando já não chega a `basta`
-    de vitória, ou quando o primeiro já morreu mais que `risco`"""
+    de vitória, ou quando o primeiro já morreu mais que `risco` (e, depois de oito, quando está longe demais dos dois para chegar lá)"""
     import copy, luta
-    k = k or P.MEDE; guarda = luta.D; luta.semente(31); v = m = m1 = n = 0
+    k = k or P.MEDE; guarda = luta.D; luta.semente(31); v = m = m1 = n = 0; folga = lambda q: 2.6 * (n * q * (1 - q)) ** 0.5
     try:
-        while n < k and v + k - n >= basta * k and m1 <= risco * k:
+        while n < k and v + k - n >= basta * k and m1 <= risco * k and (n < 8 or (v >= basta * n - folga(basta) and m1 <= risco * n + folga(risco))):
             S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), quieto=True); luta.corre(S, interativo=False); foi = [f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A']; n += 1
             v += S['fim'] == 'A'; m += any(foi); m1 += next((f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A' and f['nome'] == A[0]['nome']), False)
     finally: luta.D = guarda
