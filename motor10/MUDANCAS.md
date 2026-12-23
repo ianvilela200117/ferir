@@ -551,23 +551,23 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **Mexidos:** `tabelas_classes.py` (PROPRIAS, PASSIVAS e LIGAS leem do catálogo; as chaves velhas do save seguem lidas), `classe.py`, `estado.py`, `pessoas.py`, `luta.py`, `oficio.py`, `encanto.py`, `alquimia.py`, `caca.py`, `viagem.py`, `fala.py`, `mercado.py`, `manha.py`, `masmorra.py`, `corpo.py`, `magia_mundo.py`, `ato.py`, `gente.py`. A luta de quem não tem classe segue igual, dado por dado (B0).
 - **Consertos no caminho:** o Primeiro Talho valia em todo golpe (o `classe_bateu` nunca se gravava); a passiva de número 1 zerava na Recebida; o `classe.py exame` quebrava no teste do ofício.
 
-### As habilidades únicas na luta
+### As habilidades únicas na luta (REGRAS 33.13)
 - **Por quê:** o jogador: "só há o ataque básico", "já viu um RPG sem habilidade?". O núcleo dizia quem tem a única e o que ela custa; na luta ela não acontecia.
 - **O que entrou:** `unica_luta.py` (o executor por dados: a ordem conferida antes do dado, os 15 gatilhos da luta, os estados com prazo, as auras, o chão armado, o que se leva para a luta e o fecho desconta, o juízo do robô e as ordens de agora), a do trio com o remate, a Secreta com o sabor, as Resistências da Lendária nas oito famílias, a Mana de quem paga única em Mana, a conta rápida pela medida (`dados/medida_unicas.json`), o banco `provas_unicas_luta.py` e as provas LU1 a LU4.
 - **O que mudou nos dados:** 191 habilidades com o número, o preço ou o texto acertado pela medida (a lista: `projeto/etapa_310/regra_uluta.md`, seção 6); a maior parte das que gastavam o turno perdia para o golpe que deixava de sair, e agora vai junto dele.
 - **Mexidos:** `luta.py`, `magia.py`, `habilidade.py`, `classe.py`, `tabelas_classes.py` (a CD das Resistências), `conta.py`, `unica.py`, `provas_unicas.py`. **A luta de quem não tem única é a mesma, dado por dado (a B0).**
 
-### As habilidades únicas do ofício
+### As habilidades únicas do ofício (REGRAS 33.14)
 - **O que entrou:** `unica_oficio.py` (as 98 habilidades da obra, da mesa de runas, da botica, do ermo, da estrada e da masmorra), a PEÇA RUBRA (a obra para com os quatro dados à vista só para quem tem o que fazer deles), as ordens nos scripts do ofício, as passivas no ponto de conta, a conta rápida da gente do mundo, e a seção CU7 a CU9 das provas (`provas_unicas_oficio.py`, chamado pelo `provas_unicas.py`).
 - **Mexidos:** `oficio.py`, `encanto.py`, `alquimia.py`, `caca.py`, `viagem.py`, `masmorra.py`, `estado.py`, `classe.py`, `magia.py`, `luta.py`, `ato.py`, `pessoas.py`, `pecas.py`, `rivais.py`, `mercado.py`, `corpo.py`.
 - **Medido:** ninguém pula um degrau da escada da obra, e nenhuma vira mina.
 
-### As habilidades únicas entre a gente
+### As habilidades únicas entre a gente (REGRAS 33.16)
 - **Por quê:** o jogador: "Habilidades únicas são muito importantes"; e antes: "só há o ataque básico".
 - **O que entrou:** `unica_gente.py`, com 104 únicas da fala, do preço, da cura, da manha, do estudo e da magia (as ativas, as reações e as passivas), nove delas também na luta, os doze preparos que se levam a ela, os remates do trio fora da luta, a dívida que cobra sozinha, as verdades do Mestre e o uso simples da gente do mundo; `cura.py` (a porta curta da cura); e CU10 a CU15 no `provas_unicas.py`. A lista do que falta (`provas_unicas.falta`) dá zero nestes domínios depois da junção com a luta.
 - **Consertos no caminho:** o herói que morria na armadilha quebrava o treino do atributo no mesmo evento (`atributos.py`).
 
-### As únicas das 37 variantes
+### As únicas das 37 variantes (REGRAS 33.15)
 - **Por quê:** as 37 variantes de classe nasceram na onda 1 com a única da classe irmã.
 - **Novo:** `dados/unicas/variantes.json` (37 habilidades: 10 de luta, 27 de fora com um uso pequeno na luta), só dados, no vocabulário fechado.
 - **Medido:** o conferidor dos dados, sem problema. A força das dez de luta era estimativa nesta parte; a medida veio com a parte da luta (as dez estão em `dados/medida_unicas.json`).
@@ -591,7 +591,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **Por quê:** a loja paga 40% por decisão do jogador. A forja de quatro partes acerta mais, e com 40% a loja nova virava mina (35 de prata por dia para um Treinado, 61 para um Mestre, na primeira semana). A onda 1 baixou a paga para um terço; a decisão dele voltou, e o freio mudou de lugar.
 - **O balcão** (`lugar.balcao`): cada peça vendida ocupa lugares (a obra nova, de autor vivo: Comum 1, Incomum 2, Rara 4, Épica 8; a achada, tomada, herdada ou antiga: 1), e por lugar ocupado a loja paga 30% a menos pela seguinte, seja qual for; o tempo desocupa um lugar a cada 7 a 14 dias. Uma peça só rende sempre os 40% inteiros. A mesa diz antes da venda.
 - **Saiu** a conta "acima do alvo da categoria": no save, o ferreiro da vila enchia a prateleira, e uma peça que a loja não tinha saía por nada.
-- **As metas novas:** o Treinado até 27 por dia e o Mestre até 36 na primeira semana de uma loja nova (medido na junção: 18 e 21; o anão, 23 e 31). A mão melhor rende mais que o soldo de 18, e não o triplo.
+- **As metas novas:** o Treinado até 27 por dia e o Mestre até 36 na primeira semana de uma loja nova (medido: 14 e 21; o anão, 23 e 29). A mão melhor rende mais que o soldo de 18, e não o triplo.
 - **A leva da alquimia** lê a Inteligência pela régua da bancada (÷ 10): com o peso novo ela somava o dobro da Afinidade, que é o atributo do ofício. A frase do fim da leva, do encanto e da runa diz todas as parcelas (a Inteligência, a árvore, o povo).
 - **O anão na forja** (Q8): a oferta é cumprida no `pede`, na conta e no dado. O ferreiro do mundo passou a olhar a peça: o anão não soma mais no arco de um rival.
 - **O coletor já Treinado conta primeiro** na entrada da matéria (dois mundos gerados ganhavam um coletor a mais).
@@ -610,7 +610,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **A lei que mudou:** "quem vai junto não pede paga" (a etapa 2) e "a Rara ninguém produz". Nenhuma prova antiga precisou de meta nova: as da vila de teste seguem como eram, e o mundo gerado ganhou as suas.
 - **O que se mediu:** o risco de quem vai ao ermo com gente a soldo, e a conta de quem contrata para vender (REGRAS 38.6, "O risco, medido").
 
-### O mundo mágico e a Maré
+### O mundo mágico e a Maré (REGRAS 39)
 - **Por quê:** o jogador ("muito medieval e pouco mágico, não se tem poção de cura, muitos magos, muitas classes diferentes").
 - **Novos:** `mare.py`, `provas_mare.py` (MM1 a MM9), cinco truques de grau 0, cinco berços, 37 variantes de classe, os papéis alquimista, encantador e benzedeira. **Mexidos:** `gera.py`, `rivais.py`, `classe.py`, `gente.py`, `magia_mundo.py`, `turno.py`, `cria.py` e as tabelas deles.
 - **As leis que o jogador mudou:** a CL9 (as faixas das raridades na gente) e a RG3 (de 130–185 para 165–225 com nome, fora os rivais).

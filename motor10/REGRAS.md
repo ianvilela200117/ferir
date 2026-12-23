@@ -833,7 +833,7 @@ A conta exata do dado. A tabela serve ao encanto e à alquimia; a forja e o cour
 
 **Como ler:** cada grau de maestria vale 2 pontos; a oficina, até 4; o preparo, até 8. O dado pesa mais que tudo isso. Do Épico para cima, mesmo o melhor ferreiro perde núcleos: é para doer.
 
-7.13 **Medido** (`python3 provas_oficio.py`; 15 de 15. A prova da Lendária julga duas coisas: o dia em que a primeira obra fecha, e a peça rara de propósito, que nasce em pelo menos uma e em menos da metade das vidas. Os números da tabela vêm de 30 a 50 vidas do robô, uma rodada de 300). O dado é o de verdade, e a medida muda de uma rodada para outra. **Uma rodada nova pode sair um pouco fora do que se viu; o que não pode é sair da meta.** O robô ferreiro vive de verdade: dorme na cama e paga uma noite por dia, come e paga, vive do jornal, faz 3,5 blocos de bancada por dia. Sobe um degrau de cada vez, e só abre a obra quando tem a mão que ela pede.
+7.13 **Medido** (`python3 provas_oficio.py`; 51 de 51. A prova da Lendária julga duas coisas: o dia em que a primeira obra fecha, e a peça rara de propósito, que nasce em pelo menos uma e em menos da metade das vidas. Os números da tabela vêm de 30 a 50 vidas do robô, uma rodada de 300). O dado é o de verdade, e a medida muda de uma rodada para outra. **Uma rodada nova pode sair um pouco fora do que se viu; o que não pode é sair da meta.** O robô ferreiro vive de verdade: dorme na cama e paga uma noite por dia, come e paga, vive do jornal, faz 3,5 blocos de bancada por dia. Sobe um degrau de cada vez, e só abre a obra quando tem a mão que ela pede.
 **Com que a escada vale:** na forja mestra (+4), com os quatro preparos (+8) desde o Dia 1, e com matéria e núcleo novos a cada obra; **desde a Lei do Valor (Dia 34 do mundo novo), também com o martelo de forja e a tenaz da categoria que o robô mira**, entregues como a matéria e o núcleo (sem eles, que valem até 22 pontos, a Épica nascia no Dia 146 e a Lendária não nascia). Medido de novo com a forja de quatro partes: Rara no Dia 17, Épica no Dia 51, Única no Dia 154 e a primeira obra Lendária no Dia 356, todas nas janelas; a Lendária segue rara de propósito.
 
 | A primeira peça | Meta (o dia) | Medido (o dia em que metade das vidas já a tinha; na Lendária, o dia em que a primeira obra fecha) | A primeira obra fecha | Núcleos por vida | Com um núcleo só, nasce em |
@@ -1054,7 +1054,7 @@ o estoque no alvo (a comida, no ponto do ano: 47 dias de celeiro no fim do inver
 | peça gasta vale menos que nova; quebrada vale sucata | sim | a espada Rara: 1.080, 756 e 108; a loja paga a um Leigo 432, 302 e 43 |
 | a armadura vale pelo que cobre (placa Incomum) | a proporção | o corpo 180; só o tronco 90; o elmo 45 |
 | a arma vale pela matéria que leva (as onze armas e o escudo, Comuns e Incomuns) | a proporção das unidades de matéria; a espada, o preço de tabela | Comuns: a adaga 10, a espada 30, o martelo 40, o montante 50; Incomuns: 60, 180, 240 e 300; consertar 5 pontos de uma Incomum, pago: 6 na adaga, 18 na espada, 30 no montante |
-| a loja farta: 14 adagas iguais (cada uma vale 10), numa vila com a prateleira no alvo | cada uma vale menos | 3, 1, 1 e recusa as outras onze (não valem uma moeda) |
+| **a peça igual e o balcão** (8.8): 14 adagas iguais (cada uma vale 10), vendidas uma a uma numa loja que já tinha uma | cada uma vale menos | 3, 1, 1 e recusa as outras onze (não valem uma moeda) |
 | **o balcão**: depois dessas, um malho, que a loja não tinha | sai por menos que os 20 inteiros | sai por 6 (os 20 inteiros, com o balcão livre) |
 | **uma peça só**, com a prateleira normal ou com 40 peças a mais do povo do lugar | os 40% inteiros, sempre | os 40% inteiros nas dez medidas |
 | **forjar para a loja não é mina.** O ferreiro de começo da vila de teste compra a matéria na loja, forja o que mais rende e vende à loja; mede-se o que a forja lhe rende (o que a loja paga pelas peças, menos a matéria), em 30 vilas por escada | nos 5 primeiros dias, em média no máximo 6 de prata por dia, e no pior caso no máximo 12; do Dia 6 ao 30, em média no máximo 4 | 4,7 por dia nos 5 primeiros dias (o pior caso, 4,8), e cerca de 1 depois |
@@ -2467,7 +2467,7 @@ Os números do contrato da etapa (`projeto/etapa_310/DESENHO.md`, seção 4) era
 
 ### 19.15 O que fica de fora
 
-(dito): o meio-elfo; o personagem de povo das criaturas; o preconceito entre os outros povos (só o meio-orc paga a desconfiança); o ano que passa e a velhice (etapa 7); a loja que põe na prateleira as armaduras pela gente do lugar (etapa 7; a vila de teste ganha as três miúdas à mão); a loja farta conta a armadura miúda e a de gente como iguais (o feitio não olha o corpo: é pequeno, e fica dito); o herdeiro de outro povo (etapa 6: o herdeiro de um elfo pode ser um bisneto).
+(dito): o meio-elfo; o personagem de povo das criaturas; o preconceito entre os outros povos (só o meio-orc paga a desconfiança); o ano que passa e a velhice (etapa 7); a loja que põe na prateleira as armaduras pela gente do lugar (etapa 7; a vila de teste ganha as três miúdas à mão); na peça igual (8.8), a loja conta a armadura miúda e a de gente como iguais (o feitio não olha o corpo: é pequeno, e fica dito); o herdeiro de outro povo (etapa 6: o herdeiro de um elfo pode ser um bisneto).
 
 ---
 
@@ -3408,7 +3408,7 @@ O script conta, **toda semana** (um evento "medida"), duas medidas do mundo: **a
 | **Sorte** | **a obra** (7.3): o ACASO (em dobro) · **o achado**: a coleta que passa rende 1 a mais (do que o ermo ainda tem) com a chance (Sorte − 40) ÷ 400 por bloco; o despojo e o tesouro, a mesma chance de 1 de matéria a mais (a prata, nunca); pelo dado do mundo · **o raro do mundo**: com Sorte 70 ou mais, a chance do dom raro de quem nasce vezes 1,5, e o dom que desperta pede os feitos ÷ 1,5 · nunca na luta |
 
 **Fora das portas** (ninguém põe): a luta, o PV e o fôlego, a iniciativa, a firmeza contra a magia, o preço de tabela das peças. O Carisma, a Astúcia e a Empatia não entram na obra.
-**As portas que esperam** (o desenho as pede; o motor de hoje não tem onde): a paga do companheiro (o Carisma: −5% a cada 10 acima de 50; ninguém cobra para ir junto hoje), a comida que estraga na carga (a Sabedoria: 1% a menos por dia a cada 20 acima de 50; a carga não estraga hoje), o estudo da receita da alquimia e do encanto (todas se sabem), o teste do ensino (o ensino não tem teste). Os números estão na página.
+**As portas que esperam** (o desenho as pede; o motor de hoje não tem onde): a paga do companheiro (o Carisma: −5% a cada 10 acima de 50; a diária de quem vai a soldo, 38.3, ainda não lê este desconto), a comida que estraga na carga (a Sabedoria: 1% a menos por dia a cada 20 acima de 50; a carga não estraga hoje), o estudo da receita da alquimia e do encanto (todas se sabem), o teste do ensino (o ensino não tem teste). Os números estão na página.
 
 32.4 **O caminho largo.** O ponto do nível vai a um dos **três** atributos do caminho do feito que fechou o nível (o trio guarda-se em `marca.par`), dentro da **metade** (nenhum atributo com mais da metade dos pontos de subida postos, arredondada para cima; os dois primeiros são livres) e do **teto 100**. A missão e o feito do cânone: qualquer um dos doze. A ordem do jogador (`nivel.py par forja=Percepção`) vale entre os três. O NPC põe pelo molde (o de antes mais o dos novos). O Couro de Bigorna e o Sangue Largo seguem como são (o Sangue Largo de quem nasce reparte nos seis de antes).
 
@@ -4555,7 +4555,7 @@ No cenário, quem não vem do mundo pode trazer `"tracos": ["vê no escuro"]` (e
 ```
 python3 gera.py PASTA [semente=N]                    o mundo novo inteiro numa pasta nova (o de verdade: motor10/mundo/, semente 5)
 python3 provas_build.py [N] [medir | bn1 ... bn8]      as provas da build do nascimento (BN1 a BN8: 27.1)
-python3 cria.py ofertas [berco=LETRA] | perguntas | nasce "1a.2c.3e.4b.5h" nome=NOME | reabre | herdeiro PID | herda
+python3 cria.py ofertas [berco=LETRA | curto] | perguntas | nasce "1a.2c.3e.4b.5h" nome=NOME | reabre | herdeiro PID | herda      (curto: a mesma oferta enxuta, uma linha por povo, por berço e por build)
 python3 viagem.py ver | ir DESTINO [com=ID,ID] | pagar | atacar [inicio=] | fugir | luta "Nome: ordem" | segue | volta | acampa N | larga "por quê"
 python3 regiao.py ver | estradas [LUGAR] | anda N (só sem personagem)
 python3 gente.py ver PID | quem [LUGAR] | lembra PID "fato" PESO [de=QUEM]
