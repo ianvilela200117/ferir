@@ -296,6 +296,12 @@ def secreto(e):
     return False
 
 
+def de_bastidor(e):
+    """(o jogador de guerra) a conta que o motor faz sozinho, e que ninguém viu: a da classe depois de cada luta, e o ferreiro do mundo que dá o efeito a uma peça da loja dele (muitas vezes noutra vila)"""
+    t = e.get('texto') or ''
+    return e['tipo'] == 'classe' and t in M.CONTA_DA_CLASSE or e['tipo'] == 'forjar' and ' escolhe o efeito de ' in t and ' (o jeito d' in t
+
+
 def fatos(evs, teto=None, nasce=False):
     """as linhas dos fatos do turno, tiradas do registro de eventos, para o RETOMAR.md. NUNCA CORTA CALADO.
     O mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz) não é fato do turno, a não ser que alguém morra.
@@ -311,6 +317,7 @@ def fatos(evs, teto=None, nasce=False):
         nasce = False
         if e['tipo'] in M.MUNDO_SOZINHO and not morte: continue
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
+        if de_bastidor(e): continue
         mudo = not e.get('texto')
         if mudo: e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
         if e['tipo'] in M.ROTINA and not morte:

@@ -278,7 +278,7 @@ def virada(E):
     if not m or m['chave'] != c['chave']:                   # a classe nova: o caminho dela começa (o de quem já é Firmada, no terceiro elo)
         if m and m['fase'] in ('caixa', 'prova'): _larga(E, pid, m)
         n = dict(chave=c['chave'], campo=campo, elo=1 if c.get('degrau', 0) == 0 else 3, fase='espera', abre=hoje + r.randint(*X.ELO_ABRE), ate=None, quem=None, rival=None, contra=None, falhou={}, c=trilha(E['gente'][pid], f), luta=de_luta(E['gente'][pid], f))
-        estado.aplica(E, 'mestre', [_poe(pid, n)], quem=[pid], texto=f"o caminho {_de(f)} começa a andar"); return
+        estado.aplica(E, 'mestre', [_poe(pid, n)], quem=[pid], texto=f"o caminho {_de(f)} começa a andar (segredo do Mestre)"); return
     if estado.fora(E, pid) or not (E['lugares'].get(E['gente'][pid]['lugar']) or {}).get('pop'): return
     if m['fase'] in ('espera', 'fechado') and hoje >= m['abre']: _chama(E, pid, m, c, f)
     elif m['fase'] == 'aberto' and not _vivo(E, m['quem']): _chama(E, pid, dict(m, quem=None), c, f)
@@ -396,6 +396,7 @@ def ver(E, pid):
     if not v: return ['não há missão de classe: ' + ('a sua já é Plena.' if any(isinstance(E['gente'][pid].get(c), dict) and E['gente'][pid][c].get('degrau', 0) >= 2 for c in ('classe', 'classe2')) else 'ela começa com a classe (e para enquanto a classe está apagada).')]
     campo, c, f = v
     if not m or m['chave'] != c['chave']: return [f"{_titulo(f)}: ninguém chamou ainda. Quem sabe mais do caminho costuma ouvir falar de quem tem a classe em uma ou duas semanas."]
+    if m['elo'] < 3 and c.get('degrau', 0) >= 1 and m['fase'] in ('espera', 'fechado'): m = dict(m, elo=3)      # (o jogador de guerra) a Firmada veio por outro feito: o que ele espera é a escolha (o _chama já faz assim), e não o mestre nem o rival
     luta = de_luta(E['gente'][pid], f); elo = m['elo']; est = lambda n: 'cumprido' if elo > n or (elo == n and m['fase'] == 'degrau') else 'agora' if elo == n and m['fase'] in CORRE else f"fechado até o Dia {m['abre']}" if elo == n and m['fase'] == 'fechado' else 'ainda não'
     if elo == 3 and c.get('degrau', 0) >= 1 and not m.get('quem') and not m.get('rival'): cedo = 'a Firmada já veio'
     else: cedo = ''
