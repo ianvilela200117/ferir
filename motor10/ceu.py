@@ -131,7 +131,7 @@ def curto(E, pid=None, t=None):
     if not q: return ''
     x = f" · céu: {K.DIZ[q]}{_promessa(q, muda(E, lid, t, pid), estado.agora(E) if t is None else t)}"
     if t is not None: return x
-    e = nome(E, lid, _bloco(E, pid), pid); return x + _seguindo(E, pid, lid, q) + (f"; na luta deste encontro: {K.DIZ[e]}" if e != q else '')
+    e = _da_luta(E, pid)[0] if _bloco(E, pid) != estado.agora(E) and not estado.luta_aberta(E) else q; return x + _seguindo(E, pid, lid, q) + (f"; na luta deste encontro: {K.DIZ[e]}" if e != q else '')
 
 
 # ---------- o que ele muda para quem ----------
@@ -143,8 +143,9 @@ def tradicao(q, bloco):
 def _s(n): return '−' + str(abs(n))
 
 
-def para_ele(E, pid, q, bloco, fora=None):
-    """[as frases] do que este céu muda, na luta, para esta pessoa: só o que muda, com os números do tabelas.TEMPO e da COMBINAÇÃO. [] para quem não sente nada"""
+def para_ele(E, pid, q, bloco, fora=None, trad=''):
+    """[as frases] do que este céu muda, na luta, para esta pessoa: só o que muda, com os números do tabelas.TEMPO e da COMBINAÇÃO. [] para quem não sente nada. `trad`: a tradição a favor, se
+    não é a deste céu (o improviso muda o tempo da luta, e não a tradição do dia)"""
     import tabelas_magia as TM, tabelas_feiticos as TF, tabelas_habilidades as H, magia_mundo as MM
     p = E['gente'][pid]; W = estado.pecas(E, pid); tp = T.TEMPO.get(q) or {}; L = []; fs = [f for f in p.get('feiticos') or [] if f not in T.TRUQUES and not MM.poder(E, p, MM.trad_de(p, f))]
     fam = lambda it: T.FAMILIAS.get((it or {}).get('familia')) or {}
@@ -163,7 +164,7 @@ def para_ele(E, pid, q, bloco, fora=None):
             if e in el and c: L.append(c['diz'].split(': ', 1)[-1] + (', e a chuva não lhe tira a mira' if K.NAO_PERDE_MIRA.get(e) == q else ''))
     if tp.get('passo') and (atira or mira or fora): L.append(f"quem anda leva {tp['passo']} casa por ação, não {T.PASSO}" + (' (bom para quem atira de longe)' if atira or mira else ''))
     if tp.get('folego_armadura') and any((it or {}).get('material') not in (None, 'couro') for it in W['veste']): L.append(f"a sua armadura de metal cansa {tp['folego_armadura']} a mais por rodada")
-    tr = tradicao(q, bloco)
+    tr = tradicao(q, bloco) if trad == '' else trad
     if tr and any(MM.trad_de(p, f) == tr and T.FEITICOS[f]['mana'] > 1 for f in fs): L.append(f"{dict(verde='o verde', pacto='o pacto', arcano='o arcano', fé='a fé')[tr]} corre cheio".replace('a fé corre cheio', 'a fé corre cheia') + f": cada feitiço seu custa {K.MANA_MENOS} de Mana a menos")
     return L
 
@@ -179,14 +180,22 @@ def espera(E, pid):
     return (k, 'clarear' if pesa == 1 else 'passar e clarear' if pesa == 0 and any(noite(t + x) for x in range(k)) else 'passar') if pesa < w[0][0] else None
 
 
+def _da_luta(E, pid):
+    """(o céu, se é no escuro, a tradição a favor, o improviso que mudou isso ou None) da luta que ele abrir agora a céu aberto: a mesma conta do `na_luta`, com o bloco dela e com o improviso
+    grande que está de pé nele ou em quem anda com ele"""
+    t = _bloco(E, pid); b = t % M.BLOCOS_DIA; q = nome(E, estado.onde(E, pid), t, pid); escuro = b in M.ESCUROS; tr = tradicao(q, b); m = __import__('improviso').na_proxima(E, pid) if q else None
+    if m == 'luz': return q, False, tr, m if escuro else None
+    return (m, escuro, tr, m) if m and m != q else (q, escuro, tr, None)
+
+
 def linha(E, pid=None):
-    """a linha do que o céu muda para ele na luta: o de agora, com o comando de esperar se é contra ele e se há bloco melhor; com um bicho (ou um bando) à frente, o do encontro, que é o da luta.
-    '' se não muda nada"""
-    pid = pid or estado.eu(E); lid = estado.onde(E, pid); t = _bloco(E, pid); ag = estado.agora(E); q = nome(E, lid, t, pid); fora = estado.fora(E, pid)
-    L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=fora) if q else []
+    """a linha do que o céu muda para ele na luta: o de agora, com o comando de esperar se é contra ele e se há bloco melhor; com um bicho (ou um bando) à frente, o do encontro, que é o da luta;
+    com um improviso de pé que muda a próxima luta, o dele. '' se não muda nada, e com uma luta aberta, que já tem o tempo dela no quadro"""
+    pid = pid or estado.eu(E); t = _bloco(E, pid); ag = estado.agora(E); q, escuro, tr, imp = _da_luta(E, pid); fora = estado.fora(E, pid)
+    L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=fora, trad=tr) if q and not estado.luta_aberta(E) else []
     if not L: return ''
-    x = espera(E, pid) if _ruim(L) and not fora and not estado.luta_aberta(E) else None
-    return ('Na luta a céu aberto, agora' if t == ag else 'Na luta deste encontro') + (' (além do escuro)' if t % M.BLOCOS_DIA in M.ESCUROS else '') + ': ' + '; '.join(L) + '.' + (f" Esperar {x[1]}: `ato.py esperar {x[0]}`." if x else '')
+    x = espera(E, pid) if _ruim(L) and not fora and not imp else None
+    return ('Na próxima luta, com o que ele improvisou' if imp and imp != 'luz' else 'Na luta a céu aberto, agora' if t == ag else 'Na luta deste encontro') + (' (além do escuro)' if escuro else '') + ': ' + '; '.join(L) + '.' + (f" Esperar {x[1]}: `ato.py esperar {x[0]}`." if x else '')
 
 
 def no_alto(E):
@@ -198,10 +207,10 @@ def no_alto(E):
 
 def no_encontro(E, pid):
     """(caca._le_encontro, viagem.le) o céu do bloco em que o bicho (ou o bando) apareceu: é nele que a luta vai ser, como o escuro. '' se não há encontro, ou se era e é limpo"""
-    t = _bloco(E, pid); ag = estado.agora(E); lid = estado.onde(E, pid); q = nome(E, lid, t, pid)
+    t = _bloco(E, pid); ag = estado.agora(E); lid = estado.onde(E, pid); q, _, tr, imp = _da_luta(E, pid); imp = imp if imp != 'luz' else None
     if t == ag or not q: return ''
-    L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=True)
-    return f" O céu da luta: {K.DIZ[q]}" + (f" ({'; '.join(L)})" if L else '') + '.' if L or q != 'limpo' or nome(E, lid, ag, pid) != 'limpo' else ''
+    L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=True, trad=tr)
+    return f" O céu da luta{', do improviso' if imp else ''}: {K.DIZ[q]}" + (f" ({'; '.join(L)})" if L else '') + '.' if L or imp or q != 'limpo' or nome(E, lid, ag, pid) != 'limpo' else ''
 
 
 def so_mestre(E):
@@ -307,7 +316,7 @@ def ver(E, lid=None):
     if lid not in E['lugares']: sys.exit(f'não há o lugar "{lid}"')
     t = estado.agora(E); q = nome(E, lid, pid=pid); onde = estado.em(E, lid)
     L = [f"{estado.quando(E)}, {onde}: " + (f"céu {K.DIZ[q]}{_promessa(q, muda(E, lid, pid=pid), t)}." if q else 'aqui não há céu (é debaixo da terra).')]
-    if pid and E['gente'][pid].get('estado') == 'vivo' and lid == estado.onde(E, pid): L += [x for x in [linha(E, pid)] if x] or (['Para ele, não muda nada na luta.'] if q else [])
+    if pid and E['gente'][pid].get('estado') == 'vivo' and lid == estado.onde(E, pid): L += [x for x in [linha(E, pid)] if x] or (['Há uma luta aberta: o tempo que vale é o do quadro dela.' if estado.luta_aberta(E) else 'Para ele, não muda nada na luta.'] if q else [])
     L.append('(só o Mestre) os próximos blocos, em cada terra:')
     L += [f"  {E['lugares'][z]['nome'] if z in E['lugares'] else 'o mundo'}: " + ' · '.join(f"{M.BLOCOS[(t + k) % M.BLOCOS_DIA]} {K.DIZ[_em(E, z, t + k)]}" for k in range(1, K.OLHA + 1)) for z in terras(E)]
     return '\n'.join(L)
