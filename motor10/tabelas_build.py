@@ -204,6 +204,8 @@ CURTA = {
     'teima': 'ferido, acerta mais', 'estanca': 'fecha o sangue',
     'bote_tocaia': 'fere mais quem caiu', 'dedo_nervo': 'ele golpeia pior', 'dardo_mana': 'fere por 1 de Mana', 'sinal_amarra': 'prende no lugar', 'cobranca': 'fere quem o feriu', 'cipo_espinho': 'fere e puxa',
     'dose_ruim': 'corrói e atrapalha', 'areia_olhos': 'ele golpeia pior',
+    'carvao_vivo': 'queima a 2 casas', 'correia_pe': 'laça e vai derrubando', 'veia_pedra': 'vence armadura', 'berro_feira': 'vários golpeiam pior', 'ajoelha': 'põe no chão', 'faca_costela': 'vence armadura',
+    'duas_setas': 'dois tiros', 'virote_joga': 'joga para trás', 'ombrada': 'empurra e tonteia', 'agarrao': 'trava e desequilibra', 'cabecada': 'vai deixando tonto',      # (as que se aprendem no mundo: a linha "Ensinam aqui" da MESA as diz assim)
 }
 def curta(k): return CURTA.get(k, '')
 

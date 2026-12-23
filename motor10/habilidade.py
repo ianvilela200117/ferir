@@ -1566,13 +1566,15 @@ def mestres(E):
         if o == pid or q.get('estado') != 'vivo' or q.get('lugar') != p['lugar'] or q.get('rival') or not q.get('habilidades') or estado.fora(E, o): continue
         ks = [k for k, r in q['habilidades'].items() if k not in tem_ and k in H.HABILIDADES and 'Me' in H.HABILIDADES[k]['origens'] and grau_de(r) >= H.ENSINA_DESDE and not H.apelao(k)]
         serve = lambda k: bool(H.HABILIDADES[k]['armas'] and fam & set(H.HABILIDADES[k]['armas']))
-        ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0), key=lambda k: (not serve(k), k))
-        if ks: quem.append((not serve(ks[0]), o, q, ks))
+        sem_mao = lambda k: not serve(k) and mao_no(p, k) < 1      # (a equipe, novas) a técnica de ofício que vale com qualquer arma serve também a quem não tem a mão dela (até o Adepto): vem no fim da linha
+        ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0 or novas.serve_a(E, pid, k)), key=lambda k: (not serve(k), sem_mao(k), k))
+        if ks: quem.append(((not serve(ks[0])) + sem_mao(ks[0]), o, q, ks))
     if not quem: return []
     quem.sort(key=lambda x: (x[0], x[1])); n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []
     for _, o, q, ks in quem[:n]:
         nao, preco, bl = ensino_conta(E, pid, o, ks[0])
-        L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
+        diz = lambda k: (c := __import__('tabelas_build').curta(k)) and ': ' + c      # (a equipe, novas) o que ela faz, em duas ou três palavras: quem lê escolhe
+        L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k}{diz(k)})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
     return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - n}' if len(quem) > n else '')]
 
 

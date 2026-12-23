@@ -323,6 +323,13 @@ def quem_sabe(E):
     return out
 
 
+def serve_a(E, pid, k):
+    """a técnica nova serve a esta pessoa hoje? É o que a linha "Ensinam aqui" da MESA pergunta (habilidade.mestres): a dos ofícios e das tradições vale com qualquer arma, tenha ela a mão do ofício ou não; a Ombrada, a
+    quem leva escudo; as das mãos nuas, a quem não leva arma. As de uma arma só são da regra de sempre"""
+    h = N.ARTES_NOVAS.get(k); usa = {it.get('uso') for it in E['itens']['itens'].values() if isinstance(it, dict) and it.get('dono') == pid} if h else ()
+    return bool(h) and ('escudo' in usa if h.get('escudo') else not {'arma', 'arma2'} & usa if k in N.MAOS_NUAS else not h.get('armas'))
+
+
 def efeitos_entrada(E):
     """[(tipo, efeitos, texto, lugar)] da entrada (etapa310.FRENTES; o gera.mundo chama a mesma): o marco, e quem no mundo sabe e ensina as técnicas novas. Sem dado e sem prata. Recusa rodar duas vezes"""
     import sys
