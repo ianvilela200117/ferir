@@ -108,7 +108,7 @@ def muda(E, lid, t=None, pid=None):
 def _promessa(q, m, t):
     """a promessa do céu, em palavras: ", para à tarde e deixa lama"; '' se não muda"""
     if not m: return '' if q == 'limpo' else ', sem mudar até amanhã'
-    k, x = m; quando = K.QUANDO[(t + k) % M.BLOCOS_DIA]
+    k, x = m; quando = ('amanhã ' if k >= K.AMANHA and t % M.BLOCOS_DIA + k >= M.BLOCOS_DIA else '') + K.QUANDO[(t + k) % M.BLOCOS_DIA]      # (a equipe, feitiços) o "amanhã" de quem lê à tarde "para à tarde"
     return f", {K.PARA[q]} {quando}" if x == 'limpo' else f", para {quando} e deixa lama" if x == 'lama' else f", {K.VEM[x]} {quando}"
 
 
