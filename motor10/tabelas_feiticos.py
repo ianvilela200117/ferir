@@ -30,10 +30,10 @@ NOVOS = {
     'estilhaço':         (F('arcano', 2, 4), dict(tipo='dano', alc=8, dado='2d8', deixa=('lento', 3), elem='gelo'), 'fere com gelo, e o alvo quase não anda'),
     'passo-curto':       (F('arcano', 2, 4), dict(tipo='salto', alc=0, casas=8), 'some daqui e aparece longe, sem levar golpe na saída'),
     'desfazer':          (F('arcano', 2, 4), dict(tipo='desfaz', alc=6), 'desmancha o feitiço que está num dos seus, no inimigo ou no campo'),
-    'tremor':            (F('arcano', 3, 6), dict(tipo='area', alc=6, dado='1d8', derruba=True), 'o chão treme numa casa: fere e derruba todos nela, seus também'),
+    'tremor':            (F('arcano', 3, 6), dict(tipo='area', alc=6, dado='1d8', derruba=True), 'no turno seguinte, o chão treme numa casa: fere e derruba todos nela, seus também'),
     'queda-de-estrela':  (F('arcano', 4, 8), dict(tipo='area', alc=8, dado='2d8', lado=1, poupa=True, queima=True, elem='fogo'), 'uma estrela cai em três casas, no turno seguinte: fere fundo e queima, e não toca os seus'),
     'destrancar':        (F('arcano', 1, 2, True), dict(tipo='rito', alc=1), 'a fechadura abre sem chave e sem barulho'),
-    'ver-através':       (F('arcano', 2, 4, True), dict(tipo='rito', alc=1), 'mostra quem está do outro lado da porta'),
+    'ver-através':       (F('arcano', 2, 4, True), dict(tipo='rito', alc=1), 'mostra quem está do outro lado da porta; quem lança magia lá dentro sente o olhar'),
     'fogo-manso':        (F('arcano', 1, 3, True), dict(tipo='rito', alc=1), 'o fogo da bancada obedece: um preparo a mais (+2) na obra que se remata hoje'),
     'porta-da-torre':    (F('arcano', 4, 8, True), dict(tipo='rito', alc=1), 'abre uma porta para o lugar onde a sua marca ficou'),
     # ---------- FÉ ----------
@@ -43,7 +43,7 @@ NOVOS = {
     'esconjuro':         (F('fé', 3, 6), dict(tipo='area', alc=6, dado='2d8', lado=1, poupa=True, so_maldito=True, deixa=('lento', 2)), 'no turno seguinte, a palavra cai em três casas: só fere o maldito e o morto-vivo, e fere fundo'),
     'círculo-santo':     (F('fé', 4, 8), dict(tipo='escudo', alc=0, area=2, dur=7, junto=('guarda', 'seiva')), 'no turno seguinte, um círculo: os seus por perto ganham Defesa, guarda contra feitiço e vida a cada rodada'),
     'casa-benta':        (F('fé', 1, 2, True), dict(tipo='rito', alc=1), 'benze onde se dorme: a noite traz metade dos encontros, e morto não entra'),
-    'palavra-verdadeira': (F('fé', 2, 4, True), dict(tipo='rito', alc=1), 'uma pergunta de sim ou não, e a pessoa não consegue mentir'),
+    'palavra-verdadeira': (F('fé', 2, 4, True), dict(tipo='rito', alc=1), 'uma pergunta de sim ou não, e a pessoa não consegue mentir; ela sabe o que você lhe fez'),
     # ---------- VERDE ----------
     'vinha':             (F('verde', 1, 2), dict(tipo='empurra', alc=6, casas=-3), 'um cipó arrasta o inimigo para perto de você'),
     'casca':             (F('verde', 1, 2), dict(tipo='escudo', alc=4, poe='casca', dur=99), 'pele de casca num dos seus até o fim da luta: os golpes tiram menos; o fogo, mais'),
@@ -55,14 +55,14 @@ NOVOS = {
     'olho-de-gavião':    (F('verde', 1, 2, True), dict(tipo='rito', alc=1), 'mostra do alto o que espera nos 2 próximos trechos da estrada'),
     'língua-de-bicho':   (F('verde', 1, 2, True), dict(tipo='rito', alc=1), 'os bichos daqui lhe contam: quantos são, e onde anda a sua caça'),
     # ---------- PACTO ----------
-    'sombra':            (F('pacto', 1, 2), dict(tipo='campo', alc=0, poe_campo=('escuro',)), 'apaga a luz da luta: quem não vê no escuro erra, seus também'),
+    'sombra':            (F('pacto', 1, 2), dict(tipo='campo', alc=0, poe_campo=('escuro',)), 'apaga a luz da luta: quem não vê no escuro erra, os seus também; você enxerga nela'),
     'unha-da-noite':     (F('pacto', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='sombra'), 'a sombra da sua mão fere de longe; o escuro não atrapalha, e nele fere 30% mais'),
     'mordaça':           (F('pacto', 2, 4), dict(tipo='poe', alc=6, poe='mudo', dur=3), 'tira a voz: o alvo não lança, e perde o feitiço que preparava'),
     'sono':              (F('pacto', 1, 3), dict(tipo='poe', alc=6, poe='sono', dur=1), 'o alvo dorme e perde o turno, se ninguém bater nele antes'),
     'sanguessuga':       (F('pacto', 2, 4), dict(tipo='dano', alc=6, dado='2d6', rouba=1.0), 'fere e devolve a você tudo o que tirou'),
-    'cão-de-sombra':     (F('pacto', 3, 6), dict(tipo='chamar', alc=0, pv=0.6, especie='lobo'), 'um cão feito de sombra luta por você; some se você cair ou se houver luz'),
+    'cão-de-sombra':     (F('pacto', 3, 6), dict(tipo='chamar', alc=0, pv=0.6, especie='lobo'), 'no turno seguinte, um cão feito de sombra luta por você; some se você cair, ou com a luz de um feitiço'),
     'fome-da-cova':      (F('pacto', 4, 8), dict(tipo='area', alc=6, dado='2d6', rouba=0.5), 'no turno seguinte, a terra morde uma casa: fere todos nela, seus também, e devolve a você metade'),
-    'fio-de-cabelo':     (F('pacto', 2, 4, True), dict(tipo='rito', alc=1), 'com uma coisa da pessoa na mão, diz onde ela está hoje'),
+    'fio-de-cabelo':     (F('pacto', 2, 4, True), dict(tipo='rito', alc=1), 'com uma coisa da pessoa na mão, diz onde ela está hoje; quem lança magia sente o puxão'),
     'sonho-emprestado':  (F('pacto', 2, 4, True), dict(tipo='rito', alc=1), 'entra no sono de alguém: amanhã ele acorda mais disposto ao que você pedir'),
     # ---------- OS TRUQUES DA CASA (grau 0, de todas) ----------
     'limpar':            (F('todas', 0, 1, True), dict(tipo='rito', alc=1), 'a roupa e o corpo limpos: o que você pede hoje pega um pouco melhor'),
@@ -81,6 +81,7 @@ ACESA = (0.35, 0.15, 3)     # a arma acesa: o golpe tira isto a mais, e abre um 
 CASCA = 0.30                # a pele de casca: o golpe de aço tira isto a menos
 CAO_NIVEL = (12, 25, 45, 75, 110)      # o nível do cão de sombra, pela categoria do foco (o corpo dele é da categoria do foco)
 SEM_FIM = 99                # o prazo de "até o fim da luta"
+FAMILIA = {'breu': 'pernas', 'rajada': 'pernas', 'vinha': 'pernas', 'sono': 'cabeca', 'mordaça': 'mana'}      # (a equipe, MAGIA) a família de cada controle novo (tabelas_efeitos.FEITICO_FAMILIA tem a dos velhos): o que pega caleja contra a carga de arma da mesma família, e a carga, contra ele; o clarão, como o mau-olhado, não tem família
 PRAZOS = ('lento', 'untado', 'mudo', 'acesa', 'casca')      # contam em turnos de quem os tem, como o preso
 MAUS = ('preso', 'cego', 'no', 'olhado', 'untado', 'lento', 'mudo')      # o que o desfazer tira de um aliado
 BONS = ('guardado', 'benzido', 'seiva', 'acesa', 'casca', 'guarda')      # o que o desfazer tira de um inimigo (contra a Firmeza)

@@ -194,7 +194,7 @@ def _fio(E, pid, p, f, alvo, op):
     estado.aplica(E, 'lancar', ef, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} ata um fio de cabelo e pergunta onde ele puxa")
     if b['estado'] != 'vivo': return _fim(E, pid, f, f"O fio não puxa para lado nenhum: {b['nome']} não está entre os vivos.")
     onde = estado.onde(E, alvo)
-    return _fim(E, pid, f, f"Com {op['coisa']} atado ao dedo, o fio puxa: {b['nome']} está {estado.em(E, onde)}." + (f" E {b['nome']} SENTIU o puxão: quem tem mão na magia sabe que foi procurado (opinião −1)." if sente else ''))
+    return _fim(E, pid, f, f"Com {op['coisa']} atado ao dedo, o fio puxa: {b['nome']} está {estado.em(E, onde)}." + (f"\n(só o Mestre) {b['nome']} sentiu o puxão: quem tem mão na magia sabe que foi procurado (opinião −1). O jogador não sabe que ele a tem, a não ser que já o tenha visto." if sente else ''))
 
 
 def _sonho(E, pid, p, f, alvo, op):
