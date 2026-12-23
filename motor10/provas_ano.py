@@ -96,6 +96,14 @@ def _sem_dom(E):
     if E['gente']['eu'].get('dom_raro'): estado.aplica(E, 'mestre', [['pessoa', 'eu', 'dom_raro', 'poe', None]], texto='o robô do banco sem dom raro')
 
 
+def _pergunta_o_que_vence(E):
+    """(a equipe, duelo) o que o Mestre faz antes de fechar: o pedido da caixa que vence hoje ou amanhã vai à pergunta do turno (sem ela, caixa.recusa_fecha não deixa fechar). O robô continua mudo: ninguém responde.
+    Antes da equipe só o ferreiro e a gente da vila pediam, e em nenhuma das cinco sementes um pedido vencia no dia do fecho; agora chegam também o desafio para o duelo e o rival da classe"""
+    import caixa, turno
+    for xid, x in caixa.abertos(E):
+        if x['prazo'] <= E['relogio']['dia'] + 1 and not any(q.get('caixa') == xid for q in E['turno']['perguntas']): quieto(caixa.pergunta, E, xid)
+
+
 def _robos(n=5):
     import gera, cria, ato, rivais, caixa, gente, regiao, turno
     L = []; parado = []; afoito = []; mudo = []; caixa_ok = True; tam = []
@@ -154,8 +162,8 @@ def _robos(n=5):
         import tempfile, shutil
         d = tempfile.mkdtemp(); os.environ['MOTOR10_MUNDO'] = d
         try:
-            quieto(ato.passa, E, 'eu', 1, 'esperar', para=False); quieto(turno.fecha, E, 'o robô mudo')       # o turno de 90 dias fecha (o jogo de verdade fecha todo dia)
-            quieto(turno.pergunta, E, 'a?', ['a=x', 'b=y']); quieto(turno.pergunta, E, 'b?', ['a=x', 'b=y']); quieto(ato.passa, E, 'eu', M.BLOCOS_DIA, 'esperar', para=False); quieto(turno.fecha, E, 'um dia do robô')
+            quieto(ato.passa, E, 'eu', 1, 'esperar', para=False); _pergunta_o_que_vence(E); quieto(turno.fecha, E, 'o robô mudo')       # o turno de 90 dias fecha (o jogo de verdade fecha todo dia)
+            quieto(turno.pergunta, E, 'a?', ['a=x', 'b=y']); quieto(turno.pergunta, E, 'b?', ['a=x', 'b=y']); quieto(ato.passa, E, 'eu', M.BLOCOS_DIA, 'esperar', para=False); _pergunta_o_que_vence(E); quieto(turno.fecha, E, 'um dia do robô')
             tam.append(len(open(os.path.join(d, 'MESA.md'), encoding='utf-8').read().encode('utf-8')) + len(open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read().encode('utf-8')))
         finally: shutil.rmtree(d); os.environ.pop('MOTOR10_MUNDO', None)
     return dict(parado=parado, afoito=afoito, mudo=mudo, caixa_ok=caixa_ok, tam=tam)
