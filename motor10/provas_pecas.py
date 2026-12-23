@@ -163,7 +163,8 @@ def mu3(sementes=6, por=10):
             estado.aplica(E, 'mestre', [['item', 'nasce', itens.item('nucleo', cat, 'núcleo do banco', dono=pid)]], texto='o banco: um núcleo')
             nid = f"i{s0 + 1:04d}"; pl = dict(alvo=nid)
             ferr = max((k for k, q in E['gente'].items() if q.get('papel') == 'ferreiro' and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get('forja', 0), default=None)
-            lei = pecas.obra(E, ferr, cat, cap, estado.sorte(E, f"rival|forja|{pid}|{nid}"))
+            emp = rivais.pecas_em_uso(E, pid); fo = next((x for x in emp if x.get('uso') == 'foco' and x.get('tipo') == 'foco'), None) if E['gente'][pid].get('tradicao') else None      # a peça que ele manda fazer é a que usa (o ferreiro anão só soma no metal: o arco não é)
+            lei = pecas.obra(E, ferr, cat, cap, estado.sorte(E, f"rival|forja|{pid}|{nid}"), peca=fo or next((x for x in emp if x['tipo'] in ('arma', 'foco')), None))
             s1 = E['itens']['seq']; quieto(rivais._r_forja, E, pid, [], pl); obras += 1
             if E['itens']['seq'] == s1:
                 perdidas += 1

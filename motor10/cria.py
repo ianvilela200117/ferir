@@ -148,7 +148,7 @@ def build_linhas(E, b, letra='', berco=None):
     import classe, habilidade as HB
     f = classe.ficha_de(E, b['classe']); nome, faz = _unica(b['classe']); hs = [HB.Nome(h).split(' ', 1)[-1] for h in f['H']]; muda = _muda(E, berco, b) if berco else ''
     return [f"{letra + ') ' if letra else ''}{b['nome'].upper()}, de {b['arma']}: {b['quem']}" + ('' if b.get('luta', True) else ' [de ofício: na luta, a mais fraca das três]') + (f" · muda o que o berço leva: {muda}" if muda else ''),
-            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, oferta=True)}" for k in TB.tecs(b)),
+            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, g, oferta=True)}" for k, g in TB.ordens(b)),      # (a equipe, novas) e o lance do berço
             f"Classe {_sem_artigo(f['nome'])} (dá {' e '.join(hs)})" + (f", e só dela {nome[:1].upper() + nome[1:]}: {faz[:1].lower() + faz[1:]}" if nome else '') + f". Contra: {b['contra']}" + (f"; {_fraqueza(f)}" if f.get('fraqueza') else '')]
 
 
@@ -177,7 +177,7 @@ def ofertas(E):
     import povos
     L = [f'OS POVOS (cada um é o melhor numa coisa (+) e o pior noutra (−). {povos.diz_caminhos()[0].upper() + povos.diz_caminhos()[1:]}. Só o humano tem a segunda inclinação):']
     for i, p in enumerate(POVOS): o = povos.oferta(p); L += [f"  {LETRAS[i]}) {o[0]}"] + ['   ' + x for x in o[1:]]
-    L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva) E AS BUILDS (a, b ou c: três jeitos de nascer em cada berço. A arma, duas técnicas de luta e uma '
+    L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva) E AS BUILDS (a, b ou c: três jeitos de nascer em cada berço. A arma, duas técnicas de luta (em dez builds, três) e uma '
           'classe com a habilidade que só ela tem, tudo de presente; dita a build, a arma e o que ela muda valem no lugar do que o berço leva):']
     for i, b in enumerate(bercos(E)): L.append(_berco_cheio(E, i, b)); L += builds(E, b['molde'], berco=b)
     L += ['', 'A INCLINAÇÃO (o caminho em que o dado do talento rola duas vezes e vale o melhor):']
@@ -429,6 +429,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None, veio=N
     import peso
     peso.nasce_fio(E, pid)                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
     fecha_perguntas(E); __import__('leva_magia').pergunta(E, pid)
+    __import__('porta').nasce(E, pid)                      # (a equipe, porta) o primeiro dia: o pedido do fio, o quadro de perto, a conta de quando a porta bate
     P = estado.valida(E)
     if P: sys.exit('O PERSONAGEM NASCEU TORTO:\n  ' + '\n  '.join(P))
     p = E['gente'][pid]; import magia_mundo
@@ -462,6 +463,7 @@ def _nasce_sabendo(E, pid, bd):
         k = TB._hab(x)
         if isinstance(x, tuple): ef.append(['pessoa', pid, 'arvore', 'poe', x[1]])
         ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='arvore' if isinstance(x, tuple) else _origem(k), grau=TB.GRAU)])
+    if bd.get('lance'): ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=bd['lance'], origem=_origem(bd['lance']), grau=TB.LANCE_GRAU)])      # (a equipe, novas) o lance do berço, na terceira vaga
     k = bd['classe']; f = cl.ficha_de(E, k)
     if not cl.numero(E['gente'][pid], f): sys.exit(f"a build {bd['nome']} não tem a mão que {f['nome']} pede")      # erro da tabela, não do jogador (a prova BN1)
     ef.append(['pessoa', pid, 'classe', 'toma', dict(chave=k, via='gera', voto=None, linha=[], nome=f['nome'], **cl._extra(k, f))])
@@ -502,7 +504,7 @@ def reabre(E, mesmo=False):
 def _deixa_cadeira(E, mortos):
     """o que morreu sem herdeiro sai da cadeira do jogador (a vida segue com um estranho)"""
     if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos] + [['pessoa', k, 'herdeiro', 'poe', None] for k in mortos if E['gente'][k].get('herdeiro')],      # (turno 53) o herdeiro morto também sai
-                             texto='o personagem morto sai da cadeira do jogador')
+                             texto='o personagem morto sai da cadeira do jogador'); __import__('encomendas').orfas(E)      # (a bancada inteira) o pedido que esperava a resposta dele sai da caixa
 
 
 def _familia_diz(E, lacos):
@@ -560,6 +562,7 @@ def herda(E):
     if p.get('casa') and E['gente'][h].get('casa') != p['casa']: ef.append(['pessoa', h, 'casa', 'poe', p['casa']])
     ef += [['pessoa', eu, 'herdeiro', 'poe', None], ['pessoa', eu, 'jogador', 'poe', None], ['pessoa', h, 'jogador', 'poe', True]]
     estado.aplica(E, 'heranca', ef, onde=E['gente'][h]['lugar'], quem=[h], texto=f"{E['gente'][h]['nome']} herda de {p['nome']}: a casa, {len(fica)} peças, e os amigos e os inimigos dele")
+    __import__('encomendas').orfas(E)                       # (a bancada inteira) o pedido que esperava a resposta do morto sai da caixa; a obra entregue segue o caminho dela
     if mat: frentes.nemesis(E, h, mat if mat in E['gente'] else f"esp:{mat}@{onde}", onde or E['gente'][h]['lugar']); L.append(f"Quem matou {p['nome']} vira o nêmesis da casa.")
     return f"O jogo segue com {E['gente'][h]['nome']} ({estado.em(E, E['gente'][h]['lugar'])})." + (' ' + ' '.join(L) if L else '')
 
@@ -594,15 +597,16 @@ def _bercos_curtos(E, num, escolhido=None):
     respondido): as três builds DELE por inteiro, e as dos outros ficam para o `cria.py ofertas curto`.
     (a revisão da etapa) Entre parênteses ia só a arma ("espada"), e quem escolhia o Duelista de Taverna não lia que ficava sem o couro do berço: agora a lista é a do nascimento"""
     import classe, habilidade as HB
-    L = [f"OS BERÇOS{_n(num['berco'])} E AS BUILDS DE CADA UM{_n(num['build'], None if escolhido is not None else 'entre parênteses, tudo o que ela leva')}" + ('' if escolhido is None else f"; o berço {LETRAS[escolhido]} foi o respondido: as três builds dele por inteiro (as dos outros: `cria.py ofertas curto`)") + ':']
+    ditas = set(); tec = lambda k: _sem_artigo(HB.nome(k)) + ('' if k in ditas else ditas.add(k) or f' ({TB.curta(k)})')      # (a equipe, novas) o que a técnica faz, dito uma vez: a MESA da criação cabe inteira no celular
+    L = [f"OS BERÇOS{_n(num['berco'])} E AS BUILDS DE CADA UM{_n(num['build'], None if escolhido is not None else 'entre parênteses, tudo o que ela leva e, na primeira vez, o que a técnica faz; no fim, a classe e a única dela')}" + ('' if escolhido is None else f"; o berço {LETRAS[escolhido]} foi o respondido: as três builds dele por inteiro (as dos outros: `cria.py ofertas curto`)") + ':']
     for i, b in enumerate(bercos(E)):
-        L.append(f"  {LETRAS[i]}) {_familia(b)} · leva {_prata_hoje(E, b)} · na luta começa {TB.na_luta(b['molde']).split(':')[0]}")
+        L.append(f"  {LETRAS[i]}) {_familia(b)} · leva {_prata_hoje(E, b)} · na luta: {TB.na_luta(b['molde']).split(':')[0]}")
         if escolhido == i: L += builds(E, b['molde'], berco=b)
         if escolhido is not None: continue
         for j, bd in enumerate(TB.BUILDS[b['molde']]):
-            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = _muda(E, b, bd, pecas_=False); da = _da_build(b['molde'], bd)
+            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = re.sub(r' \(não \d+\)', '', _muda(E, b, bd, pecas_=False)); da = _da_build(b['molde'], bd)      # (a equipe, novas) o que o berço dava está na linha dele, em cima
             leva = _e(map(_peca_diz, da[2])) + (', e magia' if (da[5] or {}).get('tradicao') else '')
-            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(_sem_artigo(HB.nome(k)) for k in TB.tecs(bd))}; classe {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
+            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(tec(k) for k, _ in TB.ordens(bd))}; {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
                      + (f" · muda: {muda}" if muda else ''))
     return L
 

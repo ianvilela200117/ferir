@@ -2279,12 +2279,12 @@ def _derrete(E, pid, k, n, alvo=None, w=None, rec=None, nasce=None, **x):
     if it.get('uso') or any(o.get('item') == alvo or o.get('reforca') == alvo for o in E['itens'].get('obras', {}).values()): _nada(f"{it['nome']} está em uso (ou numa obra aberta): tire-a antes")
     # (o conserto da prata) volta do que a obra LEVOU (gravado na peça ao nascer: a categoria DA MATÉRIA e a conta já com o poupa-ferro), nunca da categoria da peça: a peça que nasceu acima da matéria dela
     # devolvia metal melhor do que entrou, e a obra com o poupa-ferro devolvia tudo (derreter e reforjar não gastava nada). Sem o registro (a comprada, a achada, a de antes): a receita, uma categoria abaixo
-    lv = it.get('obra_levou') if isinstance(it.get('obra_levou'), dict) else None; mat = lv if lv is not None else oficio.materia_de(it, max(0, min(it['cat'], M.MATERIA_ATE) - 1))
+    cr = max(0, min(it['cat'], M.MATERIA_ATE) - 1); lv = it.get('obra_levou') if isinstance(it.get('obra_levou'), dict) else None; mat = lv if lv is not None else oficio.materia_de(it, cr)
     b, q = max(((z, v) for z, v in mat.items() if M.le_materia(z)[0] == 'metal'), key=lambda t: t[1], default=(None, 0)); volta = int(q * n['materia_volta'])
     if volta < 1: _nada(f"{_nome(k)}: de {it['nome']} não sobra 1 de metal")
     ef = _paga(E, pid, k) + [['item', alvo, 'some'], ['pessoa', pid, 'carga.' + b, 'soma', volta]] + ([['pessoa', pid, 'marca.liga', 'poe', dict(bem=b, g=_gv(E, pid, k, _tem(E, pid, k)[1]))]] if n.get('prumo') else [])
     _faz(E, pid, k, 'forjar', ef, f"{_nm(E, pid)} derrete {it['nome']}", n.get('blocos') or 0, 'pesado')
-    return f"{it['nome']} volta ao fogo, e dela sai {volta} de {_bem(b)} (" + (f'a obra dela levou {q}' if lv is not None else f"não há registro do que a obra dela levou: vale a receita, {'uma categoria abaixo da peça' if it['cat'] > 0 else 'a do Comum'}: {q}") + ').' + (f" A liga guarda o que ela sabia: {_mais(n['prumo'])} de prumo na próxima obra com {_bem(b)}." if n.get('prumo') else '')
+    return f"{it['nome']} volta ao fogo, e dela sai {volta} de {_bem(b)} (" + (f'a obra dela levou {q}' if lv is not None else f"ela não tem guardada a conta do que a obra levou: vale a receita, com metal {T.CATS[cr]}: {q}") + ').' + (f" A liga guarda o que ela sabia: {_mais(n['prumo'])} de prumo na próxima obra com {_bem(b)}." if n.get('prumo') else '')
 
 
 @faz('oficina_tres')

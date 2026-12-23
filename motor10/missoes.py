@@ -45,6 +45,8 @@ def toca(E, m):
 def texto(E, m):
     a = m.get('alvo'); t = m['tipo']
     if t == 'caça': return f"matar {estado.tantos(m['n'], (estado.especie(a) or {}).get('nome', a), (estado.especie(a) or {}).get('plural'))}" + (f" {estado.em(E, m['ermo'])}" if m.get('ermo') in E['lugares'] else '')
+    if t == 'entrega' and m.get('colhe'): return f"colher no mato {m['n']} de {estado.nome_bem(a)} para {_quem(E, m['de'])} (a da loja não serve)"      # (a junção) dizia "trazer", e quem comprava na loja ouvia "colheu 0 de 2"
+    if t == 'entrega' and m.get('leva'): return __import__('porta').leva_diz(E, m)      # (a equipe, porta) levar alguma coisa a quem mora na vila vizinha
     if t == 'entrega': return f"trazer {m['n']} de {estado.nome_bem(a)} a {_quem(E, m['de'])}"
     tc = toca(E, m) if t == 'limpar' else None
     if tc:                                                  # (a conferência do Dia 59) a horda: "limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali" (era "limpar goblin, até o chefe do fundo";
@@ -60,8 +62,8 @@ def texto(E, m):
 def posta(E, de, lid, tipo, alvo, n=1, paga=None, prazo=None, frente=None, ermo=None, quem_vai=None, nome_alvo=None, cat=0, tipo_ev=None):
     """põe a missão no quadro (um evento "missao"), se há vaga e a mesma ainda não está lá. A paga é da bolsa de quem pede (até 60% dela). Devolve o id, ou None."""
     if not tem(E) or lid not in E['lugares']: return None
-    if len(abertas(E, lid)) >= R.QUADRO.get(E['lugares'][lid].get('tipo'), 1): return None
-    if any(m['tipo'] == tipo and m.get('alvo') == alvo and m['estado'] in ('aberta', 'tomada') for m in todas(E).values()): return None
+    if sum(1 for m in abertas(E, lid).values() if not m.get('perto')) >= R.QUADRO.get(E['lugares'][lid].get('tipo'), 1): return None      # (a equipe, porta) a missão de perto não ocupa vaga
+    if any(m['tipo'] == tipo and m.get('alvo') == alvo and m['estado'] in ('aberta', 'tomada') and not m.get('perto') for m in todas(E).values()): return None
     rs = estado.sorte(E, f'missao|{lid}|{tipo}|{alvo}')
     base, vezes = R.MISSAO_PAGA[tipo]; quer = paga if paga is not None else int(base * (vezes ** cat) * (n if tipo in ('caça', 'entrega') else 1))
     paga = int(min(quer, _bolsa(E, de) * 0.6))
@@ -141,7 +143,9 @@ def confere(E, mid, pid):
     """a missão está cumprida por esta pessoa? (verdade, por quê)"""
     m = todas(E)[mid]; t = m['tipo']; a = m.get('alvo')
     if t == 'caça':
-        k = _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{k} de {m['n']}"
+        k = __import__('porta').serve(E, pid, t, a, m.get('ev0', 0)) if E['gente'][pid].get('jogador') else _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{k} de {m['n']}"      # (a equipe, porta) o mesmo bicho não paga duas missões
+    if t == 'entrega' and m.get('colhe'): return __import__('porta').confere_colhe(E, m, pid)      # (a equipe, porta) a missão de colher: o que saiu do mato pela mão dele
+    if t == 'entrega' and m.get('leva'): return __import__('porta').confere_leva(E, m, pid)      # (a equipe, porta) entrega-se em mãos, onde a pessoa está
     if t == 'entrega':
         tem_ = (E['gente'][pid].get('carga') or {}).get(a, 0); return tem_ >= m['n'], f"carrega {tem_} de {m['n']}"
     tc = toca(E, m) if t == 'limpar' else None
@@ -168,19 +172,23 @@ def confere(E, mid, pid):
 def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None):
     """a missão foi cumprida: a paga sai da bolsa de quem pediu (até o que ele tem), a fama sobe, quem pediu lembra, a frente recua um passo. `grupo` (o plano do rival): a experiência
     da missão vai a cada um do grupo, vivo, no mesmo evento (a paga e a fama, a quem tomou)"""
-    import gente, noticias, nivel, dons
+    import gente, noticias, nivel
     m = todas(E)[mid]; de = m['de']; paga = int(min(m['paga'], _bolsa(E, de)))
-    ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'cumprida'], ['mundo', 'missoes', mid, 'quem', 'poe', pid]] + ([] if dons.calado(E, pid) else [['pessoa', pid, 'fama', 'soma', R.MISSAO_FAMA[m['tipo']]]])      # (fase 3) a Jura do Nome Calado: sem fama
+    fm = __import__('porta').fama(E, m, pid)                 # (a equipe, porta) a missão de perto só faz o nome de quem ainda não o tem; (fase 3) a Jura do Nome Calado: sem fama
+    ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'cumprida'], ['mundo', 'missoes', mid, 'quem', 'poe', pid]] + ([['pessoa', pid, 'fama', 'soma', fm]] if fm else [])
     if paga > 0: ef += ([['pessoa', de, 'moedas', 'soma', -paga]] if de in E['gente'] else [['estoque', de, 'prata', 'soma', -paga]]) + [['pessoa', pid, 'moedas', 'soma', paga]]
-    if m['tipo'] == 'entrega':
+    ef += __import__('porta').paga_ef(E, m, pid)            # (a equipe, porta) quem não tem prata paga em casa, matéria ou ensino
+    if m['tipo'] == 'entrega' and not m.get('leva'):       # (a equipe, porta: o que se leva à vila vizinha não é bem da carga)
         ef += [['pessoa', pid, f"carga.{m['alvo']}", 'soma', -m['n']]] + ([['pessoa', de, f"carga.{m['alvo']}", 'soma', m['n']]] if de in E['gente'] else [['estoque', de, m['alvo'], 'soma', m['n']]])
     if de in E['gente']: ef += gente.lembra(E, de, pid, f"cumpriu a missão que eu paguei ({texto_curto(E, m)})", 3, ajudou=True)
-    ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {texto(E, m)}", 1, ('missão',), quem=pid)
+    lev = __import__('nome_lamina').leva(E, pid) if m['tipo'] in ('caça', 'limpar', 'matar') else ''      # (a equipe, nome) a missão de sangue sai na notícia com o nome de quem forjou a peça
+    ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {texto(E, m)}{lev}", 1, ('missão',), quem=pid)
     xp = nivel.feito(E, pid, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef); ef += xp      # (a parte 2, fase 3) a missão cumprida é feito: 10, dobrado a cada categoria do alvo
     junto = [k for k in (grupo or []) if k != pid and E['gente'].get(k, {}).get('estado') == 'vivo']      # (a conferência do Dia 59) o grupo do rival (REGRAS 31.1: "para cada um do grupo"): a experiência a cada um, no mesmo evento
     for k in junto: ef += nivel.feito(E, k, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef)
     fr_n = nivel.frase(E, pid, xp) if E['gente'][pid].get('jogador') else ''      # (o conserto) a frase da subida e do dom que acordou vai às notas do turno (a saída da missão é do chamador)
-    estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({paga} de prata)")
+    estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({__import__('porta').paga_diz(E, m, paga)})")
+    if tipo_ev == 'rival' and m['tipo'] in ('caça', 'limpar', 'matar'): __import__('nome_lamina').feito(E, [pid] + junto, 'missao', m['onde'], f"cumpriu a missão {estado.de(E, m['onde'])}: {texto_curto(E, m)}")      # (a equipe, nome)
     if fr_n and isinstance(E.get('turno'), dict) and isinstance(E['turno'].get('notas'), list): E['turno']['notas'].append(f"a missão {mid}: {fr_n}")
     if m.get('frente'):
         try: import frentes; frentes.recua(E, m['frente'], f"a missão {mid} cumprida por {E['gente'][pid]['nome']}")
@@ -195,10 +203,10 @@ def toma(E, pid, mid):
     p = estado.presente(E, pid, 'tomar missão')
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}" (`missoes.py ver`)')
     if m['estado'] != 'aberta': sys.exit(f'a missão {mid} não está aberta ({m["estado"]})')
-    if m['onde'] != p['lugar']: sys.exit(f"a missão {mid} está no quadro {estado.de(E, m['onde'])}: só se toma lá")
+    if m['onde'] != p['lugar'] and not __import__('porta').tambem(E, m, p['lugar']): sys.exit(f"a missão {mid} está no quadro {estado.de(E, m['onde'])}: só se toma lá")      # (a equipe, porta) a do mato encostado aqui toma-se aqui
     estado.aplica(E, 'missao', [['mundo', 'missoes', mid, 'estado', 'poe', 'tomada'], ['mundo', 'missoes', mid, 'quem', 'poe', pid], ['mundo', 'missoes', mid, 'ev0', 'poe', E['relogio']['eventos']]],
                   onde=p['lugar'], quem=[pid], texto=f"{p['nome']} toma a missão {mid}: {texto(E, m)}")
-    return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga {m['paga']} · prazo: Dia {m['prazo']}."
+    return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga: {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']}{__import__('porta').como(E, m)}." + (' ' + __import__('porta').aviso(E, pid, m['alvo'], m) if m.get('briga') or m.get('leva') else '')      # (a equipe, porta) a conta da briga, antes de sair
 
 
 def entrega(E, pid, mid):
@@ -207,16 +215,16 @@ def entrega(E, pid, mid):
     if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'{p["nome"]} não tem a missão {mid} tomada')
     ok, pq = confere(E, mid, pid)
     if not ok: sys.exit(f"a missão {mid} ainda não está cumprida: {pq}")
-    if m['tipo'] == 'entrega' and p['lugar'] != m['onde']: sys.exit(f"a entrega é {estado.em(E, m['onde'])}")
-    paga = cumpre(E, mid, pid)
-    return f"Missão {mid} cumprida ({pq}): {paga} de prata, fama +{R.MISSAO_FAMA[m['tipo']]}."
+    if m['tipo'] == 'entrega' and not m.get('leva') and p['lugar'] != m['onde']: sys.exit(f"a entrega é {estado.em(E, m['onde'])}")
+    fm = __import__('porta').fama_diz(E, m, pid); paga = cumpre(E, mid, pid)      # (a equipe, porta) a fama dita é a que ele ganha
+    return f"Missão {mid} cumprida ({pq}): {__import__('porta').paga_diz(E, m, paga)}, {fm}."
 
 
 def larga(E, pid, mid):
     import gente
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}"')
     if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'não é missão tomada por essa pessoa')
-    ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'falhou'], ['pessoa', pid, 'fama', 'soma', R.MISSAO_FALHA[0]]] + (gente.lembra(E, m['de'], pid, 'tomou a minha missão e largou', R.MISSAO_FALHA[1]) if m['de'] in E['gente'] else [])
+    ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'falhou'], ['pessoa', pid, 'fama', 'soma', R.MISSAO_FALHA[0]]] + (gente.lembra(E, m['de'], pid, 'tomou a minha missão e largou', R.MISSAO_FALHA[1]) if m['de'] in E['gente'] else []) + __import__('porta').faltou(E, m, pid)      # (a equipe, porta) quem confiou a coisa também lembra
     estado.aplica(E, 'missao', ef, onde=m['onde'], quem=[pid], texto=f"{E['gente'][pid]['nome']} larga a missão {mid}")
     return f"Missão {mid} largada."
 
@@ -231,7 +239,7 @@ def virada(E):
         if m['estado'] == 'aberta': estado.aplica(E, 'missao', [['mundo', 'missoes', mid, 'estado', 'poe', 'venceu']], onde=m['onde'], texto=f"a missão {mid} venceu no quadro, sem ninguém")
         else:
             q = m['quem']; ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'falhou']]
-            if q in E['gente'] and E['gente'][q]['estado'] == 'vivo': ef += [['pessoa', q, 'fama', 'soma', R.MISSAO_FALHA[0]]] + (gente.lembra(E, m['de'], q, 'não cumpriu a missão no prazo', R.MISSAO_FALHA[1]) if m['de'] in E['gente'] else [])
+            if q in E['gente'] and E['gente'][q]['estado'] == 'vivo': ef += [['pessoa', q, 'fama', 'soma', R.MISSAO_FALHA[0]]] + (gente.lembra(E, m['de'], q, 'não cumpriu a missão no prazo', R.MISSAO_FALHA[1]) if m['de'] in E['gente'] else []) + __import__('porta').faltou(E, m, q)      # (a equipe, porta)
             estado.aplica(E, 'missao', ef, onde=m['onde'], quem=[q] if q in E['gente'] and E['gente'][q]['estado'] == 'vivo' else [], texto=f"a missão {mid} falhou: o prazo passou")
     for mid, m in list(todas(E).items()):                   # o quadro guarda pouco do que acabou: o que acabou há mais de 60 dias sai
         if m['estado'] not in ('aberta', 'tomada') and hoje - max(m['prazo'], m['desde']) > 60:
@@ -258,9 +266,9 @@ def mesa(E):
     if not eu or E['gente'][eu]['estado'] != 'vivo': return []
     lid = E['gente'][eu]['lugar']; L = []
     minhas = [(k, m) for k, m in todas(E).items() if m['estado'] == 'tomada' and m.get('quem') == eu]
-    quadro = [(k, m) for k, m in abertas(E, lid).items()] if not estado.fora(E, eu) else []
-    if quadro: L += ['**O quadro de missões daqui** (`missoes.py toma MID`):'] + [f"- {k} · {texto(E, m)} · {m['paga']} de prata · prazo: Dia {m['prazo']} · de {_quem(E, m['de'])}" + (' · contra uma frente' if m.get('frente') else '') for k, m in quadro]
-    if minhas: L += ['**As suas missões** (`missoes.py entrega MID`):'] + [f"- {k} · {texto(E, m)} · prazo: Dia {m['prazo']} · {confere(E, k, eu)[1]}" for k, m in minhas]
+    quadro = [(k, m) for k, m in abertas(E, lid).items()] + __import__('porta').do_mato(E, lid) if not estado.fora(E, eu) else []      # (a equipe, porta) e as dos matos encostados aqui
+    if quadro: L += ['**O quadro de missões daqui** (`missoes.py toma MID`):'] + [f"- {k} · {texto(E, m)} · {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']} · de {_quem(E, m.get('com') or m['de'])}" + __import__('porta').porque(E, m, lid) + (' · contra uma frente' if m.get('frente') else '') for k, m in quadro]
+    if minhas: L += ['**As suas missões** (`missoes.py entrega MID`):'] + [f"- {k} · {texto(E, m)} · prazo: Dia {m['prazo']} · {confere(E, k, eu)[1]}{__import__('porta').como(E, m)}" for k, m in minhas]
     return L
 
 

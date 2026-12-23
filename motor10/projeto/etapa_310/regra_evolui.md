@@ -1,0 +1,95 @@
+# A regra da TÉCNICA QUE É SÓ DELE (a equipe do Dia 310, a frente EVOLUI): o texto para o livro
+
+O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`, seção 10. Os números: `tabelas_evolui.py`. O código: `evolui.py`. As provas: `provas_evolui.py` (EV1 a EV19). O pedido do jogador: "cada classe também deve ter habilidades especiais, habilidades únicas"; "habilidades são muito importantes, principalmente no RPG". Aqui a técnica deixa de ser a mesma para todo mundo: ela ganha um jeito que ele escolhe, e duas podem virar uma que ninguém mais tem, com o nome que ele puser.
+
+# (a) O capítulo do `REGRAS.md` (depois do 29.11; o número é o que o Mestre der, aqui 29.12)
+
+### 29.12 A técnica que é só dele: o jeito e a trança
+
+**O JEITO.** Quando uma técnica que se manda fazer chega ao **Adepto**, ela pergunta que jeito ganha: um entre dois, **para a vida toda**. A pergunta abre sozinha no caderno do turno, com número, no fim da luta (ou do treino, ou do turno) em que o grau subiu; no máximo duas abertas ao mesmo tempo, e as outras esperam a vez.
+
+> 4. O Corte de Brasa quer um jeito, e é para a vida toda: a) FUNDO: o fogo que ele deixa vale metade a mais · b) SEGUIDO: se fere, devolve 1 de fôlego (uma vez por turno)
+
+O jogador responde `4b`; o Mestre anota (`turno.py responde "4b"`) e cumpre (`evolui.py cumpre`). O turno não fecha com a escolha respondida e por cumprir. Daí em diante ela sai com o nome inteiro na MESA, nas ORDENS DE AGORA e no registro da luta: "o Corte de Brasa, seguido". A ordem é a de sempre (`fazer corte de brasa em Rui`), e o nome inteiro também é entendido. Os números que a mesa diz são os dele: o preço da poupada já vem com 1 de Mana a menos, e quando o grau sobe a linha traz os números com o jeito dentro ("★ O CORTE DE BRASA, FUNDO, SOBE: Adepto → Perito").
+
+O par sai do que a técnica faz (da linha dela na tabela), e não de uma lista de nomes: a técnica nova já chega com o par dela.
+
+| A técnica que... | a | b |
+|---|---|---|
+| deixa fogo, sangue, carga nas pernas ou na cabeça, ou estorva o golpe do outro (o Corte de Brasa, o Gancho, a Flecha de Brasa, o Corte Fundo, a Rasteira) | **FUNDO**: isso vale metade a mais (no Perito, 40% de fogo viram 60%; 11 de carga viram 17) | **SEGUIDO**: se fere, devolve 1 de fôlego, uma vez por turno |
+| é golpe seco, ou bate e se afasta (o Passo Fantasma, a Estocada Longa, o Empurrão, o Giro do Malho, o Tiro Firme, o Tranco, a Varrida, a Guarda de Ponta) | **SEGUIDO** | **FECHADO**: depois dela, +2 na Defesa até o próximo turno (com a Pele de Ferro ou a guarda vale a maior; o teto de +8 é o mesmo) |
+| paga Mana (as Artes grandes) | **CHEIO**: +2 no acerto e 15% a mais de dano (a que não tem dado de dano, só o acerto) | **POUPADO**: custa 1 de Mana a menos (nunca abaixo de 1; a que já custa 1 ganha o SEGUIDO ou o FECHADO no lugar) |
+
+As que dizem outra coisa:
+
+| A técnica | a | b |
+|---|---|---|
+| a Pele de Ferro | FUNDA: 2 a mais de Defesa (no teto de +8) | SEGUIDA: chegou ao próximo turno sem perder vida, 1 de fôlego volta |
+| a Mira Firme | SEGUIDA: se o tiro mirado fere, 1 de fôlego volta | FECHADA: quem mira fica com +2 na Defesa |
+| o Golpe de Voto | CHEIO: o voto dá 15% a mais de dano | POUPADO: 1 de Mana a menos |
+| o Brado de Guerra | FUNDO: o medo é 2 mais difícil de aguentar | FECHADO |
+| a Mão que Estanca | FUNDA: devolve metade a mais de vida | SEGUIDA: cada vez que ata, 1 de fôlego volta a quem ata |
+| o Ferro em Brasa (na luta) | SEGUIDO: 1 de fôlego volta a quem o passa | FECHADO: quem o passa fica com +2 na Defesa |
+| o Sopro de Volta | FUNDO: quem se levanta volta com metade a mais de vida | FECHADO: quem dá e quem se levanta ficam com +2 na Defesa |
+
+As que não são de luta (a de fala, a de casa e a de oficina que se mandam fazer) perguntam também, quando têm dois números a crescer, um para cada jeito:
+
+| A técnica | a | b |
+|---|---|---|
+| a Ameaça Surda | LONGA: o medo que ela deixa dura 1 dia a mais | SECA: +2 no teste da ameaça |
+| o Penhor | FIRME: a palavra salva também quem falha por 2 a mais | MANHOSO: a palavra quebrada pesa 2 a menos na lembrança dele |
+| a Paciência | CAPRICHOSA: 1 a mais de prumo nas obras do dia | LEVE: a obra que fecha tira 1 a mais de cansaço |
+| o Benzimento | FORTE: a coragem e a Firmeza que ele dá valem 1 a mais | LARGO: alcança metade a mais de gente |
+| o Risco do Talho | AGUDO: +2 no estudo da peça | FARTO: cada talho abre 1 obra a mais por mês |
+
+(Medido no Adepto, com doze ouvintes da vila: a ameaça seca passa de 69% para 76% no pedido médio e de 45% para 53% no grande; o Penhor firme, de 81% para 87% e de 60% para 68%. Estes números são os do catálogo novo, a frente CATÁLOGO: sem ele, estas cinco não perguntam nada.)
+
+- **Quais não perguntam:** a passiva, a reação, a postura e a acesa (a Roda, a Sanha); o gesto que todo mundo sabe; a que já é trança; e a de fala ou de oficina que só tem um número a crescer (a Língua de Feira, a Voz da Praça, a Têmpera Certa, o Colher o Jeito): não haveria o que escolher.
+- **Para sempre, com uma volta atrás na vida:** `evolui.py volta CHAVE com=PID [blocos=N]`: 10 blocos de treino junto de quem tenha a mesma técnica no Mestre, de graça ou pelo preço do ensino dele (29.6). No último bloco o jeito some e a pergunta abre de novo. Não há segunda, com esta nem com outra técnica.
+- **Quem copia** (29.6) leva a técnica **sem o jeito**: o segredo não vai junto. Ela pergunta de novo, a ele, quando chegar ao Adepto na mão dele.
+- **A gente do mundo com nome** (o rival, o capitão, o mestre) também tem o jeito dela nas técnicas de luta, do Adepto para cima: sai da semente, é sempre o mesmo para a mesma pessoa, e o jogador o descobre na luta, pelo nome que o registro diz.
+
+**A medida do jeito** (EV14; duelo de iguais de nível 50, no Perito, 400 lutas por casa; pontos de vitória sobre quem não tem a técnica: sem jeito · com o a · com o b). O jeito vale de 0 a uns 9 pontos: menos que um grau, e muda como se joga.
+
+| A técnica | sem | a | b | | A técnica | sem | a | b |
+|---|---|---|---|---|---|---|---|---|
+| o Corte de Brasa | +6,5 | fundo +10,2 | seguido +8,7 | | a Lâmina de Vento | +12,5 | cheia +20,5 | poupada +17,5 |
+| o Passo Fantasma | +5,0 | seguido +14,2 | fechado +8,5 | | a Dança das Lâminas | +14,8 | cheia +21,0 | poupada +16,3 |
+| a Estocada Longa | +7,2 | seguida +12,0 | fechada +12,5 | | a Lança de Luz | +11,0 | cheia +17,8 | poupada +12,8 |
+| o Gancho | +8,2 | fundo +9,5 | seguido +12,5 | | o Martelo que Volta | +12,0 | cheio +15,5 | poupado +14,2 |
+| o Empurrão | +5,0 | seguido +7,8 | fechado +11,5 | | o Tiro que Não Erra | +18,0 | cheio +25,5 | poupado +18,8 |
+| o Tiro Firme | +5,2 | seguido +6,5 | fechado +7,0 | | o Corte Fundo | +6,0 | fundo +10,0 | seguido +8,2 |
+| a Flecha de Brasa | +3,8 | funda +4,0 | seguida +5,2 | | o Tranco de Luta | +10,5 | seguido +11,7 | fechado +12,5 |
+| o Brado de Guerra | +6,0 | fundo +9,0 | fechado +8,2 | | a Rasteira | +0,5 | funda +1,0 | seguida +1,2 |
+
+**A TRANÇA.** Duas técnicas que andaram juntas viram **uma, que ninguém mais tem, com o nome que o jogador puser**.
+
+1. **Quando.** As duas no Adepto ou mais, e usadas as duas na mesma luta em **três lutas ganhas de dureza 2 ou mais** (surrar um fraco não ensina nada). O fim da luta conta: "O Corte de Brasa e o Passo Fantasma andaram juntos (2 de 3 lutas ganhas para se trançarem)". Na terceira, a pergunta abre sozinha.
+2. **A pergunta** diz o que ela vai fazer, com os números, o preço e o que se perde, e traz dois nomes; o jogador escolhe um, escreve o dele (`turno.py livre 3 "Coice do Trovão"`) ou diz "ainda não". O nome é só de letras, até 5 palavras e 30 letras, e não pode ser o de outra técnica, de um feitiço nem uma palavra das ordens da luta; o artigo que falta o motor põe ("Ventania" é a Ventania), e o "no" de dentro do nome é do nome, e não o alvo (`fazer corte no escuro em guarda 1`). Depois do "ainda não", ela volta com mais 5 lutas, ou quando ele pedir (`evolui.py tranca A B`).
+3. **O treino:** 10 blocos (`evolui.py treina [blocos=N]`), dele com ele mesmo, onde estiver. Até o último, as duas seguem como são e o nome ainda se troca (`evolui.py nome "..."`).
+4. **Ela nasce:** as duas somem para sempre, com o jeito que tinham, e **sobra uma vaga**. O grau é o menor dos dois, e sobe pelo uso como as outras, até o Grão-Mestre. Não ganha jeito e não se trança outra vez.
+5. **O que ela faz:** um golpe só, uma vez por turno, por **1 de fôlego** além do da arma, com o acerto e o dano das duas (o dano nunca acima de 140%) e **o que cada uma deixa**: "um golpe que queima 40% do dano por 3 rodadas e depois recua 3 casas sem dar abertura (+3 no acerto, 20% a mais de dano)".
+   - Uma pequena com uma que **paga Mana:** sai a grande, pela Mana dela, com o que a pequena deixa.
+   - **O teto:** a trança não passa da faixa de uma Arte do mesmo porte. Quando as duas somadas passariam, cede primeiro o acerto e o dano a mais; depois o que a segunda põe, no máximo até a metade; e só então o golpe da pequena bate mais leve. As duas continuam lá dentro. A conta é uma soma: cada número da linha pelo peso que a medida deu a ele (`tabelas_evolui.PESA`), contra o teto do grau (`TETO`). O motor a faz sozinho, para qualquer técnica, e a pergunta já traz os números prontos.
+   - **A que pega vários** (o Arco de Aço, o Giro do Malho, o Ciclone, a Chuva de Setas) **ou bate mais de uma vez** (a Dança das Lâminas): os alvos, os golpes e o dano são os dela, e o que a outra põe se reparte por todos: o acerto, a corrida e a Defesa valem a metade. Na que paga Mana, o fogo e o sangue também; na pequena, o golpe bate 20% mais leve em todos quando deixa fogo, sangue ou Defesa. Na **guarda em riste** (a Guarda de Ponta), que golpeia cada um que chega, o acerto da outra também vale a metade.
+   - Cada grau que ela sobe muda um número.
+   - O que uma das duas pede (o pé parado, o escudo no braço, o inimigo caído, um pouco do próprio sangue), a trança também pede. O Tranco vai com os usos dele por luta; com a que empurra, quem perde o turno cai onde está, e o empurrão vale quando o Tranco já não pega.
+6. **O que não se trança** (o comando diz o porquê): duas que pagam Mana; as que não têm arma em comum; a que derruba, prende ou tira o turno com a que pega vários de uma vez; a que puxa com a que empurra; a pequena que prende com a que tira o turno; a que pede o pé parado com a que anda; duas que pegam vários; a que não deixaria nada na outra (o Carvão Vivo num sinal que não fere: a brasa só pega em quem o golpe feriu; ou a técnica seca que somaria quase nada); a corrida do Tiro Andando com o gesto que custa até 2 de Mana (o arqueiro fugiria todo turno quase de graça); a que pede escudo com a de mãos nuas; a passiva, a de fala, a de oficina, o gesto, o apelão, a de uma vez por inimigo e a assinatura da classe.
+7. **Quantas na vida:** uma até o nível 29, duas até o 59, três depois.
+8. **O que virou trança não volta:** nem por mestre, livro, cópia, estalo, legado ou árvore. O nó de Arte dela é recusado; o nó comum fica como caminho, e a árvore o diz antes da compra. A assinatura da classe é a exceção: a classe ainda a dá.
+9. **O segredo se guarda:** a pessoa com nome que levar a trança **três vezes na mesma luta e sair viva** pega o jeito dela, se tem a arma e uma vaga: nasce no Iniciante, da cópia, e para no Mestre. Isso vai só ao SÓ O MESTRE; o jogador descobre quando a levar.
+
+**A medida da trança** (EV15, a HB21 do contrato; no Perito, na cena da técnica, 300 lutas por casa, e 1.200 de novo para quem passou do teto na primeira). Dos 45 pares que as técnicas de hoje deixam, nenhum passa da faixa da Arte (a pequena até +14, a que paga Mana até +25, com a folga do acaso do dado), e em média ela vale 1 ponto a mais que a melhor das duas sozinha. Alguns: o Corte de Brasa (+7) com o Passo Fantasma (+9) dá +9 · o Corte de Brasa com o Corte Fundo (+4), +10 · a Estocada Longa (+7) com o Gancho (+7), +10 · a Lâmina de Vento (+14) com o Corte de Brasa, +21 · a Dança das Lâminas (+19) com o Corte de Brasa, +24 · o Martelo que Volta (+10) com o Tranco de Luta (+8), +17 · a Chuva de Setas (+19) com a Flecha de Brasa, +23. O ganho não está na força, e é de propósito: são dois efeitos num golpe só, uma vaga livre, e uma técnica que ninguém mais tem.
+
+**Os dados e os verbos** (junta ao 29.9). `habilidades[CHAVE].pendor` (fundo, seguido, fechado, cheio, poupado; nas que não são de luta: longo, seco, firme, manhoso, caprichoso, leve, forte, largo, agudo, farto) · `trancas: [{chave, nome, de: [A, B], dia}]` · em `marca`: `pares`, `pares_nao`, `tranca` (a que está em treino), `tranca_vista`, `pendor_treino`, `pendor_volta`. Os verbos: `['pessoa', id, 'hab.CHAVE', 'pendor', JEITO]` (uma vez, do Adepto para cima, em habilidade e mestre; com `None`, só no evento em que a volta se cumpre, ou no do Mestre) e `['pessoa', id, 'tranca', 'faz', {nome, de: [A, B]}]` (num golpe só, as duas saem e ela entra). A origem nova é `tranca` (sobe até o Grão-Mestre; ninguém a ensina). Ao abrir o mundo, a trança de quem a fez entra no catálogo; a de outro mundo não existe.
+
+**Os comandos.** `evolui.py ver` (os jeitos, o que falta escolher e quem anda junto) · `cumpre [nome="..."|nome=nao]` · `pendor CHAVE a|b` (dito de viva voz) · `volta CHAVE com=PID [blocos=N]` · `tranca A B` · `treina [blocos=N]` · `nome "..."` · `entrada`. A entrada no save que já existe é só o marco `entrada/evolui` (o `etapa310.py entrada` já a chama): a prata é a mesma, e as perguntas das técnicas que já estão no Adepto abrem no primeiro turno que fechar.
+
+# (b) Para o `GUIA_MUNDO.md` (a cola do Mestre)
+
+- **A TÉCNICA QUE É SÓ DELE (REGRAS 29.12):** no Adepto ela pergunta o jeito (a ou b, para a vida); duas que ganham 3 lutas juntas pedem para virar uma, com o nome que ele der. A pergunta abre sozinha: `turno.py responde "4b"` (ou `livre 4 "NOME"`) e logo `evolui.py cumpre`; a trança pede `evolui.py treina`. Narre com o nome inteiro. O rival que levar a trança três vezes e fugir volta sabendo.
+
+# (c) Para o `MUDANCAS.md`
+
+- **A técnica que é só dele** (`evolui.py`, `tabelas_evolui.py`, `provas_evolui.py` EV1 a EV19; REGRAS 29.12): no Adepto a técnica que se manda fazer pergunta que jeito ela ganha, a ou b, para a vida toda; duas que ganham três lutas duras juntas viram uma, com o nome do jogador, e sobra uma vaga. A gente do mundo com nome tem o jeito dela pela semente.
+- **Mexidos, uma linha em cada ponto:** `habilidade.py`, `fala.py`, `estado.py`, `arvore.py`, `classe.py`, `pessoas.py`, `agora.py`, `turno.py`, `tabelas_mundo.py`, `etapa310.py`. Quem não tem jeito nem trança luta a mesma luta, dado por dado (EV2). Entrada: o marco `entrada/evolui`.

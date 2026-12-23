@@ -85,6 +85,9 @@ def _assenta(it, p, dorme):
         dele = sm['id'] == p['id'] if sm.get('id') and p.get('id') else sm['dono'] == p['nome']
         if dele: q -= T.SOB_MEDIDA * sm.get('grau', 1); mais = 1
         else: c -= T.NAO_E_DELE
+    if it.get('laco'):                                      # (a bancada inteira) a peça que conhece a mão: um grau a mais de sob medida (até o topo), do uso, e não do corte
+        if not (mais and sm.get('grau', 1) >= T.SOB_MEDIDA_GRAUS[1]): q -= T.SOB_MEDIDA
+        mais = 1
     return max(0, c), max(0, q - p['atributos'][a]), mais
 
 
@@ -131,6 +134,7 @@ def _arma(it, p, dorme, apelao=True):
     elif isinstance(it.get('veneno'), dict) and not quebrada: w['veneno'] = it['veneno'].get('cat', 0)        # a dose de veneno na lâmina (a magia na luta)
     if it.get('unicas') or isinstance(it.get('veneno'), dict) and it['veneno'].get('dono'): import unica_oficio; unica_oficio.na_arma(it, w)      # (a etapa 310, a parte 10) a marca que uma única deixou na arma
     if it.get('encantos') or it.get('benta'): w['magica'] = True                                           # encantada ou benta: conta inteira contra o imaterial
+    w['mao'] = _maestria(p, it['familia'])                  # (a equipe, novas) a mão dele NESTA arma: é ela que diz a casa do gesto
     return w
 
 
@@ -273,6 +277,7 @@ def ficha(p):
     pc = dons.punho(p)                                      # (a parte 2, fase 3) o PUNHO DE MALHO: as mãos batem como maça da categoria da melhor peça que veste, até Rara
     punho = item('arma', 0, 'as mãos', familia='punho', efeitos=[dict(chave='nao_quebra')]) if pc is None else item('arma', pc, 'as mãos (o Punho de Malho)', familia='maça', efeitos=[dict(chave='nao_quebra')])
     F['arma'] = _cajado(foco, p, dorme(foco), apelao(foco)) if cajado else _arma(eq.get('arma') or punho, p, dorme(eq['arma']) if eq.get('arma') else False, apelao(eq.get('arma')))
+    if cajado: F['arma']['mao'] = max([_maestria(p, 'maça')] + [_maestria(p, t) for t in T.TRADICOES])      # (a equipe, novas) no cajado, a melhor entre a da maça e a da tradição
     F['arma2'] = _arma(eq['arma2'], p, dorme(eq['arma2']), apelao(eq['arma2'])) if eq.get('arma2') else None
     F['punho'] = _arma(punho, p, False)
     # a armadura, parte por parte (a melhor peça que cobre a parte)
@@ -324,7 +329,9 @@ def ficha(p):
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
     if hb: F['hab'] = hb
+    if hb: __import__('evolui').ficha(F, p, hb)             # (a equipe, evolui) o jeito das técnicas dele
     dons.ficha(F, p)                                        # (a parte 2, fase 3) os dons, a jura, os vícios, os dons de feito (F['dons']; quem não tem nada disso: a ficha de antes)
+    if p.get('titulo'): F['titulo'] = dict(p['titulo'])     # (a equipe, nome) o título que vale (a coragem, a Mata-X); quem não usa título: a ficha de antes
     if p.get('classe') or p.get('classe2'):                 # (a parte 2, fase 4) as passivas e as próprias da classe que a luta lê, e o voto (F['classe']; quem não tem classe: a ficha de antes)
         import classe
         classe.ficha(F, p)
@@ -413,6 +420,7 @@ def _magia_ficha(F, p, eq, dorme):
     fo = eq.get('foco'); am = eq.get('amuleto')
     if fo and fo['dur'][0] > 0:
         a, q = pede(fo, dorme(fo)); F['foco_cat'] = max(0, fo['cat'] - (T.SINTONIA_ABAIXO if dorme(fo) else 0)); F['foco_falta'] = max(0, q - at[a]) // TM.FALTA
+        if fo.get('laco'): _, falta, F['foco_mais'] = _assenta(fo, p, dorme(fo)); F['foco_falta'] = falta // TM.FALTA      # (a bancada inteira) o foco que conhece a mão pede 10 a menos e assenta como a arma: +1 na Conjuração
     if am and am['dur'][0] > 0: F['amuleto_cat'] = max(0, am['cat'] - (T.SINTONIA_ABAIXO if dorme(am) else 0))
     for it in [x for x in (eq.get('arma'), eq.get('arma2'), eq.get('escudo')) if x] + [x for x in eq.get('armaduras') or [] if x]:
         for i, e in enumerate(it.get('encantos') or []):
@@ -449,9 +457,10 @@ def linha(F):
 def conj_ficha(F, trad=None):
     """(a tradição, a Conjuração) que a ficha mostra: a da tradição da pessoa (ou a melhor mão), com o foco que rende para ela (sem foco: Comum, −4), o dom e a pena do corpo"""
     trad = trad or F.get('tradicao') or max(T.TRADICOES, key=lambda t: F['m_trad'].get(t, 0)); fo = F.get('foco'); c, mais = 0, TM.SEM_FOCO
+    F = dict(F, pena=F.get('pena', 0) + F.get('arv_conj', 0) + (F.get('povo_conj') or {}).get(trad, 0))      # (a equipe, acertos) o que os nós e o povo somam na Conjuração entra na conta junto da pena do corpo: a luta já somava, e a ficha não mostrava
     if isinstance(fo, dict) and F.get('foco_cat') is not None:
         k = F['foco_cat'] - (0 if trad in T.FOCOS[fo['forma']]['de'] else TM.FOCO_OUTRA)
-        if k >= 0: c, mais = k, -F.get('foco_falta', 0)
+        if k >= 0: c, mais = k, F.get('foco_mais', 0) - F.get('foco_falta', 0)
     return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0)
 
 

@@ -74,6 +74,7 @@ Uso (para olhar): python3 estado.py valida | python3 estado.py eventos [N] | pyt
      (o Mestre): python3 estado.py entrada 2           (a fase 2) o marco e as habilidades que a mão e a vida explicam, pela semente, aos rivais e aos nomeados vivos (o personagem não)
   OS DA PARTE 2, FASE 2 (as habilidades e a fala; DESENHO 9.1 e 9.5; os números no tabelas_habilidades.py):
     ['pessoa', id, 'habilidade', 'aprende', {chave, origem, grau?}] · ['pessoa', id, 'habilidade', 'esquece', CHAVE]      (o grau ao nascer, só em gera, mestre ou entrada)
+    ['pessoa', id, 'hab.CHAVE', 'pendor', JEITO] · ['pessoa', id, 'tranca', 'faz', {nome, de: [CHAVE, CHAVE]}]      (a equipe, evolui: o jeito da técnica, e duas que viram uma)
     · ['pessoa', id, 'hab.CHAVE', 'soma', marcas] · ['pessoa', id, 'hab.CHAVE', 'grau', g] (só +1 por evento, um por dia, com as marcas vezes o talento, a mão, o feito, o teto da
       origem e do talento) · ['pessoa', id, 'hab.CHAVE', 'feito', {dia, como}] · ['pessoa', id, 'hab.CHAVE', 'usada', dia] (a de dia)
     · ['pessoa', id, 'copia.CHAVE', 'soma', 1] (3 fecha) · ['pessoa', id, 'talho', 'junta', CHAVE_DE_EFEITO] (o livro do Risco do Talho). Os eventos novos: "fala" e "habilidade".
@@ -122,6 +123,7 @@ def carrega():
     E.setdefault('mundo', {})                               # o save de antes da etapa final não tem o mundo.json: o mundo vazio
     E['_novos'] = []
     __import__('tempero').registra(E)                       # (a segunda leva) os feitiços que o mundo inventou entram no catálogo
+    __import__('evolui').registra(E)                        # (a equipe, evolui) as tranças de quem as fez neste mundo entram no catálogo
     return E
 
 
@@ -228,6 +230,21 @@ def sorte_fixa(E, chave):
 def eu(E):
     """o id do personagem do jogador"""
     return next((k for k, p in E['gente'].items() if p.get('jogador')), None)
+
+
+# ---------- (a equipe, acertos) os argumentos de um comando: uma frase por erro, nunca um erro de programa na mesa ----------
+def pessoa_dita(E, pid=None):
+    """a pessoa do `quem=ID` (sem ele, o personagem); a que não existe é recusada com uma frase"""
+    pid = pid or eu(E) or sys.exit('não há personagem')
+    return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
+
+
+def numero_dito(txt, o_que, de=0, ate=None):
+    """o número inteiro escrito num comando, de `de` a `ate`; o que não é número, ou não cabe, é recusado com uma frase"""
+    try: n = int(str(txt).strip())
+    except (TypeError, ValueError): n = None
+    if n is None or n < de or (ate is not None and n > ate): sys.exit(f'{o_que}: um número inteiro' + (f', de {de} a {ate}' if ate is not None else f', {de} ou mais') + f' (veio "{txt}"). Nada mudou.')
+    return n
 
 
 # ---------- onde a pessoa está, e o arquivo de uma luta ----------
@@ -353,7 +370,7 @@ def luta_diz(E):
 
 def sem_luta(E):
     """recusa, com a frase, se há luta aberta no mundo: todo ato que grava chama isto ANTES de cobrar ou rolar qualquer coisa"""
-    t = luta_diz(E)
+    t = luta_diz(E) or __import__('sombra').presa(E)      # (a equipe, sombra) a guarda segura quem foi pego com a mão na bolsa: antes de qualquer ato, a multa ou o cepo
     if t: sys.exit(t)
 
 
@@ -770,6 +787,7 @@ def _um(E, ef):
         if campo in PESSOA_REGIAO or raiz == 'lacos': return _pessoa_regiao(E, pid, p, campo, raiz, sub, op, val, ef)
         if campo in ('habilidade', 'talho') or raiz in ('hab', 'copia'): return _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 2) as habilidades
         if campo == 'arvore': return _pessoa_arvore(E, pid, p, op, val, ef)      # (a build, turno 42) o nó da árvore
+        if campo == 'tranca': return __import__('evolui').verbo_tranca(E, pid, p, op, val, ef, _TIPO[0])      # (a equipe, evolui) duas técnicas viram uma
         if raiz == 'treino_at': return _pessoa_treino(E, pid, p, sub, op, val, ef)       # (a etapa dos atributos) o treino de cada atributo (o uso)
         if campo in PESSOA_DONS or raiz == 'atributos': return _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 3) os dons e o nível
         if campo in PESSOA_CLASSE: return _pessoa_classe(E, pid, p, campo, op, val, ef)      # (a parte 2, fase 4) as classes
@@ -1160,7 +1178,7 @@ def _mundo_forma(E, sec, rid, r):
         if r.get('estado') not in M.MISSAO_ESTADOS: return f'o estado da missão é um de: {", ".join(M.MISSAO_ESTADOS)}'
         if r.get('onde') not in Ls: return 'a missão está num quadro de um lugar que existe'
         if not (_int(r.get('paga')) and r['paga'] >= 0 and _int(r.get('prazo'))): return 'a missão tem paga (prata, inteira) e prazo (o dia)'
-        return None
+        return __import__('porta').torta(r) if r.get('briga') is not None or r.get('troca') is not None else None      # (a equipe, porta) o que a missão de perto traz a mais: a conta da briga e a paga sem prata
     if sec == 'caixa':
         op = r.get('opcoes')
         if not (isinstance(r.get('pede'), str) and r['pede'] and _int(r.get('prazo'))): return 'o pedido da caixa tem o que pede e o prazo (o dia)'
@@ -1317,8 +1335,14 @@ def _hab_tipo_erro(tipo, ef):
     elif campo == 'talho' or raiz == 'copia': ok = HAB_COPIA_EVENTOS; o_que = 'a tentativa de cópia e o talho'
     elif op == 'grau': ok = HAB_SOBE_EVENTOS; o_que = 'o grau'
     elif op == 'feito': ok = HAB_FEITO_EVENTOS; o_que = 'o feito'
+    elif op == 'pendor': ok = HAB_SOBE_EVENTOS; o_que = 'o jeito da técnica'      # (a equipe, evolui)
     else: ok = HAB_MARCA_EVENTOS; o_que = 'a marca e a de dia usada'
     return None if tipo in ok else f'{o_que} só entra em evento ' + ', '.join(ok)
+
+
+def _feito_da_marca(tipo, ef, efeitos):
+    """(a equipe, catálogo) o feito das habilidades de ofício (a caça, a estrada, a bancada) entra no evento 'habilidade' em que a marca daquela cena entra; o feito sozinho, fora de uma cena, continua recusado"""
+    return tipo == 'habilidade' and ef[3] == 'feito' and any(isinstance(x, (list, tuple)) and len(x) == 5 and x[:4] == ['pessoa', ef[1], ef[2], 'soma'] and _int(x[4]) and x[4] > 0 for x in efeitos)
 
 
 def _th():
@@ -1333,6 +1357,7 @@ def _hab_reg_erro(p, k, r):
     """o que um registro de habilidade aceita (None: aceita). Serve ao gravador e aos invariantes."""
     H = _th()
     if k not in H.HABILIDADES: return f'habilidade desconhecida: "{k}"'
+    if H.HABILIDADES[k].get('gesto'): return f'{k}: o gesto é de quem tem a arma na mão, e não se aprende'      # (a equipe, novas)
     if not isinstance(r, dict): return f'{k}: o registro é {{grau, marcas, origem, desde, dia_grau, feitos, usada}}'
     g = r.get('grau', 0); kind = _hab_kind(r.get('origem'))
     if not _int(g) or not 0 <= g <= H.GM: return f'{k}: o grau vai de 0 (Iniciante) a {H.GM} (Grão-Mestre)'
@@ -1342,6 +1367,7 @@ def _hab_reg_erro(p, k, r):
     if g > H.ORIGEM_TETO[kind]: return f'{k}: a origem ({H.ORIGEM_DIZ[kind]}) para no {H.GRAUS[H.ORIGEM_TETO[kind]]}'
     if kind == 'classe' and g > _teto_classe(p, k, r.get('origem')): return f'{k}: a classe ({_tcl().raridade(str(r.get("origem")).split(":", 1)[-1]) or "?"}) para no {H.GRAUS[_teto_classe(p, k, r.get("origem"))]}'
     if not isinstance(r.get('feitos', []), list): return f'{k}: os feitos são uma lista'
+    if r.get('pendor') is not None and __import__('evolui').reg_erro(k, r): return __import__('evolui').reg_erro(k, r)      # (a equipe, evolui) o jeito que a técnica ganhou
     if g >= 4 and len(r.get('feitos') or []) < g - 3 - (1 if kind == 'arvore' else 0): return f'{k}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]}): {len(r.get("feitos") or [])} de {g - 3}'      # (a build) o nó IV dá o Mestre sem o feito
     if p is not None and isinstance(p.get('maestria'), dict):
         import habilidade, talento
@@ -1385,16 +1411,20 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if op != 'aprende' or not isinstance(val, dict): return _erro(ef, "use ['pessoa', id, 'habilidade', 'aprende', {chave, origem, grau?}] ou 'esquece', CHAVE")
         k = val.get('chave'); org = val.get('origem'); kind = _hab_kind(org); g = val.get('grau', 0)
         if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}" (o catálogo: tabelas_habilidades.HABILIDADES)')
+        if H.HABILIDADES[k].get('gesto'): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} é o gesto de quem tem a arma na mão: ninguém o aprende, e ele não ocupa vaga')      # (a equipe, novas)
         if kind not in H.ORIGEM_TETO: return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')
         if kind not in H.letras_origem(k) + ('classe', 'copia', 'arvore') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
         if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')
         if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
+        if p.get('trancas') and kind != 'classe' and __import__('evolui').recusa_aprende(p, k): return _erro(ef, __import__('evolui').recusa_aprende(p, k))      # (a equipe, evolui) a técnica que virou trança não volta
         hb = p.setdefault('habilidades', {})
+        if kind == 'arvore' and _int(g): g = min(g, __import__('arvore').tranca(p, k))      # (a equipe, acertos) o talento que tranca (o Negado, o Lerdo) recebe a habilidade do nó até onde pode: o evento recusava, ou o save ficava torto
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
             if kind == 'arvore':                            # (a build) o nó dá a que já existe: a origem passa à árvore, o grau sobe ao do degrau (as marcas, no mínimo as do grau)
-                r0 = hb[k]; r0['origem'] = org
+                r0 = hb[k]; r0['origem'] = org; tinha = r0.get('marcas', 0)
                 if _int(g) and g > r0.get('grau', 0): r0['grau'] = g; r0['marcas'] = max(r0.get('marcas', 0), H.MARCAS[g])
+                if _int(val.get('marcas')) and 0 < val['marcas'] <= H.MARCAS[4]: r0['marcas'] = max(r0.get('marcas', 0), tinha + val['marcas'])      # (a junção) no teto do nó, as marcas dele somam às que ela já tinha: o ponto nunca se perde
                 return
             if kind in ('classe', 'legado') and (H.ORIGEM_TETO[kind] >= H.ORIGEM_TETO.get(velha, 0) or kind == 'classe'):      # (fase 4) a classe toma a habilidade que a pessoa já tem:
                 if H.apelao(k) and kind == 'classe' and not _classe_lendaria(org): return _erro(ef, 'o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção')
@@ -1445,6 +1475,7 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
     if op == 'usada':
         if not _int(val): return _erro(ef, 'a de dia guarda o dia em que foi usada')
         r['usada'] = val; return
+    if op == 'pendor': return __import__('evolui').verbo_pendor(E, p, k, r, val, ef, _TIPO[0])      # (a equipe, evolui) o jeito que a técnica ganha no Adepto
     return _erro(ef, 'use soma (as marcas), grau, feito ou usada')
 
 
@@ -1600,6 +1631,7 @@ PESSOA_DONS = ('experiencia', 'pontos', 'dom_raro', 'dons_feito', 'juramento', '
 _TIPO = [None]              # o tipo do evento que o aplica está ensaiando (o ponto de subida sem pontos só no gera, no talento e na entrada)
 NASCE_DONS = ('dom_raro', 'experiencia', 'pontos', 'vicios', 'alcunhas', 'juramento', 'dons_feito')
 XP_EVENTOS = ('luta', 'forjar', 'encantar', 'alquimia', 'treinar', 'viagem', 'masmorra', 'missao', 'rival', 'mestre', 'nivel', 'venda', 'despojo', 'cacar')      # onde a experiência entra (o evento do feito)
+XP_EVENTOS += ('duelo',)      # (a equipe, duelo) o duelo vencido com o outro de pé: a experiência de quem venceu sai no acerto do duelo
 SUBIDA_LIVRE = ('gera', 'talento', 'entrada')         # o ponto de atributo sem pontos (o Sangue Largo de quem nasce, ou de quem rola o dom no evento "talento")
 JURA_EVENTOS = dict(poe=('jura', 'gera', 'mestre', 'entrada'), quebra=('jura', 'luta', 'venda', 'viagem', 'cacar', 'coletar', 'masmorra', 'mestre'), desfaz=('jura', 'mestre'))      # (o conserto: a fuga da estrada e da caça quebra o Corpo de Pedra no evento dela; a conferência do Dia 59: o recuo da masmorra, também)
 VICIO_EVENTOS = XP_EVENTOS + ('vicio', 'gera', 'entrada')      # (o vício do caminho entra junto com a mão de Treinado, no evento em que ela sobe)
@@ -1660,6 +1692,12 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
         if op == 'perde':                                   # (a etapa 310, a parte 10) o preço que não volta: a única que leva um ponto do atributo de vez (a Obra de uma Vez)
             if not _int(val) or val < 1 or p['atributos'][sub] - val < 1: return _erro(ef, "o ponto que se perde é ['pessoa', id, 'atributos.X', 'perde', n] (n de 1 para cima, e o atributo não desce de 1)")
             p['atributos'][sub] -= val; p['pv'] = min(p['pv'], pv_max(p)); return      # (o PV não passa do que o corpo que ficou aguenta)
+        if op == 'orgulho':                                 # (a equipe, nome) O ORGULHO DA OBRA: o ponto que a primeira peça de cada categoria deixa (fora da subida e do uso); a peça vendida na loja o leva
+            if not _int(val) or not val or p['atributos'][sub] + val < 1 or (val > 0 and p['atributos'][sub] + val > TD.TETO_ATRIBUTO): return _erro(ef, f"o ponto do orgulho é ['pessoa', id, 'atributos.X', 'orgulho', ±n] (o atributo fica de 1 a {TD.TETO_ATRIBUTO})")
+            p['atributos'][sub] += val; p['pv'] = min(p['pv'], pv_max(p)); tr = p.get('treino_at') or {}
+            if p.get('mana') is not None: p['mana'] = min(p['mana'], mana_max(p))
+            if tr.get(sub, 0) >= TA.custo(p['atributos'][sub]): tr[sub] = TA.custo(p['atributos'][sub]) - 1      # (o treino guardado não passa do custo do valor que ficou)
+            return
         if op == 'uso':                                     # (a etapa dos atributos) O PONTO DO USO: o treino de X paga o custo do valor de agora, um ponto por vez; mora em marca.uso
             if not _int(val) or val < 1: return _erro(ef, "o ponto do uso é ['pessoa', id, 'atributos.X', 'uso', n] (n de 1 para cima)")
             if not isinstance(p.get('marca'), dict): p['marca'] = {}
@@ -2248,7 +2286,7 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
                 and not (tipo == 'luta' and _anos_do_grau5(E, ef)):      # (o conserto da fase 3) o ano de vida que desfaz a jura: a idade +1, no evento "jura" com o desfaz; (fase 5b) os anos do grau 5
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "este campo só se grava em evento " + " ou ".join(TALENTO_EVENTOS if ef[2] == "inclinacao2" else POVO_EVENTOS))}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in ('habilidade', 'talho') or ef[2].partition('.')[0] in ('hab', 'copia')):
-            e = _hab_tipo_erro(tipo, ef)
+            e = None if _feito_da_marca(tipo, ef, efeitos) else _hab_tipo_erro(tipo, ef)      # (a equipe, catálogo) o feito de ofício entra com a marca da cena dele
             if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, e)}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in PESSOA_DONS or ef[2].startswith('atributos.')):
             e = _dons_tipo_erro(tipo, ef)                   # (a parte 2, fase 3) o verbo dos dons e do nível no tipo de evento certo
@@ -2327,6 +2365,7 @@ def mana_max(p, visivel=False):
     melhor = max([(ma.get(t, 0) if isinstance(ma, dict) else 0) + dm.get(t, 0) for t in T.TRADICOES] + [0])
     mx = T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
     if p.get('povo'): import povos; mx += povos.mod(p, 'mana')      # (a etapa do Dia 310) o gnomo tem mais Mana
+    if p.get('arvore'): import arvore; mx += arvore.mod(p, 'mana')      # (a equipe, acertos) a Mana dos nós da build entra no máximo de verdade (só a ficha da luta a somava, e o primeiro feitiço a perdia)
     if p.get('mana_funda') is not None:                     # (fase 5b) A MANA FUNDA: o preço do grau 5 deixa a máxima à metade até o dia (a virada a tira)
         import tabelas_magia_mundo as W
         mx = int(mx * W.GRAU5['mana'])
@@ -2347,12 +2386,13 @@ def firmeza(E, pid, visivel=False):
     import talento
     p = E['gente'][pid]; eq = pecas(E, pid); ma = p.get('maestria') or {}
     maior = max([v for v in ma.values() if _num(v)] + [0]) if isinstance(ma, dict) else (ma if _num(ma) else 0)
+    if p.get('arvore'): maior += 2 * __import__('arvore').mod(p, 'firmeza', (eq['arma'] or {}).get('familia'))      # (a equipe, acertos) a Firmeza dos nós vale também fora da luta (a maldição, o lugar maldito); em dobro porque a conta divide a maestria por dois
     amu = eq['pescoco']['cat'] if eq['pescoco'] and eq['pescoco']['dur'][0] > 0 else None
     g = (p.get('marca') or {}).get('guarda')                # a poção de guarda bebida: amuleto da categoria dela até o bloco que marca
     if isinstance(g, dict) and _int(g.get('ate')) and g['ate'] > agora(E) and _int(g.get('cat')): amu = max(g['cat'], amu if amu is not None else -1)
     tronco = max((it['cat'] for it in eq['veste'] if 'tronco' in (it.get('cobre') or []) and it['dur'][0] > 0), default=None)
     dm = talento.doms_vistos(p) if visivel else talento.doms(p)
-    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
+    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0])) + __import__('catalogo').benzido(E, p)      # (a equipe, catálogo) o Benzimento do dia
 
 
 def hoje(E, p, chave):
@@ -2392,6 +2432,7 @@ def lutador(E, pid, visivel=False, **mais):
         if _num(c.get('benta')) and c['benta'] < t: c.pop('benta')
         if 'veneno' in c and not (isinstance(c['veneno'], dict) and _num(c['veneno'].get('ate')) and c['veneno']['ate'] >= t): c.pop('veneno')
         for enc in c.get('encantos') or []: enc['carregado'] = encanto_carregado(E, enc)
+        if (((p.get('marca') or {}).get('laco') or {}).get(c.get('id')) or {}).get('grau'): c['laco'] = True      # (a bancada inteira) a peça que conhece a mão DESTA pessoa assenta nela (pessoas._assenta); no Livro nada muda: a outra pessoa, e na loja, ela serve e vale o mesmo
         return c
     d = dict(id=pid, nome=p['nome'], nivel=p['nivel'], atributos=dict(p['atributos']), maestria=dict(p.get('maestria', {})), pv=p['pv'],
              feridas=[[f['parte'], f['grave']] for f in p['feridas']], pena=corpo.pena(p, t), fol_menos=corpo.folego_menos(p),
@@ -2405,6 +2446,7 @@ def lutador(E, pid, visivel=False, **mais):
         d['habilidades'] = copy.deepcopy(p['habilidades'])      # (a parte 2, fase 2) as habilidades vão à luta; e as de dia já gastas hoje (o Sopro de Volta: uma por dia, não uma por luta)
         H = _th(); dd = [k for k, r in p['habilidades'].items() if k in H.HABILIDADES and H.HABILIDADES[k]['ritmo'] == 'dia' and isinstance(r, dict) and r.get('usada') == E['relogio']['dia']]
         if dd: d['hab_dia'] = dd
+        __import__('evolui').leva(E, pid, p, d, visivel)        # (a equipe, evolui) o jeito de cada técnica vai à luta com ele
     tg = m.get('trunfos')
     if isinstance(tg, dict) and tg.get('em') == t and _int(tg.get('n')): d['trunfos_gastos'] = tg['n']       # os trunfos gastos voltam com um bloco (o bloco seguinte ao da luta)
     if isinstance(bz, dict) and _num(bz.get('ate')) and bz['ate'] >= t: d['benzido'] = True                      # a bênção dada antes da luta (vale do bloco em que foi dada ao seguinte)
@@ -2445,10 +2487,14 @@ def lutador(E, pid, visivel=False, **mais):
     if m.get('presa') or m.get('coruja') or m.get('marca_ser') or m.get('doses_boas'): import unica_oficio; unica_oficio.leva_a_luta(E, pid, d, p)      # (a parte 10) a presa jurada, as flechas de coruja, a parte que a Marca despe, as doses do meio da fervura
     if m.get('voltou'): d['voltou'] = True                  # (fase 5b) o Chamado de Volta: uma vez na vida de cada um
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome vai em `povo_p`: o "povo" do lutador é o corpo das criaturas)
+    if p.get('arvore'): d['arvore'] = list(p['arvore'])      # (a equipe, acertos) os nós da build vão à luta: o acerto, o dano, a Defesa, o PV, o fôlego... (a pessoa do mundo pagava o nó e a ficha não o via)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
+    if m.get('benzimento'): d['coragem'] = d.get('coragem', 0) + __import__('catalogo').benzido(E, p)      # (a equipe, catálogo) o Benzimento do dia, na coragem
     import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
+    tt = __import__('nome_lamina').na_luta(E, pid)           # (a equipe, nome) o título que vale: a coragem, ou o dano contra o que ele mata
+    if tt: d['titulo'] = tt
     d.update(mais)
     return d
 
@@ -2517,6 +2563,7 @@ def valida(E):
                     e = _hab_reg_erro(p, k, r)
                     if e: P.append(f'{n}: {e}')
                 if sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) > max(_th().VAGAS, __import__('arvore').vagas(p)): P.append(f'{n} guarda mais habilidades que as vagas')
+        P.extend(f'{n}: {e}' for e in __import__('evolui').erros(p))      # (a equipe, evolui) as tranças
         if any(not _int(v) or v > _th().COPIA['tentativas'] for v in (p.get('copias') or {}).values()): P.append(f'{n} tem tentativas de cópia fora da conta (até {_th().COPIA["tentativas"]})')
         for k in NASCE_DONS:                                # (a parte 2, fase 3) a experiência, os pontos, o dom raro, os dons de feito, a jura, as alcunhas, os vícios
             if p.get(k) is not None:
@@ -2572,7 +2619,7 @@ def valida(E):
         s = (p.get('marca') or {}).get('caca')
         if p['estado'] == 'morto':
             if p['moedas'] or p.get('carga'): P.append(f'{n} morreu e ainda tem prata ou carga (quem morre não fica com nada)')
-            if s is not None: P.append(f'{n} morreu com a saída aberta: `caca.py volta quem={pid}` faz as contas e fecha (ou `caca.py larga quem={pid}`)')
+            if s is not None: P.append(f'{n} morreu com a saída aberta: `caca.py volta quem={pid}` faz as contas e fecha (ou `caca.py larga "por quê" quem={pid}`)')
         if s is not None:
             if not isinstance(s, dict) or s.get('ermo') not in E['lugares']: P.append(f'{n} tem a saída (marca.caca) torta: não diz um ermo que existe'); return
             if s.get('de') is not None:

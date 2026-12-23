@@ -7,7 +7,7 @@ chance a tempo de desistir. A conversa comum segue como hoje, pela opinião e pe
   A CONTA (declarada antes, rolada uma vez pelo teste.rola): 2d20 + os dados e o bônus da Vontade (no jeito duro de ameaça, da Força) + a mão do caminho (comércio no negócio; a do ofício quando
   se fala dele; fé no sermão; manha na mentira) + a opinião dele sobre você (−10 a +10; com −6 ou menos, ele não ouve pedido nenhum) + as habilidades de fala (até +8) − a pena do
   corpo, contra 25 + 6 por degrau (pequeno, médio, grande, absurdo) + metade da Vontade de quem ouve (que não rola: tabelas.passivo). O JEITO: manso (CD −4, nunca ofende), firme, duro (CD +4; falhar
-  ofende sempre: só a Palavra Firme do Mestre salva o duro que falha por menos de 5).
+  ofende sempre: só a Palavra Firme salva o duro que falha por pouco: do Adepto, por menos de 3; do Mestre, de 5).
   AS FAIXAS: passou por 6 ou mais, ganha e leva mais um passo · por 0 a 5, ganha com um preço (a mesa dá dois ou três e o jogador escolhe um, ou desiste) · falhou por 1 a 9, não
   ganha · por 10 ou mais (no duro, por 1 ou mais), não ganha e ofende (no manso, é só "não"). A MEMÓRIA, só pelas faixas: uma linha por conversa (a mesma pessoa, no mesmo dia):
   o que as falas do dia põem SOMA nessa linha (o −3 da ofensa depois de um +1 do manso deixa −2). O "NÃO" VALE NO DIA: depois de um "não", a mesma pessoa não ouve outro pedido do
@@ -18,6 +18,10 @@ chance a tempo de desistir. A conversa comum segue como hoje, pela opinião e pe
 Uso (o personagem do jogador, ou quem=ID):
   python3 fala.py conta PID DEGRAU [jeito=manso|firme|duro] [caminho=negocio|oficio:OFICIO|sermao|mentira] [ameaca]     a conta e a chance de cada faixa, sem rolar (o 1º passo)
   python3 fala.py pede PID DEGRAU "o quê" [jeito=] [caminho=] [ameaca]       o pedido mostrado: o dado uma vez, a faixa, a memória, o preço (o 2º passo)
+  python3 fala.py conta|pede ... penhor="o que prometo" ate=DIA                (quem tem o Penhor) o "não" por pouco vira "ganha com um preço", e o preço é a promessa
+  python3 fala.py conta|pede PID DEGRAU ["o quê"] ouvem=PID,PID|todos          (quem tem a Voz da Praça) um dado só para todos os que ouvem, uma vez por dia
+  python3 fala.py pede PID DEGRAU "o quê" oferta [conta]                      (o Olho de Avaliador do Grão-Mestre) sem dado: o que ele quer esta semana compra o sim
+  python3 fala.py conta|pede PID ensina=FEITIÇO [jeito=]                      que ele ensine o feitiço sem cobrar: o tamanho do pedido sai do grau, e o que se ganha no dado já vale (ensino.py)
   python3 fala.py regateia BEM|ITEM [passos=1|2|3] [jeito=] [conta]          o regateio na loja daqui (pequeno, médio, grande): `conta` mostra; sem ela, rola o que foi mostrado
   python3 fala.py caixa XID prazo|paga [DEGRAU] [jeito=] [conta]             o pedido da caixa negociado (mais prazo: pequeno; mais paga: médio +25%, grande +50%)
   python3 fala.py missao MID [jeito=] [conta]                                a paga da missão +50% (pedido grande)
@@ -47,6 +51,8 @@ def _jeito(j):
 def _hab(p, k):
     r = (p.get('habilidades') or {}).get(k); return r.get('grau', 0) if isinstance(r, dict) else (r if isinstance(r, int) else None)
 
+_hab = __import__('evolui').com_jeito(_hab, lambda p, k: (p.get('habilidades') or {}).get(k))      # (a equipe, evolui) o grau da técnica de fala que tem jeito leva o jeito dentro
+
 
 def _mao(p, caminho):
     """a mão do caminho da conversa: comércio no negócio; a do ofício quando se fala dele; fé no sermão; manha na mentira (sem caminho, nenhuma)"""
@@ -72,10 +78,10 @@ def opiniao(E, ouvinte, pid):
     return gente.opiniao(E, ouvinte, pid)[0]
 
 
-def _firme_mestre(p): gp = _hab(p, 'palavra_firme'); return gp is not None and bool(H.num('palavra_firme', 'nao_ofende', gp))
+def _firme(p): gp = _hab(p, 'palavra_firme'); return H.num('palavra_firme', 'segura', gp) if gp is not None else 0      # (a equipe, catálogo) por menos de quanto o duro que falha não ofende (0: ofende sempre)
 
 
-def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, mais_hab=0, vont_ouvinte=None):
+def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, mais_hab=0, vont_ouvinte=None, penhor=None):
     """a conta do pedido, sem rolar: as parcelas, a CD, e a chance de cada faixa (exata: o 2d20 que explode e os dados do atributo, tabelas.chance_teste). Serve aos dois lados: quem pede (pid) e quem ouve."""
     p = E['gente'][pid]; o = E['gente'].get(ouvinte) if ouvinte else None; jeito = _jeito(jeito); degrau = degrau_de(degrau)
     vb_o = T.passivo(o['atributos']['Vontade'] if o else (vont_ouvinte or 50))
@@ -85,7 +91,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     mao, mao_diz = _mao(p, caminho); op = __import__('unica_gente').opina(E, ouvinte, pid, opiniao(E, ouvinte, pid)) if o else 0      # (a etapa 310, a parte 10) a cara de outro não leva a opinião da dele
     habs = []; hv = 0
     gf = _hab(p, 'fio_conversa'); fios = min(_fios(E, pid, estado.onde(E, pid)), H.num('fio_conversa', 'fios', gf)) if gf is not None else 0
-    if fios: habs.append(f"o Fio da Conversa +{fios * H.FIO_MAIS}"); hv += fios * H.FIO_MAIS
+    if fios: fv = fios * H.FIO_MAIS + H.num('fio_conversa', 'mais', gf); habs.append(f"o Fio da Conversa +{fv}"); hv += fv      # (a equipe, catálogo) do Aprendiz, mais um tanto com um fio na mão
     ga = _hab(p, 'ameaca_surda')
     if ga is not None and jeito == 'duro' and ameaca and H.num('ameaca_surda', 'mais', ga): habs.append(f"a Ameaça Surda +{H.num('ameaca_surda', 'mais', ga)}"); hv += H.num('ameaca_surda', 'mais', ga)
     if mais_hab: hv += mais_hab[0]; habs.append(mais_hab[1])
@@ -105,18 +111,20 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
     un = 0
     for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_
+    for v_, t_ in __import__('improviso').na_fala(E, p, caminho, hv + nv - sum(v for _, v in novos)): nv += v_; habs.append(t_)      # (a equipe, céu) o improviso preparado, no teto de +8 com tudo o que já ajuda (as habilidades, a árvore, o povo, a única); o preço, não
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
     sobra = 0
     while un > 0 and ch(precisa) > unica_gente.SIM_MAX: precisa += 1; soma -= 1; un -= 1; sobra += 1      # (a etapa 310, a parte 10) a única ajuda, e nunca garante o sim: o que passaria de 95% não entra
     if sobra: habs.append(f"−{sobra}: a única não compra o sim"); nv -= sobra
-    bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
+    seg = __import__('catalogo').segura(p, penhor)      # (a equipe, catálogo) o Penhor: a falha por menos disto vira um sim com um preço (a promessa)
+    bem = ch(precisa + H.FALA_BEM); passa = ch(precisa - max(0, seg - 1)); pf = _firme(p) if jeito == 'duro' else 0
     if jeito == 'manso': ofende = 0.0
-    elif jeito == 'duro': ofende = 1 - ch(precisa - (H.FALA_PALAVRA_FIRME - 1)) if pf else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme do Mestre salva quem falha por menos de 5
+    elif jeito == 'duro': ofende = 1 - ch(precisa - (pf - 1)) if pf > seg else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme salva quem falha por pouco (do Adepto, por menos de 3; do Mestre, de 5)
     else: ofende = 1 - ch(precisa - H.FALA_OFENDE + 1)
     return dict(pid=pid, ouvinte=ouvinte, degrau=degrau, jeito=jeito, atributo=atrib, base=base, dados=T.dados_diz(va), vont=vb_o // 2, mao=mao, mao_diz=mao_diz, opiniao=op, hab=hv, habs=habs, pena=pena, cd=cd, j_cd=j_cd,
                 novos=novos, mais=mao + op + hv + nv, soma=soma, passa=passa, bem=bem, preco=passa - bem, nao=1 - passa - ofende, ofende=ofende, fios=fios, ameaca=ameaca, caminho=caminho,
-                surdo=op <= H.FALA_SURDO, pf=pf)
+                surdo=op <= H.FALA_SURDO, pf=pf, segura=seg, penhor=penhor, precisa=precisa, veio=dict(mais_hab=mais_hab, vont_ouvinte=vont_ouvinte))
 
 
 def _treina_jeito(E, quem, c):
@@ -133,17 +141,18 @@ def diz_conta(E, c):
     t = (f"O PEDIDO ({H.FALA_DIZ[c['degrau']]}, jeito {c['jeito']}): 2d20 " + ' '.join(partes) + f", contra {c['cd']} ({T.cd(H.FALA_DEGRAUS['pequeno'])} + 6 por degrau + {c['vont']} da Vontade de {nm}"
          + (f", {_sinal(c['j_cd'])} do jeito {c['jeito']}" if c['jeito'] != 'firme' else '') + ')')
     if c['surdo']: return t + f"\n  {nm} não suporta {p['nome']} (opinião {c['opiniao']}): não ouve pedido nenhum."
-    ofd = {'manso': 'nunca ofende (manso)', 'duro': f"ofende {_pct(c['ofende'])} (no duro, falhar ofende" + (': a Palavra Firme salva quem falha por menos de 5)' if c['pf'] else ' sempre)')}.get(c['jeito'], f"ofende {_pct(c['ofende'])}")
-    return t + f"\n  a chance: passa {_pct(c['passa'])} (bem {_pct(c['bem'])}, com um preço {_pct(c['preco'])}) · não {_pct(c['nao'])} · {ofd}"
+    ofd = {'manso': 'nunca ofende (manso)', 'duro': f"ofende {_pct(c['ofende'])} (no duro, falhar ofende" + (f": a Palavra Firme salva quem falha por menos de {c['pf']})" if c['pf'] else ' sempre)')}.get(c['jeito'], f"ofende {_pct(c['ofende'])}")
+    import catalogo                                         # (a equipe, catálogo) a promessa empenhada; o que o Olho de Avaliador lê de quem ouve
+    return t + f"\n  a chance: passa {_pct(c['passa'])} (bem {_pct(c['bem'])}, com um preço {_pct(c['preco'])}) · não {_pct(c['nao'])} · {ofd}" + catalogo.penhor_diz(E, c) + catalogo.avalia(E, c)
 
 
-def _faixa(margem, jeito, pf=False):
-    """a faixa do resultado: bem (6 ou mais), preco (0 a 5), nao, ofende. No manso, nunca ofende; no DURO, falhar ofende sempre (6.6), salvo a Palavra Firme do Mestre (pf), que
-    deixa o duro que falha por menos de 5 no "não"; no firme, ofende quem falha por 10 ou mais"""
+def _faixa(margem, jeito, pf=0, segura=0):
+    """a faixa do resultado: bem (6 ou mais), preco (0 a 5), nao, ofende. No manso, nunca ofende; no DURO, falhar ofende sempre (6.6), salvo a Palavra Firme (pf: por menos de quanto), que
+    deixa o duro que falha por pouco no "não"; no firme, ofende quem falha por 10 ou mais. `segura` (o Penhor): a falha por menos disto é um sim com um preço"""
     if margem >= H.FALA_BEM: return 'bem'
-    if margem >= 0: return 'preco'
+    if margem >= 0 or margem > -segura: return 'preco'
     if jeito == 'manso': return 'nao'
-    if jeito == 'duro': return 'nao' if pf and margem > -H.FALA_PALAVRA_FIRME else 'ofende'
+    if jeito == 'duro': return 'nao' if margem > -pf else 'ofende'
     return 'nao' if margem > -H.FALA_OFENDE else 'ofende'
 
 
@@ -215,19 +224,20 @@ def _marcas_fala(E, pid, c, usadas, ganhou=False, diante=None):
     return ef + [['pessoa', pid, 'marca.fala_cena', 'poe', cena]]
 
 
-def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=False, mais_hab=0, efeitos_bem=None, efeitos_preco=None, tipo='fala', chave=None, como=None):
+def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=False, mais_hab=0, efeitos_bem=None, efeitos_preco=None, tipo='fala', chave=None, como=None, penhor=None):
     """O PEDIDO DECLARADO (a resposta 5a): só o que foi mostrado antes (`conta`, neste bloco, com esta chance); o dado rola uma vez (teste.rola); a faixa diz o que se ganha;
     a memória, uma linha por conversa (somando); o "não" vale no dia; o Fio da Conversa anda ou rompe; a marca da cena e o feito. Devolve (o resultado, o texto)."""
     import habilidade
     jeito = _jeito(jeito); degrau = degrau_de(degrau)
-    p, o = _presentes(E, pid, ouvinte, degrau); c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca, mais_hab)
+    p, o = _presentes(E, pid, ouvinte, degrau); c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca, mais_hab, penhor=penhor)
     if c['surdo']: sys.exit(diz_conta(E, c))
-    _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca)), c,
-           como or f"fala.py conta {ouvinte} {degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else ''))
+    import ensino; en = ensino.pedido(E, pid, ouvinte, degrau, o_que) if tipo == 'fala' else None      # (a equipe, MAGIA) o pedido de que ensinem um feitiço: o que se ganha no dado vale
+    _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca), *__import__('catalogo').penhor_chave(penhor)), c,
+           como or f"fala.py conta {ouvinte} {degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else '') + (f" penhor=\"{penhor['o_que']}\" ate={penhor['ate']}" if penhor else ''))
     pre = diz_conta(E, c)
     r = teste.rola(E, f"pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
-    margem = r['total'] - r['contra']; fx = _faixa(margem, c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
-    import unica_gente
+    margem = r['total'] - r['contra']; fx = _faixa(margem, c['jeito'], c['pf'], c['segura']); ganhou = fx in ('bem', 'preco')
+    import unica_gente, catalogo
     if fx == 'ofende' and not unica_gente.ofende(E, p, jeito, margem): fx = 'nao'      # (a etapa 310, a parte 10) as únicas
     peso = 0; diz = []
     if fx == 'bem':
@@ -236,9 +246,10 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
             ms = ((p.get('marca') or {}).get('manso') or {}).get(ouvinte)
             if not (isinstance(ms, int) and E['relogio']['dia'] - ms < H.FALA_MANSO_SEMANA): peso += H.FALA_MEMORIA['manso']; diz.append(f"{o['nome']} lembra bem (+1)")
         if jeito == 'duro': diz.append(f"{o['nome']} não age contra {p['nome']} hoje")
+    elif fx == 'preco' and penhor: diz.append(catalogo.penhor_vale(E, pid, ouvinte, penhor, margem))      # (a equipe, catálogo) o preço é a promessa que ele empenhou
     elif fx == 'preco': diz.append('ganha COM UM PREÇO: a mesa dá dois ou três (um favor, um prazo, prata, uma promessa) e você escolhe um, ou desiste')
     elif fx == 'nao':
-        diz.append('não ganha' + (' (no manso, é só "não")' if jeito == 'manso' and margem <= -H.FALA_OFENDE else ' (a Palavra Firme: o duro que falha por menos de 5 não ofende)' if jeito == 'duro' else ''))
+        diz.append('não ganha' + (' (no manso, é só "não")' if jeito == 'manso' and margem <= -H.FALA_OFENDE else f" (a Palavra Firme: o duro que falha por menos de {c['pf']} não ofende)" if jeito == 'duro' else ''))
         if c['degrau'] in ('grande', 'absurdo') or jeito == 'duro': peso += H.FALA_MEMORIA['nao_grande']
     else:
         diz.append(f"não ganha, e OFENDE: {o['nome']} não ouve pedido seu até amanhã" + (' (no duro, falhar ofende sempre)' if jeito == 'duro' and margem > -H.FALA_OFENDE else '')); peso += H.FALA_MEMORIA['ofende']
@@ -254,34 +265,37 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
         if c['fios'] >= H.FIO_DEGRAU and ganhou: diz.append('com 3 fios, o pedido vale um degrau acima (sem subir a CD)')
     if jeito == 'duro' and _hab(p, 'palavra_firme') is not None: usadas.append('palavra_firme')
     if jeito == 'duro' and ameaca and _hab(p, 'ameaca_surda') is not None: usadas.append('ameaca_surda')
-    if mais_hab and len(mais_hab) > 2: usadas.append(mais_hab[2])
+    if mais_hab and len(mais_hab) > 2: usadas += [k for k in mais_hab[2:] if k]
+    ef += catalogo.na_fala(E, pid, ouvinte, fx, c, penhor, usadas, diz)      # (a equipe, catálogo) a promessa que fica aberta, o medo de quem foi ameaçado, o olho que leu
     m = p.get('marca') or {}
     if fx == 'ofende': ef.append(['pessoa', pid, 'marca.surdo', 'poe', dict((m.get('surdo') or {}), **{ouvinte: E['relogio']['dia']})])
     if fx == 'nao': ef.append(['pessoa', pid, 'marca.nao', 'poe', dict((m.get('nao') or {}), **{ouvinte: dict(dia=E['relogio']['dia'], degrau=H.FALA_ORDEM.index(c['degrau']))})])
     if fx == 'bem' and jeito == 'manso': ef.append(['pessoa', pid, 'marca.manso', 'poe', dict((m.get('manso') or {}), **{ouvinte: E['relogio']['dia']})])
     ef += _memoria(E, pid, ouvinte, peso, f"{o_que} ({H.FALA_DIZ[c['degrau']]}, {['não', 'ganhou'][ganhou]})")
     ef += _marcas_fala(E, pid, c, usadas, ganhou, diante=o['nome'])
+    if en: ef += ensino.caiu(E, pid, ouvinte, en, 'bem' if fx == 'preco' and penhor else fx, diz)      # (a equipe, MAGIA) de graça, ou o "não" de uma semana; com o Penhor, a promessa é o preço, e a lição fica combinada
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
+    ef += __import__('improviso').falou(E, pid, c)          # (a equipe, céu) o improviso que entrou na conta some
     un = unica_gente.falou(E, pid, ouvinte, dict(c, margem=margem), fx, ef)
     if un: diz.append(un)
     estado.aplica(E, tipo, ef, onde=lid, quem=[pid, ouvinte], texto=f"{p['nome']} pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {jeito}): {['não ganha', 'ganha'][ganhou]}" + (' com um preço' if fx == 'preco' else ''))
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
-    if fx == 'preco':
+    if fx == 'preco' and not penhor:
         import turno
-        try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', 'c=prata (o que ele pedir, dentro do justo)', 'd=desisto do pedido'])
+        try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ensino.opcoes(E, ouvinte, en) or ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', catalogo.prata_justa(E, pid, ouvinte, c['degrau']), 'd=desisto do pedido']); ensino.guarda(E, ouvinte, en)      # (a equipe, catálogo) o Olho de Avaliador do Adepto sabe o preço mais baixo; (a equipe, MAGIA) o pedido de ensino tem os preços dele
         except SystemExit: pass
     sb = habilidade.sobe(E, pid)
     if sb: txt += '\n' + '\n'.join(sb)
     return dict(faixa=fx, margem=margem, rolagem=r, ganhou=ganhou, conta=c), txt
 
 
-def conta_pedido(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False):
+def conta_pedido(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, penhor=None):
     """o 1º passo do `pede`: a conta à mesa, sem rolar, e o pedido guardado como mostrado"""
     jeito = _jeito(jeito); degrau = degrau_de(degrau); _presentes(E, pid, ouvinte, degrau)
-    c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca)
+    c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca, penhor=penhor)
     if c['surdo']: return diz_conta(E, c)
-    return mostra(E, pid, _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca)), c, diz_conta(E, c))
+    return mostra(E, pid, _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca), *__import__('catalogo').penhor_chave(penhor)), c, diz_conta(E, c))
 
 
 # ---------- O REGATEIO (o preço: um passo, 5 pontos; uma vez por loja por dia) ----------
@@ -298,13 +312,14 @@ def _regateio(E, pid, alvo, passos, jeito):
     if not mercado.tem_mercado(E, lid): sys.exit(f"{E['lugares'][lid]['nome']} não tem mercado: não há com quem regatear")
     m = p.get('marca') or {}
     if (m.get('regateio_dia') or {}).get(lid) == E['relogio']['dia']: sys.exit(f"{p['nome']} já regateou na loja daqui hoje (uma vez por loja por dia)")
-    passos = int(passos); degrau = {1: 'pequeno', 2: 'medio', 3: 'grande'}.get(passos) or sys.exit('o regateio é de 1, 2 ou 3 passos (pequeno, médio, grande)')
+    passos = estado.numero_dito(passos, 'o regateio pede os passos', 1, 3); degrau = {1: 'pequeno', 2: 'medio', 3: 'grande'}.get(passos) or sys.exit('o regateio é de 1, 2 ou 3 passos (pequeno, médio, grande)')
     it = E['itens']['itens'].get(alvo)
     gl = _hab(p, 'lingua')
     if it and it.get('dono') != pid and alvo in mercado.prateleira(E, lid) and not (gl is not None and H.num('lingua', 'prateleira', gl)):
         sys.exit('a peça da prateleira não se regateia (a loja pede o valor dela): só a Língua de Feira do Perito em diante regateia a compra da prateleira')
     if not it and not estado.bem_conhecido(alvo): sys.exit(f'regatear o quê? Um bem (comida, metal:0...) ou o id de uma peça (veio "{alvo}")')
     mais = (H.num('lingua', 'mais', gl), f"a Língua de Feira +{H.num('lingua', 'mais', gl)}", 'lingua') if gl is not None else 0
+    mais = __import__('catalogo').no_regateio(p, mais)      # (a equipe, catálogo) o Olho de Avaliador soma com a Língua de Feira, no mesmo teto
     quem = mercador(E, lid)
     if quem: _presentes(E, pid, quem, degrau)
     return p, lid, it, passos, degrau, mais, quem, _chave('regateia', alvo, passos, _jeito(jeito))
@@ -332,7 +347,7 @@ def regateia(E, pid, alvo, passos=1, jeito='firme', so_conta=False):
     _visto(E, pid, chave, c, como); pre = diz_conta(E, c)
     r = teste.rola(E, f"{o_que} na loja ({H.FALA_DIZ[degrau]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     fx = _faixa(r['total'] - r['contra'], c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
-    ef = [dia_ef] + (efb if fx == 'bem' else efp if fx == 'preco' else []) + _marcas_fala(E, pid, c, ['lingua'] if mais else [], ganhou)
+    ef = [dia_ef] + (efb if fx == 'bem' else efp if fx == 'preco' else []) + _marcas_fala(E, pid, c, list(mais[2:]) if mais else [], ganhou)
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid], texto=f"{p['nome']} {o_que}: {'ganha' if ganhou else 'não ganha'}")
     return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou: {passos + (1 if fx == 'bem' else 0) + fio3} passo(s) de 5 pontos na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.')
 
@@ -355,6 +370,8 @@ def _caixa_pedido(E, pid, xid, o_que, degrau):
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu')
     de = x.get('de')
     if de not in E['gente']: sys.exit(f'o pedido {xid} é de {CX._de_quem(E, de)}: não há com quem falar cara a cara')
+    import porta; da_porta = porta.negocia(E, xid, o_que, degrau)      # (a equipe, porta) o pedido de quem bateu: o prazo e a paga dele moram na marca do personagem
+    if da_porta: return (de,) + da_porta
     if o_que == 'prazo':
         degrau = 'pequeno'; diz = f"o prazo vai ao Dia {x['prazo'] + H.CAIXA_PRAZO}"; efb = [['mundo', 'caixa', xid, 'prazo', 'poe', x['prazo'] + H.CAIXA_PRAZO]]
     elif o_que == 'paga':
@@ -418,6 +435,7 @@ def da_gente(E, quem, degrau, o_que, pid=None, caminho=None):
     pid = pid or estado.eu(E); p = E['gente'][pid]; o = E['gente'].get(quem) or sys.exit(f'não há a pessoa "{quem}"'); degrau = degrau_de(degrau)
     if o['estado'] != 'vivo' or p['estado'] != 'vivo': sys.exit('quem fala e quem ouve estão vivos')
     if quem == pid: sys.exit('ninguém pede a si mesmo')
+    if (medo := __import__('catalogo').com_medo(E, quem, pid)): sys.exit(f"{o['nome']} não pede nada a {p['nome']} até o Dia {medo}: ainda mede a ameaça")      # (a equipe, catálogo) a Ameaça Surda
     vende = o.get('papel') == 'mercador'
     caminho = caminho or ('negocio' if vende else None)
     gl = _hab(o, 'lingua'); mais = (H.num('lingua', 'mais', gl), f"a Língua de Feira +{H.num('lingua', 'mais', gl)}") if gl is not None and caminho == 'negocio' else 0
@@ -446,11 +464,17 @@ if __name__ == '__main__':
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     j = op.get('jeito', 'firme'); cam = op.get('caminho'); am = 'ameaca' in pos; sc = 'conta' in pos[1:]; pos = [x for x in pos if x != 'ameaca'] if pos else pos
     if sc: pos = [pos[0]] + [x for x in pos[1:] if x != 'conta']
+    pos = __import__('ensino').le(E, pid, pos, op)          # (a equipe, MAGIA) ensina=FEITIÇO: o tamanho do pedido e as palavras saem do feitiço
+    import catalogo; pen = catalogo.penhor_de(E, pid, pos[1] if len(pos) > 1 else '', op) if pos[0] in ('conta', 'pede') else None      # (a equipe, catálogo) o Penhor (`penhor="o que prometo" ate=DIA`); a Voz da Praça (`ouvem=ID,ID`); a oferta que dispensa o dado
+    if pos[0] in ('conta', 'pede') and (op.get('ouvem') or 'oferta' in pos): 
+        so = sc or pos[0] == 'conta'; out = catalogo.fala_ordem(E, pid, pos, op, j, cam, am, so); estado.grava(E); print(out)
+        if not so: print(__import__('ato').ultima_linha(E, pid))
+        sys.exit()
     if pos[0] == 'conta' and len(pos) == 3:
         if pos[1] not in E['gente']: sys.exit(f'não há a pessoa "{pos[1]}"')
-        out = conta_pedido(E, pid, pos[1], pos[2], j, cam, am); estado.grava(E); print(out); sys.exit()
+        out = conta_pedido(E, pid, pos[1], pos[2], j, cam, am, pen); estado.grava(E); print(out); sys.exit()
     import ato
-    if pos[0] == 'pede' and len(pos) == 4: R, out = pede(E, pid, pos[1], pos[2], pos[3], j, cam, am)
+    if pos[0] == 'pede' and len(pos) == 4: R, out = pede(E, pid, pos[1], pos[2], pos[3], j, cam, am, penhor=pen)
     elif pos[0] == 'regateia' and len(pos) == 2: out = regateia(E, pid, pos[1], op.get('passos', 1), j, so_conta=sc)
     elif pos[0] == 'caixa' and len(pos) in (3, 4): out = caixa(E, pid, pos[1], pos[2], pos[3] if len(pos) > 3 else None, j, so_conta=sc)
     elif pos[0] == 'missao' and len(pos) == 2: out = missao(E, pid, pos[1], j, so_conta=sc)

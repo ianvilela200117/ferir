@@ -457,7 +457,7 @@ def _recusas(n):
     casos = [('treinar zero blocos', lambda: manha.treinar(E, 'eu', 0)), ('treinar com número torto', lambda: manha.treinar(E, 'eu', 'dois')),
              ('o teste que não existe', lambda: manha.testa(E, 'eu', 'voar', cat=0)), ('o teste sem número nem categoria', lambda: manha.testa(E, 'eu', 'gazua')),
              ('o escutar sem o número de quem chama', lambda: manha.testa(E, 'eu', 'escutar', cat=0)), ('a pessoa que não existe', lambda: manha.testa(E, 'ninguem', 'achar', cat=0)),
-             ('o furto (etapa 3)', lambda: manha.main(['furtar', 'lino'])), ('a vila sem mercado (o Quim e a loja)', lambda: manha.na_vila(E)),
+             ('o furto na vila de teste', lambda: __import__('sombra').furta(E, 'eu', 'lino')), ('a vila sem mercado (o Quim e a loja)', lambda: manha.na_vila(E)),
              ('o grupo vazio no andar escondido', lambda: manha.mais_barulhento(E, []))]
     for nome, f in casos:
         a = retrato(E); rz = recusa(f); R[nome] = bool(rz) and retrato(E) == a
@@ -467,10 +467,15 @@ def _recusas(n):
 
 
 def _furto(n):
-    rz = recusa(lambda: manha.main(['furtar', 'dalva'])) or ''
-    ok = not TM.FURTO_LIGADO and 'etapa 3' in rz and set(TM.FURTO) == {'contra', 'guarda', 'leva', 'pena', 'preso_dias'}
-    return ('O FURTO FICA ESCRITO E DESLIGADO (o juízo: entra na etapa 3, com a gente que lembra e a vila com justiça): os números estão na página, e o comando recusa com a frase',
-            f"desligado: {sn(not TM.FURTO_LIGADO)}; a frase: {rz[:110]}...", ok)
+    """(a equipe, sombra) A PROVA MUDOU DE LEI: até a etapa 4b ela exigia o furto DESLIGADO (sem gente que lembra nem vila com justiça, o ladino de começo tirava uns 34 de prata por dia: mina).
+    Agora a gente lembra, a guarda prende e a vila fica alerta (sombra.py): a prova exige que o freio segure a renda na faixa da diária do ofício do mesmo grau (18.13), medida pelo robô
+    que vive da bolsa alheia 28 dias (provas_sombra.ladrao, pelo sombra.furta de verdade); e que a vila de teste, onde ninguém lembra, continue recusando"""
+    import provas_sombra as PS
+    k = max(3, min(12, n // 25)); X = {nome: (PS.media(k, agi=agi, grau=grau, lim=.78)['dia'], M.SALARIO[of or 'mestre'] * M.JORNADA) for nome, agi, grau, of in PS.PERFIS}
+    E = PM.vila(); a = retrato(E); rz = recusa(lambda: __import__('sombra').furta(E, 'eu', 'lino')) or ''
+    ok = TM.FURTO_LIGADO and set(TM.FURTO) == {'contra', 'guarda', 'leva', 'pena', 'preso_dias'} and 'mundo de verdade' in rz and retrato(E) == a and all(v <= 1.1 * sal for v, sal in X.values())
+    return ('O FURTO TEM FREIO (18.13): 28 dias vivendo da bolsa alheia rendem no máximo a diária do ofício do mesmo grau (aprendiz 6, oficial 12, mestre 20 por dia); e a vila de teste, onde ninguém lembra, recusa com a frase',
+            ' · '.join(f"{nome}: {v:.1f} de {sal}" for nome, (v, sal) in X.items()) + f"; a vila de teste: {rz[:70]}...", ok)
 
 
 def provas(n=300):

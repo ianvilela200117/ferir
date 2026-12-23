@@ -549,7 +549,9 @@ def veio_de(E, p):
     if (p.get('marca') or {}).get('veio_unica'): import veio; return veio.do(E, p)
 
 
-def _nao_faz(o): return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
+def _nao_faz(o):
+    _dominios()      # (os domínios enchem o PASSIVAS: sem eles, a primeira passiva da tela saía como não feita)
+    return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
 
 
 def diz(chave, degrau=None, curto=False, v=None):
@@ -579,7 +581,7 @@ def linhas(E, pid, so=None):
     for o, g, n, nl in de(p, E):
         if o['quando'] == 'passiva' or so is not None and o['chave'] not in so: continue
         m = _no_limite(E, pid, o, n, None) if not any(por in PEDE_ALVO or por in ('saida', 'viagem') for por, _ in limites(n)) else None
-        L.append(diz(o['chave'], g, curto=True, v=v) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else ''))
+        L.append(diz(o['chave'], g, curto=True, v=v) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else '') + __import__('catalogo').quando_volta(E, pid, o, n))      # (a equipe, catálogo) onde está pronta, e em quantos dias volta
     return L
 
 

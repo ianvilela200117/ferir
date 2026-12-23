@@ -496,6 +496,7 @@ def _janela_mundo(E, it):
     if v.get('sinete'): v['sinete'] = nome(v['sinete'])
     txt = janela(v)
     if it.get('onde') in E['lugares'] and it['tipo'] != 'nucleo': txt += f"\nEstá {E['lugares'][it['onde']].get('em', it['onde'])}" + ((', no chão, junto de um corpo: quem fica com ela é decisão de cena' if it.get('corpo') else ', no chão, de quem achar') if it.get('solto') else ', sem dono')
+    txt += __import__('catalogo').janela_lida(E, it)      # (a equipe, catálogo) o Ler a Peça do Mestre: a maldição que ninguém leu ainda
     return txt
 
 

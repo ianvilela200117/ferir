@@ -496,8 +496,8 @@ def _palavra_na_boca(E, pid, k, n, feitico=None, **x):
     if _vale(E, _u(p, 'boca')): sys.exit(f"{p['nome']} já tem {T.nome_feitico(_u(p, 'boca')['f'])} na boca: uma palavra por vez. Nada mudou.")
     c = mana(E, p, f, T.FEITICOS[f]['mana'])
     if estado.mana(p) < c: sys.exit(f"{T.nome_feitico(f)} custa {c} de Mana; {p['nome']} tem {estado.mana(p)}. Nada mudou.")
-    dura = 1 if n['dura'] == '1 bloco' else M.BLOCOS_DIA
-    _blocos(E, pid, 0, unica.gasta(E, pid, k) + [['pessoa', pid, 'mana', 'soma', -c], _poe(pid, 'boca', dict(f=f, conjuracao=n['conjuracao'], mana=c, ate=estado.agora(E) + dura))], f"{p['nome']} fecha a boca sobre uma palavra", 'lancar')
+    ate = estado.agora(E) + M.BLOCOS_DIA if n['dura'] == '1 dia' else _amanhece(E)      # (a equipe, acertos) a da Recebida durava 1 bloco, e o mato fica a 2: dura até o dia virar (o giz é assim)
+    _blocos(E, pid, 0, unica.gasta(E, pid, k) + [['pessoa', pid, 'mana', 'soma', -c], _poe(pid, 'boca', dict(f=f, conjuracao=n['conjuracao'], mana=c, ate=ate))], f"{p['nome']} fecha a boca sobre uma palavra", 'lancar')
     return f"{p['nome']} diz {T.nome_feitico(f)} inteiro menos a última sílaba ({c} de Mana) e fecha a boca: na luta, `{p['nome']}: fazer solta em ALVO`, sem gastar ação. Dura {n['dura']}; enquanto isso, fala com −4."
 
 
@@ -612,7 +612,8 @@ def _falha(E, pid, ef, texto, com=()):
         estado.aplica(E, 'habilidade', [_poe(pid, 'casaco', dict(ef=ef, texto=texto, onde=lid, dia=_dia(E)))], onde=lid, quem=[pid], texto=f"a mão fecha no pano de {_nm(E, pid)}")
         n = _num(E, _p(E, pid), 'casaco_vazio')
         return f"FALHOU, e a mão já fecha no pano dele: O CASACO VAZIO? `manha.py casaco larga=prata` ({n['prata']} de prata) ou `larga=PEÇA` (uma que ele veste; podem reconhecê-la): a falha fica sem dono. `manha.py casaco nao`: é visto."
-    estado.aplica(E, 'habilidade', ef, onde=lid, quem=list(dict.fromkeys([pid, *com])), texto=texto); return texto[:1].upper() + texto[1:] + '.'
+    if ef: estado.aplica(E, 'habilidade', ef, onde=lid, quem=list(dict.fromkeys([pid, *com])), texto=texto)      # (a equipe, catálogo) sem efeito nenhum, a falha é só a frase (antes o comando morria, e o dado que falhou não ficava escrito)
+    return texto[:1].upper() + texto[1:] + '.'
 
 
 def _masmorra_viu(E, pid):
@@ -631,7 +632,7 @@ def _casaco(E, pid, k, n, larga=None, solto=(), **x):
     p = _p(E, pid); m = _u(p, 'casaco'); d = _masmorra_viu(E, pid); lid = estado.onde(E, pid)
     if not m and not d: sys.exit('o Casaco Vazio responde a uma manha que acabou de falhar: não há nenhuma em aberto. Nada mudou.')
     if m and ('nao' in solto or 'não' in solto):
-        estado.aplica(E, 'habilidade', m['ef'] + [_poe(pid, 'casaco', None)], onde=m['onde'], quem=[pid], texto=m['texto']); return m['texto'][:1].upper() + m['texto'][1:] + '.'
+        estado.aplica(E, 'habilidade', m['ef'] + [_poe(pid, 'casaco', None)], onde=m['onde'], quem=[pid], texto=m['texto']); return m['texto'][:1].upper() + m['texto'][1:] + '.' + __import__('sombra').e_agora(E, pid)      # (a equipe, sombra) a guarda segura: a escolha vai junto da frase
     if not larga: sys.exit('o que ele larga para trás? `larga=prata` ou `larga=PEÇA` (uma que ele veste). Nada mudou.')
     ef = unica.gasta(E, pid, k); it = None
     if larga == 'prata':
@@ -665,6 +666,9 @@ def escondido(E, pid, diante=None, **x):
     if r['passou']:
         if r.get('efeitos'): estado.aplica(E, 'habilidade', r['efeitos'], quem=[pid], texto=f"{p['nome']} anda sem ser visto")
         return teste.diz(E, r) + f"\n{p['nome']} passa sem que o vejam."
+    if __import__('catalogo').por_pouco(E, r):              # (a equipe, catálogo) o Passo Manso: a falha por pouco não o entrega
+        if r.get('efeitos'): estado.aplica(E, 'habilidade', r['efeitos'], quem=[pid], texto=f"{p['nome']} pisa em falso")
+        return teste.diz(E, r) + f"\n{p['nome']} pisa em falso e congela: olham para o lado dele, e não o veem. Não passou, e ninguém sabe que ele esteve ali."
     f = _u(p, 'feira'); ef = list(r.get('efeitos') or [])
     if _vale(E, f) and b: ef += _lembra(E, diante, f['quem'], f"gritava no caixote enquanto {p['nome']} bulia onde não devia", f['opiniao'])      # Olha a Freguesia: pegaram um dos seus, e sabem quem gritava
     return teste.diz(E, r) + '\n' + _falha(E, pid, ef, f"{b['nome'] if b else 'alguém'} vê {p['nome']} onde não devia", com=[diante] if diante else [])
@@ -913,8 +917,9 @@ def _leilao(E, pid, k, n, peca=None, alvo=None, minimo=None, **x):
     v, q = lances[0]
     ef += [['pessoa', q, 'moedas', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], ['item', peca, 'dono', 'poe', q], ['item', peca, 'historia', 'junta', f"Dia {_dia(E)}: arrematada por {_nm(E, q)} {estado.em(E, lid)}, por {v} de prata"]]
     if len(lances) > 1: ef += _lembra(E, lances[1][1], q, f"levou {it['nome']} no leilão, na minha cara", -1)
+    og = __import__('nome_lamina').vendida(E, pid, peca, ef)      # (a equipe, nome) o orgulho da obra vai embora com a peça arrematada, como na loja
     ef += mercado._treino(E, pid, v); pq = _blocos(E, pid, n['blocos'], ef, f"{p['nome']} leiloa {it['nome']} {estado.em(E, lid)}: {_nm(E, q)} leva por {v} de prata", 'venda', quem=[q])
-    return f"{p['nome']} grita no caixote. Lances: {diz}. {_nm(E, q)} leva {it['nome']} por {v} de prata (vale {mercado._m(round(val))})" + (f"; {_nm(E, lances[1][1])} vai lembrar" if len(lances) > 1 else '') + _parou(pq)
+    return f"{p['nome']} grita no caixote. Lances: {diz}. {_nm(E, q)} leva {it['nome']} por {v} de prata (vale {mercado._m(round(val))})" + (f"; {_nm(E, lances[1][1])} vai lembrar" if len(lances) > 1 else '') + _parou(pq) + (f' {og}' if og else '')
 
 
 def _nao_vende(E, lid, peca):
@@ -2362,7 +2367,7 @@ def _tropeco(E, pid, k, n, feitico=None, **x):
     """`encanto.py tropeco FEITIÇO`: o feitiço fechado numa pedra, deixada onde ele está: sai no primeiro inimigo da luta que abrir ali"""
     import estado
     f = _sabe_f(E, pid, feitico, n['grau_max']); p = _p(E, pid); lid = _aqui_mesmo(E, pid); L = [y for y in (_u(p, 'tropeco') or {}).get('L', []) if y['ate'] >= _dia(E)]
-    if f.get('alvo') in ('si', 'amigo') or feitico in ('cura', 'bênção', 'escudo', 'luz', 'seiva', 'amparo'): sys.exit('o que se deixa no caminho é feitiço que pega inimigo. Nada mudou.')
+    if f.get('alvo') in ('si', 'amigo') or __import__('tabelas_magia').FEITICOS[feitico]['tipo'] not in __import__('magia').HOSTIS: sys.exit('o que se deixa no caminho é feitiço que pega inimigo. Nada mudou.')
     if len(L) >= n['unidades']: sys.exit(f"já há {len(L)} {_s(len(L), 'pedra armada', 'pedras armadas')}. Nada mudou.")
     if estado.mana(p) < f['mana']: sys.exit(f"{T.nome_feitico(feitico)} pede {f['mana']} de Mana, e {p['nome']} tem {int(estado.mana(p))}. Nada mudou.")
     pq = _blocos(E, pid, n['blocos'], _paga(E, pid, k, n) + [['pessoa', pid, 'mana', 'soma', -f['mana']], _poe(pid, 'tropeco', dict(L=L + [dict(feitico=feitico, grau=max(1, f['grau']), lugar=lid, ate=_dia(E) + n['dias'])]))], f"{p['nome']} fecha {T.nome_feitico(feitico)} numa pedra", 'encantar')
@@ -2625,7 +2630,8 @@ def _sola(E, pid, k, n, com=None, culpa=None, **x):
 
 def foge(E, pid):
     """(viagem.fugir, caca.fugir) o que a sola virada tira do número de quem vem atrás"""
-    m = _u(_p(E, pid), 'sola'); return m['n'] if m and _dia(E) <= m['ate_dia'] else 0
+    m = _u(_p(E, pid), 'sola'); imp = __import__('improviso').na_fuga(E, pid)      # (a equipe, céu) o improviso preparado para a fuga (e o retrochoque)
+    return (m['n'] if m and _dia(E) <= m['ate_dia'] else 0) + imp
 
 
 @unica.faz('cova_de_lobo')
@@ -3058,7 +3064,7 @@ def luta_abre(E, S):
     for f in list(S['L']):
         pid = f.get('id'); p = E['gente'].get(pid) if pid else None
         if not p: continue
-        if (f.get('unicas') or {}) and unica.tem(p, 'quanto_te_pagam', E): f['uni_bolsa'] = p['moedas']
+        if (f.get('unicas') or {}) and unica.tem(p, 'quanto_te_pagam', E): f['uni_moedas'] = p['moedas']      # (a equipe, acertos) o nome `uni_bolsa` já é o da bolsa que cai no chão (unica_luta): dividiam a chave, e a luta quebrava
         _leva_da_luta(f, p)
         its = E['itens']['itens']; usa = {i for i, it in its.items() if it.get('dono') == pid and it.get('uso')}
         for e in list(f.get('encantos') or []):                                 # (a Marca-Mãe) o nome da peça solta o feitiço dela uma vez a mais
@@ -3224,8 +3230,9 @@ def _hoje_nao(S, f, k, n, quando, quem=None, alvo=None, **x):
         return None
     c = quem
     if quando != 'aliado_caiu' or not c or c is f or c['estado'] != 'caido' or L.dist(f, c) > n['casas'] or f.get('uni_hoje') and f['uni_hoje'] != c['nome'] and any(o['nome'] == f['uni_hoje'] and o['estado'] == 'pe' for o in S['L']) or unica.luta_pode(S, f, k, n): return None
-    unica.luta_gasta(S, f, k, n); ds = [L.D.d(20) + n['morte_mais']]
-    if ds[0] < T.MORTE_CD and n['rola_de_novo']: ds.append(L.D.d(20) + n['morte_mais'])
+    import habilidade; mais = n['morte_mais'] + habilidade.teima(c)      # (a equipe, catálogo) a Teima do caído vale também neste dado
+    unica.luta_gasta(S, f, k, n); ds = [L.D.d(20) + mais]
+    if ds[0] < T.MORTE_CD and n['rola_de_novo']: ds.append(L.D.d(20) + mais)
     ok = ds[-1] >= T.MORTE_CD; c['morte'][0 if ok else 1] += 1; c['uni_hoje_por'] = f['nome']; L.diz(S, f"  {f['nome']}: HOJE NÃO: o dado de {c['nome']} contra a morte, {' e depois '.join(map(str, ds))} contra {T.MORTE_CD}: {'agarra-se' if ok else 'escorrega'}")
     return None
 
@@ -3251,7 +3258,7 @@ def _paga_na_luta(S, f, k, n, quando, alvo=None, **x):
     """`fazer bolsa em ALVO`: joga no chão o soldo de um mês do homem: a Vontade dele diz se pega a prata e sai"""
     import luta as L
     if quando != 'ordem': return None
-    e = alvo; v = _soldo_na_luta(e, n) if e else 0; tem = f.get('uni_bolsa', 0) - sum(y[2] for y in f.get('uni_paga') or [])
+    e = alvo; v = _soldo_na_luta(e, n) if e else 0; tem = f.get('uni_moedas', 0) - sum(y[2] for y in f.get('uni_paga') or [])
     m = 'em quem?' if not e else f"{e['nome']} não é inimigo de pé" if e['lado'] == f['lado'] or e['estado'] != 'pe' else 'bicho e morto não recebem soldo' if e.get('bicho') or 'sem vida' in (e.get('tracos') or ()) else f"{e['nome']} não luta por paga" if e.get('moral') == 'firme' or e.get('lider') else \
         f"o soldo de {e['nome']} é {v} de prata, e na bolsa há {max(0, tem)}" if tem < v else unica.luta_pode(S, f, k, n, alvo=e)
     if m: L.diz(S, f"  {f['nome']}, Quanto Te Pagam: {m}"); return None

@@ -309,6 +309,7 @@ def _sai_da_classe(E, pid, k, campo='classe', na_linha=False):
         livres = habilidade.vagas_livres(p)      # (a etapa 310) as vagas do nível, como o gravador
         for h, r in sorted(_h_da(p, k).items(), key=lambda x: -x[1].get('grau', 0)):
             ef.append(['pessoa', pid, 'habilidade', 'esquece', h])
+            if h in __import__('evolui').gastas(p): L.append(f"{H.HABILIDADES[h]['nome']} se perde (a dele já virou trança)"); continue      # (a equipe, evolui)
             if livres > 0 and not H.apelao(h):
                 g = min(r.get('grau', 0), 3); livres -= 1
                 ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=h, origem='licao', grau=g)]); L.append(f"{H.HABILIDADES[h]['nome']} fica, como habilidade comum ({H.GRAUS[g]})")
@@ -414,7 +415,7 @@ def prova(E, pid, k, rola=None):
     if pr['tipo'] == 'luta':
         o.update(prova='declarada', dia=_dia(E)); ofs[k] = o
         estado.aplica(E, 'classe', [['pessoa', pid, 'marca.ofertas', 'poe', ofs]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} declara a prova de {f['nome']}")
-        return [f"A PROVA DE {f['nome'].upper()} está declarada: {pr['diz']}. A próxima luta de verdade com a condição decide (uma vez só: perdida, a classe fecha; a chance é a da luta, que o `luta.py abre` mostra)."]
+        return [f"A PROVA DE {f['nome'].upper()} está declarada: {pr['diz']}. A próxima luta de verdade com a condição decide (uma vez só: perdida, a classe fecha; a chance é a da luta, que a mesa mostra ao abri-la)."]
     ch = chance_prova(p, f)
     r = rola(ch) if rola else teste.rola_cem(E, f"a prova de {f['nome']}", ch, quem=pid)
     ok = r['passou']; o.update(prova='passou' if ok else 'falhou', dia=_dia(E)); ofs[k] = o; ef = [['pessoa', pid, 'marca.ofertas', 'poe', ofs]]
@@ -758,6 +759,7 @@ def da_luta(E, S):
     ofs = dict(_m(p).get('ofertas') or {}); mudou = False
     for k, o in list(ofs.items()):
         if o.get('prova') != 'declarada': continue
+        if S.get('duelo') and __import__('duelo').pela_regra(S): continue      # (a equipe, duelo) o duelo não é a luta da prova: nem a passa, nem fecha a classe
         fk = ficha_de(E, k); pr = TC.PROVAS[fk['feito'][1]]
         cond = dur >= pr.get('dureza', 0) and (not pr.get('quarto') or f['pv'] < f['pvmax'] * 0.25) and (not pr.get('arma') or _arma_da_luta(S, f) == pr['arma'])
         if venceu and cond: o = dict(o, prova='passou'); L.append(f"A PROVA DE {fk['nome'].upper()} PASSOU")
@@ -1235,6 +1237,10 @@ if __name__ == '__main__':
         print('\n'.join(L)); print(f"\n(a saída inteira: {arq})"); sys.exit()
     if not vale(E): sys.exit('as classes ainda não entraram neste save: `python3 classe.py entrada` (uma vez)')
     if not pid or pid not in E['gente']: sys.exit('não há o personagem')
+    pede = dict(ficha=(1, 'a classe: `classe.py ficha CHAVE`'), aceita=(1, 'a classe da oferta: `classe.py aceita CHAVE`'), recusa=(1, 'a classe da oferta: `classe.py recusa CHAVE`'), prova=(1, 'a classe da prova: `classe.py prova CHAVE`'),
+                exame=(1, 'a classe do exame e diante de quem: `classe.py exame CHAVE com=ID`'), segredo=(1, 'a classe Épica e quem a ensina: `classe.py segredo CHAVE com=ID` (ou `com=escrito`)'),
+                visto=(2, f"o contador ({', '.join(TC.VISTO_DIZ)}) e quantos: `classe.py visto CONTADOR N`"), torto=(1, 'o feito torto: `classe.py torto TORTO`'), voto=(1, 'se o voto quebra ou se é a penitência: `classe.py voto quebra "o que"`')).get(cmd)
+    if pede and len(pos) < pede[0] or cmd == 'missao' and pos[:1] == ['cumpre'] and len(pos) < 2: sys.exit(f"falta dizer {pede[1] if pede else 'de quem é o pedido: `classe.py missao cumpre ID`'}. Nada mudou.")      # (a equipe, acertos) uma frase, em vez de um erro de programa
     if cmd == 'ver': print('\n'.join(ver(E, pid))); sys.exit()
     if cmd == 'ficha': print('\n'.join(ficha_diz(E, pid, pos[0], op.get('mestre') == '1'))); sys.exit()
     if cmd == 'reconhece': L = reconhece(E, pid, grava_vistos=True)
@@ -1247,8 +1253,8 @@ if __name__ == '__main__':
         if pos and pos[0] == 'cumpre': L = missao_cumpre(E, pid, pos[1])
         else: L = [_missao_frase(E, q, m) for q, m in (_m(E['gente'][pid]).get('missoes') or {}).items()] or ['nenhum pedido aberto']
     elif cmd == 'cadeia': L = cadeia(E, pid, op.get('obra') or sys.exit('a cadeia pede obra=IID'))
-    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, int(op.get('dureza', 0)), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
-    elif cmd == 'visto': L = visto(E, pid, pos[0], int(pos[1]))
+    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, estado.numero_dito(op.get('dureza', 0), 'a dureza do feito (a escala vai de 1 a 5)', 0, 5), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
+    elif cmd == 'visto': L = visto(E, pid, pos[0], estado.numero_dito(pos[1], 'quantos foram vistos', 1, 400))
     elif cmd == 'torto': L = torto(E, pid, pos[0]) or ['nada muda']
     elif cmd == 'presa': L = presa(E, pid, ' '.join(pos) or sys.exit('a presa pede o nome'))
     elif cmd == 'voto':

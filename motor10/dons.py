@@ -17,6 +17,7 @@ Uso (o personagem, ou quem=ID):
   python3 dons.py desfaz ano|nucleo=ID       desfaz a jura por vontade, pagando no mesmo evento: um ano de vida (a idade +1) ou um núcleo seu, Épico ou melhor (some)
   python3 dons.py vicio CHAVE[,CHAVE...]     os vícios postos (a troca leva um dia na oficina do caminho)
   python3 dons.py alcunha tira NOME          recusa uma alcunha boa (a ruim não se recusa)
+  python3 dons.py titulo NOME                a alcunha boa que passa a valer na luta ou no ofício (uma por vez; troca-se uma vez por semana, num povoado; `titulo nenhum` larga)
   python3 dons.py desejo CAMINHO "a frase"   a Fome de Crescer: o desejo declarado (trocar apaga o dom para sempre)
   python3 dons.py talento                    SÓ O MESTRE: o evento "talento" do dom raro de quem já existe (rolagem oculta, pela semente; a entrada da fase 3 já o faz)
   python3 dons.py mestre [todos]             SÓ O MESTRE: os feitos que valem neste mundo (o que cada um pede), os dons raros da gente (de quem está com o personagem; `todos`: de todo vivo),
@@ -618,8 +619,15 @@ def ficha(F, p):
 
 
 # ---------- O QUE A LUTA DEVOLVE AO ESTADO (ato.luta_fecha chama, num evento só com a luta) ----------
+def magia_da_luta(S, f):
+    """(a equipe, acertos) CRESCE PELO QUE FAZ: (a tradição em que ele mais lançou nesta luta, em quantas rodadas lançou), ou (None, 0)"""
+    d = {t: rs for t, rs in (f.get('lancou_r') or {}).items() if rs}; return (max(d, key=lambda t: (len(d[t]), t)), len({r for rs in d.values() for r in rs})) if d else (None, 0)
+
+
 def _caminho_luta(S, f):
     import nivel as NV
+    t, n = magia_da_luta(S, f)
+    if t and 2 * n >= (S.get('r') or 1): return t            # (a equipe, acertos) quem lançou em metade das rodadas, ou mais, lutou de magia: o caminho é o da tradição (era sempre o da arma, e o cajado é maça: quem vencia de feitiço crescia no braço)
     w = f.get('arma') or {}; it = S['itens'].get(w.get('item')) if isinstance(w.get('item'), str) else w.get('item')
     return NV.caminho_da_arma((it or {}).get('familia') or (it or {}).get('forma'))
 
@@ -639,7 +647,7 @@ def volta(E, S, f, pid, ja=()):
     # a EXPERIÊNCIA: cada inimigo vencido (caiu, morreu, fugiu, rendeu-se) que ele feriu
     vencidos = [e for e in inimigos if e['estado'] in ('caido', 'morto', 'fugiu', 'rendido') and f['nome'] in (e.get('feriram') or [])]
     niveis = [NV.nivel_vencido(e, f) for e in vencidos]; x = []
-    if niveis: x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef); ef += x      # (a frase dela sai com a do feito primeiro, abaixo)
+    if niveis: tr = magia_da_luta(S, f)[0]; x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef, mais=(T.TRADICOES[tr],) if tr else ()); ef += x      # (a frase dela sai com a do feito primeiro, abaixo)
     # o PESO DA MÃO: +1 de cansaço por peso que havia no fim
     if f.get('peso'): ef.append(['pessoa', pid, 'cansaco', 'soma', int(f['peso'])])
     # (o conserto da fase 3, 7.9) AS ALCUNHAS DA LUTA: o dono de uma frente e o dragão mortos por ele (boas); alguém da guarda morto por ele (ruim); o Peito de Carvalho rendido (ruim)
@@ -842,8 +850,9 @@ def linha(E, pid):
     if j: L.append(f"JURA: {nome_jura(j)} ({TD.JURAS[j]['da']}; o preço: {TD.JURAS[j]['preco']})")
     al = alcunhas(p)
     if al: L.append('ALCUNHAS: ' + ', '.join(a['nome'] + ('' if a.get('boa') else ' (ruim)') for a in al) + (' (a boa se recusa: `dons.py alcunha tira NOME`)' if any(a.get('boa') for a in al) and p.get('jogador') else ''))
+    L += __import__('nome_lamina').linha_titulo(E, pid)      # (a equipe, nome) o título que vale, com o que dá e o que custa
     vc = vicios(p); dv = devidos(p)
-    if vc or dv: L.append('VÍCIOS DE OFÍCIO (' + f"{len(vc)} de {vagas(p)} vagas): " + (', '.join(f"{nome_vicio(x)}: {TD.VICIOS[TD.VICIO_DE[x]]['faz']}" for x in vc) or 'nenhum') + (f" · por pôr: {', '.join(nome_vicio(x) for x in dv if x not in vc)} (`dons.py vicio`)" if [x for x in dv if x not in vc] and len(vc) < vagas(p) else ''))
+    if vc or dv: L.append('VÍCIOS DE OFÍCIO (' + f"{len(vc)} de {vagas(p)} vagas): " + (', '.join(f"{nome_vicio(x)}: {TD.VICIOS[TD.VICIO_DE[x]]['faz']}" for x in vc) or 'nenhum') + (f" · por pôr: {', '.join(nome_vicio(x) for x in dv if x not in vc)} (`dons.py vicio {','.join((vc + [x for x in dv if x not in vc])[:vagas(p)])}`)" if [x for x in dv if x not in vc] and len(vc) < vagas(p) else ''))
     for med, d in TD.MEDIDAS.items():
         if sinal(E, pid, med): L.append(f"O SINAL: {d['sinal']} ({d['faz']})")
     return L
@@ -866,8 +875,7 @@ def so_mestre(E, todos=False, pistas=False):
     sem = E['relogio']['semente']; vale = TD.feitos_vale(sem); fm = feitos_mundo(E)
     dono = lambda k: f" (de {E['gente'].get(fm[k].get('quem'), {}).get('nome') or fm[k].get('morto') or 'a crônica'})"
     if pistas: out = ['os feitos primeiros deste mundo (a semente): ' + '; '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else f", o primeiro a {TD.FEITOS[k]['o_que']} (aberto)") for k in vale)]      # (a conferência do Dia 59) o "o primeiro a ..." de cada aberto
-    else: out = ['os feitos primeiros deste mundo (a semente): ' + ', '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else ' (aberto)') for k in vale)
-                 + (' (o que cada aberto pede: `dons.py mestre`)' if any(k not in fm for k in vale) else '')]      # (o conserto E) a MESA: os nomes, como antes do D2, e a dica; o "o primeiro a ..." só no comando
+    else: out = ['os feitos primeiros ainda abertos neste mundo: ' + ', '.join(TD.FEITOS[k]['dom'] for k in vale if k not in fm) + ' (o que cada um pede: `dons.py mestre`)'] if any(k not in fm for k in vale) else []      # (o Dia 310: a MESA cresceu) os já feitos saem no comando; (o conserto E) a MESA: os nomes, como antes do D2, e a dica; o "o primeiro a ..." só no comando
     fechados = [k for k in vale if k in fm]
     if pistas and fechados: out.append('o que pediam os feitos primeiros já fechados: ' + '; '.join(f"{TD.FEITOS[k]['dom']}, o primeiro a {TD.FEITOS[k]['o_que']}{dono(k)}" for k in fechados))
     if todos:
@@ -906,12 +914,15 @@ if __name__ == '__main__':
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pos[0] == 'ver' and __import__('nome_lamina').diz_boato(E, sempre=True): print('O QUE SE CONTA: ' + __import__('nome_lamina').diz_boato(E, sempre=True))      # (a equipe, nome) o boato deste mês
     if pos[0] == 'ver': print('\n'.join(linha(E, pid)) or f"{E['gente'][pid]['nome']} não sabe de dom, jura, alcunha nem vício em si."); sys.exit()
     if pos[0] == 'mestre': print('\n'.join(so_mestre(E, todos='todos' in pos[1:], pistas=True))); sys.exit()
     if pos[0] == 'jura' and len(pos) == 2: out = jura_faz(E, pid, pos[1], op.get('testemunha'))
     elif pos[0] == 'desfaz': out = desfaz(E, pid, f"nucleo={op['nucleo']}" if op.get('nucleo') else ' '.join(pos[1:]))
     elif pos[0] == 'vicio' and len(pos) == 2: out = vicio(E, pid, pos[1].split(','))
+    elif pos[0] == 'vicio': sys.exit(f"diga os que ficam postos: `dons.py vicio CHAVE[,CHAVE...]` (os que {E['gente'][pid]['nome']} pode ter: {', '.join(devidos(E['gente'][pid])) or 'nenhum ainda: o vício vem com a mão de Treinado'}; {vagas(E['gente'][pid])} vagas). Nada mudou.")      # (a equipe, acertos)
     elif pos[:2] == ['alcunha', 'tira'] and len(pos) == 3: out = tira(E, pid, pos[2])
+    elif pos[0] == 'titulo' and len(pos) >= 2: out = __import__('nome_lamina').troca(E, pid, ' '.join(pos[1:]))      # (a equipe, nome)
     elif pos[0] == 'desejo' and len(pos) == 3: out = desejo(E, pid, pos[1], pos[2])
     elif pos[0] == 'talento': out = talento(E)
     else: print(__doc__); sys.exit()

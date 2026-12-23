@@ -68,6 +68,7 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     longe = max(1, l['longe'] - 1) if 'pe_estrada' in dons.feitos(p) else l['longe']        # (a parte 2, fase 3) o PÉ DE ESTRADA: cada trecho leva 1 bloco a menos (no mínimo 1)
     v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=longe, com=com, fase='anda', desde=estado.agora(E))
     import unica_oficio; v, efu, Lu = unica_oficio.parte(E, pid, v, un, devagar)      # (a etapa 310, a parte 10) as únicas ditas ao sair (a marcha, a promessa)
+    if v['longe'] >= l['longe']: import catalogo; v['longe'] = catalogo.abre_picada(E, pid, e, v['longe'], com, v, efu, Lu)      # (a equipe, catálogo) a Picada: não soma com o Pé de Estrada (nem com a marcha que já encurtou)
     _marca(E, pid, v, f"{p['nome']} sai {estado.de(E, lid)} pela {l['nome'][2:]}" + (f", com {', '.join(E['gente'][c]['nome'] for c in com)}" if com else ''),
            mais=[['pessoa', c, 'marca.viagem', 'poe', dict(de=pid)] for c in com] + efu)
     if devagar: return '\n'.join(Lu + [f"{p['nome']} está à saída, {estado.em(E, e)}: {estado.tantos(v['longe'], 'bloco')} até {E['lugares'][o]['nome']}. Vai devagar: `viagem.py segue` anda um bloco de cada vez."])
@@ -95,7 +96,8 @@ def _encontro(E, pid, v, vezes=1):
     if not l.get('bando'): return None
     n = min(l['bando'], rs.randint(*K['grupo'])); nivel = rs.randint(*K['nivel'].get(l.get('perigo', 1), (3, 8)))
     taxa = K['taxa_cabeca'] * len(_todos(E, pid, v)) + K['taxa_salteador'] * n
-    return dict(tipo='bando', n=n, nivel=nivel, taxa=unica_oficio.pedagio(E, pid, taxa, v['estrada']), viu='eles', escuro=E['relogio']['bloco'] in M.ESCUROS)
+    enc = dict(tipo='bando', n=n, nivel=nivel, taxa=unica_oficio.pedagio(E, pid, taxa, v['estrada']), viu='eles', escuro=E['relogio']['bloco'] in M.ESCUROS)
+    return __import__('nome_lamina').no_encontro(E, v['estrada'], enc)      # (a equipe, nome) a peça do personagem que caiu na mão deste bando pode estar ali
 
 
 def anda(E, pid):
@@ -105,6 +107,8 @@ def anda(E, pid):
     while v['feitos'] < v['longe']:
         com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
         import unica_oficio; enc = unica_oficio.encontra(E, pid, v, _encontro(E, pid, v), L)      # (a parte 10) o que foi visto e se contorna, o bando que já recebeu, a promessa
+        enc = __import__('desafeto').no_caminho(E, pid, v, enc, L)      # (a equipe, duelo) quem o espera na estrada toma o lugar do encontro
+        enc = __import__('catalogo').calado(E, pid, enc, L)      # (a equipe, catálogo) o Passo Manso do Mestre
         k, pq = ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} anda {estado.em(E, v['estrada'])}", com=com, uso='estrada')
         v = minha(E, pid) if isinstance((_p(E, pid).get('marca') or {}).get('viagem'), dict) else v
         if _p(E, pid)['estado'] != 'vivo': return f"{p['nome']} morreu na estrada."
@@ -135,7 +139,8 @@ def chega(E, pid, L=()):
     ef += [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]]
     import unica_oficio; un = unica_oficio.chega(E, pid, v, ef); mesa += [un] if un else []      # (a etapa 310, a parte 10) as únicas
     _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
-    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)})."] + mesa)
+    mesa += __import__('porta').chegou(E, pid)               # (a equipe, porta) o quadro de perto do lugar novo, já na chegada; e quem espera o que ele leva
+    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)}{__import__('ceu').curto(E, pid)})."] + mesa)      # (a equipe, céu) e o céu de lá, com a promessa dele
 
 
 def conhecidos(E, pid):
@@ -152,7 +157,8 @@ def _e(E, ids):
 
 
 def _diz_enc(E, enc):
-    if enc['tipo'] == 'bando': return f"{enc['n']} salteadores fecham o caminho e pedem {enc['taxa']} de prata"
+    if enc.get('desafeto'): return __import__('desafeto').encontro_diz(E, enc)      # (a equipe, duelo)
+    if enc['tipo'] == 'bando': return f"{enc['n']} salteadores fecham o caminho e pedem {enc['taxa']} de prata" + (__import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else '')      # (a equipe, nome)
     e = estado.especie(enc['especie']); nm = e['nome'] if enc['n'] == 1 else e.get('plural') or e['nome'] + 's'
     return f"aparece{'m' if enc['n'] > 1 else ''} {enc['n']} {nm}" + (' (viram vocês primeiro)' if enc['viu'] == 'eles' else ' (vocês viram primeiro)')
 
@@ -161,15 +167,19 @@ def _fuga_diz(E, pid):
     """a conta da fuga como a mesa a lê antes de rolar: os dados e o bônus da Agilidade, a pena do corpo, o pé que cresceu, o povo e a Astúcia por cima (as parcelas do fugir)"""
     import dons, tabelas_dons as TD, atributos, povos
     p = _p(E, pid); pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + getattr(povos, 'mod', lambda *a, **k: 0)(p, 'fuga')
+    pe += __import__('nome_lamina').reconhece(E, p)          # (a equipe, nome) o título: −2 onde o nome já chegou
     return T.atr_diz(p['atributos']['Agilidade'], corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia'))
 
 
-def le(E, pid):
+def le(E, pid): return _le(E, pid) + __import__('ceu').no_encontro(E, pid)      # (a equipe, céu) o céu do bloco em que o bicho (ou o bando) apareceu: é nele que a luta vai ser
+def _le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
+    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
+        traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
-                f"{enc['taxa']} de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
+                f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
     import bichos
     return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir`."
 
@@ -177,6 +187,7 @@ def le(E, pid):
 def pagar(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}; p = _p(E, pid)
     if v['fase'] != 'encontro' or enc.get('tipo') != 'bando': sys.exit('não há pedágio a pagar')
+    if enc.get('desafeto'): sys.exit(f"{E['gente'][enc['desafeto']]['nome']} não quer prata: quer {p['nome']}. `viagem.py atacar` ou `viagem.py fugir`")      # (a equipe, duelo)
     if p['moedas'] < enc['taxa']: sys.exit(f"{p['nome']} tem {p['moedas']} de prata; o bando pede {enc['taxa']}")
     v.update(fase='anda', encontro=None); import unica_oficio
     _marca(E, pid, v, f"{p['nome']} paga {enc['taxa']} de prata aos salteadores {estado.em(E, v['estrada'])}", mais=[['pessoa', pid, 'moedas', 'soma', -enc['taxa']], ['estoque', v['estrada'], 'prata', 'soma', enc['taxa']]] + unica_oficio.pagou(E, pid, v['estrada']))
@@ -193,7 +204,9 @@ def fugir(E, pid, quebra=False):
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
     rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia') + __import__('povos').mod(p, 'fuga')
+    t += __import__('nome_lamina').reconhece(E, p)           # (a equipe, nome) o título: −2 onde o nome já chegou
     contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
+    __import__('improviso').fugiu(E, pid)                   # (a equipe, céu) o improviso que entrou no número some
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
         _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
@@ -227,6 +240,8 @@ def _luta_abre(E, pid, ini, surp):
                   veste=dict(arma=[rs.choice(['espada', 'lança', 'machado', 'adaga']), T.CATS[cat]], armadura=['couro', T.CATS[0]])) for i in range(enc['n'])]
         for b in B:
             if b['molde'] == 'arqueiro': b['veste']['arma'] = ['arco', T.CATS[0]]; b['linha'] = 'trás'
+        if enc.get('desafeto'): B = __import__('desafeto').lado_b(E, enc)      # (a equipe, duelo) ele, e os homens que trouxe
+        if enc.get('peca'): __import__('nome_lamina').arma_bando(E, enc, B)      # (a equipe, nome) um deles luta com ela
     else:
         B = bichos.bando(enc['especie'], rs, n=enc['n'])
         if enc['especie'] not in TB.ESPECIES:
@@ -237,6 +252,7 @@ def _luta_abre(E, pid, ini, surp):
     json.dump(dict(inicio=ini, lugar={}, surpresa=surp, tempo=['escuro'] if enc.get('escuro') else [], luz=not enc.get('escuro'), ermo=enc.get('ermo'), A=A, B=B),
               open(base + '_cenario.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     quadro = ato.luta_nova(E, base + '_cenario.json', base + '_luta.json')
+    if enc.get('desafeto'): quadro = __import__('desafeto').abre(E, enc, base + '_luta.json')      # (a equipe, duelo) a cicatriz, o medo, a lição
     v.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), encontro=enc)
     _marca(E, pid, v, f"{_p(E, pid)['nome']} luta {estado.em(E, v['estrada'])} contra {_diz_enc(E, enc).split(' fecham')[0].split(' (')[0]}")
     return f"A LUTA ABRE (começa {ini}" + (', vocês surpreendidos' if surp == 'A' else ', eles surpreendidos' if surp == 'B' else '') + f").\n{quadro}\nSiga com `viagem.py luta \"{_p(E, pid)['nome']}: atacar\"`." + unica_oficio.aviso(E, pid)
@@ -260,6 +276,7 @@ def acerta(E, pid):
     bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(1 for f in bs if f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))
     ficaram = [f['id'] for f in S['L'] if f['lado'] == 'A' and f.get('id') in E['gente'] and f['estado'] in ('pe', 'caido') and E['gente'][f['id']]['estado'] == 'vivo'] if campo else []
     ef = []; L = []; est = v['estrada']; l = E['lugares'][est]
+    if enc.get('desafeto'): ef, L, mortos = __import__('desafeto').contas(E, pid, v, enc, S, campo, ficaram, mortos)      # (a equipe, duelo) ele não é da conta do bando
     if enc['tipo'] == 'bando':
         antes = max(1, l.get('bando', 0)); saem = min(mortos, l.get('bando', 0))
         if saem: ef.append(['lugar', est, 'bando', 'soma', -saem]); L.append(f"{saem} salteador(es) morreram: saem do bando da estrada.")
@@ -288,6 +305,7 @@ def acerta(E, pid):
                     if n: ef.append(['pessoa', q, 'carga.' + k2, 'soma', n])
             if bens: L.append('Despojo: ' + ', '.join(f"{q2} de {estado.nome_bem(k2)}" for k2, q2 in bens.items()) + '.')
     for q in ficaram[1:]: ef += gente.lembra(E, q, pid, 'lutou ao meu lado na estrada', 1)
+    if campo and enc.get('peca'): ef += __import__('nome_lamina').toma(E, pid, enc, S, L)      # (a equipe, nome) quem a levava caiu: ela volta
     import unica_oficio; ef += unica_oficio.campo(E, S, ficaram)      # (a parte 10) o que ficou no chão
     if mortos and campo: ef += noticias.nova(E, est, f"{E['gente'][pid]['nome']} venceu {'salteadores' if enc['tipo'] == 'bando' else 'bichos'} {estado.em(E, est)}" + noticias.sinete(E, pid), 1, ('estrada',), quem=pid)       # (fase 1a) o sinete da arma vai na notícia
     vivo = E['gente'][pid]['estado'] == 'vivo'
@@ -298,6 +316,7 @@ def acerta(E, pid):
     todos = _todos(E, pid, v)
     estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', v2]] + ([['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] if v2 is None else []),
                   onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}" + (': o campo é de quem viaja' if campo else ''))
+    if enc.get('desafeto'): L += __import__('desafeto').decide(E, pid, enc)      # (a equipe, duelo) quem caiu na mão dele: a caixa pergunta
     return '\n'.join(L + (['`viagem.py segue` continua o caminho.'] if v2 else []))
 
 
@@ -307,7 +326,7 @@ def segue(E, pid):
         S = json.load(open(estado.arq_abre(v['luta']), encoding='utf-8'))
         if not S['fim']: sys.exit('a luta não acabou: `viagem.py luta "Nome: ordem"`')
         acerta(E, pid); v = minha(E, pid)
-    if v['fase'] == 'encontro': sys.exit('há algo à frente: `viagem.py pagar`, `atacar` ou `fugir`')
+    if v['fase'] == 'encontro': enc = v.get('encontro') or {}; sys.exit('há algo à frente: ' + ('`viagem.py pagar`, ' if enc.get('tipo') == 'bando' and not enc.get('desafeto') else '') + '`viagem.py atacar` ou `viagem.py fugir`')      # (a equipe, acertos) o pedágio só se oferece ao bando: diante do bicho, `pagar` se recusava
     return anda(E, pid)
 
 
@@ -328,6 +347,7 @@ def acampa(E, pid, n, manto=()):
     for i in range(n):
         import magia_cena; grupo = [pid] + com; enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i), vezes=magia_cena.noite(E, grupo))      # (a segunda leva) a casa benta: metade dos encontros, e morto não entra
         if enc and magia_cena.noite(E, grupo, enc): enc = None
+        if enc: enc = dict(enc, parado=True)                # (a equipe, céu) ele dormia: não andou neste bloco, e o céu da luta é o de onde a cama está (ceu.terra)
         ato.passa(E, pid, 1, 'dormir', dorme='chao', texto=f"{_p(E, pid)['nome']} dorme {estado.em(E, v['estrada'])}", com=com, para=False, uso='estrada')
         if enc:
             v.update(fase='encontro', encontro=dict(enc, viu='eles')); _marca(E, pid, v, f"{_diz_enc(E, enc)} no acampamento")
@@ -340,13 +360,16 @@ def acampa(E, pid, n, manto=()):
 def larga(E, pid, porque):
     p = _p(E, pid); v = (p.get('marca') or {}).get('viagem')
     if not isinstance(v, dict) or v.get('de') is not None: sys.exit(f"{p['nome']} não comanda viagem aberta")
-    if v.get('fase') == 'luta':
-        for l in E['turno']['lutas']:
-            if l['arq'] == v.get('luta') and not l['fim']: l['fim'] = 'largada'
+    if not (porque or '').strip(): sys.exit('diga por que a viagem é fechada: `viagem.py larga "por quê"`')
+    acabou, conta = ato.luta_da_saida(E, v.get('luta'), v.get('fase') == 'luta' and isinstance(v.get('encontro'), dict))      # (a equipe, acertos) como o `caca.py larga`
+    if acabou:
+        conta += '\n' + acerta(E, pid); v = (_p(E, pid).get('marca') or {}).get('viagem')
+        if not v: return conta
     todos = [pid] + [c for c in v.get('com', []) if c in E['gente']]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos if isinstance((E['gente'][q].get('marca') or {}).get('viagem'), dict)], quem=todos,
                   texto=f"o Mestre fecha a viagem de {p['nome']}: {porque}")
-    return 'A viagem foi fechada sem as contas.'
+    if acabou: return f'{conta}\nA viagem foi fechada ({porque}): as contas da luta entraram, e nada mais.'
+    return 'A viagem foi fechada sem as contas.' + conta
 
 
 def ver(E, pid):
@@ -371,7 +394,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a); op = dict(x.split('=', 1) for x in a if '=' in x and not x.startswith('"')); pos = [x for x in a if x not in [f'{k}={v}' for k, v in op.items()]]
     cmds = ('ver', 'ir', 'pagar', 'atacar', 'fugir', 'luta', 'segue', 'volta', 'acampa', 'larga')
     if not pos or pos[0] not in cmds and unica_oficio.U.sem_acento(pos[0]) not in unica_oficio.ORDENS['viagem']: print(__doc__); return
-    E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit('não há personagem')
+    E = estado.carrega(); pid = estado.pessoa_dita(E, op.get('quem'))
     c = pos[0]
     if c == 'ver': print(ver(E, pid)); return
     unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}; unica_oficio.ato_abre(E, pid)
@@ -390,7 +413,7 @@ def main(a=None):
         out = larga(E, pid, pos[1])
     elif c == 'fugir': out = fugir(E, pid, quebra='quebra' in pos[1:])
     else: out = {'pagar': pagar, 'segue': segue, 'volta': volta}[c](E, pid)
-    out = unica_oficio.ato_fecha(E, pid, out); estado.grava(E); print(out)
+    out = '\n'.join([unica_oficio.ato_fecha(E, pid, out)] + __import__('catalogo').disse(E)); estado.grava(E); print(out)      # (a equipe, catálogo) a Marcha Longa e o grau que subiu
 
 
 if __name__ == '__main__':
