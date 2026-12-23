@@ -350,7 +350,7 @@ def acerta(E, pid):
     if not vivo:
         v2 = None; L.append(f"{E['gente'][pid]['nome']} morreu {estado.em(E, est)}: o que levava fica na estrada.")
     elif campo or S['fim'] in ('impasse', 'empate'): v2 = dict(v, fase='anda', encontro=None, luta=None)
-    else: v2 = None; L.append(f"Perderam o campo: voltam para {E['lugares'][v['sai']]['nome']}.")
+    else: v2 = None; L.append(f"{'Perderam o campo: voltam' if v.get('com') else 'Perdeu o campo: volta'} para {E['lugares'][v['sai']]['nome']}.")
     todos = _todos(E, pid, v)
     estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', v2]] + ([['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] if v2 is None else []),
                   onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}" + (': o campo é de quem viaja' if campo else ''))

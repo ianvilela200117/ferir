@@ -1883,7 +1883,7 @@ def ferro(E, pid, paciente):
     nb, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} passa o ferro em brasa nas feridas de {b['nome']}", uso='prece')
     if not nb: sys.exit(f"o ferro não se passou: {pq}")
     sb = sobe(E, pid)
-    return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {leve_diz} de repouso"
+    return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {estado.tantos(len(alvos), 'ferida se fecha', 'feridas se fecham')} (a leve sara com {leve_diz} de repouso"
             + (f"; a grave, com {H.FERRO_GRAVE_DIAS}" if H.num('ferro_brasa', 'grave', gr) else '') + ')' + (f"; dói: +{cansa} de cansaço em {b['nome']}" if cansa else '; dói, e o corpo aguenta')
             + (f". {'; '.join(sb)}" if sb else '') + (f'. PAROU: {pq}' if pq else '.'))
 

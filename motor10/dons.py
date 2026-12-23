@@ -842,7 +842,7 @@ def linha(E, pid):
     if k:
         t = f"DOM: {nome_raro(k)} ({TD.RAROS[k]['faz']}; o fardo: {TD.RAROS[k]['fardo']})"
         if k == 'sangue_largo': t += f" · +{raro_n(p)} de {TD.SANGUE_TETO}"
-        if k == 'pe_ligeiro': c, te, lv, es = TD.pe_degrau(raro_n(p)); t += f" · {raro_n(p)} fugas que contam: +{c} casa(s) no recuo, +{te} no teste de fuga" + (f", o golpe livre contra você {lv}" if lv else '') + (', e o salteador a pé não o alcança' if es else '')
+        if k == 'pe_ligeiro': c, te, lv, es = TD.pe_degrau(raro_n(p)); t += f" · {raro_n(p)} fugas que contam: +{c} casa{'s' if c > 1 else ''} no recuo, +{te} no teste de fuga" + (f", o golpe livre contra você {lv}" if lv else '') + (', e o salteador a pé não o alcança' if es else '')
         if k == 'fome_crescer':
             d = _m(p).get('desejo'); t += (f" · o desejo: {d.get('frase')} ({d.get('caminho')})" if isinstance(d, dict) and d.get('caminho') and not d.get('apagou') else ' · sem desejo declarado (`dons.py desejo CAMINHO "a frase"`)')
         L.append(t)

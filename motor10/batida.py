@@ -371,7 +371,7 @@ def bate(E, pid, so=None):
     op = _opcoes(E, pid, L)
     marca = [f"{mod}:{L['morto']}"] if L.get('morto') else [f"furto:{L['de']}:{L['ladrao']}"] if L.get('ladrao') else []
     m2 = dict(m, L=L, ult=hoje, prox=hoje + rs.randint(*P.INTERVALO), quem=((m.get('quem') or []) + [L['de']])[-8:], mods=((m.get('mods') or []) + [mod])[-6:], mortos=((m.get('mortos') or []) + marca)[-24:])
-    k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=f"até o Dia {L['ate']}" + (f"; hoje, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else f"; {chance_diz(E, pid, L)}" if mod == 'vigia' else '') + ('; cada dia que passa fica mais difícil' if mod == 'perdido' else ''), mais=[porta._poe(pid, m2)] + mais)
+    k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=f"até o Dia {L['ate']}" + (f"; hoje, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else '') + ('; cada dia que passa fica mais difícil' if mod == 'perdido' else ''), mais=[porta._poe(pid, m2)] + mais)
     if k: caixa.pergunta(E, k)
     if k and L.get('quem'): _nota(E, f"o mau-olhado de {_nm(E, L['de'])} é a mágoa de {_nm(E, L['quem'])} ({L['fato']})")
     if k and L.get('ladrao'): _nota(E, f"quem abriu a casa de {_nm(E, L['de'])} foi {_nm(E, L['ladrao'])}")

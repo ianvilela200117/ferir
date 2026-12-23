@@ -112,7 +112,7 @@ def runa(E, pid, iid, chave, blocos=None, so_conta=False):
     cat = it['cat']; mat = essencia(cat); k = oficio.conta(E, pid, cat, 'encanto', lid); soma = k['soma']; n4 = k.get('d4', 0)
     import catalogo; catalogo.folga_na_conta(p, k, 'traco_fiel')      # (a equipe, catálogo) 
     passa = oficio.chance_de(k['contra'] - soma - k.get('folga', 0), n4); estraga = 1 - oficio.chance_de(k['contra'] - soma - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - soma - (W.MALDITA_FALHA - 1), n4)
-    conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {W.blocos_gravar(cat)} bloco(s) na mesa de runas; a essência: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items())}; "
+    conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {estado.tantos(W.blocos_gravar(cat), 'bloco')} na mesa de runas; a essência: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items())}; "
                  f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')}) contra {k['contra']} · passa {oficio._pct(passa)} · "
                  f"falha sem estrago {oficio._pct(1 - passa - estraga)} · perde {catalogo.estrago(p, W.ESTRAGO)} de durabilidade {oficio._pct(estraga - maldita)} · MALDITA {oficio._pct(maldita)}")
     if so_conta: return dict(texto=conta_txt)
