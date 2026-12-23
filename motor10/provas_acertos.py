@@ -746,6 +746,14 @@ def _tortas():
         m, S = tenta('licao_virada', od) if od else ('', cena('licao_virada')[0]); f, e = luta.por_nome(S, 'Prova'), luta.por_nome(S, quem); f['x'] = e['x']; e['_uni_tec'] = ['corta_fivela', {}]; S['log'] = []; W._licao(S, f, 'licao_virada', unica.luta_n(f, 'licao_virada'), 'inimigo_golpeia', de=e, w=luta.arma_de(S, e), alvo=f); return not m and any('CONHECE' in l.upper() for l in S['log'])
     v = [toma('', 'Rui'), toma('fazer conta', 'Rui'), toma('fazer conta em Ana', 'Ana'), not toma('fazer conta em Ana', 'Rui')]; R['`fazer conta em Ana` escolhe por quem, como o livro diz (o nome dito não valia nada)' + ('' if all(v) else f': {v}')] = all(v)
     v = [ve('', 'goblin 1'), ve('fazer licao', 'goblin 1'), ve('fazer licao em goblin 2', 'goblin 2'), not ve('fazer licao em goblin 2', 'goblin 1')]; R['`fazer licao em goblin 2` espera por um só, como o livro diz (idem)' + ('' if all(v) else f': {v}')] = all(v)
+    v = []
+    for x, est in ((-4, 'pe'), (0, 'caido'), (0, 'pe')):     # quem ele ia atar anda para longe, cai, ou fica
+        m, S = tenta(None, 'atacar goblin 1'); luta.leva(S, ['Prova: atar Ana']); a = luta.por_nome(S, 'Ana'); a['filetes'].append([8, 6, 'corte', False]); luta.por_nome(S, 'Prova')['filetes'].append([8, 6, 'corte', False]); a.update(x=x, estado=est); S['log'] = []; S['paradas'] = []
+        for _ in range(12):
+            if any('Prova ' in l and 'ata ' in l for l in S['log']): break
+            luta.passo(S); a.update(x=x, estado=est)
+        t = ' '.join(S['log']); v.append('Prova ata Ana' in t if (x, est) == (0, 'pe') else 'Prova não ata Ana' in t and 'Prova se ata' not in t and any('atadura de Prova não pôde' in q for q in S['paradas']))
+    R['`atar Ana`, e Ana andou ou caiu antes da vez dele: a mesa diz, e ele não se ata no lugar' + ('' if all(v) else f': {v}')] = all(v)
     m, S = tenta('hoje_nao', 'fazer hoje'); S['log'] = []; [luta.passo(S) for _ in range(5)]; R['`fazer hoje` sem dizer por quem: a mesa diz por quem ele vela (saía da fila calada)'] = not m and any('Hoje Não' in l for l in S['log'])
     return R
 
