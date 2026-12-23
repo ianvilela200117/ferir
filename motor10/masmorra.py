@@ -27,8 +27,8 @@
 
 Uso (o personagem do jogador, ou quem=ID):
   python3 masmorra.py ver                                       a masmorra vizinha (o que se sabe), a descida aberta, o mapa que o grupo viu, o que se faz daqui
-  python3 masmorra.py descer [MASMORRA] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
-                                                                a ida (os blocos de caminho) e a entrada
+  python3 masmorra.py descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
+                                                                a ida (os blocos de caminho) e a entrada (escondido: 1 lance a mais)
   python3 masmorra.py ir SALA [escondido]                       anda à sala vizinha (1 lance; escondido 2; no escuro, o dobro)
   python3 masmorra.py escutar SALA [quem=ID]                    escuta à porta da passagem (1 lance; rolagem oculta)
   python3 masmorra.py procurar [quem=ID]                        procura na sala: armadilha, passagem escondida (2 lances; ocultas)
@@ -42,7 +42,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 masmorra.py punhado [quem=ID]                         do tesouro do dragão que dorme, escondido na câmara dele (1 lance; cada um, um teste contra a vigília)
   python3 masmorra.py descansar N [vigia=ID]                    dorme N blocos no chão, ali (o que vagueia rola a cada bloco)
   python3 masmorra.py ordem ID,ID,... · luz [tocha|feitiço|nada] [quem=ID]    a ordem de marcha · a luz (sem lance; sem dizer qual, só mostra)
-  python3 masmorra.py voltar · sair                             volta pelas salas andadas até a entrada (1 lance por sala) · sai e volta para casa
+  python3 masmorra.py voltar · sair                             volta pelas salas andadas até a entrada (1 lance por sala) · sai e volta para casa (com gente na escada, sem ser visto: ao largo deles)
   (só quem tem a única: `unica.py ver`) fio (com quem apareceu à frente) · marca · descer ... porta · amarra [com=ID,ID] · desamarra · calado · chao
   SÓ O MESTRE: python3 masmorra.py mapa [MASMORRA] · gera MOLDE "Nome" [vizinho=LUGAR] [niveis=N] [cat=K] [longe=N] · larga "por quê"
 """
@@ -514,13 +514,14 @@ def le_encontro(E, pid):
     ant = d.get('anterior'); corr = ant in E['lugares'] and E['lugares'][ant].get('largura')
     D = _dragoes(); dorme = bool(enc.get('dragao') and D and _dragao(E, enc['sala']) and not D.acordado(E, enc['sala']))
     if enc['viu'] == 'grupo' and dorme: L.append(f"O DRAGÃO DORME. `masmorra.py punhado` ({_lances(K.CUSTO['pegar'])}: um teste de andar escondido contra a vigília dele) pega um punhado do tesouro; falhou, ele acorda.")
+    aqui = '; aqui é corredor de um' if _sala(E, enc.get('onde', enc['sala'])).get('largura') == 1 else ''      # (a conferência da sombra) a luta na escada é um a um, e a tela não dizia
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
-        L.append(f"ESCOLHA: `masmorra.py atacar [inicio={'|'.join(inis)}]" + (' [passagem]' if corr else '') + "` (eles perdem o primeiro turno" + (f"; `passagem`: o grupo espera na boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if corr else '') + ")"
+        L.append(f"ESCOLHA: `masmorra.py atacar [inicio={'|'.join(inis)}]" + (' [passagem]' if corr else '') + "` (eles perdem o primeiro turno" + (f"; `passagem`: o grupo espera na boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if corr else '') + aqui + ")"
                  + f" · `masmorra.py esperar` ({_lances(K.CUSTO['esperar'])}, escondido) · `masmorra.py recuar` ({'sai' if __import__('sombra').na_saida(E, d, pid) else 'volta'} sem ser visto)")
     else:
         pas = corr and enc.get('surpresa') != 'A' and enc.get('onde', enc['sala']) == d['sala'] and _sala(E, enc['sala']).get('largura') != 1
-        L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + ") · `masmorra.py recuar` (" + ('sai da masmorra' if __import__('sombra').na_saida(E, d, pid) else 'volta à sala de onde veio') + "; " + ('os mortos são lentos: não vão atrás' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
+        L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + aqui + ") · `masmorra.py recuar` (" + ('sai da masmorra' if __import__('sombra').na_saida(E, d, pid) else 'volta à sala de onde veio') + "; " + ('os mortos são lentos: não vão atrás' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
     L += __import__('sombra').diante(E, pid, d)      # (a equipe, sombra) quem ficaria na frente na boca, e o que dá para fazer ali sem ser visto, com a chance
     return [_txt(x) for x in L]
 
@@ -682,8 +683,8 @@ def _de_passagem(E, pid, d, sid, onde, L):
 
 
 # ---------- descer ----------
-def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_=None):
-    """a ida: o grupo sai de casa para a masmorra vizinha (os blocos de caminho) e chega à entrada"""
+def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_=None, escondido=False):
+    """a ida: o grupo sai de casa para a masmorra vizinha (os blocos de caminho) e chega à entrada. `escondido`: chega a ela como o `ir SALA escondido` chega à sala (1 lance a mais)"""
     p = estado.presente(E, pid, 'descer'); aqui = p['lugar']
     if (p.get('marca') or {}).get('masmorra') is not None: sys.exit(f"{p['nome']} já está numa descida")
     if isinstance((p.get('marca') or {}).get('caca'), dict): sys.exit(f"{p['nome']} tem uma saída ao ermo aberta: feche-a antes (`caca.py volta`)")
@@ -708,9 +709,9 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
     estado.sem_luta(E)
     for c in g: estado.em_cena(E, c)
     cansados = [x for x in (caca.nao_inteiro(E, c) for c in com) if x]
-    d = dict(masmorra=mid, sala=ent, casa=aqui, desde=estado.agora(E), com=com, ordem=o, lances=0, blocos=0, luz=lz, fase='anda', luta=None, lutas=0, caminho=[ent], encontro=None, armadilha=None,
-             dia=E['relogio']['dia'], treino=[], barulho=False, anterior=None)
-    txt = f"{p['nome']} desce {_a(E, mid)}" + (f", com {_e(_pn(E, c) for c in com)}" if com else '') + (f"; a luz: {_luz_diz(E, lz)}" if lz.get('tipo') else '; sem luz')
+    d = dict(masmorra=mid, sala=ent, casa=aqui, desde=estado.agora(E), com=com, ordem=o, lances=K.CUSTO['escondido'] - K.CUSTO['ir'] if escondido else 0, blocos=0, luz=lz, fase='anda', luta=None, lutas=0, caminho=[ent], encontro=None, armadilha=None,
+             dia=E['relogio']['dia'], treino=list(g) if escondido else [], barulho=False, anterior=None)
+    txt = f"{p['nome']} desce {_a(E, mid)}" + (f", com {_e(_pn(E, c) for c in com)}" if com else '') + (', às escondidas' if escondido else '') + (f"; a luz: {_luz_diz(E, lz)}" if lz.get('tipo') else '; sem luz')
     ef0 = [['pessoa', pid, 'marca.masmorra', 'poe', d]] + [['pessoa', c, 'marca.masmorra', 'poe', dict(de=pid)] for c in com] + efp; mesa = _primeira_descida(E, g, mid, ef0)
     pcL = []; pc = __import__('catalogo').abre_picada(E, pid, mid, _longe(E, mid), com, d, ef0, pcL)      # (a equipe, catálogo) a Picada
     estado.aplica(E, EVENTO, ef0, onde=ent, quem=g, texto=_txt(txt))
@@ -723,7 +724,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
     if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)
     d = json.loads(json.dumps(descida(E['gente'][pid]))); mp = _mapa_ef(E, pid, d, salas_=[ent])
     if mp: estado.aplica(E, EVENTO, mp, onde=ent, quem=g, texto=_txt(f"o grupo chega {_em(E, ent)}, {_de(E, mid)}"))
-    return _entra(E, pid, ent, L)
+    return _entra(E, pid, ent, L, escondido=escondido)      # (a equipe, sombra) antes, a primeira sala só se abria às claras: com gente na escada, quem anda calado não entrava mais
 
 
 def _primeira_descida(E, g, mid, ef):
@@ -1604,7 +1605,7 @@ def sair(E, pid, rola=True):
         if R['fase'] not in ('anda',): return R
         L.append(R['texto'].rsplit('\n', 1)[0]); d = descida(E['gente'][pid])
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
-    if d.get('fase') == 'encontro': sys.exit('há gente à frente: `masmorra.py atacar` ou `recuar` (recuar é o jeito de sair dali)')
+    if d.get('fase') == 'encontro': return __import__('sombra').sai_calado(E, pid, d)      # (a equipe, sombra) com gente à frente: quem não foi visto passa ao largo e sai; senão, a frase
     if d['sala'] != E['lugares'][d['masmorra']].get('entrada') and not __import__('unica_oficio').sai_pela_porta(E, pid, d):      # (a parte 10) a porta riscada leva direto para fora
         R = voltar(E, pid); L.append(R['texto'])
         if R['fase'] != 'anda': R['texto'] = '\n'.join(L); return R
@@ -1667,7 +1668,7 @@ def _agora(E, pid):
     if vai_com(p): return f"foi junto na descida de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}, {_em(E, estado.fora(E, pid) or p['lugar'])}: quem decide é quem comanda"
     if not d: return 'sem descida aberta'
     base = (f"{_em(E, d['sala'])} ({_largura_diz(_sala(E, d['sala']))}), {_de(E, d['masmorra'])}, desde o Dia {d.get('dia')}; {caca._bl(d.get('blocos', 0))} lá dentro; "
-            f"{_lances(d.get('lances', 0))} andados: {_s(K.LANCES_BLOCO - d.get('lances', 0), 'falta', 'faltam')} {K.LANCES_BLOCO - d.get('lances', 0)} para o bloco fechar")
+            f"{_lances(d.get('lances', 0))} {_s(d.get('lances', 0), 'andado', 'andados')}: {_s(K.LANCES_BLOCO - d.get('lances', 0), 'falta', 'faltam')} {K.LANCES_BLOCO - d.get('lances', 0)} para o bloco fechar")
     f = d.get('fase')
     if f == 'encontro': return base + '; HÁ GENTE À FRENTE: ' + __import__('sombra').saida_do_encontro(E, pid, d)      # (a equipe, sombra) visto, não se espera
     if f == 'luta': return base + f"; EM LUTA: `masmorra.py luta \"{p['nome']}: atacar\"`"
@@ -1713,7 +1714,7 @@ def ver(E, pid):
         m = E['lugares'][mid]; mp = ((p.get('marca') or {}).get('mapa') or {}).get(mid) or {}
         x = f"**{m['nome']}**, a {caca._bl(_longe(E, mid))}{__import__('catalogo').picada_diz(E, pid, mid, _longe(E, mid))} [`{mid}`]" + (f": {m['sobre']}" if m.get('sobre') else '') + (f" (o grupo já viu {estado.tantos(len(mp.get('salas') or []), 'sala')} dela)" if mp.get('salas') else '')
         L.append(x.rstrip('.') + '.' + (f" Contam que foi limpa no Dia {m['limpa']['dia']}." if isinstance(m.get('limpa'), dict) else ''))
-    if L: L.append("`masmorra.py descer [MASMORRA] [com=ID,ID] [ordem=ID,ID] [luz=tocha|feitiço|nada] [quem_luz=ID]` (a tocha arde um bloco; a loja a vende)")
+    if L: L.append("`masmorra.py descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,ID] [luz=tocha|feitiço|nada] [quem_luz=ID]` (a tocha arde um bloco; a loja a vende)")
     return [_txt(x) for x in L]
 
 
@@ -2094,8 +2095,8 @@ def main(a=None):
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid) or [f"{E['gente'][pid]['nome']} não tem masmorra vizinha nem descida aberta."])); return
     if pos[0] == 'luz' and not ''.join(pos[1:]).strip(): print(__import__('sombra').que_luz(E, pid)); return      # (a equipe, sombra) sem dizer qual, só mostra: antes, apagava
-    arg = pos[1] if len(pos) > 1 and not (pos[0] == 'descer' and pos[1] == 'porta') else None
-    if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None)
+    arg = next((x for x in pos[1:] if pos[0] != 'descer' or x not in ('porta', 'escondido')), None)
+    if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None, escondido='escondido' in pos[1:])
     elif pos[0] == 'ir':
         if not arg: sys.exit('diga a sala: `masmorra.py ir SALA [escondido]`')
         R = ir(E, pid, arg, escondido='escondido' in pos[2:])

@@ -70,5 +70,5 @@ PALAVRAS = {
         'atacar': (0, ('passagem', 'quebra'), ('inicio',), 'atacar [inicio=longe|perto|colado] [passagem [quebra]]'), 'esperar': (0, (), (), 'esperar'), 'recuar': (0, ('quebra',), (), 'recuar [quebra]'),
         'pegar': (1, (), (), 'pegar [tudo|prata|ITEM]'), 'punhado': (0, (), (), 'punhado'), 'descansar': (1, (), ('vigia',), 'descansar N [vigia=ID]'), 'ordem': (1, (), (), 'ordem ID,ID,...'),
         'luz': (1, (), ('quem_luz',), 'luz tocha|feitiço|nada'), 'voltar': (0, (), (), 'voltar'), 'sair': (0, (), (), 'sair'),
-        'descer': (1, ('porta',), ('com', 'ordem', 'luz', 'quem_luz', 'porta'), 'descer [MASMORRA] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]')},
+        'descer': (1, ('porta', 'escondido'), ('com', 'ordem', 'luz', 'quem_luz', 'porta'), 'descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]')},
     'manha': dict({k: (0, (), (), k) for k in ('multa', 'cepo', 'recado', 'olheiro', 'achado', 'devolve')}, furtar=(9, ('ver',), (), 'furtar [NOME] [ver]'))}
