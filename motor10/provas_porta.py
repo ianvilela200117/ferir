@@ -201,7 +201,7 @@ def pt3():
         if len(vez) == 2: break
     feitas = mortes = 0; promessa = []; erros = []
     for r in range(6 if vez else 0):
-        E, pid, mid = copy.deepcopy(vez[r % len(vez)]); m = missoes.todas(E)[mid]; p0 = prata(E); promessa.append(1 - (1 - m['briga'][1]) ** m['n']); s = diz(missoes.toma, E, pid, mid)
+        E, pid, mid = copy.deepcopy(vez[r % len(vez)]); E['relogio']['semente'] = f"{E['relogio']['semente']}|{r}"; m = missoes.todas(E)[mid]; p0 = prata(E); promessa.append(1 - (1 - m['briga'][1]) ** m['n']); s = diz(missoes.toma, E, pid, mid)
         if f"caca.py sair {m['ermo']} alvo={m['alvo']}" not in s or 'você vence' not in s or 'morre em' not in s or 'caca.py deixar' not in s: erros.append('ao tomar, a mesa não disse o comando e a conta da briga')
         if not recusa(missoes.entrega, E, pid, mid): erros.append('entregou sem caçar')
         feito = lambda: missoes.confere(E, mid, pid)[0]; _caca_ate(E, pid, m['ermo'], m['alvo'], feito)
@@ -232,7 +232,7 @@ def pt3():
         if i % 2: ef.append(['pessoa', porta._m(E, pid)['criou'], 'lugar', 'poe', longe])      # e, em metade deles, sem a casa de quem o criou (a paga em casa só vale a quem não tem onde ficar)
         estado.aplica(E, 'mestre', [x for x in ef if x[-1] != 0], texto='a prova: um lugar sem uma moeda')
         mid = porta.cria_perto(E, pid, lid); m = missoes.todas(E).get(mid) or {}
-        if mid: R[f'{BERCO[i]}: num lugar sem uma moeda, a missão paga sem prata, e o quadro diz com quê'] = bool(m.get('troca')) and m['paga'] == 0 and porta.paga_diz(E, m) in '\n'.join(missoes.mesa(E))
+        if mid: R[f"{BERCO[i]}: num lugar sem uma moeda, a missão paga sem prata (ou paga quem recebe, noutra vila), e o quadro diz com quê"] = (bool(m.get('troca')) and m['paga'] == 0 or bool(m.get('leva')) and E['gente'][m['de']]['lugar'] != lid and int(E['gente'][m['de']]['moedas'] * P.BOLSA) >= m['paga']) and porta.paga_diz(E, m) in '\n'.join(missoes.mesa(E))
         for s in range(16):
             quem, t = porta._troca(E, lid, pid, 12, ('taverneiro', 'lavrador'), random.Random(s))
             if not t or t['k'] in tipos: continue
