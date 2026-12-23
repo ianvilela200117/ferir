@@ -147,11 +147,12 @@ def _pedido(E, pid, pos, op):
         if para in K.ESTORVOS and tam != 'médio': sys.exit(f'tirar um estorvo da cena é do médio ({K.TAMANHOS["médio"]["mana"]} de Mana, contra {K.TAMANHOS["médio"]["contra"]})')
     faz = K.ESTORVOS.get(para) or K.CAMPOS.get(para)
     if faz and c not in faz: sys.exit(f"{K.COISA_DIZ[c]} não faz isso ({para}): quem faz é {_e(faz)}")
-    if para == 'luz' and tam == 'grande' and not _escuro(E, pid): sys.exit('não está escuro, nem vai estar no próximo bloco: a luz não muda essa luta')
-    if para == 'limpo':
-        import ceu; lid = estado.onde(E, pid); ag = estado.agora(E); qs = [ceu.nome(E, lid, x, pid) for x in (ag, ag + 1)]
-        if not qs[0]: sys.exit('aqui não há céu a limpar (é debaixo da terra)')
-        if all(q == 'limpo' for q in qs): sys.exit('o céu já está limpo, neste bloco e no próximo')
+    import ceu; ag = estado.agora(E); b = ceu._bloco(E, pid); enc = b != ag; ts = (b,) if enc else (ag, ag + 1)      # com um bicho (ou um bando) à frente, a próxima luta é a dele, no bloco em que apareceu
+    if para == 'luz' and tam == 'grande' and not (b % M.BLOCOS_DIA in M.ESCUROS if enc else _escuro(E, pid)): sys.exit('a luta deste encontro não é no escuro: a luz não a muda' if enc else 'não está escuro, nem vai estar no próximo bloco: a luz não muda essa luta')
+    if para in K.CAMPOS and para != 'luz':
+        import tabelas_ceu; qs = [ceu.nome(E, estado.onde(E, pid), x, pid) for x in ts]
+        if para == 'limpo' and not qs[0]: sys.exit('aqui não há céu a limpar (é debaixo da terra)')
+        if all(q == para for q in qs): sys.exit(f"o céu {'da luta deste encontro ' if enc else ''}já está {tabelas_ceu.DIZ[para]}{'' if enc else ', neste bloco e no próximo'}: o improviso não mudaria nada")
     motivo, v = _recusa(frase) if para != 'fato' else (None, None)      # a verdade não cria nada: pergunta-se o que se quiser
     if v: sys.exit(f'{motivo}. (Pegou pela palavra "{v}": se não é isso que ele quer ganhar, diga de outro jeito.)')
     # quem recebe, e contra quem
@@ -367,6 +368,12 @@ def falou(E, pid, c):
 
 def na_fuga(E, pid): return sum(v for _, v in _somas(E, E['gente'][pid], 'fuga'))      # (unica_gente.foge) o que ele tira do número de quem vem atrás (o texto e o dado leem do mesmo lugar)
 def fugiu(E, pid): usou(E, pid, _somas(E, E['gente'][pid], 'fuga'))                      # (viagem.fugir, caca.fugir) o teste de fuga rolou
+
+
+def na_proxima(E, pid):
+    """(ceu._da_luta) o que o improviso grande de pé põe no lugar do céu na próxima luta dele ('neblina', 'lama', 'luz', 'limpo'), ou None: o dele, ou o de quem caça ou viaja com ele"""
+    a = E['gente'][pid].get('marca') or {}; s = a.get('caca') or a.get('viagem'); com = (s.get('com') or []) if isinstance(s, dict) else []
+    return next((m['para'] for x in [pid] + [y for y in com if y in E['gente']] for m in [de_pe(E, E['gente'][x])] if m and m['para'] in K.CAMPOS), None)
 
 
 def na_luta(E, ids, tempo, c, bloco, longe):

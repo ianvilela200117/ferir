@@ -125,6 +125,20 @@ def ce3():
         with ceu_de(lambda t: antes if t == ag - 1 else agora):
             marca(E, pid, **enc); x = ceu.no_alto(E); tempo = []; c = ceu.na_luta(E, dict(A=[{'id': pid}], B=[], inicio='longe'), tempo); so = '\n'.join(x.split('\n')[1:])
             R[f'{antes} no encontro e {agora} depois: a MESA diz o da luta'] = c['q'] == antes and diz in x and diz in ato.ultima_linha(E, pid) and K.DIZ[antes] in ceu.no_encontro(E, pid) and ((T.TEMPO.get(antes) or {}).get('tiro', 0) == 0) == (so == '') and 'agora' not in so and 'esperar' not in so; marca(E, pid, caca=None)
+    # (a conferência) com um improviso grande de pé, a MESA diz a luta que vai abrir, e não o céu que ele tirou dela; com a luta já aberta, cala: o quadro dela tem o tempo dela
+    arq, a = mundo('caça'); eu(arq)['marca'] = {}; troca = {}
+    for q in ('limpo', 'neblina', 'lama', 'luz', None):
+        for bl in (2, 5):
+            for perto in (False, True):
+                F = copy.deepcopy(arq); F['relogio']['bloco'] = bl; F['turno']['lutas'] = []; ag = estado.agora(F)
+                with ceu_de(lambda t: 'chuva' if t == ag - perto else 'vento'):
+                    if perto: marca(F, a, caca=dict(fase='encontro', ermo=F['gente'][a]['lugar'], casa=F['gente'][a]['lugar']))
+                    if q: ganho(F, a, q, 0)
+                    x = ceu.linha(F, a); y = ceu.no_encontro(F, a); z = ceu.curto(F, a); S, _ = abre(F, a, 'longe', **(dict(luz=(bl - 1) not in M.ESCUROS) if perto else {})); vale_ = next((v for v in S['tempo'] if v != 'escuro'), 'limpo')
+                    diz = {'chuva': '−4 no tiro.', 'neblina': '−4 no tiro nas 2', 'lama': '1 casa por ação', 'limpo': None}[vale_]
+                    troca[q, bl, perto] = (diz in x if diz else x == '') and ('além do escuro' in x) == ('escuro' in S['tempo'] and bool(diz)) and ('improvisou' in x) == (q in ('neblina', 'lama')) and ('esperar' in x) <= (q in (None, 'luz') and not perto) \
+                        and (not perto or f'{K.DIZ[vale_]}' in y and f'na luta deste encontro: {K.DIZ[vale_]}' in z) and (perto or 'na luta deste' not in z) and ceu.linha(F, a) == ''
+    R[f'com o improviso de pé, a MESA diz a luta que abre: {len(troca)} casos'] = all(troca.values()) and len(troca) == 20
     return _fim('CE3 ONDE VALE', R)
 
 
@@ -210,13 +224,14 @@ def ce7():
             elif molde == 'forja' or q == 'limpo': R[f'{molde}, {q}: não sente, não lê'] = dois == ''
     E, pid = mundo('caça'); eu(E)['vicios'] = ['olho_vento']      # o olho que mede o vento: a mesa diz o número dele, que é o do dado
     for q in ('chuva', 'vento'):
+        E['turno']['lutas'] = []
         with ceu_de(q): x = ceu.no_alto(E); S, _ = abre(E, pid)
         a, b = S['L'][0], S['L'][1]; v = T.TEMPO[q]['tiro'] + luta._dons_golpe(S, a, b, luta.arma_de(S, a), None, True); R[f'{q}, com o olho que mede o vento: {v} no tiro'] = v == T.TEMPO[q]['tiro'] + 1 and f"−{-v} no tiro" in x
-    eu(E)['feiticos'] = ['seta']; eu(E)['tradicao'] = 'arcano'
+    eu(E)['feiticos'] = ['seta']; eu(E)['tradicao'] = 'arcano'; E['turno']['lutas'] = []
     with ceu_de('chuva'): R['e o feitiço mirado dele leva o cheio'] = '−3 no tiro e −4 no feitiço mirado' in ceu.no_alto(E)
     E, pid = mundo('guarda'); eu(E)['habilidades'] = {'lamina_vento': dict(grau=1)}      # (a conferência) a Arte que voa da lâmina se mira como um tiro: a linha a diz, com o número do dado
     with ceu_de('chuva'): x = ceu.no_alto(E); S, _ = abre(E, pid)
-    R['a Arte que voa também lê o seu número'] = f"−{-magia.mira(S, S['L'][0], S['L'][1], False)} na Arte que voa (a Lâmina de Vento)" in x; eu(E)['habilidades'] = {}
+    R['a Arte que voa também lê o seu número'] = f"−{-magia.mira(S, S['L'][0], S['L'][1], False)} na Arte que voa (a Lâmina de Vento)" in x; eu(E)['habilidades'] = {}; E['turno']['lutas'] = []
     with ceu_de('chuva'): R['e sem ela o guarda não lê nada'] = '\n' not in ceu.no_alto(E)
     E, pid = mundo('caça'); es, (sai, vai) = next((k, l['ponta']) for k, l in E['lugares'].items() if l.get('tipo') == 'estrada'); marca(E, pid, viagem=dict(fase='anda', estrada=es, feitos=2, longe=2, sai=sai, para=vai, com=[]))
     with ceu_de('chuva'): x = quieto(viagem.chega, E, pid)
@@ -447,7 +462,15 @@ def im6():
     with ceu_de('limpo'):
         ganho(E, pid, 'luz', 0); S, t = abre(E, pid); R['a luz tira o escuro da noite'] = S['tempo'] == [] and not tem(); S, t = abre(E, pid); R['só dessa luta'] = S['tempo'] == ['escuro']; E['relogio']['bloco'] = 3; ganho(E, pid, 'luz', 0); S, t = abre(E, pid); R['a luz numa luta de dia não se gasta'] = S['tempo'] == [] and tem() and 'fez' not in S['ceu']; ganho(E, pid, 'limpo', 0); S, t = abre(E, pid); R['nem o céu limpo, com o céu limpo'] = tem(); marca(E, pid, improviso=None); E['relogio']['bloco'] = 5
         ganho(E, pid, 'neblina', 0); S, t = abre(E, pid, masmorra=next(k for k, l in E['lugares'].items() if l.get('tipo') == 'masmorra'), tempo=['escuro']); R['e vale na masmorra'] = sorted(S['tempo']) == ['escuro', 'neblina']
-    marca(E, pid, improviso=dict(t=estado.agora(E) - 2, para='luz', soma=0, coisa='luz')); S, t = abre(E, pid, teto=True); R['o que venceu não vale'] = S['tempo'] == ['escuro']; R['o estado inteiro'] = not estado.valida(E); return _fim('IM6 A PRÓXIMA LUTA', R)
+    marca(E, pid, improviso=dict(t=estado.agora(E) - 2, para='luz', soma=0, coisa='luz')); S, t = abre(E, pid, teto=True); R['o que venceu não vale'] = S['tempo'] == ['escuro']; R['o estado inteiro'] = not estado.valida(E)
+    # (a conferência) com o bicho à frente, "a próxima luta" é a dele: o que já é assim no bloco em que ele apareceu se recusa sem gastar, e o que não é se deixa fazer
+    E, pid = mundo('torre'); lug = E['gente'][pid]['lugar']
+    for bl, antes, agora, coisa, para, diz in ((2, 'chuva', 'limpo', 'ar', 'limpo', None), (2, 'limpo', 'chuva', 'ar', 'limpo', 'já está limpo'), (1, 'limpo', 'limpo', 'luz', 'luz', None), (5, 'limpo', 'limpo', 'luz', 'luz', 'não é no escuro'), (2, 'neblina', 'limpo', 'ar', 'neblina', 'já está neblina'), (2, 'limpo', 'neblina', 'ar', 'neblina', None)):
+        F = copy.deepcopy(E); F['relogio']['bloco'] = bl; ag = estado.agora(F); marca(F, pid, caca=dict(fase='encontro', ermo=lug, casa=lug))
+        with ceu_de(lambda t: antes if t == ag - 1 else agora): r = recusa(improviso.comando, F, pid, [coisa, 'grande', para, 'muda o ar'], {})
+        R[f'no encontro, {para}: a luta dele tem {antes}, agora {agora}, bloco {bl}'] = r is None if diz is None else diz in (r or '')
+    with ceu_de('neblina'): R['e sem encontro, a neblina na neblina também se recusa'] = 'já está neblina' in (recusa(improviso.comando, E, pid, ['ar', 'grande', 'neblina', 'muda o ar'], {}) or '')
+    return _fim('IM6 A PRÓXIMA LUTA', R)
 
 
 def im7():
