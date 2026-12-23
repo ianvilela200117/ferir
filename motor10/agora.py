@@ -244,7 +244,7 @@ def _unicas(S, f):
         ou = [x for x in a.get('ou') or [] if x]; od = a.get('ordem', ''); exata = od != a.get('forma') or not any(c.isupper() for c in od.replace('|', ' ').split(' ', 2)[-1] if c.isalpha()) and '|' not in od and '[' not in od
         if a.get('pode', True) and not exata:               # a que pede uma palavra que só o jogador sabe (um nome, uma técnica, um frasco): a forma, com as maiúsculas a trocar
             out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz=f"`{od}` {nm} (troque as maiúsculas)" + (f': {faz}' if faz else '') + (f' · {preco}' if preco else ''), preco='', pode=True, porque='', pronta=True, unica=True)); continue
-        out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem=od, faz=faz + (f" (em vez de {a['como']}, serve também: {', '.join(ou)})" if ou and a.get('como') else f" (serve também com: {', '.join(ou)})" if ou else ''), preco=preco, pode=bool(a.get('pode', True)), porque=a.get('porque', ''), unica=True))
+        out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem=od, faz=faz + (f" (em vez de {a['como']}, serve também: {', '.join(ou)})" if ou and a.get('como') else f" (serve também com: {', '.join(ou)})" if ou else ''), preco=preco, pode=bool(a.get('pode', True)), porque=a.get('porque', ''), unica=True, veio=a.get('veio', '')))
     return out
 
 
