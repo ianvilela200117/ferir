@@ -130,7 +130,7 @@ _ATO = {**dict.fromkeys(('bate', 'vem_bate', 'levanta_bate'), 'golpe'), **dict.f
 
 
 def le3(n):
-    tot = ato = quem = ditos = 0; por = {}; R = {}; q = max(3, n // 12); era = luta._decide
+    tot = ato = quem = ditos = 0; por = {}; R = {}; q = max(4, n // 12); era = luta._decide
     for nome, faz in GRUPOS.items():
         t0 = a0 = q0 = d0 = 0
         for s in range(q):
@@ -211,6 +211,12 @@ def le5(n):
     D = anda(n); b, t = sorted(D['bytes']), sorted(D['tempo']); p = len(b)
     ps = {g: _passos([heroi('torre', 0)] + [homem(f'Um{i}', controla=i < c) for i in range(a)], criaturas.bando('goblin', n=e)) for g, a, c, e in ((2, 0, 0, 1), (4, 0, 0, 3), (8, 2, 0, 5), (10, 3, 2, 6), (16, 5, 0, 10))}
     R = {f'a parada ensaia o mesmo tanto na luta de dois e na de dezesseis ({ps})': max(ps.values()) <= 1.5 * TL.TURNOS, f'cabe em {TL.TELA} bytes': b[-1] <= TL.TELA, 'de três a dez linhas de ordem': min(D['linhas']) >= 3 and max(D['linhas']) <= 10, 'menos de um segundo, em média': sum(t) / p < 1.0}
+    # com o registro cada vez maior: a tela encolhe até caber, a saída nunca some, e nenhuma ordem se perde calada
+    _semeia(6); S = abre([heroi(), homem('Ana')], CONTRA['dois goblins'](), 'colado'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); X = leitura.esquece(S); ler = leitura.le(S, X); b_ = [leitura._bloco(S, f, X, 1)]; todas = {o['ordem'] for o in b_[0]['ops']}; cortou = 0; mau = []
+    for gasto in range(0, 2600, 10):
+        t_ = leitura._cabe(S, b_, ler, gasto); tela = '\n'.join(t_); ls = [l for l in t_ if l.startswith(('  `', '  também'))]; mais = re.search(r'e mais (\d+)$', ls[-1]); fora = int(mais.group(1)) if mais else 0; cortou += bool(fora); escritas = {re.findall(r'`([^`]+)`', l)[0] for l in ls if l.startswith('  `')} | {x for l in ls if l.startswith('  também') for x in re.findall(r'`([^`]+)`', l)}
+        if len(todas - escritas) != fora or not {'recuar', 'fugir'} <= escritas or sum(l.startswith('  `') for l in ls) < 3 or fora and gasto + len(tela.encode()) > TL.TELA: mau.append(gasto)
+    R[f'com o registro crescendo, encolhe sem perder ordem calada (e a linha "também" se corta em {cortou} de 260 tamanhos)' + (f' (mal em {mau[:4]})' if mau else '')] = not mau and cortou > 0
     return _fim('LE5 A TELA DO CELULAR: o registro, o quadro e as ordens', R, f"a parada tem {sum(b) // p} bytes em média, e a maior {b[-1]}; de {min(D['linhas'])} a {max(D['linhas'])} linhas de ordem; {sum(t) / p:.2f} s de processador em média, 90% em até {t[int(p * 0.9)]:.2f} s")
 
 

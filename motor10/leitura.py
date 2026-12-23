@@ -15,10 +15,10 @@ leitura. E a cópia ESQUECE o que o jogador ainda não viu (o `esquece`): a téc
 sabe que tem. O corpo, a arma e a armadura estão à vista. Assim a tela é a MESMA quer ele esconda alguma coisa, quer não: quem lê a conta não descobre nada por ela, e às vezes ela erra por isso.
 A CONTA é a do próprio motor: cada ordem é tocada muitas vezes na cópia, com os mesmos dados para todas, até ser de novo a vez dele; não há fórmula à parte que envelheça quando uma regra mudar. E
 nada aqui conhece ordem pelo nome: o que estiver no agora.opcoes (a técnica nova, o gesto, o feitiço cheio) entra na conta e na tela sozinho."""
-import collections, contextlib, json, pickle, random, re, sys
+import collections, contextlib, json, os, pickle, random, re, sys
 import tabelas as T, tabelas_leitura as TL
 
-LIGADA = True               # o banco desliga, para provar que a luta é a mesma com e sem ela
+LIGADA = not os.environ.get('MOTOR10_SEM_LEITURA')      # o banco desliga, para provar que a luta é a mesma com e sem ela; e a bateria inteira anda depressa com MOTOR10_SEM_LEITURA=1 (cada tela custa meio segundo de ensaio)
 
 
 def _lt(): import luta; return luta
@@ -267,7 +267,7 @@ def _voce(S, f): return 'você' if f.get('jogador') or len(_meus(S)) == 1 else f
 
 
 def diz_conta(o, com_outros=False, quem='você'):
-    """a conta de uma ordem, na tela: "tira uns 30, leva uns 20; acaba com um: 4 em 10"; '' sem conta. A que devolve vida o diz primeiro, e aí o que ele leva é o que os golpes tiram, sem descontar; a que não
+    """a conta de uma ordem, na tela: "tira uns 30, leva uns 20; um a menos: 4 em 10"; '' sem conta. A que devolve vida o diz primeiro, e aí o que ele leva é o que os golpes tiram, sem descontar; a que não
     é de ferir (`so_leva`: recuar, tomar fôlego) não conta o que não tira; a que só sai na vez que vem (o feitiço longo), diz; com aliado de pé, diz também o que eles levam"""
     c = o.get('conta')
     if not c: return ''
@@ -276,7 +276,7 @@ def diz_conta(o, com_outros=False, quem='você'):
     if not ((o.get('so_leva') or cura) and tira < TL.ARREDONDA / 2): out.append((f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada') + (' (sai na próxima vez)' if c['longo'] > n / 2 else ''))
     out.append(f'recupera {_uns(-leva)}' if leva <= -TL.ARREDONDA / 2 else f'leva {_uns(leva)}' if leva >= 0.5 else 'não leva nada')
     if com_outros and seus >= TL.ARREDONDA / 2: out.append(f'os seus levam {_uns(seus)}')
-    return '; '.join([', '.join(out)] + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'acaba com um'), ('abre', 'deixa um aberto'), ('cai', f'{quem} cai')) if dez(k) >= TL.EM_DEZ[k]])
+    return '; '.join([', '.join(out)] + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'um a menos'), ('abre', 'deixa um aberto'), ('cai', f'{quem} cai')) if dez(k) >= TL.EM_DEZ[k]])
 
 
 def difere(a, b):
@@ -533,10 +533,10 @@ def _linha(o, n, com_outros=False, quem='você', cima=None):
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {o['nome']}" if o['nome'] else '') + (f': {x}' if x else '')
 
 
-def cabeca(S, f, ops):
-    """a linha de cima das ordens de alguém: como se escreve, o que ele faz sem ordem nova, e o que sai uma vez só (a ordem de magia e a Arte não ficam: com `sempre`, sim)"""
+def cabeca(S, f, ops, curta=False):
+    """a linha de cima das ordens de alguém: como se escreve, o que ele faz sem ordem nova, e o que sai uma vez só (a ordem de magia e a Arte não ficam: com `sempre`, sim; a `curta` cala isto)"""
     L = _lt(); H = _hb().H; q = [nm for nm, tem in (('o feitiço', any(str(o.get('ordem')).startswith('lancar ') for o in ops)), ('a Arte', any(o.get('k') in H.ARTES for o in ops))) if tem]
-    uma = f"; {' e '.join(q)} {'saem' if len(q) > 1 else 'sai'} uma vez, e com `sempre` no fim {'seguem' if len(q) > 1 else 'segue'}" if q else ''; era = S['ordens'].get(f['nome']); era = era if isinstance(era, dict) else None; pos = (era or {}).get('postura') or f.get('postura')
+    uma = f"; {' e '.join(q)} {'saem' if len(q) > 1 else 'sai'} uma vez, e com `sempre` no fim {'seguem' if len(q) > 1 else 'segue'}" if q and not curta else ''; era = S['ordens'].get(f['nome']); era = era if isinstance(era, dict) else None; pos = (era or {}).get('postura') or f.get('postura')
     mg = _mg(); segura = not era and S.get('magia') and hasattr(mg, 'sem_ordem') and mg.de_longe(S, f)      # (com a regra da MAGIA junto: quem luta de longe e está sem ordem não vai para cima, segura e pergunta)
     segue = 'segura e pergunta' if segura else 'ataca' if not era else 'vale a de antes' if era.get('acao') == 'unica' else f"segue `{L._escrita(era)}{' ' + pos if pos not in (None, 'firme') else ''}`"
     return f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, {segue}{uma}):"
@@ -573,7 +573,7 @@ def _bloco(S, f, X, reparte):
     A = _ag(); HB = _hb(); L = _lt(); ops = conta(S, f, opcoes(S, f), X, reparte=reparte); w = L.arma_de(S, f); saidas, outras = arruma(S, f, ops)
     soz = [A._nm(HB.nome(k)) for k in (f.get('hab') or {}) if k in A.SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or HB.H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []
     prontas = [o for o in ops if o.get('pronta') and o['pode'] and o['faz']]; soz += [_corta(o['faz'].split(':')[0], 70) for o in prontas if not o['faz'].startswith('`')]
-    return dict(f=f, cab=cabeca(S, f, ops), saidas=saidas, ops=saidas + outras, forma=[_corta(o['faz'], 60) for o in prontas if o['faz'].startswith('`')], soz=soz, max=max(TL.MINIMO, TL.LINHAS // reparte),
+    return dict(f=f, cab=cabeca(S, f, ops), curto=cabeca(S, f, ops, True), saidas=saidas, ops=saidas + outras, forma=[_corta(o['faz'], 60) for o in prontas if o['faz'].startswith('`')], soz=soz, max=max(TL.MINIMO, TL.LINHAS // reparte),
                 nao=[f"{o['nome'] or '`' + o['ordem'] + '`'}, {_corta(o['porque'] or 'a luta não deixa', 60)}" for o in ops if not o['pode'] and not o.get('so_aperto')])
 
 
@@ -585,35 +585,43 @@ def _agiu(S, f):
     return f"  ({f['nome']} já agiu nesta rodada: a ordem vale na próxima" + (f"; antes dela ainda age{'m' if len(antes) > 1 else ''} {_junta(antes)}" if antes else '') + ')'
 
 
-def _desenha(S, blocos, ler, n, m):
-    """a tela com o texto do que a ordem faz em n letras e m linhas de ordem por comandado"""
+def _desenha(S, blocos, ler, n, m, passa=0):
+    """a tela com o texto do que a ordem faz em n letras e m linhas de ordem por comandado. `passa`: os bytes que ainda sobram com tudo encolhido: a linha "também" perde as ordens que menos rendem (as saídas,
+    nunca) e diz quantas"""
     L = _lt(); out = [ler] if ler else []; com_outros = len(L.de_pe(S, 'A')) > 1
     if S['r'] == 0: out.append('(tira e leva: a média até você poder mandar de novo, sem contar o que eles ainda não mostraram)')
     for b in blocos:
         q = min(m, b['max']); s = min(len(b['saidas']), q - (1 if q < 5 else 2)); outras = b['ops'][len(b['saidas']):]; s = min(len(b['saidas']), max(s, q - len(outras)))      # no aperto, as saídas não tomam a tela inteira: sobra lugar para lutar
-        mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab']); ag = _agiu(S, b['f'])
+        mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n else b['curto']); ag = _agiu(S, b['f'])
         if ag: out.append(ag)
         quem = _voce(S, b['f']); cs = [None] + [diz_conta(o, com_outros, quem) for o in mostra]; out += [_linha(o, n, com_outros, quem, c) for o, c in zip(mostra, cs)]
-        tambem = [f"`{o['ordem']}`" + (f" ({pct(o['chance'])})" if o.get('chance') is not None else '') for o in resto] + b['forma']
-        if tambem: out.append('  também: ' + ' · '.join(tambem))
+        tambem = [(f"`{o['ordem']}`" + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
+        while passa and tam() > cabe and not all(s for _, s in tambem): tambem.pop(max(i for i, (_, s) in enumerate(tambem) if not s)); foram += 1
+        if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
         if b['nao'] and n: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
         if b['soz'] and n: out.append('  valem sozinhas: ' + _corta(' · '.join(b['soz']), TL.SOZINHAS_BYTES))
     if n and any(not a.get('controla') and a['papel'] != 'guarda' for a in L.de_pe(S, 'A')): out.append('  os outros: `grupo: atacar` · `grupo: segurar` · `grupo: recuar`')
     return out
 
 
-def _monta(S, ja=()):
-    """a tela inteira (o registro do que houve, o quadro e isto) cabe no celular: o texto encolhe, depois as linhas, até caber, e nunca ficam menos de três ordens; a que não coube vai na linha "também" com a
-    ordem exata"""
-    meus = _meus(S)
-    if not meus or S.get('fim'): return []
-    X = esquece(S); ler = le(S, X); blocos = [_bloco(S, f, X, len(meus)) for f in meus]; blocos = [b for b in blocos if b['ops'] or b['nao'] or b['soz']]
-    gasto = len(('\n'.join(list(S.get('log') or []) + list(ja))).encode()) + TL.RODAPE; tam = lambda x: len('\n'.join(x).encode()); out = []
+def _cabe(S, blocos, ler, gasto):
+    """a tela que cabe no que sobra dos bytes do celular (`gasto`: o que o registro e o quadro já tomaram): o texto encolhe, depois as linhas, até caber, e nunca ficam menos de três ordens; a que não coube vai na
+    linha "também" com a ordem exata. As ordens só saem dessa linha se é isso que faz a tela caber"""
+    tam = lambda x: len('\n'.join(x).encode()); out = []
     for n, menos in zip(TL.TEXTO, TL.TEXTO_LINHAS):          # encolhe primeiro o texto, e só depois tira linhas
         for m in range(TL.LINHAS, menos - 1, -1):
             out = _desenha(S, blocos, ler, n, m)
             if gasto + tam(out) <= TL.TELA: return out
-    return out
+    curto = _desenha(S, blocos, ler, 0, TL.MINIMO, gasto + tam(out) - TL.TELA)
+    return curto if gasto + tam(curto) <= TL.TELA else out
+
+
+def _monta(S, ja=()):
+    """a tela inteira: o registro do que houve e o quadro (que já estão escritos), e embaixo o que eles vão fazer e as ordens de cada um que o jogador comanda"""
+    meus = _meus(S)
+    if not meus or S.get('fim'): return []
+    X = esquece(S); ler = le(S, X); blocos = [_bloco(S, f, X, len(meus)) for f in meus]; blocos = [b for b in blocos if b['ops'] or b['nao'] or b['soz']]
+    return _cabe(S, blocos, ler, len(('\n'.join(list(S.get('log') or []) + list(ja))).encode()) + TL.RODAPE + 3)      # (3: as linhas em branco entre o registro, o quadro e isto)
 
 
 def linhas(S, ja=()):
@@ -634,7 +642,7 @@ def inteira(S, nome=None):
 
 
 if __name__ == '__main__':
-    import os, estado
+    import estado
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     arq = next((x for x in (a[0], estado.arq_abre(a[0]), os.path.join(estado.pasta(), 'lutas', a[0])) if os.path.exists(x)), None) or sys.exit(f'não há a luta "{a[0]}"')

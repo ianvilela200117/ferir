@@ -12,10 +12,12 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
   - É o ato que mais saiu em 24 ensaios. Diz em quem, se é na mesma pessoa em 7 de cada 10; senão, "em um de vocês". Quem faz a mesma coisa vem junto, e do sexto grupo em diante é "e mais N".
   - Lê-se quem está a até 4 casas; de mais longe, só quem tem Percepção 60 ou mais. No escuro (de quem não vê nele) e na neblina, só quem está colado.
   - De quem tem Mana e ainda não lançou nada, a mesa diz que ele guarda um feitiço, e não qual.
-- **A conta na ordem:** "tira uns 30, leva uns 20". É a média do que acontece até ele poder mandar de novo (o turno dele e o dos outros), ensaiada pelo próprio motor e arredondada de 5 em 5. Com aliado de pé: "os seus levam uns 15". Quando vale dizer: "acaba com um: 3 em 10", "deixa um aberto: 2 em 10" (no chão, tonto, preso ou sem fôlego), "você cai: 1 em 10". O que não é dano (a cura, o escudo, a postura, o preço) vai escrito ao lado.
+- **A conta na ordem:** "tira uns 30, leva uns 20". É a média do que acontece até ele poder mandar de novo (o turno dele e o dos outros), ensaiada pelo próprio motor e arredondada de 5 em 5. Com aliado de pé: "os seus levam uns 15". Quando vale dizer: "um a menos: 3 em 10" (um deles cai, morre, foge ou se rende), "deixa um aberto: 2 em 10" (no chão, tonto, preso ou sem fôlego), "você cai: 1 em 10". O que não é dano (o escudo, a postura, o preço) vai escrito ao lado.
+  - O que devolve vida diz quanto: "devolve uns 25, leva uns 35" (aí, o que ele leva é o que os golpes tiram, sem descontar a cura).
+  - O feitiço longo só sai no começo da vez que vem. A conta dele vai até ali, com o risco de o perder no caminho, e a linha avisa: "tira uns 40 (sai na próxima vez)".
   - Cada ordem da tela se ensaia até 100 vezes. Na luta de muita gente, menos (nunca menos de 16), e a conta erra mais: a parada custa o mesmo na luta de dois e na de dezesseis. Quem tem o Olho de Luta vê duas voltas.
 - **Sempre pode.** O que toda pessoa sempre pôde mandar, e a mesa não mostrava: `atacar ALVO` · `atacar ALVO agressiva` · `atacar` o mais ferido ao alcance · `segurar` (com o inimigo ainda longe) · `folego` (abaixo da metade) · `guardar NOME` (o ferido colado) · `recuar` · `fugir` · e, para quem está noutra postura, `firme`. A `defensiva` só aparece quando falta o que escolher: medida, é mau negócio.
-- **No aperto, as saídas vêm primeiro,** a mais segura na frente: fugir, recuar, a poção e o que mais poupar a vida dele, o aliado que cobre (`Ana: guardar Bento`), render-se (não contra bicho). Aperto é ter menos de 40% do PV, ou ir ao chão em 4 de cada 10 ensaios até na melhor ordem de luta.
+- **No aperto, as saídas vêm primeiro,** a mais segura na frente: fugir, recuar, a poção e o que mais devolver ou poupar a vida dele, o aliado que cobre (`Ana: guardar Bento`), render-se (não contra bicho). Aperto é ter menos de 40% do PV, ou ir ao chão em 4 de cada 10 ensaios até na melhor ordem de luta.
 - **A tela do celular.** Até dez linhas de ordem, nunca menos de três. As três que mais rendem vêm primeiro, e pesam diferente entre si. O que não coube vai numa linha só, "também: ...", com a ordem exata. A parada inteira (o registro, o quadro e as ordens) cabe em 2.500 bytes: encolhe o texto, depois as linhas. Só passa disso a luta de muita gente, em que o registro já enche a tela sozinho.
   - O cabeçalho diz o que acontece sem ordem nova: "ataca", "segue `ORDEM`" ou "vale a de antes". O feitiço e a Arte saem uma vez, e com `sempre` no fim seguem.
   - A quem já agiu, a mesa diz que a ordem vale na próxima rodada, e quem ainda age antes dela.
@@ -49,6 +51,8 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
 
 3.20 **O morto não larga a porta.** Na masmorra, o morto não passa de 4 casas da porta por onde se entrou: quem recua dele sai mesmo da luta, a 8 casas (3.15). O vivo vai atrás como sempre.
 
+**Para quem roda a bateria:** cada tela de luta custa uns 0,5 s de processador (os ensaios). Os bancos que jogam muitas lutas parada a parada (`provas_luta_cli.py`, `provas_masmorra.py`, `provas_build.py`) ficam mais lentos; com `MOTOR10_SEM_LEITURA=1` na frente do comando, andam como antes. A luta é a mesma (LE1); só não para na hora da ABERTA, e a tela é a tabela seca (`agora.linhas`). O jogo nunca usa isso.
+
 ## 2. As linhas velhas a trocar (achar pelo texto; o número da linha anda)
 
 - **3.14, o último parágrafo:** "a escolha é do jogador: seguir, recuar, ou render-se" passa a "a escolha é do jogador: seguir, recuar, fugir (3.19) ou render-se".
@@ -70,5 +74,5 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
 
 ```mudancas
 ## A etapa 310 (fora do jogo): a leitura da luta
-- **Por quê:** o jogador: "só há o ataque básico"; em 56% das paradas uma escolha só pesava diferente. **O que entrou:** `leitura.py` e `tabelas_leitura.py`: o que eles vão fazer, a conta em cada ordem, o que sempre pode, a hora em que o outro se abre, a ordem `fugir` com a chance dita antes, o morto que não larga a porta, a tela que cabe em 2.500 bytes. **Mexidos, uma linha em cada:** `luta.py`, `agora.py`, `ato.py`, `magia.py`, `povos.py`. **A luta é a mesma, dado por dado, com e sem a leitura (LE1).** Prova velha mudada de propósito: a BN3 (quem é comandado sempre vê ordens). **Banco:** `provas_leitura.py`, LE1 a LE15.
+- **Por quê:** o jogador: "só há o ataque básico"; em 56% das paradas uma escolha só pesava diferente. **O que entrou:** `leitura.py` e `tabelas_leitura.py`: o que eles vão fazer, a conta em cada ordem, o que sempre pode, a hora em que o outro se abre, a ordem `fugir` com a chance dita antes, o morto que não larga a porta, a tela que cabe em 2.500 bytes. **Mexidos, uma linha por gancho:** `luta.py` (sete), `ato.py` (duas), `magia.py` e `povos.py` (uma em cada). **A luta é a mesma, dado por dado, com e sem a leitura (LE1).** Prova velha mudada de propósito: a BN3 (quem é comandado sempre vê ordens). **Banco:** `provas_leitura.py`, LE1 a LE15.
 ```
