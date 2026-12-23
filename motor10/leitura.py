@@ -91,13 +91,13 @@ def _meus(S): return [f for f in S['L'] if f['lado'] == 'A' and f.get('controla'
 
 # ---------- 1. o que eles vão fazer ----------
 def _nao_le(S, meus, e):
-    """'' se algum dos comandados lê este inimigo daqui; senão por quê: 'longe' ou 'escuro'"""
-    L = _lt(); tp = S['tempo'] or []; por = 'escuro'
+    """'' se algum dos comandados lê este inimigo daqui; senão por quê: 'longe', 'escuro' ou 'neblina'"""
+    L = _lt(); tp = S['tempo'] or []; por = 'escuro'; nevoa = 'neblina' in tp; rala = nevoa and S.get('ceu') and __import__('ceu').casas(S)      # a do céu é mais rala que a do feitiço: nela se lê até as casas de sempre, só o bom olho não vai além
     for f in meus:
         d = L.dist(f, e); ve = L.tem(f, 'vê no escuro') or L._raro(f) == 'olho_gato' and L._dons(f).get('visto') or L._luz(S, f, L.arma_de(S, f)) or L._fdom(f, 'voltou_fundo') and S.get('masmorra') or S.get('coruja') and f.get('coruja_bebeu')
-        breu = 'neblina' in tp or 'escuro' in tp and not ve
-        if d <= (TL.LE_ESCURO if breu else TL.LE_CASAS) or not breu and (f.get('atributos') or {}).get('Percepção', 50) >= TL.LE_PERCEPCAO: return ''
-        if not breu: por = 'longe'
+        cego = 'escuro' in tp and not ve; breu = cego or nevoa and not rala
+        if d <= (TL.LE_ESCURO if breu else TL.LE_CASAS) or not breu and not nevoa and (f.get('atributos') or {}).get('Percepção', 50) >= TL.LE_PERCEPCAO: return ''
+        if not cego: por = 'neblina' if nevoa else 'longe'
     return por
 
 
@@ -173,20 +173,22 @@ def le(S, X=None):
     """O QUE ELES VÃO FAZER, numa linha: o próximo turno de cada inimigo de pé, SE NADA MUDAR (se cada um seguir com a ordem que tem). '' se não há o que ler. Quem faz a mesma coisa na mesma pessoa vem junto"""
     L = _lt(); meus = _meus(S); eles = [e for e in L.de_pe(S, 'B') if not e.get('uni_some')]
     if not meus or not eles or S.get('fim'): return ''
-    X = X or esquece(S); grupos = {}; ditos = {}
+    X = X or esquece(S); grupos = {}; ditos = {}; viu = lambda e: (S.get('mostrou') or {}).get(e['nome']) or []
     for e in eles:
         por = _nao_le(S, meus, e)
         if S['r'] == 0 and S['surpresa'] == 'B': ditos[e['nome']] = ('surpreso', None, None)
         elif por: ditos[e['nome']] = (por, None, None)
-        elif e.get('feiticos') and e.get('mana_max') and not (S.get('mostrou') or {}).get(e['nome']) and not e.get('canaliza'): ditos[e['nome']] = ('guarda', None, None)      # a Mana dele está escrita no quadro: que há feitiço, vê-se; qual, não
+        elif e.get('feiticos') and e.get('mana_max') and not viu(e) and not e.get('canaliza'): ditos[e['nome']] = ('guarda', None, None)      # a Mana dele está escrita no quadro: que há feitiço, vê-se; qual, não
     faltam = [e['nome'] for e in eles if e['nome'] not in ditos]
     if faltam:
         with guardado(): votos = _preve(X, faltam)
         ditos.update({nm: _mais_votado(v) for nm, v in votos.items()})
+        for e in eles:                                      # quem luta de longe (o foco na mão) e só mostrou o que não fere: o ensaio, sem o resto, o punha a bater de cajado
+            if (ditos.get(e['nome']) or ('',))[0] in TL.DE_CAJADO and (e.get('mana') or 0) > 0 and _mg().de_longe(S, dict(e, feiticos=['seta'])) and not any(_mg().TM.FEITICOS[k]['tipo'] == 'dano' for k in viu(e)): ditos[e['nome']] = ('guarda', None, None)
     for e in eles:                                          # o que não se ensaia não se diz
         if ditos.get(e['nome']): grupos.setdefault(ditos[e['nome']], []).append(e['nome'])
     if not grupos: return ''
-    gs = sorted(grupos.items(), key=lambda x: x[0][0] in ('longe', 'escuro')); diz = [f"{_junta(ns)} {TL.ATOS[q[0]][len(ns) > 1].format(a=q[1], q=q[2])}" for q, ns in gs[:TL.LE_LINHAS]]
+    gs = sorted(grupos.items(), key=lambda x: x[0][0] in ('longe', 'escuro', 'neblina')); diz = [f"{_junta(ns)} {TL.ATOS[q[0]][len(ns) > 1].format(a=q[1], q=q[2])}" for q, ns in gs[:TL.LE_LINHAS]]
     if gs[TL.LE_LINHAS:]: diz.append(f'e mais {sum(len(ns) for _, ns in gs[TL.LE_LINHAS:])}')
     return 'O QUE ELES VÃO FAZER (se nada mudar): ' + ' · '.join(diz)
 
@@ -198,7 +200,7 @@ def _ate_ele(Y, g, voltas=1):
     ordem dele; cura, cura_seus: o PV que a ordem devolveu a ele e aos seus; longo: se ela só sai na vez que vem)"""
     L = _lt(); t = g['turnos_n']; fim = t + voltas; abertos = tirou = acabou = 0; eles = [e for e in Y['L'] if e['lado'] != g['lado'] and e['estado'] == 'pe']; fechado = [e for e in eles if not _como_abriu(Y, e)]
     errou = lambda e: e.get('abriu', -1) >= Y['r']; inteiro = [e for e in eles if not errou(e)]      # (com as NOVAS juntas) quem erra na Guarda Fechada fica aberto até a vez dele voltar
-    seus = {o['nome'] for o in Y['L'] if o['lado'] == g['lado'] and o is not g}; vida = lambda: (sum(max(0, e['pv']) for e in eles), sum(e['estado'] != 'pe' for e in eles))
+    seus = {o['nome'] for o in Y['L'] if o['lado'] == g['lado'] and o is not g}
     refez = lambda: (g.get('curado', 0), sum(o.get('curado', 0) for o in Y['L'] if o['nome'] in seus)); cura = cura_seus = 0
     for _ in range(400):
         if Y['fim'] or g['estado'] != 'pe': break
@@ -207,8 +209,10 @@ def _ate_ele(Y, g, voltas=1):
             if Y['fim'] or not Y['fila']: break
         quem = Y['fila'][0]
         if g['turnos_n'] >= fim and quem == g['nome']: break
-        era = g['turnos_n']; antes = vida() if quem in seus else None; tinha = refez() if quem == g['nome'] and era == t else None; L.passo(Y)
-        if antes: p, n = vida(); tirou += antes[0] - p; acabou += n - antes[1]
+        era = g['turnos_n']; antes = [(e, max(0, e['pv']), e['estado'] == 'pe') for e in eles] if seus else (); tinha = refez() if quem == g['nome'] and era == t else None; L.passo(Y)
+        for e, p, inteiro_ in antes:                        # com aliado: o que cada inimigo perde é de quem o feriu por último, na vez de quem for (a riposta, o corte que sangra no fim da rodada); na vez dele, é dele o que nenhum dos seus feriu
+            a = e.get('agressor')
+            if a in seus or a != g['nome'] and quem != g['nome']: tirou += p - max(0, e['pv']); acabou += inteiro_ and e['estado'] != 'pe'
         if tinha: tem = refez(); cura, cura_seus = tem[0] - tinha[0], tem[1] - tinha[1]
         if era == t and g['turnos_n'] > t: abertos = sum(1 for e in fechado if e['estado'] == 'pe' and _como_abriu(Y, e))
     longo = bool(g.get('canaliza')) and g['estado'] == 'pe' and not Y['fim']
@@ -282,10 +286,10 @@ def diz_conta(o, com_outros=False, quem='você'):
     n = c['n']; devolve = (c['cura'] + c['cura_seus']) / n; cura = devolve >= TL.ARREDONDA / 2; tira, leva, seus = c['tira'] / n, (c['leva'] + cura * c['cura']) / n, (c['seus'] + cura * c['cura_seus']) / n; dez = lambda k: round(10 * c[k] / n); out = []
     if cura: out.append(f'devolve {_uns(devolve)}')
     if not ((o.get('so_leva') or cura) and tira < TL.ARREDONDA / 2): out.append((f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada') + (' (sai na próxima vez)' if c['longo'] > n / 2 else ''))
-    out.append(f'recupera {_uns(-leva)}' if leva <= -TL.ARREDONDA / 2 else f'leva {_uns(leva)}' if leva >= 0.5 else 'não leva nada')
+    if leva >= TL.ARREDONDA / 2 or dez('cai') < 2: out.append(f'recupera {_uns(-leva)}' if leva <= -TL.ARREDONDA / 2 else f'leva {_uns(leva)}' if leva >= 0.5 else 'não leva nada')      # (com 2 de PV, "leva quase nada; você cai: 9 em 10" se desdizia)
     if com_outros and seus >= TL.ARREDONDA / 2: out.append(f'os seus levam {_uns(seus)}')
     cai, morre = dez('cai'), dez('morre'); du = c['duelo']; risco = [f'perde o duelo: {cai} em 10'] * (cai >= TL.EM_DEZ['cai']) if du else [f'{quem} morre: {morre} em 10'] if morre and morre >= cai else [f'{quem} cai: {cai} em 10' + (f', morre: {morre} em 10' if morre else '')] if cai >= TL.EM_DEZ['cai'] else []
-    return '; '.join([', '.join(out)] + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'vence o duelo' if du else 'um a menos'), ('abre', 'deixa um aberto')) if dez(k) >= TL.EM_DEZ[k]] + risco)
+    return '; '.join([', '.join(out)] * bool(out) + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'vence o duelo' if du else 'um a menos'), ('abre', 'deixa um aberto')) if dez(k) >= TL.EM_DEZ[k]] + risco)
 
 
 def difere(a, b):
@@ -537,7 +541,8 @@ def _corta(t, n):
     if len(t) <= n: return t
     p = max((t.rfind(s, 0, n + 1) for s in ('. ', ': ', '; ', ', ', ' (', ' e ')), default=-1)
     if p < n // 3: p = t.rfind(' ', 0, n)
-    t = t[:max(p, 0)].rstrip(' .,;:('); return t + '...' if t else ''
+    t = t[:max(p, 0)]; t = t[:t.rfind('(')] if t.count('(') > t.count(')') else t      # (o parêntese que ficou aberto sai inteiro)
+    t = re.sub(r'(?:[ ,;:.(]+(?:[aoe]|[oa]s|uma?|ou|mas|que|se|d[eoa]|n[oa]|em|com|por|para|até|\d+))*[ ,;:.(]*$', '', t); return t + '...' if t else ''      # e a frase não para no "e", no "por 3"
 
 
 def _linha(o, n, com_outros=False, quem='você', cima=None):
@@ -635,7 +640,7 @@ def _monta(S, ja=()):
     meus = _meus(S)
     if not meus or S.get('fim'): return []
     X = esquece(S); ler = le(S, X); blocos = [_bloco(S, f, X, len(meus)) for f in meus]; blocos = [b for b in blocos if b['ops'] or b['nao'] or b['soz']]
-    return _cabe(S, blocos, ler, len(('\n'.join(list(S.get('log') or []) + list(ja))).encode()) + TL.RODAPE + 3)      # (3: as linhas em branco entre o registro, o quadro e isto)
+    return _cabe(S, blocos, ler, len(('\n'.join(list(S.get('log') or []) + list(ja))).encode()) + TL.RODAPE + 3 + S.get('cabecalho', 0))      # (3: as linhas em branco entre o registro, o quadro e isto)
 
 
 def linhas(S, ja=()):
@@ -661,4 +666,5 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     arq = next((x for x in (a[0], estado.arq_abre(a[0]), os.path.join(estado.pasta(), 'lutas', a[0])) if os.path.exists(x)), None) or sys.exit(f'não há a luta "{a[0]}"')
+    if os.path.exists(os.path.join(estado.pasta(), 'relogio.json')): estado.carrega()      # as tranças e os feitiços que este mundo inventou entram no catálogo (a luta gravada só traz a chave deles)
     S_ = json.load(open(arq, encoding='utf-8')); print('esta luta já acabou.' if S_.get('fim') else inteira(S_, a[1] if len(a) > 1 else None))

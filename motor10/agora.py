@@ -38,7 +38,7 @@ def _nm(s): s = s.split(' ', 1)[1] if s.split(' ', 1)[0] in ('o', 'a', 'os', 'as
 
 def recusa(S, f, ordem):
     """por que o luta.ordem recusaria esta ordem agora, ou None. Numa cópia: nem a luta nem o dado mexem"""
-    S2 = dict(S); S2['L'] = copy.deepcopy(S['L']); S2['ordens'] = copy.deepcopy(S['ordens']); S2['log'] = list(S.get('log') or []); S2['conta'] = dict(S.get('conta') or {}); S2['quieto'] = True
+    S2 = dict(S); S2['L'] = copy.deepcopy(S['L']); S2['ordens'] = copy.deepcopy(S['ordens']); S2['log'] = list(S.get('log') or []); S2['conta'] = dict(S.get('conta') or {}); S2['foge'] = dict(S.get('foge') or {}); S2['quieto'] = True
     try: _lt().ordem(S2, f"{f['nome']}: {ordem}")
     except SystemExit as x: return _curto(x.code if isinstance(x.code, str) else 'a luta recusa')
     return None
@@ -73,7 +73,7 @@ def _habs(S, f, al):
         elif k == 'sanha':
             if f.get('acesa') != 'sanha' and not f.get('sanha_arma'): q = HB.n(f, 'sanha', 'usos') - f.get('sanha_vezes', 0); poe(k, f'fazer sanha{em}', f"menos Defesa; {'restam' if q > 1 else 'resta'} {q} nesta luta", q > 0, 'já saiu nesta luta')
         elif k == 'trunfos':
-            q = (f.get('trunfos') or [0])[0]; poe(k, f"atacar {al['nome'] if al else ''} trunfo=dano".replace('  ', ' '), f"restam {q} dados", q > 0, 'acabaram nesta luta')
+            q = (f.get('trunfos') or [0])[0]; poe(k, f"atacar {al['nome'] if al else ''} trunfo=dano".replace('  ', ' '), f"{'restam' if q != 1 else 'resta'} {q} dado{'s' if q != 1 else ''}", q > 0, 'acabaram nesta luta')
         elif k == 'bigorna':
             if f.get('postura') != 'bigorna': poe(k, f"atacar {al['nome']} bigorna" if al else 'segurar bigorna', 'dura até outra postura')
         elif k == 'golpe_voto':

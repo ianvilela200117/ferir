@@ -1448,7 +1448,7 @@ def _turno(S, f):
     zerado = f['fol'] <= 0                                     # começou o turno sem fôlego: uma ação só
     f['fol'] = min(f['folmax'], f['fol'] + 1 + (T.POSTURAS.get(f['postura']) or T.POSTURAS['firme'])[2])
     custos = [1] if zerado else [1] * T.ACOES + ([] if sv else list(f['esforcos']))      # (nem faz a ação a mais)
-    base = T.ACOES
+    base = T.ACOES; da_unica = 0
     if S['r'] == 1 and not zerado and _arrancada(S, f): custos = [1] + custos; base += 1; diz(S, f"  {f['nome']} sai na arrancada (uma ação a mais)")      # (fase 1b) a Arrancada
     elif not zerado and S.get('lenda') and _ld(f, 'aurora') and S['r'] <= TPC.LENDAS['lenda_aurora']['rodadas']: custos = [1] + custos; base += 1; diz(S, f"  {f['nome']} anda na primeira luz (uma ação a mais)")      # (fase 5a) a primeira luz
     hm = f.pop('_hora_mais', 0) if mg else 0
@@ -1459,7 +1459,7 @@ def _turno(S, f):
     if S.get('unicas'):                                       # (a parte 10) o que as únicas puseram nele vence, cobra ou prende; as ações a mais (e a menos) que elas dão
         vivo = f['estado'] == 'pe'; q = unica_luta.comeco(S, f)
         if vivo and f['estado'] != 'pe': _fim(S); return      # (o preço dela o derrubou)
-        if q > 0 and not zerado: custos = [1] * q + custos; base += q
+        if q > 0 and not zerado: custos = [1] * q + custos; base += q; da_unica += q
         elif q < 0: custos = custos[-q:]
     perdeu = False
     if S.get('da_gente') and __import__('unica_gente').dorme(S, f): f['perde_turno'] = True      # (a parte 10) o pano na cara: dorme até a pancada
@@ -1477,9 +1477,9 @@ def _turno(S, f):
         if S.get('artes'): f['_ra'] = max(0, min(base - feitas, resta))
         if S.get('unicas'): f['_uni_ra'] = max(0, min(base - feitas, resta))      # (a parte 10) as ações que restam: a única de turno inteiro espera o turno que a cabe
         resta -= 1
-        if mg: f['_restam'] = max(0, base - feitas) if hm else max(0, T.ACOES - feitas)
+        if mg: f['_restam'] = max(0, base - feitas) if hm else max(0, T.ACOES + da_unica - feitas)      # (a equipe, leitura) a ação que a única dá também lança: a Hora Emprestada é de quem lança, e a dela se perdia
         ac = _decide(S, f, pagou); w = arma_de(S, f)
-        if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q      # (a parte 10) a ação a mais que a única deu agora mesmo
+        if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q; da_unica += q      # (a parte 10) a ação a mais que a única deu agora mesmo
         if feitas >= base:                                     # a ação A MAIS (o esforço): só para golpear, e guardando um terço do fôlego (a postura agressiva gasta tudo)
             if ac[0] != 'golpe' or f['postura'] == 'defensiva': break
             if f['fol'] - w['folego'] * mult < (0 if f['postura'] == 'agressiva' else f['folmax'] // 3): break
@@ -1523,7 +1523,7 @@ def _turno(S, f):
         elif ac[0] == 'hab': habilidade.faz(S, f, ac)          # (fase 2) o Brado, o Rito de Veia, a Mira Firme, o Ferro em Brasa, o Sopro de Volta
         elif ac[0] == 'dobrar': _dobra(S, f)                    # (fase 3) a Voz que Dobra
         elif ac[0] == 'puxar': _puxa(S, f, ac[1])               # (fase 3) as Mãos que Puxam
-        if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q
+        if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q; da_unica += q
         _fim(S)
         if ac[0] == 'hab' and (f.get('ponta') or {}).get('k') == ac[1]: break      # (a etapa 310) a Guarda e o Muro de Pontas levam o resto do turno (nem a ação a mais do esforço)
     if f.get('peso') and not f['golpeou_t'] and f['estado'] == 'pe':      # (fase 3) o Peso da Mão: um turno inteiro sem golpear tira todos

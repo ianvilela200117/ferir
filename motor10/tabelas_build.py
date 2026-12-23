@@ -128,14 +128,14 @@ for _bs in BUILDS.values():
 # O QUE CADA TÉCNICA FAZ, NUMA FRASE DE LEIGO (a oferta e as ORDENS DE AGORA leem pela `faz`). Só o que o código faz: o número da frase é um buraco ({}) que a tabela das habilidades enche, no
 # grau de quem a tem (FAZ_NUM: o campo e, se ele é um par, qual dos dois); a prova BN2 confere que toda técnica e toda habilidade de classe de luta tem a frase
 FAZ = {
-    'corte_fundo': 'o golpe acerta menos, mas abre um corte que sangra por {} rodadas', 'riposta': 'quem erra você por pouco leva um golpe de volta', 'corte_brasa': 'a lâmina acende: quem ela fere queima por {} rodadas',
+    'corte_fundo': 'abre um corte que sangra por {} rodadas, mas o golpe acerta menos', 'riposta': 'quem erra você por pouco leva um golpe de volta', 'corte_brasa': 'a lâmina acende: quem ela fere queima por {} rodadas',
     'passo_fantasma': 'golpeia e recua {} casas, sem levar golpe', 'arco_aco': 'um golpe só em até {} inimigos colados, mais fraco em cada um', 'varrida': 'o golpe pega também outro inimigo colado',
     'manter': 'quem entra no alcance da haste leva um golpe antes de chegar', 'estocada_longa': 'a ponta vai uma casa além do alcance e fere mais fundo', 'gancho': 'puxa o inimigo e o desequilibra, até ele cair',
-    'guarda_ponta': 'a ponta em riste: até o próximo turno, cada um que chegar leva o golpe', 'rasteira': 'o golpe acerta menos, mas vai desequilibrando até ele cair',
+    'guarda_ponta': 'cada um que chegar até o próximo turno leva o golpe: a ponta em riste', 'rasteira': 'vai desequilibrando até ele cair, mas o golpe acerta menos',
     'tranco': 'o golpe que acerta tira o turno do inimigo', 'golpe_quebra': 'a armadura melhor que a sua arma protege menos', 'bigorna': 'a postura firme: mais Defesa, menos acerto',
     'giro_malho': 'bate em até {} colados, e empurra quem ele fere', 'empurrao': 'joga o inimigo {} casas para trás', 'pele_ferro': 'endurece até o próximo turno: mais Defesa, sem gastar ação',
-    'mira_firme': 'gasta uma ação mirando, e o tiro seguinte acerta mais', 'tiro_firme': 'parado, o tiro acerta muito mais (não anda nesse turno)', 'tiro_andando': 'recua {} casas e atira no mesmo gesto, com menos força',
-    'flecha_brasa': 'a flecha acesa: quem ela fere queima por {} rodadas', 'golpe_voto': 'gasta Mana, e o golpe que acertou fere mais', 'rito_veia': 'perde vida para o golpe e o feitiço ferirem mais, por {} turnos',
+    'mira_firme': 'o tiro seguinte acerta mais: gasta uma ação mirando', 'tiro_firme': 'parado, o tiro acerta muito mais (não anda nesse turno)', 'tiro_andando': 'recua {} casas e atira no mesmo gesto, com menos força',
+    'flecha_brasa': 'a flecha acesa: quem ela fere queima por {} rodadas', 'golpe_voto': 'gasta Mana, e o golpe que acertou fere mais', 'rito_veia': 'o golpe e o feitiço ferem mais por {} turnos, e custa vida',
     'corrente': 'cada feitiço seguido sai mais forte, até ele bater ou andar', 'mana_curta': 'o primeiro feitiço de cada luta custa menos Mana', 'mao_rito': 'o feitiço longo que se perde devolve metade da Mana',
     'pe_lebre': 'recua {} casas de uma vez', 'teima': 'abaixo de metade da vida, acerta mais', 'brado': 'o grito põe medo em quem está perto', 'estanca': 'estanca o sangue e devolve um pouco de vida, em si ou em quem está colado',
     'sanha': 'a fúria: cada golpe que sangra o deixa mais forte, e a Defesa cai', 'trunfos': 'os dados guardados para o golpe que importa', 'roda': 'o malho no compasso: cada golpe seguido bate mais forte', 'vigilia': 'segura quem cai ao seu lado',

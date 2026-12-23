@@ -773,7 +773,7 @@ def _nos_seus(S, f, g, k, n):
     # o que acontece já
     if 'cura_pct' in n and n['cura_pct']: q = _cura(S, g, g['pvmax'] * n['cura_pct']); L.diz(S, f"    {g['nome']} recupera {q} ({g['pv']}/{g['pvmax']})" if q else f"    a cura do dia de {g['nome']} já chegou ao teto, ou não havia o que curar")
     if 'fecha_filete' in n and n['fecha_filete']: q = _fecha(S, g, n['fecha_filete']); L.diz(S, f"    fecha {q} filete{_s(q)} de {g['nome']}") if q else None
-    if 'folego' in n and n['folego']: a = g['fol']; g['fol'] = min(g['folmax'], max(0, g['fol']) + n['folego']); L.diz(S, f"    {g['nome']} toma {g['fol'] - max(0, a)} de fôlego ({g['fol']}/{g['folmax']})")
+    if 'folego' in n and n['folego']: a = max(0, g['fol']); g['fol'] = min(g['folmax'], a + n['folego']); L.diz(S, f"    {g['nome']} toma {g['fol'] - a} de fôlego ({g['fol']}/{g['folmax']})") if g['fol'] > a else None
     if 'mana' in n and n['mana'] and g.get('mana_max'): g['mana'] = min(g['mana_max'], g['mana'] + n['mana'])
     if 'medo_desce' in n and n['medo_desce']: _medo_desce(S, g, n['medo_desce'])
     if 'tira_estados' in n: _solta(S, g, n['tira_estados'])
