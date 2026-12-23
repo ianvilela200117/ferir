@@ -4,7 +4,9 @@ Entra em cima das duas tabelas de hoje, sem mudar nenhum feitiço velho:
   tabelas.FEITICOS.update(T1)  ·  tabelas.TRUQUES + TRUQUES_NOVOS  ·  tabelas_magia.FEITICOS.update(T2)  ·  agora.FEITICO_FAZ.update(FAZ)  ·  tabelas_magia_mundo.CENA = CENA
 
 Os campos novos do T2 (os outros são os de sempre):
-  elem     fogo · raio · gelo · vento: o que a COMBINAÇÃO lê (magia._combina)
+  elem     fogo · raio · gelo · vento · sombra: o que a COMBINAÇÃO lê (magia._combina)
+  limpa    só o alto do terreno e a cegueira pesam na mira (o granizo cai de cima)
+  mais_um  pega também o inimigo mais perto do alvo, a até tantas casas dele (um lance para cada um)
   deixa    (estado, turnos): o que o feitiço de dano põe em quem ele fere
   lado     a área pega também tantas casas de cada lado da casa mirada
   derruba  quem a área fere vai ao chão (a lei de derrubar de sempre)
@@ -23,6 +25,7 @@ NOVOS = {
     'clarão':            (F('arcano', 1, 3), dict(tipo='poe', alc=6, poe='cego', dur=3, todos=True), 'cega os inimigos de uma casa: erram muito mais, e não acertam em cheio'),
     'rajada':            (F('arcano', 1, 2), dict(tipo='empurra', alc=4, casas=3, derruba=True, elem='vento', sem_livre=True), 'o vento joga o inimigo para trás e o derruba, antes que ele bata; leva a névoa'),
     'breu':              (F('arcano', 1, 2), dict(tipo='poe', alc=8, poe='untado', dur=4), 'cobre o alvo de breu: anda pouco, e o fogo pega nele muito mais'),
+    'faísca':            (F('arcano', 1, 2), dict(tipo='dano', alc=5, dado='1d6', elem='fogo', mais_um=1), 'fogo que pula: fere o alvo e mais um a 1 casa dele, cada um menos do que a seta'),
     'fio-aceso':         (F('arcano', 1, 2), dict(tipo='escudo', alc=4, poe='acesa', dur=99), 'acende a arma de um dos seus até o fim da luta: fere mais, queima e corta fantasma'),
     'estilhaço':         (F('arcano', 2, 4), dict(tipo='dano', alc=8, dado='2d8', deixa=('lento', 3), elem='gelo'), 'fere com gelo, e o alvo quase não anda'),
     'passo-curto':       (F('arcano', 2, 4), dict(tipo='salto', alc=0, casas=8), 'some daqui e aparece longe, sem levar golpe na saída'),
@@ -44,6 +47,7 @@ NOVOS = {
     # ---------- VERDE ----------
     'vinha':             (F('verde', 1, 2), dict(tipo='empurra', alc=6, casas=-3), 'um cipó arrasta o inimigo para perto de você'),
     'casca':             (F('verde', 1, 2), dict(tipo='escudo', alc=4, poe='casca', dur=99), 'pele de casca num dos seus até o fim da luta: os golpes tiram menos; o fogo, mais'),
+    'granizo':           (F('verde', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='gelo', limpa=True), 'gelo que cai do alto: o escuro, a chuva, a cobertura e gente no caminho não atrapalham'),
     'aguaceiro':         (F('verde', 1, 2), dict(tipo='campo', alc=0, poe_campo=('chuva',)), 'faz chover na luta: flecha e feitiço erram mais, e todos ficam molhados'),
     'enxame':            (F('verde', 2, 6), dict(tipo='area', alc=6, dado='1d4', veneno=(0.5, 3)), 'vespas numa casa: ferem pouco e envenenam todos nela, seus também'),
     'inverno':           (F('verde', 3, 6), dict(tipo='area', alc=6, dado='1d10', lado=1, poupa=True, deixa=('lento', 2), elem='gelo'), 'no turno seguinte, o frio cai em três casas: fere, e o inimigo nelas quase não anda'),
@@ -52,6 +56,7 @@ NOVOS = {
     'língua-de-bicho':   (F('verde', 1, 2, True), dict(tipo='rito', alc=1), 'os bichos daqui lhe contam: quantos são, e onde anda a sua caça'),
     # ---------- PACTO ----------
     'sombra':            (F('pacto', 1, 2), dict(tipo='campo', alc=0, poe_campo=('escuro',)), 'apaga a luz da luta: quem não vê no escuro erra, seus também'),
+    'unha-da-noite':     (F('pacto', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='sombra'), 'a sombra da sua mão fere de longe; o escuro não atrapalha, e nele fere 30% mais'),
     'mordaça':           (F('pacto', 2, 4), dict(tipo='poe', alc=6, poe='mudo', dur=3), 'tira a voz: o alvo não lança, e perde o feitiço que preparava'),
     'sono':              (F('pacto', 1, 3), dict(tipo='poe', alc=6, poe='sono', dur=1), 'o alvo dorme e perde o turno, se ninguém bater nele antes'),
     'sanguessuga':       (F('pacto', 2, 4), dict(tipo='dano', alc=6, dado='2d6', rouba=1.0), 'fere e devolve a você tudo o que tirou'),
@@ -89,6 +94,7 @@ COMBINA = {
     ('molhado', 'fogo'): dict(vezes=0.7, queima=False, diz='molhado: o fogo fere 30% menos, e não pega'),
     ('untado', 'fogo'): dict(vezes=1.3, queima=True, filete=(0.15, 3), gasta='untado', diz='coberto de breu: o fogo fere 30% mais, e segue ardendo'),
     ('casca', 'fogo'): dict(vezes=1.3, diz='com pele de casca: o fogo fere 30% mais'),
+    ('escuro', 'sombra'): dict(vezes=1.3, diz='no escuro: a sombra fere 30% mais'),      # (a equipe, MAGIA) a noite, a caverna sem luz, ou a sombra que quem lança chamou
 }
 
 # ---------- (a equipe, MAGIA) CURTO OU CHEIO: o mesmo feitiço de dois jeitos ----------
@@ -186,6 +192,7 @@ RUA = {                       # o que se vê de quem sabe: a linha "Na rua, agor
     'destrancar': 'alguém perdeu a chave, e {n} abre a porta com dois dedos',
     'fogo-manso': '{n} fala com o fogo da forja, e ele abaixa',
     'rajada': '{n} varre a frente da casa sem vassoura',
+    'faísca': '{n} acende o cachimbo de um velho com um estalo de dedos',
     'cura': 'há fila à porta de {n}: gente com corte, com febre, com criança no colo',
     'bênção': '{n} benze uma carroça que vai partir',
     'casa-benta': '{n} risca de água benta uma soleira nova',
@@ -194,10 +201,12 @@ RUA = {                       # o que se vê de quem sabe: a linha "Na rua, agor
     'espinho': '{n} desfia um cardo do tamanho de um braço',
     'névoa': 'há um palmo de névoa em volta dos pés de {n}, e não é hora dela',
     'casca': 'a mão de {n} está com casca de árvore, e ninguém estranha',
+    'granizo': '{n} deixa cair três pedras de gelo na caneca de alguém',
     'língua-de-bicho': '{n} discute com um corvo em cima do muro',
     'olho-de-gavião': '{n} está parado, de olhos brancos: olha de cima, pelos olhos de um gavião',
     'mau-olhado': 'as mães puxam as crianças quando {n} passa',
     'sombra': 'onde {n} se senta, o canto fica mais escuro',
     'fio-de-cabelo': '{n} varre o chão do barbeiro antes que ele o faça',
+    'unha-da-noite': 'a sombra de {n} na parede tem as unhas compridas demais',
     'sangria': 'os cães não latem para {n}: baixam a cabeça',
 }

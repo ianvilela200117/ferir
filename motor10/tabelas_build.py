@@ -62,7 +62,7 @@ BUILDS = {
         dict(chave='mao_que_fecha', nome='Mão que Fecha', arma='maça', quem='o que cura na frente da briga', tec=[('no', 'cura_estanca'), ('no', 'peso_bigorna')], classe='erveiro',
              contra='aguenta muito e bate pouco'),
         dict(chave='martelo_altar', nome='Martelo do Altar', arma='maça e símbolo da fé', quem='o que jurou, e bate em nome disso', tec=[('no', 'fe_voto'), 'empurrao'], classe='benzedor',
-             ma={'fé': 2, 'maça': 2}, tradicao='fé', feiticos=['luz', 'bênção'], pecas=[_arma('maça'), _foco('símbolo'), _COURO], prata=0, carga={'erva:0': 2}, contra='tem um voto, e o dado do nascimento diz qual (o da lâmina: não pôr em uso arma de corte nem de ponta; ou o do socorro: não recusar cura pedida): se o quebra, a magia da fé o deixa; e não sabe curar'),      # (a revisão da etapa) a oferta diz os dois votos que o berço pode dar (mare.compromisso, de quem vive da luta); qual é, o nascimento e a MESA dizem
+             ma={'fé': 2, 'maça': 2}, tradicao='fé', feiticos=['luz', 'bênção', 'juízo'], pecas=[_arma('maça'), _foco('símbolo'), _COURO], prata=0, carga={'erva:0': 2}, contra='tem um voto, e o dado do nascimento diz qual (o da lâmina: não pôr em uso arma de corte nem de ponta; ou o do socorro: não recusar cura pedida): se o quebra, a magia da fé o deixa; e não sabe curar'),      # (a revisão da etapa) a oferta diz os dois votos que o berço pode dar (mare.compromisso, de quem vive da luta); qual é, o nascimento e a MESA dizem
         dict(chave='porta_santuario', nome='Porta do Santuário', arma='lança e escudo', quem='o que fica entre o altar e a rua', tec=[('no', 'haste_manter'), 'guarda_ponta'], classe='guarda_linha',
              ma={'cura': 2, 'lança': 2}, pecas=[_arma('lança'), _ESCUDO, _COURO], prata=0, contra='forte em quem vem até ele, fraco em quem fica longe; sai sem prata'),
     ],
@@ -78,9 +78,9 @@ BUILDS = {
         dict(chave='voz_torre', nome='Voz da Torre', arma='cajado e magia', quem='o aprendiz que luta de longe, com a seta', tec=[('no', 'arc_curta'), 'pe_lebre'], classe='C:arcano',
              contra='acabou a Mana, acabou a luta; e, com o inimigo colado, apanha antes de lançar'),
         dict(chave='riscador_torre', nome='Riscador da Torre', arma='cajado e magia', quem='o que grava runa em ferro e pedra', tec=[('no', 'arc_corrente'), 'pe_lebre'], classe='riscador',
-             ma={'arcano': 2, 'encanto': 2}, feiticos=['acender', 'seta'], prata=5, contra='não aprendeu o escudo de luz: quem chega colado nele fere à vontade'),
+             ma={'arcano': 2, 'encanto': 2}, feiticos=['acender', 'seta', 'faísca'], prata=5, contra='não aprendeu o escudo de luz: quem chega colado nele fere à vontade'),
         dict(chave='lamina_faisca', nome='Lâmina e Faísca', arma='adaga e varinha', quem='o que fugia da aula para treinar no pátio', tec=[('no', 'arc_corrente'), 'passo_fantasma'], classe='guarda_linha',
-             ma={'arcano': 2, 'adaga': 2}, feiticos=['acender', 'seta'], pecas=[_arma('adaga'), _foco('varinha'), _COURO], prata=5, contra='nem mago inteiro, nem guerreiro inteiro: a varinha rende menos que o cajado'),
+             ma={'arcano': 2, 'adaga': 2}, feiticos=['acender', 'seta', 'faísca'], pecas=[_arma('adaga'), _foco('varinha'), _COURO], prata=5, contra='nem mago inteiro, nem guerreiro inteiro: a varinha rende menos que o cajado'),
     ],
     'bruxa': [
         dict(chave='sangue_pago', nome='Sangue Pago', arma='talismã, magia e adaga', quem='o que paga o feitiço com a própria veia', tec=[('no', 'pacto_rito'), ('no', 'pacto_curta')], classe='C:pacto',
@@ -94,9 +94,9 @@ BUILDS = {
         dict(chave='casca_espinho', nome='Casca e Espinho', arma='cajado e magia', quem='o que prende com a raiz e fere de longe', tec=['bigorna', 'pe_lebre'], classe='C:verde',
              contra='se acabarem os bichos do ermo dele, a força acaba junto'),
         dict(chave='flecha_ermo', nome='Flecha do Ermo', arma='arco', quem='o que prende com a raiz e atira de longe', tec=['tiro_firme', 'pe_lebre'], classe='C:tiro',
-             ma={'verde': 2, 'arco': 2}, feiticos=['benzedura', 'raízes'], pecas=[_arma('arco'), _COURO], contra='sem o cajado na mão, o feitiço dele pega menos; e, colado nele, só tem as mãos'),
+             ma={'verde': 2, 'arco': 2}, feiticos=['benzedura', 'raízes', 'granizo'], pecas=[_arma('arco'), _COURO], contra='sem o cajado na mão, o feitiço dele pega menos; e, colado nele, só tem as mãos'),
         dict(chave='mao_folha', nome='Mão de Folha', arma='cajado e magia', quem='o que cura gente e bicho com o que o mato dá', tec=[('no', 'cura_estanca'), 'corrente'], classe='erveiro',
-             ma={'verde': 2, 'cura': 2}, feiticos=['benzedura', 'espinho'], carga={'erva:0': 5, 'comida': 2}, contra='não sabe prender com a raiz: quem chega nele, chega; e, sem Mana, só tem o cajado'),
+             ma={'verde': 2, 'cura': 2}, feiticos=['benzedura', 'espinho', 'granizo'], carga={'erva:0': 5, 'comida': 2}, contra='não sabe prender com a raiz: quem chega nele, chega; e, sem Mana, só tem o cajado'),
     ],
     'botica': [
         dict(chave='faca_frasco', nome='Faca e Frasco', arma='adaga', quem='o aprendiz que faz a poção e bebe a que sobra', tec=[('no', 'fio_corte'), 'pe_lebre'], classe='C:alquimia', luta=False,
