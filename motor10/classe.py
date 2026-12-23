@@ -414,7 +414,7 @@ def prova(E, pid, k, rola=None):
     if pr['tipo'] == 'luta':
         o.update(prova='declarada', dia=_dia(E)); ofs[k] = o
         estado.aplica(E, 'classe', [['pessoa', pid, 'marca.ofertas', 'poe', ofs]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} declara a prova de {f['nome']}")
-        return [f"A PROVA DE {f['nome'].upper()} está declarada: {pr['diz']}. A próxima luta de verdade com a condição decide (uma vez só: perdida, a classe fecha; a chance é a da luta, que o `luta.py abre` mostra)."]
+        return [f"A PROVA DE {f['nome'].upper()} está declarada: {pr['diz']}. A próxima luta de verdade com a condição decide (uma vez só: perdida, a classe fecha; a chance é a da luta, que a mesa mostra ao abri-la)."]
     ch = chance_prova(p, f)
     r = rola(ch) if rola else teste.rola_cem(E, f"a prova de {f['nome']}", ch, quem=pid)
     ok = r['passou']; o.update(prova='passou' if ok else 'falhou', dia=_dia(E)); ofs[k] = o; ef = [['pessoa', pid, 'marca.ofertas', 'poe', ofs]]

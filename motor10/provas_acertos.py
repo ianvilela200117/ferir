@@ -9,7 +9,7 @@ AC3 O NOME COMO SE FALA: `no goblin-1`, `numa corça`, `Dona Berta` ou só `Bert
 AC4 CRESCE PELO QUE FAZ: quem venceu de feitiço põe o ponto do nível na Afinidade (ou no atributo da tradição dele), e a luta treina a tradição nas rodadas em que ele lançou; quem não lançou, igual a antes.
 AC5 LARGAR A SAÍDA (a caçada, a descida, a viagem) diz o que a luta do meio já fez, sem a levar ao estado; e a luta que já acabou faz as contas dela antes, como no `ato.py luta larga`.
 AC6 O QUE A MESA DIZ DO PREÇO: a ficha da Volta ao Fogo é o que ela faz (a peça sem a conta guardada); o mercado diz a parte com a única dentro, uma vez só, a folga quando ela morde, e quanto a loja compra de verdade.
-AC7 OS COMANDOS DOS LIVROS (a caça): cada `x.py palavra` escrito no GUIA, no LEIA e nas falas do motor, dado sozinho, com a pessoa que não existe e com o argumento torto: uma frase, nunca um erro de programa,
+AC7 OS COMANDOS DOS LIVROS (a caça): cada `x.py palavra` escrito no GUIA, no LEIA, no REGRAS e nas falas do motor, dado sozinho, com a pessoa que não existe e com o argumento torto: uma frase, nunca um erro de programa,
     nunca um None nem o registro cru, e a recusa não muda o save.
 AC8 A PALAVRA NA BOCA dura até o fim do dia (o mato fica a 2 blocos), e vai à luta.
 AC9 A ARENA (a caça): cada única de luta, com as ordens que a mesa oferece (com e sem `sempre`, uma ou duas por vez), contra um a quatro inimigos, até a luta voltar ao estado: nenhum erro de programa,
@@ -485,7 +485,7 @@ def _cru(script, t):
 def _palavras():
     """cada `x.py palavra` que os livros do Mestre e as falas do motor mandam digitar: {(script, palavra)}"""
     import re
-    P = set(); arqs = ['GUIA_MUNDO.md', 'LEIA.md'] + [f for f in sorted(os.listdir(AQUI)) if f.endswith('.py') and not f.startswith(('provas', 'vila_teste', 'gera'))]
+    P = set(); arqs = ['GUIA_MUNDO.md', 'LEIA.md', 'REGRAS.md'] + [f for f in sorted(os.listdir(AQUI)) if f.endswith('.py') and not f.startswith(('provas', 'vila_teste', 'gera'))]
     for a in arqs:
         for m in re.finditer(r'`(?:python3 )?([a-z0-9_]+\.py) ([a-zà-ú_]+)', open(os.path.join(AQUI, a), encoding='utf-8').read()):
             if not m[1].startswith(('provas', 'gera', 'vila_teste')) and m[2] != 'git': P.add((m[1], m[2]))
@@ -512,6 +512,7 @@ def ac7(n):
             if 'Traceback (most recent' in t or rc in (99, -9): mau.append(f"`{' '.join(cmd)}`: erro de programa ({t.strip().splitlines()[-1][:90] if t.strip() else rc})")
             elif _cru(cmd[0], t): mau.append(f"`{' '.join(cmd)}`: registro cru na tela ({_cru(cmd[0], t)[:80]})")
             elif rc != 0 and mudou: mau.append(f"`{' '.join(cmd)}`: recusou e mudou o save")
+            elif como == 'sozinho' and (t.count('python3 ') > 5 or t.startswith(cmd[0] + ' — ')) and not re.search(rf"['\"]{cmd[1]}['\"]", _FONTE.setdefault(cmd[0], open(os.path.join(AQUI, cmd[0]), encoding='utf-8').read())): mau.append(f"`{' '.join(cmd)}`: o livro manda digitar o que o script não conhece")
         os.environ['MOTOR10_MUNDO'] = raiz
     R = {f"{k} comandos ({len(P)} palavras)" + (f": {len(mau)} maus: " + '; '.join(mau[:12]) if mau else ''): not mau, 'todo script escrito existe' + (': ' + ', '.join(sorted(set(sem))) if sem else ''): not sem}
     return _fim(f'AC7 OS COMANDOS DOS LIVROS ({k} comandos, {len(P)} palavras)', R)
