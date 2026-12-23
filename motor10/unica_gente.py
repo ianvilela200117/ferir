@@ -3532,7 +3532,7 @@ def comando(script, a=None):
     import estado, ato
     if script == 'mercado' and 'coisa' in c[1] and len(pos) > 1:      # (a equipe, a estrada) o bem pelo nome, como no `comprar` de sempre (porta.por_nome): `comprar couro Incomum 2 fiado` era recusado ("veio Incomum")
         q = __import__('porta').por_nome(['preco'] + pos[1:])[1:]; pos = [pos[0]] + (q if len(q) < 2 or any(y.isdigit() for y in pos[1:]) else q[:-1])
-    k, nomes = c; E = estado.carrega(); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
+    k, nomes = c; E = estado.carrega(); pos, op = estado.eu_dito(E, pos, op); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)
     if 'feitico' in nomes: pos = T.feitico_dito(pos, 1 + nomes.index('feitico'), E['gente'][pid].get('feiticos') or ())      # (a equipe, feitiços) "guarda faca de gelo", em três palavras, como no lancar

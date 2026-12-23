@@ -487,7 +487,7 @@ def lista(E, pid):
     if a: L.append(f"O DUELO MARCADO: {_nome(E, a['com'])}, {estado.em(E, a['lugar'])}, até o Dia {a['ate']}: {diz_aposta(E, pid, a['com'], a['aposta'])} (`ato.py duelo {_nome(E, a['com'])}`)")
     sim = []; nao = []
     for k in sorted((k for k in E['gente'] if k != pid and k != (a or {}).get('com') and E['gente'][k].get('lugar') == lid and duela(E, k) and _em_casa(E, k)), key=lambda k: E['gente'][k]['nivel']):
-        estado.em_cena(E, k); q = E['gente'][k]; c = chance(E, pid, k); w = _arma_na_mao(E, k); t = f"{q['nome']}, nível {q['nivel']}, {w['nome'] if w else 'feitiço'}: a sua chance é {diz_chance(c)}"
+        estado.em_cena(E, k); q = E['gente'][k]; c = chance(E, pid, k); w = _arma_na_mao(E, k); t = f"{q['nome']}, nível {q['nivel']}, {w['nome'] if w else 'feitiço'}: a sua chance é de uns {diz_chance(c)}"      # (a equipe, feitiços) de poucos ensaios: o `duelo NOME chance` mede de perto, e o número dele pode ser outro
         if X.ACEITA[0] <= c <= X.ACEITA[1]:
             h = tecnica_de(E, pid, k); import habilidade as HB
             sim.append(f"  {t}; {diz_mao(E, k)}; põe até {int((q.get('moedas') or 0) * _teto(c))} de prata" + (f"; tem {HB.nome(h)}, que você pode colher" if h else '') + (f"; {por}" if (por := _pronto(E, k, q['nome'])) else ''))
@@ -495,7 +495,7 @@ def lista(E, pid):
     L.append(f"QUEM ACEITA UM DUELO {estado.em(E, lid).upper()}:" if sim else f"Ninguém aceita um duelo seu {estado.em(E, lid)} hoje.") ; L += sim
     if nao: L.append('  Não aceitam (longe demais da sua força, para cima ou para baixo): ' + ', '.join(t for _, t in sorted(nao)[:X.LISTA_NAO]) + (f' e mais {len(nao) - X.LISTA_NAO}' if len(nao) > X.LISTA_NAO else ''))
     lv = (m.get('lugares') or {}).get(lid, 0)
-    if sim: L.append(f"  Você já desafiou alguém aqui: outro desafio seu, neste lugar, só no Dia {lv}." if lv > hoje else f"  Agora não dá: {por}. As chances acima são as de agora." if (por := _pronto(E, pid)) else '  Desafie com `ato.py duelo NOME`, e `aposta=40` (prata), `aposta=ITEM` (uma peça sua) ou `aposta=tecnica` (a sua arma contra o jeito dele); com `chance` no fim, só a conta.')
+    if sim: L.append(f"  Você já desafiou alguém aqui: outro desafio seu, neste lugar, só no Dia {lv}." if lv > hoje else f"  Agora não dá: {por}. As chances acima são as de agora." if (por := _pronto(E, pid)) else '  Desafie com `ato.py duelo NOME`, e `aposta=40` (prata), `aposta=ITEM` (uma peça sua) ou `aposta=tecnica` (a sua arma contra o jeito dele); com `chance` no fim, só a conta, medida mais de perto.')
     c_ = m.get('conta') or {}
     if c_: L.append(f"Os seus duelos: {c_.get('venceu', 0)} vencido{'s' if c_.get('venceu', 0) != 1 else ''}, {c_.get('perdeu', 0)} perdido{'s' if c_.get('perdeu', 0) != 1 else ''}" + (f", {c_['empate']} sem vencedor" if c_.get('empate') else '') + '.')
     return '\n'.join(L)
