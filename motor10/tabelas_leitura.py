@@ -31,7 +31,7 @@ ATOS = {
 SEMENTE = 310_000           # o dado do ensaio é outro, e sempre o mesmo: a mesma parada dá a mesma conta
 ENSAIOS = 100               # quantas vezes cada ordem da tela se ensaia (com 40 o número pulava de uma parada para a outra)
 PENEIRA = 24                # a primeira passada, em todas: escolhe as que vão à tela
-TURNOS = 2600               # quantos turnos de luta uma parada ensaia ao todo (um segundo de processador, com folga): na luta grande os ensaios caem ...
+TURNOS = 2000               # quantos turnos de luta uma parada ensaia ao todo (menos de um segundo de processador, mesmo com a máquina cheia): na luta grande os ensaios caem ...
 PISO, PISO_PENEIRA = 16, 6  # ... mas daqui não descem (os da tela, os da peneira)
 ARREDONDA = 5               # "tira uns 30"
 EM_DEZ = dict(acaba=2, abre=2, cai=1)      # "um a menos: 3 em 10": de quantas em dez para cima vale dizer (cair e morrer, sempre)
@@ -55,7 +55,7 @@ TELA = 2500                 # bytes de uma parada inteira, com o registro do que
 RODAPE = 135                # o que o ato.py ainda escreve embaixo do quadro
 # a tela encolhe até caber, passo a passo: (quantas letras do "o que faz" cabem na linha, com pelo menos quantas linhas de ordem, e se ainda leva o "não agora" e o "valem sozinhas"). A ordem que perde a linha
 # vai no "também"; o que uma técnica faz é das últimas coisas a sair (o nome dela sozinho não diz nada a quem a lê pela primeira vez), e no passo −1 saem o preço e o nome que a ordem já diz
-TEXTO = ((90, 8, True), (60, 7, True), (40, 6, True), (40, 4, False), (0, 3, False), (-1, 3, False))
+TEXTO = ((90, 8, True), (60, 7, True), (48, 6, True), (48, 4, False), (0, 3, False), (-1, 3, False))      # (48: a de render-se cabe inteira, com o preço)
 SOZINHAS_BYTES = 200        # "valem sozinhas" e "não agora", no máximo
 
 # ---------- 5. a aberta ----------
