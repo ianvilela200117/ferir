@@ -274,10 +274,15 @@ def ct8(n):
         op = gente.opiniao(E, q, pid)[0]; F = copy.deepcopy(E); mesa_ = CT.voce(E)
         R[f'{nm}: a mesa diz'] = len(mesa_) == 1 and f'PENHOR: o conserto do sino' in mesa_[0] and f'cumprir +{mais}' in mesa_[0] and f'quebrar −{-menos}' in mesa_[0] and f'habilidade.py cumpre {q}' in mesa_[0]
         R[f'{nm}: uma por pessoa'] = 'já deve a palavra' in (recusa(CT.penhor_de, E, pid, q, dict(penhor='outra', ate=str(hoje + 2))) or '')
+        G = copy.deepcopy(E); R[f'{nm}: no mesmo bloco, não se cumpre'] = 'acabou de ser dada' in (recusa(CT.cumpre, G, pid, q, 'subiu') or '') and gente.opiniao(G, q, pid)[0] == op; estado.aplica(E, 'tempo', [['relogio', 1]], texto='um bloco')
         t = quieto(CT.cumpre, E, pid, q, 'subiu ao campanário'); R[f'{nm}: cumprida'] = gente.opiniao(E, q, pid)[0] == min(10, op + mais) and not CT.voce(E) and f'+{mais}' in t and not estado.valida(E)
         for d in (3, 1): dia(F, d); quieto(CT.virada, F); R[f'{nm}: vencida {d}'] = (gente.opiniao(F, q, pid)[0] == op) if d == 3 else (gente.opiniao(F, q, pid)[0] == max(-10, op + menos) and any('A PALAVRA QUEBRADA' in x and '(à mesa)' in x for x in F['turno']['notas']) and not CT.voce(F))
     E['gente'][pid]['marca'].pop('nao', None); fala.conta_pedido(E, pid, q, 'grande', penhor=pn)
     with margem(1): quieto(fala.pede, E, pid, q, 'grande', 'outra coisa', penhor=pn)
+    # a conferência: a palavra não é mina de estima (a mesma pessoa, na mesma semana: nada; no mesmo mês: 1), o morto não guarda, e quem esqueceu a habilidade cobra pelo Iniciante
+    estado.aplica(E, 'tempo', [['relogio', 1]], texto='um bloco'); G = copy.deepcopy(E); a0 = gente.opiniao(G, q, pid)[0]; t = quieto(CT.cumpre, G, pid, q, 'fez'); R['a segunda na mesma semana não soma'] = 'na mesma semana não soma' in t and gente.opiniao(G, q, pid)[0] == a0 and q not in (G['gente'][pid]['marca'].get('penhor') or {}) and not estado.valida(G)
+    G = copy.deepcopy(E); G['gente'][q]['estado'] = 'morto'; R['ao morto não se cumpre'] = bool(recusa(CT.cumpre, G, pid, q, 'fez')); G = copy.deepcopy(E); G['gente'][pid]['habilidades'].pop('penhor'); R['esquecida, vale o Iniciante'] = CT._palavra(G['gente'][pid])[1] == H.num('penhor', 'quebrada', 0)
+    E['gente'][pid]['marca']['penhor'][q]['ate'] = E['relogio']['dia'] + 20; dia(E, C.PALAVRA_SEMANA)
     R['a segunda no mês vale 1'] = 'vale 1' in quieto(CT.cumpre, E, pid, q, 'fez'); E, pid, qs = praca(); R['sem ele, a promessa não pesa'] = 'não tem o Penhor' in (recusa(CT.penhor_de, E, pid, qs[0], dict(penhor='x', ate='9')) or '')
     E, pid, qs = praca({'penhor': 2}); R['o prazo'] = all(recusa(CT.penhor_de, E, pid, qs[0], dict(penhor='x', ate=str(a))) for a in (E['relogio']['dia'], 500, 'amanhã')) and recusa(CT.penhor_de, E, pid, qs[0], dict(ate='9')); R['a conta é a do dado'] = 'mostre' in (recusa(fala.pede, E, pid, qs[0], 'medio', 'x', penhor=pn) or '')
     return _fim('CT8 O PENHOR', R)
@@ -324,6 +329,12 @@ def ct10(n):
     r = E['turno']['dados'][0]; ids = list(E['gente'][pid]['marca'].get('nao') or {}); quer = {k for k in qs if r['total'] - r['mais'] + cs[k]['mais'] - cs[k]['cd'] < 0}; ofd = set(E['gente'][pid]['marca'].get('surdo') or {}); R['cada um pela conta dele'] = quer == set(ids) | ofd and 0 < len(quer) < len(qs)
     R['quem falha com um falha na frente de todos'] = all(gente.opiniao(E, k, pid)[0] <= C.PRACA_FALHA for k in qs) and 'Falhou na frente de todos' in x; R['a marca vem'] = marcas(E, pid, 'voz_praca') >= 0 and E['gente'][pid]['habilidades']['voz_praca']['usada'] == E['relogio']['dia']
     E, pid, qs = praca(); R['sem ela, um de cada vez'] = 'não tem a Voz da Praça' in (recusa(CT.praca, E, pid, qs[0], 'medio', 'x', 'todos', so_conta=True) or ''); E, pid, qs = praca({'voz_praca': 1}); R['o dado só do que se mostrou'] = 'mostre primeiro' in (recusa(CT.praca, E, pid, qs[0], 'medio', 'x', 'todos') or '')
+    # a conferência: a praça paga o preço do Fio da Conversa como a conversa de um (o terceiro fio pesa em cada um que ouve; o que rompe, em quem disse não)
+    def com_fio(n_, m):
+        E, pid, qs = praca({'voz_praca': 0, 'fio_conversa': 5}); qs = qs[:3]; E['gente'][pid].setdefault('marca', {})['fio'] = dict(lugar=E['gente'][pid]['lugar'], dia=E['relogio']['dia'], n=n_); antes = [gente.opiniao(E, k, pid)[0] for k in qs]; CT.praca(E, pid, qs[0], 'medio', 'x', ','.join(qs[1:]), so_conta=True)
+        with margem(m): t = quieto(CT.praca, E, pid, qs[0], 'medio', 'x', ','.join(qs[1:]))
+        return [gente.opiniao(E, k, pid)[0] - a for k, a in zip(qs, antes)], t, estado.valida(E)
+    d1, t1, v1 = com_fio(1, 15); d3, t3, v3 = com_fio(H.FIO_DEGRAU, 15); d0, t0, v0 = com_fio(1, -15); R['o terceiro fio pesa na praça'] = [b - a for a, b in zip(d1, d3)] == [-1] * 3 and 'terceiro fio pesa' in t3 and 'terceiro fio' not in t1; R['o fio que rompe pesa em quem disse não'] = all(x <= C.PRACA_FALHA - 1 for x in d0) and 'o fio rompe' in t0 and not (v0 or v1 or v3)
     return _fim('CT10 A VOZ DA PRAÇA', R)
 
 
@@ -363,6 +374,8 @@ def ct12(n):
         R[f'{nm}: uma vez por dia'] = 'já saiu hoje' in (recusa(CT.benze, E, pid) or '') and not estado.valida(E); falta = M.BLOCOS_DIA - E['relogio']['bloco']
         estado.aplica(E, 'tempo', [['relogio', falta]], texto='a noite'); R[f'{nm}: ainda na virada da noite'] = E['relogio']['bloco'] == 0 and estado.firmeza(E, pid) == f0[pid] + b; estado.aplica(E, 'tempo', [['relogio', 1]], texto='a manhã'); R[f'{nm}: e acaba com ela'] = estado.firmeza(E, pid) == f0[pid]
     E, pid, qs = praca({'benzimento': 5}); q = qs[0]; E['gente'][pid].setdefault('lacos', {})[q] = 'companheiro'; t = quieto(CT.benze, E, pid); R['sem nomes, os da casa'] = E['gente'][q]['nome'] in t and CT.benzido(E, E['gente'][q]) == 4; E, pid, qs = praca(); R['quem não tem'] = 'não tem o Benzimento' in (recusa(CT.benze, E, pid) or '')
+    # a conferência: a mão fraca não estica a bênção forte (nem a apaga)
+    E, pid, qs = praca({'benzimento': 0}); q = qs[0]; hoje = E['relogio']['dia']; E['gente'][q].setdefault('marca', {})['benzimento'] = dict(ate=hoje * M.BLOCOS_DIA, n=4); t = quieto(CT.benze, E, pid, [q]); R['a mão fraca não estica a bênção forte'] = E['gente'][q]['marca']['benzimento'] == dict(ate=hoje * M.BLOCOS_DIA, n=4) and 'bênção mais forte' in t
     return _fim('CT12 O BENZIMENTO', R)
 
 
@@ -415,6 +428,16 @@ def ct13(n):
     for _ in range(3): F['gente'][pid]['marca']['talhos_mes'] = dict(brasa=CT._usos_mes(F, F['gente'][pid], 'brasa')[0] + [F['relogio']['dia']]) if _ else {}
     R['o Grão-Mestre, três'] = len(CT._usos_mes(F, F['gente'][pid], 'brasa')[0]) == 2 and CT.talho_abre(F, pid, peca, 'forja', 'brasa') == 'brasa'; F['gente'][pid]['habilidades'].pop('risco_talho'); R['sem a habilidade, o livro não abre'] = 'só se abre com o Risco' in (recusa(CT.talho_abre, F, pid, peca, 'forja', 'brasa') or '')
     F = copy.deepcopy(E1); R['a porta da categoria vale'] = bool(recusa(oficio.forjar, F, pid, oficio.molde('arma', 1, familia='espada'), 0, molde='brasa')); R['o molde de quem não o tem'] = 'MOLDE DE MESTRE' in (recusa(oficio.forjar, F, pid, peca, 0, molde='escancara', nucleo=nu) or '')
+    # a conferência: o talho na peça que volta à bigorna (o que ela já tem; a cheia); a peça de quem não gosta de você; o livro de quem esqueceu a habilidade
+    v = lambda *ks, **k: dict(nome='a espada', efeitos=[dict(chave=x) for x in ks], teto_efeitos=len(ks), **k); R['no reforço, o que ela já tem'] = 'já tem Brasa' in (recusa(CT.talho_reforco, v('brasa'), 'brasa', 3) or ''); cheia_ = ['atar', 'derruba', 'expoe', 'leve', 'fio_manso', 'tina', 'x'][:O.efeitos_max(3)]
+    R['no reforço, a peça cheia'] = 'não há lugar' in (recusa(CT.talho_reforco, v(*cheia_), 'brasa', 3) or '') and 'não há lugar' in (recusa(CT.talho_reforco, v(*cheia_[1:], efeitos_livres=1), 'brasa', 3) or '') and recusa(CT.talho_reforco, v(*cheia_[1:]), 'brasa', 3) is None
+    F = copy.deepcopy(E1); F['itens']['itens'][iid].update(teto_efeitos=5); F['gente'][pid].setdefault('marca', {})['laco'] = {iid: dict(n=PB.B.LACO[2] if hasattr(PB, 'B') else 60, grau=3, forte=0)}; F['gente'][pid]['maestria']['forja'] = 4; F['lugares'][F['gente'][pid]['lugar']]['oficina'] = 4; descansa(F, pid); sobe = oficio.molde('arma', 4, familia='espada'); nn = PB.nasce(F, pid, 'nucleo', 4)
+    R['e o forjar o diz antes de abrir'] = 'já tem Brasa' in (recusa(oficio.forjar, F, pid, sobe, 0, molde='brasa', nucleo=nn, reforca=iid) or '') and not F['itens'].get('obras')
+    F = copy.deepcopy(E0); poe(F, pid, 'risco_talho', 2); lid = F['gente'][pid]['lugar']; q = next(k for k, x in F['gente'].items() if k != pid and x['estado'] == 'vivo' and x['lugar'] == lid and not x.get('jogador')); F['itens']['itens'][iid]['dono'] = q; import gente
+    estado.aplica(F, 'mestre', gente.lembra(F, q, pid, 'quebrou o portão', -4), quem=[pid], texto='a prova'); R['quem não gosta dele não empresta'] = 'não empresta' in (recusa(CT.talho, F, pid, iid, None, True) or '') and not F['turno']['dados']
+    for i in (1, 2): estado.aplica(F, 'mestre', gente.lembra(F, q, pid, f'salvou o filho {i}', 4), quem=[pid], texto='a prova')
+    R['quem gosta, empresta'] = 'de riscar' in quieto(CT.talho, F, pid, iid, None, True)
+    F = copy.deepcopy(E1); F['gente'][pid]['habilidades'].pop('risco_talho'); R['o livro de quem esqueceu diz que está fechado'] = 'fechado' in CT.talhos(F, pid) and 'por mês' not in CT.talhos(F, pid)
     return _fim('CT13 O RISCO DO TALHO', R)
 
 
@@ -758,6 +781,14 @@ def hb18(n):
             tot += 1
             if C.mudo(h['g'], g): mudos.append(f'{k} {H.CURTO[g]}')
             elif not HB._abre(k, g): calados.append(f'{k} {H.CURTO[g]}')
+    # a conferência: nenhum degrau tira o que o de baixo dava (um número que sobe com o grau não desce em nenhum), e a frase não tropeça ("lê também: e a durabilidade")
+    peso = lambda v: float(v) if isinstance(v, (bool, int, float)) else (v[0] * v[1] if isinstance(v[0], float) else v[0] * (v[1] + 1) / 2) if isinstance(v, tuple) else (lambda m: int(m[1]) * (int(m[2]) + 1) / 2 if m else None)(re.fullmatch(r'(\d+)d(\d+)', str(v)))
+    for k, h in H.HABILIDADES.items():
+        if h.get('gesto'): continue
+        for c, v in h['g'].items():
+            x = [peso(y) for y in v]
+            if None not in x and sorted(x) != x and sorted(x, reverse=True) != x: mudos.append(f'{k}.{c} sobe e desce')
+        calados += [f'{k} {H.CURTO[g]} (tropeça)' for g in range(1, 6) if ': e ' in C.diz(h, k, g - 1, g)]
     import tabelas_build as TB; vazias = [k for k, (c, _) in TB.FAZ_NUM.items() if c not in H.HABILIDADES[k]['g']]      # a frase da oferta que lê um número que o catálogo já não tem
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'} · frases da oferta sem o número que prometem: {vazias or 'nenhuma'}", not mudos and not calados and not vazias)
 

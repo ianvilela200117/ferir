@@ -973,6 +973,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
         if rv['cat'] >= O.teto(cat, mao(p, of), valor_ferramentas(E, pid, of)[2]): sys.exit(f"{rv['nome']} já está no teto desta obra: o reforço não a sobe")
         if any(x.get('reforca') == reforca for x in E['itens'].get('obras', {}).values()): sys.exit(f"{rv['nome']} já está num reforço aberto")
         reg['reforca'] = reforca
+        if ta: catalogo.talho_reforco(rv, ta, cat)      # (a equipe, catálogo) a peça que já tem o efeito, ou já está cheia, não leva o talho: diz antes de gastar o mês
     if rancor:                                              # (fase 5a, 4.6) A OBRA COM RANCOR (rancor=QUEM: a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima nasce com a Sede, maldita
         if rancor not in E['gente'] or rancor == pid: sys.exit(f'rancor= pede alguém com nome (o id de uma pessoa, viva ou morta, que não seja quem forja): "{rancor}" não serve')
         if peca['tipo'] != 'arma': sys.exit('a Sede é de arma: a obra com rancor é uma arma')

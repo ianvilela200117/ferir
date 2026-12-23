@@ -67,6 +67,8 @@ ARTES = {
     'giro_malho': {1: dict(dano=('+', .02))}, 'empurrao': {1: dict(dano=('+', .03))}, 'chuva_setas': {1: dict(dado='2d2')},
 }
 
+NAO_DESCE = (('guarda_ponta', 2, 'dano'), ('flecha_prende', 2, 'acerto'))      # (o conferente) o degrau que ganhava uma coisa e perdia outra que o de baixo já dava: fica com a do de baixo
+
 # O ROMPER A LINHA: vira linha de Arte (um executor só, habilidade.arte_faz). O nome, o campo (mover), as origens e a vaga são os de sempre
 TAMBEM = {'tranco': ('lança', 'alabarda')}      # as armas que a habilidade ganha além das dela (o nó da Haste vendia o Tranco, e ele não valia com a haste: o cabo também bate no queixo)
 CHEGA = {'encomenda_rei': 14}              # a única que chega sozinha na virada, de tantos em tantos dias (unica_gente._v_rei): a mesa conta o dia
@@ -79,6 +81,7 @@ COSTAS = 3                  # o próximo golpe de quem rompeu, naquele inimigo (
 RISCO_CD = (28, 6)          # o Risco do Talho: 28 + 6 por categoria
 RISCO_TENTATIVAS = 3
 RISCO_APRENDE = 3           # a tentativa que falha ensina: isto a mais na próxima com a mesma peça
+RISCO_EMPRESTA = 0          # a opinião de que o dono precisa para emprestar a peça ao estudo (quem não gosta de você não a larga)
 RISCO_DE = 2                # da peça Rara (2) para cima
 RISCO_BLOCOS = 3            # o estudo da peça: um dia de bancada (tantos blocos leves) por categoria; a Inteligência o encurta, como encurta o livro
 RISCO_ATRIBUTO = 'Percepção'      # o olho que lê o corte: os dados e o bônus que somam com a mão de forja
@@ -92,6 +95,7 @@ JUSTO = dict(pequeno=1, medio=4, grande=16, absurdo=64)      # (o Olho de Avalia
 JUSTO_OPINIAO = .05         # cada ponto da opinião dele sobre você tira (ou põe) isto do preço
 OFERTA_CARGA = 12           # e a oferta passa à matéria de cima quando a de baixo pediria mais unidades que isto
 OFERTA_VALE = 2             # o que o faria dizer sim sem dado: a matéria que ele quer esta semana, no valor de tantas vezes o preço acima (e nada compra o pedido absurdo)
+PALAVRA_SEMANA = 7          # a palavra cumprida outra vez à mesma pessoa antes disto não soma na memória dela (e no mês, vale 1)
 PENHOR_ATE = 56             # a promessa empenhada vence em, no máximo, tantos dias
 QUERER_DIZ = {              # o querer da semana de cada um (tabelas_regiao.QUERER): o que a mesa lê, e a matéria que o compra
     'forja': ('metal, para a peça que vai forjar para a loja', 'metal:0'), 'pede_materia': ('metal: a loja tem pouco', 'metal:0'), 'curte': ('couro, para a armadura que vai curtir', 'couro:0'),
@@ -215,7 +219,7 @@ def diz(h, k, g0, g1):
         if modo == 'cala': continue
         if modo == 'abre': out.append(f"abre: {nome}" if b else f"perde: {nome}"); continue
         if modo == 'fecha': out.append(f"não é mais {nome}" if not b else nome); continue
-        if modo == 'txt': out.append(f"{nome}: {b}"); continue
+        if modo == 'txt': out.append(f"{nome}: {b[2:] if str(b).startswith('e ') else b}"); continue
         out.append(f"{nome} {_val(modo, a)} → {_val(modo, b)}")
     return '; '.join(out)
 
@@ -242,6 +246,7 @@ def entra(H):
     for k, graus in ARTES.items():
         for gr, muda in graus.items():
             if mudo(artes[k]['g'], gr): _muda_arte(artes[k]['g'], gr, muda)
+    for k, gr, c in NAO_DESCE: t = list(artes[k]['g'][c]); t[gr] = max(t[gr], t[gr - 1]); artes[k]['g'][c] = tuple(t)
     artes['romper_linha'] = r = dict(ROMPER, g=dict(ROMPER['g'])); H['ARTE_ARMAS'].setdefault(None, ())
     hab['romper_linha'].update(tipo='arte', custo=ROMPER_CUSTO, armas=PERTO, ordem='romper', g=r['g'], medido=MEDIDO_ROMPER, mede='m', cena=r['cena'], arte=True, porte='pequena', faz=r['faz'], origens=('E', 'Li', 'Me'))
     H['ARTE_MEDIDO']['romper_linha'] = MEDIDO_ROMPER
