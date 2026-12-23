@@ -2,7 +2,7 @@
 """duelo.py — MOTOR 10, O DUELO A PRIMEIRO SANGUE. Dois se medem na praça, diante de quem quiser ver: acaba quando um chega à metade do PV, cai ou baixa a arma, e ninguém morre. O que se perde é a aposta, o nome e uma ferida de verdade.
 
 POR QUE EXISTE: sem ele, quem quer mostrar a técnica nova tem de matar alguém. O duelo é a luta curta, com nome do outro lado e preço dito antes: dá marca às técnicas, experiência e fama como uma luta pequena, e nunca o
-feito grande (a dureza para em 3). Quem assiste aprende o jeito de quem venceu, e 1 em cada 10 não segura a mão quando o sangue esquenta: a fama dele avisa antes, e a luta para e pergunta.
+feito grande (a dureza para em 2; na missão da classe, em 3). Quem assiste aprende o jeito de quem venceu, e 1 em cada 10 não segura a mão quando o sangue esquenta: a fama dele avisa antes, e a luta para e pergunta.
 
   O DESAFIO CHEGA pela caixa (`caixa.py`): alguém do lugar, ou um rival de até duas estradas de distância, de força parecida (a chance é MEDIDA em duelos de ensaio, com dado à parte): a) aceito · b) aceito e aposto a arma contra a técnica dele · c) recuso
   python3 ato.py duelo                              quem aceita um duelo aqui: a arma, o que dizem dele, a sua chance; e o duelo já marcado
@@ -40,7 +40,7 @@ def _L(): return sys.modules.get('luta') or __import__('luta')
 def marca(S, a, b, solto=(), **mais):
     """faz desta luta um duelo entre a (do lado A) e b (do lado B). `solto`: os nomes de quem não segura a mão. A dureza para em DUREZA_MAX: dá marca às técnicas, nunca o feito grande"""
     d0 = dict(S.get('dureza') or {}); S['duelo'] = dict(A=a, B=b, fase='regra', solto=list(solto), resposta=None, perdeu=None, como=None, dureza0=d0, **mais)
-    if d0: S['dureza'] = {k: min(X.DUREZA_MAX, v) for k, v in d0.items()}
+    if d0: S['dureza'] = {k: min(X.DUREZA_ELO if mais.get('elo') else X.DUREZA_MAX, v) for k, v in d0.items()}
     if mais.get('piso'): S['duelo']['pv0'] = {f['nome']: f['pv'] for f in _par(S)}      # (com partido) de quanto PV cada um parte
     return S
 
@@ -499,16 +499,17 @@ def comando(a=None):
 
 # ==================== O FIM: o que o duelo paga (depois de a luta voltar ao estado) ====================
 def _paga(E, ap, v, l, pid, k):
-    """a aposta muda de mão: (os efeitos, a frase). Só o que ainda existe na mão de quem perdeu"""
+    """a aposta muda de mão: (os efeitos, a frase). Só o que ainda existe na mão de quem perdeu; se ele morreu, o que caiu com ele (a prata no chão do lugar, a peça junto do corpo)"""
     import habilidade as HB
-    I = E['itens']['itens']; G = E['gente']; nm = G[v]['nome']
+    I = E['itens']['itens']; G = E['gente']; nm = G[v]['nome']; mt = G[l].get('morte') or {} if G[l]['estado'] != 'vivo' else None
+    if G[v]['estado'] != 'vivo': return [], ''
     def peca(i):
         it = I.get(i or '')
-        if not it or it.get('dono') != l: return [], f"a peça apostada não está mais com {G[l]['nome']}: a aposta não se paga"
+        if not it or not (it.get('dono') == l or (mt is not None and it.get('dono') is None and it.get('corpo') == l)): return [], f"a peça apostada não está mais com {G[l]['nome']}: a aposta não se paga"
         return [['item', i, 'historia', 'junta', f"Dia {_dia(E)}: {nm} a ganhou de {G[l]['nome']} num duelo"], ['item', i, 'dono', 'poe', v]], f"{nm} leva {it['nome']}"
     if ap['t'] == 'prata' or ap['t'] == 'peca' and v == pid and ap.get('n'):
-        n = min(ap['n'], G[l].get('moedas') or 0)
-        return ([['pessoa', l, 'moedas', 'soma', -n], ['pessoa', v, 'moedas', 'soma', n]], f"{nm} leva {n} de prata de {G[l]['nome']}") if n else ([], '')
+        n = min(ap['n'], G[l].get('moedas') or 0) if mt is None else min(ap['n'], mt.get('prata', 0), ((E['lugares'].get(mt.get('onde')) or {}).get('estoque') or {}).get('prata', 0))
+        return ([['pessoa', l, 'moedas', 'soma', -n] if mt is None else ['estoque', mt['onde'], 'prata', 'soma', -n], ['pessoa', v, 'moedas', 'soma', n]], f"{nm} leva {n} de prata de {G[l]['nome']}") if n else ([], '')
     if ap['t'] == 'peca': return peca(ap['item'] if v == k else ap['contra'])
     if ap['t'] == 'tecnica':
         if v == k: return peca(ap['item'])

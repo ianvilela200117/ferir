@@ -4,7 +4,8 @@ escrita: projeto/etapa_310/regra_duelo.md). Três módulos leem daqui: duelo.py,
 # ==================== O DUELO A PRIMEIRO SANGUE (duelo.py) ====================
 FIM_PV = 0.5               # o duelo acaba quando um dos dois chega a esta fração do PV
 PV_MIN = 0.75              # quem está abaixo disto não entra num duelo (o homem ferido se espera)
-DUREZA_MAX = 3             # a dureza do duelo não passa disto: dá marca às técnicas, nunca o feito de dureza 5
+DUREZA_MAX = 2             # a dureza do duelo não passa disto: dá marca às técnicas como uma luta pequena...
+DUREZA_ELO = 3             # ... e a do duelo da missão da classe, disto (é o feito que a Firmada pede). O feito de dureza 5 não sai de duelo nenhum que não seja o da escolha
 MAO_SOLTA = 0.10           # 1 em 10 não segura a mão (é da pessoa, e a fama dela avisa antes)
 MAO_SOLTA_FAMA = -2        # a fama que perde quem não parou na metade
 
@@ -50,7 +51,7 @@ DIZ_SOLTA = 'dizem que não segura a mão quando o sangue esquenta'
 
 # ==================== O INIMIGO QUE VOLTA (desafeto.py) ====================
 VIVOS = 3                  # no máximo tantos desafetos vivos de uma vez
-ENTRE = 60                 # só um ganha nome a cada tantos dias (dá de 2 a 5 por ano a quem luta; quem escapa nesse meio é só mais um que correu)
+ENTRE = 75                 # só um ganha nome a cada tantos dias (nunca mais de cinco num ano; quem escapa nesse meio é só mais um que correu)
 RANCOR = 70                # o rancor com que ele começa (inimigo é de 60 para cima: gente._inimigo_age já o faz pagar capanga enquanto não volta)
 RANCOR_PAGO = 10           # o rancor de quem se deu por satisfeito, desistiu ou mudou de lado (não age mais)
 AFETO_DEVE = 45            # o afeto de quem jura a vida a você (o laço de jurado: vira companheiro, com querer e ganância, gente.py)
@@ -59,16 +60,20 @@ VOLTAS = 3                 # quantas vezes ele volta, no máximo (depois desiste
 NIVEIS = 2                 # cada volta, tantos níveis a mais...
 PERTO_DO_SEU = 0.75        # ... e nunca abaixo desta fração do nível do personagem: o ódio treina
 HOMENS = (0, 3)            # os homens (ou os goblins) que traz, tirados do bando da estrada ou do ermo dele: tantos quantos ele acha que precisa...
-ALVO = 0.42                # ... para vencer com esta chance (a volta dele vence de 35 a 50% das vezes)
+ALVO = 0.40                # ... para vencer com esta chance (a volta dele vence de 35 a 50% das vezes)
 ALVO_FOLGA = 0.05          # ... e para de juntar quando chega a tanto disto
+SOBRA = 0.55               # gente demais (mais que esta chance dele): então vem sozinho, e mais bem armado
+VESTE = 2                  # a arma e a armadura com que ele volta: até esta categoria (2 é o Raro), e nunca acima da que o personagem usa (quem ficou forte de verdade deixa os velhos inimigos para trás)
 NOVATO = 4                 # o nível do homem mais fraco que ele junta (os outros são os da estrada: o nível de lá)
-ENSAIOS_VOLTA = 24         # as lutas de ensaio com que ele se decide (e que dizem a sua chance, antes de você escolher)
+ENSAIOS_VOLTA = 24         # as lutas de ensaio que apontam com quantos homens e com que armas ele vem...
+ENSAIOS_CERTOS = 60        # ... e as que confirmam, à parte (é a chance que se diz a você antes de escolher)
 MEDO = -4                  # na coragem dele, diante do que mais lhe tirou PV
 LICAO = 2                  # na Defesa dele, contra a arma (ou o feitiço) com que você o feriu
 POVO_MIN = 40              # ele só junta gente num lugar com mais povo do que isto
 LADO = 0.25                # solto pela segunda vez, a chance de jurar a vida a você
 FOGE = 0.20                # entregue à guarda, a chance de fugir da cadeia antes da forca
-DECIDE = 2                 # os dias para decidir o que fazer de quem caiu na sua mão (sem resposta: a guarda)
+DECIDE = 2                 # os dias para decidir o que fazer de quem caiu na sua mão (sem resposta: a guarda; quem a guarda não procura, vai embora)
+PROCURADOS = ('salteador', 'bandido', 'bandoleiro', 'ladrão', 'assaltante', 'saqueador', 'pirata', 'contrabandista', 'capanga')      # na luta da cena, a guarda enforca quem tem um destes nomes; os outros, não
 FAMA_PRESO = 1             # a fama de quem o entrega à guarda
 FAMA_MATA = -1             # ... e a de quem acaba com quem já não lutava (só perde quem tem fama)
 CICATRIZ = {               # {parte: (a leve, a grave)}: (o que se vê, a alcunha dele, a dela, o que fica: a metade da pena da ferida, para sempre)
