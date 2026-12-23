@@ -17,6 +17,7 @@ AC9 A ARENA (a caça): cada única de luta, com as ordens que a mesa oferece (co
 AC10 O QUE SE GASTAVA À TOA: a gazua não nasce com efeito por escolher (nenhum comando o deixava escolher); a poção de Mana não se bebe com a Mana cheia; o ponto sem trio diz onde cabe; o preço de um
     número sem tamanho recusa-se com uma frase.
 AC11 A MESA SÓ OFERECE O QUE ACEITA: em vidas de berços diferentes (com fome e sem, com comida na bolsa e sem), cada comando que as telas de leitura escrevem inteiro entre crases, dado de verdade: nenhum se recusa.
+AC12 DE FORA DE CASA: na caçada, na descida e na estrada, os comandos da vila e os das outras saídas dizem uma frase: nunca um erro de programa, nunca o registro do evento recusado.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
 import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
@@ -644,7 +645,39 @@ def ac11(n):
     return _fim(f'AC11 A MESA SÓ OFERECE O QUE ACEITA ({k} comandos)', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11)
+# ---------- AC12 de fora de casa ----------
+def ac12():
+    import re, caca, masmorra, viagem, regiao, luta as LU, provas_unicas as PU, tabelas_regiao as RG
+    E0, pid = mundo(berco=_berco('rua'), build='a'); casa = next(l for l in E0['lugares'] if E0['lugares'][l].get('pop') and caca.ermos(E0, l) and masmorra.masmorras(E0, l) and regiao.estradas(E0, l)); ermo = caca.ermos(E0, casa)[0]
+    estado.aplica(E0, 'mestre', [['pessoa', pid, 'lugar', 'poe', casa], ['pessoa', pid, 'carga.tocha', 'soma', 3], ['pessoa', pid, 'moedas', 'soma', 50]], texto='a prova')
+    def cacada():
+        for s in range(1, 40):
+            LU.semente(s); E = copy.deepcopy(E0); quieto(caca.sair, E, pid, ermo, None, 1)
+            if caca.saida(E['gente'][pid]): return E
+    def descida(): E = copy.deepcopy(E0); quieto(masmorra.descer, E, pid, masmorra.masmorras(E, casa)[0], luz='tocha', quem_luz=pid); return E
+    def estrada():
+        E = copy.deepcopy(E0); e, o = regiao.estradas(E, casa)[0]; base, bicho = dict(RG.VIAGEM['base']), RG.VIAGEM['bicho']; RG.VIAGEM['base'] = {1: 1.0, 2: 1.0, 3: 1.0}; RG.VIAGEM['bicho'] = 0.0
+        try: estado.aplica(E, 'mestre', [['lugar', e, 'bando', 'poe', 3], ['estoque', e, 'prata', 'soma', 30]], texto='a prova'); quieto(viagem.ir, E, pid, o)
+        finally: RG.VIAGEM['base'] = base; RG.VIAGEM['bicho'] = bicho
+        return E
+    R = {}; mau = []; k = 0
+    with PU.rascunho() as raiz:
+        for nome, abre, marca in (('na caçada', cacada, 'caca'), ('na descida', descida, 'masmorra'), ('na estrada', estrada, 'viagem')):
+            d = os.path.join(raiz, 'fora_' + marca); os.makedirs(d, exist_ok=True); os.environ['MOTOR10_MUNDO'] = d; E = abre(); R[f'{nome}: a saída está aberta'] = isinstance((E['gente'][pid].get('marca') or {}).get(marca), dict); m = _Mesa(d, E)
+            outro = next(q for q in E['gente'] if q != pid and E['gente'][q].get('lugar') == casa); longe = regiao.estradas(E, casa)[0][1]; peca = next((i for i, x in E['itens']['itens'].items() if x.get('dono') == pid), 'i0001')
+            for c in (f'caca.py sair {ermo}', f'caca.py sair {ermo} blocos=1', f'caca.py coletar madeira:0 {ermo}', 'caca.py segue', 'caca.py atacar', 'caca.py volta', 'masmorra.py descer luz=tocha', 'masmorra.py sair', 'masmorra.py recuar', 'masmorra.py procurar', f'viagem.py ir {longe}', 'viagem.py segue',
+                      'viagem.py acampa 1', 'ato.py dormir 1', 'ato.py comer', 'ato.py comer carga', 'ato.py trabalhar 1', 'ato.py treinar 1 espada', 'ato.py descansar 1', 'ato.py esperar 1', 'oficio.py forjar arma adaga Comum', 'oficio.py jornal 1', f'oficio.py consertar {peca}', 'encanto.py jornal 1',
+                      'alquimia.py fazer cura Comum', 'mercado.py ver', 'mercado.py comprar comida 1', f'mercado.py vender {peca}', f'magia_mundo.py estudar seta com={outro} blocos=1', f'fala.py conta {outro} pequeno', 'missoes.py ver', 'contrato.py ver', f'gente.py ver {outro}', 'cura.py ver', 'turno.py abre'):
+                rc, t, mudou = m.da(c.split()); k += 1; l = next((x for x in t.splitlines() if re.search(r'efeito \[', x)), '') or _cru(c.split()[0], t)
+                if 'Traceback (most recent' in t or rc in (99, -9): mau.append(f"{nome}, `{c}`: erro de programa ({t.strip().splitlines()[-1][:90] if t.strip() else rc})")
+                elif l: mau.append(f"{nome}, `{c}`: registro cru na tela ({l[:80]})")
+                elif rc and mudou: mau.append(f"{nome}, `{c}`: recusou e mudou o save")
+        os.environ['MOTOR10_MUNDO'] = raiz
+    R[f"{k} comandos" + (f": {len(mau)} maus: " + '; '.join(mau[:8]) if mau else '')] = not mau
+    return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)
+
+
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11, ac12)
 
 
 def main(N=60, so=None):

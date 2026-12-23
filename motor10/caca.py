@@ -341,6 +341,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     p = _vivo(E, pid); aqui = p['lugar']
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: não abre outra")
     if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)}). Feche-a antes: `caca.py volta`")
+    if estado.fora(E, pid): estado.presente(E, pid, 'sair para o ermo')      # (a equipe, acertos) na descida ou na estrada: a frase, e não o registro cru do evento recusado
     viz = ermos(E, aqui)
     if ermo is None:
         if len(viz) != 1: sys.exit(f"diga a que ermo ({', '.join(viz)})" if viz else f"{E['lugares'][aqui]['nome']} não tem ermo vizinho: não há aonde sair")
@@ -371,7 +372,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     com = list(dict.fromkeys(com))
     for c in com:
         q = E['gente'].get(c) or sys.exit(f'não há a pessoa "{c}"')
-        if c == pid or q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('caca'): sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída aberta)")
+        if c == pid or q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('caca') or estado.fora(E, c): sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída aberta)")
     if com: __import__('contrato').confere(E, pid, com, 2 * longe(E, ermo) + n, tira)      # (a etapa do Dia 310) o estranho não vai de graça, e o contrato tem de cobrir a volta
     estado.sem_luta(E)
     for c in [pid] + com: estado.em_cena(E, c)                 # quem não é o personagem volta à cena: ANTES de mais nada, o tempo que passou em casa (comeu, dormiu, sarou)
