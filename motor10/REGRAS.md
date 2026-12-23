@@ -300,7 +300,7 @@ A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
 - **O improviso preparado para a fuga** (REGRAS, o improviso) é da estrada e do bicho: na luta não entra, nem se gasta. A sola virada entra.
 - **Não corre:** quem foi pego de surpresa (na primeira rodada), quem está preso ou agarrado, quem não tem saída atrás. Quem jurou não recuar, ou tem esse voto: a luta para e pergunta (`Nome: fugir quebra`).
 
-3.20 **O morto não larga a porta.** Na masmorra, o morto não passa de 4 casas da porta por onde se entrou: quem recua dele sai mesmo da luta, a 8 casas (3.15). **Chegou lá e não alcança mais ninguém de pé, ele volta para a sala, e a luta acaba** sem campo de ninguém: quem atira ou lança de fora não o tem de alvo parado. O morto que atira, lança ou sopra responde de lá, e a luta segue. O vivo vai atrás como sempre.
+3.20 **O morto não larga a porta.** Na masmorra, o morto não passa de 4 casas da porta por onde se entrou: quem recua dele sai mesmo da luta, a 8 casas (3.15). O vivo vai atrás como sempre.
 
 **Para quem roda a bateria:** cada tela de luta custa uns 0,5 s de processador (os ensaios). Os bancos que jogam muitas lutas parada a parada (`provas_luta_cli.py`, `provas_masmorra.py`, `provas_build.py`) ficam mais lentos; com `MOTOR10_SEM_LEITURA=1` na frente do comando, andam como antes. A luta é a mesma (LE1); só não para na hora da ABERTA, e a tela é a tabela seca (`agora.linhas`). O jogo nunca usa isso.
 
@@ -4856,8 +4856,9 @@ neblina pesa uma vez e meia no sorteio. O ermo tem o céu do povoado de onde se 
 o de agora já é outro ("céu: limpo; na luta deste encontro: vento forte"). O `"tempo"` que o Mestre escreve
 à mão no cenário manda no do céu e vale a luta inteira (`"tempo": ["limpo"]` tira o céu). Fora da luta o céu é cena: não muda o passo da viagem, o rastro, a coleta nem a obra.
 
-41.5 **O freio, medido** (quem nasce contra o guarda, e o par contra o par de guardas; de 500 a 1.600 lutas por casa, com as mesmas sementes em cada céu). Em pontos de vitória: chuva −5 a −13 em
-quem atira ou mira feitiço; vento −2 a −9; neblina −2 a −10; lama −2 a +9; calor −1 a +5. Nenhum céu tira mais de 15 de quem nasce. Sem o freio, a neblina de luta inteira tirava 24 do arqueiro, e a
+41.5 **O freio, medido** (quem nasce contra o guarda, e o par contra o par de guardas; de 500 a 3.000 lutas por casa, com as mesmas sementes em cada céu). Em pontos de vitória: chuva −5 a −13 em
+quem atira ou mira feitiço (o par de magos, −16: no molhado eles perdem também a faísca); vento −2 a −9; neblina −2 a −10; lama −2 a +9; calor −1 a +5. Nenhum céu tira mais de 15 de quem nasce,
+sozinho. Sem o freio, a neblina de luta inteira tirava 24 do arqueiro, e a
 lama desde a primeira rodada dava 31 ao mago que começa perto: por isso uma abre e a outra demora a pegar. Quem vive da caça tira, num mês, 2,3 diárias por dia com o céu, e 2,7 sem ele.
 
 41.6 **A magia de improviso.** O feitiço faz o que a página diz. O improviso faz o que a CENA pede, pequeno e uma vez. Cada tradição mexe em quatro coisas, e o jogador diz o que faz com elas:
@@ -5261,7 +5262,7 @@ Três coisas que põem gente com nome do outro lado: quem quer medir-se com ele,
 
 46.1 **O duelo a primeiro sangue** (`ato.py duelo`). Um contra um, na praça, à luz, a três casas de distância. Os dois precisam de 75% do PV para começar.
 
-- **Acaba** quando um chega à metade do PV, cai, ou baixa a arma (`Nome: render`, ou a coragem que quebra: num duelo não se foge pelas costas). **Ninguém morre:** quem cai fica caído e firme, e ninguém bate em quem caiu. Os dois à metade no mesmo instante: perde quem ficou com menos PV (a fração), e iguais, ninguém vence.
+- **Acaba** quando um chega à metade do PV, cai, baixa a arma (`Nome: render`, ou a coragem que quebra: num duelo não se foge pelas costas) ou deixa a praça (quem sai perde). **Ninguém morre:** quem cai fica caído e firme, e ninguém bate em quem caiu. Os dois à metade no mesmo instante: perde quem ficou com menos PV (a fração), e iguais, ninguém vence.
 - **O preço é de verdade:** a ferida, o fôlego, a Mana e a peça que se gasta são os da luta de sempre. Perto de 1 em cada 4 duelos deixa uma ferida grave em alguém.
 - **Quem não segura a mão.** É 1 em cada 10, é da pessoa (a mesma, sempre) e vai dito antes: "dizem que não segura a mão quando o sangue esquenta". Com ele, na metade do PV a luta **para e pergunta**:
   - `Nome: parar`: ele baixa a arma, leva um último golpe, que fere mas não mata, seguram o outro, e vale a regra. Quem não parou perde até 2 de fama.
@@ -5273,7 +5274,7 @@ Três coisas que põem gente com nome do outro lado: quem quer medir-se com ele,
 - **Ele também desafia:** `ato.py duelo` diz quem aceita ali, a arma, o que dizem da mão dele, quanto põe na mesa e a chance; `ato.py duelo NOME` abre. Uma vez a cada 28 dias em cada lugar. A pessoa aceita se a chance dele está entre 20% e 80%. Com `chance` no fim, só a conta: a de agora, com as feridas, o fôlego e o céu de agora (41).
 - **A aposta** sai dos dois e vai a quem vence:
   - `aposta=40`: prata. No desafio que chega, 15% da bolsa mais curta (de 5 a 300; menos que isso, só pela fama). Na que ele propõe, o outro põe até metade da bolsa, e **menos quanto mais certo está de perder** (com 80% de chance para o personagem, um oitavo).
-  - `aposta=ITEM`: peça contra peça, de categoria até uma acima ou abaixo; quem não tem, põe em prata o que ela vale. A arma que o outro tem na mão nunca entra.
+  - `aposta=ITEM`: peça contra peça que valha perto dela (de 0,6 a 1,5 vez o preço, e até uma categoria acima ou abaixo); quem não tem, põe em prata o que ela vale. **Quanto mais certo de perder, menos ele põe;** se a chance do personagem passa de 62%, ninguém põe peça na mesa: só prata. A arma que o outro tem na mão nunca entra.
   - `aposta=tecnica`: a arma da mão contra o jeito da técnica dele. Vencida, `habilidade.py copia` abre sem ter de vê-la três vezes (29.6). A assinatura de classe e o poder que não se copia ficam de fora.
   - Quem vence quem morreu leva a aposta do que caiu com ele.
 - **O que o duelo dá.** +2 de fama a quem vence; a experiência de quem venceu aquele nível; marca às técnicas usadas como uma luta pequena (a dureza para em 2); +1 na memória do outro, vença ou perca. **Não dá:** despojo, feito grande, cópia de graça por ter visto (só a apostada). E 1 em cada 4 vezes alguém da praça que assistiu **aprende uma técnica que ele mostrou**.
