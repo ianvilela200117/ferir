@@ -1267,6 +1267,20 @@ def fe17(n):
     S = sai('estilhaço', 'lancar estilhaço em b1', lambda S, f, t: 'quase sem andar (3' in t and 'preso (1' in t, antes=ARMA['molhado'], pos=onde); Q['o gelo no molhado prende E deixa quase sem andar (tirava os 3 turnos do estilhaço e dava 1)'] = bool(S) and 'RECUSA' not in S[2]
     S = sai('nó', 'lancar nó em b1', lambda S, f, t: 'PEGA' in t, pos=onde); Q['o nó em quem não lança diz que não mudou nada'] = bool(S) and 'não sabe feitiço nenhum' in '\n'.join(S[0]['log'])
     S, f = cena(['chamar'], trad='verde', pos=onde); S['ermo'] = ['corça']; f['m_trad']['verde'] = 8; r = manda(S, 'lancar chamar'); t = turno(S, f) + turno(S, f); Q['o bicho fêmea que atende é "chamada"'] = r is None and 'a corça chamada vem' in t or print(r, t)
+    S, f = cena(['amparo', 'cura-em-roda'], trad='fé', pos={EU: 0, 'o Aldo': 3, 'b1': 9, 'b2': 9}); q(S, 'o Aldo').update(sangra=[5, 3], pv=50); r = manda(S, 'lancar amparo em o Aldo'); t = turno(S, f); r2 = manda(S, 'lancar cura em roda em o Aldo'); Q['o amparo (e a cura em roda) em quem está longe: anda até ele (dizia que quem sangrava a 3 casas não sangrava)'] = r is None and 'ampara o Aldo: estanca o sangue' in t and r2 is None or print(r, t, r2)
+    # a chance vai à mesa antes do dado: `conta` no fim do comando diz a conta do dado, e nada rola, nada se gasta
+    import magia_cena
+    for tr, f_, a_ in (('pacto', 'sonho-emprestado', ()), ('fé', 'palavra-verdadeira', ('pergunta=foi você?',)), ('pacto', 'praga', None)):
+        E, pid = feiticeiro(tr, f_); a = daqui(E, pid)[0]; cmd = ('praga', a) if a_ is None else ('lancar', f_, f'alvo={a}', *a_)
+        with pasta(E), sem_dado(): r, t, D = comando('magia_mundo', *cmd, 'conta')
+        diz = int((re.search(r': (\d+)% de dar certo', t) or [0, -99])[1]); contra = float((re.search(r'contra (\d+)', t) or [0, 0])[1]); n_ = 3000
+        def rola_(X=copy.deepcopy(E)): r = magia_cena._rola(X, pid, f_, 'x', contra); X['turno']['dados'].clear(); return r['total'] - r.get('dom', 0) >= contra
+        sai_ = 100 * sum(rola_() for _ in range(n_)) / n_; Q[f'{T.nome_feitico(f_)} conta: {diz}% dito, {sai_:.0f}% no dado; nada rola, nada se gasta'] = r is None and abs(diz - sai_) <= 4 and 'Nada rolou' in t and D['gente'] == E['gente'] and D['relogio'] == E['relogio'] or print(r, t)
+    E, pid = feiticeiro('fé', 'cura', 'bênção'); a = daqui(E, pid)[0]; E['gente'][a]['pv'] = 5; E['gente'][a].setdefault('marca', {})['curado'] = dict(dia=E['relogio']['dia'], n=estado.pv_max(E['gente'][a]))
+    with pasta(E): r = comando('magia_mundo', 'lancar', 'cura', f'alvo={a}')[0]; r1, _, _ = comando('magia_mundo', 'lancar', 'bênção', f'alvo={a}'); r2, _, D = comando('magia_mundo', 'lancar', 'bênção', f'alvo={a}'); Q['a cura além do teto do dia e a segunda bênção no mesmo bloco se recusam antes da Mana'] = 'já chegou ao teto' in (r or '') and r1 is None and 'já está com a bênção' in (r2 or '') or print(r, r1, r2)
+    E, pid = feiticeiro('pacto', 'fio-de-cabelo')
+    with pasta(E): Q['o fio de cabelo sem dizer quem: a recusa ensina o comando'] = 'alvo=QUEM' in (comando('magia_mundo', 'lancar', 'fio-de-cabelo')[0] or '')
+    Q['a pedra de feitiço tem o nome do feitiço, e não a chave; e a loja a entende assim'] = estado.nome_bem('pedra de bola-de-fogo:1') == 'pedra de bola de fogo Incomum' and __import__('porta').bem_de('pedra de bola de fogo Incomum'.split()) == 'pedra de bola-de-fogo:1'
     return _fim('FE17 A CONFERÊNCIA', Q)
 
 

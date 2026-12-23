@@ -456,7 +456,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
             iid = None
         else: e['carregado'] = False
         if iid: _lista(f, 'encantos_gastos').append([iid, e['idx']])
-        L.diz(S, f"  {f['nome']} solta o encanto de {e['nome']}")
+        L.diz(S, f"  {f['nome']} solta " + (f"a {e['nome']}" if e.get('solta') else f"o encanto de {e['nome']}"))
         if e.get('solta'): import bancada; bancada.pedra_foi(S, f, e)      # (a bancada inteira) a pedra de feitiço se parte
         elif S.get('unicas'): unica_luta.encanto(S, f, e)      # (a parte 10) a Runa que Volta
     if fonte is None: rs = f.setdefault('lancou_r', {}).setdefault(trad_de(f, k), []); S['r'] in rs or rs.append(S['r'])      # (a equipe, acertos) as rodadas em que ele lançou, por tradição: o nível e o treino da luta crescem pelo que ele fez (dons.volta, atributos.luta); a runa e a pedra não contam
@@ -770,9 +770,9 @@ def a_toa(S, f, k, a=None, campo=None, cheio=False):
     """(a equipe, MAGIA) POR QUE ESTE FEITIÇO NÃO FARIA NADA AGORA ('' se faria), pelo que qualquer um vê na luta: a mesa não o oferece, e a ordem escrita se recusa antes de gastar a Mana e o
     turno. O que é segredo não se entrega na recusa (a maldição de uma pessoa, a magia de quem ainda não a mostrou): aí a ordem vale, e o dado é que diz"""
     sp = ficha(k, cheio and cheio_de(k)); t = sp['tipo']; q = sp.get('poe'); fim = sp.get('dur', 0) >= TM.PRAZO_SEM_FIM; seus = lambda r: [o for o in L.de_pe(S, f['lado']) if L.dist(f, o) <= max(r, 0)]; x = a or f
-    if t == 'amparo' and x not in (al := precisa_amparo(S, f, sp.get('roda') or max(sp['alc'], 1))) and not (sp.get('roda') and al): return ('ninguém por perto' if sp.get('roda') else x['nome'] + ' não') + ' sangra, nem tem veneno no corpo, nem caiu'
+    if t == 'amparo' and x not in precisa_amparo(S, f, TM.PRAZO_SEM_FIM) and not (sp.get('roda') and precisa_amparo(S, f, sp['roda'])): return ('ninguém por perto' if sp.get('roda') else x['nome'] + ' não') + ' sangra, nem tem veneno no corpo, nem caiu'
     if t == 'cura':
-        al = [o for o in S['L'] if o['lado'] == f['lado'] and o['estado'] in ('pe', 'caido') and L.dist(f, o) <= sp['area']] if sp.get('area') else [x]
+        al = [o for o in S['L'] if o['lado'] == f['lado'] and o['estado'] in ('pe', 'caido') and (L.dist(f, o) <= sp['area'] or o is a)] if sp.get('area') else [x]      # (a conferência) quem foi dito pelo nome conta de longe também: quem lança anda até ele (a tela dizia que quem sangrava a 3 casas não sangrava)
         if not any(o['estado'] == 'caido' or o['pv'] < o['pvmax'] and int(o['pvmax'] * T.CURA_TETO) > o.get('curado', 0) for o in al): return ('nenhum dos seus por perto tem' if sp.get('area') else x['nome'] + ' não tem') + ' o que curar (o PV está cheio, ou a cura do dia já chegou ao teto)'
     if t == 'bencao' and all((o.get('est') or {}).get('benzido', 0) >= TM.PRAZO_SEM_FIM for o in seus(sp['alc'])): return 'os seus por perto já estão benzidos até o fim da luta'
     if t == 'guarda' and fim and all((o.get('est') or {}).get('guarda') for o in L.de_pe(S, f['lado']) if o['x'] == f['x']): return 'os da sua casa já estão guardados até o fim da luta'

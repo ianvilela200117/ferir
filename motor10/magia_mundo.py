@@ -34,6 +34,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py divida N pv|osso|erva              a bruxa paga a dívida (rito de 1 bloco): em PV, ou queimando matéria da categoria do foco
   python3 magia_mundo.py lancar cura|bênção|seiva [alvo=ID] [paga=N]     lança fora da luta (o personagem ajudado paga a quem lança o preço da tabela, ou o combinado: paga=N)
   python3 magia_mundo.py lancar acender|benzedura|conservar|aquietar [alvo=ID] [paga=N] · lancar remendar alvo=ITEM [paga=N]     o truque da casa (quem=ID: outro o faz)
+  python3 magia_mundo.py lancar destrancar|palavra-verdadeira|sonho-emprestado alvo=... conta · praga ALVO conta     a chance, sem rolar nem gastar (`maldicao.py rito ALVO conta quem=ID`, a do rito)
   python3 magia_mundo.py ler maldicao|dom|peca [ALVO|ITEM] [paga=N]       o rito de ler (1 bloco); o mesmo preço nos serviços (só o personagem paga; para os outros sai de graça)
   python3 magia_mundo.py praga ALVO [tipo=míngua] ["Nome"]  a bruxa roga uma praga pelo toque (rito de 1 bloco; a dívida sobe a categoria mais 1)
   python3 magia_mundo.py agua N                             o clérigo benze N de água (num santuário; cada uma: 1 de erva Comum e 2 de Mana)
@@ -471,14 +472,18 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
     """lança fora da luta (não gasta bloco): a cura, a bênção (antes da luta) e a seiva (dobra a cura da noite). Os ritos têm comando próprio; o que fora da luta não
     muda número (a luz, o amparo, os de ataque) é recusado antes de gastar."""
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}"')
+    if (op or {}).get('conta') and f not in __import__('magia_cena').ROLA and (f in __import__('tabelas_feiticos').CENA or f in T.TRUQUES or f in ('cura', 'bênção', 'seiva')): sys.exit(f"{_nf(f).capitalize()} não rola dado: sai sempre, por {T.FEITICOS[f]['mana']} de Mana")
     if f in __import__('tabelas_feiticos').CENA: return __import__('magia_cena').lanca(E, pid, f, alvo, paga_, op)      # (a segunda leva) a magia da cena
-    if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + dict(quebrar='maldicao.py rito ALVO quem=ID').get(f.split('-')[0], f'magia_mundo.py {f} ...') + '`')
+    if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + {'quebrar-maldição': 'maldicao.py rito ALVO quem=ID', 'ler': 'magia_mundo.py ler maldicao|dom|peca ALVO', 'praga': 'magia_mundo.py praga ALVO'}[f] + '`')
     if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_)
     if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
     p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])      # (a etapa 310, a parte 10) as únicas
     import dons, tabelas_dons as TD
     sangue = dons.jura(p) == 'sangue_feitico'               # (a conferência do Dia 59) A JURA DO SANGUE NO FEITIÇO fora da luta, como na luta: o feitiço não tira Mana, abre a ferida leve no braço; a cura, um degrau de dado acima
     if f == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): a cura não faria nada ({'o braço fica' if sangue else 'a Mana fica'})")      # (o conserto F) o jurado não pagaria Mana
+    m_ = b.get('marca') or {}                               # (a conferência) o que não faria nada recusa antes: a cura além do teto do dia, a bênção e a seiva por cima da de agora mesmo gastavam a Mana (e a prata) à toa
+    if f == 'cura' and int(estado.pv_max(b) * T.CURA_TETO) <= estado.hoje(E, b, 'curado'): sys.exit(f"a cura de hoje em {b['nome']} já chegou ao teto ({T.CURA_TETO:.0%} do PV): outra, só amanhã. Nada se gasta")
+    if f == 'bênção' and isinstance(m_.get('bencao'), dict) and m_['bencao'].get('ate', -1) >= estado.agora(E) + W.BENCAO_DURA or f == 'seiva' and isinstance(m_.get('seiva'), int) and m_['seiva'] >= estado.agora(E) + M.BLOCOS_DIA: sys.exit(f"{b['nome']} já está com a {_nf(f)}, posta neste bloco: outra por cima não soma. Nada se gasta")
     preco = preco_servico(E, q, pid, W.SERVICO['cura' if f == 'cura' else 'bencao'], paga_)
     ef = [['ferida', pid, 'abre', 'braços', False] if sangue else ['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco)
     if p.get('tradicao') == 'pacto' and T.FEITICOS[f]['de'] == 'pacto' and T.FEITICOS[f]['grau'] in W.DIVIDA_GRAU: ef.append(['pessoa', pid, 'divida', 'soma', W.DIVIDA_GRAU[T.FEITICOS[f]['grau']]])
@@ -610,7 +615,14 @@ def praga_contra(E, q):
     v = E['gente'][q]['atributos']['Vontade']; return T.cd(math.ceil(maldicao.firmeza(E, q) + (T.passivo(v) - v // 10) / 2))
 
 
-def praga(E, pid, alvo, tipo='míngua', nome=None):
+def conta_diz(E, pid, t, contra, o_que, custa, falha=''):
+    """(a conferência) `conta` no fim do comando: a chance do dado da Conjuração fora da luta, com a mão, o foco e o corpo de agora: a conta do teste.rola, sem rolar. O dom que ele ainda não viu fica
+    de fora. Quem a chama não grava nada"""
+    p = E['gente'][pid]; n = T.chance_teste(math.ceil(contra - int(conjuracao(E, pid, t, visivel=True)) - corpo.pena(p, estado.agora(E))), n=T.dados_meia(p['atributos'][T.TRADICOES[t]]))
+    return f"{o_que}: {round(100 * n)}% de dar certo (contra {contra:g}). Custa {custa}.".replace('.5)', ',5)') + (f' {falha}' if falha else '') + ' Nada rolou: o mesmo comando, sem `conta`, rola.'
+
+
+def praga(E, pid, alvo, tipo='míngua', nome=None, so_conta=False):
     """A PRAGA (rito de 1 bloco, 6 de Mana, pelo toque): a bruxa roga uma maldição da categoria do foco dela. 2d20 + metade dos dados da Afinidade + Conjuração do pacto contra a Firmeza do
     alvo e o peso da Vontade dele (praga_contra).
     Pegou: a maldição anda nele (quebra com o perdão dela, ou com a morte dela). A dívida sobe a categoria mais 1, pegue ou não."""
@@ -622,12 +634,13 @@ def praga(E, pid, alvo, tipo='míngua', nome=None):
     _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'divida', 'soma', c + W.DIVIDA_PRAGA], ['pessoa', pid, 'treino.pacto', 'soma', 1]], f"{p['nome']} faz um rito", com=(q,))
     vis, real = conjuracao(E, pid, 'pacto', visivel=True), conjuracao(E, pid, 'pacto'); p = E['gente'][pid]; atr = T.bonus(p['atributos']['Afinidade'])
     fir = maldicao.firmeza(E, q); contra = praga_contra(E, q)
+    if so_conta: return conta_diz(E, pid, 'pacto', contra, f"A praga em {b['nome']}", f"{custo} de Mana, 1 bloco e {c + W.DIVIDA_PRAGA} de dívida, pegue ou não")
     r = teste.rola(E, f"a praga em {b['nome']}", 'Afinidade', contra, mais=int(vis) - atr, quem=pid, rotulo='Conjuração do pacto', n4=T.dados_meia(p['atributos']['Afinidade']), **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
     ef = []; un = ''
     if r['passou']: mol, ef, un = __import__('unica_gente').praga(E, q, dict(nome=nome or W.NOMES[tipo], cat=c, tipo=tipo, condicao=dict(tipo='perdao', quem=pid))); ef += maldicao.poe(E, q, mol, 'feitiço', fonte=pid, quem=pid)      # (a etapa 310, a parte 10) o Santo de Pau toma parte dela
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     if ef: estado.aplica(E, 'rito', ef, onde=estado.onde(E, pid), quem=[pid, q], texto=f"{p['nome']} faz um rito")
-    return teste.diz(E, r) + f"\n  (Conjuração do pacto {int(vis)}; contra {contra}: a Firmeza de {b['nome']}, {fir:g}" + (f", e o peso da Vontade, {contra - fir:g}" if contra > fir else '') + ')'.replace('.', ',') + ('\nA praga pega: ' + (nome or W.NOMES[tipo]) + f", {FEM[mol['cat']]}, no passo 1 ({b['nome']} ainda não sabe)." if r['passou'] else '\nA praga não pega.') + un + f" A dívida de {p['nome']}: {E['gente'][pid].get('divida', 0)}."
+    return teste.diz(E, r) + f"\n  (Conjuração do pacto {int(vis)}; contra {contra}: a Firmeza de {b['nome']}, {estado.num(fir)}" + (f", e o peso da Vontade, {estado.num(contra - fir)}" if contra > fir else '') + ')' + ('\nA praga pega: ' + (nome or W.NOMES[tipo]) + f", {FEM[mol['cat']]}, no passo 1 ({b['nome']} ainda não sabe)." if r['passou'] else '\nA praga não pega.') + un + f" A dívida de {p['nome']}: {E['gente'][pid].get('divida', 0)}."
 
 
 def agua(E, pid, n):
@@ -936,6 +949,7 @@ def main(a=None):
         if q not in E['gente']: sys.exit(f'não há a pessoa "{q}"')
         estado.em_cena(E, q)                                # quem não é o personagem aparece como volta à cena agora (o descanso em casa, com a Mana); este comando só olha: nada é gravado
         print(diz(E, q) or f"{E['gente'][q]['nome']} não tem magia nenhuma (nem tradição, nem feitiço)."); return
+    conta = pos[0] in ('lancar', 'praga') and 'conta' in pos[1:]; pos = [x for x in pos if x != 'conta'] if conta else pos      # (a conferência) a chance vai à mesa antes do dado
     if pos[0] in ('estudar', 'lancar', 'licao') and len(pos) > 1: pos = T.feitico_dito(pos, 1, E['gente'][pid].get('feiticos') or () if pos[0] == 'lancar' else ())      # (a equipe, MAGIA) "lança de fogo", "lanca-de-fogo", "cura em roda"
     if pos[0] in ('estudar', 'lancar') and len(pos) > 1 and pos[1] not in T.FEITICOS:      # (a equipe, MAGIA) o nome errado diz o parecido
         dito = ' '.join(x for x in pos[1:] if x not in ('santuario', 'ermo')); sabe = ', '.join(_nf(f) for f in E['gente'][pid].get('feiticos') or []); sys.exit(f'feitiço desconhecido: "{dito}"{T.quis_dizer(dito)}' + (f". {E['gente'][pid]['nome']} sabe: {sabe or 'nenhum feitiço'}" if pos[0] == 'lancar' else '. Quem ensina aqui, e o quê: a MESA, em "A magia daqui"'))
@@ -950,9 +964,9 @@ def main(a=None):
     elif pos[0] == 'licao': out = __import__('leva_magia').licao(E, pid, pos[1]) if len(pos) > 1 else '\n'.join(__import__('leva_magia').voce(E, pid)) or 'não há lição a escolher.'
     elif pos[0] == 'paga': out = paga(E, pid, num(1, 'paga 4 pv'), pos[2] if len(pos) > 2 else 'pv')
     elif pos[0] == 'divida': out = paga_divida(E, pid, num(1, 'divida 1 pv'), pos[2] if len(pos) > 2 else 'pv')
-    elif pos[0] == 'lancar': out = lancar(E, pid, pos[1] if len(pos) > 1 else falta('diga o feitiço', 'lancar cura alvo=eu'), alvo=op.get('alvo'), paga_=op.get('paga'), op=op)
+    elif pos[0] == 'lancar': out = lancar(E, pid, pos[1] if len(pos) > 1 else falta('diga o feitiço', 'lancar cura alvo=eu'), alvo=op.get('alvo'), paga_=op.get('paga'), op=dict(op, conta=conta))
     elif pos[0] == 'ler': out = ler(E, pid, pos[1] if len(pos) > 1 else falta('diga o que ler', 'ler maldicao eu'), pos[2] if len(pos) > 2 else None, paga_=op.get('paga'))
-    elif pos[0] == 'praga': out = praga(E, pid, pos[1] if len(pos) > 1 else falta('diga em quem', 'praga tome'), tipo=op.get('tipo', 'míngua'), nome=pos[2] if len(pos) > 2 else None)
+    elif pos[0] == 'praga': out = praga(E, pid, pos[1] if len(pos) > 1 else falta('diga em quem', 'praga tome'), tipo=op.get('tipo', 'míngua'), nome=pos[2] if len(pos) > 2 else None, so_conta=conta)
     elif pos[0] == 'agua': out = agua(E, pid, num(1, 'agua 2'))
     elif pos[0] == 'benzer': out = benzer(E, pid, pos[1] if len(pos) > 1 else falta('diga a arma', 'benzer i0007'), paga_=op.get('paga'))
     elif pos[0] == 'tratar': out = tratar(E, pid, pos[1] if len(pos) > 1 else falta('diga quem tratar', 'tratar eu'), paga_=op.get('paga'), segundo=op.get('e'))
@@ -966,6 +980,7 @@ def main(a=None):
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta('diga o nível do santuário, de 0 a 4, ou "nada"', 'santuario 1 "a capela da vila"')
         out = poe_santuario(E, E['gente'][pid]['lugar'], None if pos[1] == 'nada' else int(pos[1]), como=pos[2] if len(pos) > 2 else '')
+    if conta: print(out); return                            # (a conferência) só a chance: nada se grava
     estado.grava(E)
     print(out)
     print(ato.ultima_linha(E, pid))
