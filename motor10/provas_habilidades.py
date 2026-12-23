@@ -273,6 +273,14 @@ def hb6(n):
     import copy                                             # os invariantes: o Mestre e o Grão-Mestre sem o feito, e acima do teto do talento, o valida pega
     E2 = copy.deepcopy(E); E2['gente']['eu']['habilidades']['teima'].update(grau=3, marcas=999); E2['gente']['eu']['habilidades']['roda'].update(grau=4, marcas=999)
     ok['valida_feito'] = any('pede o feito' in x for x in estado.valida(E2))
+    # (o jogador de guerra) a presa que foge ao primeiro sangue não vale luta dura: a dureza que a luta diz é a que a luta de verdade mede (solta e cercada)
+    import bichos
+    for niv, fam in ((3, 'espada'), (8, 'machado')):
+        for lg in (None, dict(sem_saida='B')):
+            nova = lambda: luta.nova([dict(veste(padrao('Prova', niv), arma=item('arma', 0, familia=fam), armadura=item('armadura', 0, material='couro')), controla=True)], bichos.bando('corça', random.Random(9), n=2), lugar=lg, quieto=True)
+            guarda = luta.D; luta.semente(31); v = 0
+            for _ in range(60): S = nova(); luta.corre(S, interativo=False); v += S['fim'] == 'A'
+            luta.D = guarda; ok[f'corcas_{niv}{"_cerco" if lg else ""}'] = habilidade.dureza_luta(nova())['A'] == H.dureza(1 - v / 60)
     falhas = [k for k, v in ok.items() if not v]
     return [("HB6 OS FREIOS: o farm (só dureza 1) para no Adepto; nunca dois graus num dia (nem dois num evento); sem a mão ou sem o feito, não sobe, nem pelo evento do Mestre (a mesa diz o que falta); o Negado para no Adepto e o Lerdo no Mestre; o gravador recusa o verbo fora do tipo de evento dele, a marca acima de 6 numa cena e o segundo feito; o valida pega o grau sem o feito",
              f"{sum(ok.values())} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)})" if falhas else '') + f"; a Roda de prova: {habilidade.grau_diz(E['gente']['eu']['habilidades']['roda']['grau'])}, {habilidade.falta_para(E, 'eu', 'roda')}", not falhas)]
