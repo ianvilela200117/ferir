@@ -60,7 +60,7 @@ SOZINHAS_BYTES = 200        # "valem sozinhas" e "não agora", no máximo
 
 # ---------- 5. a aberta ----------
 ABERTA_CASAS = 2            # o inimigo que se abre a até isto de quem o jogador comanda (ou no alcance da arma dele) para a luta
-ABERTA = {'chao': 'foi ao chão: ESTÁ ABERTO até se levantar', 'turno': 'está tonto e perde o próximo turno: ESTÁ ABERTO', 'preso': 'está preso no lugar: ESTÁ ABERTO', 'folego': 'está sem fôlego: ESTÁ ABERTO até respirar'}
+ABERTA = {'chao': 'foi ao chão: a guarda está ABERTA até se levantar', 'turno': 'está tonto e perde o próximo turno: a guarda está ABERTA', 'preso': 'está preso no lugar: a guarda está ABERTA', 'folego': 'está sem fôlego: a guarda está ABERTA até respirar'}
 
 # ---------- 6. fugir ----------
 # o número: a base de quem foge na caça (tabelas_caca.FUGA_BASE_PESO) e a Agilidade do mais ligeiro que pode ir atrás, e mais isto

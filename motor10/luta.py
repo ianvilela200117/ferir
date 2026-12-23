@@ -1147,6 +1147,7 @@ def _para(S, f, txt, so_controlado=False):
     """uma PARADA: o que faz a luta parar e perguntar. Vale o que toca o lado do jogador (A), o líder do outro, e toda rendição."""
     if so_controlado and not f.get('controla'): return
     if f['lado'] == 'A' or f.get('lider') or 'rendeu' in txt:
+        txt = TB.contrai(txt)
         if txt not in S['paradas']: S['paradas'].append(txt)
         S['houve_parada'] = True
 
