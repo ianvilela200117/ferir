@@ -88,7 +88,7 @@ A prova: 600 duelos sem morte; o desafio de 2 em 2 a 4 em 4 semanas; de 2 a 5 de
 ## 6. VEIO: o veio da única (`veio.py`, `tabelas_veio.py`, `provas_veio.py`; ganchos em `unica.py`, `cria.py`, `classe.py`)
 A sua única não é igual à do outro (`pesquisa-satisfy.md`, proposta 5): FUNDO, LARGO ou LEVE, escolhido no nascimento. Entra como pergunta NOVA da criação, a sexta ("6. Em que veio nasce a sua única?"), curta, igual para todos, e a
 resposta que falta vale "como todo mundo" (o veio COMUM, a regra de hoje): quem não responde não perde nada. Troca-se uma vez, ao chegar a Firmada. As passivas não têm veio; onde um veio não muda nada, ele não se oferece (a tela diz).
-O teto da MESA da criação (BN13) sobe de 12.000 para 13.000 bytes, por decisão do Mestre, para caber esta e a da magia pequena (frente MAGIA, seção 11).
+O teto da MESA da criação (BN13) sobe de 12.000 para 13.000 bytes, por decisão do Mestre, para caber esta (a escolha da magia pequena não entra na criação: é A ÚLTIMA LIÇÃO, logo depois do nome, seção 11).
 A prova: os três veios em TODAS as únicas de luta que têm número (N pequeno por única, N cheio nas que saírem da faixa), cada um na faixa da raridade; o texto da ordem, do preço e da ficha diz o número do veio.
 
 ## 7. LEITURA: a luta que se entende (`leitura.py`, `tabelas_leitura.py`, `provas_leitura.py`; ganchos em `agora.py` e `luta.py`)
@@ -124,7 +124,24 @@ As ordens novas das outras frentes (os gestos, o feitiço cheio, o improviso) ap
 2. **A TRANÇA** (4.2): duas técnicas viram uma, e o jogador põe o nome. Só a forma "a" (sai todo turno e abre uma vaga). Os pares proibidos, o teto e a cópia como o relatório manda. A prova HB21.
 3. A gente do mundo com nome ganha pendor pela semente, sem pergunta (nenhuma luta de banco muda: só em quem tem a técnica no Adepto num mundo com o marco).
 
-## 11. MAGIA e 12. CÉU: esperam o relatório de magia; o Mestre escreve aqui quando ele chegar
+## 11. MAGIA: a segunda leva de feitiços (`tabelas_feiticos.py`, `magia_cena.py`, `tempero.py`, `leva_magia.py`, já montados no ramo; `provas_feiticos.py`; ganchos em `magia.py`, `magia_mundo.py`, `agora.py`, `cria.py`)
+O pacote do agente da magia já está no motor: mais de quarenta feitiços novos (na luta e na cena), a COMBINAÇÃO (molhado com raio, breu com fogo, gelo que prende), O FEITIÇO DO SEU JEITO (um ganho, uma perda e o nome que o jogador der),
+A ÚLTIMA LIÇÃO (todo personagem escolhe, logo depois de nascer, um truque da casa; quem é de uma tradição escolhe também um feitiço de grau 1), a magia que se vê na rua, os escritos no tesouro e a leva no save que já existe. Falta:
+1. **A entrada como as outras frentes:** `leva_magia.efeitos_entrada(E)` no `etapa310.FRENTES`, com o marco `entrada/magia`; o mundo novo do zero também a tem; a prata e a matéria não mudam.
+2. **A prova** `provas_feiticos.py`: cada feitiço novo faz o que a frase diz (na luta, pela ordem; na cena, pelo comando); a faixa de cada um; a combinação; o feitiço próprio não sai melhor que o de sempre em toda cena; a última lição abre as perguntas, e a
+   resposta do jogador (a letra) se aplica com um comando; nenhum feitiço novo sem quem o ensine. As provas velhas que contavam o catálogo antigo se acertam com a razão escrita.
+3. **O mago que briga:** o mago que o jogador comanda não anda sozinho para o inimigo (espião, 2); a Mana e os feitiços de quem não é mago aparecem na ficha, com quem ensina (espião, 21); o nome do feitiço vale com espaço, com hífen e sem acento
+   (espião, 20), e o da poção também; o pedido de ensino ganho no dado vale (espião, 13: quem criou o personagem não cobra dele o primeiro feitiço); a ordem de grau 5 com `preco=` funciona (hoje é sempre recusada). Todo mago nasce com dois
+   feitiços que ferem ou mais.
+4. **CURTO OU CHEIO** (`pesquisa-outros-rpgs.md`, proposta 4): `lancar seta cheia em NOME`, a tabela inteira, só na mão de quem o jogador comanda; a linha do cheio aparece quando a cena o pede.
+
+## 12. CÉU: o céu do dia e a magia de improviso (`ceu.py`, `tabelas_ceu.py`, `improviso.py`, `tabelas_improviso.py`, `provas_ceu.py`; ganchos em `ato.py`, `magia.py`, `turno.py`)
+1. **O CÉU DO DIA** (`pesquisa-outros-rpgs.md`, proposta 3): limpo, chuva, vento, neblina, lama e calor, da semente, do dia, do bloco e da estação, por região; no alto da MESA, com o que ele muda para o jogador (e só para quem ele muda) e com a promessa
+   do próximo bloco ("abre à tarde"), porque esperar é escolha. Vale a céu aberto, num lugar só (`ato.luta_nova`), dos dois lados. Os efeitos usam a COMBINAÇÃO da seção 11 (nada de segunda tabela para a mesma coisa). O freio é da medida: nenhum
+   céu tira mais de 15 pontos de quem nasce, a neblina só de manhã. As lutas dos bancos (sem mundo) saem iguais.
+2. **A MAGIA DE IMPROVISO** (proposta 1, inteira): `magia_mundo.py improviso COISA TAMANHO PARA "o que ele faz"`, com a chance dita antes; o guerreiro que sabe um truque faz o miúdo; um por bloco, três por dia; o retrochoque; e o que o script recusa (prata,
+   matéria, peça, comida, cura, preço, obra, estudo). O ganho vale um teste e some.
+3. **A magia no turno:** a MESA diz ao Mestre as coisas que ele mexe e o que resta hoje; o GUIA manda uma opção "(magia)" entre as da pergunta quando couber.
 
 ## 13. ACERTOS: os defeitos soltos (o que o espião e o caçador de código acharam e não é de outra frente)
 1. **A árvore entra na luta** (espião, 1): os 89 nós que hoje não fazem nada passam a fazer o que dizem, e a Mana do nó entra no máximo de verdade. Prova: comprar CADA nó por evento e ler a ficha.
@@ -134,7 +151,10 @@ As ordens novas das outras frentes (os gestos, o feitiço cheio, o improviso) ap
 4. **Cresce pelo que faz** (espião, 12): quem venceu lançando feitiço pode pôr o ponto do nível na Afinidade (ou no atributo da tradição dele).
 5. `caca.py larga` diz o que a luta já fez e fecha a que acabou, como o `ato.py luta larga`.
 6. A ficha da Volta ao Fogo diz o que ela é (a peça sem a conta guardada). `mercado.ver` conta uma vez só a única que mexe no preço.
-7. O que o `codigo.md` trouxer.
+7. **O caçador de código** foi cortado no meio pela máquina, antes do relatório: as ferramentas e os achados dele estão em `equipe/codigo/` (`cacador.py`, `arreio.py`, `gram.py`, `arena.py`, `varre.py`, `promessa.py`, `guia.py`, os `*.jsonl`, e três
+   consertos prontos em `conserto/`: a ordem entre crases não se contrai, em `tabelas_bichos.contrai`; a bolsa do Quanto te Pagam que divide nome com outra única, em `unica_gente`; e a única que não é de luta no caminho do robô, em `unica_luta`).
+   Esta frente termina a caça na árvore dela: cada comando dos livros e cada ordem que a mesa oferece, dada de verdade, em vidas de perfis diferentes; todo Traceback, toda ordem oferecida e recusada, todo None na tela é defeito, e se conserta.
+8. A palavra guardada do mago dura 1 bloco e o mato fica a 2 (espião, 19): dura até o fim do dia.
 
 ## 14. O que ficou de fora, e por quê
 O anel com um feitiço (tipo novo de item; a pedra já dá o gosto) · mirar numa parte (os gestos cobrem) · os dois juntos e a junção (pedem um grupo que ele ainda não tem) · o desenho com o seu nome (a receita própria já é isso) · o sotaque

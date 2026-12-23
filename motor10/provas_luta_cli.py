@@ -515,6 +515,7 @@ def lc7(n):
             for o in ods: S = copy.deepcopy(S0); luta.leva(S, [f'Prova: {o}']); f = luta.por_nome(S, 'Prova'); so[o] = (nua(S['ordens'].get('Prova')), (f.get('decl') or {}).get('k'), (S['ordens'].get('Prova') or {}).get('postura'))
             S1 = copy.deepcopy(S0); luta.por_nome(S1, 'Rui')['nome'] = 'o javali'      # (o bicho sozinho leva o artigo no nome, e a caça contrai o que mostra, "no javali": a ordem copiada da mesa, como está, entra)
             for o in re.findall(r'^  `([^`]+)`', tabelas_bichos.contrai('\n'.join(agora.linhas(S1))), re.M):
+              for o in dict.fromkeys((o, o.replace(' em o javali', ' no javali'))):      # (entre crases a mesa não contrai mais: entra como ela escreve, "em o javali", e como se fala, "no javali")
                 q = agora.recusa(S1, luta.por_nome(S1, 'Prova'), o); bicho += ' no javali' in o
                 if q: P.append(f"{b['nome']}: a mesa da caça escreve `{o}`, e a luta a recusa: {q}")
             luta.leva(S1, ['Prova: segurar'])

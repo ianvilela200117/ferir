@@ -40,7 +40,8 @@ def mundo(entra=True):
         p['lugar'] = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'); p['maestria'].update({k: 4 for k in X.OFICIOS}); p['moedas'] = 900; p['fama'] = 12
         p['atributos'].update({'Afinidade': 75, 'Empatia': 70, 'Vigor': 65}); p['feiticos'] = sorted(set((p.get('feiticos') or []) + ['seta', 'escudo', 'lança-de-fogo']))
         p['carga'] = {**{f'{m}:{c}': 60 for m in ('erva', 'osso', 'madeira', 'peçonha', 'metal', 'couro') for c in range(3)}, 'carvão': 40, 'comida': 40, 'sal': 20, 'lenha': 20}
-        if entra: quieto(bancada.entrada, E)
+        if not entra: E['mundo']['oculto'].pop(bancada.MARCO, None)      # (o mundo do gerador já nasce com a bancada: tira-se o marco, para a prova da entrada)
+        elif not bancada.vale(E): quieto(bancada.entrada, E)
         _M[entra] = E
     E = copy.deepcopy(_M[entra]); return E, estado.eu(E)
 def descansa(E, pid): E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); E['gente'][pid]['pv'] = estado.pv_max(E['gente'][pid])

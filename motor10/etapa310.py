@@ -31,7 +31,9 @@ def das_frentes(E, ap):
     """aplica a entrada de cada frente da equipe, na ordem: `ap(tipo, efeitos, texto, lugar)`. Devolve quantos eventos por frente"""
     import importlib; conta = {}
     for nome in FRENTES:
-        for tipo, ef, texto, lid in importlib.import_module(nome).efeitos_entrada(E): ap(tipo, ef, texto, lid); conta[nome] = conta.get(nome, 0) + 1
+        m = importlib.import_module(nome)
+        if ((E.get('mundo') or {}).get('oculto') or {}).get(getattr(m, 'MARCO', 'entrada/' + nome)) is not None: continue      # (o marco da frente já está posto: o mundo nasceu com ela, ou ela entrou antes, sozinha)
+        for tipo, ef, texto, lid in m.efeitos_entrada(E): ap(tipo, ef, texto, lid); conta[nome] = conta.get(nome, 0) + 1
     return conta
 
 
