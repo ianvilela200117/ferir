@@ -5,8 +5,8 @@ o raio, o gelo e o fogo). Aqui fica só o que é dele: de quantos em quantos dia
 
 O FREIO saiu da medida (quem nasce, nível 5, contra o guarda de sempre, e o par contra o par de guardas; metade das lutas começa longe e metade perto): a luta inteira de neblina tirava 24
 pontos de vitória do arqueiro, e a lama desde a primeira rodada dava 31 ao mago que começa perto. E a neblina do feitiço (a flecha só acha alguém até 3 casas), mesmo só por duas rodadas,
-tirava 21 do par de arqueiros: por isso a do céu é mais rala. Com o freio, em pontos de vitória (de 500 a 1.600 lutas por casa, com as mesmas sementes em cada céu):
-  chuva −5 a −13 em quem atira ou mira feitiço · vento −2 a −9 · neblina −2 a −10 (só nas duas primeiras rodadas) · lama −2 a +9 (de perto, só da 2ª rodada em diante) · calor −1 a +5.
+tirava 21 do par de arqueiros: por isso a do céu é mais rala. Com o freio, em pontos de vitória (de 500 a 3.000 lutas por casa, com as mesmas sementes em cada céu):
+  chuva −5 a −13 em quem atira ou mira feitiço (o par de magos com a faísca, −16: no molhado ele perde também o fogo) · vento −2 a −9 · neblina −2 a −10 (só nas duas primeiras rodadas) · lama −2 a +9 (de perto, só da 2ª rodada em diante) · calor −1 a +5.
 Quem luta de aço e de perto quase não sente: por isso o céu é decisão de quem atira, lança, caça ou viaja.
 """
 
