@@ -255,7 +255,7 @@ def pt3():
         E, pid = nascido(i, j); lid = E['gente'][pid]['lugar']
         if porta._leva(E, pid, lid, (), estado.sorte(E, 'a prova')) and len({x[3] for y in porta._candidatas(E, pid, lid, {}) for x in y}) >= 2: break
     memo = {}; so_mato = not any(m.get('leva') for m in missoes.todas(E).values()); kinds = []
-    for _ in range(12):
+    for _ in range(40):
         k = max((k for k, m in missoes.todas(E).items() if m.get('perto') and m['onde'] == lid), default=None); kinds.append(missoes.todas(E)[k]['alvo'])
         if missoes.todas(E)[k].get('leva') and len(kinds) > 9: break
         estado.aplica(E, 'mestre', [['mundo', 'missoes', k, 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.cria_perto(E, pid, lid, memo)
@@ -439,6 +439,14 @@ def _acaba(E, pid, dias=14):
         m = porta._m(E, pid); estado.aplica(E, 'mestre', [porta._poe(pid, dict(m, prox=E['relogio']['dia'] + 60))], texto='a prova'); enc = dict((E['gente'][pid]['marca'].get('encomendas') or {}), prox=10 ** 6); E['gente'][pid]['marca']['encomendas'] = enc; anda(E, pid, 1)
 
 
+def _entregue():
+    """o ladrão é a própria pessoa que o criou (+4 com ele, e mais 6 de favores): entregue, não perdoa, e a casa se fecha"""
+    E, pid, x, p0 = pedido('quem_foi'); L = batida._L(E, pid); k = porta.criou(E, pid)[0]; diz(caixa.responde, E, x, 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b')
+    if k == L['de'] or E['gente'][k]['lugar'] != L['onde']: return False
+    estado.aplica(E, 'mestre', [porta._poe(pid, dict(porta._m(E, pid), L=dict(batida._L(E, pid), ladrao=k, fase='achou')))] + gente.lembra(E, k, pid, 'a prova: um favor', 3) * 2, texto='a prova: o ladrão é quem o criou'); casa = porta.lar(E, pid); m = batida.mesa(E, pid)[0]; op0 = gente.opiniao(E, k, pid)[0]
+    s = diz(batida.faz, E, pid, ['denuncia']); return casa and casa['de'] == k and op0 >= 8 and 'nem lhe dá mais cama e prato' in m and len(m.encode()) <= 330 and gente.opiniao(E, k, pid)[0] <= -3 and porta.lar(E, pid) is None and 'fechou-lhe a porta' in s and prata(E) == p0 and not estado.valida(E)
+
+
 def pt8():
     R = {}
     for mod, Y in P.BATE.items():
@@ -474,7 +482,7 @@ def pt8():
             R[f'{mod} {modo}: a paga combinada chega'] = (f"{L['paga']} de prata" in pagou) if L.get('paga') and mod not in ('divida', 'quem_foi') else True
             certo(f"falha{' ' + modo if modo else ''}", aceita, lambda v: v <= 1, passa=False, modo=modo)
         if 'a' in op: E, pid, L, m, out, ruas = segue('b', passa=True)[:6]; R[f'{mod}: de graça, a pessoa lembra mais'] = E['gente'][L['de']]['estado'] != 'vivo' or _memoria(E, L['de'], pid, hoje) >= 3 + P.FIADO
-        if mod == 'quem_foi': E, pid, L, m, out, ruas = certo('descobre e cala', aceita, lambda v: v <= 1, passa=True, fim='cala'); R['quem_foi: o ladrão lembra quem calou, e a rua não ouve o nome dele'] = _memoria(E, L['ladrao'], pid) >= 3 and not any(E['gente'][L['ladrao']]['nome'] in z for z in ruas)
+        if mod == 'quem_foi': E, pid, L, m, out, ruas = certo('descobre e cala', aceita, lambda v: v <= 1, passa=True, fim='cala'); R['quem_foi: o ladrão lembra quem calou, e a rua não ouve o nome dele'] = _memoria(E, L['ladrao'], pid) >= 3 and not any(E['gente'][L['ladrao']]['nome'] in z for z in ruas); R['quem_foi: o ladrão entregue não perdoa, nem quem o criou: a tela o diz antes, a opinião cai a −3 ou pior, e a cama e o prato acabam'] = _entregue()
         if mod == 'divida': E, pid, L, m, out, ruas = certo('cobra e fica com a prata', aceita, lambda v: v <= -4, passa=True, fim='fica')
     # a companhia na estrada: o pedido diz o caminho e o perigo dele antes da resposta, a paga sobe com o perigo, e as piores estradas não se pedem
     import regiao, viagem

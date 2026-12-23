@@ -76,7 +76,7 @@ De tempos em tempos alguém com nome procura o personagem, **pelo que ele sabe f
 | **a marca na porta:** é de uma frente que anda | Inteligência ou Percepção, 1 bloco. Se passa, abre um dos campos dela (quem, o quê, há quanto tempo, de onde) | em 35%, a frente anda 1 |
 | **a febre** | Sabedoria ou Afinidade, 1 bloco por dia até ceder; ou `cura.py doente` | 40% morrem |
 | **o que ficou na casa errada:** um objeto que só vale para quem pede | às escondidas (Agilidade; falhar é ser visto com a mão no baú: −3 e a fama) ou `faz fala` (Carisma ou Empatia) | os dois deixam de se falar |
-| **quem abriu a casa:** um furto que aconteceu, dos últimos 21 dias | Percepção ou Astúcia, 2 blocos. Achou: `faz denuncia` (a prata volta, e o ladrão não perdoa: −4) ou `faz cala` (o ladrão lhe dá 30% do que levou, e não esquece: +3) | ninguém soube |
+| **quem abriu a casa:** um furto que aconteceu, dos últimos 21 dias | Percepção ou Astúcia, 2 blocos. Achou: `faz denuncia` (volta a prata que ele ainda tem, e o ladrão não perdoa: a opinião dele cai 4, ou o que for preciso para chegar a −3; se foi quem criou o personagem, acabam a cama e o prato na casa dele) ou `faz cala` (o ladrão lhe dá 30% do que levou, e não esquece: +3) | ninguém soube |
 | **a dívida velha:** de 20 a 40% do que o devedor tem mesmo | na conversa (Carisma ou Empatia) ou `faz aperta` (Força ou Vontade, 4 a mais no número, e −3 do devedor). A prata fica com ele: `faz entrega`, e leva um quarto. Ficar com ela: −4 de quem pediu, −2 do capitão, a fama | não se paga, e quem pediu não vende mais fiado |
 | **a palavra que faltou:** na cova de um morto de verdade | Empatia ou Carisma, 1 bloco. Os parentes do morto lembram (+2) | a cova fica sem palavra |
 
