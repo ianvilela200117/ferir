@@ -209,8 +209,13 @@ def _a_marca(E, pid, lid, rs, res):
     melhor = min(x[:2] for x in c); _, _, fid, campo = rs.choice([x for x in c if x[:2] == melhor]); return dict(de=de, frente=fid, campo=campo)
 
 
+def sarou(E, k):
+    """(a equipe, o jogador de ofício) o personagem tirou esta pessoa da cama há pouco (pela porta, pela mão da cura ou pela encomenda): ela não adoece outra vez, para ele, logo em seguida"""
+    eu = porta._eu(E); return any(m.get('de') == eu and m.get('o_que') in ('tirou a febre de mim', 'devo-lhe a vida') and _dia(E) - m.get('dia', 0) < P.FEBRE_VOLTA for m in _p(E, k).get('memoria') or [])
+
+
 def _a_doente(E, pid, lid, rs, res):
-    tds = [k for k in _todos_de(E, pid, lid) if not (E['gente'][k].get('marca') or {}).get('u_doente') and E['gente'][k]['pv'] >= 0.6 * estado.pv_max(E['gente'][k])]
+    tds = [k for k in _todos_de(E, pid, lid) if not (E['gente'][k].get('marca') or {}).get('u_doente') and not sarou(E, k) and E['gente'][k]['pv'] >= 0.6 * estado.pv_max(E['gente'][k])]
     c = [(k, a, _laco(E, k, a)) for k in res for a in _da_casa(E, k, tds) if a != k and k == _quem(E, pid, [k], (), rs)]
     if not c:
         k = _quem(E, pid, res, (), rs); a = [x for x in tds if x != k]; c = [(k, rs.choice(a), 'que mora ao lado')] if k and a else []

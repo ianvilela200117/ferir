@@ -118,6 +118,7 @@ HOSPEDE_MAX = 14            # a hospedagem ganha (missão, jornal) não junta ma
 PRIMEIRA = (2, 4)           # a primeira batida, tantos dias depois do nascimento (ou da entrada, em quem já vivia)...
 INTERVALO = (6, 12)         # ... e as outras, tantos dias depois da última. Conta junto com a encomenda com história: nunca dois pedidos abertos
 RESPOSTA = 3                # a caixa espera tantos dias pelo sim ou pelo não (calar vale "diz não")
+FEBRE_VOLTA = 60            # (a equipe, o jogador de ofício) quem o personagem curou da febre não volta à cama antes de tantos dias, nem pela porta nem pela encomenda (curada no Dia 313, a mesma pessoa vinha de novo no Dia 317)
 FOLGA = 2                   # fechado um pedido, ninguém bate antes de tantos dias
 CHANCE_ALVO = (0.58, 0.78)  # procuram-no para o que está ao alcance da mão dele: o número do teste é o mais alto que ainda lhe dá uma chance nesta faixa (sorteada). Mão melhor, caso mais difícil...
 CONTRA = (23, 45)           # ... entre estes dois números

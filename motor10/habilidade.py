@@ -635,13 +635,16 @@ def ata(S, f, nome_alvo=None):
     gpv = min(o['pvmax'] - o['pv'], teto, max(1, int(o['pvmax'] * (H.num('estanca', 'cura', gr) + H.ESTANCA_CURA[1] * pil[0]))))
     if gpv > 0: o['pv'] += gpv; o['curado'] = o.get('curado', 0) + gpv; S['dano_r'] -= gpv / o['pvmax']
     _usa(f, 'estanca'); _conta(S, 'estanca')
-    L.diz(S, f"  {f['nome']} {'se ata' if o is f else 'ata ' + o['nome']} com a Mão que Estanca: corta {cortados} filete(s)" + (f", cura {gpv} ({o['pv']}/{o['pvmax']})" if gpv > 0 else '') + f" (pilha {pil[0]})")
+    L.diz(S, f"  {f['nome']} {'se ata' if o is f else 'ata ' + o['nome']} com a Mão que Estanca: {_cortou(cortados)}" + (f", cura {gpv} ({o['pv']}/{o['pvmax']})" if gpv > 0 else '') + (': a cura do dia já chegou ao teto' if gpv >= teto and o['pv'] < o['pvmax'] else '') + (f" ({pil[0]} ataduras seguidas)" if pil[0] > 1 else ''))      # (a equipe, o jogador de ofício) dizia "corta 1 filete(s) (pilha 1)", e calava por que não curou
 
 
 def _pilha_estanca(S, f, gr):
     pil = f['estanca']
     pil[0] = min(H.num('estanca', 'pilha', gr), pil[0] + 1 if pil[1] in (S['r'], S['r'] - 1) else 1); pil[1] = S['r']
     return pil
+
+
+def _cortou(n): return f"corta {n} filete{'s' if n > 1 else ''}" if n else 'não há filete que se ate'
 
 
 def _corta(o, corta):
@@ -665,9 +668,9 @@ def _ata_caido(S, f, o):
     _usa(f, 'estanca'); _conta(S, 'estanca')
     if H.num('estanca', 'levanta', gr) and not f.get('levantou') and gpv > 0:
         o['estado'] = 'pe'; o['pv'] = gpv; o['curado'] = o.get('curado', 0) + gpv; o['morte'] = [0, 0]; f['levantou'] = True; S['dano_r'] -= gpv / o['pvmax']; _conta(S, 'estanca_levanta')
-        L.diz(S, f"  {f['nome']} ata {o['nome']} com a Mão que Estanca: corta {cortados} filete(s), e {o['nome']} SE LEVANTA ({gpv}/{o['pvmax']}; uma vez por luta)"); return
+        L.diz(S, f"  {f['nome']} ata {o['nome']} com a Mão que Estanca: {_cortou(cortados)}, e {o['nome']} SE LEVANTA ({gpv}/{o['pvmax']}; uma vez por luta)"); return
     o['morte'] = [max(3, o['morte'][0]), o['morte'][1]]; _conta(S, 'estanca_firma')
-    L.diz(S, f"  {f['nome']} ata {o['nome']}, caído, com a Mão que Estanca: corta {cortados} filete(s); {o['nome']} fica firme (não rola mais a morte)")
+    L.diz(S, f"  {f['nome']} ata {o['nome']}, caído, com a Mão que Estanca: {_cortou(cortados)}; {o['nome']} fica firme (não rola mais a morte)")
 
 
 def teima(f):

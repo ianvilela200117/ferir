@@ -237,7 +237,12 @@ def _pedra_lembra(E, p, n, grau=1, mat=None, pede=None, **x):
 
 def gravacao(E, pid, f, mat, pede):
     """(encanto.gravar) a essência e os blocos que a gravação do feitiço `f` pede"""
-    n = _num(E, _p(E, pid), 'pedra_lembra'); pede -= _rem(E, _p(E, pid), 'encanto').get('v') or 0; return _pedra_lembra(E, _p(E, pid), n, T.FEITICOS[f]['grau'], mat, pede) if n else (mat, pede)
+    return grava_menos(E, pid, f, mat, pede - (_rem(E, _p(E, pid), 'encanto').get('v') or 0))
+
+
+def grava_menos(E, pid, f, mat, pede):
+    """a conta da Pedra que Lembra, na peça e na pedra de feitiço (bancada.pedra_pede)"""
+    n = _num(E, _p(E, pid), 'pedra_lembra'); return _pedra_lembra(E, _p(E, pid), n, T.FEITICOS[f]['grau'], mat, pede) if n else (mat, pede)
 
 
 @unica.passiva('runa_volta', 'soltura')

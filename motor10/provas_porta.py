@@ -305,6 +305,7 @@ def pt3():
     # o que se colhe serve a uma missão só: duas do mesmo bem pedem duas colheitas, e a loja não tapa o buraco
     disco_em_branco()
     E, pid = nascido(0, 0); a = next(k for k, m in sorted(missoes.todas(E).items()) if m.get('colhe')); m = missoes.todas(E)[a]; n = m['n']; er, bem = m['ermo'], m['alvo']; quieto(missoes.toma, E, pid, a); estado.aplica(E, 'mestre', [['mundo', 'missoes', 'm0998', 'poe', dict(m, estado='aberta', quem=None)]], texto='a prova: outra igual'); quieto(missoes.toma, E, pid, 'm0998')
+    X = copy.deepcopy(E); estado.aplica(X, 'coletar', [['lugar', er, f'coleta.{bem}', 'soma', -2 * n], ['pessoa', pid, f'carga.{bem}', 'soma', 2 * n]], onde=er, quem=[pid], texto='a prova: colhe o dobro'); R[f'quem colheu o dobro lê "colheu {n} de {n}"'] = missoes.confere(X, a, pid) == (True, f'colheu {n} de {n}')      # (o jogador de ofício) dizia "colheu 10 de 6"
     colhe = lambda: estado.aplica(E, 'coletar', [['lugar', er, f'coleta.{bem}', 'soma', -n], ['pessoa', pid, f'carga.{bem}', 'soma', n]], onde=er, quem=[pid], texto='a prova: colhe'); colhe(); duas = [missoes.confere(E, k, pid)[0] for k in (a, 'm0998')]; quieto(missoes.entrega, E, pid, a)
     estado.aplica(E, 'mestre', [['pessoa', pid, f'carga.{bem}', 'soma', n]], texto='a prova: o que a loja vendeu'); falta = missoes.confere(E, 'm0998', pid); colhe(); R[f'o que se colhe serve a uma missão só ({falta[1]})'] = duas == [True, True] and not falta[0] and 'colheu 0' in falta[1] and missoes.confere(E, 'm0998', pid)[0]
     # a fama do quadro de perto tem teto: quem já tem nome recebe a paga, e a tela diz que a fama não veio
@@ -371,6 +372,17 @@ def pt5():
     R['nenhuma prata nasce'] = prata(E) == p0 and not estado.valida(E); R['quem tem até o pão da semana não gasta'] = all(E['gente'][k]['moedas'] >= 0 for k in E['gente'])
     dias = {lid: [d for d in range(1, 22) if porta.e_feira(dict(E, relogio=dict(E['relogio'], dia=d)), lid)] for lid in lojas}; R['cada lugar tem um dia de feira por semana'] = all(len(v) == 3 and v[1] - v[0] == M.SEMANA == v[2] - v[1] for v in dias.values())
     E = base(); lid = lojas[0]; R['a loja que já tem a prata dela não faz feira'] = porta.feira(dict(E, lugares={**E['lugares'], lid: dict(E['lugares'][lid], estoque=dict(E['lugares'][lid]['estoque'], prata=10 ** 6))}), lid) == ([], 0)
+    # (o jogador de ofício) a prata da feira não vai embora no dia seguinte: a loja de pouca prata não compra de fora o que já tem de sobra; o que lhe falta, compra; e a loja cheia compra como sempre
+    import regiao, tabelas_regiao as TR; E = base(); est = next(e for e, l in sorted(E['lugares'].items()) if l.get('tipo') == 'estrada' and not l.get('fechada') and all(E['lugares'][k].get('tipo') in M.POVOADOS and mercado.tem_mercado(E, k) for k in l['ponta'])); a, b = E['lugares'][est]['ponta']; compra = {}
+    for nome, cx, ha in (('pouca prata, sal de sobra', 0.1, 1.2), ('pouca prata, sal pela metade', 0.1, 0.5), ('prata de sobra, sal de sobra', 1.0, 1.2)):
+        X = copy.deepcopy(E); X['lugares'] = {k: l for k, l in X['lugares'].items() if l.get('tipo') != 'estrada' or k == est}; X['lugares'][est]['bando'] = 0
+        for k, v, c in ((a, cx, ha), (b, 1.0, 4.0)): X['lugares'][k]['estoque'].update({bem: int(mercado.alvo(X, k, bem) * (c if bem == 'sal' else 1)) for bem in TR.COMERCIO['bens']}, prata=int(porta.devia(X, k) * v))
+        n0 = X['lugares'][a]['estoque']['sal']; p0 = prata(X); regiao._comercio(X); compra[nome] = X['lugares'][a]['estoque']['sal'] > n0; R['o comércio não cria prata'] = R.get('o comércio não cria prata', True) and prata(X) == p0
+    R[f'a loja de pouca prata não gasta a da feira no que já tem de sobra, compra o que falta, e a cheia compra como sempre ({compra})'] = list(compra.values()) == [False, True, True]
+    # (o jogador de ofício) no ermo a mesa dizia que ele comia e dormia em casa; a conta da coleta de quem é fraco dizia "2d20 + −6"; e as passivas da classe, juntas, "a menos na obra: 1.; o Olho"
+    E, pid = nascido(0, 0); em_casa = porta.ver(E, pid).split('\n')[0]; er = next(k for k, l in sorted(E['lugares'].items()) if l.get('tipo') == 'ermo'); E['gente'][pid]['marca']['caca'] = dict(ermo=er); fora = porta.ver(E, pid).split('\n')[0]; E['gente'][pid]['marca'].pop('caca'); E['gente'][pid]['atributos'].update({a: 20 for a in ('Força', 'Vigor', 'Percepção')}); cv = '\n'.join(caca.ver(E, pid))
+    R['quem está no ermo lê que está fora de casa, e a conta com pena se escreve com menos'] = ('sem pagar' in em_casa or 'se pagam' in em_casa) and 'fora de casa' in fora and 'sem pagar' not in fora and 'se pagam' not in fora and '2d20 − ' in cv and '+ −' not in cv
+    import unica; R['as passivas da classe se leem sem ponto e vírgula depois do ponto'] = '.;' not in ' '.join(unica.linhas_classe(unica.da_classe('riscador'), 0))
     return _fim('PT5 A FEIRA DA SEMANA', R, f'{len(lojas)} lojas esvaziadas: {cheio} a 30%, {pouco} ao que as bolsas dão')
 
 

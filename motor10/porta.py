@@ -694,7 +694,7 @@ def pago(E, pid, alvo, n, ev0):
 def confere_colhe(E, m, pid):
     """(missoes.confere) a missão de colher: o que se leva saiu do mato depois de tomada (comprar na loja e entregar não é colher)"""
     k = serve(E, pid, 'entrega', m['alvo'], m.get('ev0', 0)); c = int((_p(E, pid).get('carga') or {}).get(m['alvo'], 0))
-    return k >= m['n'] and c >= m['n'], f"colheu {k} de {m['n']}" + (f", e carrega {c}" if k >= m['n'] > c else '')
+    return k >= m['n'] and c >= m['n'], f"colheu {min(k, m['n'])} de {m['n']}" + (f", e carrega {c}" if k >= m['n'] > c else '')
 
 
 # ---------- 3. o mato de perto ----------
@@ -724,6 +724,9 @@ def devia(E, lid):
     """quanta prata o caixa deste lugar devia ter (a conta do mercado, por cabeça)"""
     import mercado, tabelas_mercado as C
     return C.PRATA_CABECA * mercado.povo(E, lid)
+
+
+def caixa_baixo(E, lid, tem_): return vale(E) and tem_ < devia(E, lid) * P.FEIRA_META      # (regiao._comercio) o caixa está abaixo do que a feira da semana procura encher
 
 
 def feira(E, lid):
@@ -843,7 +846,8 @@ def so_mestre(E):
 
 def ver(E, pid):
     import batida, fio
-    c = lar(E, pid); L = [f"Onde você está: {'come e dorme sem pagar, ' + lar_diz(E, c) if c else 'cama e comida se pagam'}."]
+    fora = estado.fora(E, pid); c = None if fora else lar(E, pid)      # (a equipe, o jogador de ofício) na estrada e no ermo não há casa nem mesa de ninguém
+    L = [f"Onde você está: {estado.em(E, fora) + ', fora de casa: come-se da carga e dorme-se ao relento' if fora else 'come e dorme sem pagar, ' + lar_diz(E, c) if c else 'cama e comida se pagam'}."]
     F = fio.de(E, pid)
     if F: L.append(f"O fio: {fio.pista(E, F)} (`fio.py ver`).")
     return '\n'.join(L + batida.ver(E, pid))

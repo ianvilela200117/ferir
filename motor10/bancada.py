@@ -448,7 +448,7 @@ def pedra_pede(E, pid, f, cat, com=None):
     p = oficio._vivo(E, pid)
     if oficio.banca(E, p['lugar'], 'encanto') is None: sys.exit(f"{E['lugares'][p['lugar']]['nome']} não tem mesa de runas: não se grava aqui")
     s = encanto._quem_sabe(E, pid, f, com)
-    return c, s, {M.materia(k, c): n for k, n in B.PEDRA_MATERIA.items()}, O.blocos(c)
+    return c, s, *__import__('unica_gente').grava_menos(E, pid, f, {M.materia(k, c): n for k, n in B.PEDRA_MATERIA.items()}, O.blocos(c))      # (a equipe, o jogador de ofício) a Pedra que Lembra do Riscador vale também na pedra: é a mesma gravação
 
 
 def pedra_convida(p):

@@ -63,7 +63,7 @@ def _candidatos(E, pid, onde=None):
         fam = [a for a, l in (q.get('lacos') or {}).items() if l in ('filho', 'aprendiz') and _vivo(E, a) and a != pid]
         jov = [a for a in fam if X.FILHO_ANOS[0] <= _anos(G[a]) <= X.FILHO_ANOS[1] and G[a].get('papel') != 'criança' and ali(a)]
         if jov: out.append(('filho', k, dict(alvo=sorted(jov)[0])))
-        casa = [a for a in gente.parentes(E, k) + [a for a, l in (q.get('lacos') or {}).items() if l in ('aprendiz', 'mestre')] if _vivo(E, a) and a != pid and not G[a].get('jogador') and ali(a)]      # a casa: o sangue, o casamento, o mestre e o aprendiz (o inimigo também é laço, e por ele ninguém pede remédio)
+        casa = [a for a in gente.parentes(E, k) + [a for a, l in (q.get('lacos') or {}).items() if l in ('aprendiz', 'mestre')] if _vivo(E, a) and a != pid and not G[a].get('jogador') and ali(a) and not __import__('batida').sarou(E, a)]      # a casa: o sangue, o casamento, o mestre e o aprendiz (o inimigo também é laço, e por ele ninguém pede remédio)
         if casa: out.append(('doente', k, dict(alvo=sorted(casa)[0])))
         if q.get('papel') == 'ladino': out.append(('gazua', k, dict(alvo=None)))
         if q.get('papel') == 'aventureiro' and ((p.get('fama') or 0) >= X.NOME_FAMA or _receita_falada(p)): out.append(('nome', k, dict(alvo=None)))

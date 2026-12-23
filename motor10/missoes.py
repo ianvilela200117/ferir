@@ -143,7 +143,7 @@ def confere(E, mid, pid):
     """a missão está cumprida por esta pessoa? (verdade, por quê)"""
     m = todas(E)[mid]; t = m['tipo']; a = m.get('alvo')
     if t == 'caça':
-        k = __import__('porta').serve(E, pid, t, a, m.get('ev0', 0)) if E['gente'][pid].get('jogador') else _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{k} de {m['n']}"      # (a equipe, porta) o mesmo bicho não paga duas missões
+        k = __import__('porta').serve(E, pid, t, a, m.get('ev0', 0)) if E['gente'][pid].get('jogador') else _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{min(k, m['n'])} de {m['n']}"      # (a equipe, porta) o mesmo bicho não paga duas missões
     if t == 'entrega' and m.get('colhe'): return __import__('porta').confere_colhe(E, m, pid)      # (a equipe, porta) a missão de colher: o que saiu do mato pela mão dele
     if t == 'entrega' and m.get('leva'): return __import__('porta').confere_leva(E, m, pid)      # (a equipe, porta) entrega-se em mãos, onde a pessoa está
     if t == 'entrega':
