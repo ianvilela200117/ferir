@@ -159,7 +159,7 @@ def et8():
     E['mundo']['caixa']['cx9001']['prazo'] = dia; R['o pedido que vence hoje segura o turno de quem vive, e não o de quem morreu'] = bool(caixa.recusa_fecha(E)); E['gente'][pid]['estado'] = 'morto'; R['o pedido que vence hoje segura o turno de quem vive, e não o de quem morreu'] &= not caixa.recusa_fecha(E); E['gente'][pid]['estado'] = 'vivo'
     import missoes
     from provas_acertos import recusa
-    E['mundo']['caixa']['cx9001']['prazo'] = dia + 9; E['turno']['respondidas'].append(dict(n=1, texto='[cx9001] a prova', cod='a', opcao='a')); x = ' '.join(caixa.recusa_fecha(E)); R['a resposta dada e não cumprida segura o turno, e diz o que cumprir'] = '`caixa.py responde cx9001 a`' in x
+    E['mundo']['caixa']['cx9001']['prazo'] = dia + 9; E['turno']['respondidas'].append(dict(n=1, texto='[cx9001] a prova', cod='a', opcao='a', caixa='cx9001')); x = ' '.join(caixa.recusa_fecha(E)); R['a resposta dada e não cumprida segura o turno, e diz o que cumprir'] = '`caixa.py responde cx9001 a`' in x
     E['turno']['perguntas'].append(dict(n=2, texto='[cx9001] a prova', opcoes=dict(a='a'), caixa='cx9001')); R['perguntada de novo, não segura'] = not caixa.recusa_fecha(E); E['turno']['perguntas'].pop(); E['turno']['respondidas'].pop()
     E['mundo'].setdefault('missoes', {})['m9001'] = dict(estado='falhou', quem=pid, prazo=dia - 1, onde=lid, tipo='entrega', de=de, para=pid, alvo='erva:0', n=1, paga=1); R['a missão que venceu diz o dia'] = f'o prazo venceu no Dia {dia - 1}' in str(recusa(lambda: missoes.entrega(E, pid, 'm9001')))
     import cria
