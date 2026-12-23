@@ -433,7 +433,7 @@ def abre(E, pid, k, a, c=None):
     ato.luta_nova(E, cena, arq); alvo = ato.arq_da_luta_nova(arq); S = json.load(open(alvo, encoding='utf-8'))
     marca(S, p['nome'], q['nome'], solto=[q['nome']] if solta else [], ids=[pid, k], aposta=ap, de=a['de'], **({'elo': a['elo']} if a.get('elo') else {}), **({'piso': {p['nome']: piso[0], q['nome']: piso[1]}} if piso else {})); luta.salva(S, alvo)
     return (f"O DUELO: {p['nome']} e {q['nome']}, a primeiro sangue, {estado.em(E, a['lugar'])}, diante de quem quiser ver.\n" + (f"É o {a['elo']}º elo do caminho da classe: quem vence leva o nome.\n" if a.get('elo') else f"A aposta: {diz_aposta(E, pid, k, ap)}.\n") + f"De {q['nome']}, {diz_mao(E, k)}.\n"
-            f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, com o céu de agora e os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n{luta.situacao(S)}\n\n"
+            f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n{luta.situacao(S)}\n\n"
             f"Siga com `python3 ato.py luta roda {arq} \"{p['nome']}: atacar {q['nome']}\"` (sem ordem nova, vale a de antes).")
 
 
