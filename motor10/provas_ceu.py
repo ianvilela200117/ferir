@@ -229,13 +229,13 @@ def ce6():
 def ce7():
     R = {}; n = lambda q, k='tiro': f"−{abs(T.TEMPO[q][k])}"
     for molde, sente in (('caça', dict(chuva=n('chuva') + ' no tiro', vento=n('vento') + ' no tiro', neblina=f"{n('neblina')} no tiro nas {K.FREIO['neblina']['ate']} primeiras rodadas, e nelas a flecha não acha ninguém a mais de {K.FREIO['neblina']['casas']} casas", lama='quem anda leva 1 casa')),
-                         ('torre', dict(chuva=n('chuva') + ' no feitiço mirado', vento=n('vento') + ' no feitiço mirado', neblina=n('neblina') + ' no feitiço mirado nas 2')), ('forja', {})):
+                         ('torre', dict(chuva=n('chuva') + ' no feitiço mirado', vento=n('vento') + ' no feitiço mirado', neblina=(n('neblina') + ' no feitiço mirado', ' nas 2 primeiras rodadas'))), ('forja', {})):
         E, pid = mundo(molde, 'a' if molde != 'forja' else 'a'); forra = [k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('uso') and it.get('tipo') == 'armadura']
         for q in K.ESTADOS:
             with ceu_de(q): x = ceu.no_alto(E)
             um, _, dois = x.partition('\n'); R[f'{molde}, {q}: a primeira linha'] = um.startswith(f' · céu: {K.DIZ[q]}') and len(um) < 90
             if q == 'calor': R[f'{molde}, calor: só se veste metal'] = ('armadura de metal cansa' in dois) == any(E['itens']['itens'][k].get('material') != 'couro' for k in forra)
-            elif q in sente: R[f'{molde}, {q}: o que muda ({dois[:60]})'] = sente[q] in dois and len(dois) < 330
+            elif q in sente: R[f'{molde}, {q}: o que muda ({dois[:60]})'] = all(y in dois for y in ([sente[q]] if isinstance(sente[q], str) else sente[q])) and len(dois) < 330
             elif molde == 'forja' or q == 'limpo': R[f'{molde}, {q}: não sente, não lê'] = dois == ''
     E, pid = mundo('caça'); eu(E)['vicios'] = ['olho_vento']      # o olho que mede o vento: a mesa diz o número dele, que é o do dado
     for q in ('chuva', 'vento'):

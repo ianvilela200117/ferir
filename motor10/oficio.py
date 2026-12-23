@@ -1962,7 +1962,7 @@ def ver(E, pid):
     if v is None: return L
     if not (mao(p, 'forja') or mao(p, 'couro') or bancada(p, 'forja') or bancada(p, 'couro') or mat or nuc or obras_de(E, pid)):      # (o Dia 310: a MESA cresceu) quem nunca pegou no martelo lê a porta do ofício, e não a tabela dele
         gasta = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
-        return L + ['', '**Na bancada**, com a mão de Leigo: `oficio.py pede espada Comum` diz a matéria, as quatro partes e a chance de qualquer obra antes de abrir (a prateleira vende a peça pronta) · '
+        return L + ['', '**Na bancada**, com a mão de Leigo: `oficio.py pede arma espada Comum` diz a matéria, as quatro partes e a chance de qualquer obra antes de abrir (a prateleira vende a peça pronta) · '
                     + f"o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, e um bloco de espera a cada {O.PAGO_BLOCO} pontos ou parte"
                     + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + (f" {O.conserto_pago(it['cat'], it['dur'][1] - it['dur'][0], M.peso_do_item(it))} de prata" if it['cat'] <= v + O.OFICINA_CONSERTA else ' esta oficina não conserta') for i, it in gasta[:4]) if gasta else '')
                     + f" · jornal: {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco, até a jornada ({M.JORNADA} blocos pagos por dia; hoje: {ato.jornada(E, pid)}) (`oficio.py jornal N`)"]

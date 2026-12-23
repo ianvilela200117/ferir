@@ -453,7 +453,7 @@ def pedra_pede(E, pid, f, cat, com=None):
 
 def pedra_convida(p):
     """(encanto.ver) quem sabe um feitiço que se guarda em pedra lê aqui que ela existe, com a ordem pronta"""
-    f = next((k for k in B.PEDRA_DE if k in (p.get('feiticos') or [])), None); return f", ou solto, em pedra que qualquer um usa (`encanto.py pedra {f} {T.CATS[B.PEDRA_DE[f]]}`)" if f else ''
+    f = next((k for k in B.PEDRA_DE if k in (p.get('feiticos') or [])), None); return f", ou solto, em pedra que qualquer um usa (`encanto.py pedra {f} {T.CATS[B.PEDRA_DE[f]]} conta` diz a essência e a chance)" if f else ''
 
 
 def grava_pedra(E, pid, f, cat, com=None, blocos=None, so_conta=False, fogo=None):
