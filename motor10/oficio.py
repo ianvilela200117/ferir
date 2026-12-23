@@ -1501,8 +1501,10 @@ def jornal(E, pid, blocos, oficio='forja', junto=None):
     if banca(E, lid, oficio) is None: sys.exit(_sem_banca(E, lid, oficio) + ': não há onde servir')
     grau = O.jornal_grau(mao(p, oficio), p.get('grau_oficio', 'diarista')); paga = M.SALARIO[grau]; tinha = p['moedas']
     import dons; tb = 0.5 if dons.raro(p) == 'mao_ourives' else 1      # (a parte 2, fase 3) o fardo da Mão de Ourives: o jornal conta metade dos blocos para a maestria
+    import porta; tr = porta.jornal(E, pid, lid, paga, int(blocos)); blocos = tr['blocos'] if tr else blocos      # (a equipe, porta) sem prata no caixa: a paga é cama e comida, ou a recusa ANTES do bloco
     def mais(i):
         ef = [['pessoa', pid, 'treino.' + oficio, 'soma', tb]]
+        if tr: return ef + porta.jornal_ef(E, pid, lid, tr)
         if ato.jornada(E, pid) < M.JORNADA and E['lugares'][lid]['estoque'].get('prata', 0) >= paga: ef += ato.paga_bloco(E, pid, lid, paga)      # depois da jornada, e sem prata, a oficina não paga
         return ef
     if junto: import unica_oficio; por_junto, diz_junto = unica_oficio.junto(E, pid, junto, fregues=True); so_jornal = mais; mais = lambda i: so_jornal(i) + por_junto(i)      # (a parte 10) Dois Ferros no Fogo: de freguês, só aqui
@@ -1510,7 +1512,7 @@ def jornal(E, pid, blocos, oficio='forja', junto=None):
     n, pq = ato.passa(E, pid, int(blocos), 'trabalhar', esforco=O.JORNAL_ESFORCO if oficio in ('forja', 'couro') else 'leve', mais=mais, texto=f"{p['nome']} serve {onde_serve} ({grau})", uso=('bancada', oficio))
     ganhou = E['gente'][pid]['moedas'] - tinha
     sobe_txt = sobe(E, pid, oficio) if oficio in ('forja', 'couro', 'alquimia', 'encanto') else __import__('magia_mundo').sobe(E, pid, oficio)       # a fé sobe pela tabela das armas (magia_mundo)
-    return dict(feitos=n, parou=pq, ganhou=ganhou, texto=f"{p['nome']} serve {tantos(n, 'bloco')} {onde_serve} e recebe {ganhou} de prata" + ('' if ganhou == n * paga else f' (o lugar paga {M.JORNADA} blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga)')
+    return dict(feitos=n, parou=pq, ganhou=ganhou, texto=f"{p['nome']} serve {tantos(n, 'bloco')} {onde_serve}" + (f" e recebe {ganhou} de prata" if ganhou or not tr else '') + (porta.jornal_diz(E, pid, tr) if tr else '' if ganhou == n * paga else f' (o lugar paga {M.JORNADA} blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga)')
                 + (diz_junto() if junto else '') + sobe_txt + (f'. PAROU: {pq}' if pq else '.'))
 
 

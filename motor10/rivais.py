@@ -118,7 +118,7 @@ def escolhe(E, pid):
         if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo ao ferreiro da capital")
     perto = regiao.saltos(E, regiao_lugar(E, p['lugar'])); op = []; longe = R.RIVAL['longe'][faixa(p)]
     for mid, m in missoes.abertas(E).items():                # as missões do quadro, ao alcance (a que já não tem alvo, ninguém toma)
-        if perto.get(m['onde'], 99) > longe or m['tipo'] in ('entrega', 'escolta'): continue
+        if perto.get(m['onde'], 99) > longe or m['tipo'] in ('entrega', 'escolta') or m.get('perto'): continue      # (a equipe, porta) a missão miúda de perto não é para eles
         if m['tipo'] == 'investigar':                        # investigar não é luta: a chance é a do olho (a Percepção e a manha)
             c = min(0.8, R.RIVAL['olho'] + (p['atributos']['Percepção'] - 50) / 100 + 0.06 * (p.get('maestria') or {}).get('manha', 0))
             if c >= ous: op.append((c * (m['paga'] + 12 * R.MISSAO_FAMA['investigar']), 'missao', mid, c))

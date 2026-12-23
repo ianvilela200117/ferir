@@ -421,6 +421,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
     import peso
     peso.nasce_fio(E, pid)                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
     fecha_perguntas(E); __import__('leva_magia').pergunta(E, pid)
+    __import__('porta').nasce(E, pid)                      # (a equipe, porta) o primeiro dia: o pedido do fio, o quadro de perto, a conta de quando a porta bate
     P = estado.valida(E)
     if P: sys.exit('O PERSONAGEM NASCEU TORTO:\n  ' + '\n  '.join(P))
     p = E['gente'][pid]; import magia_mundo

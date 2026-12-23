@@ -23,7 +23,7 @@ import os, sys
 import estado
 
 MARCO = 'entrada/310'            # o marco no mundo.oculto: o dia em que a etapa entrou neste save
-FRENTES = ('bancada',)           # os módulos da equipe com `efeitos_entrada(E)` -> [(tipo, efeitos, texto, lugar ou None)], na ordem; o marco de cada um vai no primeiro evento dela.
+FRENTES = ('bancada', 'porta')  # os módulos da equipe com `efeitos_entrada(E)` -> [(tipo, efeitos, texto, lugar ou None)], na ordem; o marco de cada um vai no primeiro evento dela.
                                  # O `gera.mundo` (mundo novo do zero) chama os mesmos, no fim: quem entra aqui vale nos dois
 
 

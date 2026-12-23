@@ -49,6 +49,7 @@ def responde(E, xid, letra):
     x = (E['mundo'].get('caixa') or {}).get(xid) or sys.exit(f'não há o pedido "{xid}" na caixa (`caixa.py ver`)')
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu ({x["opcoes"][x["fim"]]})')
     if letra not in x['opcoes']: sys.exit(f'o pedido {xid} não tem a opção "{letra}" (tem: {", ".join(x["opcoes"])})')
+    if __import__('porta').dela(E, xid): return __import__('porta').responde(E, xid, letra)      # (a equipe, porta) o pedido do fio e o de quem bate à porta
     import io, contextlib
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
@@ -59,6 +60,7 @@ def responde(E, xid, letra):
 def vence(E, xid, forcado=False):
     """o prazo venceu (ou a caixa encheu): vale o padrão. Se o padrão não cabe mais (faltou a prata, a coisa), vale só o custo dele na opinião."""
     x = E['mundo']['caixa'][xid]
+    if __import__('porta').dela(E, xid): __import__('porta').vence(E, xid, 'a caixa encheu' if forcado else 'o prazo venceu'); return      # (a equipe, porta)
     try: _aplica_opcao(E, xid, x['padrao'], porque='a caixa encheu: o mais velho vence' if forcado else 'o prazo venceu: vale o padrão')
     except SystemExit:
         ef = [y for y in (x['efeitos'].get(x['padrao']) or []) if y[:1] == ['pessoa'] and len(y) == 5 and y[2] == 'memoria'] + [['mundo', 'caixa', xid, 'fim', 'poe', x['padrao']]]

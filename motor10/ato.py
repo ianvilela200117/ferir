@@ -145,6 +145,8 @@ def comer(E, pid, da_carga=False):
         return f"{p['nome']} come da própria carga (fome {q['corpo']['fome']}; {'resta' if sobra == 1 else 'restam'} {sobra:g} de comida)"
     l = E['lugares'][p['lugar']]
     if l['estoque'].get('comida', 0) < 1: sys.exit(f"não há comida {estado.em(E, p['lugar'])}: ninguém serve refeição" + (' (você carrega comida: `ato.py comer carga`)' if p.get('carga', {}).get('comida', 0) >= 1 else ''))
+    casa = __import__('porta').lar(E, pid)                  # (a equipe, porta) na casa de quem o criou, ou hospedado: come sem pagar, e o prato sai do celeiro do lugar
+    if casa: return __import__('porta').come(E, pid, casa)
     if p['moedas'] < M.REFEICAO_PRECO: sys.exit(f"a refeição custa {M.REFEICAO_PRECO} de prata; {p['nome']} tem {p['moedas']}" + (' (você carrega comida: `ato.py comer carga`)' if p.get('carga', {}).get('comida', 0) >= 1 else ''))
     estado.aplica(E, 'comer', [['pessoa', pid, 'moedas', 'soma', -M.REFEICAO_PRECO], ['estoque', p['lugar'], 'comida', 'soma', -1], ['estoque', p['lugar'], 'prata', 'soma', M.REFEICAO_PRECO],
                                ['pessoa', pid, 'fome', 'soma', M.REFEICAO]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} come {estado.em(E, p['lugar'])}")
@@ -167,12 +169,14 @@ def dormir(E, pid, blocos, chao=False, para=True):
     """N blocos de sono. NA CAMA PAGA-SE A NOITE, não a deitada: a cama paga vale CAMA_VALE blocos (um dia inteiro) a contar do bloco em que se pagou, no lugar onde
     se pagou. Dormir de novo nesse prazo não cobra; o sono que passa do prazo paga outra noite, e sem prata para ela o sono para ali."""
     p = estado.presente(E, pid, 'dormir na vila'); lid = p['lugar']; l = E['lugares'][lid]
-    if chao or not l.get('cama'):
+    casa = __import__('porta').lar(E, pid)                  # (a equipe, porta) na casa de quem o criou, ou hospedado: há cama, e não se paga
+    if chao or not (l.get('cama') or casa):
         n, pq = passa(E, pid, blocos, 'dormir', dorme='chao', texto=f"{p['nome']} dorme (no chão)", para=para)
         return f"{p['nome']} dorme {estado.tantos(n, 'bloco')} no chão" + (f'. PAROU: {pq}' if pq else '')
     feitos = 0; pq = None; pagou = 0
     while feitos < blocos:
         p = E['gente'][pid]
+        if casa and not cama_paga(E, pid): __import__('porta').deita(E, pid, casa)      # (a equipe, porta)
         if not cama_paga(E, pid):
             if p['moedas'] < M.CAMA_PRECO:
                 if not feitos: sys.exit(f"a cama custa {M.CAMA_PRECO} de prata; {p['nome']} tem {p['moedas']}. No chão é de graça: `ato.py dormir N chao`")
@@ -186,6 +190,7 @@ def dormir(E, pid, blocos, chao=False, para=True):
         if n < pede or (pq and para) or E['gente'][pid]['estado'] != 'vivo': break
     c = cama_diz(E, pid) if E['gente'][pid]['estado'] == 'vivo' else None
     cama = (f"pagou {pagou} de prata pela cama" + (f', {c}' if c else '')) if pagou else ('a cama já estava ' + (c or 'paga'))
+    if casa and not pagou: cama = __import__('porta').lar_diz(E, casa) + ', sem pagar'      # (a equipe, porta)
     return f"{p['nome']} dorme {estado.tantos(feitos, 'bloco')} na cama ({cama})" + (f'. PAROU: {pq}' if pq else '')
 
 
