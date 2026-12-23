@@ -301,6 +301,12 @@ def _lista_velha(E, bs, i=None):
     return ''
 
 
+def _pode_nascer(E):
+    """as duas recusas que vêm ANTES de ler o que se pediu: o mundo sem região, e o personagem que já vive (com ele vivo, o `pedido` mandava responder de novo, ou reabrir as perguntas)"""
+    if not tem(E): sys.exit('este mundo não tem região: o personagem do mundo novo nasce no mundo do gera.py')
+    if any(p.get('jogador') and p['estado'] == 'vivo' for p in E['gente'].values()): sys.exit('o personagem já existe (e está vivo)')
+
+
 def pedido(E, codigos='', op=None):
     """O QUE O JOGADOR PEDIU PARA NASCER, CONFERIDO (a revisão da etapa do Dia 310: o nascimento não completa calado). Junta o que o caderno guardou (`turno.py responde`, `livre`), os
     códigos ditos aqui e o que veio por extenso (`povo=`, `berco=`, `inclinacao=`, `build=`, `inclinacao2=`: vale por cima de tudo), e RECUSA, dizendo o quê:
@@ -308,8 +314,9 @@ def pedido(E, codigos='', op=None):
       · se o humano não disse a segunda inclinação (a 5: um caminho, ou "5r", nenhuma), ou repetiu nela o caminho da primeira (a recusa diz a saída);
       · se a letra do berço já não aponta para a família que a pergunta mostrava (o mundo mudou: outro dia, ou a entrada da etapa no meio): manda reabrir as perguntas;
       · se a build respondida era de outro berço (a letra da build é a das três do berço escolhido).
-    Quem não é humano e respondeu a 5: a resposta fica de lado, e o aviso o diz. Devolve (dict(povo, berco, inclinacao, inclinacao2, build), os avisos)"""
-    op = op or {}; d, fonte, ruins = _lido(E, codigos); avisos = []; t = E['turno']
+    Quem não é humano e respondeu a 5: a resposta fica de lado, e o aviso o diz. O que valeu por cima do caderno entra nele: a MESA e o RETOMAR dizem o que nasceu, e não a resposta
+    desfeita. Devolve (dict(povo, berco, inclinacao, inclinacao2, build), os avisos)"""
+    _pode_nascer(E); op = op or {}; d, fonte, ruins = _lido(E, codigos); avisos = []; t = E['turno']
     for c in ('povo', 'inclinacao', 'build'):
         if op.get(c): d[c] = op[c].strip(); fonte[c] = 'extenso'; ruins.pop(c, None)
     if op.get('berco'): d['berco'] = _berco_letra(E, op['berco']); fonte['berco'] = 'extenso'; ruins.pop('berco', None)
@@ -328,7 +335,7 @@ def pedido(E, codigos='', op=None):
             sys.exit(f'o humano diz também a segunda inclinação: responda a {n5} (um caminho que não seja {d["inclinacao"]}), ou "{n5}{LETRAS[len(TT.CAMINHOS)]}": nenhuma (vale no próprio nasce: '
                      f'`cria.py nasce "{n5}{LETRAS[len(TT.CAMINHOS)]}" nome=NOME`). Nada nasceu.')
         if d['inclinacao2'] is not None and d['inclinacao2'] == d['inclinacao']:
-            sys.exit(f'a segunda inclinação tem de ser OUTRO caminho (a primeira já é {d["inclinacao"]}). A saída: diga a {n5} de novo no próprio nasce, com outra letra (`cria.py nasce "{n5}b" nome=NOME`), '
+            sys.exit(f'a segunda inclinação tem de ser OUTRO caminho (a primeira já é {d["inclinacao"]}). A saída: diga a {n5} de novo no próprio nasce, com outra letra (`cria.py nasce "{n5}{next(l for l, c in zip(LETRAS, TT.CAMINHOS) if c != d["inclinacao"])}" nome=NOME`), '
                      f'ou "{n5}{LETRAS[len(TT.CAMINHOS)]}": nenhuma. Nada nasceu.')
     elif d.get('inclinacao2') is not None:
         avisos.append(f"a segunda inclinação respondida ({d['inclinacao2']}) ficou de lado: só o humano a tem, e ele nasce {d['povo']}."); d['inclinacao2'] = None
@@ -344,6 +351,10 @@ def pedido(E, codigos='', op=None):
         if dita in todas and (b is None or b['nome'] != dita):
             dele = ', '.join(f"{'abc'[k]}) {x['nome']}" for k, x in enumerate(tres))
             sys.exit(f'a build respondida foi {dita}, que não é do berço {LETRAS[i]} (as dele: {dele}): diga a build de novo no próprio nasce (`cria.py nasce "{num.get("build", 4)}a" nome=NOME`). Nada nasceu.')
+    cad = _lido(E)[0]; acha = lambda x: (TB.acha(bs[i]['molde'], x) or {}).get('nome', x); valeu = dict(d, berco=_familia(bs[i]), build=acha(d['build']), inclinacao2=d['inclinacao2'] or 'nenhuma')
+    for r in t.get('respondidas') or []:                    # O CADERNO DIZ O QUE VALEU: quem trocou no nascimento a 5 que a recusa barrou (forja e forja → peso) seguia com "segunda inclinação → forja" na MESA e no RETOMAR
+        c = r.get('cria')
+        if c and (cad.get(c) != d[c] if c != 'build' else cad.get('berco', i) != i or acha(cad.get(c)) != valeu[c]): r.update(cod='ao nascer', opcao=f"{valeu[c]} (antes: {r['opcao']})")
     return d, avisos
 
 
@@ -354,8 +365,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
     recebe a primeira (as provas); o COMANDO não completa calado: passa pelo `pedido`, que recusa o que falta.
     (a revisão da etapa) A PRATA do berço sai da bolsa de quem o cria e, o que faltar, do caixa do lugar (`prata_do_berco`: a mesma conta da oferta); nada cria prata."""
     import povos, talento, vila_teste, itens, gente
-    if not tem(E): sys.exit('este mundo não tem região: o personagem do mundo novo nasce no mundo do gera.py')
-    if any(p.get('jogador') and p['estado'] == 'vivo' for p in E['gente'].values()): sys.exit('o personagem já existe (e está vivo)')
+    _pode_nascer(E)
     if povo not in TP.POVOS: sys.exit(f'povo desconhecido: "{povo}" (os que há: {", ".join(POVOS)})')
     if inclinacao not in TT.CAMINHOS: sys.exit(('falta dizer a inclinação' if inclinacao is None else f'não há a inclinação "{inclinacao}"') + f' (os caminhos: {", ".join(TT.CAMINHOS)})')
     if inclinacao2 is not None and (povo != 'humano' or inclinacao2 not in TT.CAMINHOS or inclinacao2 == inclinacao): sys.exit('a segunda inclinação é só do humano, e é outro caminho')
@@ -448,8 +458,11 @@ def _nasce_sabendo(E, pid, bd):
 
 
 def fecha_perguntas(E):
-    """as perguntas da criação saem do caderno (as abertas e as respondidas): ele nasceu, ou elas vão abrir de novo"""
+    """as perguntas da criação saem do caderno: ele nasceu, ou elas vão abrir de novo. A respondida fica só para se ler (`cria` vira `nasceu`): já deu no que tinha de dar. Quem nascia e
+    morria no MESMO turno deixava as respostas dele ao próximo: o RETOMAR as dava como do jogador ("já respondeu") e abria a criação outra vez, até com um herdeiro vivo"""
     t = E['turno']; t['perguntas'] = [q for q in t['perguntas'] if not q.get('cria')]
+    for r in t.get('respondidas') or []:
+        if r.get('cria'): r['nasceu'] = r.pop('cria')
 
 
 def reabre(E, mesmo=False):
@@ -462,7 +475,7 @@ def reabre(E, mesmo=False):
     h = next((E['gente'][E['gente'][k]['herdeiro']] for k in mortos if E['gente'].get(E['gente'][k].get('herdeiro') or '', {}).get('estado') == 'vivo'), None)
     if h and not mesmo: sys.exit(f"há um herdeiro vivo, {h['nome']}: `cria.py herda` passa o jogo a ele. Para deixar o herdeiro e nascer um estranho, `cria.py reabre mesmo`")
     _deixa_cadeira(E, mortos)
-    fecha_perguntas(E); t = E['turno']; t['respondidas'] = [r for r in t.get('respondidas') or [] if not r.get('cria')]
+    fecha_perguntas(E); t = E['turno']; t['respondidas'] = [r for r in t.get('respondidas') or [] if not r.get('nasceu')]
     outras = t['perguntas']; t['perguntas'] = []; velhas = t['respondidas']; t['respondidas'] = []      # as da criação primeiro, de 1 em diante; as que já estavam abertas seguem depois, com o número novo
     try: perguntas(E)
     finally:
@@ -671,7 +684,7 @@ def ja_respondeu(E):
     sem = [q for q in ja if not q.get('ja')]
     if sem: L.append('ATENÇÃO: ' + _e(f"a {q['n']} ({NOMES[q['cria']]}) pede resposta nova, porque a família respondida já não está na oferta de hoje" for q in sem))
     livres = [q for q in ja if q.get('ja') == 'livre']
-    L.append('no turno do nome: ' + (f"`turno.py responde \"{'.'.join(cods)}\"`" if cods else '') + ''.join(f", `turno.py livre {q['n']} \"{q['ja_diz']}\"`" for q in livres) + ' e `cria.py nasce nome=NOME`')
+    L.append('no turno do nome: ' + _e(([f"`turno.py responde \"{'.'.join(cods)}\"`"] if cods else []) + [f"`turno.py livre {q['n']} \"{q['ja_diz']}\"`" for q in livres] + ['`cria.py nasce nome=NOME`']))
     return '; '.join(L) + '.'
 
 
@@ -688,9 +701,9 @@ def _etapa_falta(E):
 def so_mestre(E):
     """o que a criação diz só ao Mestre, na MESA (a do personagem e a da criação): o save sem a entrada da etapa; a pergunta do berço (aberta ou respondida) que já não é a de hoje;
     o que o jogador já respondeu num turno anterior"""
+    if _etapa_falta(E): return [f"ATENÇÃO: {SEM_ETAPA} (os berços, a gente e as regras mudam com ela; sem ela, `cria.py perguntas`, `reabre` e `nasce` recusam)."]      # só este: os outros dois mandam ao `reabre` e ao `nasce`, que recusam enquanto ela não entra
+    if estado.eu(E) and E['gente'][estado.eu(E)]['estado'] == 'vivo': return []
     L = []
-    if _etapa_falta(E): L.append(f"ATENÇÃO: {SEM_ETAPA} (os berços, a gente e as regras mudam com ela; sem ela, `cria.py perguntas`, `reabre` e `nasce` recusam).")
-    if estado.eu(E) and E['gente'][estado.eu(E)]['estado'] == 'vivo': return L
     velha = _lista_velha(E, bercos(E))                      # a pergunta do berço (aberta ou respondida) que não é a de hoje: a sessão caiu entre a entrada e o `reabre`, ou o relógio andou
     if velha: L.append(f"ATENÇÃO: {velha} Antes de o jogador responder (ou nascer): `python3 cria.py reabre` abre as perguntas de hoje.")
     if ja_respondeu(E): L.append(ja_respondeu(E))

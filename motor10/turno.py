@@ -261,7 +261,7 @@ def secreto(e):
     """o evento do Mestre ou do gerador que só o Mestre sabe (o talento e o dom de alguém, a peça ou o lugar maldito, o covil, a maldição que a pessoa ainda não sente):
     não vai aos fatos do turno, vai ao SÓ O MESTRE do RETOMAR"""
     if e.get('tipo') not in ('gera', 'mestre'): return False
-    if da_entrada(e): return True
+    if da_entrada(e) or '(segredo do Mestre' in (e.get('texto') or ''): return True      # (ou o que se diz segredo no próprio texto: o lobisomem que a frente dos sumiços põe no ermo, o fio de quem nasce)
     for x in e.get('efeitos') or []:
         if not isinstance(x, list) or len(x) < 4: continue
         if x[0] == 'lugar' and x[1] == 'nasce' and isinstance(x[3], dict) and x[3].get('tipo') in ('masmorra', 'sala'): return True      # a masmorra que nasce (etapa 4b): o mapa que ninguém viu
@@ -333,8 +333,9 @@ def fecha(E, resumo, parado=False, git=False):
     L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'))
     L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t)
     ocultas = [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- {n}" for n in t['notas']]
-    ocultas += [f"- Dia {e['dia']}, {M.BLOCOS[e['bloco']]}: {e.get('texto') or e['tipo']} (evento #{e.get('id', '?')}, do {'gerador' if e['tipo'] == 'gera' else 'Mestre'}: fora dos fatos)" for e in evs if secreto(e) and not da_entrada(e) and not (not t.get('evento0') and e['tipo'] == 'gera')]
-    ent = [e for e in evs if da_entrada(e)]                 # o segredo da entrada de uma etapa (a gente da Maré, as coletoras) é muito para uma linha por evento: uma linha só, com o caminho da saída inteira
+    houve = any(e.get('tipo') == 'entrada' for e in evs)    # a entrada de uma etapa rodou NESTE turno (o mundo novo do gera.py já nasce com ela: as coletoras dele são o gerador a fazer o mundo, e o primeiro RETOMAR falava de uma entrada que não houve)
+    ocultas += [f"- Dia {e['dia']}, {M.BLOCOS[e['bloco']]}: {e.get('texto') or e['tipo']} (evento #{e.get('id', '?')}, do {'gerador' if e['tipo'] == 'gera' else 'Mestre'}: fora dos fatos)" for e in evs if secreto(e) and not (houve and da_entrada(e)) and not (not t.get('evento0') and e['tipo'] == 'gera')]
+    ent = [e for e in evs if houve and da_entrada(e)]       # o segredo da entrada de uma etapa (a gente da Maré, as coletoras) é muito para uma linha por evento: uma linha só, com o caminho da saída inteira
     if ent:
         arq = os.path.join(estado.pasta(), 'saidas', 'entrada_310.txt')
         ocultas.append(f"- a entrada da etapa (Dia {ent[0]['dia']}): {estado.tantos(len(ent), 'evento', 'eventos')} só do Mestre, fora dos fatos (a gente que desceu à estrada, quem acordou com o quê, quem ganhou a mão de Treinado), do #{ent[0].get('id', '?')} ao #{ent[-1].get('id', '?')}: "

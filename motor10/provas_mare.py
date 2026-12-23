@@ -366,6 +366,13 @@ def mm11():
     R_ = {}; diz = lambda E: etapa310.ver(E).split('\n')[0]
     E = mundo(1); R_['o mundo do gera nasce com o marco da etapa e o da Maré'] = etapa310.vale(E) and mare.vale(E)
     R_['nele, o `ver` diz que a etapa vale e a `entrada` recusa por isso'] = 'vale neste save' in diz(E) and 'já vale' in (recusa(etapa310.entrada, E) or '')
+    with rascunho() as d:                                   # o primeiro turno fechado do mundo novo: nele ninguém rodou entrada nenhuma (as coletoras são o gerador a fazer o mundo)
+        G = mundo(1)
+        for x in ('Ficar ou partir?', 'De manhã?'): quieto(turno.pergunta, G, x, ['a=sim', 'b=não'])
+        quieto(estado.grava, G); quantas = sum(1 for e in turno._eventos_desde(0) if turno.da_entrada(e)); quieto(turno.fecha, G, 'o mundo nasceu', parado=True)
+        R_[f'o primeiro RETOMAR do mundo novo não fala de uma entrada que não houve ({quantas} eventos das coletoras no gerador)'] = quantas > 0 and 'a entrada da etapa' not in open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read()
+        segs = [e for e in turno._eventos_desde(0) if e['tipo'] in ('gera', 'mestre') and 'segredo do Mestre' in (e.get('texto') or '')]
+        R_[f'o que o evento chama de segredo do Mestre não vai aos fatos ({len(segs)} no mundo do gerador: o lobisomem no ermo; e o fio de quem nasce)'] = bool(segs) and all(turno.secreto(e) for e in segs + [dict(tipo='gera', texto='o fio de Prova (segredo do Mestre)')])
     F = mundo(1); F['mundo']['oculto'].pop(etapa310.MARCO, None)
     R_['só com o marco da Maré, os dois dizem o mesmo: o save está pela metade'] = 'PELA METADE' in diz(F) and 'pela metade' in (recusa(etapa310.entrada, F) or '')
     with rascunho() as d:                                   # o turno da entrada, fechado de verdade: o que vai aos fatos do RETOMAR e o que fica no SÓ O MESTRE
