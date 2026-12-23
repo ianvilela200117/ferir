@@ -775,6 +775,7 @@ def recusa_par(k1, k2):
     if h['alvo'] not in ('um', 'si') and any(any(g.get(c) or ()) for c in V.CONTROLE): return 'derrubar, prender ou tirar o turno de muitos de uma vez não se trança'
     if 'puxa' in g and 'afasta' in g: return 'uma puxa e a outra empurra'
     if 'planta' in g and ('anda' in g or 'recua' in g): return 'uma pede o pé parado e a outra anda'
+    if h['acoes'] == 0 and any(g.get('recua') or ()): return 'a que sai sem gastar ação vem antes do golpe, e o recuo da outra tiraria você de perto na hora de bater'      # (o Berro de Feira com o Passo Fantasma: medido contra quatro, 7 pontos abaixo de quem não tem nada, e 19 abaixo do Berro sozinho, em 800 lutas; e é para a vida)
     if h['porte'] == 'grande' and h['mana'] <= V.MIUDA and any(g.get('anda') or ()): return 'a corrida do tiro não cabe num gesto tão curto'      # (o Dardo a 1 de Mana, com a corrida: o arqueiro foge todo turno de graça; medido contra quem chega, 34 pontos em 1.000 lutas)
     for k, o in ((k1, k2), (k2, k1)):
         if not _traz(h, k, o): return f'{N(k)} não deixaria nada na outra'

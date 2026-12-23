@@ -400,6 +400,7 @@ def ev10():
     with _linhas(tiro_certo=dict(mana=V.MIUDA)): R['a corrida do tiro num gesto barato'] = 'gesto tão curto' in (q('tiro_certo', 'tiro_andando') or '')
     with _linhas(empurrao=dict(g=dict({c: v for c, v in H.ARTES['empurrao']['g'].items() if c != 'afasta'}, prende=(1,) * 6))): R['prender e tirar o turno'] = 'não deixa o outro lutar' in (q('empurrao', 'tranco') or '')
     with _linhas(corte_brasa=dict(armas=('punho',)), passo_fantasma=dict(armas=('punho', 'espada'), escudo=True)): R['o escudo com as mãos nuas'] = 'pede o escudo no braço' in (q('corte_brasa', 'passo_fantasma') or '')
+    R['a que não gasta ação com a que recua'] = 'na hora de bater' in (q('berro_feira', 'passo_fantasma') or '')
     R['e sem nada disso, as duas se trançam'] = q('tiro_certo', 'tiro_andando') is None and q('corte_brasa', 'passo_fantasma') is None
     ruins = [(a, b) for a, b in EV.pares() if (h := EV._junta(a, b))['alvo'] not in ('um', 'si') and any(any(h['g'].get(c) or ()) for c in V.CONTROLE)]; R['derrubar ou tirar o turno de muitos, nunca'] = not ruins and 'de muitos' in q('giro_malho', 'rasteira') and 'de muitos' in q('giro_malho', 'tranco')
     for a, b in EV.pares(): R[f'{a}+{b} e o contrário dão a mesma'] = EV._junta(a, b) == EV._junta(b, a)
