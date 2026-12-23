@@ -292,7 +292,7 @@ def _quantos(n):
 def comprar(E, pid, bem, n):
     """a pessoa compra n unidades de um bem da loja do lugar onde está: a prata vai para o lugar, o bem sai do estoque e entra na carga"""
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0)
-    if tem < n: sys.exit(f"{l['nome']} só tem {_m(tem)} de {nome_bem(bem)} (pediu {_m(n)})")
+    if tem < n: sys.exit(f"{l['nome']} não tem {nome_bem(bem)} à venda" if tem < 1 else f"{l['nome']} só tem {_m(tem)} de {nome_bem(bem)} (pediu {_m(n)})")
     prata = custa(E, lid, bem, n, pid); antes = preco(E, lid, bem); ps = _passos(E, pid, bem)
     if ps:                                                  # (fase 2) o regateio: cada passo tira 5 pontos do que a loja cobra, nunca abaixo da base (os 10% de cima); (o conserto da prata) e nunca acima do que ele já pagava
         import fala

@@ -207,6 +207,7 @@ def _diz_enc(E, enc, so=False):
 
 def _fuga_conta(E, pid, v, enc):
     """(o jogador de guerra) a ordem de fugir na estrada com a conta e o preço ditos antes do dado (diante do bicho não se dizia nem o número)"""
+    if enc.get('viu') == 'nós': return f"`viagem.py fugir` (ninguém viu {'você' if not v.get('com') else 'vocês'}: é a volta a {E['lugares'][v['sai']]['nome']}, sem teste)"
     return (f"`viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)}, {_escapa(E, pid, enc)}%: "
             f"passando, é a volta a {E['lugares'][v['sai']]['nome']}; falhando, a luta começa" + ('' if _nao_surpreende(E, pid) else ', e pega você desprevenido' if not v.get('com') else ', e pega vocês desprevenidos') + ')')
 
@@ -275,6 +276,10 @@ def fugir(E, pid, quebra=False):
     todos = _todos(E, pid, v)                               # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA: fugir a quebra. Não se recusa a ordem: PARA e pergunta, antes de qualquer dado
     jura_ef, quebraram = dons.quebra_grupo(E, todos, quebra, 'fugir', 'viagem.py fugir quebra', "`viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' and not enc.get('desafeto') else ''),
                                            'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
+    if enc.get('viu') == 'nós' and not enc.get('desafeto'):      # (o jogador de guerra) quem viu primeiro volta sem ser visto, sem teste, como na caça: quatro lobos que não o tinham visto o mataram na fuga que falhou
+        _volta(E, pid, v, todos, 'volta sem ser visto'); q_ = _p(E, pid)['estado'] == 'vivo'
+        if q_: _marca(E, pid, None, f"{p['nome']} recua sem ser visto e volta para {E['lugares'][v['sai']]['nome']}", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef)
+        return ('Recuou sem ser visto: voltou' if len(todos) == 1 else 'Recuaram sem ser vistos: voltaram') + f" para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(v['feitos'], 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if v['feitos'] else '') + ('.' if q_ else f", e {p['nome']} morreu na volta.") + ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
     rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia') + __import__('povos').mod(p, 'fuga')
@@ -288,7 +293,7 @@ def fugir(E, pid, quebra=False):
         _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
         return f"Fugiu (Agilidade {t} contra {contra}" + (f", com o pé que cresceu +{pe[1]}" if pe else '') + f"): voltou para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(v['feitos'], 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if v['feitos'] else '') + '.' + jura_txt
     if jura_ef: estado.aplica(E, 'jura', jura_ef, onde=estado.onde(E, pid), quem=todos, texto=f"{' e '.join(quebraram)} quebra{'m' if len(quebraram) > 1 else ''} {dons.nome_jura('corpo_pedra')}: tentou fugir na estrada")
-    return f"A fuga falhou (Agilidade {t} contra {contra}): o que estava à frente pega vocês desprevenidos.{jura_txt}\n" + _luta_abre(E, pid, 'perto', None if _nao_surpreende(E, pid) else 'A')
+    return f"A fuga falhou (Agilidade {t} contra {contra}): o que estava à frente pega {'você desprevenido' if len(todos) == 1 else 'vocês desprevenidos'}.{jura_txt}\n" + _luta_abre(E, pid, 'perto', None if _nao_surpreende(E, pid) else 'A')
 
 
 def _nao_surpreende(E, pid):

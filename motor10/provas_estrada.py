@@ -315,7 +315,8 @@ def et16(N=60):
             dif = max(abs(int(m[1]) - 100 * v / k), abs(int(m[2]) - 100 * mo / k)); pior = max(pior, dif); R[f'{esp}: {m[1]} e {m[2]}, contra {100 * v / k:.0f} e {100 * mo / k:.0f} em {k} lutas'] = dif <= 14
             R[f'{esp}: briga de morte, quando é'] = ('BRIGA DE MORTE' in t) == (int(m[2]) >= 25) or abs(int(m[2]) - 25) <= 1
         E, pid, _ = _na_estrada('javali', 1); t = viagem.le(E, pid); m = re.search(r'contra (\d+), (\d+)%', t); p = E['gente'][pid]; p['atributos']['Agilidade'] = 90; m2 = re.search(r'contra (\d+), (\d+)%', viagem.le(E, pid)); R['a fuga diz a chance em cem, e quem corre mais escapa mais'] = bool(m and m2) and int(m2[2]) > int(m[2])
-        leitura.LIGADA = False; R['com a leitura desligada, cala'] = 'A CONTA' not in viagem.le(E, pid)
+        E, pid, lid = _na_estrada('lobo', 4, viu='nós'); t = viagem.le(E, pid); R['quem viu primeiro volta sem teste, e a tela o diz'] = 'sem teste)' in t; d0 = len(E['turno']['dados']); x = str(quieto(viagem.fugir, E, pid)); R['e volta mesmo'] = 'sem ser visto' in x and E['gente'][pid]['lugar'] == lid and not E['gente'][pid]['marca'].get('viagem') and len(E['turno']['dados']) == d0 and not estado.valida(E)
+        E, pid, _ = _na_estrada(); leitura.LIGADA = False; R['com a leitura desligada, cala'] = 'A CONTA' not in viagem.le(E, pid)
     finally: leitura.LIGADA = liga
     print(f'        ET16, a maior diferença: {pior:.0f} em 100'); return _fim('ET16 A CONTA DO ENCONTRO', R)
 
@@ -361,6 +362,10 @@ def et19():
     quieto(masmorra.sair, E, pid); R['e volta para a vila de onde saiu'] = E['gente'][pid]['lugar'] == lid and not masmorra.descida(E['gente'][pid]) and not estado.valida(E); liga = leitura.LIGADA; leitura.LIGADA = True
     try:
         t = masmorra.costuma_morar(E, pid, m); R['o `ver` diz o que costuma morar e a conta'] = 'costuma morar' in t and re.search(r'vence \d+ em 100 e morre em \d+', t) is not None and t in ' '.join(masmorra.ver(E, pid)).replace('  ', ' ')
+        import bichos; velho = bichos.bando; cats = []; bichos.bando = lambda e, *a, **k: (cats.append((e, k.get('cat'))), velho(e, *a, **k))[1]
+        try: Ls[m]['niveis'][0]['cat'] = 1; t = masmorra.costuma_morar(E, pid, m)
+        finally: bichos.bando = velho
+        R['e conta cada um com a categoria do lugar'] = bool(cats) and all(c == max(1, estado.especie(e)['cat']) for e, c in cats)
         for s in masmorra.salas(E, m): Ls[s].pop('bichos', None)
         R['e não conta o que há nas salas'] = masmorra.costuma_morar(E, pid, m) == t
     finally: leitura.LIGADA = liga

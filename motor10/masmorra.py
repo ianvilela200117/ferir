@@ -502,9 +502,9 @@ def _escuro_diz():
 def _risco(E, pid, d, enc, corr):
     """(o jogador de guerra) a conta deste encontro, como `masmorra.py atacar` o abriria (porta.conta_do_encontro), e a de esperar na boca do corredor, quando há"""
     chefe_p, bs = _bando(E, pid, enc['sala'], d.get('lutas', 0) + 1); onde = enc.get('onde', enc['sala']); lg = lambda s: {'largura': E['lugares'][s]['largura']} if E['lugares'][s].get('largura') else {}
-    com = [x for x in _ordem(E, pid, d) if x != pid]; luz = _luz_de(E, pid, d) or bool(_sala(E, onde).get('acesa')); surp = 'B' if enc['viu'] == 'grupo' else enc.get('surpresa')
+    od = _ordem(E, pid, d); com = [x for x in od if x != pid]; luz = _luz_de(E, pid, d) or bool(_sala(E, onde).get('acesa')); surp = 'B' if enc['viu'] == 'grupo' else enc.get('surpresa')
     boca = lg(d['anterior']) if corr and surp != 'A' and onde == d['sala'] and _sala(E, enc['sala']).get('largura') != 1 else None
-    return __import__('porta').conta_do_encontro(E, pid, ([chefe_p] if chefe_p else []) + bs, com, enc.get('inicio') or 'perto', surp, lg(onde), None if luz else ['escuro'], boca, chefe=bool(chefe_p))
+    return __import__('porta').conta_do_encontro(E, pid, ([chefe_p] if chefe_p else []) + bs, com, enc.get('inicio') or 'perto', surp, lg(onde), None if luz else ['escuro'], boca, chefe=bool(chefe_p), ordem=od)
 
 
 def le_encontro(E, pid):
@@ -1713,9 +1713,10 @@ def costuma_morar(E, pid, mid):
     m = E['lugares'][mid]; Md = K.MOLDES.get(m.get('molde')) or {}; c = (m.get('niveis') or [{}])[0].get('cat', 0); lst = [e for e in (*(Md.get('ninho') or ()), *(Md.get('mora') or ()), *(Md.get('covil') or ())) if estado.especie(e)]
     if m.get('molde') == 'covil': return 'Covil tem um dono só, e grande. Quem entrou por prata não voltou para contar.'
     if isinstance(m.get('limpa'), dict) or not lst: return ''
+    # (a categoria do nível veste quem mora nele, como na sala: o goblin da mina Incomum é bem outro que o da mata)
     ok = [e for e in lst if _esp(e)['cat'] <= c] or sorted(lst, key=lambda e: _esp(e)['cat'])[:1]; L = []
     for e in ok[:TP.MORA_CONTAS]:
-        n = max(1, _esp(e)['bando'][0]); r = porta.conta_curta(E, pid, bichos.bando(e, estado.sorte_fixa(E, f'porta|bando|{e}'), n=n)); L.append(caca._nome(e, n) + (f" (só você: vence {r[0]} em 100 e morre em {r[1]})" if r else ''))
+        n = max(1, _esp(e)['bando'][0]); r = porta.conta_curta(E, pid, bichos.bando(e, estado.sorte_fixa(E, f'porta|bando|{e}'), n=n, cat=max(c, _esp(e)['cat']))); L.append(caca._nome(e, n) + (f" (só você: vence {r[0]} em 100 e morre em {r[1]})" if r else ''))
     return f"Em lugar assim costuma morar {_e(L)}{'; mais fundo, coisa pior' if len(m.get('niveis') or ()) > 1 else ''}. São muitas salas, e no fundo há um chefe."
 
 
