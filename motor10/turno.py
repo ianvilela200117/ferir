@@ -20,7 +20,7 @@ diz quantos ficaram de fora e como lê-los (`estado.py eventos N`).
 Se o personagem MORREU, a MESA e o RETOMAR abrem com isso, sem a lista de atos; o turno fecha (o herdeiro é da etapa 6: até lá, as perguntas do turno são do Mestre).
 No meio do turno usa-se: ato.py (o que a pessoa faz), teste.py (o dado), ato.py luta (a luta), mercado.py, oficio.py, caca.py.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 import tabelas_mundo as M
 import estado, corpo, pessoas, teste
 
@@ -78,10 +78,9 @@ def _do_morto(E, pid):
 def _aqui(E):
     import ato
     pid = estado.eu(E); p = E['gente'][pid]; l = E['lugares'][p['lugar']]; of = p.get('grau_oficio', 'diarista'); f = estado.fora(E, pid)
-    leva = (p.get('carga') or {}).get('comida', 0) >= 1; come = ' (comer da carga vale: `ato.py comer carga`)' if leva else ''      # (a equipe, acertos) a mesa só oferece o que não vai recusar: a comida da carga a quem a leva, a refeição a quem tem fome
-    if f and estado.viajante(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na viagem.** Enquanto a viagem estiver aberta, os atos da vila não valem{come}. O que há à frente está em \"A viagem\" (`viagem.py ver`)."]
-    if f and estado.quem_desce(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na descida.** Enquanto a descida estiver aberta, os atos da vila não valem{come}. O que há à frente está em \"A masmorra\"."]
-    if f: return [f"**{p['nome']} está fora, {estado.em(E, f)}.** Enquanto a saída estiver aberta, os atos da vila não valem{come}. O que há à frente está em \"A caça e a coleta\"."]
+    if f and estado.viajante(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na viagem.** Enquanto a viagem estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A viagem\" (`viagem.py ver`)."]
+    if f and estado.quem_desce(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na descida.** Enquanto a descida estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A masmorra\"."]
+    if f: return [f"**{p['nome']} está fora, {estado.em(E, f)}.** Enquanto a saída estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A caça e a coleta\"."]
     L = [f"**{l['nome']}** · comida no lugar: {_mil(l['estoque'].get('comida', 0))} · {'há cama' if l.get('cama') else 'não há cama: dorme-se no chão'}"]
     import gente                                            # (a etapa do Dia 310) quem está aqui, com a classe e a magia que se veem: gente.apresenta
     outros = [gente.apresenta(E, k) for k, q in E['gente'].items() if k != pid and q['lugar'] == p['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k)]
@@ -89,7 +88,7 @@ def _aqui(E):
     L += _perto(E, pid)
     feito = ato.jornada(E, pid); cama = ato.cama_diz(E, pid)
     L += ['', '**O que dá para fazer, e o que custa** (1 bloco = 4 horas):',
-          f"- comer: {M.REFEICAO_PRECO} de prata, fome −{-M.REFEICAO}" + (f" (`ato.py comer`{'; da sua carga, sem pagar: `ato.py comer carga`' if leva else ''})" if p['corpo']['fome'] > 0 else ' (agora ele não tem fome)'),
+          f"- comer: {M.REFEICAO_PRECO} de prata, fome −{-M.REFEICAO} (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)",
           f"- dormir: {f'cama por {M.CAMA_PRECO} de prata, ' + ('e a sua está ' + cama + '; ' if cama else f'que vale {M.CAMA_VALE} blocos (um dia) a contar de quando se paga; ') if l.get('cama') else ''}"
           f"cada bloco tira {-M.SONO_CAMA} de sono e de cansaço (no chão, {-M.SONO_CHAO}) e devolve PV (`ato.py dormir N`)",
           f"- trabalhar ({of}): {M.SALARIO[of]} de prata por bloco, esforço {M.ESFORCO_OFICIO[of]}; a jornada são {M.JORNADA} blocos pagos por dia (hoje: {feito} de {M.JORNADA}) (`ato.py trabalhar N`)",
@@ -110,6 +109,18 @@ def _perto(E, pid):
     return list(getattr(masmorra, 'perto', lambda E, pid: [])(E, pid))
 
 
+def _so_o_que_vale(E, L):
+    """(a equipe, acertos) A MESA SÓ OFERECE O QUE NÃO VAI RECUSAR: tira das linhas do "Aqui" a refeição de quem não tem fome e a comida da carga de quem não a leva. Passa por cima da linha pronta, venha a frase de quem
+    vier (a do preço, a de quem o hospeda sem cobrar, a de quem está fora)"""
+    p = E['gente'][estado.eu(E)]; leva = (p.get('carga') or {}).get('comida', 0) >= 1; fome = p['corpo']['fome'] > 0; out = []
+    for x in L:
+        if not (fome and leva): x = x.replace(' (comer da carga vale: `ato.py comer carga`)', '')
+        if x.startswith('- comer:') and not fome: x = re.sub(r' \(`ato\.py comer`.*\)$', ' (agora ele não tem fome)', x)
+        elif x.startswith('- comer:') and not leva: x = re.sub(r'; da sua carga[^)]*`ato\.py comer carga`', '', x)
+        out.append(x)
+    return out
+
+
 def _modulos(E, gancho):
     """as linhas que cada módulo do mundo põe na página (voce, mesa, so_mestre), no resumo do turno (retomar) ou na recusa de fechar (recusa_fecha)"""
     L = [list(getattr(mod, gancho)(E) or []) for mod in estado.modulos(gancho)]
@@ -125,7 +136,7 @@ def mesa(E):
     L += ['', '## Você'] + _voce(E)
     if vivo:
         for linhas in _modulos(E, 'voce'): L += linhas            # o que cada módulo põe no "Você" (o talento que apareceu, a Mana, os feitiços, a maldição até onde se sabe)
-        L += ['', '## Aqui'] + _aqui(E)
+        L += ['', '## Aqui'] + _so_o_que_vale(E, _aqui(E))      # (a equipe, acertos) a refeição, só a quem tem fome; a comida da carga, só a quem a leva
         for linhas in _modulos(E, 'mesa'): L += [''] + linhas      # cada módulo do mundo põe na mesa a sua parte (o mercado, a oficina, a caça)
     L += ['', '## Perguntas abertas']
     L += lista_perguntas(t) or ['(nenhuma: o turno precisa abrir pelo menos duas antes de fechar)']
