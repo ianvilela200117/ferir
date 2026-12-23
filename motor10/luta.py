@@ -364,7 +364,7 @@ def _fixo(S, f, qual, w=None, alvo=None, livre=''):
         return min(TE.FIXO_TETO, v)
     if qual == 'coragem':
         rb = efeito(S, f, 'robusta'); vz = _voz(S, f)
-        return min(TE.FIXO_TETO, (efeito(S, f, 'coragem') or 0) + (rb[0] // 2 if rb else 0) + f.get('coragem_escudo', 0) + (habilidade.coragem(S, f) if S.get('hab') else 0)
+        return min(TE.FIXO_TETO, (efeito(S, f, 'coragem') or 0) + (rb[0] // 2 if rb else 0) + f.get('coragem_escudo', 0) + ((f.get('titulo') or {}).get('coragem') or 0) + (habilidade.coragem(S, f) if S.get('hab') else 0)
                    + (TD.PEITO if _raro(f) == 'peito_carvalho' else 0) + (TD.VOZ['coragem'] if vz else 0) + (classe.luta_coragem(S, f) if f.get('classe') else 0) + (unica_luta.fixo(S, f, qual) if S.get('unicas') else 0))      # (fase 4) o Pendão, a Firmeza do Mestre      # (fase 3) o Peito de Carvalho; a Voz de Comando de um aliado a 3 casas
     if qual == 'resistencia':
         rb = efeito(S, f, 'robusta'); return min(TE.RESIST_TETO, (rb[0] if rb else 0) + (classe.luta_resist(S, f, w) if f.get('classe') else 0) + (unica_luta.fixo(S, f, qual, w) if S.get('unicas') else 0))      # (w: a família da carga)
@@ -472,6 +472,7 @@ def _pilha(S, a, e, w, extra):
     ef = w.get('efeitos') or {}; pc = ef.get('gume') or 0; cz = ef.get('cacadora')
     if cz and cz[1] == tipo_alvo(e): pc += cz[0]
     if w.get('banho'): import bancada; pc += bancada.oleo_pecas(e, w)      # (a bancada inteira) o óleo de fera
+    if a.get('titulo'): import nome_lamina; pc += nome_lamina.dano(a, e)      # (a equipe, nome) o título Mata-X: +10% contra o que X é
     if w.get('un'): import unica_oficio; pc += unica_oficio.golpe_pecas(e, w)      # (a parte 10) o fio assentado, o óleo do altar
     if ef.get('sede') and a.get('sede_acesa'): pc += TPC.SEDE['dano']                       # (fase 5a) a Sede acesa: +50% no grupo PEÇAS
     m = 1 + min(TE.PILHA['pecas'], pc)
@@ -1309,6 +1310,7 @@ def _decide(S, f, pagou):
         if not e:
             limpos = [x for x in al if x[1] == 0] or al
             vz = next((x for x in limpos if _raro(x[0]) == 'voz_comando'), None) if not f.get('controla') else None      # (fase 3) o fardo da Voz de Comando: quem pode escolher alvo escolhe ele primeiro
+            if vz is None and not f.get('controla') and any(x[0].get('titulo') for x in limpos): import nome_lamina; vz = next((x for x in limpos if nome_lamina.contra(x[0], f)), None)      # (a equipe, nome) o preço da Mata-X: a espécie dela o procura primeiro
             ag = next((x for x in limpos if x[0]['nome'] == f['agressor']), None)
             e = vz if vz else ag if ag and D.d(10) <= 6 else min(limpos, key=lambda x: x[0]['pv'] / x[0]['pvmax'])
         return ('golpe', e[0])

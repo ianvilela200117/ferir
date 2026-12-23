@@ -95,7 +95,8 @@ def _encontro(E, pid, v, vezes=1):
     if not l.get('bando'): return None
     n = min(l['bando'], rs.randint(*K['grupo'])); nivel = rs.randint(*K['nivel'].get(l.get('perigo', 1), (3, 8)))
     taxa = K['taxa_cabeca'] * len(_todos(E, pid, v)) + K['taxa_salteador'] * n
-    return dict(tipo='bando', n=n, nivel=nivel, taxa=unica_oficio.pedagio(E, pid, taxa, v['estrada']), viu='eles', escuro=E['relogio']['bloco'] in M.ESCUROS)
+    enc = dict(tipo='bando', n=n, nivel=nivel, taxa=unica_oficio.pedagio(E, pid, taxa, v['estrada']), viu='eles', escuro=E['relogio']['bloco'] in M.ESCUROS)
+    return __import__('nome_lamina').no_encontro(E, v['estrada'], enc)      # (a equipe, nome) a peça do personagem que caiu na mão deste bando pode estar ali
 
 
 def anda(E, pid):
@@ -152,7 +153,7 @@ def _e(E, ids):
 
 
 def _diz_enc(E, enc):
-    if enc['tipo'] == 'bando': return f"{enc['n']} salteadores fecham o caminho e pedem {enc['taxa']} de prata"
+    if enc['tipo'] == 'bando': return f"{enc['n']} salteadores fecham o caminho e pedem {enc['taxa']} de prata" + (__import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else '')      # (a equipe, nome)
     e = estado.especie(enc['especie']); nm = e['nome'] if enc['n'] == 1 else e.get('plural') or e['nome'] + 's'
     return f"aparece{'m' if enc['n'] > 1 else ''} {enc['n']} {nm}" + (' (viram vocês primeiro)' if enc['viu'] == 'eles' else ' (vocês viram primeiro)')
 
@@ -161,6 +162,7 @@ def _fuga_diz(E, pid):
     """a conta da fuga como a mesa a lê antes de rolar: os dados e o bônus da Agilidade, a pena do corpo, o pé que cresceu, o povo e a Astúcia por cima (as parcelas do fugir)"""
     import dons, tabelas_dons as TD, atributos, povos
     p = _p(E, pid); pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + getattr(povos, 'mod', lambda *a, **k: 0)(p, 'fuga')
+    pe += __import__('nome_lamina').reconhece(E, p)          # (a equipe, nome) o título: −2 onde o nome já chegou
     return T.atr_diz(p['atributos']['Agilidade'], corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia'))
 
 
@@ -193,6 +195,7 @@ def fugir(E, pid, quebra=False):
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
     rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia') + __import__('povos').mod(p, 'fuga')
+    t += __import__('nome_lamina').reconhece(E, p)           # (a equipe, nome) o título: −2 onde o nome já chegou
     contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
@@ -227,6 +230,7 @@ def _luta_abre(E, pid, ini, surp):
                   veste=dict(arma=[rs.choice(['espada', 'lança', 'machado', 'adaga']), T.CATS[cat]], armadura=['couro', T.CATS[0]])) for i in range(enc['n'])]
         for b in B:
             if b['molde'] == 'arqueiro': b['veste']['arma'] = ['arco', T.CATS[0]]; b['linha'] = 'trás'
+        if enc.get('peca'): __import__('nome_lamina').arma_bando(E, enc, B)      # (a equipe, nome) um deles luta com ela
     else:
         B = bichos.bando(enc['especie'], rs, n=enc['n'])
         if enc['especie'] not in TB.ESPECIES:
@@ -288,6 +292,7 @@ def acerta(E, pid):
                     if n: ef.append(['pessoa', q, 'carga.' + k2, 'soma', n])
             if bens: L.append('Despojo: ' + ', '.join(f"{q2} de {estado.nome_bem(k2)}" for k2, q2 in bens.items()) + '.')
     for q in ficaram[1:]: ef += gente.lembra(E, q, pid, 'lutou ao meu lado na estrada', 1)
+    if campo and enc.get('peca'): ef += __import__('nome_lamina').toma(E, pid, enc, S, L)      # (a equipe, nome) quem a levava caiu: ela volta
     import unica_oficio; ef += unica_oficio.campo(E, S, ficaram)      # (a parte 10) o que ficou no chão
     if mortos and campo: ef += noticias.nova(E, est, f"{E['gente'][pid]['nome']} venceu {'salteadores' if enc['tipo'] == 'bando' else 'bichos'} {estado.em(E, est)}" + noticias.sinete(E, pid), 1, ('estrada',), quem=pid)       # (fase 1a) o sinete da arma vai na notícia
     vivo = E['gente'][pid]['estado'] == 'vivo'

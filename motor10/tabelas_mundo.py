@@ -140,6 +140,7 @@ MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_m
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
+MODULOS += ['nome_lamina']      # (a equipe, nome) o nome na lâmina: a peça dele que ganha dono e faz feito, o boato de glória, o título que vale, o orgulho da obra
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------

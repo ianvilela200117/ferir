@@ -54,7 +54,7 @@ def sinete(E, pid):
         if it.get('dono') == pid and it.get('uso') == 'arma' and it.get('sinete'):
             if dons.calado(E, it['sinete']): return ''
             q = E['gente'].get(it['sinete']); return f", com {it['nome']}, que leva o sinete de {q['nome'] if isinstance(q, dict) else it['sinete']}"
-    return ''
+    return __import__('nome_lamina').leva(E, pid)            # (a equipe, nome) sem o sinete, a peça da mão do personagem também leva o nome dele ('' sem o marco)
 
 
 def da(E, onde, texto, peso=1, tags=(), janela=False, tipo='noticia'):

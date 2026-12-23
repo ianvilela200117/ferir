@@ -115,6 +115,7 @@ def escolhe(E, pid):
     if nuc:                                                 # a peça do núcleo: só quem tem a prata da obra a manda fazer (senão, junta antes)
         import mercado, itens
         cat = E['itens']['itens'][nuc]['cat']; custo = int(mercado.valor(itens.item('arma', cat, familia='espada')) * R.RIVAL['forja_paga'])
+        if p['moedas'] >= custo * R.RIVAL['forja_sinal'] and __import__('nome_lamina').nucleo(E, pid, nuc): return _marca_plano(E, [pid], dict(o_que='caca', ate=hoje + M.SEMANA), f"{p['nome']} espera a resposta de um ferreiro")      # (a equipe, nome) o núcleo que bate à porta do personagem, antes da capital
         if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo ao ferreiro da capital")
     perto = regiao.saltos(E, regiao_lugar(E, p['lugar'])); op = []; longe = R.RIVAL['longe'][faixa(p)]
     for mid, m in missoes.abertas(E).items():                # as missões do quadro, ao alcance (a que já não tem alvo, ninguém toma)
@@ -303,6 +304,7 @@ def _r_descansa(E, pid, ids, pl):
 
 def _r_caca(E, pid, ids, pl):
     p = E['gente'][pid]; rs = estado.sorte(E, f'rival|caca|{pid}'); lid = p['lugar']
+    if __import__('nome_lamina').fera(E, pid): return      # (a equipe, nome) a FERA SOZINHA: uma vez por mês, o dono de uma peça do personagem vai atrás de uma; nesta semana não rola a morte da caça comum
     import unica_oficio; u = unica_oficio.do_mundo(E, pid, 'rastro', 'coleta', 'viagem') / 10      # (a etapa 310, a parte 10) o rival do mato vive melhor dele: morre menos na caça, e vende mais
     if rs.random() < R.RIVAL['caca_morre'][faixa(p)] * (1 - u):          # a caça para viver também mata (a decisão 11: a de começo mata um em cada cinco por mês)
         return _perde(E, [pid], 0.0, lid, rs, 'caçando para viver')
@@ -403,13 +405,14 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
         estado.aplica(E, 'rival', ef, onde=mid, quem=vivos, texto=f"{E['gente'][pid]['nome']} limpa o nível {nv['n']} {estado.de(E, mid)}" + (f" ({prata} de prata)" if prata else ''))
         feitos += 1
     if feitos == len(m['niveis']) and not E['lugares'][mid].get('limpa'):
-        vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']; txt = f"{E['gente'][pid]['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez" + _magia_diz(E, pid)
+        vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']; txt = f"{E['gente'][pid]['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez" + _magia_diz(E, pid) + __import__('nome_lamina').leva(E, pid)      # (a equipe, nome) com a peça de quem
         chefe = next((x['chefe']['qual'] for s in m['niveis'][-1]['salas'] if isinstance((x := E['lugares'][s]).get('chefe'), dict)), '')
         import dons
         ef0 = [['lugar', mid, 'limpa', 'poe', dict(dia=E['relogio']['dia'], quem=vivos, chefe=chefe)]] + dons.fama(E, pid, 10) \
                + ([['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=txt)]] if not dons.calado(E, pid) else []) + noticias.nova(E, mid, txt, 3, ('janela', 'masmorra'), janela=True, quem=pid)
         ef0 += dons.alcunha(E, pid, 'masmorra', mid, ja=ef0, texto=txt, lugar=E['lugares'][mid]['nome'])      # (fase 3) a primeira limpeza dá a alcunha
         estado.aplica(E, 'rival', ef0, onde=mid, quem=vivos, texto=txt)
+        __import__('nome_lamina').feito(E, vivos, 'masmorra', mid, f"limpou {E['lugares'][mid]['nome']} pela primeira vez")      # (a equipe, nome)
     return feitos
 
 
@@ -445,6 +448,7 @@ def _r_chefe(E, pid, ids, pl):
         estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + [
                                    ['item', 'nasce', itens.item('nucleo', cat, f"núcleo {T.CATS[cat]} {estado.de_nome(estado.especie(esp)['nome'])}", dono=pid, de=esp, abatido=pid, historia=[f"Dia {E['relogio']['dia']}: tirado por {E['gente'][pid]['nome']} {estado.em(E, e)}"])]]
                       + noticias.nova(E, e, txt, 2, ('rival',), quem=pid), onde=e, quem=ids, texto=txt)
+        __import__('nome_lamina').feito(E, ids, 'chefe', e, f"matou {estado.especie(esp)['nome']} {estado.em(E, e)}")      # (a equipe, nome) o feito entra na história da peça do personagem que eles usavam
     else: _perde(E, ids, c, e, rs, f"contra {estado.especie(esp)['nome']}")
 
 

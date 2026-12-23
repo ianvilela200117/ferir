@@ -512,6 +512,8 @@ def vender_peca(E, pid, iid, quebra=False):
         fe = dons.feito(E, pid, 'nome_praca', lid, ja=ef); ef += fe; t = dons.mudou(E, pid, fe)
         if t: mesa.append(t[:1].upper() + t[1:] + '.')
         if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in fe): mesa.append(__import__('nivel').diz_subida(E, pid, fe) + '.')      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha (a venda não dá outra)
+    og = __import__('nome_lamina').vendida(E, pid, iid, ef)  # (a equipe, nome) o orgulho da obra vai embora com a peça vendida
+    if og: mesa.append(og)
     un = __import__('unica_gente').vendeu(E, pid, it, prata, ef) + __import__('unica_oficio').vendeu(E, it, pid, ef)      # (a etapa 310, a parte 10) as únicas: a de quem vende; a que está na peça (a prometida, a do forro de carne)
     txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + un
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt)

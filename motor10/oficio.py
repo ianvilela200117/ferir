@@ -571,6 +571,7 @@ def partes_da_obra(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capric
                 processo=[('oficina', v)] + prep.get('processo', []),
                 tecnica=[('faca' if couro else 'martelo de forja', vm), ('sovela' if couro else 'tenaz', vt)] + prep.get('tecnica', [])
                         + [('o seu dom', dom), ('árvore', arvore.mod(p, 'soma', oficio=oficio)), ('o corpo', corpo.pena(p, estado.agora(E)))])
+    dela['tecnica'].append(('o seu título', __import__('nome_lamina').tecnica(E, pid, oficio)))      # (a equipe, nome) a alcunha de obra que vale: +1 (sem ela, 0: a parcela não aparece)
     out = []
     for q in O.PARTES + (quarto,):
         at = [(a, atributos.le(E, p, a)) for a in (w.get('atr') or {}).get(q) or O.atributos_da_parte(q, oficio, cat)]
@@ -1136,6 +1137,7 @@ def _remata_valor(E, o, fecha=False):
     errar = sum(q for k, q in c['chances'].items() if k is None or k < cat)
     ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
     dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if it is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
+    if it is not None: dons_txt = '\n'.join(t for t in (dons_txt, __import__('nome_lamina').orgulho(E, pid, it, r, x, ef, ref, c['partes'])) if t)      # (a equipe, nome) O ORGULHO DA OBRA: a primeira de cada categoria fica no corpo
     conta_txt = f"soma {teste.total_visto(r)}"
     if sai is None: txt = (('o reforço: ' if ref else '') + f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
                            + (f"; o recobro devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
@@ -1312,6 +1314,7 @@ def _remata_forja(E, o, fecha=False):
         xp = nivel.feito(E, pid, [nivel.nivel_obra(it['cat'], primeira=nivel.primeira_obra(p, it['cat']))], of, 'a obra', ja=ef); ef += xp
         if p.get('jogador'): fr_n = nivel.frase(E, pid, xp)             # (a conferência do Dia 59) a frase da subida e do dom que acordou (o amuleto, o foco), antes do evento, como no encanto
         if nivel.primeira_obra(p, it['cat']): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [it['cat']]))])
+        fr_n = '\n'.join(t for t in (fr_n, __import__('nome_lamina').orgulho(E, pid, it, r, {}, ef)) if t)      # (a equipe, nome) O ORGULHO DA OBRA, no amuleto e no foco (um dado só)
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} forja {_peca(peca)}: {conta_txt}" + (f"; a ferramenta Lendária a fez nascer {FEM[sai]}" if acima else '') + (f"; OBRA-PRIMA: {it['efeitos_livres']} efeito{'s' if it['efeitos_livres'] > 1 else ''} por escolher" if it and it.get('efeitos_livres') else '')
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco ({conta_txt}): {peca['nome']} sai " + (f'{FEM[sai]}, uma categoria abaixo' if sai >= 0 else 'Comum e tosca') + (f'; {nuc} se gasta nela' if nuc else '')

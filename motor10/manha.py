@@ -112,6 +112,7 @@ def _a_mais(E, p, teste, mais=0, pedra=False):
     mostra (_soma) e o dado (testa) leem daqui. Antes eram duas somas escritas à mão: a mesa contava o nó da árvore e o dado não (a mesa prometia 90% onde o dado dava 85%), e o dado
     contava o pé de gato que a mesa não mostrava"""
     import arvore, atributos, tabelas_atributos as TA       # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
+    if teste == 'escondido': mais += __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) quem usa título é reconhecido: −2 onde o nome já chegou
     return ((grau(p) if TM.TESTES[teste][1] else 0) + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + _gato(p, teste) + mais + (__import__('magia_cena').acha(E, p) if teste == 'achar' else 0)
             + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0))
 

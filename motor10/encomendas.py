@@ -226,6 +226,7 @@ def mesa(E):
     if y: L.append(f"Você entregou a encomenda de {_nome(E, y['de'])}. O que saiu dela ainda não se sabe.")
     if m.get('fim'): L.append('O que as suas peças já fizeram: ' + ' · '.join(m['fim'][-2:]))
     obras = [(it, E['gente'][it['dono']]) for it in E['itens']['itens'].values() if it.get('feito_por') == pid and it.get('dono') not in (None, pid) and _vivo(E, it.get('dono')) and it.get('tipo') in ('arma', 'armadura', 'escudo', 'foco', 'amuleto')]
+    if __import__('nome_lamina').vale(E): obras = []         # (a equipe, nome) a linha das peças em mão alheia é uma só, no bloco SUAS PEÇAS NO MUNDO (nome_lamina.mesa)
     if obras: L.append(f"Obra sua em mão alheia ({len(obras)}): " + ', '.join(f"{it['nome']} com {q['nome']}" for it, q in sorted(obras, key=lambda z: (-z[0]['cat'], z[0]['nome']))[:4]))
     return ['## Encomendas'] + L if L else []
 

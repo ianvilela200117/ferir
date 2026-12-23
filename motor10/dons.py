@@ -17,6 +17,7 @@ Uso (o personagem, ou quem=ID):
   python3 dons.py desfaz ano|nucleo=ID       desfaz a jura por vontade, pagando no mesmo evento: um ano de vida (a idade +1) ou um núcleo seu, Épico ou melhor (some)
   python3 dons.py vicio CHAVE[,CHAVE...]     os vícios postos (a troca leva um dia na oficina do caminho)
   python3 dons.py alcunha tira NOME          recusa uma alcunha boa (a ruim não se recusa)
+  python3 dons.py titulo NOME                a alcunha boa que passa a valer na luta ou no ofício (uma por vez; troca-se uma vez por semana, num povoado; `titulo nenhum` larga)
   python3 dons.py desejo CAMINHO "a frase"   a Fome de Crescer: o desejo declarado (trocar apaga o dom para sempre)
   python3 dons.py talento                    SÓ O MESTRE: o evento "talento" do dom raro de quem já existe (rolagem oculta, pela semente; a entrada da fase 3 já o faz)
   python3 dons.py mestre [todos]             SÓ O MESTRE: os feitos que valem neste mundo (o que cada um pede), os dons raros da gente (de quem está com o personagem; `todos`: de todo vivo),
@@ -842,6 +843,7 @@ def linha(E, pid):
     if j: L.append(f"JURA: {nome_jura(j)} ({TD.JURAS[j]['da']}; o preço: {TD.JURAS[j]['preco']})")
     al = alcunhas(p)
     if al: L.append('ALCUNHAS: ' + ', '.join(a['nome'] + ('' if a.get('boa') else ' (ruim)') for a in al) + (' (a boa se recusa: `dons.py alcunha tira NOME`)' if any(a.get('boa') for a in al) and p.get('jogador') else ''))
+    L += __import__('nome_lamina').linha_titulo(E, pid)      # (a equipe, nome) o título que vale, com o que dá e o que custa
     vc = vicios(p); dv = devidos(p)
     if vc or dv: L.append('VÍCIOS DE OFÍCIO (' + f"{len(vc)} de {vagas(p)} vagas): " + (', '.join(f"{nome_vicio(x)}: {TD.VICIOS[TD.VICIO_DE[x]]['faz']}" for x in vc) or 'nenhum') + (f" · por pôr: {', '.join(nome_vicio(x) for x in dv if x not in vc)} (`dons.py vicio`)" if [x for x in dv if x not in vc] and len(vc) < vagas(p) else ''))
     for med, d in TD.MEDIDAS.items():
@@ -906,12 +908,14 @@ if __name__ == '__main__':
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pos[0] == 'ver' and __import__('nome_lamina').diz_boato(E, sempre=True): print('O QUE SE CONTA: ' + __import__('nome_lamina').diz_boato(E, sempre=True))      # (a equipe, nome) o boato deste mês
     if pos[0] == 'ver': print('\n'.join(linha(E, pid)) or f"{E['gente'][pid]['nome']} não sabe de dom, jura, alcunha nem vício em si."); sys.exit()
     if pos[0] == 'mestre': print('\n'.join(so_mestre(E, todos='todos' in pos[1:], pistas=True))); sys.exit()
     if pos[0] == 'jura' and len(pos) == 2: out = jura_faz(E, pid, pos[1], op.get('testemunha'))
     elif pos[0] == 'desfaz': out = desfaz(E, pid, f"nucleo={op['nucleo']}" if op.get('nucleo') else ' '.join(pos[1:]))
     elif pos[0] == 'vicio' and len(pos) == 2: out = vicio(E, pid, pos[1].split(','))
     elif pos[:2] == ['alcunha', 'tira'] and len(pos) == 3: out = tira(E, pid, pos[2])
+    elif pos[0] == 'titulo' and len(pos) >= 2: out = __import__('nome_lamina').troca(E, pid, ' '.join(pos[1:]))      # (a equipe, nome)
     elif pos[0] == 'desejo' and len(pos) == 3: out = desejo(E, pid, pos[1], pos[2])
     elif pos[0] == 'talento': out = talento(E)
     else: print(__doc__); sys.exit()

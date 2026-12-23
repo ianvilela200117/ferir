@@ -13,6 +13,7 @@ Os degraus (conhecido, amigo, amigo do peito, inimigo) vão à mesa pelo gesto, 
 afeto menos o rancor, e quem não é pago pode trair); o inimigo que age no querer da semana; o amigo do peito que ajuda sem ser pago; a morte com nome.
 A OPINIÃO segue a soma da memória, como era: a missão oculta, o pedido do ferreiro e o exame leem a opinião (o afeto não a muda).
   python3 gente.py presente PID PRATA         dá um presente (a prata vai a quem recebe; o fato bom pesa pelo valor)
+  python3 gente.py dar PID ITEM               dá uma peça a quem está junto: entra em uso na hora (o fato bom pesa pelo valor; um presente por semana conta)
   python3 gente.py paga PID                   paga o querer do companheiro (a prata do preço; a vingança e a volta para casa, o Mestre atesta)
   python3 gente.py corte PID                  a corte (1 bloco; Carisma; pede o afeto 70 e os dois livres)
   python3 gente.py pede PID                   o pedido de casamento (o dado do mundo decide por quem é pedido; aceito, a festa: prata e tempo)
@@ -274,10 +275,12 @@ def _q_patrulha(E, pid, p, rs):
     if not ests: return
     e, o = max(ests, key=lambda x: E['lugares'][x[0]]['bando']); b = E['lugares'][e]['bando']
     forca = p['nivel'] // 10 + rs.randint(1, 10) + rs.randint(1, 10) + (4 if p['papel'] == 'capitão' else 0)
+    forca += __import__('nome_lamina').patrulha(E, pid)      # (a equipe, nome) a arma da mão do personagem soma a categoria dela na ronda
     if forca >= 10 + b:
         n = min(b, 2 if p['papel'] == 'capitão' else 1)
         import dons                                         # (o conserto da fase 3) a Jura do Nome Calado: nunca tem fama
         _ap(E, pid, [['lugar', e, 'bando', 'soma', -n]] + dons.fama(E, pid, 1), f"{p['nome']} patrulha {E['lugares'][e]['nome']} e tira {estado.tantos(n, 'salteador', 'salteadores')} dela")
+        __import__('nome_lamina').ronda(E, pid, e, n)      # (a equipe, nome) o feito da arma, e a peça que estava com o bando
     elif b >= 6 and rs.random() < 0.08:
         _ap(E, pid, [['pessoa', pid, 'estado', 'poe', 'morto']] + noticias.nova(E, lid, f"{p['nome']}, {p.get('sobre', '')}, morreu numa emboscada {estado.em(E, e)}", 3, ('morte',)),
             f"{p['nome']} cai numa emboscada {estado.em(E, e)} e morre")
@@ -500,7 +503,7 @@ def paga(E, eu, k):
         if p['moedas'] < preco: sys.exit(f"{q['nome']} quer {preco} de prata; {p['nome']} tem {p['moedas']}")
         ef += [['pessoa', eu, 'moedas', 'soma', -preco], ['pessoa', k, 'moedas', 'soma', preco]]
     elif qr == 'fama': sys.exit(f"o querer de {q['nome']} (fama) se paga sozinho, pelo estado: a fama {preco} do personagem")
-    elif qr == 'peça': sys.exit(f"o querer de {q['nome']} (uma peça) se paga sozinho, pelo estado: uma arma, armadura ou escudo {['Comum', 'Incomum', 'Rara', 'Épica'][min(preco, 3)]} ou melhor na mão dele (o presente de uma peça é `fala` ou evento do Mestre)")
+    elif qr == 'peça': sys.exit(f"o querer de {q['nome']} (uma peça) se paga sozinho, pelo estado: uma arma, armadura ou escudo {['Comum', 'Incomum', 'Rara', 'Épica'][min(preco, 3)]} ou melhor na mão dele (a peça se dá com `gente.py dar {k} ITEM`)")
     ef += lembra(E, k, eu, f"me deu o que eu queria ({TL.QUERERES[qr]})", 1)
     estado.aplica(E, 'laco', ef, onde=q['lugar'], quem=[eu, k], texto=f"{p['nome']} paga o querer de {q['nome']} ({TL.QUERERES[qr]})")
     return f"{q['nome']} tem o que queria ({TL.QUERERES[qr]})"
@@ -665,6 +668,9 @@ def so_mestre(E):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     a = sys.argv[1:]
+    if a and a[0] == 'dar':                                 # (a equipe, nome) O AFILHADO: a peça muda de mão ali, e entra em uso na hora
+        if len(a) != 3: sys.exit('use: `gente.py dar PID ITEM`')
+        E = estado.carrega(); eu = estado.eu(E) or sys.exit('não há personagem'); out = __import__('nome_lamina').da(E, eu, a[1], a[2]); estado.grava(E); print(out); print(__import__('ato').ultima_linha(E, eu)); sys.exit()
     if not a or a[0] not in ('ver', 'quem', 'lembra', 'presente', 'paga', 'corte', 'pede'): print(__doc__); sys.exit()
     E = estado.carrega()
     if a[0] == 'ver':

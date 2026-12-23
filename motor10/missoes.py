@@ -175,12 +175,14 @@ def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None):
     if m['tipo'] == 'entrega':
         ef += [['pessoa', pid, f"carga.{m['alvo']}", 'soma', -m['n']]] + ([['pessoa', de, f"carga.{m['alvo']}", 'soma', m['n']]] if de in E['gente'] else [['estoque', de, m['alvo'], 'soma', m['n']]])
     if de in E['gente']: ef += gente.lembra(E, de, pid, f"cumpriu a missão que eu paguei ({texto_curto(E, m)})", 3, ajudou=True)
-    ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {texto(E, m)}", 1, ('missão',), quem=pid)
+    lev = __import__('nome_lamina').leva(E, pid) if m['tipo'] in ('caça', 'limpar', 'matar') else ''      # (a equipe, nome) a missão de sangue sai na notícia com o nome de quem forjou a peça
+    ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {texto(E, m)}{lev}", 1, ('missão',), quem=pid)
     xp = nivel.feito(E, pid, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef); ef += xp      # (a parte 2, fase 3) a missão cumprida é feito: 10, dobrado a cada categoria do alvo
     junto = [k for k in (grupo or []) if k != pid and E['gente'].get(k, {}).get('estado') == 'vivo']      # (a conferência do Dia 59) o grupo do rival (REGRAS 31.1: "para cada um do grupo"): a experiência a cada um, no mesmo evento
     for k in junto: ef += nivel.feito(E, k, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef)
     fr_n = nivel.frase(E, pid, xp) if E['gente'][pid].get('jogador') else ''      # (o conserto) a frase da subida e do dom que acordou vai às notas do turno (a saída da missão é do chamador)
     estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({paga} de prata)")
+    if tipo_ev == 'rival' and m['tipo'] in ('caça', 'limpar', 'matar'): __import__('nome_lamina').feito(E, [pid] + junto, 'missao', m['onde'], f"cumpriu a missão {estado.de(E, m['onde'])}: {texto_curto(E, m)}")      # (a equipe, nome)
     if fr_n and isinstance(E.get('turno'), dict) and isinstance(E['turno'].get('notas'), list): E['turno']['notas'].append(f"a missão {mid}: {fr_n}")
     if m.get('frente'):
         try: import frentes; frentes.recua(E, m['frente'], f"a missão {mid} cumprida por {E['gente'][pid]['nome']}")
