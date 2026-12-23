@@ -386,10 +386,10 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     (Fase 5b) O GRAU 5: nunca forçado, um por luta, nunca pelo Domínio nem pelo encanto; o PREÇO (`preco`: nucleo, anos ou mana) é pago ao lançar, fora da Mana da luta.
     (A equipe, MAGIA) O CHEIO (`cheio`): a Mana dele, o turno todo; o de grau 2 passa a longo."""
     g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = nome_c(k, cheio)
-    if f['lado'] == 'B' and k not in S.setdefault('mostrou', {}).setdefault(f['nome'], []): S['mostrou'][f['nome']].append(k)      # (a equipe, leitura) o feitiço que o outro lado já mostrou
     if fonte is None and TM.FEITICOS[k].get('sangra'):      # (o feitiço do seu jeito) o preço em sangue
         pv = max(1, int(TM.FEITICOS[k]['sangra'] * f['pvmax'])); f['pv'] -= pv; S['dano_r'] += pv / f['pvmax']; L.diz(S, f"  {f['nome']} paga {nome(k)} com {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
         if f['pv'] <= 0: L._cai(S, f, 0); return
+    if f['lado'] == 'B' and k not in S.setdefault('mostrou', {}).setdefault(f['nome'], []): S['mostrou'][f['nome']].append(k)      # (a equipe, leitura) o feitiço que o outro lado já mostrou
     if g >= GRAU5:
         pq = pode5(S, f, k, fonte)
         if pq: L.diz(S, f"  {f['nome']} não lança {nome(k)}: {pq}"); return
