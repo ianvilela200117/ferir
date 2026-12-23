@@ -992,6 +992,12 @@ def colhe(p, ks):
     fora = gastas(p); serve = [k for k in ks if k not in fora and not (H.ARTES.get(k) or {}).get('tranca')]; return {k: ks[k] for k in serve} if isinstance(ks, dict) else serve
 
 
+def some_de_vez(p, k):
+    """(habilidade.esquece) o aviso antes de esquecer a trança: nem ela nem as duas que ela gastou voltam"""
+    ns = [_HB().nome(x) for t in p.get('trancas') or () if t.get('chave') == k for x in t['de']]
+    return f"{_HB().Nome(k)} é trança: esquecida, some para sempre" + (f", e {' e '.join(ns)} também não voltam" if ns else '') + ". Nada mudou. Se é isso mesmo: `python3 habilidade.py esquece \"" + _sem_artigo(_HB().nome(k)) + "\" mesmo`"
+
+
 def nao_se_ensina(p, k):
     """(ensino.pedido, antes do dado) por que pedir a alguém que ensine esta técnica seria pedir à toa (None: vale): ela já virou trança na mão dele, ou é das que ninguém ensina"""
     return recusa_aprende(p, k) or (f"{_HB().Nome(k)} não se ensina (vem {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})" if 'Me' not in H.HABILIDADES[k]['origens'] else None)

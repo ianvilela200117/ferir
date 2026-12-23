@@ -688,6 +688,8 @@ def ev20():
     for dia in range(300, 330):
         E2 = copy.deepcopy(E); E2['relogio']['dia'] = dia; quieto(catalogo.eco, E2, dict(L=[dict(id=q, estado='pe', nome='x', eco={ch: 1})]), [q]); pegou += ch in E2['gente'][q]['habilidades']
     R['e ninguém pega a trança de um golpe só por ele'] = not pegou
+    ks = set(E['gente'][pid]['habilidades']); r = recusa(HB.esquece, E, pid, ch) or ''; R['esquecer a trança avisa antes que é para sempre'] = 'para sempre' in r and 'mesmo' in r and set(E['gente'][pid]['habilidades']) == ks
+    E3 = copy.deepcopy(E); R['e com a confirmação, ela se vai'] = recusa(HB.esquece, E3, pid, ch, True) is None and ch not in E3['gente'][pid]['habilidades'] and not estado.valida(E3)
     # o duelo e o ensino
     E['gente'][q]['habilidades'] = {g: reg(3)}; E['gente'][q]['lugar'] = p['lugar']; R['a que virou trança não se aposta'] = DU.tecnica_de(E, pid, q) != g; k2 = 'riposta'; E['gente'][q]['habilidades'][k2] = reg(3); R['e a outra, sim'] = DU.tecnica_de(E, pid, q) == k2
     olho = lambda usos: [(E.__setitem__('relogio', dict(E['relogio'], dia=d)), DU._quem_olhou(E, dict(L=[dict(id=pid, hab_usos=usos)]), pid, q)[0])[1] for d in range(300, 360)]; dia0 = E['relogio']['dia']; so_ela = olho({ch: 2}); com = olho({ch: 2, k2: 1}); E['relogio']['dia'] = dia0
