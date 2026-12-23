@@ -50,9 +50,9 @@ def _perto(S, f):
     return next((e for e in ini if e['nome'] == al), None) or min(ini, key=lambda e: (L.dist(f, e), e['nome']), default=None)
 
 
-def _ferido(S, f, colado, caido=False):
+def _ferido(S, f, colado, caido=False, serve=None):
     """o mais ferido do seu lado (ele mesmo também), de pé (ou caído), ao alcance; None se ninguém precisa"""
-    L = _lt(); xs = [x for x in S['L'] if x['lado'] == f['lado'] and (x['estado'] == 'pe' or caido and x['estado'] == 'caido') and (x['pv'] < x['pvmax'] or x['filetes'] or x['sangra']) and L.dist(f, x) <= colado]
+    L = _lt(); xs = [x for x in S['L'] if x['lado'] == f['lado'] and (x['estado'] == 'pe' or caido and x['estado'] == 'caido') and (x['pv'] < x['pvmax'] or x['filetes'] or x['sangra']) and L.dist(f, x) <= colado and (serve is None or serve(x))]
     return min(xs, key=lambda x: (x['estado'] != 'caido', max(0, x['pv']) / x['pvmax'], x is not f), default=None)
 
 
@@ -139,27 +139,38 @@ def _cheio(S, f, k, al):
     return None
 
 
+def _caes(S, f): return [o for o in S['L'] if o.get('de_sombra') and o['lado'] != f['lado'] and o['estado'] == 'pe']      # (a equipe, MAGIA) os cães de sombra do outro lado: a luz de um feitiço os desfaz
+
+
+def _em_quem(S, f, k, al):
+    """(a equipe, MAGIA) em quem a mesa escreve o feitiço k: (a pessoa, ' em NOME'), ou None se agora ele não faria nada em ninguém (aí a linha não aparece). Em quem: o de sempre (o inimigo mais
+    perto, o seu mais ferido), se nele o feitiço faz alguma coisa; senão, o mais perto em que faria"""
+    MG = _mg(); L = _lt(); sp = TM.FEITICOS[k]; t = sp['tipo']; poe = sp.get('poe'); alc = sp.get('alc', 0); serve = lambda o: not MG.a_toa(S, f, k, o)
+    if t in ('cura', 'seiva'): x = _ferido(S, f, max(1, alc), caido=t == 'cura', serve=serve)
+    elif t == 'amparo': x = min(MG.precisa_amparo(S, f, max(1, alc)), key=lambda o: (o['estado'] != 'caido', max(0, o['pv']) / o['pvmax'], o is not f), default=None)
+    elif t in MG.HOSTIS:
+        pega = lambda o: o is not None and serve(o) and (poe not in ('mudo', 'no') or MG.magia_a_vista(o))      # (calar, e atar a Mana, só em quem mostra que lança)
+        x = al if t == 'area' or pega(al) else min([o for o in L.inimigos(S, f) if pega(o)], key=lambda o: L.dist(f, o), default=None)
+        return None if x is None else (x, f" casa {x['x']}" if t == 'area' else f" em {x['nome']}")
+    elif t == 'desfaz': x = next((o for o in S['L'] if o['estado'] == 'pe' and L.dist(f, o) <= alc and any((o.get('est') or {}).get(q) for q in (TM.TF.MAUS if o['lado'] == f['lado'] else TM.TF.BONS))), None)
+    elif t == 'escudo' and poe in ('acesa', 'casca'):          # a arma acesa, num do aço (ou na dele, se está só); a casca, em quem está mais perto do inimigo; nunca em quem já a tem
+        xs = [o for o in L.de_pe(S, f['lado']) if L.dist(f, o) <= alc and serve(o)]; xs = [o for o in xs if not L.arma_de(S, o)['distancia'] and not o.get('foco')] or [o for o in xs if o is f] if poe == 'acesa' else xs
+        x = min(xs, key=lambda o: (L.dist(f, o) if poe == 'acesa' else min([L.dist(o, e) for e in L.inimigos(S, f)] or [0]), o is not f), default=None)
+    else: return None if MG.a_toa(S, f, k) else (al, '')
+    return None if x is None else (x, _em(f, x))
+
+
 def _magia(S, f, al):
     if not S.get('magia'): return []
     MG = _mg(); L = _lt(); out = []; mn = f.get('mana') or 0
     for k in f.get('feiticos') or []:
         t = TM.FEITICOS[k]['tipo']; c = MG.custo(f, k); alc = TM.FEITICOS[k].get('alc', 0)
-        if t == 'rito' or k in T.TRUQUES or MG.so_no_ermo(k) and not MG.chamaria(S, f, k) or t == 'volta' and not MG.voltariam(S, f)[0] or TM.FEITICOS[k].get('velho') and MG.velho_veio(S) or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
-        if t in ('cura', 'amparo', 'seiva'):
-            x = _ferido(S, f, max(1, alc), caido=t in ('cura', 'amparo'))
-            if x is None: continue
-            em = _em(f, x)
-        elif t in MG.HOSTIS:
-            if al is None: continue
-            em = f" casa {al['x']}" if t == 'area' else f" em {al['nome']}"
-        elif t == 'desfaz':
-            x = next((o for o in S['L'] if o['estado'] == 'pe' and L.dist(f, o) <= alc and any((o.get('est') or {}).get(q) for q in (TM.TF.MAUS if o['lado'] == f['lado'] else TM.TF.BONS))), None)
-            if x is None: continue
-            em = _em(f, x)
-        elif t == 'escudo' and TM.FEITICOS[k].get('poe') == 'acesa': em = _em(f, min([o for o in L.de_pe(S, f['lado']) if not L.arma_de(S, o)['distancia'] and not o.get('foco') and L.dist(f, o) <= alc] or [f], key=lambda o: L.dist(f, o)))
-        else: em = ''
-        longe = t in MG.HOSTIS and al and L.dist(f, al) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
-        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (f' ({cb})' if (cb := MG.combina_diz(S, al, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
+        if t == 'rito' or k in T.TRUQUES or MG.so_no_ermo(k) and not MG.chamaria(S, f, k) or t == 'volta' and not MG.voltariam(S, f)[0] or TM.FEITICOS[k].get('velho') and MG.velho_veio(S) or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) and not _caes(S, f) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
+        onde = _em_quem(S, f, k, al)                            # (a equipe, MAGIA)
+        if onde is None: continue
+        x, em = onde
+        longe = t in MG.HOSTIS and L.dist(f, x) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
+        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (' (o cão de sombra se desfaz nela)' if k == 'luz' and _caes(S, f) else '') + (f' ({cb})' if (cb := MG.combina_diz(S, x, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
         if T.FEITICOS[k]['grau'] >= MG.GRAU5 and MG.moedas5(f): m5 = MG.moedas5(f); out[-1].update(ordem=out[-1]['ordem'] + f" preco={next((x for x in m5 if not x.get('mata')), m5[0])['m']}", preco=f'{c} de Mana, um por luta, e o preço: ' + MG.moedas_diz(m5))      # (a equipe, MAGIA) a ordem do grau 5 sai com o preço dito: sem ele a luta a recusava, e a mesa a dava por "não agora"
     for k in f.get('feiticos') or []:                       # (a equipe, MAGIA) CURTO OU CHEIO: a segunda linha do mesmo feitiço, logo abaixo dele, só quando serve à cena
         em = _cheio(S, f, k, al)
@@ -182,7 +193,9 @@ def _magia(S, f, al):
                         preco=f"1 ação, um por turno; {'tem' if q > 1 else 'só'} {q}", pode=d > 0, porque='está na mesma casa que você: recue antes', magia=True))
     for e in f.get('encantos') or []:
         if e.get('dorme') or not e.get('carregado') or al is None: continue
-        t = TM.FEITICOS[e['feitico']]['tipo']; em = (f" casa {al['x']}" if t == 'area' else f" em {al['nome']}") if t in MG.HOSTIS else ''
+        onde = _em_quem(S, f, e['feitico'], al)                 # (a equipe, MAGIA) a peça encantada também só aparece quando faria alguma coisa, e diz em quem
+        if onde is None: continue
+        em = onde[1]
         out.append(dict(k='encanto', nome=_nm(e['nome']), ordem=f"usar {e['nome']}{em}", faz=f"solta {T.nome_feitico(e['feitico'])}: {FEITICO_FAZ.get(e['feitico'], '')}", preco='gasta a pedra, sem Mana' if e.get('solta') else '1 vez por luta, sem Mana', pode=True, porque='', magia=True))
     return out
 

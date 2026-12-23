@@ -16,6 +16,7 @@ FE12 O GRAU 5 COM O PREÇO DITO: a ordem com `preco=` sai e cobra; sem ele pergu
 FE13 DOIS QUE FEREM: toda build de quem luta com a magia nasce com dois feitiços de dano ou mais, e a oferta os diz.
 FE14 O QUE É DO MESTRE FICA COM ELE: a mesa não aponta a maldição escondida, nem o fio de cabelo entrega quem tem mão na magia; e nenhuma frase velha ficou.
 FE15 A FAIXA (N lutas por linha): nenhum feitiço novo soma mais de 15 pontos sozinho, no kit e na cena dele; nenhum cheio passa de 15 sobre o curto, nem perde mais de 10 na cena em que a mesa o mostra.
+FE16 A MESA SÓ OFERECE O QUE FARIA: em oito cenas de cada tradição, toda ordem de magia que a mesa escreve é aceita e faz alguma coisa; o que não faria nada some da mesa, e escrito à mão é recusado sem gastar.
 Sem nome, roda todas; N (60) só pesa na FE4 e na FE15."""
 import contextlib, copy, io, json, os, re, sys, tempfile
 import tabelas as T, tabelas_magia as TM, tabelas_feiticos as TF, tabelas_magia_mundo as W, tabelas_mundo as M, tabelas_build as TB
@@ -842,13 +843,13 @@ def fe10(n):
     ruim = []
     for k, s in TM.FEITICOS.items():                        # na ordem da luta, com o alvo no fim
         if s['tipo'] == 'rito' or k in T.TRUQUES or T.FEITICOS[k]['grau'] >= 5: continue
-        S, f = cena([k], trad=T.FEITICOS[k]['de'] if T.FEITICOS[k]['de'] != 'todas' else 'arcano', inim=[_fera('b1'), gm('b2')], pos={EU: 0, 'o Aldo': 1, 'b1': 3, 'b2': 9}); q(S, 'b1')['maldito'] = True; S.setdefault('campo', {})['névoa'] = dict(quem='b2', poe='neblina', pos=True); S['tempo'].append('neblina')
+        S, f = cena([k], trad=T.FEITICOS[k]['de'] if T.FEITICOS[k]['de'] != 'todas' else 'arcano', inim=[_fera('b1'), gm('b2')], pos={EU: 0, 'o Aldo': 1, 'b1': 3, 'b2': 9}); q(S, 'b1')['maldito'] = True; S.setdefault('campo', {})['névoa'] = dict(quem='b2', poe='neblina', pos=True); S['tempo'].append('escuro' if k == 'névoa' else 'neblina'); f.update(pv=f['pvmax'] // 2, sangra=[2, 3])      # (há o que curar, o que estancar e o que desfazer: o feitiço que não teria o que fazer é recusado, FE16)
         fim = {'area': 'casa 3', 'chuva': 'casa 3'}.get(s['tipo'], 'em b1' if s['tipo'] in MG.HOSTIS else '')
         for j in (k.replace('-', ' '), sem(k).replace('-', ' ').upper()):
             r = manda(S, f'lancar {j} {fim}'.strip()); o = S['ordens'].get(EU) or {}
             if r or o.get('feitico') != k: ruim.append((k, j, r))
     Q['na ordem da luta, com espaço e sem acento, em quem se quer' + (f' (não: {ruim[:3]})' if ruim else '')] = not ruim
-    S, f = cena(['cura-em-roda', 'cura'], pos={EU: 0, 'o Aldo': 1}); r = manda(S, 'lancar cura em roda'); a = S['ordens'][EU]['feitico']; manda(S, 'lancar cura em o Aldo'); Q['"cura em roda" não é "cura" em alguém chamado roda'] = not r and a == 'cura-em-roda' and S['ordens'][EU]['feitico'] == 'cura' and S['ordens'][EU]['alvo'] == 'o Aldo'
+    S, f = cena(['cura-em-roda', 'cura'], pos={EU: 0, 'o Aldo': 1}); q(S, 'o Aldo')['pv'] //= 2; r = manda(S, 'lancar cura em roda'); a = S['ordens'][EU]['feitico']; manda(S, 'lancar cura em o Aldo'); Q['"cura em roda" não é "cura" em alguém chamado roda'] = not r and a == 'cura-em-roda' and S['ordens'][EU]['feitico'] == 'cura' and S['ordens'][EU]['alvo'] == 'o Aldo'
     S, f = cena(['seta'], inim=[gm('goblin 1'), gm('elemental de lama')]); Q['o nome do alvo também: sem o "em", em maiúscula, com artigo dentro'] = not manda(S, 'lancar seta goblin 1') and S['ordens'][EU]['alvo'] == 'goblin 1' and not manda(S, 'lancar seta em Elemental de Lama') and S['ordens'][EU]['alvo'] == 'elemental de lama'
     r = manda(S, 'lancar setta em goblin 1') or ''; Q['o que não existe é recusado, com o parecido e o que ela sabe'] = 'feitiço desconhecido' in r and 'seta' in r.split('sabe:')[0] and 'sabe: seta' in r
     r = manda(S, 'lancar seta no escuro') or ''; Q['o que sobra depois do nome é recusado, e não vira outro alvo'] = 'não entendi' in r or 'não' in r
@@ -1110,7 +1111,61 @@ def fe15(n):
     nm, d, ok = _fim(f'FE15 A FAIXA ({n} lutas por linha)', Q); return nm, d + ' · ' + ' · '.join(L).replace('-', '−') + ' · O CHEIO: ' + ' · '.join(C).replace('-', '−'), ok
 
 
-BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15}
+# ---------- FE16: a mesa só oferece o que faria ----------
+EM_VAO = ('nada a fazer', 'ninguém sente nada', 'não havia o que curar', 'só o maldito', 'só o bicho', 'não dorme', 'nada atende', 'já atendeu', 'não há o que')
+def _cenas16():
+    """as cenas da luta em que a mesa pode errar: (o nome, o que se põe na luta)"""
+    def fere(S, f): q(S, 'o Aldo').update(pv=30, sangra=[5, 3], x=f['x'])
+    def teto(S, f): fere(S, f); q(S, 'o Aldo')['curado'] = 99999; f.update(pv=f['pvmax'] // 2, curado=99999)
+    def cai(S, f): q(S, 'o Aldo').update(estado='caido', pv=0, morte=[0, 1], x=f['x'])
+    def posto(S, f):
+        for x in S['L']: x.setdefault('est', {}).update(dict(benzido=99, acesa=99, casca=99, guarda=[3, 99]) if x['lado'] == 'A' else dict(olhado=99))
+    def molha(S, f): S['tempo'] += ['escuro', 'chuva', 'neblina']
+    def cola(S, f): q(S, 'b1')['x'] = f['x'] + 1
+    return [('todos inteiros', lambda S, f: None), ('o Aldo ferido', fere), ('a cura do dia no teto', teto), ('o Aldo no chão', cai), ('tudo já posto', posto), ('noite, chuva e neblina', molha), ('o inimigo colado', cola), ('de longe', lambda S, f: q(S, 'b1').update(x=11))]
+
+
+def fe16(n):
+    Q = {}; ruins, feitas = [], 0; da_luta = [k for k in TM.FEITICOS if k in T.FEITICOS and TM.FEITICOS[k]['tipo'] != 'rito' and T.FEITICOS[k]['grau'] < MG.GRAU5]
+    mortos = lambda: [criaturas.criatura('esqueleto', nome='b1', nivel=40, cat=2), gm('b2')]; magos = lambda: [gm('b1'), P.mago('b2')]
+    for t in P.BASE5:
+        sabe = [k for k in da_luta if T.FEITICOS[k]['de'] in (t, 'todas')]
+        for quem, inim in (('guerreiros', None), ('morto-vivo', mortos), ('com um mago', magos)):
+            for nm, poe_ in _cenas16():
+                def arma(sd=3): S, f = cena(sabe, trad=t, inim=inim and inim(), pos={EU: 0, 'o Aldo': 1, 'b1': 4, 'b2': 7}, seed=sd); poe_(S, f); return S, f
+                S, f = arma()
+                for ordem in [o['ordem'] for o in agora.opcoes(S, f) if o.get('magia') and o['pode'] and o['ordem'].startswith('lancar')]:
+                    S2, f2 = arma(); r = manda(S2, ordem); i = len(S2['log']); feitas += 1
+                    if r is None: L_ = [turno(S2, f2) for _ in range(2)]; r = next((x.strip() for y in L_ for x in y.split('\n') if any(v in x for v in EM_VAO)), None)
+                    if r: ruins.append(f'{t}, {quem}, {nm}: {ordem} -> {r[:110]}')
+    Q[f'as {feitas} ordens que a mesa escreveu foram aceitas e fizeram alguma coisa'] = not ruins or print('\n'.join(ruins[:12]))
+    tem_ = lambda S, f, k: any(o['k'] == k for o in agora.opcoes(S, f)); onde = {EU: 0, 'o Aldo': 0, 'b1': 4, 'b2': 7}
+    def some(k, sabe, antes, ordem, diz, trad=None, inim=None, dep=None):
+        """a linha está na mesa antes de `antes`, some depois, e a ordem escrita à mão é recusada com `diz`, sem gastar a Mana nem o turno"""
+        S, f = cena([k] + list(sabe), trad=trad, inim=inim and inim(), pos=onde); (dep or (lambda *a: None))(S, f); ha = tem_(S, f, k); antes(S, f); m = f['mana']; r = manda(S, ordem); Q[f'{MG.nome(k)}: {diz}'] = ha and not tem_(S, f, k) and diz in (r or '') and 'Nada se gasta' in (r or '') and f['mana'] == m and not (S.get('ordens') or {}).get(EU) or print(k, ha, tem_(S, f, k), r)
+    sangra = lambda S, f: q(S, 'o Aldo').update(sangra=[5, 3], pv=40)
+    some('amparo', [], lambda S, f: q(S, 'o Aldo').update(sangra=None), 'lancar amparo em o Aldo', 'não sangra', dep=sangra)
+    some('cura', [], lambda S, f: q(S, 'o Aldo').update(curado=99999), 'lancar cura em o Aldo', 'não tem o que curar', dep=sangra)
+    some('cura-em-roda', [], lambda S, f: q(S, 'o Aldo').update(curado=99999), 'lancar cura em roda', 'nenhum dos seus por perto tem o que curar', dep=sangra)
+    some('bênção', [], lambda S, f: [poe(x, 'benzido', 99) for x in S['L'] if x['lado'] == 'A'], 'lancar bênção', 'já estão benzidos')
+    some('guarda', [], lambda S, f: [poe(x, 'guarda', [3, 99]) for x in S['L'] if x['lado'] == 'A'], 'lancar guarda', 'já estão guardados')
+    some('mau-olhado', [], lambda S, f: [poe(q(S, b), 'olhado', 99) for b in ('b1', 'b2')], 'lancar mau olhado em b1', 'já está com mau-olhado')
+    some('fio-aceso', [], lambda S, f: [poe(x, 'acesa', 99) for x in S['L'] if x['lado'] == 'A'], 'lancar fio aceso em o Aldo', 'já está com a arma acesa')
+    some('casca', [], lambda S, f: [poe(x, 'casca', 99) for x in S['L'] if x['lado'] == 'A'], 'lancar casca em o Aldo', 'já está com a pele de casca')
+    some('sombra', [], lambda S, f: S['tempo'].append('escuro'), 'lancar sombra', 'já está no escuro')
+    some('aguaceiro', [], lambda S, f: S['tempo'].append('chuva'), 'lancar aguaceiro', 'já chove na luta')
+    some('vinha', [], lambda S, f: [q(S, b).update(x=f['x'] + 1) for b in ('b1', 'b2')], 'lancar vinha em b1', 'já está colado')
+    for k in ('sono', 'medo'): S, f = cena([k], trad='pacto', inim=[criaturas.criatura('esqueleto', nome='b1', nivel=40, cat=2)], pos={EU: 0, 'o Aldo': 0, 'b1': 4}); Q[f'{MG.nome(k)}: diante só de um morto-vivo a linha não aparece, e a ordem diz por quê'] = not tem_(S, f, k) and 'não tem vida' in (manda(S, f'lancar {k} em b1') or '')
+    # a magia de quem não a mostrou é segredo: a mesa não oferece calar nem atar, a ordem à mão vale; à vista (o foco, o que lançou, o que prepara), a linha aparece, e aponta o mago
+    for k in ('nó', 'mordaça'):
+        S, f = cena([k], trad='pacto', pos=onde); S2, f2 = cena([k], trad='pacto', inim=[gm('b1'), P.mago('b2')], pos=onde); o2 = [o['ordem'] for o in agora.opcoes(S2, f2) if o['k'] == k]
+        Q[f'{MG.nome(k)}: a mesa só o oferece em quem mostra que lança, e aponta para ele; à mão, vale em qualquer um'] = not tem_(S, f, k) and manda(S, f'lancar {MG.nome(k)} em b1') is None and o2 == [f'lancar {MG.nome(k)} em b2'] or print(k, tem_(S, f, k), o2)
+        S, f = cena([k], trad='pacto', inim=[gm('b1'), dict(P.mago('b2'), foco=None)], pos=onde); a = tem_(S, f, k); q(S, 'b2')['foco'] = None; q(S, 'b2')['lancou'] = True; Q[f'{MG.nome(k)}: quem já lançou nesta luta fica à vista, mesmo sem foco'] = tem_(S, f, k)
+    S, f = cena(['luz'], trad='arcano'); a = tem_(S, f, 'luz'); q(S, 'b1')['de_sombra'] = 'b2'; o = [x for x in agora.opcoes(S, f) if x['k'] == 'luz']; Q['luz: some onde não há escuro, e aparece (e diz por quê) diante de um cão de sombra'] = not a and len(o) == 1 and 'cão de sombra se desfaz' in o[0]['faz']
+    return _fim('FE16 A MESA SÓ OFERECE O QUE FARIA', Q)
+
+
+BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16}
 def provas(n=60, so=None):
     out = []
     for k, f in BANCO.items():

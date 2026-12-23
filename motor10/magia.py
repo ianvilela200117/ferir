@@ -390,6 +390,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     (Fase 1b) Com o DOMÍNIO (uma vez por luta): sem Mana, sem ser longo, e os dados rolados duas vezes ((fase 5b) e TE.DOMINIO_CONJ na Conjuração).
     (Fase 5b) O GRAU 5: nunca forçado, um por luta, nunca pelo Domínio nem pelo encanto; o PREÇO (`preco`: nucleo, anos ou mana) é pago ao lançar, fora da Mana da luta.
     (A equipe, MAGIA) O CHEIO (`cheio`): a Mana dele, o turno todo; o de grau 2 passa a longo."""
+    f['lancou'] = True                                      # (a equipe, MAGIA) daqui em diante se vê que ele lança (a mordaça e o nó sabem em quem ir)
     g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = nome_c(k, cheio)
     if fonte is None and TM.FEITICOS[k].get('sangra'):      # (o feitiço do seu jeito) o preço em sangue
         pv = max(1, int(TM.FEITICOS[k]['sangra'] * f['pvmax'])); f['pv'] -= pv; S['dano_r'] += pv / f['pvmax']; L.diz(S, f"  {f['nome']} paga {nome(k)} com {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
@@ -732,6 +733,29 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         L.diz(S, f"  {f['nome']} dá a seiva a {', '.join('si' if o is f else o['nome'] for o in al)} ({TM.ESTADOS['seiva']:.0%} do PV por rodada, por {sp['dur']} rodadas)")
     elif t == 'campo': poe_campo(S, f, k, campo)
     elif t == 'chamar': cao(S, f, c, sp) if sp.get('especie') else chama(S, f, c, sp.get('pv', 1))
+
+
+def magia_a_vista(e): return bool(e.get('foco') or e.get('lancou') or e.get('canaliza'))      # (a equipe, MAGIA) dá para ver que este lança: o foco na mão, o que já lançou nesta luta, o que prepara agora
+
+
+CAMPO_JA = {'escuro': 'a luta já está no escuro', 'chuva': 'já chove na luta', 'neblina': 'já há neblina na luta', 'lama': 'já há lama na luta'}
+def a_toa(S, f, k, a=None, campo=None, cheio=False):
+    """(a equipe, MAGIA) POR QUE ESTE FEITIÇO NÃO FARIA NADA AGORA ('' se faria), pelo que qualquer um vê na luta: a mesa não o oferece, e a ordem escrita se recusa antes de gastar a Mana e o
+    turno. O que é segredo não se entrega na recusa (a maldição de uma pessoa, a magia de quem ainda não a mostrou): aí a ordem vale, e o dado é que diz"""
+    sp = ficha(k, cheio and cheio_de(k)); t = sp['tipo']; q = sp.get('poe'); fim = sp.get('dur', 0) >= TM.PRAZO_SEM_FIM; seus = lambda r: [o for o in L.de_pe(S, f['lado']) if L.dist(f, o) <= max(r, 0)]; x = a or f
+    if t == 'amparo' and x not in (al := precisa_amparo(S, f, sp.get('roda') or max(sp['alc'], 1))) and not (sp.get('roda') and al): return ('ninguém por perto' if sp.get('roda') else x['nome'] + ' não') + ' sangra, nem tem veneno no corpo, nem caiu'
+    if t == 'cura':
+        al = [o for o in S['L'] if o['lado'] == f['lado'] and o['estado'] in ('pe', 'caido') and L.dist(f, o) <= sp['area']] if sp.get('area') else [x]
+        if not any(o['estado'] == 'caido' or o['pv'] < o['pvmax'] and int(o['pvmax'] * T.CURA_TETO) > o.get('curado', 0) for o in al): return ('nenhum dos seus por perto tem' if sp.get('area') else x['nome'] + ' não tem') + ' o que curar (o PV está cheio, ou a cura do dia já chegou ao teto)'
+    if t == 'bencao' and all((o.get('est') or {}).get('benzido', 0) >= TM.PRAZO_SEM_FIM for o in seus(sp['alc'])): return 'os seus por perto já estão benzidos até o fim da luta'
+    if t == 'guarda' and fim and all((o.get('est') or {}).get('guarda') for o in L.de_pe(S, f['lado']) if o['x'] == f['x']): return 'os da sua casa já estão guardados até o fim da luta'
+    if t == 'escudo' and fim and q and (x.get('est') or {}).get(q): return f"{x['nome']} já está {TF.ESTADO_DIZ[q]} até o fim da luta"
+    if t == 'campo' and not sp.get('tira') and (campo or sp['poe_campo'][0]) in S['tempo']: return CAMPO_JA[campo or sp['poe_campo'][0]]
+    if a is None or a['lado'] == f['lado']: return ''
+    if t == 'poe' and fim and (a.get('est') or {}).get(q): return f"{a['nome']} já está {TF.ESTADO_DIZ[q]} até o fim da luta"
+    if (t == 'poe' and q == 'sono' or t == 'medo') and sem_vida(a): return f"{a['nome']} não tem vida, e não {'dorme' if q == 'sono' else 'sente medo'}"
+    if t == 'empurra' and sp['casas'] < 0 and L.dist(f, a) <= 1: return f"{a['nome']} já está colado em você"
+    return ''
 
 
 def precisa_amparo(S, f, raio):
@@ -1611,7 +1635,7 @@ def ordem(S, f, acao, pal):
         if k is None: sys.exit(f'feitiço desconhecido: "{" ".join(cab)}"{T.quis_dizer(" ".join(cab))}. {f["nome"]} sabe: {", ".join(nome(x) for x in f.get("feiticos") or []) or "nenhum feitiço"}')
         if k in T.TRUQUES: sys.exit(f'{nome(k)} é truque da casa: só fora da luta (`magia_mundo.py lancar {k}`)')      # (a etapa do Dia 310) a luta não os leva
         if k not in (f.get('feiticos') or []): sys.exit(f'{f["nome"]} não sabe {nome(k)} (sabe: {", ".join(f.get("feiticos") or []) or "nenhum feitiço"})')
-        _confere_feitico(S, f, k, o)
+        _confere_feitico(S, f, k, o, fl)
         if grau(k) >= GRAU5: o['preco'] = _confere5(S, f, k, fl, pr)
         if pr and grau(k) < GRAU5: sys.exit(f'o preço (preco=) é só do feitiço de grau 5; {nome(k)} é de grau {grau(k)}')      # (o conserto) o grau 5 com preço dito era recusado sempre
         if 'dominio' in fl and not dominio_pronto(S, f): sys.exit(f'{f["nome"]} não tem o Domínio pronto (o foco com ele, inteiro, uma vez por luta)')
@@ -1641,7 +1665,7 @@ def _tipo(S, e): return S['itens'][e['item']].get('tipo', '') if isinstance(e['i
 def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0 and b.partition(':')[0] not in TM.NAO_SE_BEBE] + ['elixir:' + x['id'] for x in f.get('elixires') or []]
 
 
-def _confere_feitico(S, f, k, o):
+def _confere_feitico(S, f, k, o, fl=()):
     t = TM.FEITICOS[k]['tipo']
     if t == 'rito': sys.exit(f'{nome(k)} é rito de 1 bloco: faz-se fora da luta')
     if so_no_ermo(k) and not S.get('ermo'): sys.exit(f'{nome(k)} só vale no ermo (a luta não está num ermo contado)')
@@ -1657,6 +1681,7 @@ def _confere_feitico(S, f, k, o):
         if t in ('escudo', 'bencao', 'cura', 'amparo', 'seiva') and a['lado'] != f['lado']: sys.exit(f'{nome(k)} vai em quem é do seu lado')
         if a['estado'] == 'caido' and t not in ('cura', 'amparo'): sys.exit(f'{a["nome"]} caiu: só a cura e o amparo vão em quem caiu')
     if t == 'desfaz' and not desfaria(S, f, k, a): sys.exit(f"não há o que desfazer {'em ' + a['nome'] if a is not None else 'agora'}: {nome(k)} tira dos seus o que prende, cega, cala ou amaldiçoa; do inimigo, o escudo, a guarda, a bênção; ou o campo que o outro lado mantém. Nada se gasta")      # (a equipe, MAGIA)
+    if (r := a_toa(S, f, k, a, next((x for x in fl if x in ('neblina', 'lama')), None), 'cheio' in fl)): sys.exit(f'{r}: {nome(k)} não teria o que fazer agora. Nada se gasta')      # (a equipe, MAGIA)
     if t == 'salto' and o.get('casa') is not None and (abs(o['casa'] - f['x']) > TM.FEITICOS[k]['casas'] or not _cabe(S, f, o['casa'])): sys.exit(f'{nome(k)} leva a até {TM.FEITICOS[k]["casas"]} casas, a uma casa livre (você está na {f["x"]})')
     if o.get('casa') is not None and t not in ('area', 'salto'): sys.exit(f'{nome(k)} não vai numa casa: diga em quem (em NOME)')
 
