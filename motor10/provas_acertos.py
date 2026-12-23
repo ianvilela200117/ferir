@@ -10,10 +10,12 @@ AC4 CRESCE PELO QUE FAZ: quem venceu de feitiço põe o ponto do nível na Afini
 AC5 LARGAR A SAÍDA (a caçada, a descida, a viagem) diz o que a luta do meio já fez, sem a levar ao estado; e a luta que já acabou faz as contas dela antes, como no `ato.py luta larga`.
 AC6 O QUE A MESA DIZ DO PREÇO: a ficha da Volta ao Fogo é o que ela faz (a peça sem a conta guardada); o mercado diz a parte com a única dentro, uma vez só, a folga quando ela morde, e quanto a loja compra de verdade.
 AC7 OS COMANDOS DOS LIVROS (a caça): cada `x.py palavra` escrito no GUIA, no LEIA e nas falas do motor, dado sozinho, com a pessoa que não existe e com o argumento torto: uma frase, nunca um erro de programa,
-    nunca um None, e a recusa não muda o save.
+    nunca um None nem o registro cru, e a recusa não muda o save.
 AC8 A PALAVRA NA BOCA dura até o fim do dia (o mato fica a 2 blocos), e vai à luta.
 AC9 A ARENA (a caça): cada única de luta, com as ordens que a mesa oferece (com e sem `sempre`, uma ou duas por vez), contra um a quatro inimigos, até a luta voltar ao estado: nenhum erro de programa,
     nenhuma ordem oferecida e recusada, nenhum registro cru na tela, o save inteiro no fim. E as duas receitas do caçador: o Quanto te Pagam acaba a luta de pé; o `sempre` dele não quebra a rodada seguinte.
+AC10 O QUE SE GASTAVA À TOA: a gazua não nasce com efeito por escolher (nenhum comando o deixava escolher); a poção de Mana não se bebe com a Mana cheia; o ponto sem trio diz onde cabe; o preço de um
+    número sem tamanho recusa-se com uma frase.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
 import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
@@ -414,6 +416,7 @@ def ac6():
 # ---------- AC7 a caça: os comandos dos livros, dados de verdade ----------
 AQUI = os.path.dirname(os.path.abspath(__file__))
 _CRU = ('relogio', 'lugares', 'gente', 'itens', 'turno', 'mundo')
+_CRU_NA_TELA = r"\bNone\b|\{'|\bnan\b"        # o que nunca vai à tela: o vazio do programa e o registro como está no arquivo
 
 
 def _porta(d, cmd, semente=0, limite=60):
@@ -470,6 +473,14 @@ class _Mesa:
         return rc, t, mudou
 
 
+_FONTE = {}
+def _cru(script, t):
+    """a primeira linha da tela com o registro cru ('' se nenhuma). A linha que está escrita assim mesmo no script é a ajuda dele (`nome=None` numa assinatura), e não conta"""
+    import re
+    if script not in _FONTE: _FONTE[script] = open(os.path.join(AQUI, script), encoding='utf-8').read()
+    return next((l.strip() for l in t.splitlines() if re.search(_CRU_NA_TELA, l) and l.strip() not in _FONTE[script]), '')
+
+
 def _palavras():
     """cada `x.py palavra` que os livros do Mestre e as falas do motor mandam digitar: {(script, palavra)}"""
     import re
@@ -498,7 +509,7 @@ def ac7(n):
             if not os.path.exists(os.path.join(AQUI, cmd[0])): sem.append(cmd[0]); continue
             rc, t, mudou = m.da(cmd); k += 1
             if 'Traceback (most recent' in t or rc in (99, -9): mau.append(f"`{' '.join(cmd)}`: erro de programa ({t.strip().splitlines()[-1][:90] if t.strip() else rc})")
-            elif re.search(r'\bNone\b', t) and 'python3 ' not in t: mau.append(f"`{' '.join(cmd)}`: None na tela")
+            elif _cru(cmd[0], t): mau.append(f"`{' '.join(cmd)}`: registro cru na tela ({_cru(cmd[0], t)[:80]})")
             elif rc != 0 and mudou: mau.append(f"`{' '.join(cmd)}`: recusou e mudou o save")
         os.environ['MOTOR10_MUNDO'] = raiz
     R = {f"{k} comandos ({len(P)} palavras)" + (f": {len(mau)} maus: " + '; '.join(mau[:12]) if mau else ''): not mau, 'todo script escrito existe' + (': ' + ', '.join(sorted(set(sem))) if sem else ''): not sem}
@@ -522,7 +533,6 @@ def ac8():
 
 
 # ---------- AC9 a arena: as ordens que a mesa oferece, dadas de verdade ----------
-_CRU_NA_TELA = r"\bNone\b|\{'|\bnan\b"
 
 
 def _na_arena(k, s, r, mau):
@@ -570,7 +580,34 @@ def ac9(n):
     return _fim(f'AC9 A ARENA ({n} lutas, {ordens} ordens)', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9)
+# ---------- AC10 o que se gastava à toa, calado ----------
+def ac10():
+    import alquimia, nivel, mercado, provas_unicas as PU
+    from provas_manha import dado_posto
+    R = {}
+    with PU.rascunho():
+        E0, pid = mundo(); _rico(E0, pid)
+        for cat, m in ((0, 2), (0, 30), (0, 60), (1, 2), (1, -10)):      # a gazua não leva efeito: nascia com "2 por escolher", e nenhum comando os deixava escolher
+            E = copy.deepcopy(E0)
+            with dado_posto([m]): F = quieto(oficio.forjar, E, pid, oficio.molde('gazua', cat))
+            it = E['itens']['itens'][F['item']]; R[f"a gazua {T.CATS[cat]} forjada com {m:+d}: sem efeito por escolher, e a mesa diz"] = not it.get('efeitos_livres') and not it.get('cheios_livres') and 'a gazua não leva efeito' in F['texto'] and 'por escolher' not in F['texto']
+        E = copy.deepcopy(E0); p = E['gente'][pid]; p['maestria']['forja'] = 8
+        with dado_posto([30]): F = quieto(oficio.forjar, E, pid, oficio.molde('arma', 0, familia='espada'))
+        R['a espada forjada com a mesma sobra continua com o que escolher'] = E['itens']['itens'][F['item']].get('efeitos_livres') == 2
+        # a poção de Mana em quem está com a Mana cheia: recusa, e nada se gasta; em quem não está, bebe-se
+        E = copy.deepcopy(E0); p = E['gente'][pid]; mx = estado.mana_max(p); p['mana'] = mx; tinha = p['carga']['mana:0']; t = recusa(alquimia.beber, E, pid, 'mana:0') or ''
+        R['a poção de Mana, com a Mana cheia: recusa, diz por quê e fica na bolsa'] = 'Mana cheia' in t and E['gente'][pid]['carga']['mana:0'] == tinha and not estado.hoje(E, E['gente'][pid], 'doses')
+        E['gente'][pid]['mana'] = mx - 1; quieto(alquimia.beber, E, pid, 'mana:0'); p = E['gente'][pid]; R['com um a menos, bebe-se'] = p['carga']['mana:0'] == tinha - 1 and estado.mana(p) == mx
+        # o ponto que o Mestre deu, sem trio escrito: vale em qualquer atributo, e a linha do nível diz (saía "por pôr: 2 ()")
+        E = copy.deepcopy(E0); estado.aplica(E, 'mestre', [['pessoa', pid, 'pontos', 'soma', 2]], texto='a prova'); p = E['gente'][pid]; L = nivel.linha(E, pid)
+        R['o ponto sem trio: a linha diz onde ele cabe'] = nivel.pendentes(p) == [None, None] and 'PONTOS POR PÔR: 2' in L and '()' not in L and 'qualquer' in L
+        a0 = p['atributos']['Percepção']; quieto(nivel.poe, E, pid, 'Percepção'); p = E['gente'][pid]; R['e nele cabe'] = p['atributos']['Percepção'] == a0 + 1 and nivel.pontos(p) == 1
+        R['a conta do preço de um número sem tamanho: uma frase, e não a máquina presa'] = '10.000' in (recusa(mercado.diz_preco, E, pid, 'comida', 99999999) or '') and recusa(mercado.diz_preco, E, pid, 'comida', 10000) is None
+        R['o save inteiro'] = not estado.valida(E)
+    return _fim('AC10 O QUE SE GASTAVA À TOA', R)
+
+
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10)
 
 
 def main(N=60, so=None):

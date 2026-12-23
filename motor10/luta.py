@@ -2149,7 +2149,8 @@ def leva(S, txts):
         ordem(S, t)
         if not f: continue
         nm = f['nome']; ficou = _fila(S, f); nova = [o for o in ficou if not esta(o, era)]
-        if decl and f.get('decl') and f['decl'] is not decl and f['decl']['k'] != decl['k'] and not decl.get('sempre'): diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
+        trocou = decl and f.get('decl') and f['decl'] is not decl and f['decl']['k'] != decl['k'] and not decl.get('sempre')
+        if trocou: diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
         if not nova or nova[0].get('acao') == 'render': continue
         o = nova[0]; pal = t.partition(':')[2].split(); guardas += [(o, ' '.join(pal))] if pal[0] == 'guardar' else []      # (`guardar Ana` se guarda como um `atacar` sem alvo: o registro diz a que ele escreveu)
         if pal[0] == 'fazer' and o.get('acao') == 'atacar': decls.append(o)
@@ -2165,6 +2166,7 @@ def leva(S, txts):
             if x.get('postura'): fica[0].setdefault('postura', x['postura'])      # (a postura dita no mesmo comando vale com a técnica escrita depois: `atacar Rui bigorna` e `fazer corte em Rui`)
             if x['acao'] == fica[0]['acao'] == 'atacar' and disse(x) == disse(fica[0]) and not (x.get('alvo') and fica[0].get('alvo')): fica[0]['alvo'] = fica[0].get('alvo') or x.get('alvo'); continue      # (`fazer tranco em Rui` e `atacar`, sem dizer quem: é o mesmo golpe, em Rui)
             if esta(x, decls) and f.get('decl'):              # (a equipe, acertos) a técnica declarada não se perde com o golpe dela: espera o próximo
+                if trocou and esta(fica[0], decls): continue      # (já disse que a de antes ficou sem efeito)
                 de, a_ = habilidade.nome(f['decl']['k']), f" em {f['decl']['alvo']}" if f['decl'].get('alvo') else ''
                 diz(S, f"  {nm}: {de} é uma de cada vez, e vale a última dita{',' if a_ else ''}{a_}" if esta(fica[0], decls) else f"  {nm}: {de} fica para o próximo golpe{a_}: agora vale `{disse(fica[0]) or _escrita(fica[0])}`, a última escrita"); continue
             if disse(x) != disse(fica[0]) or not any(nua(x) == nua(y) for y in fica): diz(S, f"  {nm}: a ordem `{disse(x) or _escrita(x)}` ficou sem efeito: das ordens que ficam vale uma, a última escrita")
