@@ -458,7 +458,7 @@ def ct14(n):
         if k not in (pid, q) and z.get('lugar') == lid and isinstance(z.get('maestria'), dict): z['maestria'].pop('cura', None)
     x['nivel'] = MM.W.TRATA_GRAVE_NIVEL - 1; nao = recusa(MM.tratar, E, q, pid) or ''; longe = ' '.join(MM.mesa(E)); x['nivel'] += 1; aqui = ' '.join(MM.mesa(E)); quieto(MM.tratar, E, q, 'eu'); fr = E['gente'][pid]['feridas'][0]; F = copy.deepcopy(E0); F['gente'][pid].pop('jogador'); F['gente'][q]['jogador'] = True
     R['a ferida grave: o curandeiro novo a recusa, e a mesa diz onde mora o mais perto que a trata'] = 'ferida grave pede mão de cura de Treinado' in nao and 'a sua ferida grave, ninguém daqui a trata: o mais perto é ' in longe and ' de estrada)' in longe
-    R['... o velho a trata, e a mesa o diz'] = 'ferida, também a grave' in aqui and 'ninguém daqui a trata' not in aqui and fr['repouso'] > 0 and not [y for y in estado.valida(E) if y not in V0]; R['`eu` é o personagem de hoje'] = MM._junto(F, q, 'eu') == q == estado.pessoa_dita(F, 'eu')
+    R['... o velho a trata, e a mesa o diz'] = 'ferida, também a grave' in aqui and 'ninguém daqui a trata' not in aqui and fr['repouso'] > 0 and not [y for y in estado.valida(E) if y not in V0]; R['`eu` é o personagem de hoje'] = MM._junto(F, q, 'eu') == q == estado.pessoa_dita(F, 'eu') == __import__('alquimia')._junto(F, q, 'eu')
     return _fim('CT14 NA OFICINA E NA CURA', R)
 
 
