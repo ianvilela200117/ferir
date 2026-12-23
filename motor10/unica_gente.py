@@ -3057,7 +3057,7 @@ def luta_abre(E, S):
     for f in list(S['L']):
         pid = f.get('id'); p = E['gente'].get(pid) if pid else None
         if not p: continue
-        if (f.get('unicas') or {}) and unica.tem(p, 'quanto_te_pagam', E): f['uni_bolsa'] = p['moedas']
+        if (f.get('unicas') or {}) and unica.tem(p, 'quanto_te_pagam', E): f['uni_moedas'] = p['moedas']      # (a equipe, acertos) o nome `uni_bolsa` já é o da bolsa que cai no chão (unica_luta): dividiam a chave, e a luta quebrava
         _leva_da_luta(f, p)
         its = E['itens']['itens']; usa = {i for i, it in its.items() if it.get('dono') == pid and it.get('uso')}
         for e in list(f.get('encantos') or []):                                 # (a Marca-Mãe) o nome da peça solta o feitiço dela uma vez a mais
@@ -3250,7 +3250,7 @@ def _paga_na_luta(S, f, k, n, quando, alvo=None, **x):
     """`fazer bolsa em ALVO`: joga no chão o soldo de um mês do homem: a Vontade dele diz se pega a prata e sai"""
     import luta as L
     if quando != 'ordem': return None
-    e = alvo; v = _soldo_na_luta(e, n) if e else 0; tem = f.get('uni_bolsa', 0) - sum(y[2] for y in f.get('uni_paga') or [])
+    e = alvo; v = _soldo_na_luta(e, n) if e else 0; tem = f.get('uni_moedas', 0) - sum(y[2] for y in f.get('uni_paga') or [])
     m = 'em quem?' if not e else f"{e['nome']} não é inimigo de pé" if e['lado'] == f['lado'] or e['estado'] != 'pe' else 'bicho e morto não recebem soldo' if e.get('bicho') or 'sem vida' in (e.get('tracos') or ()) else f"{e['nome']} não luta por paga" if e.get('moral') == 'firme' or e.get('lider') else \
         f"o soldo de {e['nome']} é {v} de prata, e na bolsa há {max(0, tem)}" if tem < v else unica.luta_pode(S, f, k, n, alvo=e)
     if m: L.diz(S, f"  {f['nome']}, Quanto Te Pagam: {m}"); return None

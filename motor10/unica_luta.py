@@ -3318,8 +3318,8 @@ def _de_sempre(S, f, o):
     """`sempre`: a que pode de novo sai sozinha, uma por turno, no alvo da ordem de agora"""
     for k, (nomes, casa, como) in list((f.get('uni_sempre') or {}).items()):
         if f.get('uni_sp') == [f['turnos_n'], k] or (f.get('unica_cala') or {}).get(k) or o.get('acao') in ('recuar', 'folego'): continue
-        b = _b(k); n = unica.luta_n(f, k); als = [x for x in (L.por_nome(S, nm) for nm in nomes) if x and x['estado'] == 'pe'] or _completa(S, f, b, n, [], o, como) or [e for e, _ in L.alvos(S, f, L.arma_de(S, f), cerco=False)][:1]
-        if (n.get('acao') or 0) > f.get('_uni_ra', 2) or _nao(S, f, b, n, als, casa, como): continue
+        b = _b(k); minha = _minha(k); n = unica.luta_n(f, k); als = [x for x in (L.por_nome(S, nm) for nm in nomes) if x and x['estado'] == 'pe'] or minha and _completa(S, f, b, n, [], o, como) or [e for e, _ in L.alvos(S, f, L.arma_de(S, f), cerco=False)][:1]
+        if (n.get('acao') or 0) > f.get('_uni_ra', 2) or (_nao(S, f, b, n, als, casa, como) if minha else unica.luta_pode(S, f, k, alvo=als[0] if als else None)): continue      # (a equipe, acertos) a que não é deste arquivo (a do núcleo, a da gente) quebrava aqui
         f['uni_sp'] = [f['turnos_n'], k]; ac = ('unica', k, [x['nome'] for x in als], casa, como)
         if n.get('acao'): return ac
         faz(S, f, ac)
