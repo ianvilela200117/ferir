@@ -344,6 +344,19 @@ def so3(n):
         E = cena(com=(), luz=False)
         with dado(19): quieto(MS.contornar, E, 'eu', 'cripta_5')
         R['às cegas, só se passa ao largo'] = desc(E)['sala'] == 'cripta_5'
+        # na entrada, recuar é sair (antes, `recuar` mandava `sair`, `sair` mandava `recuar`, e só restava lutar)
+        def na_escada(quem, viu='eles', vem=True, luz='tocha'):
+            E = PMA.vila(); quieto(MS.descer, E, 'eu', 'cripta', com=[], luz=luz, quem_luz='eu'); s = desc(E)['sala']; E['lugares'][s]['bichos'] = dict(quem)
+            quieto(MS._encontro, E, 'eu', dict(sala=s, onde=s, n=dict(quem), chefe=None, dragao=None, viu=viu, surpresa=None, inicio='perto', ouviu=False, **(dict(vem=True, chegou=dict(quem)) if vem else {})), []); return E
+        for k, q, viu in (('os mortos não vêm atrás', {'esqueleto': 2}, 'eles'), ('o lobo não viu', {'lobo': 2}, 'grupo')):
+            E = na_escada(q, viu); t = '\n'.join(MS.le_encontro(E, 'eu')); r = MS.recuar(E, 'eu'); R[f'na entrada, {k}: recuar é sair, e a mesa diz'] = 'sai ' in t.split('`masmorra.py recuar` (')[1][:4] and r['fase'] == 'fim' and desc(E) is None and E['lugares']['cripta_1']['bichos'] == q and estado.valida(E) == []
+        E = na_escada({'lobo': 2}); r = quieto(MS.recuar, E, 'eu'); R['na entrada, o lobo vem atrás: a luta abre ali'] = r['fase'] == 'luta' and desc(E)['sala'] == 'cripta_1' and 'a luta é na entrada' in r['texto']
+        E = na_escada({'esqueleto': 2}); quieto(MS.atacar, E, 'eu'); r = None
+        for _ in range(40):
+            if (desc(E) or {}).get('fase') != 'luta': break
+            r = quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: recuar"])
+        R['na entrada, quem larga a luta sai da masmorra'] = E['gente']['eu']['estado'] != 'vivo' or r['fase'] == 'fim' and desc(E) is None and 'larga o campo e sai da masmorra' in r['texto'] and E['lugares']['cripta_1']['bichos'].get('esqueleto', 0) >= 1 and estado.valida(E) == []
+        E = na_escada({'esqueleto': 2}, vem=False); E['gente']['eu']['marca']['masmorra']['anterior'] = 'cripta_2'; E['lugares']['cripta_2'].update(bichos={}, armadilhas=[]); quieto(MS.recuar, E, 'eu'); R['quem volta de dentro e acha gente na escada recua para dentro'] = desc(E)['sala'] == 'cripta_2'
         # sem gente na sala, tudo como antes
         E = PMA.vila(); quieto(MS.descer, E, 'eu', 'cripta', com=[], luz='tocha', quem_luz='eu'); d = desc(E); L, ef = [], []
         R['sem gente à frente, o gesto não existe'] = sombra.gesto(E, 'eu', d, 'eu', L, ef, 'x') is None and not L and not ef and sombra.mao(E, 'eu', d) is None and sombra.fases(E, 'eu') == ('anda',) and sombra.punhado(E, 'eu', d, {'prata': 99}, [1]) == ({'prata': 99}, [1]) and sombra.gestos(E, 'eu', d) == []

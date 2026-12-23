@@ -317,8 +317,8 @@ def _fecha_blocos(E, pid, L):
     return None
 
 
-def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
-    """UM BLOCO lá dentro: o relógio anda para o grupo (o ato.passa), a luz se gasta, o treino do ladino conta, o alarme cai; depois, o mundo rola o que vagueia"""
+def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False, rola=True):
+    """UM BLOCO lá dentro: o relógio anda para o grupo (o ato.passa), a luz se gasta, o treino do ladino conta, o alarme cai; depois, o mundo rola o que vagueia (`rola`; com o grupo já do lado de fora, não)"""
     p = E['gente'][pid]; d = json.loads(json.dumps(descida(p))); mid = d['masmorra']; m = E['lugares'][mid]; g = _grupo(E, pid, d)
     if not dorme: d['lances'] = 0 if inteiro else max(0, d.get('lances', 0) - K.LANCES_BLOCO)
     d['blocos'] = d.get('blocos', 0) + 1; ef = []; luz_diz = None
@@ -359,7 +359,7 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
     caca.merenda(E, [c for c in g if c != pid], L)
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
-    return _vaga(E, pid, L, dorme=bool(dorme), vigia=vigia)
+    return _vaga(E, pid, L, dorme=bool(dorme), vigia=vigia) if rola else None
 
 
 def _frase_manha(E, c, x):
@@ -517,10 +517,10 @@ def le_encontro(E, pid):
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
         L.append(f"ESCOLHA: `masmorra.py atacar [inicio={'|'.join(inis)}]" + (' [passagem]' if corr else '') + "` (eles perdem o primeiro turno" + (f"; `passagem`: o grupo espera na boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if corr else '') + ")"
-                 + f" · `masmorra.py esperar` ({_lances(K.CUSTO['esperar'])}, escondido) · `masmorra.py recuar` (volta sem ser visto)")
+                 + f" · `masmorra.py esperar` ({_lances(K.CUSTO['esperar'])}, escondido) · `masmorra.py recuar` ({'sai' if __import__('sombra').na_saida(E, d) else 'volta'} sem ser visto)")
     else:
         pas = corr and enc.get('surpresa') != 'A' and enc.get('onde', enc['sala']) == d['sala'] and _sala(E, enc['sala']).get('largura') != 1
-        L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + ") · `masmorra.py recuar` (volta à sala de onde veio; " + ('os mortos lentos não saem da sala deles' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
+        L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + ") · `masmorra.py recuar` (" + ('sai da masmorra' if __import__('sombra').na_saida(E, d) else 'volta à sala de onde veio') + "; " + ('os mortos lentos não saem da sala deles' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
     L += __import__('sombra').diante(E, pid, d)      # (a equipe, sombra) quem ficaria na frente na boca, e o que dá para fazer ali sem ser visto, com a chance
     return [_txt(x) for x in L]
 
@@ -1249,9 +1249,10 @@ def _jura_recua(E, pid, d, enc, sim, quebro):
 def recuar(E, pid, quebra=False):
     """volta à sala de onde veio. Sem ser visto, ninguém vem atrás. Visto: as feras e o povo vêm atrás pela índole da espécie (o morto lento não sai da sala dele):
     quem vem chega na sala de trás, e a luta abre ali. (A conferência do Dia 59) Diante de quem apareceu, quem jurou o Corpo de Pedra: para e pergunta; `recuar quebra` é o "quebro"."""
-    p, d = _minha(E, pid, fases=('encontro', 'armadilha')); enc = d.get('encontro') or {}; sid = d['sala']; ant = d.get('anterior')
-    if ant not in E['lugares']: sys.exit('não há sala atrás do grupo (é a entrada: `masmorra.py sair`)')
+    p, d = _minha(E, pid, fases=('encontro', 'armadilha')); enc = d.get('encontro') or {}; sid = d['sala']; ant = d.get('anterior'); fora = __import__('sombra').na_saida(E, d)
+    if ant not in E['lugares'] and not fora: sys.exit('não há sala atrás do grupo (é a entrada: `masmorra.py sair`)')
     jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py recuar quebra')
+    if fora: return __import__('sombra').recua_para_fora(E, pid, d, enc, jura_ef, quebraram)      # (a equipe, sombra) na entrada, recuar é sair
     ci = K.CUSTO['ir'] * (1 if _ve(E, pid, d) else 2)          # no escuro, sem que todos vejam nele, o dobro (como no ir)
     d2 = json.loads(json.dumps(d)); d2.update(sala=ant, fase='anda', encontro=None, armadilha=None, lances=d.get('lances', 0) + ci)
     cam = list(d['caminho']); d2['caminho'] = cam[:cam.index(ant) + 1] if ant in cam else [ant]
@@ -1413,7 +1414,9 @@ def acerta(E, pid):
     R = dict(fim=S['fim'], campo=campo, mortos=dict(mortos), leva=leva, bens=bens, partes=partes, chefe=chefe_caiu, rodadas=S['r'])
     if not vivo: R.update(fase='morto', texto='\n'.join(_txt(x) for x in L + [f"{p['nome']} morreu {_em(E, onde)}. A descida acaba aqui (quem ia junto sai sozinho: cena do Mestre)."])); return R
     if not campo:
-        L.append(f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}.")
+        fora = descida(E['gente'][pid])['sala'] == sid == E['lugares'][mid].get('entrada')      # (a equipe, sombra) na entrada não há sala atrás: quem larga a luta ali sai da masmorra (antes, o grupo ficava de pé na escada com quem o pôs para correr)
+        L.append('O grupo larga o campo e sai da masmorra.' if fora else f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}.")
+        if fora and ocupada(E, sid) and not enc.get('dragao'): R2 = sair(E, pid, rola=False); R.update(fase=R2['fase'], texto='\n'.join([_txt(x) for x in L] + [R2['texto']])); return R
         if ocupada(E, sid) and enc.get('viu') != 'grupo':
             R2 = _persegue(E, pid, enc, descida(E['gente'][pid])['sala'], L)
             if R2: R.update(fase=R2['fase'], texto=R2['texto']); return R
@@ -1591,7 +1594,7 @@ def _rota(E, pid, d):
     return None
 
 
-def sair(E, pid):
+def sair(E, pid, rola=True):
     """sai pela entrada e volta para casa: fecha o bloco aberto (o resto conta como bloco inteiro) e faz a volta. Quem comanda e morreu: a descida fecha (e, com a luta
     acabada, as contas antes)."""
     p, d = _minha(E, pid, vivo=False); L = []
@@ -1606,7 +1609,7 @@ def sair(E, pid):
         if R['fase'] != 'anda': R['texto'] = '\n'.join(L); return R
     d = descida(E['gente'][pid])
     if d.get('lances', 0) > 0:
-        R = _bloco(E, pid, L, inteiro=True)
+        R = _bloco(E, pid, L, inteiro=True, rola=rola)
         if R: return R
     d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid]); fez = []; fr = []
     n = max(1, n - (d.get('picada') or 0))                  # (a equipe, catálogo) a Picada aberta na ida

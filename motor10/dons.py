@@ -875,8 +875,7 @@ def so_mestre(E, todos=False, pistas=False):
     sem = E['relogio']['semente']; vale = TD.feitos_vale(sem); fm = feitos_mundo(E)
     dono = lambda k: f" (de {E['gente'].get(fm[k].get('quem'), {}).get('nome') or fm[k].get('morto') or 'a crônica'})"
     if pistas: out = ['os feitos primeiros deste mundo (a semente): ' + '; '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else f", o primeiro a {TD.FEITOS[k]['o_que']} (aberto)") for k in vale)]      # (a conferência do Dia 59) o "o primeiro a ..." de cada aberto
-    else: out = ['os feitos primeiros deste mundo (a semente): ' + ', '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else ' (aberto)') for k in vale)
-                 + (' (o que cada aberto pede: `dons.py mestre`)' if any(k not in fm for k in vale) else '')]      # (o conserto E) a MESA: os nomes, como antes do D2, e a dica; o "o primeiro a ..." só no comando
+    else: out = ['os feitos primeiros ainda abertos neste mundo: ' + ', '.join(TD.FEITOS[k]['dom'] for k in vale if k not in fm) + ' (o que cada um pede: `dons.py mestre`)'] if any(k not in fm for k in vale) else []      # (o Dia 310: a MESA cresceu) os já feitos saem no comando; (o conserto E) a MESA: os nomes, como antes do D2, e a dica; o "o primeiro a ..." só no comando
     fechados = [k for k in vale if k in fm]
     if pistas and fechados: out.append('o que pediam os feitos primeiros já fechados: ' + '; '.join(f"{TD.FEITOS[k]['dom']}, o primeiro a {TD.FEITOS[k]['o_que']}{dono(k)}" for k in fechados))
     if todos:

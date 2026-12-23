@@ -313,6 +313,24 @@ def volta_a_eles(E, pid, ant, L, visto):
     return MS._entra(E, pid, ant, L, escondido=not visto)
 
 
+def na_saida(E, d):
+    """o grupo está na sala da entrada, e quem está à frente veio até ele (ou não há sala atrás): recuar dali é sair da masmorra. Quem entra na escada voltando de dentro e acha gente ali recua para dentro"""
+    enc = d.get('encontro') or {}
+    return bool(enc) and d['sala'] == E['lugares'][d['masmorra']].get('entrada') and bool(enc.get('vem') or d.get('anterior') not in E['lugares'])
+
+
+def recua_para_fora(E, pid, d, enc, jura_ef, quebraram):
+    """(o gancho do masmorra.recuar) na entrada, recuar é sair. Quem não viu o grupo fica onde está, e o morto lento também; a fera, o povo e o dragão acordado que vêm atrás (a índole deles) fecham
+    a saída, e a luta abre ali. Antes, com gente na escada, `recuar` mandava `sair`, `sair` mandava `recuar`, e só restava a luta"""
+    MS = _MS(); L = [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram]
+    MS._marca(E, pid, dict(json.loads(json.dumps(d)), fase='anda', encontro=None, armadilha=None), 'o grupo recua para fora', mais=jura_ef)
+    if enc.get('viu') == 'eles':
+        R = MS._persegue(E, pid, enc, d['sala'], L)
+        if R and R['fase'] == 'encontro': L.append('Não dá para sair com eles em cima: a luta é na entrada.'); R = MS._luta_abre(E, pid, R['encontro']['inicio'], None, d['sala'], L)
+        if R: return R
+    R = MS.sair(E, pid, rola=False); R['texto'] = '\n'.join([MS._txt(x) for x in L] + [R['texto']]); return R
+
+
 # ==================== 4. A MÃO NA BOLSA ====================
 # O que fica na pessoa: sombra_mao {vila: [[dia, o que soma no alerta, a vítima, a prata]]} · sombra_tentou {vítima: dia} · sombra_preso {onde, vitima, multa, dia} · sombra_pego {vila: flagrantes}
 # · sombra_multas {vila: multas aceitas} · sombra_fez {ato do dia de quem não tem prata: dia} · sombra_achado {dia, de, prata}
@@ -682,11 +700,12 @@ def so_mestre(E):
 
 
 def junta(L):
-    """(o gancho do gente.mesa) quem lembra só do mesmo flagrante, ou só ouviu falar do Mão-Leve, sai numa linha só: "Aldo, Berta e mais 30": senão a praça inteira virava página"""
-    import re, tabelas_dons as TD
-    g = {}; out = []; fama = f", {TD.ALCUNHAS['furto'][1]}"
+    """(o gancho do gente.mesa) quem lembra só do mesmo flagrante, ou só ouviu falar da mesma alcunha (a do Mão-Leve, a do feito primeiro), sai numa linha só: "Aldo, Berta e mais 30": senão a
+    praça inteira virava página (a fama do feito enchia 31 linhas iguais)"""
+    import re
+    g = {}; out = []; fama = lambda x: ';' not in x and re.search(r' \W ouviu falar de ', x)
     for x in L:
-        m = re.match(r'- ([^:(]+): (.*)$', x); k = m.group(2) if m and (PEGO in x or x.endswith(fama) and x.count('ouviu falar de') == 1) else None
+        m = re.match(r'- ([^:(]+): (.*)$', x); k = m.group(2) if m and (PEGO in x or fama(x)) else None
         if not k: out.append(x); continue
         if k not in g: g[k] = [len(out), []]; out.append(None)
         g[k][1].append(m.group(1))

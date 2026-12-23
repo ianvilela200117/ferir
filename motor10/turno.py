@@ -98,6 +98,10 @@ def _aqui(E):
     return L
 
 
+OCULTAS = 4             # quantas das rolagens ocultas do turno a MESA conta por inteiro (as últimas)
+def _titulo(r):
+    """o título da pergunta respondida: até o ponto de interrogação ou o primeiro parêntese; a da caixa, com quem pede"""
+    t = r['texto']; i = min([t.find(x) for x in ('?', ' (') if x in t] or [len(t)]); return t[:i + 1] if t[i:i + 1] == '?' else t[:i]
 QUEM_AQUI = 16          # quantos nomes o "Quem está aqui" diz (a vila de teste com a etapa 4b tem 16 pessoas além do personagem: o Quim tem de aparecer)
 
 
@@ -142,9 +146,11 @@ def mesa(E):
         for linhas in _modulos(E, 'mesa'): L += [''] + linhas      # cada módulo do mundo põe na mesa a sua parte (o mercado, a oficina, a caça)
     L += ['', '## Perguntas abertas']
     L += lista_perguntas(t) or ['(nenhuma: o turno precisa abrir pelo menos duas antes de fechar)']
-    if t['respondidas']: L += ['', '**Respondido neste turno (cumprir antes de fechar):** ' + ' · '.join(f"{r['texto']} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]
+    if t['respondidas']: L += ['', '**Respondido neste turno (cumprir antes de fechar):** ' + ' · '.join(f"{_titulo(r)} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]      # (o Dia 310: a MESA cresceu) da pergunta, o título: inteira, ela já foi lida e respondida
     L += ['', '## SÓ O MESTRE']
-    L += [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- nota: {n}" for n in t['notas']]
+    oc = [r for r in t['dados'] if r['oculto']]             # (o Dia 310: a MESA cresceu) das ocultas do turno, as últimas por inteiro; as de antes, numa linha só: o que se rolou, a conta e se passou
+    if len(oc) > OCULTAS + 1: L.append('- as ocultas de antes: ' + ' · '.join(f"#{r['n']} {r['o_que']}: {r['total']} contra {r['contra']}, {'PASSA' if r['passou'] else 'FALHA'}" for r in oc[:-OCULTAS])); oc = oc[-OCULTAS:]
+    L += [f"- {teste.diz(E, r, mestre=True)}" for r in oc] + [f"- nota: {n}" for n in t['notas']]
     L += [f"- LUTA ABERTA: {l['arq']} (`ato.py luta roda {l['arq']} \"Nome: ordem\"`)" for l in t['lutas'] if not l['fim']]
     for linhas in _modulos(E, 'so_mestre'): L += [x if x.startswith('- ') else '- ' + x for x in linhas]       # o que cada módulo do mundo só mostra ao Mestre (a contagem do ermo, o que os mortos deixaram lá...): a função so_mestre(E) do módulo; vale também com o personagem morto
     aqui = estado.onde(E, pid) if vivo else ((E['gente'][pid].get('morte') or {}).get('onde') if (E['gente'][pid].get('morte') or {}).get('onde') in E['lugares'] else estado.onde(E, pid)); soltos = [f"{i} {it['nome']}" for i, it in E['itens']['itens'].items() if it.get('onde') == aqui and it.get('solto')]

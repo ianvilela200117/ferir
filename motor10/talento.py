@@ -14,7 +14,7 @@
     (rola_caminho), sem rolar de novo os outros 16 e sem mexer no dom. O humano nasce igual ao de hoje, caminho por caminho.
 
 Uso (para olhar; não grava nada): python3 talento.py ver [ID]        o que a pessoa sabe de si (sem ID: o personagem)
-                                  python3 talento.py mestre [ID]     tudo (SÓ O MESTRE)
+                                  python3 talento.py mestre [ID|aqui]     tudo (SÓ O MESTRE); `aqui`: o de quem está com o personagem
 """
 import sys
 import tabelas as T
@@ -255,15 +255,23 @@ def voce(E):
     return sabe(p) if isinstance(p, dict) and p.get('estado') == 'vivo' else []
 
 
-def so_mestre(E):
-    """o SÓ O MESTRE: os talentos e os dons de quem está com o personagem (no mesmo lugar), escondidos ou não"""
+PRACA = 12              # até quantas pessoas a MESA conta o talento inteiro de cada uma
+
+
+def so_mestre(E, todos=False):
+    """o SÓ O MESTRE: os talentos e os dons de quem está com o personagem (no mesmo lugar), escondidos ou não. (o Dia 310: a MESA cresceu) Com a praça cheia, a MESA diz só o que pesa numa cena, o
+    Prodígio, o Dom e o talento que já aparece; a lista inteira sai no `talento.py mestre aqui` (`todos`)"""
     import estado
     pid = estado.eu(E)
     if not pid: return []
     aqui = estado.onde(E, pid)
     quem = [(k, x) for k, x in E['gente'].items() if isinstance(x, dict) and x.get('estado') == 'vivo' and (k == pid or estado.onde(E, k) == aqui) and (talentos(x) or doms(x))]
     eu = [f"talento e dom de {x['nome']}: {tudo(x)}" for k, x in quem if k == pid]
-    L = [f"{x['nome']}: {curto(x)}" for k, x in quem if k != pid and curto(x)]      # (o Dia 310: a MESA cresceu) uma linha para todos, e o que se repetia em cada uma dito uma vez só
+    outros = [x for k, x in quem if k != pid and curto(x)]; pesa = [x for x in outros if doms(x) or any(v and (TT.TALENTO[v][0] == 'Prodígio' or aparece(x, c)) for c, v in talentos(x).items())]
+    if not todos and len(outros) > PRACA:
+        def so(x): return '; '.join(y for y in curto(x).split('; ') if y.startswith('P ') or '*' in y or ' em ' in y)
+        return [f"talento e dom de quem está aqui (P Prodígio, J Jeitoso; * já aparece; os outros {len(outros) - len(pesa)}: `talento.py mestre aqui`): {' · '.join(x['nome'] + ': ' + so(x) for x in pesa)}"] * bool(pesa) + eu
+    L = [f"{x['nome']}: {curto(x)}" for x in outros]      # (o Dia 310: a MESA cresceu) uma linha para todos, e o que se repetia em cada uma dito uma vez só
     return ([f"talento e dom de quem está aqui (P Prodígio, J Jeitoso, N Negado; * já aparece; no que não está aqui, Comum ou Lerdo: `talento.py mestre ID`): {' · '.join(L)}"] if L else []) + eu
 
 
@@ -272,7 +280,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] not in ('ver', 'mestre') or len(a) > 2: print(__doc__); sys.exit()
     import estado
-    E = estado.carrega(); pid = a[1] if len(a) > 1 else estado.eu(E)
+    E = estado.carrega(); pid = a[1] if len(a) > 1 and a[1] != 'aqui' else estado.eu(E)
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
-    if a[0] == 'mestre': print(f"{p['nome']}: {tudo(p)}")
+    if a[0] == 'mestre': print('\n'.join(so_mestre(E, True)) if len(a) > 1 and a[1] == 'aqui' else f"{p['nome']}: {tudo(p)}")
     else: print('\n'.join(sabe(p)) or f"{p['nome']} ainda não sabe de nenhum talento nem dom em si (o talento aparece fazendo; o dom, quando decide um teste ou alguém o lê).")
