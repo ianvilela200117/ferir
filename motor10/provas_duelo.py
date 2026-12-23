@@ -237,6 +237,7 @@ def du3(n):
     if vistos:                                              # recusar, calar, aceitar e faltar; quem veio de fora volta
         E1, xid, x, _ = vistos[0]; nao = x['padrao']; de = x['de']
         E = copy.deepcopy(E1); f0 = E['gente'][pid]['fama']; o0 = gente.opiniao(E, de, pid); quieto(caixa.responde, E, xid, nao); R['recusar custa 1 de fama'] = E['gente'][pid]['fama'] == f0 - 1; R['e o outro lembra'] = gente.opiniao(E, de, pid) < o0
+        E = copy.deepcopy(E1); dias(E, pid, X.RESPOSTA - 1); R['um turno comprido não o vence calado'] = any(q == xid for q, _ in caixa.abertos(E))
         E = copy.deepcopy(E1); dias(E, pid, X.RESPOSTA + 2); R['calar é recusar'] = E['gente'][pid]['fama'] <= f0 - 1 and not duelo._aberto(E, pid)
         E = copy.deepcopy(E1); quieto(caixa.responde, E, xid, 'a'); a = duelo._aberto(E, pid); R['aceito, fica marcado'] = bool(a) and a['com'] == de and any('O duelo marcado' in l for l in duelo.mesa(E)); n0 = len(E['turno']['notas']); dias(E, pid, X.RESPOSTA + X.ESPERA + 2)
         R['faltar custa 2 de fama'] = E['gente'][pid]['fama'] <= f0 - 2 and not duelo._aberto(E, pid); casa = (E1['gente'][de]['marca'].get('duelo_casa') or {}).get('casa'); R['e o desafiante volta para casa'] = not casa or E['gente'][de]['lugar'] == casa
@@ -441,6 +442,8 @@ def du9(n):
                 if fim == 'jurou' and 'jurado' not in R: R['jurado'] = (E['gente'][pid].get('lacos') or {}).get(d) == 'jurado' and not desafeto.mesa(E); n0 = len(E['turno']['notas']); dias(E, pid, 1); R['quem jurou: a mesa fica sabendo'] = any('jurou a vida' in y for y in E['turno']['notas'][n0:])
     R['cada letra deixa o estado, a prata e a fama certos'] = not ruim; R['solto uma vez, ele sempre volta'] = C[0, 'a', 'volta'] == k; j = C[1, 'a', 'jurou'] / k; f = (C[0, 'b', 'volta'] + C[1, 'b', 'volta']) / (2 * k); R['solto duas vezes, perto de 1 em 4 jura'] = abs(j - X.LADO) <= 1.3 / k ** 0.5; R['à guarda, perto de 1 em 5 foge'] = abs(f - X.FOGE) <= 1.0 / k ** 0.5 and C[0, 'b', 'morto'] > 0; R['morto, fica morto'] = C[0, 'c', 'morto'] == C[1, 'c', 'morto'] == k
     R['a letra diz a chance'] = '1 em 4' in aviso[1]['a'] and '1 em 4' not in aviso[0]['a'] and '1 em 5' in aviso[0]['b'] and 'custa 1 de fama' in aviso[0]['c']
+    E = copy.deepcopy(E0); m = desafeto._m(E['gente'][d]); mestre(E, desafeto._poe(d, dict(m, voltas=1, pronto=False, fim=desafeto.NA_MAO, ate=hoje + X.DECIDE + 1, para=E['gente'][pid]['lugar']))); quieto(desafeto.decide, E, pid, dict(desafeto=d)); xid, x = _pedido(E)
+    preso = any(xid in y for y in caixa.recusa_fecha(E)); quieto(caixa.pergunta, E, xid); R['o turno não fecha sem a pergunta à mesa'] = preso and not any(xid in y for y in caixa.recusa_fecha(E))
     # três voltas, e acabou: a viagem inteira, com ele no caminho
     E = copy.deepcopy(E0); vi = 0
     for volta in range(X.VOLTAS + 1):

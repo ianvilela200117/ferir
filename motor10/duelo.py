@@ -558,7 +558,7 @@ def fecha(E, S):
     ef += noticias.nova(E, lid, txt, 1, ('duelo',), ja=ef, quem=v or pid)
     if G[pid]['estado'] == 'vivo':
         c = dict(m.get('conta') or {}); c['venceu' if v == pid else 'perdeu' if v == k else 'empate'] = c.get('venceu' if v == pid else 'perdeu' if v == k else 'empate', 0) + 1
-        n = dict(m, conta=c, seguidas=(m.get('seguidas') or 0) + 1 if v == pid else 0 if v == k else m.get('seguidas') or 0, fim=((m.get('fim') or []) + [f"Dia {hoje}: {txt}"])[-3:]); ef.append(_poe(pid, n))
+        n = dict(m, conta=c, prox=max(m.get('prox') or 0, hoje + X.CADA), seguidas=(m.get('seguidas') or 0) + 1 if v == pid else 0 if v == k else m.get('seguidas') or 0, fim=((m.get('fim') or []) + [f"Dia {hoje}: {txt}"])[-3:]); ef.append(_poe(pid, n))
         if (_aberto(E, pid) or {}).get('com') == k: ef.append(_marca(pid, None))
     if isinstance((G[k].get('marca') or {}).get('duelo_casa'), dict) and G[k]['estado'] == 'vivo': ef.append(['pessoa', k, 'marca.duelo_casa', 'poe', dict(G[k]['marca']['duelo_casa'], volta=hoje + 1)])
     estado.aplica(E, 'duelo', ef, onde=lid, quem=[x for x in (pid, k) if G[x]['estado'] == 'vivo'], texto=txt)
