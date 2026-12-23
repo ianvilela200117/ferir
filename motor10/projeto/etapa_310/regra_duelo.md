@@ -2,7 +2,7 @@
 
 > O pedido do jogador: habilidade que se usa, consequência de verdade, classe que cresce, e nada que prometa o que não faz.
 > Os números: `tabelas_duelo.py`. O motor: `duelo.py`, `desafeto.py`, `caminho.py`, e os ganchos marcados `(a equipe, duelo)` nos outros módulos.
-> O banco: `provas_duelo.py` (DU1 a DU15).
+> O banco: `provas_duelo.py` (DU1 a DU16).
 > As três partes: o capítulo do `REGRAS.md` (A), o texto do `GUIA_MUNDO.md` (B), as linhas do `MUDANCAS.md` (C). No fim, o que a junção precisa saber (D).
 
 ---
@@ -19,10 +19,10 @@ N.1 **O duelo a primeiro sangue** (`ato.py duelo`). Um contra um, na praça, à 
   - `Nome: parar`: ele baixa a arma, leva um último golpe, que fere mas não mata, seguram o outro, e vale a regra. Quem não parou perde até 2 de fama.
   - `Nome: seguir`: daí em diante é luta de verdade. Pode morrer gente, e a aposta é de quem ficar de pé.
 - **O desafio que chega.** O primeiro, de 8 a 16 dias depois do nascimento (ou da entrada). Depois de cada um, 14 dias de sossego (e pelo menos 7 depois de um duelo lutado); daí em diante, a cada 7 dias, 1 em 2 de chegar outro: dá um a cada 2 ou 3 semanas, contra quem vive de arma ou de feitiço de luta (nível 3 ou mais, 16 anos ou mais). Vem alguém do lugar, ou um aventureiro, um caçador ou um ladino de até duas estradas. Nunca a família, nem quem já desafiou há pouco (os 6 últimos).
-  - **De força parecida:** a chance dele é MEDIDA em 40 duelos de ensaio, com dado à parte, e tem de ficar entre 30% e 70%. Depois de três vitórias seguidas, quem vem é mais forte (de 12% a 35%).
+  - **De força parecida:** a chance dele é MEDIDA em 40 duelos de ensaio, com dado à parte, e tem de ficar entre 30% e 70%; a que se diz é medida em 120, com os dois inteiros (a quem está ferido, a mesa diz também a de hoje). Depois de três vitórias seguidas, quem vem é mais forte (de 12% a 35%).
   - Chega pela caixa, com 10 dias para responder: aceito · aceito, e aposto a arma contra a técnica dele · recuso. Calar é recusar. **Recusar custa 1 de fama** (a quem tem), e a pessoa lembra (−1). Aceito, o duelo o espera na praça até 17 dias depois do desafio; **não aparecer custa 2 de fama** e −2 na memória dela.
   - A classe que carrega o fardo do nome que anda (33) tem 7 dias de sossego em vez de 14.
-- **Ele também desafia:** `ato.py duelo` diz quem aceita ali, a arma, o que dizem da mão dele, quanto põe na mesa e a chance; `ato.py duelo NOME` abre. Uma vez a cada 28 dias em cada lugar. A pessoa aceita se a chance dele está entre 20% e 80%. Com `chance` no fim, só a conta.
+- **Ele também desafia:** `ato.py duelo` diz quem aceita ali, a arma, o que dizem da mão dele, quanto põe na mesa e a chance; `ato.py duelo NOME` abre. Uma vez a cada 28 dias em cada lugar. A pessoa aceita se a chance dele está entre 20% e 80%. Com `chance` no fim, só a conta: a de agora, com as feridas, o fôlego e o céu de agora (42).
 - **A aposta** sai dos dois e vai a quem vence:
   - `aposta=40`: prata. No desafio que chega, 15% da bolsa mais curta (de 5 a 300; menos que isso, só pela fama). Na que ele propõe, o outro põe até metade da bolsa, e **menos quanto mais certo está de perder** (com 80% de chance para o personagem, um oitavo).
   - `aposta=ITEM`: peça contra peça, de categoria até uma acima ou abaixo; quem não tem, põe em prata o que ela vale. A arma que o outro tem na mão nunca entra.
@@ -48,7 +48,7 @@ N.2 **O inimigo que volta** (`desafeto.py ver`). Quem escapa de uma luta com ele
   - **A lição:** +2 na Defesa dele contra a arma (ou o feitiço) com que o personagem o feriu. Mudar de arma vale. A cada volta de que escapa, ele aprende outra vez.
 - **Como volta:** de 7 a 28 dias depois, 2 níveis acima (e nunca abaixo de três quartos do nível do personagem), inteiro. Espera na estrada, e toma o lugar do encontro na primeira viagem dele. **Não quer prata: quer ele.** `viagem.py atacar`, ou `viagem.py fugir` (e ele continua lá).
   - **Vem do jeito que acha que basta** para vencer 4 em cada 10: sozinho; com até 3 homens (do bando daquela estrada, que ele completa com gente do lugar maior da ponta; ou goblins do ermo dele); ou mais bem armado (até o Raro, e nunca melhor do que a arma e a armadura que o personagem usa). Quem anda sozinho encontra, quase sempre, um homem sozinho.
-  - A chance vai dita antes de escolher, medida em 60 lutas de ensaio, com o que ele traz à vista.
+  - A chance vai dita antes de escolher, medida em 60 lutas de ensaio, com o que ele traz à vista e com o escuro e o céu daquele bloco.
   - Contra quem veste Épico ou melhor ele já não chega: quem ficou forte de verdade deixa os velhos inimigos para trás.
   - Volta até 3 vezes; na terceira de que escapa, ou se vence a terceira, desiste. Enquanto não volta, o rancor dele age como o de qualquer inimigo (34).
 - **Na mão dele** (caído ou rendido, com o campo): a caixa pergunta, e o turno não fecha sem a pergunta à mesa. Sem resposta até o dia seguinte, a guarda.
@@ -89,7 +89,7 @@ MEDIDAS
 ## C. As duas linhas do `MUDANCAS.md`
 
 - **O duelo e o inimigo que volta** (a equipe): `ato.py duelo` (a primeiro sangue: acaba na metade do PV, ninguém morre, com aposta em prata, peça ou técnica); quem escapa de uma luta ganha nome, cicatriz, medo e lição, e espera na estrada (`desafeto.py`).
-- **A missão da classe em três elos** (a equipe): o mestre, o rival e a escolha que custa, que são os feitos que a Firmada e a Plena já pediam (`caminho.py`). O banco: `provas_duelo.py`, DU1 a DU15.
+- **A missão da classe em três elos** (a equipe): o mestre, o rival e a escolha que custa, que são os feitos que a Firmada e a Plena já pediam (`caminho.py`). O banco: `provas_duelo.py`, DU1 a DU16.
 
 ---
 
@@ -104,7 +104,7 @@ MEDIDAS
 python3 ato.py duelo [NOME] [aposta=PRATA|ITEM|tecnica] [chance]      o duelo a primeiro sangue: quem aceita aqui · desafia, ou abre o marcado · só a conta (N.1)
 python3 desafeto.py ver | mestre                  quem lhe quer mal · SÓ O MESTRE: quando cada um volta (N.2)
 python3 caminho.py [ver] | mostra | prova         a missão da classe: os três elos · o trabalho diante do mestre · a prova de ofício (N.3)
-python3 provas_duelo.py [N] [so=DU1,DU8]          as provas do duelo, do inimigo que volta e da missão da classe: DU1 a DU15 (N.4)
+python3 provas_duelo.py [N] [so=DU1,DU8]          as provas do duelo, do inimigo que volta e da missão da classe: DU1 a DU16 (N.4)
 ```
 
 - **No capítulo 33** (os degraus), depois de "um feito de dureza 3" e "de dureza 5": "(a missão da classe os traz: N.3)".
