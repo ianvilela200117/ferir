@@ -436,6 +436,7 @@ def lc6(n):
     def quadro(S): return next((x for x in luta.situacao(S).splitlines() if x.strip().startswith('Dono ')), '')
     S, f = _cena('casaco_vazio', 0, 5); q0 = quadro(S); _manda(S, 'atacar Outro1', 'fazer casaco'); _ate_agir(S); q1 = quadro(S)
     caso('o quadro diz "(armada)" do Casaco Vazio na rodada 0, sem ordem nenhuma', '(armada)' not in q0, q0[-60:]); caso('o quadro não diz "(armada)" do Casaco Vazio depois de armado', '(armada)' in q1 or f['estado'] != 'pe' or not any('O CASACO VAZIO (armada)' in x for x in S['log']), q1[-60:])
+    x = _tabela(_cena('cancela')[0]); caso('a única armada perdeu o fim do parêntese e o jeito de a desarmar', '(armada, dispara sozinha; `sem cancela` desarma)' in x, x[-160:])      # (o jogador de guerra) saía "Cancela (armada"
     S, f = _cena('vento_na_cara', ermo=None); caso('o Vento na Cara fora do ermo: a tabela diz "não agora" e o quadro diz "(armada)"', 'não agora: Vento na Cara' in _tabela(S) and '(armada)' not in quadro(S), quadro(S)[-60:])
     # (4) A LINHA DIZ AS PENAS DO USO (o acerto, o dano e a Defesa que ele tira do próprio dono); e o −2 da linha do Quebra-Dedo é o −2 do golpe
     for k, tem, nao in (('quebra_dedo', ('−2 no acerto', '75% do dano'), ()), ('duas_na_corda', ('−3 no acerto', '50% do dano'), ()), ('convite', (f"−{-U.HABS['convite']['numeros']['recebida']['defesa']} na Defesa",), ()), ('sangue_nos_olhos', ('85% do dano',), ()), ('ultima_martelada', ('−2 no acerto',), ()), ('salto_da_vara', (), ('% do dano',))):

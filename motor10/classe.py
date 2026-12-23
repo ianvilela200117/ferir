@@ -513,7 +513,7 @@ def _degrau_ef(E, pid, L):
         if falta == []:
             c = p[campo]; d = c.get('degrau', 0) + 1; ef.append(['pessoa', pid, campo, 'degrau', d])
             if d == 2 and TC.FAMA.get(c.get('rar')): ef.append(['pessoa', pid, 'fama', 'soma', TC.FAMA[c['rar']]])
-            L.append(f"{c['nome'][:1].upper() + c['nome'][1:]} fica {TC.DEGRAUS[d].upper()}" + (' (os números sobem ao degrau do meio; abre a classe de cima na linha)' if d == 1 else ' (os números vão ao cheio; o título, a fama, a porta da segunda classe)'))
+            L.append(f"★ A classe d{c['nome']} fica {TC.DEGRAUS[d].upper()}: " + ('tudo o que ela dá fica mais forte, e abre a classe de cima da mesma linha' if d == 1 else 'tudo o que ela dá chega ao cheio, e vêm o título, a fama e a porta da segunda classe') + ' (`classe.py ver`)')
             if d == 1 and campo == 'classe': __import__('veio').firmou(E, pid, ef, L)      # (a equipe, veio) quem nasceu com a escolha do veio pode trocá-lo, uma vez
     return ef
 

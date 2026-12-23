@@ -236,7 +236,7 @@ def _unicas(S, f):
         if porte in ('armada', 'desarmada'):                # a que dispara sozinha: não é ordem de agora. Armada, a linha diz como desarmar; desarmada, a ordem é a que arma de novo
             pal = str(a.get('ordem', '')).split(' ', 1)[-1]; por = a.get('porque', '')
             if porte == 'desarmada': out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem=f'com {pal}', faz='está desarmada; esta ordem arma de novo' + (f' ({faz})' if faz else ''), preco=preco, pode=por in ('', 'desarmada'), porque=por, unica=True))
-            elif a.get('pode', True): out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz=f"{nm} (armada: dispara sozinha; `sem {pal}` desarma)" + (f': {faz}' if faz else '') + (f' · {preco}' if preco else ''), preco='', pode=True, porque='', pronta=True, unica=True))
+            elif a.get('pode', True): out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz=f"{nm} (armada, dispara sozinha; `sem {pal}` desarma)" + (f': {faz}' if faz else '') + (f' · {preco}' if preco else ''), preco='', pode=True, porque='', pronta=True, unica=True))
             else: out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz='', preco=preco, pode=False, porque=por, unica=True))
             continue
         ou = [x for x in a.get('ou') or [] if x]; od = a.get('ordem', ''); exata = od != a.get('forma') or not any(c.isupper() for c in od.replace('|', ' ').split(' ', 2)[-1] if c.isalpha()) and '|' not in od and '[' not in od
