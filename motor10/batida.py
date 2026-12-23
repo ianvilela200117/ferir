@@ -308,9 +308,20 @@ def _opcoes(E, pid, L):
     if L['mod'] == 'vigia': c = f"de 100 noites destas, {porta.so_faz(_p(E, pid))}, {_vence(E, L, L['chance'], L.get('risco', 0))}"
     elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'], so=porta.so_faz(_p(E, pid)))
     elif L.get('est') in E['lugares']: c = porta.estrada_diz(E, L['est'])
-    else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and 'hoje, ' + c
+    else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and f'no Dia {_dia(E)}, ' + c      # (a equipe, a estrada) o dia da conta: a pergunta fica no RETOMAR, e o "hoje" de três dias atrás desmentia o `porta.py ver`
     c = f' ({c})' if c else ''; paga = L.get('paga') or L.get('troca')
     return ({'a': f"aceitar, por {paga_diz(E, L)}{c}"} if paga else {}) | {'b': f"aceitar sem cobrar{'' if paga else c}: {_nm(E, L['de'])} não esquece", 'c': 'dizer não'}
+
+
+def _motivo(E, pid, L):
+    """o que a caixa diz ao lado das respostas: até quando dá para fazer, e a chance de cada jeito, com o dia em que foi medida"""
+    return f"até o Dia {L['ate']}" + (f"; no Dia {_dia(E)}, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else f"; {chance_diz(E, pid, L)}" if L['mod'] == 'vigia' else '') + ('; cada dia que passa fica mais difícil' if L['mod'] == 'perdido' else '')
+
+
+def fresco(E, xid, x):
+    """(caixa.linhas) o pedido que ainda espera resposta, com a conta do corpo de agora, a mesma do `porta.py ver`"""
+    eu = estado.eu(E); L = eu and _L(E, eu)
+    return dict(x, opcoes=_opcoes(E, eu, L), motivo=_motivo(E, eu, L)) if L and L.get('xid') == xid and L.get('fase') == 'pedida' and not _acabou(E, L) else x
 
 
 def noite_hoje(E, pid, L):
@@ -372,7 +383,7 @@ def bate(E, pid, so=None):
     op = _opcoes(E, pid, L)
     marca = [f"{mod}:{L['morto']}"] if L.get('morto') else [f"furto:{L['de']}:{L['ladrao']}"] if L.get('ladrao') else []
     m2 = dict(m, L=L, ult=hoje, prox=hoje + rs.randint(*P.INTERVALO), quem=((m.get('quem') or []) + [L['de']])[-8:], mods=((m.get('mods') or []) + [mod])[-6:], mortos=((m.get('mortos') or []) + marca)[-24:])
-    k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=f"até o Dia {L['ate']}" + (f"; hoje, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else f"; {chance_diz(E, pid, L)}" if mod == 'vigia' else '') + ('; cada dia que passa fica mais difícil' if mod == 'perdido' else ''), mais=[porta._poe(pid, m2)] + mais)
+    k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=_motivo(E, pid, L), mais=[porta._poe(pid, m2)] + mais)
     if k: caixa.pergunta(E, k)
     if k and L.get('quem'): _nota(E, f"o mau-olhado de {_nm(E, L['de'])} é a mágoa de {_nm(E, L['quem'])} ({L['fato']})")
     if k and L.get('ladrao'): _nota(E, f"quem abriu a casa de {_nm(E, L['de'])} foi {_nm(E, L['ladrao'])}")

@@ -55,7 +55,10 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     import regiao
     if not regiao.povoado(E, lid): sys.exit(f"{p['nome']} não está num lugar de povo: não há estrada daqui")
     e, o = _destino(E, lid, alvo)
-    if not e: sys.exit(f"não há estrada {estado.de(E, lid)} para \"{alvo}\": as que há vão para " + ', '.join(E['lugares'][o2]['nome'] for e2, o2 in regiao.estradas(E, lid)))
+    if not e:                                               # (a equipe, a estrada) o fio, a carta e a fama falam de vilas a duas estradas daqui: a recusa diz por onde se vai
+        la = next((k for k, l in E['lugares'].items() if isinstance(l, dict) and k != lid and regiao.povoado(E, k) and alvo.lower() in (k, l['nome'].lower())), None); c = la and regiao.caminho(E, lid, la)
+        sys.exit(f"não há estrada {estado.de(E, lid)} para \"{alvo}\": as que há vão para " + ', '.join(E['lugares'][o2]['nome'] for e2, o2 in regiao.estradas(E, lid))
+                 + (f". O caminho mais curto até {E['lugares'][la]['nome']} são {sum(E['lugares'][x]['longe'] for x, _ in c)} blocos, por {E['lugares'][c[0][1]]['nome']} (`viagem.py ir {c[0][1]}`)" if c else ''))
     l = E['lugares'][e]
     if l.get('fechada'): sys.exit(f"{l['nome']} está FECHADA ({l['fechada'].get('por')}): não se passa")
     com = [c for c in com if c != pid]

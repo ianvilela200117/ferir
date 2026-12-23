@@ -10,6 +10,8 @@ ET4 A ESTRADA: quem andou o último bloco chegou, mesmo com fome; quem para no m
 ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de alguém, a mesa não manda dormir no chão.
 ET6 O QUE SE LÊ DEPOIS DA ESTRADA: no RETOMAR, a viagem é uma linha, e não duas por bloco; o que o ferreiro de outra vila gravou na lança dele não entra; na estrada, a mesa não mostra a caça da vila que ficou.
 ET7 O LUGAR QUE CAIU: a rua conta que a horda tomou a vila, e a mesa de quem chega lá o diz; onde não há cama, dormir é no chão, com a conta do chão.
+ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do corpo de agora, com o dia da conta (dizia "hoje, 72%" três dias depois, e a outra tela 79%).
+ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui, a recusa diz por onde.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -144,7 +146,34 @@ def et7():
     return _fim('ET7 O LUGAR QUE CAIU', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7)
+def et8():
+    import batida, caixa, porta
+    R = {}; E, pid = mundo(); de, al = [k for k, g in sorted(E['gente'].items()) if g['estado'] == 'vivo' and k != pid][:2]; lid = E['gente'][pid]['lugar']; dia = E['relogio']['dia']
+    L = dict(id='b1', xid='cx9001', mod='divida', onde=lid, desde=dia, ate=dia + 9, fase='pedida', ev0=0, de=de, alvo=al, valor=20, contra=30, paga=3)
+    E['mundo'].setdefault('caixa', {})['cx9001'] = dict(de=de, pede='x', prazo=dia + 3, opcoes=batida._opcoes(E, pid, L), padrao='c', motivo=batida._motivo(E, pid, L), desde=dia, fim=None); E['gente'][pid]['marca']['porta'] = dict(E['gente'][pid]['marca'].get('porta') or {}, L=L)
+    pc = lambda t: re.findall(r'\d+%', t); linha = lambda: next(x for x in caixa.linhas(E) if 'cx9001' in x); antes = linha(); E['gente'][pid]['corpo'] = dict(fome=9, sono=9, cansaco=9); depois = linha(); viva = batida.chance_diz(E, pid, L)
+    R['a caixa diz a chance do corpo de agora'] = pc(antes) != pc(depois) and set(pc(viva)) == set(pc(depois)); R['com o dia da conta, e não "hoje"'] = f'no Dia {dia}, ' in depois and 'hoje, ' not in depois
+    R['o pedido dos outros fica como foi escrito'] = batida.fresco(E, 'cx9002', antes) == antes
+    return _fim('ET8 O PEDIDO QUE ESPERA', R)
+
+
+def et9():
+    import caca, regiao, viagem
+    from provas_acertos import recusa
+    R = {}; E, pid = mundo(); viva = lambda x: [b for b in caca.coleta_teto(E, x)]
+    lid, bem = next((k, b) for k, l in sorted(E['lugares'].items()) if l.get('pop') and len(caca.ermos(E, k)) > 1 for b in ('erva:0', 'madeira:0', 'metal:0') if len([x for x in caca.ermos(E, k) if b in viva(x)]) == 1)
+    _solta(E, pid, lid); ermos = caca.ermos(E, lid); com = next(x for x in ermos if bem in viva(x)); nome = E['lugares'][com]['nome']; era, caca._anda = caca._anda, lambda E, pid, L: dict(texto='')
+    try:
+        quieto(caca.coletar, E, pid, bem, None, 1); R['de dois ermos, só um tem o que se pediu: é a ele que se vai'] = (caca.saida(E['gente'][pid]) or {}).get('ermo') == com
+    finally: caca._anda = era
+    E, pid = mundo(); _solta(E, pid, lid); R['o que não há em ermo nenhum, a recusa diz'] = 'nenhum ermo perto' in str(recusa(lambda: caca.coletar(E, pid, 'osso:2', None, 1))) or 'não se coleta' in str(recusa(lambda: caca.coletar(E, pid, 'osso:2', None, 1)))
+    R['a matéria e o ermo pelo nome'] = caca.pelo_nome(E, pid, 'coletar', ['erva', 'Comum'] + nome.split()) == ['erva:0', com] and caca.pelo_nome(E, pid, 'sair', [nome]) == [com] and caca.pelo_nome(E, pid, 'coletar', ['erva:0', com]) == ['erva:0', com] and caca.pelo_nome(E, pid, 'coletar', ['erva']) == ['erva:0']
+    viz = [o for _, o in regiao.estradas(E, lid)]; longe = next(k for k, l in sorted(E['lugares'].items()) if regiao.povoado(E, k) and k != lid and k not in viz and regiao.caminho(E, lid, k)); t = str(recusa(lambda: viagem.ir(E, pid, E['lugares'][longe]['nome'])))
+    R['a vila a duas estradas: a recusa diz por onde'] = 'O caminho mais curto até' in t and f'`viagem.py ir {regiao.caminho(E, lid, longe)[0][1]}`' in t
+    return _fim('ET9 PELO NOME, E POR ONDE', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9)
 
 
 def main(N=60, so=None):
