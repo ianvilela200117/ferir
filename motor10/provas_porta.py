@@ -184,13 +184,23 @@ def _acha(f, vale=lambda r: r):
     return None, None, None
 
 
+LUTAS = []         # em quantas paradas cada luta de caça das provas acabou
+
+
+def _ate_o_fim(E, pid, ordens):
+    """roda a luta aberta da caçada até ela acabar, parada a parada. (o robô rodava uma vez a de quem investe, parava no meio, e a prova inteira caía mais adiante com "há uma luta aberta")"""
+    n = 0
+    while (caca.saida(E['gente'][pid]) or {}).get('fase') == 'luta' and n < 200: n += 1; diz(caca.luta_roda, E, pid, ordens)
+    LUTAS.extend([n] * bool(n))
+
+
 def _briga_toda(E, pid):
     """ataca o que apareceu, com a ordem que a tela cita e mais nada, e vai atrás do sangue do que foge ferido, até acabar"""
     p = E['gente'][pid]; o = [f"{p['nome']}: {porta.ordem_simples(porta.inteiro(E, pid))}"]; diz(caca.atacar, E, pid)
     for _ in range(12):
         s = caca.saida(E['gente'][pid])
         if not s or E['gente'][pid]['estado'] != 'vivo': break
-        if s['fase'] == 'luta': diz(caca.luta_roda, E, pid, o)
+        if s['fase'] == 'luta': _ate_o_fim(E, pid, o)
         elif s['fase'] == 'procura' and s.get('sangue'): diz(caca.sangue, E, pid)
         elif s['fase'] == 'encontro' and s['encontro'].get('perseguiu'): diz(caca.atacar, E, pid)
         else: break
@@ -209,7 +219,7 @@ def _caca_ate(E, pid, er, esp, feito, vezes=40):
             e = s['encontro']; h = ha()
             if e['especie'] != esp or e['n'] > nb: diz(caca.deixar, E, pid)
             else: _briga_toda(E, pid); rastreou = e['viu'] == 'caçador'; n += rastreou; caiu += rastreou and h - ha() >= e['n']
-            if (caca.saida(E['gente'][pid]) or {}).get('fase') == 'luta': diz(caca.luta_roda, E, pid, [])      # (o que não quis deixar passar investe)
+            _ate_o_fim(E, pid, [])                          # (o que não quis deixar passar investe)
         if E['gente'][pid]['estado'] == 'vivo' and caca.saida(E['gente'][pid]): diz(caca.volta, E, pid)
     return n, caiu
 
@@ -239,6 +249,7 @@ def pt3():
     ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita, e a conta diz com que foi medida'] = o == 'lancar seta sempre' and 'só lançando seta e indo atrás do sangue, você a derruba em' in porta.aviso(ma, pm, 'corça') and porta.so_faz(E['gente'][pid]) == 'só atacando' and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça') and f'`caca.py luta "{A["nome"]}: {o}"`' in porta.aviso(ma, pm, 'corça') and 'caca.py luta' not in porta.aviso(E, pid, 'corça')
     R[f'seis caçadas inteiras: {feitas} feitas e {mortes} mortes, onde a conta da tela esperava {sum(promessa):.1f}'] = feitas >= 2 and mortes <= sum(promessa) + 3
     R[f'dos {achou} encontros que o rastro deu, em {caiu} a fera caiu: a tela esperava {sum(diz_que):.1f}'] = achou >= 4 and caiu >= sum(diz_que) - 2.6 * max(1, sum(x * (1 - x) for x in diz_que)) ** 0.5
+    R[f'toda luta de caça chega ao fim, com a ordem da tela ou sem ordem nenhuma ({len(LUTAS)} lutas, até {max(LUTAS, default=0)} paradas)'] = bool(LUTAS) and max(LUTAS) < 200
     if vez: E, pid, mid = copy.deepcopy(vez[0]); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['relogio']['dia'] = m['prazo'] + 1; missoes.virada(E); R['a missão que passou do prazo, na entrega, diz que o prazo passou'] = f"o prazo dela era o Dia {m['prazo']}" in (recusa(missoes.entrega, E, pid, mid) or '')
     # a colheita
     E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['gente'][pid]['carga'][m['alvo']] = m['n']; s = recusa(missoes.entrega, E, pid, mid) or ''
