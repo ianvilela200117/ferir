@@ -184,6 +184,7 @@ def _a_beber(E, pid, coisa):
 
 def _junto(E, pid, alvo):
     """quem bebe: a própria pessoa, ou quem está com ela (no mesmo lugar, ou na mesma saída), vivo"""
+    if alvo == 'eu': alvo = estado.eu(E) or alvo            # (a equipe, o jogador de ofício) o personagem de hoje, e não o primeiro, que tem este id
     if alvo in (None, pid): return pid
     q = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"')
     if q['estado'] != 'vivo': sys.exit(f"{q['nome']} não bebe: {estado.morte_diz(E, q)}")

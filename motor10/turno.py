@@ -47,6 +47,7 @@ def _voce(E):
                                      else ' Sem herdeiro vivo: o jogo recomeça com um estranho no mesmo mundo (`cria.py reabre` abre as perguntas da criação; depois, `cria.py nasce`).' if (E.get('mundo') or {}).get('meta') else ' O herdeiro e o recomeço são decisão do jogador (etapa 6 do projeto).')]
     L = [f"**{p['nome']}**, nível {p['nivel']} · PV {p['pv']}/{estado.pv_max(p)} · {p['moedas']} de prata · " + (f"FORA, {estado.em(E, f)} (saiu {estado.de(E, p['lugar'])})" if f else estado.em(E, p['lugar'])), f"Corpo: {corpo.diz(p)}"]
     for fe in p['feridas']: L.append(f"Ferida{' GRAVE' if fe['grave'] else ''}: {fe['parte']}{' · ' + corpo.ferida_faz(fe) if corpo.ferida_faz(fe) else ''} (Dia {fe['dia']}; {estado.num(fe['repouso'])} de {corpo.dias_ferida(p, fe, vista=True)} dias de repouso)")      # (o conserto F) sem o fardo do Osso Duro escondido
+    if p['feridas']: L[-1] += f" · conta o dia sem luta, sem ermo nem estrada, e com menos de {corpo.M.PESADOS_SEM_REPOUSO} blocos pesados"      # (a equipe, o jogador de ofício) 27 dias de bigorna, e a ferida em "1,5 de 7", sem a mesa dizer por quê
     L.append('```'); L.append(pessoas.linha(pessoas.ficha(estado.lutador(E, pid, visivel=True)))); L.append('```')       # a ficha que vai à mesa: só o dom que a pessoa já viu
     pecas = ato.diz_pecas(E, pid)
     L.append('Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): ' + ' · '.join(pecas[:10]) + (f' · e mais {len(pecas) - 10}' if len(pecas) > 10 else ''))
