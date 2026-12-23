@@ -11,7 +11,7 @@ ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de al
 ET6 O QUE SE LÊ DEPOIS DA ESTRADA: no RETOMAR, a viagem é uma linha, e não duas por bloco; o que o ferreiro de outra vila gravou na lança dele não entra; na estrada, a mesa não mostra a caça da vila que ficou.
 ET7 O LUGAR QUE CAIU: a rua conta que a horda tomou a vila, e a mesa de quem chega lá o diz; onde não há cama, dormir é no chão, com a conta do chão.
 ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do corpo de agora, com o dia da conta (dizia "hoje, 72%" três dias depois, e a outra tela 79%).
-ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui, a recusa diz por onde.
+ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui, a recusa diz por onde; `atacar lobo 2 sempre` é atacar o lobo 2.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -170,6 +170,9 @@ def et9():
     R['a matéria e o ermo pelo nome'] = caca.pelo_nome(E, pid, 'coletar', ['erva', 'Comum'] + nome.split()) == ['erva:0', com] and caca.pelo_nome(E, pid, 'sair', [nome]) == [com] and caca.pelo_nome(E, pid, 'coletar', ['erva:0', com]) == ['erva:0', com] and caca.pelo_nome(E, pid, 'coletar', ['erva']) == ['erva:0']
     viz = [o for _, o in regiao.estradas(E, lid)]; longe = next(k for k, l in sorted(E['lugares'].items()) if regiao.povoado(E, k) and k != lid and k not in viz and regiao.caminho(E, lid, k)); t = str(recusa(lambda: viagem.ir(E, pid, E['lugares'][longe]['nome'])))
     R['a vila a duas estradas: a recusa diz por onde'] = 'O caminho mais curto até' in t and f'`viagem.py ir {regiao.caminho(E, lid, longe)[0][1]}`' in t
+    import bichos, provas_leitura as PL
+    S = PL.abre([PL.heroi()], bichos.bando('lobo', estado.sorte_fixa(E, 'a prova'), n=2), 'perto'); o = lambda q: (luta.ordem(S, f'Prova: {q}'), {k: v for k, v in S['ordens']['Prova'].items() if k in ('acao', 'alvo', 'postura') and v})[1]
+    R['atacar com `sempre` no fim é atacar'] = o('atacar lobo 2 sempre') == o('atacar lobo 2') and o('atacar lobo 2 agressiva sempre') == o('atacar lobo 2 agressiva') and o('atacar sempre') == o('atacar')
     return _fim('ET9 PELO NOME, E POR ONDE', R)
 
 

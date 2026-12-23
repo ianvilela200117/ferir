@@ -2094,6 +2094,7 @@ def ordem(S, txt):
         if resto2 is None: return
         pal = resto2.split()
         if not pal: return
+    if pal[-1] == 'sempre' and pal[0] in ('atacar', 'segurar', 'avancar', 'recuar', 'guardar', 'folego'): pal = pal[:-1]      # (a equipe, a estrada) a tela ensina o `sempre` para a Arte; `atacar lobo 2 sempre` era recusado, e atacar já segue até a ordem nova
     quebra = pal[-1] == 'quebra' and len(pal) > 1          # (fase 3) "Nome: recuar quebra": a ordem confirmada que quebra a jura
     if quebra: pal = pal[:-1]
     post = pal.pop() if pal[-1] in T.POSTURAS or (pal[-1] == 'bigorna' and S.get('hab') and habilidade.tem(f, 'bigorna')) else None
