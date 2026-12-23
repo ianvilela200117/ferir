@@ -451,9 +451,9 @@ def luta_roda(E, arq_luta, ordens):
 def _contas(E, out):
     """(o jogador de guerra) a luta da caça, da estrada ou da descida que se rolou por aqui e acabou: as contas do campo (o despojo, a volta de quem o perdeu) são da saída, e a tela não dizia que faltavam"""
     if 'FIM: ' not in out or not estado.eu(E): return out
-    p = E['gente'][estado.eu(E)]; m = p.get('marca') or {}
-    x = next((c for k, c in (('caca', '`caca.py segue` (ou `caca.py volta`)'), ('viagem', '`viagem.py segue`'), ('masmorra', '`masmorra.py luta`')) if isinstance(m.get(k), dict) and m[k].get('fase') == 'luta'), None)
-    return out + (f'\nFaltam as contas do campo: {x}.' if x and p['estado'] == 'vivo' else '')
+    p = E['gente'][estado.eu(E)]; m = p.get('marca') or {}; morto = p['estado'] != 'vivo'
+    x = next((c for k, c in (('caca', '`caca.py volta`' if morto else '`caca.py segue` (ou `caca.py volta`)'), ('viagem', '`viagem.py segue`'), ('masmorra', '`masmorra.py sair`' if morto else '`masmorra.py luta`')) if isinstance(m.get(k), dict) and m[k].get('fase') == 'luta'), None)
+    return out + (f'\nFaltam as contas do campo: {x}.' if x else '')
 
 
 def luta_fecha(E, S, arq_luta=None):
