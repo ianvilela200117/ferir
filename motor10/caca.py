@@ -888,12 +888,15 @@ def larga(E, pid, porque):
     if s is None: sys.exit(f"{p['nome']} não tem saída aberta")
     if not (porque or '').strip(): sys.exit('diga por que a saída é largada: `caca.py larga "por quê"`')
     s = s if isinstance(s, dict) else {}                    # a saída pode estar torta: larga-se assim mesmo
-    for l in E['turno']['lutas']:
-        if s.get('luta') and l['arq'] == s['luta'] and not l['fim']: l['fim'] = 'largada'
+    acabou, conta = ato.luta_da_saida(E, s.get('luta'), s.get('fase') == 'luta' and ato.reto(_minha, E, pid))      # (a equipe, acertos) como o `ato.py luta larga`: diz o que a luta do meio já fez, e a que já acabou faz as contas dela
+    if acabou:
+        R = acerta(E, pid); conta += '\n' + R['texto']; s = saida(E['gente'][pid])
+        if not s: return dict(R, texto=conta)
     soltos = [c for c in (s.get('com') if isinstance(s.get('com'), list) else []) if c in E['gente'] and (E['gente'][c].get('marca') or {}).get('caca') is not None]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.caca', 'poe', None] for q in [pid] + soltos], onde=s.get('ermo') if s.get('ermo') in E['lugares'] else None, quem=[pid] + soltos,
                   texto=f"a saída de {p['nome']} é largada sem as contas: {porque}")
-    return dict(fase='fim', texto=f"A saída de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`.")
+    if acabou: return dict(fase='fim', texto=f"{conta}\nA saída de {p['nome']} foi largada ({porque}): as contas da luta entraram, e nada mais.")
+    return dict(fase='fim', texto=f"A saída de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`." + conta)
 
 
 def _agora(E, pid):

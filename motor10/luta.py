@@ -1998,6 +1998,7 @@ def _solta_artigo(S, txt, f=None):
             x = _quem_e(aqui, ' '.join(pal[j:k]))
             if x and lig == 'de' and da_arte(i - 1, k): x = None
             if x: break
+        if x is None and lig == 'em' and w != 'em' and prox and (direta and i == 1 or v == 'lancar' and i > 1 or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i]))): out += [] if direta else ['em']; i += 1; continue      # `lancar seta no goblin` com dois goblins: a recusa é "em quem?", e não "feitiço desconhecido"
         if x is None or lig is None and x['nome'].lower() == ' '.join(pal[j:k]).lower(): out.append(pal[i]); i += 1; ja = ja or x is not None; continue
         out += [x['nome']] if direta or ja and out[-1] == 'e' or magia._sem_acento(out[-1]) == 'ate' else [lig or 'em', x['nome']]; ja = True; i = k
     return ' '.join(out)

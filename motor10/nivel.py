@@ -121,11 +121,11 @@ def ganho(E, pid, niveis=(), fixo=0, ja=()):
     return max(0, min(g, TD.XP_EVENTO - max(0, ja_ev), TD.XP_DIA - dia))
 
 
-def feito(E, pid, niveis=(), caminho='luta', porque='', fixo=0, ja=()):
+def feito(E, pid, niveis=(), caminho='luta', porque='', fixo=0, ja=(), mais=()):
     """OS EFEITOS DA EXPERIÊNCIA de um feito (ou de vários do mesmo evento) para esta pessoa: a experiência, o teto do dia, e, se fecha 100, o NÍVEL que sobe com os pontos
     (1, ou 2 com o Sangue Largo até +20), o par do caminho, e o ponto posto sozinho (pela ordem do jogador; o NPC, pelo molde). O dom raro que desperta pelo nível (o Sangue Largo:
     cinco níveis fechados, do 40 em diante, por feitos de nível pelo menos o dobro do seu) vem junto. Devolve [] se não há experiência, se a pessoa morreu, ou se ela tem a Jura do Nome Calado e o feito é de fama
-    (não: o nome calado não tira a experiência)."""
+    (não: o nome calado não tira a experiência). (a equipe, acertos) `mais`: os atributos que o ponto também pode levar, além dos do caminho (o da tradição de quem lançou nesta luta)."""
     p = E['gente'].get(pid)
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or not isinstance(p.get('nivel'), int): return []
     niveis = [x for x in niveis if x]; g = ganho(E, pid, niveis, fixo, ja)
@@ -137,7 +137,7 @@ def feito(E, pid, niveis=(), caminho='luta', porque='', fixo=0, ja=()):
         if g <= 0: return []
     ef += [['pessoa', pid, 'experiencia', 'soma', g], ['pessoa', pid, 'marca.xp_dia', 'poe', [dia, xp_hoje(E, p) + max(0, _ja(ja, pid, 'experiencia')) + g]]]
     if exp0 + g < TD.XP_NIVEL or p['nivel'] >= TD.TETO_NIVEL: return ef
-    ef += sobe(E, pid, caminho, max(niveis) if niveis else 0, ja=ja + ef)
+    ef += sobe(E, pid, caminho, max(niveis) if niveis else 0, ja=ja + ef, mais=mais)
     return ef
 
 
@@ -161,7 +161,7 @@ def grau_novo(E, pid, caminho, grau, ja=()):
     return ef
 
 
-def sobe(E, pid, caminho, maior_feito=0, ja=()):
+def sobe(E, pid, caminho, maior_feito=0, ja=(), mais=()):
     """O NÍVEL SOBE (no mesmo evento do feito que fechou os 100): +1 nível, os pontos (1; com o Sangue Largo, 2, até +20 a mais), o par do caminho; o ponto posto sozinho pela ordem
     do jogador (ou pelo molde, no NPC); o Sangue Largo que se mostra na primeira subida; a conta do Sangue Largo desperto (cinco níveis fechados por feito do dobro, do 40 em diante)"""
     import dons
@@ -172,7 +172,7 @@ def sobe(E, pid, caminho, maior_feito=0, ja=()):
     if sl and k > TD.PONTOS_NIVEL:
         ef.append(['pessoa', pid, 'marca.raro_n', 'poe', n_sl + 1])
         if not mk.get('raro_visto'): ef.append(['pessoa', pid, 'marca.raro_visto', 'poe', dia])
-    par = par_de(caminho, _dz(E)); pr0 = _sim(p, list(ja), pid)[3]
+    par = par_de(caminho, _dz(E)); par = par and tuple(par) + tuple(a for a in mais if a not in par); pr0 = _sim(p, list(ja), pid)[3]
     ef += [['pessoa', pid, 'pontos', 'soma', k], ['pessoa', pid, 'marca.par', 'poe', pr0 + [list(par) if par else ['*']] * k]]
     d_sl = TD.RAROS['sangue_largo']['desperta']                # (o conserto da fase 3) o Sangue Largo desperto: N níveis fechados, do nível `desde` em diante, por feito do dobro
     if not raro(p) and nv_antes >= d_sl.get('desde', 0) and maior_feito >= 2 * nv_antes: ef += dons.desperta(E, pid, 'nivel_dobro', 1, ja=list(ja) + ef)

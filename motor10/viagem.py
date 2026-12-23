@@ -340,13 +340,16 @@ def acampa(E, pid, n, manto=()):
 def larga(E, pid, porque):
     p = _p(E, pid); v = (p.get('marca') or {}).get('viagem')
     if not isinstance(v, dict) or v.get('de') is not None: sys.exit(f"{p['nome']} não comanda viagem aberta")
-    if v.get('fase') == 'luta':
-        for l in E['turno']['lutas']:
-            if l['arq'] == v.get('luta') and not l['fim']: l['fim'] = 'largada'
+    if not (porque or '').strip(): sys.exit('diga por que a viagem é fechada: `viagem.py larga "por quê"`')
+    acabou, conta = ato.luta_da_saida(E, v.get('luta'), v.get('fase') == 'luta' and isinstance(v.get('encontro'), dict))      # (a equipe, acertos) como o `caca.py larga`
+    if acabou:
+        conta += '\n' + acerta(E, pid); v = (_p(E, pid).get('marca') or {}).get('viagem')
+        if not v: return conta
     todos = [pid] + [c for c in v.get('com', []) if c in E['gente']]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos if isinstance((E['gente'][q].get('marca') or {}).get('viagem'), dict)], quem=todos,
                   texto=f"o Mestre fecha a viagem de {p['nome']}: {porque}")
-    return 'A viagem foi fechada sem as contas.'
+    if acabou: return f'{conta}\nA viagem foi fechada ({porque}): as contas da luta entraram, e nada mais.'
+    return 'A viagem foi fechada sem as contas.' + conta
 
 
 def ver(E, pid):

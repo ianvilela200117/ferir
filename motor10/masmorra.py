@@ -1614,12 +1614,15 @@ def larga(E, pid, porque):
     if d is None: sys.exit(f"{p['nome']} não tem descida aberta")
     if not (porque or '').strip(): sys.exit('diga por que a descida é largada: `masmorra.py larga "por quê"`')
     d = d if isinstance(d, dict) else {}
-    for l in E['turno']['lutas']:
-        if d.get('luta') and l['arq'] == d['luta'] and not l['fim']: l['fim'] = 'largada'
+    acabou, conta = ato.luta_da_saida(E, d.get('luta'), d.get('fase') == 'luta' and ato.reto(_minha, E, pid))      # (a equipe, acertos) como o `caca.py larga`: a luta do meio diz o que já fez; a que já acabou faz as contas dela
+    if acabou:
+        R = acerta(E, pid); conta += '\n' + R['texto']; d = descida(E['gente'][pid])
+        if not d: return dict(R, texto=conta)
     soltos = [c for c in (d.get('com') if isinstance(d.get('com'), list) else []) if c in E['gente'] and (E['gente'][c].get('marca') or {}).get('masmorra') is not None]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.masmorra', 'poe', None] for q in [pid] + soltos], onde=d.get('sala') if d.get('sala') in E['lugares'] else None, quem=[pid] + soltos,
                   texto=f"a descida de {p['nome']} é largada sem as contas: {porque}")
-    return dict(fase='fim', texto=f"A descida de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`.")
+    if acabou: return dict(fase='fim', texto=f"{conta}\nA descida de {p['nome']} foi largada ({porque}): as contas da luta entraram, e nada mais.")
+    return dict(fase='fim', texto=f"A descida de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`." + conta)
 
 
 # ---------- olhar ----------

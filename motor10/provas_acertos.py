@@ -6,6 +6,8 @@ Cada linha daqui é um defeito que o espião ou o caçador de código achou joga
 AC1 A ÁRVORE ENTRA NA LUTA: cada um dos nós, comprado por evento numa pessoa do mundo, muda o número que promete (a ficha da luta, a Mana máxima, a Firmeza de fora, a habilidade no grau).
 AC2 A ORDEM QUE SUMIA CALADA: a única e o remate do trio, a Arte e o golpe, escritas juntas em qualquer ordem, saem as duas na luta (ou o registro diz qual não saiu e por quê); em paradas diferentes, a que cede avisa.
 AC3 O NOME COMO SE FALA: `no goblin-1`, `numa corça`, `Dona Berta` ou só `Berta`, `na casa 3`, `em mim`, `na defensiva`: a ordem dá o mesmo que a escrita como a mesa a mostra; o nome de dois recusa-se.
+AC4 CRESCE PELO QUE FAZ: quem venceu de feitiço põe o ponto do nível na Afinidade (ou no atributo da tradição dele), e a luta treina a tradição nas rodadas em que ele lançou; quem não lançou, igual a antes.
+AC5 LARGAR A SAÍDA (a caçada, a descida, a viagem) diz o que a luta do meio já fez, sem a levar ao estado; e a luta que já acabou faz as contas dela antes, como no `ato.py luta larga`.
 AC8 A PALAVRA NA BOCA dura até o fim do dia (o mato fica a 2 blocos), e vai à luta.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
@@ -193,6 +195,120 @@ def ac3(n):
     return _fim('AC3 O NOME COMO SE FALA', R)
 
 
+# ---------- AC4 cresce pelo que faz ----------
+class _Vida:
+    """um personagem num mundo novo, para as lutas pela porta do ato (provas_unicas._briga)"""
+    def __init__(c, berco, build, **k):
+        c.E, c.eu = mundo(berco=berco, build=build, **k)
+    p = property(lambda c: c.E['gente'][c.eu])
+
+
+def _berco(molde):
+    import gera, cria
+    if 'E' not in _M: _M['E'] = quieto(gera.mundo, 1)[0]
+    return [b['molde'] for b in cria.bercos(_M['E'])].index(molde)
+
+
+def ac4():
+    import provas_unicas as PU, nivel, dons, tabelas_atributos as TA
+    R = {}; fraco = lambda q: [dict(nome=f'Rufo {i}', nivel=6, pv=1, veste=dict(arma=['adaga', 'Comum'])) for i in range(1, q + 1)]
+    def vence(molde, build, ordem, q=1, xp=95, sabe=None, **k):
+        for s in range(1, 30):                              # (até ele vencer: o dado é de verdade)
+            c = _Vida(_berco(molde), build); estado.aplica(c.E, 'mestre', [['pessoa', c.eu, 'experiencia', 'soma', xp]], quem=[c.eu], texto='a prova'); viu = {}
+            if sabe and sabe not in (c.p.get('feiticos') or []): estado.aplica(c.E, 'mestre', [['pessoa', c.eu, 'feitico', 'aprende', sabe]], quem=[c.eu], texto='a prova')
+            antes = dict((c.p.get('treino_at') or {})); t = PU._briga(c, (ordem,) * 12, B=fraco(q), seed=s, olha=viu, inicio='perto', **k); m = c.p.get('marca') or {}
+            if m.get('par') and 'FIM: a casa' in t: return c, t, m['par'][-1], {a: v - antes.get(a, 0) for a, v in (c.p.get('treino_at') or {}).items() if v != antes.get(a, 0)}, viu[c.p['nome']]
+        return None
+    with PU.rascunho():
+        for molde, build, trad, feit in (('torre', 'a', 'arcano', 'seta'), ('druida', 'a', 'verde', 'espinho'), ('templo', 'a', 'fé', 'castigo'), ('bruxa', 'a', 'pacto', 'sangria')):
+            f = feit; r = vence(molde, build, f'lancar {f} em Rufo 1 sempre', sabe=f)
+            if not r: R[f'{trad}: uma luta vencida de feitiço'] = False; continue
+            c, t, par, tre, fim = r; at = T.TRADICOES[trad]; R[f"{trad} ({f}): o ponto pode ir a {at}"] = at in par and set(TA.TRIOS[trad]) <= set(par)
+            quieto(nivel.poe, c.E, c.eu, at); R[f'{trad}: `nivel.py poe {at}` aceita'] = not c.p.get('pontos'); rs = fim.get('lancou_r') or {}
+            R[f'{trad}: a luta treina a tradição ({", ".join(tre)})'] = set(TA.TRIOS[trad]) <= set(tre) and dons.magia_da_luta(dict(r=1), fim)[1] >= 1
+        r = vence('guarda', 'a', 'atacar'); c, t, par, tre, fim = r; R['quem não lança: o ponto e o treino da arma, como antes'] = tuple(par) == TA.TRIOS['fio'] and set(tre) == set(TA.trio_luta('fio')) and not fim.get('lancou_r')
+    # as contas, sem luta: metade das rodadas é a linha; o que lançou menos segue no caminho da arma, e pode pôr o ponto no atributo da tradição; o treino soma o mesmo
+    E, pid = mundo(berco=_berco('torre'), build='a'); w = dict(arma=dict(item=dict(familia='cajado'))); cam = lambda r, **l: dons._caminho_luta(dict(r=r, itens={}), dict(w, lancou_r=l))
+    R['em metade das rodadas ou mais, o caminho é o da tradição; em menos, o da arma'] = [cam(4, arcano=[1, 2]), cam(4, arcano=[1]), cam(5, arcano=[1], pacto=[2, 3]), cam(1)] == ['arcano', 'peso', 'pacto', 'peso']
+    import atributos
+    soma = lambda **k: sum(x[4] for x in atributos.luta(E, pid, 'cajado', 5, **k) if x[2].startswith('treino_at.')); R['o treino da luta soma o mesmo'] = soma() == soma(magia=('arcano', 3)) == soma(magia=('verde', 5)) == 15
+    return _fim('AC4 CRESCE PELO QUE FAZ', R)
+
+
+# ---------- AC5 largar a saída ----------
+def _saidas():
+    """(o nome, o módulo, abre uma luta e devolve (E, quem, o caminho do arquivo), a marca, os bichos que ainda há na conta) das três saídas"""
+    import caca, masmorra, viagem, regiao, provas_caca as PC, provas_masmorra as PMA, provas_regiao as PR, tabelas_regiao as RG
+    def da_caca(s):
+        E = PC.mundo(31 + s, fauna={'corça': 80}, prata=60, mao=8, atributos={'Percepção': 150}); return PC._ate_a_luta(E, 'eu', 'corça') and (E, 'eu')
+    def da_descida(s):
+        E = PMA.vila(s); com = ['tome', 'rute']; quieto(masmorra.descer, E, 'eu', 'cripta', com=com, ordem=['tome', 'eu', 'rute'], luz='tocha', quem_luz='eu'); viu = set()
+        for _ in range(40):
+            d = masmorra.descida(E['gente']['eu'])
+            if not d: return None
+            if d['fase'] == 'encontro': quieto(masmorra.atacar, E, 'eu'); return E, 'eu'
+            if d['fase'] == 'armadilha': quieto(masmorra.contornar, E, 'eu'); continue
+            viu.add(d['sala']); v = next((x for x in masmorra._viz(E, d['sala']) if x not in viu and not (masmorra.porta(E, d['sala'], x) or {}).get('estado') in ('trancada', 'emperrada')), None)
+            if not v: return None
+            quieto(masmorra.ir, E, 'eu', v)
+    def da_viagem(s):
+        E = PR.com_personagem(PR.mundo(2)); lid = E['gente']['eu']['lugar']; e, o = regiao.estradas(E, lid)[0]; base = dict(RG.VIAGEM['base']); bicho = RG.VIAGEM['bicho']
+        RG.VIAGEM['base'] = {1: 1.0, 2: 1.0, 3: 1.0}; RG.VIAGEM['bicho'] = 0.0
+        try:
+            estado.aplica(E, 'mestre', [['lugar', e, 'bando', 'poe', 3], ['estoque', e, 'prata', 'soma', 30]], texto='prova'); quieto(viagem.ir, E, 'eu', o); quieto(viagem.atacar, E, 'eu')
+        finally: RG.VIAGEM['base'] = base; RG.VIAGEM['bicho'] = bicho
+        return E, 'eu'
+    conta = lambda E: sum(int(q) for l in E['lugares'].values() for q in [*(l.get('bichos') or {}).values(), l.get('bando') or 0] if isinstance(q, (int, float)))
+    return (('a caçada', caca, da_caca, 'caca', conta), ('a descida', masmorra, da_descida, 'masmorra', conta), ('a viagem', viagem, da_viagem, 'viagem', conta))
+
+
+def ac5():
+    import ato, mercado, provas_caca as PC, luta as LU
+    R = {}; le = lambda E, arq: json.load(open(estado.arq_abre(arq), encoding='utf-8')); txt = lambda x: x['texto'] if isinstance(x, dict) else x
+    with PC.rascunho():
+        for nome, m, abre, marca, conta in _saidas():
+            meio = fim = False; feito = 0
+            for s in range(1, 25):
+                if meio and fim: break
+                LU.semente(100 + s); r = quieto(abre, s)
+                if not r: continue
+                E, eu = r; g = (E['gente'][eu]['marca'].get(marca) or {}).get('luta'); arq = estado.arq_abre(g); ordem = [f"{E['gente'][eu]['nome']}: atacar"]
+                # (a) no meio: roda até alguém da casa ficar diferente, e larga
+                A = copy.deepcopy(E); p0 = {q: (x['pv'], len(x.get('feridas') or ())) for q, x in A['gente'].items()}; n0 = conta(A); prata = mercado.prata_do_mundo(A); velho = open(arq, encoding='utf-8').read()
+                for _ in range(6):
+                    S = le(A, g)
+                    if S['fim'] or any(f.get('id') in A['gente'] and f['pv'] != A['gente'][f['id']]['pv'] for f in S['L']): break
+                    quieto(ato.luta_roda, A, arq, ordem)
+                S = le(A, g)
+                if S['fim'] or not any(f.get('id') in A['gente'] and f['pv'] != A['gente'][f['id']]['pv'] for f in S['L']):      # (a luta que acaba antes da primeira ferida: o arquivo dela, no meio, com 20 de PV a menos em alguém da casa)
+                    A = copy.deepcopy(E); S = json.loads(velho); x = next(f for f in S['L'] if f.get('id') in A['gente']); x['pv'] -= 20; S['r'] = 1; open(arq, 'w', encoding='utf-8').write(json.dumps(S, ensure_ascii=False))
+                if not S['fim'] and not meio:
+                    feridos = [f for f in S['L'] if f.get('id') in A['gente'] and f['pv'] != A['gente'][f['id']]['pv']]; t = txt(quieto(m.larga, A, eu, 'a cena mudou'))
+                    if feridos:
+                        meio = True; f0 = feridos[0]; R[f'{nome}, no meio: diz o que a luta já fez'] = 'O QUE A LUTA JÁ TINHA FEITO' in t and f"PV {max(0, f0['pv'])} na luta" in t
+                        R[f'{nome}, no meio: nada disso entra no estado'] = {q: (x['pv'], len(x.get('feridas') or ())) for q, x in A['gente'].items()} == p0 and conta(A) == n0
+                        R[f'{nome}, no meio: a saída e a luta fecham'] = all(l['fim'] for l in A['turno']['lutas']) and not (A['gente'][eu]['marca'].get(marca)) and not estado.valida(A)
+                # (b) acabada no arquivo, com o estado sem saber (a máquina caiu entre um e outro): larga, e as contas entram
+                open(arq, 'w', encoding='utf-8').write(velho); B = copy.deepcopy(E)
+                for _ in range(300):
+                    if le(B, g)['fim']: break
+                    quieto(ato.luta_roda, B, arq, ordem)
+                S = le(B, g); mortos = sum(f['lado'] == 'B' and f['estado'] == 'morto' for f in S['L'])
+                if S['fim'] != 'A' or not mortos: open(arq, 'w', encoding='utf-8').write(velho); continue
+                fim = True
+                for qual, X in (('acabada no arquivo', copy.deepcopy(E)), ('acabada, com as contas por fazer', B)):
+                    n0 = conta(X); xp0 = X['gente'][eu].get('experiencia') or 0; nv = X['gente'][eu]['nivel']; prata = mercado.prata_do_mundo(X); t = txt(quieto(m.larga, X, eu, 'a cena mudou')); p = X['gente'][eu]
+                    R[f'{nome}, {qual}: as contas entram ({mortos} a menos)'] = 'já tinha ACABADO' in t and conta(X) < n0 and mercado.prata_do_mundo(X) == prata
+                    R[f'{nome}, {qual}: a saída e a luta fecham'] = all(l['fim'] and l['fim'] != 'largada' for l in X['turno']['lutas']) and not (p.get('marca') or {}).get(marca) and not estado.valida(X)
+                    if qual == 'acabada no arquivo': f = next(x for x in S['L'] if x.get('id') == eu); R[f'{nome}, {qual}: o PV da luta volta'] = p['estado'] != 'vivo' or p['pv'] <= max(1, f['pv']) + 40 * (p['nivel'] - nv) and (len(p.get('feridas') or ()) >= len(f['feridas']) - 1)
+            R[f'{nome}: a prova chegou às duas lutas'] = meio and fim
+        # o arquivo que se perdeu, e a luta sem razão: como antes
+        E, eu = next(r for r in (quieto(_saidas()[0][2], s) for s in range(1, 9)) if r); import caca
+        R['sem o porquê, recusa'] = 'diga por que' in (recusa(lambda: caca.larga(E, eu, ' ')) or ''); os.remove(caca._arq(caca.saida(E['gente'][eu]))); t = quieto(caca.larga, E, eu, 'o arquivo se perdeu')['texto']
+        R['o arquivo perdido: larga sem a conta'] = 'sem as contas' in t and not caca.saida(E['gente'][eu]) and all(l['fim'] for l in E['turno']['lutas']) and not estado.valida(E)
+    return _fim('AC5 LARGAR A SAÍDA', R)
+
+
 # ---------- AC8 a palavra na boca ----------
 def ac8():
     import provas_unicas as PU, tabelas_mundo as M, unica_gente
@@ -200,7 +316,7 @@ def ac8():
     with PU.rascunho():
         for g in (0, 1, 2):
             c = PU._Cena('palavra_na_boca', g); E = c.E
-            while E['relogio']['bloco'] != 2: estado.aplica(E, 'tempo', [['relogio', 'bloco', 'soma', 1]]) if False else E['relogio'].update(bloco=2)      # (de manhã)
+            E['relogio'].update(bloco=2)      # (de manhã)
             t = c.manda('magia_mundo', 'guarda seta'); m = unica_gente._u(c.p, 'boca'); vale = []
             for b in range(2, M.BLOCOS_DIA + 3):
                 E['relogio'].update(dia=E['relogio']['dia'] + (b == M.BLOCOS_DIA), bloco=b % M.BLOCOS_DIA); vale.append(unica_gente._vale(E, m))
@@ -209,7 +325,7 @@ def ac8():
     return _fim('AC8 A PALAVRA NA BOCA DURA O DIA', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac8)
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac8)
 
 
 def main(N=60, so=None):
