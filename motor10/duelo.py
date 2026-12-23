@@ -183,13 +183,14 @@ def pela_regra(S): return bool(S.get('duelo')) and S['duelo']['fase'] != 'serio'
 
 
 # ==================== O ENSAIO (a chance medida, com dado à parte) ====================
-def ensaia(A, B, n=X.ENSAIOS, semente=0, piso=None):
-    """a chance de A (um lutador, estado.lutador) vencer B num duelo, em n duelos corridos de verdade numa cópia, os dois no automático. O dado da luta não anda: o do ensaio é outro, com a semente dita"""
+def ensaia(A, B, n=X.ENSAIOS, semente=0, piso=None, poe=None):
+    """a chance de A (um lutador, estado.lutador) vencer B num duelo, em n duelos corridos de verdade numa cópia, os dois no automático. O dado da luta não anda: o do ensaio é outro, com a semente dita.
+    `poe`: o que se põe em cada luta recém-nascida (o céu de agora, no duelo que se abre hoje)"""
     L = _L(); D0 = L.D; v = 0.0
     try:
         L.semente(semente)
         for _ in range(n):
-            S = L.nova([copy.deepcopy(A)], [copy.deepcopy(B)], inicio=X.DISTANCIA, quieto=True); marca(S, S['L'][0]['nome'], S['L'][1]['nome'], **({'piso': {S['L'][i]['nome']: x for i, x in enumerate(piso)}} if piso else {})); L.corre(S); v += 1 if S['fim'] == 'A' else 0 if S['fim'] == 'B' else 0.5
+            S = L.nova([copy.deepcopy(A)], [copy.deepcopy(B)], inicio=X.DISTANCIA, quieto=True); marca(S, S['L'][0]['nome'], S['L'][1]['nome'], **({'piso': {S['L'][i]['nome']: x for i, x in enumerate(piso)}} if piso else {})); poe and poe(S); L.corre(S); v += 1 if S['fim'] == 'A' else 0 if S['fim'] == 'B' else 0.5
     finally: L.D = D0
     return v / n
 
@@ -220,11 +221,13 @@ def _descansado(E, k, inteiro=False): p = E['gente'][k]; return estado.lutador(E
 
 
 def chance(E, pid, k, inteiro=False, n=None, piso=None):
-    """a chance do personagem num duelo com k, medida (os dois no automático). `inteiro`: os dois descansados (o duelo que ainda vai acontecer). A mesma pessoa no mesmo dia dá o mesmo número"""
-    return ensaia(_descansado(E, pid, inteiro), _descansado(E, k, inteiro), n or X.ENSAIOS, zlib.crc32(f"{E['relogio']['semente']}|{_dia(E)}|{pid}|{k}".encode()), piso)
+    """a chance do personagem num duelo com k, medida (os dois no automático). `inteiro`: os dois descansados (o duelo que ainda vai acontecer, num dia de céu que ninguém sabe). Sem ele, é o duelo
+    que se abre agora: com a ferida, o fôlego e o céu de agora. A mesma pessoa no mesmo bloco dá o mesmo número"""
+    return ensaia(_descansado(E, pid, inteiro), _descansado(E, k, inteiro), n or X.ENSAIOS, zlib.crc32(f"{E['relogio']['semente']}|{_dia(E)}|{pid}|{k}".encode()), piso, None if inteiro else lambda S: _ceu(E, S, pid))
 
 
 def diz_chance(c): return f"{round(100 * c)}%"
+def _ceu(E, S, pid): import ceu; ceu.no_ensaio(E, S, pid)      # a chuva que tira a mira, a neblina, a lama: a chance que se diz é a da luta que vem (o duelo e a volta do inimigo)
 
 
 def _arma_na_mao(E, pid): return estado.pecas(E, pid)['arma']
@@ -259,7 +262,7 @@ def confere_aposta(E, pid, k, ap):
         if (p.get('moedas') or 0) < ap['n']: return f"a aposta é de {ap['n']} de prata, e você tem {p.get('moedas') or 0}"
         if (q.get('moedas') or 0) < ap['n']: return f"{q['nome']} não tem mais os {ap['n']} de prata da aposta"
     if ap['t'] in ('peca', 'tecnica') and (not it or it.get('dono') != pid): return 'a peça que você apostou não está mais com você'
-    if ap['t'] == 'peca' and ap.get('contra') and (I.get(ap['contra']) or {}).get('dono') != k: return f"a peça que {q['nome']} apostou não está mais com ele"
+    if ap['t'] == 'peca' and ap.get('contra') and (I.get(ap['contra']) or {}).get('dono') != k: return f"a peça que {q['nome']} apostou não está mais com {_dele(E, k)}"
     if ap['t'] == 'peca' and ap.get('n') and (q.get('moedas') or 0) < ap['n']: return f"{q['nome']} não tem mais os {ap['n']} de prata que pôs contra a sua peça"
     if ap['t'] == 'tecnica' and ap['k'] in (p.get('habilidades') or {}): return 'você já sabe a técnica que estava na aposta'
     return ''
@@ -397,7 +400,7 @@ def _aposta_da_ordem(E, pid, k, txt, c):
         return dict(t='prata', n=n)
     if txt in ('tecnica', 'técnica'):
         a = _arma_na_mao(E, pid); h = tecnica_de(E, pid, k)
-        if not a: sys.exit('a aposta da técnica põe a arma da sua mão contra o jeito dele, e você está sem arma. Nada mudou.')
+        if not a: sys.exit(f"a aposta da técnica põe a arma da sua mão contra o jeito de {q['nome']}, e você está sem arma. Nada mudou.")
         if estado._presa(E, a): sys.exit(f"{a['nome']} não sai da sua mão: não serve de aposta. Nada mudou.")
         if not h: import habilidade as HB; sys.exit((f"você não tem vaga para outra técnica (cabem {HB.vagas(p)} no nível {p['nivel']})" if HB.vagas_livres(p) < 1 else f"{q['nome']} não tem técnica que você possa colher") + '. Nada mudou.')
         return dict(t='tecnica', item=a['id'], k=h)
@@ -430,7 +433,7 @@ def abre(E, pid, k, a, c=None):
     ato.luta_nova(E, cena, arq); alvo = ato.arq_da_luta_nova(arq); S = json.load(open(alvo, encoding='utf-8'))
     marca(S, p['nome'], q['nome'], solto=[q['nome']] if solta else [], ids=[pid, k], aposta=ap, de=a['de'], **({'elo': a['elo']} if a.get('elo') else {}), **({'piso': {p['nome']: piso[0], q['nome']: piso[1]}} if piso else {})); luta.salva(S, alvo)
     return (f"O DUELO: {p['nome']} e {q['nome']}, a primeiro sangue, {estado.em(E, a['lugar'])}, diante de quem quiser ver.\n" + (f"É o {a['elo']}º elo do caminho da classe: quem vence leva o nome.\n" if a.get('elo') else f"A aposta: {diz_aposta(E, pid, k, ap)}.\n") + f"De {q['nome']}, {diz_mao(E, k)}.\n"
-            f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n{luta.situacao(S)}\n\n"
+            f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, com o céu de agora e os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n{luta.situacao(S)}\n\n"
             f"Siga com `python3 ato.py luta roda {arq} \"{p['nome']}: atacar {q['nome']}\"` (sem ordem nova, vale a de antes).")
 
 

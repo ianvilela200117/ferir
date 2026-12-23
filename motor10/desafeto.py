@@ -275,7 +275,7 @@ def _ensaia(E, ids, B, m, escuro, semente, n=X.ENSAIOS_VOLTA):
     try:
         luta.semente(semente)
         for _ in range(n):
-            S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), inicio='perto', tempo=['escuro'] if escuro else [], quieto=True); tempera(S, nome, m); luta.corre(S); v += 1 if S['fim'] == 'A' else 0 if S['fim'] == 'B' else 0.5
+            S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), inicio='perto', tempo=['escuro'] if escuro else [], quieto=True); duelo._ceu(E, S, ids[0]); tempera(S, nome, m); luta.corre(S); v += 1 if S['fim'] == 'A' else 0 if S['fim'] == 'B' else 0.5
     finally: luta.D = D0
     return v / n
 

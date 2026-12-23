@@ -87,6 +87,9 @@ def acha_mestre(E, pid, f, m):
     return None
 
 
+def _morto(E, k): q = E['gente'][k]; return f"{q['nome']} {estado.morte_diz(E, q)}: amanhã o mundo procura outra pessoa para o seu caminho, sem custo para você."
+
+
 def _arma(E, k): return bool(estado.pecas(E, k)['arma'] or E['gente'][k].get('feiticos'))      # tem com que lutar
 
 
@@ -185,6 +188,7 @@ def mostra(E, pid):
     p = estado.presente(E, pid, 'mostrar o trabalho'); m = _m(E, pid)
     if not m or m['fase'] != 'aberto' or m['elo'] != 1: sys.exit('ninguém está à espera de ver o seu trabalho agora: `caminho.py ver` diz em que pé está a missão da classe. Nada mudou.')
     k = m['quem']; q = E['gente'][k]
+    if not _vivo(E, k): sys.exit(_morto(E, k) + ' Nada mudou.')
     if p['lugar'] != q['lugar'] or estado.fora(E, k): sys.exit(f"{q['nome']} vive {estado.em(E, q['lugar'])}: é lá que se mostra o trabalho. Nada mudou.")
     if not cumpriu(E, pid, m): sys.exit(f"{q['nome']} quer ver mais: {_pede(E, pid, m)}. Nada mudou.")
     f = classe.ficha_de(E, m['chave']); c = p[m['campo']]; hs = classe._h_da(p, m['chave']); h = min(hs, key=lambda x: (hs[x].get('grau', 0), hs[x].get('marcas', 0), x), default=None)
@@ -256,13 +260,15 @@ def prova(E, pid):
     p = estado.presente(E, pid, 'fazer a prova'); m = _m(E, pid)
     if not m or m['fase'] != 'prova': sys.exit('não há prova marcada: `caminho.py ver` diz em que pé está a missão da classe. Nada mudou.')
     k = m['contra']; q = E['gente'][k]; f = classe.ficha_de(E, m['chave'])
+    if not _vivo(E, k): sys.exit(_morto(E, k) + ' Nada mudou.')
     if m['luta']: sys.exit(f"a prova é no duelo: `ato.py duelo {q['nome']}`. Nada mudou.")
     if p['lugar'] != m['lugar'] or q['lugar'] != m['lugar'] or estado.fora(E, k): sys.exit(f"a prova é {estado.em(E, m['lugar'])}, com {q['nome']}, até o Dia {m['ate']}. Nada mudou.")
     o = oficio(E, pid, k, m['c'], m['elo'], m.get('partido')); diz = diz_prova(E, pid, m, k)
     r = teste.rola(E, f"a prova {_de(f)}", o['atributo'], o['contra'], mais=o['mais'], quem=pid)
-    ato.passa(E, pid, 1, 'classe', esforco='leve', texto=f"a prova {_de(f)}")
     L = [f"{_titulo(f)}, A PROVA contra {q['nome']}: {diz}" + (f"; você leva {o['peca']['nome']}" if o['peca'] else '') + '.', f"A chance era de {duelo.diz_chance(o['chance'])}. {teste.diz(E, r)}: {'VENCEU' if r['passou'] else 'PERDEU'}"]
-    return L + (_venceu(E, pid, _m(E, pid)) if r['passou'] else _perdeu(E, pid, _m(E, pid), f"{q['nome']} fez melhor"))
+    L += _venceu(E, pid, m) if r['passou'] else _perdeu(E, pid, m, f"{q['nome']} fez melhor")
+    ato.passa(E, pid, 1, 'classe', esforco='leve', texto=f"a prova {_de(f)}")      # (o bloco passa depois do acerto: no último bloco do prazo, a virada do dia não pode dar por perdida a prova que ele acabou de fazer)
+    return L
 
 
 # ==================== OS ELOS QUE SE ABREM (a virada do dia) ====================
@@ -365,7 +371,7 @@ def _escolha(E, pid, m, f, espera):
     for letra, com, contra in (('a', a, b), ('b', b, a)):
         if ja and com != ja: continue
         n = dict(m, fase='prova', contra=contra, lugar=lid, ate=ate, lado=com, **_combina(m, (conta.get(contra) or mede(E, pid, contra, m, 3))[0])); L_ = [duelo._marca(pid, _duelo_marcado(n))] if luta else []; ch = chance(E, pid, n, True)
-        letra = 'a' if ja else letra; op[letra] = f"{'volto à prova' if ja else 'fico com ' + G[com]['nome']} contra {G[contra]['nome']} ({'' if ja else G[contra]['nome'].split()[0] + ' vira seu inimigo; '}a prova é {estado.em(E, lid)}, até o Dia {ate}; a sua chance, {_inteiros(m)}: {duelo.diz_chance(ch)})"
+        letra = 'a' if ja else letra; op[letra] = f"{'volto à prova' if ja else 'fico com ' + G[com]['nome']} contra {G[contra]['nome']} ({'' if ja else G[contra]['nome'].split()[0] + (' vira sua inimiga; ' if gente._dela(G[contra]) else ' vira seu inimigo; ')}a prova é {estado.em(E, lid)}, até o Dia {ate}; a sua chance, {_inteiros(m)}: {duelo.diz_chance(ch)})"
         r0 = ((G[contra].get('afeto') or {}).get(pid) or {}).get('r', 0); ef[letra] = [_poe(pid, n)] + L_ + _vem(E, contra, lid, ate + 1)
         if not ja: ef[letra] += [['pessoa', contra, f'afeto.{pid}', 'soma', dict(a=0, r=max(0, X.ELO_RANCOR - r0))], ['pessoa', com, f'afeto.{pid}', 'soma', dict(a=X.ELO_AFETO, r=0)]]
     nao = 'b' if ja else 'c'; op[nao] = f"{'não volto' if ja else 'não escolho'} (o elo fecha por {X.ELO_FECHA} dias" + ('' if ja else ', e os dois lembram') + ')'
@@ -383,9 +389,12 @@ def voce(E):
     if not v or v[1]['chave'] != m['chave']: return []
     f = v[2]
     if m['fase'] == 'aberto':
+        if not _vivo(E, m['quem']): return []
         q = E['gente'][m['quem']]; aqui = q['lugar'] == E['gente'][pid]['lugar']
         return [f"{_titulo(f)} (1 de 3): {q['nome']}, {'aqui mesmo' if aqui else estado.em(E, q['lugar'])}, quer ver até o Dia {m['ate']}: {_pede(E, pid, m)}. " + ('Está feito: ' if cumpriu(E, pid, m) else 'Depois, ') + ('' if aqui else 'lá, ') + '`caminho.py mostra`']
-    k = m['contra']; cmd = f"`ato.py duelo {_nome(E, k)}`" if m['luta'] else '`caminho.py prova`'
+    k = m['contra']
+    if not _vivo(E, k): return []                           # (morreu hoje: a virada do dia procura outra pessoa)
+    cmd = f"`ato.py duelo {_nome(E, k)}`" if m['luta'] else '`caminho.py prova`'
     return [f"{_titulo(f)} ({m['elo']} de 3): {diz_prova(E, pid, m, k, curto=True)}, com {_nome(E, k)}, {'aqui' if m['lugar'] == E['gente'][pid]['lugar'] else estado.em(E, m['lugar'])}, até o Dia {m['ate']} ({cmd})"]
 
 
@@ -402,6 +411,7 @@ def ver(E, pid):
     L = [_titulo(f), f"  1. O MESTRE ({cedo or est(1)}): mostrar trabalho a quem sabe mais, na terra dele. Ele corrige a sua mão (+{X.ELO_1_MARCAS} marcas numa habilidade da classe).",
          f"  2. O RIVAL ({cedo or est(2)}): {'o duelo a primeiro sangue' if luta else X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][1].split(':')[0]} com alguém da mesma arte. Vencida, é o feito que a Firmada pede.",
          f"  3. A ESCOLHA ({est(3)}): já Firmada, dois brigam pelo nome da classe e você fica com um; o outro vira inimigo, e a prova é contra ele. Vencida, é o feito que a Plena pede."]
+    if m['fase'] in ('aberto', 'prova') and not _vivo(E, m['quem' if m['fase'] == 'aberto' else 'contra']): return L + ['  ' + _morto(E, m['quem' if m['fase'] == 'aberto' else 'contra'])]
     if m['fase'] == 'prova':
         k = m['contra']; estado.em_cena(E, k); o = None if m['luta'] else oficio(E, pid, k, m['c'], elo, m.get('partido'))
         L.append(f"  A prova: {diz_prova(E, pid, m, k)}. A sua chance hoje: {duelo.diz_chance(chance(E, pid, m))}" + (f" (2d20 + {o['atributo']} + {o['mais']} da mão" + (f" e de {o['peca']['nome']}" if o['peca'] else '') + f", contra {o['contra']})" if o else '') + '.')
