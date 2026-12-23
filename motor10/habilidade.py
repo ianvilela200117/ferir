@@ -962,6 +962,7 @@ def _robo_arte(S, f, o, pagou):
     inim = L.inimigos(S, f)
     if not inim: return None
     for k in sorted(ms, key=lambda k: H.ARTES[k]['porte'] != 'grande'):
+        if S.get('boca') and __import__('sombra').tira_do_lugar(S, f, k, H.ARTES[k]['g'], arte=True): continue      # (a equipe, sombra) quem segura a boca da escada não usa, por conta própria, a Arte que o tira do lugar
         if arte_pode(S, f, k, pagou=pagou)[0] != 'sim' and H.ARTES[k]['alvo'] != 'casa': continue
         q = _robo_quer(S, f, k, inim, pagou)
         if q is None: continue

@@ -49,6 +49,18 @@ def _seguram(S):
     return [f['nome'] for f in luta.de_pe(S, 'A') if not f.get('controla') and luta._ordem_de(S, f) == 'segurar'] if S.get('boca') else []
 
 
+def segura_a_boca(S, f):
+    """este é um dos que esperam a ordem do jogador na boca da escada?"""
+    import luta
+    return bool(S.get('boca') and f['lado'] == 'A' and not f.get('controla') and luta._ordem_de(S, f) == 'segurar')
+
+
+def tira_do_lugar(S, f, k, n, arte=False):
+    """(os ganchos da escolha do robô) esta única (ou esta Arte), com estes números, tira do lugar quem segura a boca? Quem espera a ordem do jogador não salta a linha, não atravessa e não
+    sobe a escada por conta própria. Quem atira ou lança ainda dá um passo atrás de quem cola nele (é a lei de sempre), e o de trás toma o lugar"""
+    return segura_a_boca(S, f) and (k in TS.BOCA_TIRA_DITAS or any(n.get(c) for c in (TS.BOCA_TIRA_ARTE if arte else TS.BOCA_TIRA)))
+
+
 def diz_boca(S):
     """a linha da boca no quadro da luta: quem segura, e as palavras que soltam"""
     import luta
@@ -357,9 +369,10 @@ def _hora(E):
 
 
 def _quem_diz(E, pid, v, tag=''):
-    """uma linha da lista das bolsas: quem, a chance de levar e a de ser pego, e o que pesa"""
-    q = E['gente'][v]; a, b = chance_furto(E, pid, v); _, _, gorda, pq = conta_furto(E, pid, v); bo = _bolsa(q.get('moedas') or 0)
-    return f"- `manha.py furtar {v}`: {q['nome']}" + (f", {_papel(q)}" if q.get('papel') else '') + f": leva {_pc(a)}, é pego {_pc(b)}" + (f" · bolsa {bo}" if bo else '') + (f" ({', '.join(x for x in pq if 'bolsa gorda' not in x)})" if [x for x in pq if 'bolsa gorda' not in x] else '') + tag
+    """uma linha da lista das bolsas: quem (e o laço, se é da gente dele), a chance de levar e a de ser pego, e o que pesa"""
+    import gente
+    q = E['gente'][v]; laco = gente.lacos_de(E, pid).get(v); a, b = chance_furto(E, pid, v); _, _, gorda, pq = conta_furto(E, pid, v); bo = _bolsa(q.get('moedas') or 0)
+    return f"- `manha.py furtar {v}`: {q['nome']}" + (f" ({gente.laco_diz(laco)})" if laco else '') + (f", {_papel(q)}" if q.get('papel') else '') + f": leva {_pc(a)}, é pego {_pc(b)}" + (f" · bolsa {bo}" if bo else '') + (f" ({', '.join(x for x in pq if 'bolsa gorda' not in x)})" if [x for x in pq if 'bolsa gorda' not in x] else '') + tag
 
 
 def lista(E, pid):

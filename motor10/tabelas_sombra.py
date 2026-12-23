@@ -18,6 +18,10 @@ GESTO_ALARME = 1        # falhou: quem mora na sala acorda, e o barulho soma ist
 PUNHADO_PRATA = 40      # escondido, cada `pegar` leva o que a mão leva calada: até isto de prata...
 PUNHADO_BENS = 2        # ...e até isto de cada bem; ou UMA peça (sem prata nem bens à vista, ou quando se diz qual)
 PECAS_DIZ = 4           # quantas peças da sala a linha do escondido lista pelo id
+# a boca da escada: o que quem segura não usa por conta própria, porque o tira do lugar (o jogador, com a ordem dele, usa o que quiser)
+BOCA_TIRA = ('anda', 'recua', 'atravessa')      # a única com um destes números...
+BOCA_TIRA_DITAS = ('salto_da_vara', 'montar_bravo', 'onde_a_seta_cai')      # ... e as que mudam de casa sem ter nenhum deles
+BOCA_TIRA_ARTE = ('recua', 'passa')             # a Arte com um destes (a que atira andando para trás é o passo do atirador, e fica)
 
 # ---------- 2. a mão na bolsa ----------
 FURTO_HORAS = (2, 3, 4)     # só de dia (o bloco das 8h, o das 12h e o das 16h): de noite a bolsa está em casa, atrás da porta

@@ -111,6 +111,20 @@ def aberta(E, pid='eu'):
 def dA(S): return max([f['x'] for f in S['L'] if f['lado'] == 'A' and f['estado'] == 'pe'] or [-99])
 
 
+def boca_com(k, i, solta=False, arte=False, controla=False):
+    """sete rodadas na boca da escada com a única (ou a Arte) k na mão do primeiro da fila: (os passos em que alguém nosso estava fora da boca, as vezes que ele a usou, a luta, ele)"""
+    import provas_unicas_luta as PL
+    luta.semente(1000 * i + 17)
+    if arte: S = luta.nova([PL.pessoa('Dono', arte) | dict(habilidades={k: 5})], [PL.pessoa(f'Outro{j}', 'espada', 20, 1) for j in (1, 2, 3)], quieto=True); f = S['L'][0]
+    else: c = dict(PL.cena(k)); c.pop('lugar', None); c['meus'] = c.get('meus') or ['espada', 'arco']; S, f = PL.monta(c, k, i % 3, controla=controla)
+    for lado, x0, dx in (('A', 0, -1), ('B', 3, 1)):
+        for j, x in enumerate(sorted((x for x in S['L'] if x['lado'] == lado), key=lambda x: x is not f)): x['x'] = x0 + dx * j
+    S.update(lugar=dict(largura=1), boca=True, ordens={'grupo': 'atacar' if solta else 'segurar'}); fora = 0
+    if controla: S['ordens']['Dono'] = dict(acao='segurar', alvo=None); return 0, 0, S, f
+    while not S['fim'] and S['r'] < 7: luta.passo(S); fora += any(x['x'] > 0 for x in luta.de_pe(S, 'A'))
+    return fora, (S.get('conta') or {}).get('arte_' + k, 0) if arte else (f.get('unica_usos') or {}).get(k, [0])[0], S, f
+
+
 def so1(n):
     R = {}; k = max(4, n // 15)
     with PMA.pasta():
@@ -139,6 +153,20 @@ def so1(n):
                 passos += max(viu, default=x0) > x0
             return passos
         a, b = roda(False), roda(True); R[f'segurando, ninguém sai da boca ({a} de {k} lutas); soltos, saem ({b} de {k})'] = a == 0 and b == k
+    # nem com a habilidade dele: cada única do jogo na mão de quem segura; as que mudam de casa, segurando ninguém usa, e solto, usa (o controle)
+    import unica, unica_luta, tabelas_unicas as U
+    todas = sorted(unica_luta.FEITIO); tira = lambda k, g: k in TS.BOCA_TIRA_DITAS or any(unica.luta_n({'unicas': {k: dict(g=g)}}, k).get(c) for c in TS.BOCA_TIRA)      # (o degrau diz se ela já anda: o Capim Alto só recua na Plena)
+    andam = [(k, g) for k in todas if unica_luta.FEITIO[k][2] not in ('passiva', 'reage') for g in range(3) if tira(k, g)]
+    fora = sum(boca_com(k, i)[0] for k in todas for i in range(max(1, n // 150))); R[f'cada uma das {len(todas)} únicas na mão de quem segura: {fora} passos fora da boca'] = fora == 0
+    a, b = [sum(boca_com(k, g, solta)[1] for k, g in andam) for solta in (False, True)]; R[f'as {len({k for k, _ in andam})} que mudam de casa: segurando, {a} usos; soltos, {b}'] = len({k for k, _ in andam}) >= 10 and a == 0 and b >= 10
+    a, b = [sum(boca_com('passo_fantasma', i, solta, arte='adaga')[1] for i in range(4)) for solta in (False, True)]; R[f'o Passo Fantasma: segurando, {a}; solto, {b}'] = a == 0 and b > 0
+    _, _, S, f = boca_com('golpe_orcs', 2); S['fim'] = None; S['L'] = [x for x in S['L'] if x is f or x['lado'] == 'B']; f.update(x=0, chao=False, estado='pe'); [x.update(x=9 + j) for j, x in enumerate(S['L']) if x is not f]
+    a = unica_luta._anda_livre(S, f, 1, 2); S['ordens']['grupo'] = 'atacar'; b = unica_luta._anda_livre(S, f, 1, 2); R[f'nem a que responde sozinha o leva para a frente ({a} casas; solto, {b})'] = a == 0 and b == 2
+    _, _, S, f = boca_com('salto_da_vara', 1, controla=True); quieto(luta.ordem, S, f"Dono: fazer {U.palavras(U.hab('salto_da_vara'))[0]} em Outro1"); v = f['x']
+    for _ in range(12):
+        if f['x'] != v or S['fim']: break
+        quieto(luta.passo, S)
+    R['o jogador, com a ordem dele, salta de dentro da boca'] = f['x'] > 0
     # os aliados com classe, Arte, única e feitiço, os do mundo de verdade, nas passagens de verdade
     import contrato
     velho = contrato.confere; contrato.confere = lambda *a, **k: None; passos = lutas = 0
@@ -355,6 +383,7 @@ def so5(n):
         pa, pb = sum(x['passou'] for x in X) / len(X), sum(x['falhou_feio'] for x in X) / len(X); dv = lambda q: 3.5 * (q * (1 - q) / len(X)) ** .5 + .004
         R[f'alerta {al}: leva {a:.0%} na mesa e {pa:.0%} no dado, pego {b:.0%} e {pb:.0%}'] = abs(a - pa) <= dv(a) and abs(b - pb) <= dv(b)
         E['turno']['dados'] = []
+    F = copy.deepcopy(E); F['gente'][pid]['lacos'] = {rico: 'mãe'}; R['a bolsa de quem é da sua gente sai com o laço, e a dos outros, sem'] = f"{E['gente'][rico]['nome']} ({gente.laco_diz('mãe')})" in sombra._quem_diz(F, pid, rico) and '(' not in sombra._quem_diz(E, pid, rico).split(':')[1]
     # o furto que passa: a prata sai da bolsa da vítima, um bloco, o alerta, o treino
     m0 = prata(E); a0, b0, t0 = p['moedas'], E['gente'][rico]['moedas'], estado.agora(E)
     with dado(15): t = quieto(sombra.furta, E, pid, E['gente'][rico]['nome'])
