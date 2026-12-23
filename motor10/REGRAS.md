@@ -3165,7 +3165,7 @@ Os números por grau estão no `tabelas_habilidades.py` (e no `habilidade.py ver
 | O GOLPE DE QUEBRA (normal) | contra armadura maior que a arma, a proteção ×0,8 · ×0,75 · ×0,67 · ×0,6 · ×0,57 · ×0,55 (vale o maior com a Perfura); +1 de fôlego no golpe em que vale | +1,9 · +0,7 · +4,4 · +7,7 · +9,1 · +9,8 (contra a armadura uma acima) |
 | A GUARDA DE BIGORNA (forte) | a postura: Defesa +1 a +4, acerto −1 (0 do Mestre); do Adepto, firme | +0,0 · +3,2 · +2,8 · +6,7 · +9,4 · +13,1 |
 | O BRADO DE GUERRA (forte) | quem está a 3 casas testa a coragem (contra 20 a 29), uma fonte nova de medo (28.7) | +1,1 · +2,3 · +2,8 · +4,0 · +7,8 · +12,5 |
-| A TEIMA (normal) | abaixo de 50·60·60·70·70·75% do PV, acerto +1 a +4 | +1,0 · +0,4 · +2,9 · +2,6 · +3,7 · +5,9 |
+| A TEIMA (normal) | abaixo de metade do PV, acerto +1 a +4; caído, +0·1·1·2·2·3 no dado da morte | +1,0 · +0,4 · +2,9 · +2,6 · +3,7 · +5,9 |
 | A VARRIDA (normal) | o golpe pega mais um colado, com metade do dano (no GM, inteiro) e +0·1·1·2·2·2 no acerto; usos 1·1·2·2·3·3 | +1,1 · +0,3 · +2,2 · +1,4 · +2,4 · +2,7 (o montante contra três) |
 | O MANTER À DISTÂNCIA (normal) | o golpe livre em quem entra no alcance, +1 a +4 e +0·10·10·10·15·20% de dano; do Perito, se fere, ele não entra | −0,5 · +0,4 · +0,8 · +0,1 · −1,0 · +0,4 (a lança contra a espada que vem de longe) |
 | A MIRA FIRME (normal) | 1 ação mirando (a ordem `fazer mira`): +2 a +5 no próximo tiro; do Adepto, a cobertura e quem está no caminho pesam 2 a menos (4 do Mestre); do Perito, a fresta a −5 (não −8), sozinha | +0,0 · +0,0 · +0,0 · +8,7 · +9,1 · +7,8 (arco contra o arqueiro de couro uma acima: a fresta; o robô não mira) |
