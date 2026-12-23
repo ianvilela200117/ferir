@@ -71,7 +71,7 @@ A que é de fora da luta tem também um uso pequeno na luta, uma ou duas vezes p
 - Os tetos são os de sempre: a TÉCNICA (+40%), o número fixo (±8), o estado no inimigo (até 3 turnos), a Pele por Dentro só até apagar a pena da armadura.
 
 ### As contas de mesa: nenhuma vira mina
-Pela tabela de preços do motor (a loja paga 60 a 80% dos bens e um terço a 53% das peças; comprar custa 110%; um bloco de oficial paga 6, o de mestre, 10):
+Pela tabela de preços do motor (a loja paga 60 a 80% dos bens e 40 a 60% das peças; comprar custa 110%; um bloco de oficial paga 6, o de mestre, 10):
 
 | A única | A conta | Fica em |
 | --- | --- | --- |
@@ -80,8 +80,8 @@ Pela tabela de preços do motor (a loja paga 60 a 80% dos bens e um terço a 53%
 | De Porta em Porta | a parte é a da loja; até 15/40/90 por semana em cada lugar, da bolsa dos moradores | revender o que se comprou perde 27% no melhor caso; escoa o que se fez ou achou |
 | A Segunda Fervura | a leva Rara: 2 doses de 216, 288 de matéria; a segunda chance vale p × (1 − p) da leva | com 70% de acerto, +36 (Plena +73) numa leva que, comprando a matéria, dá −75: não a faz lucrar |
 | Nem Cabeça nem Cauda | uma dose a menos em 2, e a loja paga preço comum | perde 5 / 29 / 173 de prata por leva (Comum, Incomum, Rara): só serve a quem bebe |
-| A Pedra do Rio Serve | 5/7/9 pontos por dia, com a matéria do conserto | consertar para vender: de −0,1 a −27 por bloco (a matéria custa mais do que a peça sobe) |
-| Dois Ferros no Fogo | 5, 12 ou 24 pontos a mais no bloco, cada peça com a matéria dela | consertar para vender: de −1,3 a −78 por bloco |
+| A Pedra do Rio Serve | 5/7/9 pontos por dia, com a matéria do conserto | consertar para vender, a 60% (o Lendário em comércio): na Recebida e na Firmada, de −0,5 a −17 por bloco (a matéria custa mais do que a peça sobe); na Plena, +0,2 · +1,4 · +8,6 (Comum, Incomum, Rara), 1 bloco por dia: menos que o bloco de um mestre. A quem a loja paga 40%, sempre perde |
+| Dois Ferros no Fogo | 5, 12 ou 24 pontos a mais no bloco, cada peça com a matéria dela | consertar para vender: de −0,4 a −60 por bloco |
 | Come do Chão, o Caldo Grosso | não se vendem | poupam até 6/12/18 de comida por dia; o caldo gasta 3 de prata em erva e osso |
 | Um pelo Outro, o Decalque | não se vendem; a gravação com o Decalque paga a essência, os blocos e o risco de sempre | nada a mais |
 

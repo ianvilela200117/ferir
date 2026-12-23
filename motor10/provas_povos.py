@@ -579,18 +579,33 @@ def _po11(n):
         finally:
             p.pop('povo', None)
             if velho: p['povo'] = velho
-    f0, f1 = (com(x, lambda: fala.conta(E, 'eu', 'bento', 'medio')) for x in (None, 'meio-orc')); quer = G('meio-orc', 'fala') + G('meio-orc', 'opiniao')
-    R_[f'o pedido (fala.conta): {quer}, escrito na conta'] = f1['soma'] - f0['soma'] == quer and any('do povo (meio-orc' in x for x in f1['habs']) and 'do povo (meio-orc' in fala.diz_conta(E, f1) and f1['opiniao'] == f0['opiniao']
-    R_['entre gente do mesmo povo a desconfiança não pesa'] = com('meio-orc', lambda: fala.conta(E, 'eu', 'grug', 'medio'))['soma'] == com(None, lambda: fala.conta(E, 'eu', 'grug', 'medio'))['soma']
+    # (a revisão do Dia 310) A OFERTA E A CONTA DIZEM O MESMO: do ESTRANHO (o Bento ainda não o conhece: nem laço, nem memória) o meio-orc paga só o "em todo pedido"; de quem o CONHECE, mais o da
+    # opinião. Antes o pedido cobrava os dois de todo ouvinte (−6), e a oferta dizia −4 e "2 a menos de quem o conhece"
+    f0, f1 = (com(x, lambda: fala.conta(E, 'eu', 'bento', 'medio')) for x in (None, 'meio-orc')); so_fala = G('meio-orc', 'fala'); so_op = G('meio-orc', 'opiniao'); quer = so_fala + so_op; oferta_ = ' '.join(povos.oferta('meio-orc'))
+    do_povo = lambda c: [x for x in c['habs'] if 'do povo (meio-orc' in x]; sn = povos._sinal
+    conhece = lambda q: 'eu' in (E['gente'][q].get('lacos') or {}) or q in (p.get('lacos') or {}) or any(m.get('de') == 'eu' for m in E['gente'][q].get('memoria') or [])      # a regra, escrita aqui à parte: um laço, ou uma memória dele
+    R_[f'o pedido ao ESTRANHO (fala.conta): {so_fala}, o "em todo pedido" da oferta, e só ele, na conta e no que vai ao dado'] = (f1['soma'] - f0['soma'] == so_fala == f1['mais'] - f0['mais'] and do_povo(f1) == [f"{sn(so_fala)} do povo (meio-orc: a gente desconfia)"]
+                                                                                                                  and f"{sn(so_fala)} do povo (meio-orc" in fala.diz_conta(E, f1) and f1['opiniao'] == f0['opiniao'] == 0 and f"{sn(so_fala)} em todo pedido" in oferta_ and not conhece('bento'))
+    g1 = com('meio-orc', lambda: fala.conta(E, 'eu', 'grug', 'medio'))
+    R_['entre gente do mesmo povo a desconfiança não pesa (nem a linha do povo aparece), e a oferta diz que o pedido pesa "a gente de outro povo"'] = (g1['soma'] == com(None, lambda: fala.conta(E, 'eu', 'grug', 'medio'))['soma'] and not do_povo(g1)
+                                                                                                                                           and f"{sn(so_fala)} em todo pedido a gente de outro povo" in oferta_ and '(entre os seus, não)' in oferta_)
     k = next(x for x, r in TH.HABILIDADES.items() if 'Me' in r['origens'] and r['teto'] == 'normal'); E['gente']['bento']['habilidades'] = {k: dict(grau=3, marcas=80, origem='uso', desde=1, dia_grau=None, feitos=[])}
-    E['gente']['bento']['memoria'] = [dict(de='eu', o_que='x', peso=TH.ENSINA_OPINIAO['normal'], dia=1)]; real = ato.passa
-    def ensinou():
-        """o Bento aceita ensinar? (para no primeiro bloco de treino: só a porta da opinião interessa)"""
+    kf = next(x for x, r in TH.HABILIDADES.items() if 'Me' in r['origens'] and r['teto'] == 'fraco' and not TH.apelao(x)); nasce(E, 'dora', 'Dora'); E['gente']['dora']['habilidades'] = {kf: dict(grau=3, marcas=80, origem='uso', desde=1, dia_grau=None, feitos=[])}
+    real = ato.passa
+    def ensinou(mestre='bento', k=k):
+        """o mestre aceita ensinar? (para no primeiro bloco de treino: só a porta da opinião interessa)"""
         ato.passa = lambda *a, **q: (_ for _ in ()).throw(_Parou()); bolsa = p['moedas']; p['moedas'] = 0      # (a etapa 310, a parte 7) sem prata: quem ele não estima pagaria a lição
-        try: quieto(habilidade.ensina, E, 'eu', 'bento', k); return True
+        try: quieto(habilidade.ensina, E, 'eu', mestre, k); return True
         except _Parou: return True
         except SystemExit as x: return 'não estima' not in str(x) and str(x)
         finally: ato.passa = real; p['moedas'] = bolsa
+    R_['o ensino de quem NÃO o conhece: a opinião 0 que basta ao humano basta ao meio-orc (não há opinião a descontar)'] = (TH.ENSINA_OPINIAO['fraco'] == 0 and not conhece('dora')
+                                                                                                                 and com(None, lambda: ensinou('dora', kf)) is True and com('meio-orc', lambda: ensinou('dora', kf)) is True)
+    E['gente']['bento']['memoria'] = [dict(de='eu', o_que='x', peso=TH.ENSINA_OPINIAO['normal'], dia=1)]      # daqui em diante o Bento o CONHECE (tem memória dele), e o estima o bastante para ensinar um humano
+    c0, c1 = (com(x, lambda: fala.conta(E, 'eu', 'bento', 'medio')) for x in (None, 'meio-orc'))
+    R_[f'o pedido a quem o CONHECE: {quer} (os {so_fala} de todo pedido e os {so_op} da opinião, cada um na sua linha), e a oferta diz os dois'] = (c1['soma'] - c0['soma'] == quer == c1['mais'] - c0['mais'] and conhece('bento')
+        and do_povo(c1) == [f"{sn(so_fala)} do povo (meio-orc: a gente desconfia)", f"{sn(so_op)} do povo (meio-orc: a opinião de quem o conhece vale menos)"] and all(x in fala.diz_conta(E, c1) for x in do_povo(c1))
+        and c1['opiniao'] == c0['opiniao'] == TH.ENSINA_OPINIAO['normal'] and f"a opinião de quem o conhece vale {-so_op} a menos no pedido e no ensino" in oferta_)
     R_['o ensino: a opinião que basta ao humano não basta ao meio-orc (habilidade.ensina)'] = com(None, ensinou) is True and com('meio-orc', ensinou) is False
     R_['a loja (mercado.compra_vezes e a peça da prateleira)'] = abs(com('meio-orc', lambda: mercado.compra_vezes(E, 'eu')) - com(None, lambda: mercado.compra_vezes(E, 'eu')) - G('meio-orc', 'preco')) < 1e-9 \
         and com('meio-orc', lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) > com(None, lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) and 'a loja desconfia' in com('meio-orc', lambda: '\n'.join(mercado.ver(E, 'eu')))

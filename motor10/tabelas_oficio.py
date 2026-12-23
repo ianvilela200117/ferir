@@ -75,6 +75,10 @@ TEMPO_A_MAIS = 0.5
 def blocos_a_mais(cat): return max(1, math.ceil(blocos(cat) * TEMPO_A_MAIS))      # quantos blocos custa cada uma das duas escolhas (para cima, no mínimo 1)
 def blocos_da_obra(cat, quarto='acaso', capricho=None): return blocos(cat) + blocos_a_mais(cat) * ((quarto == 'paciencia') + bool(capricho))
 VALOR_CD = [80, 120, 160, 204, 260, 324]     # Comum, Incomum, Raro, Épico, Único, Lendário (os quatro dados dão 44 em média, com desvio de 14)
+LENDARIA_ATE = 0.90                          # O TETO DA LENDÁRIA (a revisão do Dia 310): o dado conta sempre. Nenhuma obra de teto Lendário passa desta chance de sair Lendária, seja de quem for:
+                                             # o que a pessoa soma acima da maior soma que cabe aqui não conta naquela obra (oficio.soma_da_lendaria; +296 sem capricho e +292 com ele: os
+                                             # quatro dados têm de dar 28, ou 32). Sem ele o anão com tudo no máximo (+304) tirava a Lendária em 97% (99% com o capricho). As outras categorias não têm teto.
+                                             # É o teto da conta dos QUATRO DADOS: as únicas da peça rubra agem depois deles (unica_oficio.DADOS), por cima, e a mesa diz de quanto para quanto
 VALOR_MATERIA = [0, 20, 40]                  # a matéria: Comum, Incomum, Rara
 VALOR_NUCLEO = {3: 20, 4: 40, 5: 60}         # o núcleo, somado à matéria Rara que a obra leva: a obra inteira vale 60, 80, 100
 VALOR_MARTELO = [1, 3, 5, 7, 9, 11]          # o martelo de forja, pela categoria dele (1 + 2 por categoria)

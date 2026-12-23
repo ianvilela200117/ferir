@@ -44,6 +44,9 @@ O texto para o `REGRAS.md`, o `GUIA_MUNDO.md` e o `MUDANCAS.md`. Quem junta as p
 **O rito e a praga** contam meio atributo (a Conjuração é metade do bônus), e por isso rolam **metade dos dados** (`tabelas.dados_meia`: 50, 1d3 · 60, 1d6 · 80, 2d6). O rito de quebrar vai contra 33 + a força (era 28 sem dado).
 
 **A mesa diz o dado.** A conta que se lê antes de rolar (a caça, a coleta, a fuga, a fala, a estrada) traz os dados e o bônus ("2d20 + 3d6 + 9 contra 32"), com as mesmas parcelas de quem rola; a linha do teste traz o que caiu ("2d6+1d3 (4+2+3)"); a chance mostrada (a fala, a manha) é a exata, com os dados dentro.
+**A mesa e o dado são uma conta só** (a revisão da etapa): o que a mesa mostra somado é o que o dado soma, e por lei do código: na manha, a chance mostrada e o teste rolado leem a mesma função (`manha._a_mais`: o grau, o nó da árvore, o povo, a única, o pé de gato),
+e o grupo anda no passo de quem ROLA pior. Antes, o nó "+2 de manha" entrava na chance da mesa e não no dado (90% mostrados, 85% rolados), e o pé de gato, no dado sem ir à mesa. Na fuga do bicho, o número contra da mesa já traz a sola virada que o dado tira;
+no rastro, a conta do `caca.py ver` já traz o remate da caça do dia. A prova: A MESA E O DADO SOMAM O MESMO (`provas_manha.py`), que compara, teste a teste, a chance da mesa com o que o dado escreveu no turno.
 
 **O número do Mestre** no teste solto (`teste.py ... contra=N`): **23** o fácil, **27** o comum, **31** o difícil, **37** o duro, **43** o quase impossível (a tabela de cima diz o que cada um pede).
 
