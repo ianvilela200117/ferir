@@ -1737,6 +1737,7 @@ def _fecha_rodada(S):
             if g > 0: f['pv'] += g; f['curado'] = f.get('curado', 0) + g; S['dano_r'] -= g / f['pvmax']; diz(S, f"  {f['nome']} se refaz (a Regenera: +{g}: {f['pv']}/{f['pvmax']})"); _conta(S, 'regenera', g)
     if S.get('magia'): magia.fecha_rodada(S)                # a seiva, os prazos que contam em rodadas, o campo de quem caiu, a fase do chefe
     if S.get('hab'): habilidade.fecha_rodada(S)              # (fase 2) a Sanha sem sangue perde metade; a pilha da Mão que Estanca quebra
+    if S.get('ceu'): __import__('ceu').fecha_rodada(S)       # (a equipe, céu) o freio: a neblina abre, o chão pisado vira lama
     for f in S['L']:                                        # (fase 1b) AS FONTES NOVAS DE MEDO testam juntas: um teste por alvo por rodada, contra a maior CD, +1 por fonte a mais (até +2)
         fs = f['medo_fontes']
         if not fs: continue

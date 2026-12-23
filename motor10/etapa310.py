@@ -25,6 +25,7 @@ import estado
 MARCO = 'entrada/310'            # o marco no mundo.oculto: o dia em que a etapa entrou neste save
 FRENTES = ('bancada',)           # os módulos da equipe com `efeitos_entrada(E)` -> [(tipo, efeitos, texto, lugar ou None)], na ordem; o marco de cada um vai no primeiro evento dela.
                                  # O `gera.mundo` (mundo novo do zero) chama os mesmos, no fim: quem entra aqui vale nos dois
+FRENTES += ('ceu',)              # (a equipe, céu) o céu do dia e a magia de improviso: só o marco
 
 
 def das_frentes(E, ap):

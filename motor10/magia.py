@@ -163,6 +163,7 @@ def falta_mao(f, k, fonte=None):
 def custo(f, k):
     if L._jura(f) == 'sangue_feitico': return 0             # (fase 3) a Jura do Sangue no Feitiço paga com o braço
     q = T.FEITICOS[k]['mana'] + (TM.NO_CUSTO if ve(f, 'no') else 0)
+    if f.get('ceu_mana') and trad_de(f, k) == f['ceu_mana'] and q > 1: q -= __import__('tabelas_ceu').MANA_MENOS      # (a equipe, céu) o céu da tradição dele: o feitiço custa menos (nunca abaixo de 1)
     return max(1, q - unica_luta.mana_menos(f, k)) if f.get('unicas') or f.get('uni_mana') else q      # (a parte 10) a mão que gasta menos; o lugar armado que cobra mais
 def acoes(ac): return 1 if ac[0] in ('bebe', 'atira') else TM.ACOES[T.FEITICOS[ac[1]]['grau']]
 
@@ -547,6 +548,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
     (rola de novo, contra ele; o dano devolvido leva a Chama de quem lançou)"""
     sp = TM.FEITICOS[k]; t = sp['tipo']; bon, c, vezes, dom, fm = conj(S, f, k, fonte); bon += TM.FORCADO * forc; conta(S, 'lances')
     if dominio: bon += TE.DOMINIO_CONJ                              # (fase 5b) o Domínio também firma a mão: soma na Conjuração do feitiço que ele solta
+    if S.get('ceu') and sp.get('elem'): bon += __import__('ceu').nao_perde(S, sp)      # (a equipe, céu) o raio corre na água: a chuva não lhe tira a mira
     if fonte is None and f.pop('_sangue', None) and T.FEITICOS[k]['grau'] < 4:      # (fase 3) a Jura do Sangue no Feitiço: o feitiço sai um grau acima no efeito (um dado a mais; o prazo, uma rodada a mais), nunca acima do grau 4
         sp = dict(sp, **({'dado': _um_a_mais(sp['dado'])} if sp.get('dado') else {}), **({'dado_outro': _um_a_mais(sp['dado_outro'])} if sp.get('dado_outro') else {}),
                   **({'dur': sp['dur'] + 1} if isinstance(sp.get('dur'), int) and sp.get('dur', 0) < 90 else {}))
@@ -721,6 +723,7 @@ def empurra(S, f, e, k, sp):
     if sp.get('elem') == 'vento':
         for q, v in list((S.get('campo') or {}).items()):
             if v.get('poe') == 'neblina': acaba_campo(S, q)
+        if S.get('ceu'): __import__('ceu').rajada(S)      # (a equipe, céu) e a neblina do céu também
     n = sp['casas']; dx = (1 if e['x'] > f['x'] else -1 if e['x'] < f['x'] else L.frente(f)) * (1 if n > 0 else -1); q = abs(n) if n > 0 else min(-n, max(0, L.dist(f, e) - 1))
     foi = habilidade._desliza(S, e, dx, q) if habilidade._move(S, f, e) else 0
     L.diz(S, f"    {e['nome']} é {'jogado' if n > 0 else 'arrastado'} {foi} casa{_s(foi)}" if foi else f"    {e['nome']} não sai do lugar")

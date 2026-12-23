@@ -605,6 +605,7 @@ def _le_encontro(E, pid, enc, restam):
         s0 = saida(E['gente'][pid]); L = ['ACHOU A TOCA' + ('. Está ESCURO: a luta terá −4 no golpe e −8 no tiro (o bando vê no escuro).' if enc.get('escuro') else '.'), criaturas.ameaca_toca(E, s0['ermo'], arma=arma, armadura=armadura)]
     else:
         L = [('A PRESA FERIDA, no fim do sangue: ' if enc.get('feridos') else _s(n, 'APARECE: ', 'APARECEM: ') if enc['viu'] == 'caçador' else _s(n, 'APARECE, E VIU VOCÊ: ', 'APARECEM, E VIRAM VOCÊ: ')) + _nome(esp, n) + (' (PV ' + ', '.join(str(f['pv']) for f in enc['feridos']) + ')' if enc.get('feridos') else '') + ('. Está ESCURO: a luta terá −4 no golpe e −8 no tiro.' if enc.get('escuro') else '.'), bichos.ameaca(esp, n=n, arma=arma, armadura=armadura)]
+    L[0] += __import__('ceu').no_encontro(E, pid)           # (a equipe, céu) o céu do bloco em que o bicho apareceu: é nele que a luta vai ser
     if enc['viu'] == 'caçador':
         L.append(f"VOCÊ VIU PRIMEIRO (o rastro passou por {enc['margem']}): se atacar, {_s(n, 'o bicho perde', 'os bichos perdem')} o primeiro turno, e a luta começa {_ou(inis)}."
                  + (f" Terreno: {nv} {_s(nv, 'vantagem', 'vantagens')} à escolha: " + ' · '.join(f'{k} ({v})' for k, v in K.VANTAGEM_DIZ.items()) + '.' if nv else ' Sem vantagem de terreno.'))

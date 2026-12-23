@@ -164,7 +164,8 @@ def _fuga_diz(E, pid):
     return T.atr_diz(p['atributos']['Agilidade'], corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia'))
 
 
-def le(E, pid):
+def le(E, pid): return _le(E, pid) + __import__('ceu').no_encontro(E, pid)      # (a equipe, céu) o céu do bloco em que o bicho (ou o bando) apareceu: é nele que a luta vai ser
+def _le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
     if enc['tipo'] == 'bando':
