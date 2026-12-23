@@ -585,6 +585,10 @@ def ct18(n):
     def troco(q, sem):
         luta.semente(sem); S, f = PL.monta(PL.cena('troco'), 'troco', 2); e = next(x for x in S['L'] if x['lado'] != f['lado']); f['x'], e['x'] = 0, 1; e['pv'] = e['pvmax'] = 90000; f['uni_troco0'] = 0; f['uni_levou'] = ['Outro1'] * q; UL._troco(S, f, 'troco', unica.luta_n(f, 'troco'), 'ordem', alvo=e); return 90000 - e['pv']
     q = [(a, b) for a, b in ((troco(1, s), troco(3, s)) for s in range(24)) if a > 12 and b]; R['o Troco vale o que diz'] = len(q) >= 5 and all(abs(b / a - 1.75 / 1.25) < 0.12 for a, b in q)
+    def pega(g, casa):
+        luta.semente(3); S, f = PL.monta(dict(PL.cena('troco'), deles=['espada', 'espada']), 'troco', g); es = [x for x in S['L'] if x['lado'] != f['lado']]; f['x'], es[0]['x'], es[1]['x'] = 0, 1, casa; f['uni_troco0'] = 0; f['uni_levou'] = ['Outro1'] * 4; S['quieto'] = False; S['log'].clear()
+        UL._troco(S, f, 'troco', unica.luta_n(f, 'troco'), 'ordem', alvo=es[0]); return sum(f"golpeia {e['nome']}" in str(x) for e in es for x in S['log'])
+    R['o Troco pega o segundo homem só na Plena e só ao alcance'] = [pega(0, 1), pega(1, 1), pega(2, 1), pega(2, 5)] == [1, 1, 2, 1]
     # a Rente à Orelha: o amigo inteiro fica na frente; o mais ferido troca de lugar, e só depois do golpe (a haste não bate colada)
     def orelha(pv):
         luta.semente(3); S, f = PL.monta(dict(eu='lança', meus=['espada'], deles=['espada']), 'rente_a_orelha', 2); a, e = next(x for x in S['L'] if x['nome'] == 'Seu2'), next(x for x in S['L'] if x['lado'] != f['lado']); f['x'], a['x'], e['x'] = 0, 1, 2; a['pv'] = int(a['pvmax'] * pv); S['quieto'] = False; S['log'].clear(); UL._golpeia(S, f, 'rente_a_orelha', unica.luta_n(f, 'rente_a_orelha'), [e])

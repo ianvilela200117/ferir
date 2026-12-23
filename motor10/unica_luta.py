@@ -1974,7 +1974,10 @@ def _troco(S, f, k, n, quando, alvo=None, como=None, **x):
     if como == 'junta': _anuncia(S, f, k, [], (f" (junta: {n['acerto']} no acerto)" if n['acerto'] else ' (junta)').replace('-', '−')); _poe(S, f, k, f, 2, dict(acerto=n['acerto'])); f['uni_troco0'] = f.get('uni_troco0', len(f.get('uni_levou') or ())); return 0
     q = _guardou(f, n); _anuncia(S, f, k, [alvo], f' ({q} golpe{_s(q)} guardado{_s(q)})'); f['uni_troco0'] = len(f.get('uni_levou') or ()); _tira(f, k)
     if n['cansaco'] and q >= n['guarda']: f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']
-    L.diz(S, f"    {n['conta']}: {q}"); _golpeia(S, f, k, dict(vezes=_por_conta({x: n[x] for x in ('dano_por_conta', 'dano_teto')}, q)['dano'], acerto=n.get('acerto_depois') or 0, **({'atordoa': n['atordoa']} if n['atordoa'] and q >= n['guarda'] else {})), [alvo]); return 0      # (a equipe, catálogo) o golpe raro que vale vezes: no grupo da TÉCNICA, o que passa de +40% se perdia
+    L.diz(S, f"    {n['conta']}: {q}"); m = dict(vezes=_por_conta({x: n[x] for x in ('dano_por_conta', 'dano_teto')}, q)['dano'], **({'atordoa': n['atordoa']} if n['atordoa'] and q >= n['guarda'] else {}))      # (a equipe, catálogo) o golpe raro que vale vezes: no grupo da TÉCNICA, o que passa de +40% se perdia
+    _golpeia(S, f, k, m, [alvo]); w = L.arma_de(S, f); g = next((e for e in L.inimigos(S, f) if e is not alvo and L.dist(f, e) <= max(1, w['alcance'])), None) if n['golpes'] > 1 and not w['distancia'] else None
+    if g and f['estado'] == 'pe' and not S['fim']: L.diz(S, f"    e o mesmo braço pega {g['nome']}"); _golpeia(S, f, k, dict(vezes=m['vezes']), [g])      # (a equipe, catálogo) na Plena, o segundo homem ao alcance (a cabeça que ele sacode é a do alvo)
+    return 0
 
 
 def _guardou(f, n): return min(n['guarda'], len(f.get('uni_levou') or ()) - f.get('uni_troco0', 0))
