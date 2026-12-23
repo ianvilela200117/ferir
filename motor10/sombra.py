@@ -37,10 +37,10 @@ def na_boca(E, pid, R, inicio=None):
     dele. O `inicio=` que ele escreveu e a passagem não usa (ela começa sempre perto) vira aviso, em vez de sumir calado"""
     if R.get('fase') != 'luta': return R
     import luta
-    S = json.load(open(R['luta'], encoding='utf-8')); era = luta.situacao(S); eu = E['gente'][pid]['nome']
+    S = json.load(open(R['luta'], encoding='utf-8')); eu = E['gente'][pid]['nome']; t = R['texto']; i, j = t.find('RODADA '), t.rfind('\nSiga com ')
     S['boca'] = True; S['ordens']['grupo'] = 'segurar'; S['ordens'].setdefault(eu, dict(acao='segurar', alvo=None)); luta.salva(S, R['luta'])
     aviso = f"A PASSAGEM MANDA: na boca a luta começa perto (o `inicio={inicio}` não vale com ela).\n" if inicio and inicio != 'perto' else ''
-    R['texto'] = aviso + R['texto'].replace(era, luta.situacao(S), 1); return R
+    nova = luta.situacao(S); R['texto'] = aviso + (t[:i] + nova + t[j:] if 0 <= i < j else t + '\n' + nova); return R      # o quadro que já estava escrito dá lugar ao de quem segura (sem achá-lo, os dois saem, e o novo por último)
 
 
 def segura_a_boca(S, f):

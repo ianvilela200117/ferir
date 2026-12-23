@@ -15,6 +15,7 @@ SO11 O MACACO: atos ao acaso, na masmorra e na vila: cada um acontece ou recusa 
 Uso: python3 provas_sombra.py [N]      (N: quantas rolagens e vidas; sem ele, 120)
 """
 import contextlib, copy, io, json, os, random, re, sys
+os.environ.setdefault('MOTOR10_SEM_LEITURA', '1')      # (com a frente LEITURA no motor, cada tela ensaia a luta e custa meio segundo: o banco anda sem ela, e a SO1 a liga para olhar a tela da boca)
 import tabelas as T, tabelas_mundo as M, tabelas_manha as TM, tabelas_sombra as TS, tabelas_masmorra as K
 import estado, ato, manha, gente, sombra, teste, luta, turno
 import masmorra as MS
@@ -23,6 +24,14 @@ import provas_masmorra as PMA
 
 def quieto(f, *a, **k):
     with contextlib.redirect_stdout(io.StringIO()): return f(*a, **k)
+@contextlib.contextmanager
+def lendo():
+    """com a leitura da luta (a equipe, leitura) ligada, se o motor a tem"""
+    try: import leitura
+    except ImportError: yield False; return
+    era = leitura.LIGADA; leitura.LIGADA = True
+    try: yield True
+    finally: leitura.LIGADA = era
 def recusa(f, *a, **k):
     try: quieto(f, *a, **k)
     except SystemExit as e: return str(e) or 'recusado'
@@ -141,7 +150,8 @@ def recua_com(tras, i, ordem='recuar', frente='espada', mexe=None):
 def so1(n):
     R = {}; k = max(4, n // 15)
     with PMA.pasta():
-        E = cena(); r = quieto(MS.atacar, E, 'eu', 'colado', True); S = aberta(E); O = S['ordens']
+        with lendo(): E = cena(); r = quieto(MS.atacar, E, 'eu', 'colado', True); S = aberta(E); O = S['ordens']; q = quieto(luta.situacao, S)
+        R['a tela da boca é uma só, e é a da luta guardada'] = [r['texto'].count(x) for x in ('A LUTA ABRE', 'RODADA ', 'PAROU PORQUE', 'NA BOCA: ', 'Siga com `masmorra.py luta')] == [1] * 5 and q in r['texto']
         R['abre com todos segurando, o Maro também, e a tela diz as palavras'] = S.get('boca') and O['grupo'] == 'segurar' and O['Maro']['acao'] == 'segurar' and 'NA BOCA: ' in r['texto'] and '`grupo: atacar`' in r['texto'] and '`Maro: atacar`' in r['texto']
         R['o `inicio=` que a passagem não usa vira aviso'] = 'A PASSAGEM MANDA' in r['texto'] and min(f['x'] for f in S['L'] if f['lado'] == 'B') == T.INICIO['perto']
         R['sem o `inicio=`, sem aviso'] = 'A PASSAGEM MANDA' not in quieto(MS.atacar, cena(), 'eu', None, True)['texto']
