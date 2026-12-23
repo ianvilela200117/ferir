@@ -307,7 +307,7 @@ def _frase(f, v):
     import unica
     if f == '': return ''
     num = _num(v); virg = lambda t: t.replace('.', ',').replace('-', '−'); ps = [V.PARTES.get(x, str(x)) for x in (v if isinstance(v, (list, tuple)) else [v])]; t = ' e '.join([', '.join(ps[:-1])] + ps[-1:] if len(ps) > 1 else ps)
-    for c, x in (('{+p}', f'{round(100 * v, 1):+g}' if num else t), ('{+}', f'{v:+g}' if num else t), ('{p}', unica._pc(abs(v)) if num else t), ('{n}', f'{abs(v):g}' if num else t), ('{a}', 'ação' if num and abs(v) == 1 else 'ações'), ('{s}', '' if num and abs(v) == 1 else 's'),
+    for c, x in (('{+p}', f'{round(100 * v, 1):+g}' if num else t), ('{+}', f'{v:+g}' if num else t), ('{p}', unica._pc(abs(v)) if num else t), ('{n}', f'{abs(v):g}' if num else t), ('{a}', 'ação' if num and abs(v) == 1 else 'ações'), ('{s}', '' if num and abs(v) < 2 else 's'),
                  ('{c}', V.CATEGORIAS[v - 1] if isinstance(v, int) and 1 <= v <= len(V.CATEGORIAS) else str(v)), ('{t}', t)): f = f.replace(c, virg(x) if c in ('{+p}', '{+}', '{n}') else x)
     return f
 
@@ -324,8 +324,9 @@ def palavras(n, s):
         if k == 'chance' and v and n.get('chance_de'): out.append(f"{unica._pc(v)}% de chance: {n['chance_de']}"); continue
         f = V.FRASE_NELA.get((s, k), V.FRASE.get(k)) if not (k == 'reduz' and v == 1) else 'o golpe não chega'
         if v == V.SEM_FIM and k in V.FRASE_FIM: t = V.FRASE_FIM[k]
+        elif v == 0 and _num(v) and k in V.FRASE_ZERO: t = V.FRASE_ZERO[k]
         elif f is None or v == V.SEM_FIM: t = unica.numeros_dizem({k: v})
-        else: t = _frase(f, v) if v not in (0, None, [], '', 0.0) else ''
+        else: t = _frase(f, v).replace('lê e ', 'lê também ') if v not in (0, None, [], '', 0.0) else ''      # (a Pedra que Conta diz a mais de cada degrau: "e se há armadilha")
         if t: out.append(t)
     return ' · '.join(out)
 
