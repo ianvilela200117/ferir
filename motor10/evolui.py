@@ -18,6 +18,7 @@ da entrada no mundo (`vale`), nada se pergunta e ninguém do mundo tem jeito.
   python3 evolui.py volta CHAVE com=PID [blocos=N]    desfaz o jeito com um mestre da técnica: 10 blocos de treino juntos, uma vez na vida; no fim, a pergunta abre de novo
   python3 evolui.py tranca CHAVE CHAVE        abre de novo a pergunta da trança (as três lutas ganhas continuam a valer)
   python3 evolui.py treina [blocos=N]         o treino da trança: 10 blocos; no último, ela nasce
+  python3 evolui.py nome "..."                troca o nome da trança que está em treino (a que já nasceu tem o dela para sempre)
   python3 evolui.py entrada                   a entrada desta frente num save que ainda não a tem (o `etapa310.py entrada` já a chama)
 """
 import sys, re, math, functools, contextlib
@@ -347,8 +348,9 @@ def verbo_pendor(E, p, k, r, val, ef, tipo):
 
 # ---------- o caderno do turno: a pergunta abre sozinha, e a resposta se cumpre com um comando ----------
 def faltam(p):
-    """as técnicas do personagem que chegaram ao Adepto e ainda não têm jeito, na ordem em que ele as aprendeu"""
-    return [k for k, r in (p.get('habilidades') or {}).items() if isinstance(r, dict) and _HB().grau_de(r) >= V.GRAU and not r.get('pendor') and par(k)]
+    """as técnicas do personagem que chegaram ao Adepto e ainda não têm jeito, na ordem em que ele as aprendeu (a que já está em treino de trança não pergunta: ela vai sumir)"""
+    vai = ((p.get('marca') or {}).get('tranca') or {}).get('de') or ()
+    return [k for k, r in (p.get('habilidades') or {}).items() if isinstance(r, dict) and _HB().grau_de(r) >= V.GRAU and not r.get('pendor') and par(k) and k not in vai]
 
 
 def _do_jogador(E, pid):
@@ -379,14 +381,24 @@ def no_caderno(E, pid):
     return out + _oferece(E, pid)
 
 
-def no_fecho(E):
-    """(turno.fecha) as perguntas daqui que já não valem saem (quem morreu, a técnica esquecida, o jeito dado de viva voz), e as que faltam entram: a técnica que subiu pela árvore, pela classe ou pela mão do Mestre"""
-    import estado
-    pid = estado.eu(E); p = _do_jogador(E, pid) if pid else None; t = E['turno']
-    f = set(faltam(p)) if p and vale(E) else set()
+def _limpa(E, pid):
+    """as perguntas daqui que já não valem saem do caderno: quem morreu, a técnica esquecida ou que virou trança, o jeito dado de viva voz"""
+    p = _do_jogador(E, pid) if pid else None; f = set(faltam(p)) if p and vale(E) else set()
     fica = lambda m: p and m.get('pid') == pid and (m.get('k') in f if m.get('tipo') == 'pendor' else recusa_tranca(p, *m['de']) is None)
-    t['perguntas'] = [q for q in t['perguntas'] if not isinstance(q.get('evolui'), dict) or fica(q['evolui'])]
-    return no_caderno(E, pid) if p else []
+    E['turno']['perguntas'] = [q for q in E['turno']['perguntas'] if not isinstance(q.get('evolui'), dict) or fica(q['evolui'])]
+    return p
+
+
+def no_fecho(E):
+    """(turno.fecha) as perguntas daqui que já não valem saem, e as que faltam entram: a técnica que subiu pela árvore, pela classe ou pela mão do Mestre"""
+    import estado
+    pid = estado.eu(E); return no_caderno(E, pid) if _limpa(E, pid) else []
+
+
+def _vez(blocos, falta):
+    """quantos blocos agora: os que o comando disse, 2 se não disse, e nunca mais do que faltam"""
+    if blocos is not None and not str(blocos).isdigit(): sys.exit(f'blocos=N: um número de blocos (veio "{blocos}")')
+    return max(1, min(int(blocos) if blocos else 2, falta))
 
 
 def manda(E):
@@ -450,7 +462,7 @@ def volta(E, pid, k, mestre, blocos=None):
     if HB.grau_de((o.get('habilidades') or {}).get(k)) < V.VOLTA_MESTRE: sys.exit(f"{o['nome']} não tem {HB.nome(k)} no {H.GRAUS[V.VOLTA_MESTRE]}: só um mestre dela desfaz o jeito")
     nao, preco, _ = HB.ensino_conta(E, pid, mestre, k)
     if nao: sys.exit(nao)
-    t = m.get('pendor_treino') or {}; feito = t.get('n', 0) if (t.get('chave'), t.get('mestre')) == (k, mestre) else 0; vez = max(1, min(int(blocos) if blocos else 2, V.VOLTA_BLOCOS - feito)); parou = None
+    t = m.get('pendor_treino') or {}; feito = t.get('n', 0) if (t.get('chave'), t.get('mestre')) == (k, mestre) else 0; vez = _vez(blocos, V.VOLTA_BLOCOS - feito); parou = None
     if preco:
         cabe = M.JORNADA - ato.jornada(E, mestre)
         if cabe < 1: sys.exit(f"{o['nome']} já deu a jornada de hoje ({M.JORNADA} blocos pagos): treina de novo amanhã")
@@ -670,12 +682,23 @@ def nomes(E, p, k1, k2):
     return [n for n in dict.fromkeys(todos) if nome_ruim(E, n) is None]
 
 
-def _artigo(palavra):
-    """o artigo que falta, deduzido da primeira palavra: "a Ventania", "o Trovão", "a Canção", "o Fantasma" (o jogador sempre pode dizê-lo ele mesmo)"""
-    x = _liso(palavra)
-    if x in V.NOME_ELA: return 'a'
-    if x in V.NOME_ELE: return 'o'
-    return 'a' if x.endswith(('a', 'ade', 'gem', 'ice', 'tude')) or str(palavra).lower().endswith(('ção', 'são', 'ã')) else 'o'
+def _um_so(x):
+    """a palavra no singular (flores: flor; luzes: luz; canções: canção; punhais: punhal), só para saber o artigo; e se ela estava no plural"""
+    if len(x) < 3 or not x.endswith('s') or _liso(x) in V.NOME_SINGULAR_S or x.endswith('ês'): return x, False
+    if x in V.NOME_UM: return V.NOME_UM[x], True
+    for fim, um in (('ões', 'ão'), ('ães', 'ão'), ('ãos', 'ão'), ('ais', 'al'), ('éis', 'el'), ('óis', 'ol'), ('uis', 'ul'), ('ens', 'em'), ('ins', 'im'), ('uns', 'um'), ('ons', 'om'), ('res', 'r'), ('zes', 'z')):
+        if x.endswith(fim) and not (fim == 'res' and _liso(x[:-1]) in V.NOME_ELA): return x[:-len(fim)] + um, True
+    return x[:-1], True
+
+
+def _artigo(ps):
+    """o artigo que falta, deduzido das primeiras palavras: "a Ventania", "o Trovão", "as Garras do Lobo", "os Mil Cortes", "o Quebra-Ossos" (o jogador sempre pode dizê-lo ele mesmo)"""
+    x = ps[0].lower(); conta = _liso(x) in V.NOME_CONTA
+    if conta and V.NOME_CONTA[_liso(x)]: return V.NOME_CONTA[_liso(x)]
+    if conta and len(ps) > 1: x = ps[1].lower()
+    if '-' in x and _liso(x.split('-')[0]) in V.NOME_VERBO: return 'o'
+    x, muitos = _um_so(x.split('-')[0]); r = _liso(x)
+    ela = r in V.NOME_ELA or r not in V.NOME_ELE and (r.endswith(V.NOME_ELA_FIM) or x.endswith(V.NOME_ELA_FIM_TIL)); return ('a' if ela else 'o') + ('s' if muitos or conta else '')
 
 
 def arruma_nome(txt):
@@ -683,7 +706,7 @@ def arruma_nome(txt):
     n = re.sub(r'\s+', ' ', re.sub(r'["“”«»`.!]', ' ', str(txt))).strip().strip("'"); n = re.sub(r'^(?:o nome (?:é|e|dela é)|com o nome|chama(?:-se|r)?|pode ser|quero|vai ser|trançar|trancar)\s*:?\s*', '', n, flags=re.I).strip()
     if not n: return n
     ps = n.split(' ')
-    if ps[0].lower() not in ('o', 'a', 'os', 'as') or len(ps) == 1: ps = [_artigo(ps[0])] + ps
+    if ps[0].lower() not in ('o', 'a', 'os', 'as') or len(ps) == 1: ps = [_artigo(ps)] + ps
     return ps[0].lower() + ' ' + ' '.join(x.lower() if x.lower() in ('de', 'da', 'do', 'das', 'dos', 'e', 'que', 'na', 'no', 'nas', 'nos', 'com', 'sem', 'por', 'para', 'a', 'o', 'à', 'ao') and i else x[:1].upper() + (x[1:].lower() if len(x) > 1 and x.isupper() else x[1:]) for i, x in enumerate(ps[1:]))
 
 
@@ -842,11 +865,21 @@ def _cumpre_tranca(E, r, nome=None):
     if x is None or not nome and re.match(r'(?:ainda\s+)?n[ãa]o\b', str(x).strip(), flags=re.I):
         n = ((p.get('marca') or {}).get('pares') or {}).get(f'{k1}+{k2}', 0); ja = dict((p.get('marca') or {}).get('pares_nao') or {}, **{f'{k1}+{k2}': n})
         estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.pares_nao', 'poe', ja]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} ainda não trança {HB.nome(k1)} com {HB.nome(k2)}")
-        return f"{HB.Nome(k1)} e {HB.nome(k2)} seguem cada um por si (a pergunta volta depois de mais {V.TRANCA_DE_NOVO} lutas ganhas com {_os2(k1, k2)}, ou quando ele quiser: `evolui.py tranca {k1} {k2}`)."
+        return f"{HB.Nome(k1)} e {HB.nome(k2)} seguem cada um por si (a pergunta volta depois de mais {V.TRANCA_DE_NOVO} lutas ganhas com {_os2(k1, k2)}, ou quando ele quiser: `python3 evolui.py tranca {k1} {k2}`)."
     nm = arruma_nome(x); e = nome_ruim(E, nm) or recusa_tranca(p, k1, k2)
     if e: sys.exit(f'{e}. Nada foi gravado: `python3 evolui.py cumpre nome="OUTRO NOME"` (ou `nome=nao`, para ainda não)')
     estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.tranca', 'poe', dict(de=[k1, k2], nome=nm, n=0)]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} começa a trançar {HB.nome(k1)} com {HB.nome(k2)}: {nm}")
-    return f"A TRANÇA COMEÇA: {nm}, {HB.de(k1)} com {HB.nome(k2)}. Faltam {V.TRANCA_BLOCOS} blocos de treino (`python3 evolui.py treina`); até lá, {_os2(k1, k2)} seguem como são."
+    return f"A TRANÇA COMEÇA: {nm}, {HB.de(k1)} com {HB.nome(k2)}. Faltam {V.TRANCA_BLOCOS} blocos de treino (`python3 evolui.py treina`); até lá, {_os2(k1, k2)} seguem como são, e o nome ainda se troca (`python3 evolui.py nome \"...\"`)."
+
+
+def troca_nome(E, pid, txt):
+    """o nome da trança em treino se troca até ela nascer (e nunca mais)"""
+    import estado
+    p = E['gente'][pid]; t = (p.get('marca') or {}).get('tranca')
+    if not isinstance(t, dict): sys.exit(f"{p['nome']} não tem trança em treino: o nome da que já nasceu é para sempre")
+    nm = arruma_nome(txt); e = nome_ruim(E, nm)
+    if e: sys.exit(f'{e}. O nome segue o de antes: {t["nome"]}')
+    estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.tranca', 'poe', dict(t, nome=nm)]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} troca o nome da trança: {t['nome']} vira {nm}"); return f"O nome da trança é {nm} (era {t['nome']})."
 
 
 def treina(E, pid, blocos=None):
@@ -858,13 +891,14 @@ def treina(E, pid, blocos=None):
     if e:
         estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.tranca', 'poe', None]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} larga a trança: {e}")
         return f"A TRANÇA NÃO FECHA MAIS: {e}. O treino dela se perdeu."
-    feito = t.get('n', 0); vez = max(1, min(int(blocos) if blocos else 2, V.TRANCA_BLOCOS - feito)); g = min(HB.grau_de(p['habilidades'][k]) for k in (k1, k2)); velhos = (HB.nome(k1), HB.nome(k2))
+    feito = t.get('n', 0); vez = _vez(blocos, V.TRANCA_BLOCOS - feito); g = min(HB.grau_de(p['habilidades'][k]) for k in (k1, k2)); velhos = (HB.nome(k1), HB.nome(k2))
     def a_mais(i):
         n_ = feito + i + 1
         return [['pessoa', pid, 'marca.tranca', 'poe', None], ['pessoa', pid, 'tranca', 'faz', dict(nome=t['nome'], de=[k1, k2])]] if n_ >= V.TRANCA_BLOCOS else [['pessoa', pid, 'marca.tranca', 'poe', dict(t, n=n_)]]
     nb, pq = ato.passa(E, pid, vez, 'habilidade', esforco='pesado', mais=a_mais, texto=f"{p['nome']} treina {t['nome']}", uso='estudo')
     fim = feito + nb >= V.TRANCA_BLOCOS
     if not fim: return f"{t['nome'][:1].upper()}{t['nome'][1:]}: {feito + nb} de {V.TRANCA_BLOCOS} blocos de treino." + (f' PAROU: {pq}' if pq else '')
+    _limpa(E, pid)
     return (f"★ NASCE UMA TÉCNICA SUA: {t['nome'].upper()} ({H.GRAUS[HB.grau_de(E['gente'][pid]['habilidades'][ch])]}): {faz_diz(ch, g)}. {velhos[0][:1].upper()}{velhos[0][1:]} e {velhos[1]} se foram para sempre; sobra uma vaga. "
             f"Na luta: `fazer {H.HABILIDADES[ch]['ordem']}`. Guarde o segredo: quem a levar {V.TRANCA_COPIA} vezes numa luta e sair vivo pega o jeito dela." + (f' PAROU: {pq}' if pq else ''))
 
@@ -936,7 +970,7 @@ def entrada(E):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     a = sys.argv[1:]
-    if not a or a[0] not in ('ver', 'cumpre', 'pendor', 'volta', 'tranca', 'treina', 'entrada'): print(__doc__); sys.exit()
+    if not a or a[0] not in ('ver', 'cumpre', 'pendor', 'volta', 'tranca', 'treina', 'nome', 'entrada'): print(__doc__); sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]; E_ = estado.carrega()
     if pos[0] == 'entrada': t_ = entrada(E_); estado.grava(E_); print(t_); sys.exit()
@@ -946,6 +980,7 @@ if __name__ == '__main__':
     if pos[0] == 'cumpre' and len(pos) == 1: t_ = cumpre(E_, op.get('nome'))
     elif pos[0] == 'treina' and len(pos) == 1: t_ = treina(E_, pid_, op.get('blocos'))
     elif pos[0] == 'tranca' and len(pos) == 3: t_ = pede_tranca(E_, pid_, pos[1], pos[2])
+    elif pos[0] == 'nome' and len(pos) >= 2: t_ = troca_nome(E_, pid_, ' '.join(pos[1:]))
     elif pos[0] == 'pendor' and len(pos) >= 3:
         t_ = escolhe(E_, pid_, ' '.join(pos[1:-1]), pos[-1]); k_ = H.chave(' '.join(pos[1:-1]))
         for r_ in _por_cumprir(E_):

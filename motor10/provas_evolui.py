@@ -329,6 +329,7 @@ def ev9():
     E2 = copy.deepcopy(E); quieto(turno.responde, E2, f"{q['n']}c"); t = quieto(EV.cumpre, E2); quieto(HB.sobe, E2, pid); R['"ainda não" guarda as duas'] = 'seguem cada um por si' in t and not perguntas(E2, 'tranca') and 'corte_brasa' in E2['gente'][pid]['habilidades']
     _ganha(E2, pid, us, V.TRANCA_DE_NOVO - 1); quieto(HB.sobe, E2, pid); cedo = not perguntas(E2, 'tranca'); _ganha(E2, pid, us); quieto(HB.sobe, E2, pid); R['e a pergunta volta depois de mais cinco'] = cedo and len(perguntas(E2, 'tranca')) == 1; E2['turno']['perguntas'] = []; R['ou quando ele pede'] = 'pergunta' in quieto(EV.pede_tranca, E2, pid, 'passo fantasma', 'corte de brasa')
     quieto(turno.livre, E, q['n'], 'Mordida da Raposa'); R['o turno não fecha por cumprir'] = 'evolui.py cumpre' in ' '.join(EV.recusa_fecha(E)); t = quieto(EV.cumpre, E); R['o nome é o dele'] = 'a Mordida da Raposa' in t and E['gente'][pid]['marca']['tranca'] == dict(de=['corte_brasa', 'passo_fantasma'], nome='a Mordida da Raposa', n=0)
+    E3 = copy.deepcopy(E); [E3['gente'][pid]['habilidades'][k].pop('pendor') for k in ('corte_brasa', 'passo_fantasma')]; quieto(EV.no_fecho, E3); R['a que está em treino não pergunta jeito'] = not perguntas(E3); R['blocos torto é recusado'] = 'um número de blocos' in (recusa(EV.treina, E3, pid, 'dois') or '')
     R['a mesa lembra o treino'] = len(EV.voce(E)) == 1 and 'evolui.py treina' in EV.voce(E)[0]; R['até lá, as duas seguem na mão'] = {'corte_brasa', 'passo_fantasma'} <= set(E['gente'][pid]['habilidades']); h0 = estado.agora(E); m0 = prata(E)
     for i in range(5): descansa(E, pid); t = quieto(EV.treina, E, pid)
     hb = E['gente'][pid]['habilidades']; ch = 'tr_corte_brasa_passo_fantasma_' + pid; R['dez blocos de treino, e ela nasce'] = 'NASCE UMA TÉCNICA SUA: A MORDIDA DA RAPOSA' in t and estado.agora(E) - h0 >= 10; R['as duas somem, e sobra uma vaga'] = set(hb) == {ch, 'riposta'}; R['a prata é a mesma'] = prata(E) == m0
@@ -374,8 +375,13 @@ def ev10():
     E['gente'][pid]['habilidades']['corte_brasa'].pop('classe'); R['a que voltou por fora é apontada'] = any('ainda está na mão' in x for x in EV.erros(E['gente'][pid])); return _fim('EV10 AS RECUSAS DA TRANÇA', R)
 
 
+ARTIGOS = """o Coice|a Foice|o Trovão|as Garras do Lobo|os Mil Cortes|as Sete Quedas|as Duas Luas|os Três Irmãos|o Quebra-Ossos|as Mãos de Ferro|a Pele do Urso|as Canções de Aço|os Punhais Cegos|as Luzes Frias|as Flores de Sangue|o Dente da Serpente|a Vontade de Ferro|a Tempestade
+a Escuridão|o Fantasma|a Guarda do Lobo|as Nuvens Negras|a Coragem do Bode|o Bote da Cobra|a Haste Partida|a Cicatriz|o Nariz do Diabo|a Metamorfose|o Pé Leve|as Torres Caídas|os Mares|as Árvores|o Arco-Íris|a Íris|o Beija-Flor|a Estrela-Cadente|a Morte Certa|o Norte
+o Último Suspiro|o Português|a Lei do Mais Forte|a Nau dos Loucos|a Razão|os Dragões|a Mansidão|o Leão|o Relâmpago|a Fênix|o Tigre|a Arte da Fuga""".replace('\n', '|').split('|')      # o nome sem o artigo tem de achar este
+
+
 def ev11():
-    R = {}; E, pid = mundo(True); p = E['gente'][pid]
+    R = {}; E, pid = mundo(True); p = E['gente'][pid]; mal = [f'{n} saiu {x}' for n in ARTIGOS if (x := EV.arruma_nome(n.split(' ', 1)[1])) != n]; R[f'o artigo de {len(ARTIGOS)} nomes' + (f': {mal[:4]}' if mal else '')] = not mal
     for a, b in EV.pares():
         ns = EV.nomes(E, p, a, b); mal = []
         for nm in ns[:2]:
@@ -388,7 +394,9 @@ def ev11():
     for x, y in (('corte de brasa', 'já há uma técnica'), ('Bola de fogo', 'já é um feitiço'), ('passo em falso', 'ordens da luta'), ('Fúria 3', 'só de letras'), ('X', '3 a 30 letras'), ('Convite ao baile', 'habilidade de classe'), ('o Fecho', 'ordens da luta')): R[f'"{x}" é recusado com o porquê'] = y in (EV.nome_ruim(E, EV.arruma_nome(x)) or '')
     E['gente'][pid]['habilidades'] = {k: reg(2) for k in ('corte_brasa', 'passo_fantasma')}; E['gente'][pid].setdefault('marca', {})['pares'] = {'corte_brasa+passo_fantasma': 3}; quieto(HB.sobe, E, pid); EV.E = None
     for k in ('corte_brasa', 'passo_fantasma'): quieto(EV.escolhe, E, pid, k, 'a')
-    quieto(EV.no_fecho, E); q = perguntas(E, 'tranca')[0]; quieto(turno.livre, E, q['n'], 'Corte de Brasa'); t = recusa(EV.cumpre, E) or ''; R['o nome que não serve não trava: diz o comando que troca'] = 'Nada foi gravado' in t and 'cumpre nome=' in t; R['e o outro nome entra'] = 'a Raposa Velha' in quieto(EV.cumpre, E, 'raposa velha'); return _fim('EV11 OS NOMES', R)
+    quieto(EV.no_fecho, E); q = perguntas(E, 'tranca')[0]; quieto(turno.livre, E, q['n'], 'Corte de Brasa'); t = recusa(EV.cumpre, E) or ''; R['o nome que não serve não trava: diz o comando que troca'] = 'Nada foi gravado' in t and 'cumpre nome=' in t; R['e o outro nome entra'] = 'a Raposa Velha' in quieto(EV.cumpre, E, 'raposa velha')
+    R['em treino, o nome ainda se troca'] = 'o Coice da Mula' in quieto(EV.troca_nome, E, pid, 'coice da mula') and E['gente'][pid]['marca']['tranca'] == dict(de=['corte_brasa', 'passo_fantasma'], nome='o Coice da Mula', n=0) and 'segue o de antes' in (recusa(EV.troca_nome, E, pid, 'bola de fogo') or '')
+    return _fim('EV11 OS NOMES', R)
 
 
 def ev12():

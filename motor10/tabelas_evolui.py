@@ -75,9 +75,18 @@ TRACO = dict(tranco=('o Trovão', 'que Cala'), prende=('a Raiz', 'que Prende'), 
              cega=('a Névoa', 'que Cega'), planta=('a Garça', 'que Espera'), area=('o Vendaval', 'que Gira'), casa=('o Granizo', 'que Chove'), ponta=('o Espinheiro', 'que Espera'), golpes=('o Enxame', 'que Repete'),
              longe=('a Víbora', 'que Alcança'), certo=('o Falcão', 'que Não Erra'))      # o que mais se vê numa técnica: (o nome, o jeito dele). A trança oferece o nome de uma com o jeito da outra: "a Raposa que Queima"
 INVARIAVEL = ('fantasma', 'andando', 'firme', 'ruim')
-NOME_ELA = ('mao', 'luz', 'cruz', 'voz', 'foz', 'paz', 'flor', 'dor', 'cor', 'noite', 'morte', 'neve', 'nave', 'serpente', 'corrente', 'semente', 'torrente', 'enchente', 'fome', 'sede', 'febre', 'peste', 'foice', 'ponte', 'fonte',
-            'torre', 'arvore', 'tarde', 'sorte', 'chave', 'lebre', 'mare', 'lei', 'fe', 'raiz', 'sangue-frio')      # a primeira palavra do nome que pede "a" sem acabar em a (para quem escreve o nome sem o artigo)
-NOME_ELE = ('fantasma', 'cometa', 'planeta', 'dia', 'mapa', 'clima', 'poeta', 'drama', 'guarda', 'eclipse')      # e a que acaba em a e pede "o"
+# O ARTIGO que falta no nome do jogador, deduzido da primeira palavra ("Ventania" é a Ventania, "Coice" é o Coice): pede "a" a que acaba num destes, ou está na lista; o resto pede "o"
+NOME_ELA_FIM = ('a', 'ade', 'gem', 'tude', 'idao', 'triz', 'ose')
+NOME_ELA_FIM_TIL = ('ção', 'são', 'ã', 'gião')      # (com o til, que a comparação sem acento perderia)
+NOME_ELA = tuple("""mao luz cruz voz foz paz noz tez vez raiz perdiz rapidez solidez surdez mudez flor dor cor mulher colher noite morte sorte arte parte neve nave ave trave chave clave serpente corrente semente torrente
+    enchente vertente nascente mente gente frente lente fonte ponte haste veste hoste peste fome sede rede parede sebe plebe febre lebre torre arvore foice face esfinge falange pele prole estirpe tarde mare re rale chamine lei grei
+    fe mo enxo nau tribo cal moral espiral catedral vestal nuvem ordem desordem legiao uniao reuniao rebeliao paixao razao questao gestao combustao saude fase base frase crise tosse posse elipse iris fenix""".split())      # as que pedem "a" sem o fim o dizer
+NOME_ELE = tuple("""fantasma cometa planeta dia mapa clima poeta drama tema lema poema enigma emblema dilema esquema sistema prisma miasma estigma cataclisma trauma aroma magma diadema carisma tapa samba puma gorila pirata monarca patriarca
+    profeta delta abade confrade""".split())      # as que acabam como as de "a", e pedem "o"
+NOME_VERBO = tuple('quebra mata corta racha fura arranca beija tira saca pega passa para porta espanta papa bate rompe vira troca trava abre fecha tranca risca limpa parte arrasta derruba segura rasga salta caça busca guarda come morde'.split())      # Quebra-Ossos, Fura-Couro: o composto de verbo pede "o"
+NOME_CONTA = dict(dois=None, duas='as', tres=None, quatro=None, cinco=None, seis=None, sete=None, oito=None, nove=None, dez=None, cem=None, mil=None)      # o número na frente: o artigo é o da palavra de depois, no plural (os Mil Cortes, as Sete Quedas)
+NOME_UM = dict(mares='mar')       # o plural que se confunde (os mares, e não as marés)
+NOME_SINGULAR_S = tuple('tenis lapis iris virus oasis atlas deus jesus zeus gas as cais mais mes reves vies arnes pires adeus onus arco-iris'.split())      # acabam em s e são um só
 NOME_FRACO = ('de Luta',); NOME_FEIO = ('a Flecha de Setas', 'o Passo Fundo')      # o resto de nome que nada diz, e as junções que o motor não oferece
 NOME_PALAVRAS = 5; NOME_LETRAS = (3, 30)
 NOME_NAO = ('em', 'casa', 'sempre', 'fecho', 'remate', 'agressiva', 'defensiva', 'bigorna', 'trunfo', 'grupo', 'todos')      # palavras que as ordens da luta já usam
