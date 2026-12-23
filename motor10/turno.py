@@ -223,13 +223,14 @@ def responde(E, codigos):
         pares.append((int(num), letra))
     if len({n for n, _ in pares}) != len(pares): sys.exit('a mesma pergunta foi respondida duas vezes. Nada foi marcado.')
     for n, letra in pares:
-        q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **({'cria': q['cria']} if q.get('cria') else {})))
+        q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **({'cria': q['cria']} if q.get('cria') else {}), **({'caixa': q['caixa']} if q.get('caixa') else {})))
     for r in t['respondidas'][-len(pares):]: r.update({'evolui': dict(abertas[r['n']]['evolui'])} if abertas[r['n']].get('evolui') else {})      # (a equipe, evolui) a pergunta da técnica leva à resposta a marca do que cumprir
     t['perguntas'] = [q for q in t['perguntas'] if q['n'] not in {n for n, _ in pares}]
     if any(abertas[n].get('cria') in ('berco', 'build') for n, _ in pares): import cria; cria.respondeu(E)      # (a etapa do Dia 310) dito o berço, a pergunta da build mostra as três dele; dita a build, a resposta guarda o nome dela
     import leva_magia; licoes = leva_magia.respondeu(E, pares, abertas)      # (a equipe, MAGIA) a letra da última lição já a aplica: não fica para o Mestre cumprir
     out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]] + licoes
     out += __import__('evolui').manda(E)                    # (a equipe, evolui) a escolha da técnica se cumpre com um comando
+    out += [f"cumprir agora: `caixa.py responde {abertas[n]['caixa']} {letra}` (até lá, o pedido segue aberto)" for n, letra in pares if abertas[n].get('caixa')]
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
 
