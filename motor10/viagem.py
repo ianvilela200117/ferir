@@ -307,7 +307,7 @@ def segue(E, pid):
         S = json.load(open(estado.arq_abre(v['luta']), encoding='utf-8'))
         if not S['fim']: sys.exit('a luta não acabou: `viagem.py luta "Nome: ordem"`')
         acerta(E, pid); v = minha(E, pid)
-    if v['fase'] == 'encontro': sys.exit('há algo à frente: `viagem.py pagar`, `atacar` ou `fugir`')
+    if v['fase'] == 'encontro': enc = v.get('encontro') or {}; sys.exit('há algo à frente: ' + ('`viagem.py pagar`, ' if enc.get('tipo') == 'bando' and enc.get('taxa') and not enc.get('desafeto') else '') + '`viagem.py atacar` ou `viagem.py fugir`')      # (a equipe, acertos) o pedágio só se oferece ao bando: diante do bicho, `pagar` se recusava
     return anda(E, pid)
 
 

@@ -669,6 +669,8 @@ def ac12():
                 elif rc and mudou: mau.append(f"{nome}, `{c}`: recusou e mudou o save")
         os.environ['MOTOR10_MUNDO'] = raiz
     R[f"{k} comandos" + (f": {len(mau)} maus: " + '; '.join(mau[:8]) if mau else '')] = not mau
+    E = estrada(); v = E['gente'][pid]['marca']['viagem']; a = recusa(viagem.segue, E, pid) or ''; v['encontro'] = dict(tipo='bicho', especie='lobo', n=2, viu='eles', escuro=False); b = recusa(viagem.segue, E, pid) or ''
+    R['na estrada, o pedágio só se oferece ao bando: diante do bicho, atacar ou fugir'] = 'viagem.py pagar' in a and 'pagar' not in b and 'viagem.py atacar' in b and 'pedágio' in (recusa(viagem.pagar, E, pid) or '')
     return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)
 
 
