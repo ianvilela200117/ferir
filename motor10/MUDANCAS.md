@@ -529,3 +529,100 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **Novos:** `magia5.py` (a entrada, `ver`), `provas_magia5.py` (MU8, MU10, MU13, dentro do `provas_mundo.py`), o bloco `provas.py 600 magia5` (MU6, MU7, MU9 a MU12), `projeto/etapa_magia5/regras_magia5.md`, o capítulo 36 do `REGRAS.md`, a seção do GUIA. **Mexidos:** `tabelas.py`, `tabelas_magia.py`, `tabelas_magia_mundo.py`, `magia.py`, `luta.py` (o turno da Hora Parada), `estado.py`, `pessoas.py`, `ato.py`, `magia_mundo.py`, `encanto.py`, `estresse.py`, `tabelas_classes.py`, `tabelas_dons.py`, `tabelas_efeitos.py`, `tabelas_habilidades.py`, `provas.py`, `provas_dons.py`, `provas_habilidades.py`, `provas_mundo.py`.
 - **As decisões do Mestre:** a régua nova empurrou três metas antigas para fora; ficou a faixa de hoje e o efeito voltou pelo número: a Refletora devolve o feitiço a 25% do dano (+26,8 → +17,4), o Domínio dá +3 na Conjuração (+7,1 → +13,3), a Corrente no grau 0 empilha 1 (+8,6 → +5,1). A B0 dos bancos julga dado por dado só a luta sem magia (o 5.3 do desenho); a luta com magia muda pela régua, de propósito. O estresse muda só nas linhas 6 e 7 (as da magia): o `dados/estresse_saida.txt` foi regravado pelo Mestre.
 - **As leituras do construtor, confirmadas pelo Mestre:** as de 36.12 (entre elas: o robô nunca paga com a vida; o rival ainda não estuda o grau 5 sozinho; o feito de tradição é marca do Mestre).
+
+## Dia 310 do mundo novo (fora do jogo): a etapa do Dia 310 (a build do nascimento, as habilidades únicas, a forja de quatro partes, os povos, a matéria Rara e o mundo mágico)
+- **Por quê:** as respostas do jogador no turno 88 (no caderno: 5a · 6a · 7c · 8a · 9a), nas palavras dele: "esse save também é muito medieval e pouco mágico, não se tem poção de cura, muitos magos, muitas classes diferentes"; a luta com a habilidade "de acordo com a build montada no nascimento" (1a); a forja de antes, "matéria, técnica, acaso e um quarto que não lembro" (2a); a matéria Rara à venda e o coletor que se contrata (3c); os povos (4a). E, depois do contrato: "cada classe também deve ter habilidades especiais, habilidades únicas; já viu um RPG sem habilidade?". O contrato: `projeto/etapa_310/DESENHO.md`.
+- **Como se construiu:** cada parte na cópia dela, com a regra num rascunho (`projeto/etapa_310/regra_*.md`: o capítulo, as linhas velhas a trocar, as linhas do guia e a deste livro), que o Mestre juntou. A onda 1: a forja, o peso, os povos, a matéria, o mundo e as Artes. Depois, a build do nascimento; a onda 2, as habilidades únicas (o núcleo, a luta, o ofício, a gente e as 37 variantes); e, na junção, a economia (a loja e o balcão). Abaixo, uma subseção por parte.
+
+### A build do nascimento e as ordens de agora (REGRAS 27.1, 27.2, 3.17 e 29.6)
+- **Por quê:** "só há o ataque básico"; "a habilidade devem ser de acordo com a build montada no nascimento".
+- **Novos:** `tabelas_build.py` (as 33 builds), `agora.py` (as ordens de agora), `provas_build.py` (BN1 a BN8). **Mexidos:** `cria.py` (a build, os códigos pela chave da pergunta, `reabre`), `habilidade.py` e `classe.py` (as vagas do nível em toda porta; o mestre que ensina do Aprendiz, por estima ou por prata; o robô e a Arte de área), `arvore.py` (os nós de nascença não gastam ponto), `luta.py` (o quadro), `atributos.py` (o papel do berço se lê pelo começo do `sobre`, como no `fio.berco`: a build troca o fim da frase, e sem isto 20 das 33 perdiam os +10 em dois atributos novos), `turno.py` (a mesa da criação).
+- **As decisões do construtor, para confirmar:** o mestre só faz a técnica nascer (no Iniciante), não a sobe; a quem ele quer mal, nem por prata; o Romper a Linha e o Eco de Golpe não entram na oferta nem no quadro, porque a luta ainda não os lê; a faixa contra o guarda, para a casa nobre, é relativa ao que o berço já fazia.
+- **Na junção:** as 33 builds foram medidas de novo com as únicas já na luta (600 lutas por linha; a tabela do 27.1 é a dessa medida), e a palavra do berço do druida sobre a força na luta passou a "no meio".
+
+### As Artes, a magia do guerreiro (REGRAS 29.11)
+- **Por quê:** o jogador (turno 46, 6c e 8b): a luta "só tem o ataque básico".
+- **O que entrou:** 24 Artes (`tabelas_habilidades.ARTES`), uma pequena (fôlego) e uma grande (Mana) por ramo das quatro árvores de arma, com um executor só (`habilidade.arte_faz`), a ordem `fazer ARTE [em ALVO | casa N]`, o robô que as usa, os nós `arte_CHAVE` na árvore, e `habilidade.artes_da_familia`, `efeito_arte` e `artes_agora` para o nascimento, o gerador e a parada da luta.
+- **Mexidos:** `tabelas_habilidades.py`, `tabelas_arvore.py`, `arvore.py`, `habilidade.py`, `luta.py`, `magia.py`, `provas_habilidades.py` (HB14 a HB16), `provas_arvore.py` (AR6, AR7). A luta de quem não tem Arte segue igual, dado por dado.
+
+### As habilidades únicas: o núcleo (REGRAS 33.12)
+- **Por quê:** o jogador: "cada classe também deve ter habilidades especiais, habilidades únicas". As 18 classes Comuns e Incomuns não tinham nenhuma própria, e a maior parte das próprias das outras era só um número.
+- **O que entrou:** o catálogo (`dados/unicas/`, 322 habilidades com os números dos três degraus), o conferidor dele (`tabelas_unicas.py`), o núcleo (`unica.py`: quem tem, quando pode, o que custa, o que diz; a conta em `marca.unicas`, com o gravador que recusa), as portas dos três domínios (`unica_luta.py`, `unica_oficio.py`, `unica_gente.py`), a linha na MESA, na ficha, na oferta e na apresentação, e `provas_unicas.py`.
+- **Mexidos:** `tabelas_classes.py` (PROPRIAS, PASSIVAS e LIGAS leem do catálogo; as chaves velhas do save seguem lidas), `classe.py`, `estado.py`, `pessoas.py`, `luta.py`, `oficio.py`, `encanto.py`, `alquimia.py`, `caca.py`, `viagem.py`, `fala.py`, `mercado.py`, `manha.py`, `masmorra.py`, `corpo.py`, `magia_mundo.py`, `ato.py`, `gente.py`. A luta de quem não tem classe segue igual, dado por dado (B0).
+- **Consertos no caminho:** o Primeiro Talho valia em todo golpe (o `classe_bateu` nunca se gravava); a passiva de número 1 zerava na Recebida; o `classe.py exame` quebrava no teste do ofício.
+
+### As habilidades únicas na luta
+- **Por quê:** o jogador: "só há o ataque básico", "já viu um RPG sem habilidade?". O núcleo dizia quem tem a única e o que ela custa; na luta ela não acontecia.
+- **O que entrou:** `unica_luta.py` (o executor por dados: a ordem conferida antes do dado, os 15 gatilhos da luta, os estados com prazo, as auras, o chão armado, o que se leva para a luta e o fecho desconta, o juízo do robô e as ordens de agora), a do trio com o remate, a Secreta com o sabor, as Resistências da Lendária nas oito famílias, a Mana de quem paga única em Mana, a conta rápida pela medida (`dados/medida_unicas.json`), o banco `provas_unicas_luta.py` e as provas LU1 a LU4.
+- **O que mudou nos dados:** 191 habilidades com o número, o preço ou o texto acertado pela medida (a lista: `projeto/etapa_310/regra_uluta.md`, seção 6); a maior parte das que gastavam o turno perdia para o golpe que deixava de sair, e agora vai junto dele.
+- **Mexidos:** `luta.py`, `magia.py`, `habilidade.py`, `classe.py`, `tabelas_classes.py` (a CD das Resistências), `conta.py`, `unica.py`, `provas_unicas.py`. **A luta de quem não tem única é a mesma, dado por dado (a B0).**
+
+### As habilidades únicas do ofício
+- **O que entrou:** `unica_oficio.py` (as 98 habilidades da obra, da mesa de runas, da botica, do ermo, da estrada e da masmorra), a PEÇA RUBRA (a obra para com os quatro dados à vista só para quem tem o que fazer deles), as ordens nos scripts do ofício, as passivas no ponto de conta, a conta rápida da gente do mundo, e a seção CU7 a CU9 das provas (`provas_unicas_oficio.py`, chamado pelo `provas_unicas.py`).
+- **Mexidos:** `oficio.py`, `encanto.py`, `alquimia.py`, `caca.py`, `viagem.py`, `masmorra.py`, `estado.py`, `classe.py`, `magia.py`, `luta.py`, `ato.py`, `pessoas.py`, `pecas.py`, `rivais.py`, `mercado.py`, `corpo.py`.
+- **Medido:** ninguém pula um degrau da escada da obra, e nenhuma vira mina.
+
+### As habilidades únicas entre a gente
+- **Por quê:** o jogador: "Habilidades únicas são muito importantes"; e antes: "só há o ataque básico".
+- **O que entrou:** `unica_gente.py`, com 104 únicas da fala, do preço, da cura, da manha, do estudo e da magia (as ativas, as reações e as passivas), nove delas também na luta, os doze preparos que se levam a ela, os remates do trio fora da luta, a dívida que cobra sozinha, as verdades do Mestre e o uso simples da gente do mundo; `cura.py` (a porta curta da cura); e CU10 a CU15 no `provas_unicas.py`. A lista do que falta (`provas_unicas.falta`) dá zero nestes domínios depois da junção com a luta.
+- **Consertos no caminho:** o herói que morria na armadilha quebrava o treino do atributo no mesmo evento (`atributos.py`).
+
+### As únicas das 37 variantes
+- **Por quê:** as 37 variantes de classe nasceram na onda 1 com a única da classe irmã.
+- **Novo:** `dados/unicas/variantes.json` (37 habilidades: 10 de luta, 27 de fora com um uso pequeno na luta), só dados, no vocabulário fechado.
+- **Medido:** o conferidor dos dados, sem problema. A força das dez de luta era estimativa nesta parte; a medida veio com a parte da luta (as dez estão em `dados/medida_unicas.json`).
+
+### A forja de quatro partes (REGRAS 7.3 e 7.6)
+- **Por quê:** o jogador ("a forja ficou difícil pra caramba"; "nos outros saves até a Sorte que eu upava contava": a matéria, a técnica, o acaso e um quarto que ele não lembrava, o PROCESSO).
+- **A obra da forja e do couro rola quatro dados**, um por parte, e nove dos doze atributos contam, venham do berço, do nível ou do uso (a Lei do Valor não via a subida: agora vê). `teste.rola_partes`, `oficio.partes_da_obra`, `tabelas_oficio.PARTES`. As CDs: 80 · 120 · 160 · 204 · 260 · 324.
+- **As escolhas de quem forja:** o quarto dado (o acaso ou a paciência) e o capricho numa parte; cada uma, metade a mais dos blocos. **A mesa** mostra as quatro partes, o que mais paga e a chance de cada escolha.
+- **Os dados especiais, em quatro dados:** um 1 tira um efeito (antes, uma categoria); dois 1, uma categoria; três 1, a matéria; o 20 do acaso vale dois efeitos.
+- **O que muda na chance:** o recém-nascido da forja tira a Incomum em 66% (eram 28%); Ferord, 71% (eram 34%); o Mestre do mundo, a Épica em 27%; o melhor possível, com tudo em 100, a Lendária em 81% (era 1 em 4, com só a Afinidade).
+- **O ajuste** usa a média dos dois atributos da técnica do ofício (era a Afinidade); **o encanto e a alquimia** seguem, com o dado igual à conta da mesa. O rival e o ferreiro do mundo forjam pelos mesmos quatro dados.
+- **Saíram:** `tabelas.PESO_NA_OBRA`, `bonus_obra`, `dados_obra`, `nivel.afinidade_lei`, `VALOR_CD_PESO`, `TESTE_CD_PESO`.
+- **As provas:** o `provas_oficio.py` ganhou a Q1 a Q7 (as metas, cada atributo, a conta da mesa, as escolhas, o peso, o uso, o povo) e a escada de quem só tem a bancada; a B2 confere o motor contra a regra escrita à parte; a NV6 e a AT2 viraram ao contrário ("a lei vê tudo o que ele sobe").
+
+### O peso novo fora da luta (REGRAS 37.1)
+- **Por quê:** o peso novo dos atributos (o jogador, turno 41: "um mix de A e C", "em tudo"; turno 50: o dado é o d6) estava no motor, desligado desde o turno 48. A etapa o liga fora da luta.
+- **O peso novo ligado fora da luta (`tabelas.PESO_NOVO = True`).** O bônus do atributo é 5 + (atributo − 50) ÷ 5 e cada 10 acima de 40 põe 1d6 no teste, com 1d3 no 5 do meio para a escada não dar salto. As dificuldades fixas sobem 3 (quem tem 50 fica a até 5 pontos de antes; quem tem 40 perde; quem tem 70 ganha de 20 a 44 pontos de quem tem 50); quem não rola leva metade; a coleta, a gazua, o arrombar, a fuga, a vigília do dragão e o rito de quebrar têm número medido um por um. A mesa diz os dados antes e depois de rolar.
+- **As provas:** novas, AT11, AT12 e AT13 (`provas_atributos.py`) e A FUGA COM O PESO NOVO (`provas_caca.py`); metas refeitas: K3, MA8 e a tabela do ladino, MG5 (a conta), B9, DR/MI4 (o número da vigília). A luta e a obra não mudam aqui. Onde a parte se afastou do contrato, e por quê: `projeto/etapa_310/regra_peso.md`, seção 6.
+
+### A loja a 40% e o balcão (REGRAS 8.8)
+- **Por quê:** a loja paga 40% por decisão do jogador. A forja de quatro partes acerta mais, e com 40% a loja nova virava mina (35 de prata por dia para um Treinado, 61 para um Mestre, na primeira semana). A onda 1 baixou a paga para um terço; a decisão dele voltou, e o freio mudou de lugar.
+- **O balcão** (`lugar.balcao`): cada peça vendida ocupa lugares (a obra nova, de autor vivo: Comum 1, Incomum 2, Rara 4, Épica 8; a achada, tomada, herdada ou antiga: 1), e por lugar ocupado a loja paga 30% a menos pela seguinte, seja qual for; o tempo desocupa um lugar a cada 7 a 14 dias. Uma peça só rende sempre os 40% inteiros. A mesa diz antes da venda.
+- **Saiu** a conta "acima do alvo da categoria": no save, o ferreiro da vila enchia a prateleira, e uma peça que a loja não tinha saía por nada.
+- **As metas novas:** o Treinado até 27 por dia e o Mestre até 36 na primeira semana de uma loja nova (medido na junção: 18 e 21; o anão, 23 e 31). A mão melhor rende mais que o soldo de 18, e não o triplo.
+- **A leva da alquimia** lê a Inteligência pela régua da bancada (÷ 10): com o peso novo ela somava o dobro da Afinidade, que é o atributo do ofício. A frase do fim da leva, do encanto e da runa diz todas as parcelas (a Inteligência, a árvore, o povo).
+- **O anão na forja** (Q8): a oferta é cumprida no `pede`, na conta e no dado. O ferreiro do mundo passou a olhar a peça: o anão não soma mais no arco de um rival.
+- **O coletor já Treinado conta primeiro** na entrada da matéria (dois mundos gerados ganhavam um coletor a mais).
+- **A MESA e o RETOMAR** do dia 90 cabem de novo: até 19,8 KB nas duas sementes da prova (o teto, 22; antes do corte, até 23,9). Cortado o que se repetia; nada do que decide saiu.
+- **As provas:** `provas_mercado.py` (O BALCÃO; FORJAR PARA A LOJA NÃO É MINA; A MÃO BOA NUMA LOJA NOVA NÃO É MINA; A FEIRA RARA NÃO É MINA), `provas_oficio.py` (FJ8, Q5, Q8), `provas_manha.py` (MA9), `provas_habilidades.py` (HB9), `provas_caca.py` (o coletor).
+
+### Os povos com vantagem grande e desvantagem grande (a resposta 4a; REGRAS 19)
+- **Por quê:** o jogador: "por que só pega humano e coloca forja? fica a mesma coisa. Cada coisa tem que ter uma vantagem muito grande e uma desvantagem muito grande". O povo mexia de 5 a 10 num atributo com a soma zero, e a escolha não se sentia.
+- **O que mudou** (`tabelas_povos.py`, `povos.py`): a soma zero e o teto do Grande Dom saíram. Cada povo tem atributos maiores, dois caminhos fortes de talento (melhor de três, nunca Lerdo) e o que soma fora dos atributos, num ponto só (`povos.mod`): a obra de metal e a coleta do anão, o tiro e o rastro do elfo, a fúria do meio-orc e a desconfiança da gente, a fuga e o passo escondido do pequenino, o encanto, a Mana e a gazua do gnomo, a pressa do humano (experiência e marcas, 25% a mais), cuja segunda inclinação vale agora como caminho forte. A oferta do nascimento conta os dois lados de cada um.
+- **O save:** ninguém vivo muda de atributo; o que o povo soma vale na hora para a gente de outros povos. O humano de antes, sem o povo escrito, segue igual.
+- **As provas:** `provas_povos.py` com PO1 a PO5 reescritas (a lei delas era a que o jogador mandou mudar) e PO9 a PO13 novas; `provas_4b.py` (B1, B6, B9), `provas_fantasia.py` (FA2) e `provas_regiao.py` (RG13) acertadas à lei nova. Com N=300: `provas_povos.py` 22 de 22; `provas_4b.py` 10 de 10; `provas_fantasia.py` 6 de 6; `provas_regiao.py` 15 de 15; `provas_talento.py` 22 de 22. A luta de quem não tem povo segue idêntica: 2.000 lutas ao acaso, golpe por golpe, contra o motor de antes desta mudança.
+
+### A matéria Rara e a gente a soldo (a resposta 3c; REGRAS 38)
+- **Por quê:** dois personagens do jogador morreram sozinhos no ermo atrás de matéria; a resposta 3c dele: a Rara à venda, pouca e cara, e o coletor que se contrata.
+- **Novos:** `contrato.py` (a diária, a opinião, a fala, o prazo, a volta para casa, o luto; os coletores Treinados; os efeitos da entrada), sete provas (duas no `provas_mercado.py`, cinco no `provas_caca.py`). **Mexidos:** `mercado.py` (a feira rara), `caca.py` (`tira=`, `contrata`), `gera.py` (a feira e os quatro coletores de nascença), `masmorra.py` (uma linha), `tabelas_mercado.py`, `tabelas_mundo.py` (o módulo na lista).
+- **A lei que mudou:** "quem vai junto não pede paga" (a etapa 2) e "a Rara ninguém produz". Nenhuma prova antiga precisou de meta nova: as da vila de teste seguem como eram, e o mundo gerado ganhou as suas.
+- **O que se mediu:** o risco de quem vai ao ermo com gente a soldo, e a conta de quem contrata para vender (REGRAS 38.6, "O risco, medido").
+
+### O mundo mágico e a Maré
+- **Por quê:** o jogador ("muito medieval e pouco mágico, não se tem poção de cura, muitos magos, muitas classes diferentes").
+- **Novos:** `mare.py`, `provas_mare.py` (MM1 a MM9), cinco truques de grau 0, cinco berços, 37 variantes de classe, os papéis alquimista, encantador e benzedeira. **Mexidos:** `gera.py`, `rivais.py`, `classe.py`, `gente.py`, `magia_mundo.py`, `turno.py`, `cria.py` e as tabelas deles.
+- **As leis que o jogador mudou:** a CL9 (as faixas das raridades na gente) e a RG3 (de 130–185 para 165–225 com nome, fora os rivais).
+
+### A entrada no save, e o que ficou de fora
+- **A entrada no save é UMA:** `python3 etapa310.py entrada` (novo: `etapa310.py`). Ela põe o marco `mundo.oculto['entrada/310']` e chama a matéria (`contrato.efeitos_entrada_materia`: a feira rara abre na capital e nas cidades, e dois mineiros, um lenhador e um ervateiro que já vivem no mundo ganham a mão de Treinado em coleta) e depois a Maré (`mare.efeitos_entrada_magia`, que tem o marco dela, `mundo.oculto['entrada/mare']`). Tudo por evento, uma vez: a segunda recusa. A prata do mundo não muda, o relógio não anda, e quem ganha o quê sai da semente e da pessoa. A saída inteira (SÓ O MESTRE) vai a `mundo/saidas/entrada_310.txt`; `python3 etapa310.py ver` diz se a entrada já rodou.
+- **Só DEPOIS, `python3 cria.py reabre`** (as perguntas do personagem, com os onze berços e as três builds de cada um). O personagem morreu: quem nasce agora é o terceiro do jogador neste mundo.
+- **O que ficou de fora, dito pelos rascunhos:**
+  - **A luta** segue no atributo ÷ 10: o peso novo só vale fora dela e fora da obra. O furto segue desligado, e por isso não aparece nos textos dos povos.
+  - **Na bancada**, o encanto, a alquimia, a gravação, a runa e o ajuste não têm as escolhas da forja: seguem no teste de passar. O ferreiro do mundo, o rival e a obra aberta antes desta regra ficam no acaso, sem capricho.
+  - **A gente a soldo:** o coletor não sai sozinho por conta de quem paga (quem quer a matéria vai junto); o contratado não foge nem cobra mais no meio do caminho; na masmorra, o prazo do contrato só se confere na saída; os coletores que morrem não se repõem.
+  - **A build:** o Romper a Linha e o Eco de Golpe não entram na oferta nem no quadro, porque a luta ainda não os lê; o mestre só faz a técnica nascer, não a sobe.
+  - **As únicas:** seis das da gente que têm uso pequeno na luta (o Mal em Mim, a Costura em Pé, Já Estava Atrás, Quanto Te Pagam, Já Tive Isso, Bebe do Meu) o robô ainda não escolhe: saem pela ordem do jogador. As variantes de fora da luta não têm medida de duelo, e os trios se mediram por amostra (33 das 598 combinações).
+  - **Os povos:** ficam de fora o meio-elfo, os povos das criaturas como personagem e todo povo de jogo ou livro.
+  - **O balcão** não segura, de propósito, a primeira peça: uma peça só, vendida uma vez, rende os 40% inteiros.
