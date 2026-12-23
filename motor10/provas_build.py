@@ -483,6 +483,11 @@ def bn10(n):
             if nasce is None:
                 if not rc or p or not all(x in o for x in diz) or any(x in o for x in nao_diz): P.append(f"{nome}: não recusou como devia ({'nasceu ' + (p.get('povo') or 'humano') if p else 'recusou'}: «{o[:140]}»)")
             elif not p or (p.get('povo') or 'humano') != nasce[0] or p['marca']['nascenca']['build'] != nasce[1] or not all(x in o for x in diz): P.append(f"{nome}: não nasceu como pedido ({(p.get('povo') or 'humano') + ', ' + p['marca']['nascenca']['build'] if p else 'não nasceu'}: «{o[:140]}»)")
+            else:                                           # o caderno do turno (a MESA e o RETOMAR saem dele) diz o que NASCEU, e não a resposta que o próprio nasce desfez
+                cad = {c: r['opcao'].split(' (antes: ')[0] for r in _abre(d)['turno'].get('respondidas') or [] for c in [r.get('nasceu') or r.get('cria')] if c}
+                quer = dict(povo=nasce[0], berco=E0['gente'][bs[guarda]['chefe']]['nome'], inclinacao=p['inclinacao'], inclinacao2=p.get('inclinacao2') or 'nenhuma', build=next(b['nome'] for b in TB.BUILDS['guarda'] if b['chave'] == nasce[1]))
+                mau = [f'{c}: diz "{cad[c][:40]}", nasceu "{quer[c]}"' for c in cad if quer[c] not in cad[c]]
+                if mau: P.append(f"{nome}: o caderno do turno ficou com a resposta desfeita ({'; '.join(mau)})")
         N = lambda *a: ('cria.py', 'nasce') + a + ('nome=Prova',); Rp = lambda c: ('turno.py', 'responde', c)
         caso('sem resposta nenhuma', [N()], diz=('o povo', 'o berço', 'a inclinação', 'a build'))
         caso('sem a build', [N(f'1b.2{L}.3e')], diz=('a build',), nao_diz=('o povo',))
@@ -490,14 +495,18 @@ def bn10(n):
         caso('o humano sem a 5', [Rp(f'1a.2{L}.3e.4b'), N()], diz=(f'5{r_}',))
         caso('o humano com a 5 "nenhuma"', [Rp(f'1a.2{L}.3e.4b'), N(f'5{r_}')], nasce=('humano', alab), diz=('Inclinação: forja.',))
         caso('o humano que repete na 5 o caminho da 3', [Rp(f'1a.2{L}.3e.4b.5e'), N()], diz=(f'5{r_}', 'OUTRO caminho'))
+        caso('o humano que repete na 5 o caminho da letra b', [Rp(f'1a.2{L}.3b.4b.5b'), N()], diz=('"5a"',), nao_diz=('"5b"',))      # a saída que a recusa mostra tem de servir
         caso('o humano que repetiu, e disse a 5 de novo no nasce', [Rp(f'1a.2{L}.3e.4b.5e'), N('5c')], nasce=('humano', alab), diz=('Inclinação: forja e peso',))
         caso('quem não é humano e respondeu a 5', [Rp(f'1b.2{L}.3e.4b.5c'), N()], nasce=('anão', alab), diz=('ficou de lado',))
         caso('o povo em resposta livre', [('turno.py', 'livre', '1', 'anão'), Rp(f'2{L}.3e.4b'), N()], nasce=('anão', alab))
         caso('o povo por extenso, por cima do caderno', [Rp(f'1b.2{L}.3e.4b'), N('povo=humano', 'inclinacao2=nenhuma')], nasce=('humano', alab))
+        caso('o berço e a build trocados no próprio nasce', [Rp(f'1b.2{cria.LETRAS[(guarda + 1) % len(bs)]}.3e.4a'), N(f'2{L}.4b')], nasce=('anão', alab))
         caso('o berço que não há', [N(f'1b.2z.3e.4b')], diz=('não há o berço',))
         caso('o código de pergunta que não é da criação', [N(f'1b.2{L}.3e.4b.9a')], diz=('não é de nenhuma pergunta',))
+        d = nova(); _cli(d, *N(f'1b.2{L}.3e.4b')); rc, o = _cli(d, *N()); cru.append(o)      # com o personagem vivo, o que falta não é resposta: é que ele já existe
+        if not rc or 'já existe' not in o: P.append(f'com o personagem vivo, o `cria.py nasce` não diz que ele já existe: «{o[:140]}»')
     if any('None' in o or re.search(r'\b(berco|inclinacao2?)\b(?!=)', o) for o in cru): P.append('uma recusa mostra chave crua do programa (None, berco, inclinacao2)')
-    return ('BN10 O NASCIMENTO NÃO COMPLETA CALADO (o comando `cria.py nasce` de verdade): sem o povo, o berço, a inclinação ou a build, recusa e diz o que falta; o humano diz a 5 (ou "nenhuma"), e a recusa diz a saída; quem não é humano e respondeu a 5 nasce, com o aviso; a resposta livre e o dito por extenso valem',
+    return ('BN10 O NASCIMENTO NÃO COMPLETA CALADO (o comando `cria.py nasce` de verdade): sem o povo, o berço, a inclinação ou a build, recusa e diz o que falta; o humano diz a 5 (ou "nenhuma"), e a recusa diz a saída; quem não é humano e respondeu a 5 nasce, com o aviso; a resposta livre e o dito por extenso valem; o caderno do turno diz o que nasceu, e não a resposta desfeita; com personagem vivo, diz que ele já existe',
             f"{len(cru)} cenários pelo comando" + (f': ERRADO ({len(P)}): ' + ' · '.join(P[:5]) if P else ''), not P)
 
 
@@ -527,6 +536,11 @@ def bn11(n):
             P.append(f"no turno do nome, não nasceu o que o jogador escolheu dois turnos antes ({'nasceu outro' if p else 'não nasceu'}: «{o4[:140]}»)")
         outras = [q['texto'] for q in _abre(d)['turno']['perguntas']]
         if p and outras != ['Ficar ou partir?', 'De manhã?']: P.append(f'depois do nascimento, as perguntas que não eram da criação se perderam ou as da criação ficaram ({outras})')
+        d = nova(); _cli(d, 'turno.py', 'responde', cod); _cli(d, 'cria.py', 'nasce', f'5{r_}', 'nome=Prova'); E = _abre(d); k = estado.eu(E)      # nasceu e morreu no MESMO turno: as respostas eram dele, e não do próximo
+        quieto(estado.aplica, E, 'mestre', [['pessoa', k, 'estado', 'poe', 'morto']], texto='Prova morreu'); quieto(estado.grava, E); rc, o = _cli(d, 'turno.py', 'fecha', 'nasceu e morreu', 'parado'); ab, so = retomar()
+        if rc or len(ab) != 2 or 'já respondeu' in so: P.append(f"quem nasceu e morreu no mesmo turno deixou as respostas dele ao próximo ({len(ab)} perguntas abertas no RETOMAR{', e o SÓ O MESTRE as dá como do jogador' if 'já respondeu' in so else ''})")
+        d = nova(); _cli(d, 'turno.py', 'livre', '1', 'anão'); rc, o = _cli(d, 'turno.py', 'fecha', 'só o povo, por extenso', 'parado'); so = retomar()[1]      # sem código nenhum: a linha diz só o `livre`
+        if rc or 'no turno do nome: `turno.py livre 1 "anão"` e `cria.py nasce nome=NOME`' not in so: P.append(f"com só uma resposta por extenso, o SÓ O MESTRE não diz como a repetir: «{next((x for x in so.split(chr(10)) if 'já respondeu' in x), so)[:260]}»")
     return ('BN11 OS CÓDIGOS NUM TURNO, O NOME NO OUTRO (os comandos de verdade): o `turno.py fecha` sem personagem vivo devolve as cinco perguntas da criação às abertas, na frente, de 1 a 5; o SÓ O MESTRE do RETOMAR diz o que o jogador já respondeu; dois turnos depois, repetidos os códigos, nasce o que ele escolheu',
             'dois turnos fechados entre as respostas e o nome' + (f': ERRADO ({len(P)}): ' + ' · '.join(P[:5]) if P else ''), not P)
 
@@ -564,6 +578,8 @@ def bn12(n):
             rc, o = _cli(d, *a)
             if not rc or 'etapa310.py entrada' not in o or _vivo(d): P.append(f"sem o marco da etapa, `{' '.join(a[:2])}` não recusou mandando à entrada: «{o[:120]}»")
         if not all('etapa310.py entrada' in _cli(d, *a)[1] for a in (('turno.py', 'abre'), ('cria.py', 'ofertas', 'curto'))): P.append('sem o marco da etapa, a MESA da criação (SÓ O MESTRE) ou a oferta não avisam')
+        E = _abre(d); q = next(x for x in E['turno']['perguntas'] if x.get('cria') == 'berco'); q['opcoes'] = {k: v for k, v in q['opcoes'].items() if k < 'g'}; quieto(estado.grava, E); so = _cli(d, 'turno.py', 'abre')[1].split('## SÓ O MESTRE')[-1]
+        if 'etapa310.py entrada' not in so or 'python3 cria.py reabre' in so: P.append('sem o marco e com a pergunta de antes, o SÓ O MESTRE manda o Mestre ao `cria.py reabre`, que recusa enquanto a etapa não entra')
         d = nova(); _cli(d, 'cria.py', 'nasce', f'1a.2c.3e.4b.5{r_}', 'nome=Prova'); E = _abre(d); E['mundo']['oculto'].pop('entrada/310', None); quieto(estado.grava, E); so = _cli(d, 'turno.py', 'abre')[1].split('SÓ O MESTRE')[-1]
         if not _vivo(d) or 'etapa310.py entrada' not in so: P.append('com o personagem vivo num save sem o marco, o SÓ O MESTRE da MESA não avisa')
         d = nova(); so = _cli(d, 'turno.py', 'abre')[1].split('## SÓ O MESTRE')[-1]; manda = re.findall(r'`([a-z_]+\.py[^`]*)`', next((x for x in so.split('\n') if 'volta com a MESA' in x), ''))
