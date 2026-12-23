@@ -394,7 +394,7 @@ def ronda(E, pid, mid, lim=.85, blocos=6, conta=None):
 
 
 def so4(n):
-    R = {}; k = max(6, n // 8); G = dict(prata=0, dias=0, morreu=0); L = dict(prata=0, dias=0, morreu=0, visto=0, gestos=0, ruim=0)
+    R = {}; k = max(30, n // 8); G = dict(prata=0, dias=0, morreu=0); L = dict(prata=0, dias=0, morreu=0, visto=0, gestos=0, ruim=0)
     with PMA.pasta():
         for s in range(1, 1 + max(4, n // 30)):
             with PMA.dado_semente(1000 + s): C, _ = PMA.vida(s, 'grupo', dias=10)
