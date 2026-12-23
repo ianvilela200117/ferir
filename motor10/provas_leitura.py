@@ -21,7 +21,7 @@ Uso: python3 provas_leitura.py [N] [le1 le9 ...]      (N: as lutas das medidas; 
 """
 import contextlib, copy, io, json, os, pickle, random, re, sys, time
 import tabelas as T, tabelas_leitura as TL
-import agora, bichos, criaturas, estado, leitura, luta
+import agora, bichos, criaturas, estado, leitura, luta, magia
 import provas_build as PB
 
 quieto, recusa = PB.quieto, PB.recusa
@@ -305,7 +305,7 @@ def le8(n):
                     k += 1; ab = [p for p in S['paradas'] if 'está ABERTA' in p]
                     if ab:
                         abertas += 1; na_r[S['r']] = na_r.get(S['r'], 0) + 1; e = next(e for e in S['L'] if ab[0].startswith(e['nome'])); f = luta.por_nome(S, 'Prova'); j = leitura._como_abriu(S, e)
-                        for x in TL.ABERTA.values(): por[x[:22]] = por.get(x[:22], 0) + (x[:22] in ab[0])
+                        for x in TL.ABERTA.values(): por[x[:22]] = por.get(x[:22], 0) + (magia._gen(e, x)[:22] in ab[0])
                         if len(ab) > 1 or not j: R[f'({s}) a parada diz uma coisa verdadeira'] = False
                         if f['estado'] == 'pe' and luta.dist(e, f) > max(TL.ABERTA_CASAS, luta.arma_de(S, f)['alcance']): R[f'({s}) só de quem está ao alcance'] = False
                         if j != 'preso' and e['nome'] in S['fila'] and ('Prova' not in S['fila'] or S['fila'].index('Prova') > S['fila'].index(e['nome'])): R[f'({s}) não para por quem se levanta antes'] = False
@@ -528,8 +528,12 @@ def le16(n):
     sem = [k for k in U.HABS if unica.feita(k, 'luta') and not k.startswith('sabor_') and k not in C and UL._minha(k, unica.feita(k, 'luta')) and UL.FEITIO[UL._b(k)][2] not in ('passiva', 'reage')]; R[f'a única que vira ordem na luta tem a frase curta (sem ela: {sem})'] = len(sem) <= 5
     R['no celular a linha dela diz o efeito; na tabela inteira, o texto todo'] = C['convite'] in leitura._linha(cv, 90) and C['convite'] in leitura._linha(cv, 48) and 'Baixa a arma e mostra o peito' in leitura._linha(cv, 10 ** 4)
     # a de quem escolheu um veio perdia o efeito junto com os números de todo mundo ("Some no Mato: no ermo, · FUNDO: a até 5 casas"), e o maior preço da FUNDA, ficar exposto, saía no corte
-    _semeia(3); S = abre([heroi()], [homem('Rui')], 'perto'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); S['unicas'] = True; f['unicas'] = {'convite': dict(g=0, v='fundo', q='ativa', gat=[], pal=list(U.palavras(U.HABS['convite'])))}; UL.prepara(S, f); o = next((o for o in agora.opcoes(S, f) if o.get('k') == 'convite'), cv); tx = {n_: leitura._linha(o, n_) for n_ in (90, 48, 400)}
-    R[f'com o veio: a frase e o número dele, e o exposto no preço ({tx[90].strip()[:150]})'] = C['convite'] + ' · FUNDO: ' in tx[90] and C['convite'] in tx[48] and 'FUNDO' not in tx[48] and all('fica exposto (+50% no dano' in x for x in tx.values()) and 'golpe de perto que lhe derem' in tx[400] and 'golpe de perto que lhe derem' not in tx[90]
+    def _funda(k):
+        _semeia(3); S = abre([heroi()], [homem('Rui')], 'perto'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); S['unicas'] = True; f['unicas'] = {k: dict(g=0, v='fundo', q='ativa', gat=[], pal=list(U.palavras(U.HABS[k])))}; UL.prepara(S, f)
+        o = next((o for o in agora.opcoes(S, f) if o.get('k') == k), cv); return {n_: leitura._linha(o, n_) for n_ in (90, 48, 400)}
+    tx = _funda('convite'); tr = _funda('runa_brasa')        # (o Convite FUNDO paga com a guarda em dobro; as outras, com o exposto)
+    R[f'com o veio: a frase e o número dele, e o preço que dói ({tx[90].strip()[:150]})'] = C['convite'] + ' · FUNDO: ' in tx[90] and C['convite'] in tx[48] and 'FUNDO' not in tx[48] and all('−6 na Defesa' in x for x in tx.values()) and 'golpe de perto que lhe derem' in tx[400] and 'golpe de perto que lhe derem' not in tx[90]
+    R[f'... e a que deixa exposto o diz sempre ({tr[48].strip()[:150]})'] = C['runa_brasa'] + ' · FUNDO: ' in tr[90] and 'FUNDO' not in tr[48] and all('fica exposto (+50% no dano' in x for x in tr.values())
     # de longe, "já está longe o bastante para sair da luta" prometia a saída a quem o outro lado persegue: a REGRA (3.14) só dá a saída a quem acaba a rodada longe
     _semeia(3); S = abre([heroi()], [homem('Rui')], 'longe'); ln = next((l for l in leitura._monta(S) if '`recuar`' in l), ''); R[f'recuar de longe: sai se não vierem atrás ({ln.strip()[:110]})'] = 'sai da luta nesta rodada, se não vierem atrás' in ln
     # os três primeiros lugares são os que o Mestre oferece: ao mago de longe, a segunda oferta era `atacar goblin 1`, que não tira nada, na frente do feitiço que feria (o que "pesa diferente" era pesar menos)
