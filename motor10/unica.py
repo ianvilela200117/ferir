@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # MOTOR 10 — AS HABILIDADES ÚNICAS: O NÚCLEO (a etapa 310, a parte 10). "Cada classe também deve ter habilidades especiais, habilidades únicas, entendeu?" (o pedido do jogador)
 """unica.py — a habilidade que só a classe dá: quem a tem, quando pode, o que custa, o que diz à mesa. Os números estão em dados/unicas (tabelas_unicas.py), por degrau.
-  python3 unica.py ver [CHAVE DA CLASSE | quem=ID]     a única (e as outras próprias, e as passivas) de uma classe ou de alguém, com os números do degrau
+  python3 unica.py ver [CLASSE | quem=ID]     (a classe pelo nome que a mesa mostra, ou pela chave) a única (e as outras próprias, e as passivas) de uma classe ou de alguém, com os números do degrau
   python3 unica.py lista [luta|obra|...]               o catálogo, uma linha cada
   python3 unica.py usa CHAVE [alvo=...] [quem=ID]      usa a única fora da luta (a da luta é a ordem `Nome: fazer PALAVRA`)
   python3 unica.py falta                               o que está escrito e o motor ainda não faz (a prova CL-TEXTO)
@@ -572,7 +572,7 @@ def diz(chave, degrau=None, curto=False, v=None):
 def linhas_classe(habs, degrau=None, curto=False, v=None):
     """as linhas de uma lista de habilidades (da_classe): as que se usam, uma cada; as passivas, numa linha só"""
     at = [o for o in habs if o['quando'] != 'passiva']; ps = [o for o in habs if o['quando'] == 'passiva']
-    return [diz(o['chave'], degrau, curto, v) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
+    return [diz(o['chave'], degrau, curto, v) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto).rstrip('.') for o in ps) + ('' if curto else '.')] if ps else [])
 
 
 def linhas(E, pid, so=None):
@@ -603,6 +603,13 @@ def falta():
     return out
 
 
+def _pelo_nome(dito):
+    """(o `ver`) a chave da classe, ou da habilidade, pelo NOME que a mesa mostra ("o Conjurador", "conjurador", "a Palavra na Boca"): o guia manda `unica.py ver CLASSE`, e só a chave servia. (a chave ou None, o nome parecido)"""
+    import classe, difflib, estado, tabelas as T
+    q = lambda s: ' '.join(x for i, x in enumerate(T.chave_nome(s).split()) if i or x not in ('o', 'a', 'os', 'as')); nomes = {q(f['nome']): k for k, f in classe.catalogo(estado.carrega()).items()}; habs = {q(o['nome']): k for k, o in U.HABS.items()}
+    k = nomes.get(q(dito)) or habs.get(q(dito)); m = [] if k else difflib.get_close_matches(q(dito), list(nomes) + list(habs), 1, 0.7); return k, m[0] if m else ''
+
+
 def main():
     a = sys.argv[1:]; c = a[0] if a else 'ver'
     if c == 'lista':
@@ -618,9 +625,10 @@ def main():
         t = usa(E, pid, a[1], **x); estado.grava(E); print(t); return
     if c != 'ver': sys.exit(__doc__)
     if len(a) > 1 and not a[1].startswith('quem='):
+        if not TC.existe(a[1]) and not U.hab(a[1]):
+            dito = ' '.join(y for y in a[1:] if '=' not in y); k, perto = _pelo_nome(dito); a[1] = k or sys.exit(f'não há a classe nem a habilidade "{dito}"' + (f' (quis dizer: {perto}?)' if perto else ''))
         sem = next((int(y[8:]) for y in a[2:] if y.startswith('semente=') and y[8:].isdigit()), None); hs = da_classe(a[1], semente=sem)      # (o trio e a da crônica saem da semente do mundo)
         if a[1] in U.HABS or '+' in a[1] and U.hab(a[1]): print(diz(a[1])); return
-        if not TC.existe(a[1]): sys.exit(f'não há a classe nem a habilidade "{a[1]}"')
         print('\n'.join(linhas_classe(hs))); return
     import estado
     E = estado.carrega(); pid = a[1][5:] if len(a) > 1 else estado.eu(E)

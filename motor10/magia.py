@@ -24,7 +24,7 @@ Uso em código (o que as outras frentes chamam):
   TÉCNICA; golpear, andar ou ser atordoado zera), A MÃO NO RITO (o longo que se perde devolve metade da Mana; do Adepto, o longo sai uma rodada mais cedo uma vez por luta; do
   Mestre, sempre) e A MANA CURTA (o primeiro feitiço da luta custa menos); e o Rito de Veia (+1 dado em cada feitiço; a cura de magia em quem o abriu vale metade).)
 """
-import copy, math, sys, unicodedata
+import copy, math, re, sys, unicodedata
 import tabelas as T
 import tabelas_bichos as TB
 import tabelas_magia as TM
@@ -690,12 +690,12 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         if q == 'no' and not ja and e.get('mana'):                  # (fase 5b) o nó que pega seca metade da Mana que o alvo tem
             sec = int(e['mana'] * TM.NO_SECA); e['mana'] -= sec; L.diz(S, f"    o nó seca {sec} de Mana de {e['nome']} ({mana_diz(e)})")
         if q == 'mudo' and e.get('canaliza'): perde(S, e, 'sem voz')
-        txt = dict(cego=f"está CEGO por {sp['dur']} turnos (−4 no golpe, −8 no tiro e no feitiço que voa, e não acerta em cheio)", untado=f"está coberto de BREU por {sp['dur']} turnos: anda 1 casa por ação, e o próximo fogo fere 30% mais e segue ardendo", mudo=f"está SEM VOZ por {sp['dur']} turnos: não lança", preso=f"está PRESO por {sp['dur']} turnos: não anda", olhado='leva o MAU-OLHADO ' + f"({TM.ESTADOS['olhado']['acerto']} no acerto, {TM.ESTADOS['olhado']['defesa']} na Defesa e {TM.ESTADOS['olhado']['conj']} na Conjuração)".replace('-', '−'), no=f"tem a Mana ATADA por {sp['dur']} turnos")[q]
+        txt = dict(cego=f"está CEGO por {sp['dur']} turnos (−4 no golpe, −8 no tiro e no feitiço que voa, e não acerta em cheio)", untado=f"está coberto de BREU por {sp['dur']} turnos: anda 1 casa por ação, e o próximo fogo fere 30% mais e segue ardendo", mudo=f"está SEM VOZ por {sp['dur']} turnos: não lança", preso=f"está PRESO por {sp['dur']} turnos: não anda", olhado='leva o MAU-OLHADO ' + f"({TM.ESTADOS['olhado']['acerto']} no acerto, {TM.ESTADOS['olhado']['defesa']} na Defesa e {TM.ESTADOS['olhado']['conj']} na Conjuração)".replace('-', '−'), no=f"tem a Mana ATADA por {sp['dur']} turnos")[q]; txt = _gen(e, txt)
         L.diz(S, f"    {e['nome']} {txt}"); L._para(S, e, f"{e['nome']} {txt}", so_controlado=True)
         if sp.get('puxa') and e['estado'] == 'pe' and L.dist(f, e) > 2:      # (a equipe, MAGIA) o prender cheio e as raízes cheias: um puxão para perto, nunca até o lado de quem lançou
             import habilidade; foi = habilidade._desliza(S, e, 1 if f['x'] > e['x'] else -1, sp['puxa']) if habilidade._move(S, f, e) else 0
-            if foi: L.diz(S, f"    {e['nome']} é puxado {foi} casa{_s(foi)}")
-        if sp.get('tonteia') and not e.get('perde_turno') and (e.get('firme_cabeca') or 0) <= 0 and not L._chefe(e): e['atordoado'] = max(e['atordoado'], sp['tonteia']); L.diz(S, f"    {e['nome']} fica tonto (perde {L._acoes(sp['tonteia'])})")
+            if foi: L.diz(S, f"    {e['nome']} é {_gen(e, 'puxado')} {foi} casa{_s(foi)}")
+        if sp.get('tonteia') and not e.get('perde_turno') and (e.get('firme_cabeca') or 0) <= 0 and not L._chefe(e): e['atordoado'] = max(e['atordoado'], sp['tonteia']); L.diz(S, f"    {e['nome']} fica {_gen(e, 'tonto')} (perde {L._acoes(sp['tonteia'])})")
         return
     if t == 'area':
         x = casa if casa is not None else (L.por_nome(S, alvo) or _inimigo(S, f, None, sp['alc']) or {}).get('x')
@@ -797,6 +797,12 @@ def _cabe(S, f, x): return L._livre(S, f, x, False) == 'sim'      # a casa está
 def _molhado(S, e): return any(x in S['tempo'] for x in ('chuva', 'água')) and not tem(e, 'ardente')
 
 
+_ELA = re.compile(r'\b(molhad|cobert|pres|ceg|benzid|guardad|tont|puxad)o\b', re.I)
+def _gen(e, t):
+    """a frase de um estado no feminino, se é um bicho fêmea ("a corça está molhada: o gelo a prende"; saía "a corça está molhado"). De gente a luta não sabe o gênero (luta._oa): fica como está"""
+    return t if L._oa(e) != 'A' else _ELA.sub(lambda m: m[1] + ('A' if m[0].isupper() else 'a'), t).replace(' o prende', ' a prende')
+
+
 def _esta(S, e, est): return _molhado(S, e) if est == 'molhado' else 'escuro' in S['tempo'] if est == 'escuro' else ve(e, est)      # o que arma a combinação: o que está no alvo, ou no tempo
 
 
@@ -806,7 +812,7 @@ def _combina(S, e, sp):
     for est in ('molhado', 'untado', 'casca', 'escuro') if el else ():
         c = TF.COMBINA.get((est, el))
         if not c or not _esta(S, e, est): continue
-        v = c.get('vezes', 1); vz = max(vz, v) if vz >= 1 and v >= 1 else vz * v; qm = c.get('queima', qm); dx = c.get('deixa', dx); fl = c.get('filete', fl); L.diz(S, f"    {e['nome']} está {c['diz']}"); conta(S, f'combina_{est}_{el}')
+        v = c.get('vezes', 1); vz = max(vz, v) if vz >= 1 and v >= 1 else vz * v; qm = c.get('queima', qm); dx = c.get('deixa', dx); fl = c.get('filete', fl); L.diz(S, f"    {e['nome']} está {_gen(e, c['diz'])}"); conta(S, f'combina_{est}_{el}')
         if c.get('gasta'): e['est'].pop(c['gasta'], None)
     return vz, qm, dx, fl
 
@@ -814,14 +820,14 @@ def _combina(S, e, sp):
 def combina_diz(S, e, k):
     """(a mesa: agora._magia) a frase da combinação que o alvo já arma para este feitiço, ou ''"""
     el = TM.FEITICOS[k].get('elem')
-    return '; '.join(c['diz'] for est in ('molhado', 'untado', 'casca', 'escuro') for c in [TF.COMBINA.get((est, el))] if c and e is not None and _esta(S, e, est))
+    return '; '.join(_gen(e, c['diz']) for est in ('molhado', 'untado', 'casca', 'escuro') for c in [TF.COMBINA.get((est, el))] if c and e is not None and _esta(S, e, est))
 
 
 def _deixa(S, e, dx, fl=None, dano=0):
     if e['estado'] != 'pe': return
     if fl: q = max(1, int(dano * fl[0])); L._filete(S, e, q, fl[1], 'fogo', soma=True); L.diz(S, f"    {e['nome']} segue ardendo: {q} por rodada, por {fl[1]} rodadas")
     if not dx: return
-    s = e.setdefault('est', {}); s[dx[0]] = max(s.get(dx[0]) or 0, dx[1]); L.diz(S, f"    {e['nome']} fica {TF.ESTADO_DIZ[dx[0]]} ({dx[1]} turno{_s(dx[1])})")
+    s = e.setdefault('est', {}); s[dx[0]] = max(s.get(dx[0]) or 0, dx[1]); L.diz(S, f"    {e['nome']} fica {_gen(e, TF.ESTADO_DIZ[dx[0]])} ({dx[1]} turno{_s(dx[1])})")
 
 
 def _rouba(S, f, tirou, fr):
@@ -871,7 +877,7 @@ def desfaz(S, f, k, sp, alvo, bon, c, forcado, vezes, fm):
         if forcado and retro(S, f, k, jogada(0, True, L._jura(f) == 'mao_certa'), c, vezes, fm, True): return
         ts = [q for q in TF.MAUS if ve(e, q)]
         for q in ts: e['est'].pop(q)
-        L.diz(S, f"  {f['nome']} desfaz: " + (f"{e['nome']} já não está {', '.join(TF.ESTADO_DIZ[q] for q in ts)}" if ts else f"não havia o que desfazer em {e['nome']}")); return
+        L.diz(S, f"  {f['nome']} desfaz: " + (f"{e['nome']} já não está {_gen(e, ', '.join(TF.ESTADO_DIZ[q] for q in ts))}" if ts else f"não havia o que desfazer em {e['nome']}")); return
     cp = next((q for q, v in (S.get('campo') or {}).items() if (L.por_nome(S, v['quem']) or {}).get('lado') != f['lado']), None)
     if e is None and cp: L.diz(S, f"  {f['nome']} desfaz o campo"); acaba_campo(S, cp); return
     e = e or next((o for o in L.inimigos(S, f) if L.dist(f, o) <= sp['alc'] and any(ve(o, q) for q in TF.BONS)), None)

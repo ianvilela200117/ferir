@@ -233,7 +233,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     if c['surdo']: sys.exit(diz_conta(E, c))
     import ensino; en = ensino.pedido(E, pid, ouvinte, degrau, o_que) if tipo == 'fala' else None      # (a equipe, MAGIA) o pedido de que ensinem um feitiço: o que se ganha no dado vale
     _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca), *__import__('catalogo').penhor_chave(penhor)), c,
-           como or f"fala.py conta {ouvinte} {degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else '') + (f" penhor=\"{penhor['o_que']}\" ate={penhor['ate']}" if penhor else ''))
+           como or f"fala.py conta {ouvinte} {f'ensina={en[1]}' if en else degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else '') + (f" penhor=\"{penhor['o_que']}\" ate={penhor['ate']}" if penhor else ''))
     pre = diz_conta(E, c)
     r = teste.rola(E, f"pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     margem = r['total'] - r['contra']; fx = _faixa(margem, c['jeito'], c['pf'], c['segura']); ganhou = fx in ('bem', 'preco')

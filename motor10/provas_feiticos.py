@@ -17,6 +17,7 @@ FE13 DOIS QUE FEREM: toda build de quem luta com a magia nasce com dois feitiço
 FE14 O QUE É DO MESTRE FICA COM ELE: a mesa não aponta a maldição escondida, nem o fio de cabelo entrega quem tem mão na magia; nenhuma frase velha ficou; e a regra escrita diz os números que o motor cobra.
 FE15 A FAIXA (N lutas por linha): nenhum feitiço novo soma mais de 15 pontos sozinho, no kit e na cena dele; nenhum cheio passa de 15 sobre o curto, nem perde mais de 10 na cena em que a mesa o mostra.
 FE16 A MESA SÓ OFERECE O QUE FARIA: em oito cenas de cada tradição, toda ordem de magia que a mesa escreve é aceita e faz alguma coisa; o que não faria nada some da mesa, e escrito à mão é recusado sem gastar.
+FE17 O QUE O JOGADOR DE MAGIA ACHOU: cada linha é um defeito visto na mão de quatro magos jogados dia a dia (a tela que calava ou prometia, a frase torta, a ordem que não servia).
 Sem nome, roda todas; N (60) só pesa na FE4 e na FE15."""
 import contextlib, copy, io, json, os, re, sys, tempfile
 import tabelas as T, tabelas_magia as TM, tabelas_feiticos as TF, tabelas_magia_mundo as W, tabelas_mundo as M, tabelas_build as TB
@@ -1199,7 +1200,42 @@ def fe16(n):
     return _fim('FE16 A MESA SÓ OFERECE O QUE FARIA', Q)
 
 
-BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16}
+# ---------- FE17: o que o jogador de magia achou ----------
+def fe17(n):
+    import bichos, caca, fio, magia_mundo as MM, masmorra, missoes, unica, unica_luta, provas_veio as PVe
+    Q = {}; E, pid = nascido('torre', 'a'); cl = E['gente'][pid]['classe']; nome = cl['nome']
+    # `unica.py ver` pelo nome que a mesa mostra (o guia manda `unica.py ver CLASSE`, e só a chave de dentro servia)
+    with pasta(E):
+        vs = [comando('unica', 'ver', *x) for x in (nome.split(), [nome.split()[-1].lower()], ['Palavra', 'na', 'Boca'], [cl['chave']])]; r, t, D = comando('unica', 'ver', 'Conjurado')
+        Q[f'unica.py ver: a classe pelo nome da mesa ({nome}), com e sem artigo, a habilidade pelo nome, e a chave'] = all(not r_ and 'PALAVRA NA BOCA' in t_ for r_, t_, _ in vs); Q['e o que não existe diz o parecido'] = 'quis dizer' in (r or '')
+    Q['as passivas numa linha só, sem ponto e ponto e vírgula juntos'] = not any('.;' in l or '..' in l for l in unica.linhas_classe(unica.da_classe(cl['chave'])))
+    S, f = PVe._com_ela('palavra_na_boca', 0, 'fundo'); f['controla'] = True; f['uni_guardada'] = ['faísca', 1]; a = next(x for x in unica_luta.agora(S, f) if x['k'] == 'palavra_na_boca'); Q['a Palavra na Boca: a linha da luta diz o feitiço que está na boca'] = 'solta faísca' in a['faz'] and 'guarda' not in a['faz']
+    # o feitiço de campo custa Mana todo turno, e a linha dele o diz
+    for k, tr in (('aguaceiro', 'verde'), ('névoa', 'arcano'), ('sombra', 'pacto'), ('luz', 'fé')):
+        S, f = cena([k], trad=tr); S['tempo'] = ['escuro'] if k == 'luz' else []; o = _linha(S, f, k); Q[f'{k}: a linha diz que segue custando por rodada, e não quantas vezes dá'] = bool(o) and f'{TM.SUSTENTA} por rodada' in o['preco'] and 'dá para' not in o['preco']
+    # o bicho fêmea na frase dos estados
+    for esp, nm, ha, nao in (('corça', 'a corça', ('está molhada: o gelo a prende', 'fica presa'), 'molhado'), ('javali', 'o javali', ('está molhado: o gelo o prende', 'fica preso'), 'molhada')):
+        t = ''
+        for sd in range(1, 60):
+            S, f = cena(['granizo'], inim=[bichos.bicho(esp, nome=nm)], seed=sd, pos={EU: 0, nm: 4}); q(S, nm).update(pv=5000, pvmax=5000); ARMA['molhado'](S, f); l = (_linha(S, f, 'granizo') or {}).get('faz', ''); manda(S, f'lancar granizo em {nm}'); t = turno(S, f)
+            if 'fica pres' in t: break
+        Q[f'{nm} {ha[0]}, e {ha[1]}'] = all(x in t for x in ha) and nao not in t + l and ha[0][5:] in l
+    # as frases tortas da mesa, e a conta que a tela não fazia
+    F, _ = fio.tira(E, pid); F = dict(copy.deepcopy(F), abertas=0); F['antepassado']['feito'] = 'fechou a fenda.'; Q['o fio: o feito do antepassado não deixa um ponto dentro da frase'] = '(fechou a fenda). O erro' in ' '.join(fio.abre_ef(E, F)[1])
+    E2, p2 = nascido('druida', 'a'); t = ' '.join(MM.compromisso_diz(E2, p2)); Q['o laço do druida: a tabela do ermo vem depois de dois pontos'] = 'a fartura desse ermo: abaixo de' in t
+    quem = W.MESA_MAGIA['quem']; tem = [k for k in daqui(E, pid) if any(T.FEITICOS[x]['grau'] for x in E['gente'][k].get('feiticos') or [])]
+    try: W.MESA_MAGIA['quem'] = len(tem) - 1; t = '\n'.join(MM.mesa(E)); W.MESA_MAGIA['quem'] = len(tem) - 2; t2 = '\n'.join(MM.mesa(E))
+    finally: W.MESA_MAGIA['quem'] = quem
+    Q['quem mais sabe magia aqui: um sabe, dois sabem'] = 'e mais 1 que sabe magia' in t and 'e mais 2 que sabem magia' in t2; Q['a missão de caça diz o plural do nome composto'] = missoes.texto_curto(E, dict(tipo='caça', n=3, alvo='aranha')) == 'matar 3 aranhas-de-toca'
+    enc = dict(especie='corça', n=1, viu='caçador', margem=5, escuro=True, feridos=None); ermo = next(k for k, l_ in E['lugares'].items() if l_.get('tipo') == 'ermo')
+    t = ' '.join(caca._le_encontro(E, pid, enc, 1)); Q['a caça no escuro diz a conta de quem vê no escuro, como a masmorra'] = f'a luta terá {masmorra._escuro_diz()}' in t and 'vê no escuro' in t
+    # o pedido de lição sem a conta mostrada: a recusa manda mostrar a conta DESSE pedido
+    E, pid, m, o, f_ = _aluno()
+    with pasta(E): r, t, D = comando('fala', 'pede', o, f'ensina={f_}'); Q['o `pede` de lição sem a conta à vista manda o `conta` com o feitiço'] = f'conta {o} ensina={f_}' in (r or '')
+    return _fim('FE17 O QUE O JOGADOR DE MAGIA ACHOU', Q)
+
+
+BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16, 'fe17': fe17}
 def provas(n=60, so=None):
     out = []
     for k, f in BANCO.items():

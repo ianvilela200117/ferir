@@ -3647,7 +3647,9 @@ def agora(S, f):
             m = _pode(S, f, b, n) or _falta(S, f, n) or _mao_nao(S, f, FEITIO[b][3], L.arma_de(S, f))
             if not m: od, m, ou, como = _exata(S, f, b, n, o, pal)
         finally: f['arma'] = w0
-        out.append(dict(k=k, nome=o['nome'], porte='única', ordem=od or _forma(f, o, pal), forma=_forma(f, o, pal), ou=ou, como=como, preco=_preco(n, b), resta=resta, pode=not m, porque=m or '', faz=o['luta_extra'] if o.get('luta_extra') and o['dominio'] != 'luta' else o['faz']))
+        na_boca = b == 'palavra_na_boca' and (f.get('uni_guardada') or [None])[0]      # (a linha contava como se guarda a palavra, e não qual está na boca nem o que a ordem faz)
+        out.append(dict(k=k, nome=o['nome'], porte='única', ordem=od or _forma(f, o, pal), forma=_forma(f, o, pal), ou=ou, como=como, preco=_preco(n, b), resta=resta, pode=not m, porque=m or '',
+                        faz=f"solta {T.nome_feitico(na_boca)}, que está na boca desde antes da luta" + (f" ({n['conjuracao']} na Conjuração)".replace('-', '−') if n.get('conjuracao') else '') if na_boca else o['luta_extra'] if o.get('luta_extra') and o['dominio'] != 'luta' else o['faz']))
         if '+' in k and _nivel(f, k) == 2 and not f.get('uni_remate'):
             r = o['remate']; e = next((e for e in sorted(L.inimigos(S, f), key=lambda e: (L.dist(f, e), e['nome'])) if L.dist(f, e) <= max(1, L.arma_de(S, f)['alcance'])), None); m = 'falta fôlego' if f['fol'] < 1 else '' if e else 'nenhum inimigo ao alcance da arma'
             out.append(dict(k=k + ':remate', nome=f"o remate ({r['palavra']})", porte='única', ordem=f"fazer remate em {e['nome']}" if e else 'fazer remate em ALVO', forma='fazer remate em ALVO', ou=[], preco='1 ação, 1 de fôlego', resta=1, pode=not m, porque=m, faz=r['faz']))

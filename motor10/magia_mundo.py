@@ -849,7 +849,7 @@ def compromisso_diz(E, pid):
         L.append(s)
     if p.get('tradicao') == 'verde' and laco_vale(E, p):
         e = p['laco']['ermo']; f = sorted(W.FARTURA, reverse=True)
-        L.append(f"O LAÇO com {E['lugares'][e]['nome']} (fartura {fartura(E, e):.0%}): a força do verde segue a fartura desse ermo. " + '; '.join(f"abaixo de {lim:.0%}, {v_} na Conjuração" for lim, v_ in f).replace('-', '−')
+        L.append(f"O LAÇO com {E['lugares'][e]['nome']} (fartura {fartura(E, e):.0%}): a força do verde segue a fartura desse ermo: " + '; '.join(f"abaixo de {lim:.0%}, {v_} na Conjuração" for lim, v_ in f).replace('-', '−')
                  + '. Quem caça e colhe lá até o fim enfraquece o próprio druida.')
     if p.get('tradicao') == 'pacto':
         lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
@@ -878,7 +878,7 @@ def mesa(E):
         fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = W.MESA_MAGIA['feiticos']
         L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + ('' if paga(q) == comum else f" · ensina a {paga(q)} de prata por bloco")
                  + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (' · trata ferida' if trata(q) else '') + especial(k))
-    if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabem magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
+    if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabe{'m' if len(quem) - W.MESA_MAGIA['quem'] > 1 else ''} magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
     so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]; vistos = all(q.get('papel') for k, q in aqui if q.get('feiticos') and not luta(q))
     if so:                                                  # (quem tem papel já sai na lista "Quem está aqui" com o truque que sabe: gente.apresenta; não se repete)
         n = W.MESA_MAGIA['truque']
