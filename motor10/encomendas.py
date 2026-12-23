@@ -240,7 +240,7 @@ def desfecho(E, pid, x):
         if not al: return _fecha(E, pid, x, f"{de['nome']} enterrou {_nome(E, x['alvo'])} antes da hora", [], lid, 1, boa=False)
         bom = r.random() < ch
         if x['mod'] == 'filho': txt = f"{al['nome']}, da casa de {de['nome']}, " + ("não voltou da estrada" if not bom else "voltou da estrada" + (f": quem levou o golpe foi a peça ({peca}, obra de {eu})" if tem and it else f": gastou {peca} no caminho, e foi o que valeu" if tem else " com vida"))
-        else: txt = f"a febre largou {al['nome']}, da casa de {de['nome']}" + (f": foi o remédio de {eu}" if tem else ' sem remédio nenhum') if bom else f"{al['nome']}, da casa de {de['nome']}, morreu de febre" + ('' if tem else ' à espera de remédio')
+        else: txt = f"a febre largou {al['nome']}, da casa de {de['nome']}" + (f": foi o remédio de {eu}" if tem else ', sem remédio nenhum') if bom else f"{al['nome']}, da casa de {de['nome']}, morreu de febre" + ('' if tem else ' à espera de remédio')
         ef = [] if bom else [['pessoa', x['alvo'], 'estado', 'poe', 'morto']]
         ef += (gente.lembra(E, x['de'], pid, f"devo-lhe a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'devo-lhe a vida', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"esperei a obra para {al['nome']}, e não chegou" if x.get('falhou') else f"pedi por {al['nome']}, e a resposta foi não", -3) if not tem and not bom else []
         return _fecha(E, pid, x, txt, ef, lid, 2, boa=bom, quem=(x['de'],))
@@ -303,9 +303,10 @@ def mesa(E):
 
 
 def so_mestre(E):
+    """em que pé está a encomenda, quando o desfecho cai, e o que quem pede esconde (a gazua é para a casa dos outros: quem não leu o rosto só o sabe pela cena)"""
     pid = estado.eu(E)
     if not pid: return []
-    return [f"encomenda com história: {X.MODELOS[x['mod']]['titulo']} ({x['mod']}), de {_nome(E, x['de'])}, fase {x['fase']}" + (f", o desfecho cai no Dia {x['depois']}" if x.get('depois') else '') for x in _m(E, pid).get('L') or []]
+    return [f"encomenda com história: {X.MODELOS[x['mod']]['titulo']} ({x['mod']}), de {_nome(E, x['de'])}, fase {x['fase']}" + (f", o desfecho cai no Dia {x['depois']}" if x.get('depois') else '') + ('; MENTE: a porta que quer abrir é a de outra casa' if x['mod'] == 'gazua' and x['fase'] in ('pedida', 'aberta') else '') for x in _m(E, pid).get('L') or []]
 
 
 def comando(a=None):

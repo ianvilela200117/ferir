@@ -24,7 +24,7 @@ FIM_NA_MESA = 7                 # por quantos dias a mesa ainda conta o último 
 # categoria; quem não sabe nenhum deles recebe pedido de amuleto (ninguém pede o que a mão dele não faz). A categoria vem da bolsa de quem pede e da mão de quem faz
 PEDE = {
     'vinganca': dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'brasa', 2), encanto=('pedra', ('seta', 'lança-de-fogo', 'raio', 'bola-de-fogo', 'prender', 'medo'))),
-    'guarda':   dict(forja=('peca', dict(tipo='escudo')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco', 'braços', 'pernas'])), alquimia=('bem', 'cura', 3), encanto=('pedra', ('escudo', 'guarda', 'bênção', 'prender'))),
+    'guarda':   dict(forja=('peca', dict(tipo='escudo')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco', 'braços', 'pernas'])), alquimia=('bem', 'cura', 3), encanto=('pedra', ('escudo', 'guarda', 'bênção', 'prender', 'seta', 'lança-de-fogo', 'raio', 'bola-de-fogo', 'medo'))),
     'filho':    dict(forja=('peca', dict(tipo='armadura', material='malha', cobre=['cabeça'])), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'cura', 2), encanto=('pedra', ('escudo', 'guarda', 'bênção', 'medo'))),
     'doente':   dict(alquimia=('bem', 'cura', 2)),
     'gazua':    dict(forja=('peca', dict(tipo='gazua')), alquimia=('bem', 'fumo', 2)),

@@ -217,6 +217,9 @@ def _encomenda_a_risca(E0, pid, ex):
     p['marca'].update(correu=['leva|visgo'], receitas={'Baba de Sapo': dict(tipo='leva', q='visgo', cat=0, efeitos=[], feitas=5, dia=1)}); R['a receita que corre o mundo traz a encomenda por ela, mesmo sem fama'] = not antes and tem() and encomendas._peca_de(E, 'nome', 'alquimia', av, 1, pid)['bem'] == 'visgo:1'
     p['maestria'].update(alquimia=0, encanto=4); p['marca'].update(correu=['pedra|raio'], receitas={'Olho do Raio': dict(tipo='pedra', q='raio', cat=2, efeitos=[], feitas=5, dia=1)}); G[av]['moedas'] = 900; diz = {}
     for sabe in ('seta', 'raio'): F = copy.deepcopy(E); F['gente'][pid]['feiticos'] = [sabe]; quieto(encomendas.pede, F, pid, ('nome', av, {})); diz[sabe] = caixa.abertos(F)[-1][1]['pede']
+    de, mais = ex['gazua']; viu = {}
+    for olho in (X.MARCA_OLHAR - 1, X.MARCA_OLHAR): F = copy.deepcopy(E0); q = F['gente'][pid]; q['maestria'].update({k: 0 for k in X.OFICIOS}); q['maestria']['forja'] = 4; q['atributos'].update({'Empatia': olho, 'Percepção': 50}); quieto(encomendas.pede, F, pid, ('gazua', de, mais)); viu[olho] = (' '.join(caixa.mesa(F) + encomendas.mesa(F)), ' '.join(encomendas.so_mestre(F)))
+    R['a mentira da gazua: quem lê rosto a ouve antes de aceitar, quem não lê não a ouve, e o Mestre sabe sempre'] = 'o olhar diz' in viu[X.MARCA_OLHAR][0] and not any(w in viu[X.MARCA_OLHAR - 1][0] for w in ('o olhar diz', 'MENTE', 'outra casa')) and all('MENTE' in y for _, y in viu.values())
     R['a frase da receita só vem quando o que se pede é a obra dela'] = 'amuleto' in diz['seta'] and 'receita de que se fala' not in diz['seta'] and 'pedra de raio' in diz['raio'] and 'receita de que se fala: Olho do Raio' in diz['raio']
     return R
 
