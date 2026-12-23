@@ -384,6 +384,15 @@ def _troca(E, lid, pid, quer, papeis, rs):
     return rs.choice(ops) if ops else (None, None)
 
 
+def torta(m):
+    """(estado: a forma da missão) o que a porta põe a mais numa missão, e que quebraria a mesa se viesse torto: a frase do erro, ou None"""
+    b, t = m.get('briga'), m.get('troca'); inteiro_ = lambda x: isinstance(x, int) and not isinstance(x, bool) and x > 0
+    if b is not None and not (isinstance(b, list) and len(b) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and 0 <= x <= 1 for x in b)): return 'a conta da briga são duas frações: em quantas ele vence e em quantas morre'
+    if t is not None and not (isinstance(t, dict) and (t.get('k') == 'casa' and inteiro_(t.get('dias')) or t.get('k') == 'materia' and isinstance(t.get('bem'), str) and estado.bem_conhecido(t['bem']) and inteiro_(t.get('n'))
+                                                      or t.get('k') == 'ensino' and isinstance(t.get('arte'), str) and inteiro_(t.get('n')))): return 'a paga sem prata é casa (dias), matéria (bem e quantas) ou ensino (a arte e os blocos)'
+    return None
+
+
 def paga_diz(E, m, paga=None):
     """a paga de uma missão, em palavras (missoes: a mesa, o tomar e o entregar)"""
     t = m.get('troca')
@@ -497,7 +506,7 @@ def do_mato(E, lid):
 def colhido(E, pid, bem, desde_ev):
     """quanto desta matéria a pessoa tirou do mato com a mão dela (ou de quem foi junto) desde aquele evento, pelo registro (como o abate da caça)"""
     import json, os
-    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); evs = [json.loads(l) for l in open(arq, encoding='utf-8').read().splitlines() if l] if os.path.exists(arq) else []; n = 0
+    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); evs = [json.loads(l) for l in open(arq, encoding='utf-8') if f'coleta.{bem}' in l] if os.path.exists(arq) else []; n = 0      # (só as linhas que falam dela: o registro tem megas)
     for e in evs + E['_novos']:
         if e['id'] <= desde_ev or pid not in (e.get('quem') or []): continue
         for x in e.get('efeitos') or []:
