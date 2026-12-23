@@ -200,7 +200,7 @@ def toma(E, pid, mid):
     if m['onde'] != p['lugar'] and not __import__('porta').tambem(E, m, p['lugar']): sys.exit(f"a missão {mid} está no quadro {estado.de(E, m['onde'])}: só se toma lá")      # (a equipe, porta) a do mato encostado aqui toma-se aqui
     estado.aplica(E, 'missao', [['mundo', 'missoes', mid, 'estado', 'poe', 'tomada'], ['mundo', 'missoes', mid, 'quem', 'poe', pid], ['mundo', 'missoes', mid, 'ev0', 'poe', E['relogio']['eventos']]],
                   onde=p['lugar'], quem=[pid], texto=f"{p['nome']} toma a missão {mid}: {texto(E, m)}")
-    return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga: {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']}{__import__('porta').como(E, m)}."
+    return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga: {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']}{__import__('porta').como(E, m)}." + (' ' + __import__('porta').aviso(E, pid, m['alvo']) if m.get('briga') else '')      # (a equipe, porta) a conta da briga, antes de sair
 
 
 def entrega(E, pid, mid):

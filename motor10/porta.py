@@ -299,23 +299,43 @@ def inteiro(E, k):
     return estado.lutador(dict(E, gente={**E['gente'], k: q}), k)
 
 
-_MEDIDA = {}      # (o lutador inteiro, a fera) -> a chance: a mesma pessoa com as mesmas peças não se mede duas vezes no mesmo comando
+_MEDIDA = {}      # (o lutador inteiro, a fera, quantas) -> (a chance, a de ele morrer): a mesma pessoa com as mesmas peças não se mede duas vezes no mesmo comando
 
 
-def chance_fera(E, pid, esp, memo=None):
-    """a chance de ele vencer, sozinho, descansado e com as peças de agora, o menor bando desta fera (medida em lutas de verdade): é com esse que ele escolhe brigar; o bando maior, ele deixa
-    passar. A fera que o mata mais que P.MORRE das vezes fica abaixo do alcance, por mais que ele vença as outras"""
-    if memo is not None and esp in memo: return memo[esp]
+def _contra(E, pid, esp, n, basta=0, risco=1):
+    """(em quantas ele vence, em quantas ele morre) contra tantas desta fera, sozinho, descansado, de dia e com as peças de agora: medido em lutas de verdade"""
     import bichos, json
-    A = inteiro(E, pid); k = (json.dumps(A, sort_keys=True, default=str), esp)
+    A = inteiro(E, pid); k = (json.dumps(A, sort_keys=True, default=str), esp, n, basta, risco)
     if k not in _MEDIDA:
-        n = estado.especie(esp)['bando'][0]; c = _conta(E, pid, esp, n)
-        if c >= 0.12:
-            c, _, m = mede(E, [A], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n), P.ALCANCE, P.MORRE)
-            if m > P.MORRE: c = min(c, P.ALCANCE - 0.01)
-        _MEDIDA[k] = c
-    if memo is not None: memo[esp] = _MEDIDA[k]
+        c, _, m = mede(E, [A], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n), basta, risco); _MEDIDA[k] = (c, m)
     return _MEDIDA[k]
+
+
+def fera(E, pid, esp, memo=None):
+    """(a chance de vencer, a de morrer) contra o menor bando desta fera: é com esse que ele escolhe brigar; o bando maior, ele deixa passar. A fera que o mata mais que P.MORRE das vezes
+    fica abaixo do alcance, por mais que ele vença as outras"""
+    if memo is not None and esp in memo: return memo[esp]
+    n = estado.especie(esp)['bando'][0]; c, m = _conta(E, pid, esp, n), 1.0
+    if c >= 0.12:
+        c, m = _contra(E, pid, esp, n, P.ALCANCE, P.MORRE)
+        if m > P.MORRE: c = min(c, P.ALCANCE - 0.01)
+    if memo is not None: memo[esp] = (c, m)
+    return c, m
+
+
+def chance_fera(E, pid, esp, memo=None): return fera(E, pid, esp, memo)[0]
+
+
+def briga(esp, c, m, n=None):
+    """a conta da briga, em palavras: `contra uma, de dia, você vence 97 de 100 e morre em 3`"""
+    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia, você vence {100 * c:.0f} de 100 e morre em {100 * m:.0f}"
+
+
+def aviso(E, pid, esp):
+    """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece"""
+    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a)
+    if b <= a: return f"Descansado, {briga(esp, c, m)}; no escuro é pior."
+    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {100 * c2:.0f} e morre em {100 * m2:.0f}. O bando que não serve, `caca.py deixar`; no escuro é pior."
 
 
 def _ha_fera(E, er, esp, n):
@@ -382,8 +402,8 @@ def paga_ef(E, m, pid):
 
 
 def porque(E, m, lid=None):
-    """(missoes.mesa) o porquê da missão de perto, e, na que veio do quadro de outra vila, de onde ela é"""
-    return (f" · {m['porque']}" if m.get('porque') else '') + (f" · posta {estado.em(E, m['onde'])}" if lid and m['onde'] != lid else '')
+    """(missoes.mesa) o porquê da missão de perto e a conta da briga; e, na que veio do quadro de outra vila, de onde ela é"""
+    return (f" · {m['porque']}" if m.get('porque') else '') + (f" · {briga(m['alvo'], *m['briga'])}" if m.get('briga') else '') + (f" · posta {estado.em(E, m['onde'])}" if lid and m['onde'] != lid else '')
 
 
 def como(E, m):
@@ -421,6 +441,7 @@ def cria_perto(E, pid, lid, memo=None):
     reg = dict(de=de, onde=lid, tipo=tipo, alvo=alvo, n=n, paga=0 if troca else quer, prazo=_dia(E) + rs.randint(*P.PRAZO), frente=None, estado='aberta', quem=None, desde=_dia(E),
                cat=estado.especie(alvo).get('cat', 0) if tipo == 'caça' else 0, ermo=er, perto=True, para=pid, porque=pq)
     if tipo == 'entrega': reg['colhe'] = True
+    else: reg['briga'] = [round(x, 2) for x in fera(E, pid, alvo, memo)]
     if troca: reg['troca'] = troca
     estado.aplica(E, 'querer', [['mundo', 'seq', 'missao', 'soma', 1], ['mundo', 'missoes', mid, 'poe', reg]], onde=lid, quem=[de] if de in E['gente'] else [],
                   texto=f"no quadro {estado.de(E, lid)}: {missoes.texto(E, reg)} ({paga_diz(E, reg)}; {_nm(E, de)})")
@@ -571,7 +592,8 @@ def por_nome(a):
     elif len(ws) > 1 and e_n(ws[0]): n = ws.pop(0)
     k = bem_de(ws)
     if not k and (len(ws) == 1 or not all(w.replace('-', '').isalpha() for w in ws)): return a      # o id de uma peça, ou uma palavra só que a loja não conhece: como sempre
-    return [pos[0], k or ' '.join(ws)] + ([n] if n else ['1'] if pos[0] != 'vender' or not k else []) + op
+    if k and not n and pos[0] == 'vender': sys.exit(f"diga quantas unidades de {estado.nome_bem(k)} vender, ou `tudo`: `python3 mercado.py vender {estado.nome_bem(k)} tudo`")
+    return [pos[0], k or ' '.join(ws), n or '1'] + op
 
 
 # ---------- a entrada, o nascimento e a virada ----------

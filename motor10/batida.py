@@ -160,7 +160,7 @@ def _a_fera(E, pid, lid, rs, res):
     de = _quem(E, pid, res, P.BATE['fera']['papeis'], rs); memo = {}; ja = {m['alvo'] for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid and m['estado'] in ('aberta', 'tomada')}
     c = [(estado.especie(e)['nivel'], er, e, nn[1], pg, pq) for er in porta.matos(E, lid) for e, (nn, pg, pq) in P.CACA.items() if e not in ja and porta._ha_fera(E, er, e, nn[1]) and porta.chance_fera(E, pid, e, memo) >= P.ALCANCE]
     if not de or not c: return None
-    _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); return dict(de=de, er=er, esp=esp, n=n, porque=pq, quer=round(n * pg * P.FERA_PAGA))
+    _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); return dict(de=de, er=er, esp=esp, n=n, porque=pq, quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 2) for x in porta.fera(E, pid, esp, memo)])
 
 
 def _a_mau_olhado(E, pid, lid, rs, res):
@@ -285,6 +285,15 @@ def chance_diz(E, pid, L):
     return ' · '.join(out)
 
 
+def _opcoes(E, pid, L):
+    """as respostas do pedido, com a chance de hoje ao lado de aceitar: é o que o jogador lê antes de escolher"""
+    if L['mod'] == 'vigia': c = f"vence {100 * L['chance']:.0f} de 100 noites destas, e morre em {100 * L.get('risco', 0):.0f}"
+    elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'])
+    else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and 'hoje, ' + c
+    c = f' ({c})' if c else ''; paga = L.get('paga') or L.get('troca')
+    return ({'a': f"aceitar, por {paga_diz(E, L)}{c}"} if paga else {}) | {'b': f"aceitar sem cobrar{'' if paga else c}: {_nm(E, L['de'])} não esquece", 'c': 'dizer não'}
+
+
 def noite_hoje(E, pid, L):
     """(porta.py ver) a mesma noite de guarda, com o corpo de agora: a frase, ou ''"""
     if L['mod'] != 'vigia' or L['fase'] != 'aberta': return ''
@@ -341,10 +350,10 @@ def bate(E, pid, so=None):
     L = dict(id=f'b{hoje}', xid=xid, mod=mod, onde=lid, desde=hoje, ate=hoje + resp + Y['prazo'], fase='pedida', ev0=E['relogio']['eventos'], **c)
     if mod in P.TESTE: L['contra'] = _calibra(E, pid, L, rs)
     quer = L.pop('quer', None) or round(Y['paga'] * (1 + P.PAGA_CONTRA * max(0, L.get('contra', 0) - P.PAGA_BASE_CONTRA))); L.update(_paga(E, pid, L, quer, rs))
-    op = ({'a': f"aceitar, por {paga_diz(E, L)}"} if L['paga'] or L['troca'] else {}) | {'b': f"aceitar sem cobrar: {_nm(E, L['de'])} não esquece", 'c': 'dizer não'}
+    op = _opcoes(E, pid, L)
     marca = [f"{mod}:{L['morto']}"] if L.get('morto') else [f"furto:{L['de']}:{L['ladrao']}"] if L.get('ladrao') else []
     m2 = dict(m, L=L, ult=hoje, prox=hoje + rs.randint(*P.INTERVALO), quem=((m.get('quem') or []) + [L['de']])[-8:], mods=((m.get('mods') or []) + [mod])[-6:], mortos=((m.get('mortos') or []) + marca)[-24:])
-    k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=f"até o Dia {L['ate']}" + (f"; {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE or L['mod'] == 'vigia' else ''), mais=[porta._poe(pid, m2)] + mais)
+    k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=f"até o Dia {L['ate']}" + (f"; hoje, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else f"; {chance_diz(E, pid, L)}" if mod == 'vigia' else '') + ('; cada dia que passa fica mais difícil' if mod == 'perdido' else ''), mais=[porta._poe(pid, m2)] + mais)
     if k: caixa.pergunta(E, k)
     if k and L.get('quem'): _nota(E, f"o mau-olhado de {_nm(E, L['de'])} é a mágoa de {_nm(E, L['quem'])} ({L['fato']})")
     if k and L.get('ladrao'): _nota(E, f"quem abriu a casa de {_nm(E, L['de'])} foi {_nm(E, L['ladrao'])}")
@@ -362,7 +371,7 @@ def responde(E, pid, xid, letra, porque=''):
         return f'{xid}: você disse não. {n} vai resolver como puder.'
     novo = dict(L, fase='aberta', **(dict(paga=0, troca=None, fiado=True) if letra == 'b' else {}))
     estado.aplica(E, 'caixa', [porta._fecha_ef(xid, letra), _com(E, pid, novo)], onde=lid, quem=[pid], texto=dito)
-    return f"{xid}: você aceitou ({paga_diz(E, novo)}). Até o Dia {L['ate']}. {como(E, pid, novo)}."
+    return f"{xid}: você aceitou ({paga_diz(E, novo)}). Até o Dia {L['ate']}. {como(E, pid, novo)}." + (' ' + porta.aviso(E, pid, L['esp']) if L['mod'] == 'fera' else '')
 
 
 def negocia(E, pid, xid, o_que, degrau):
@@ -376,7 +385,7 @@ def negocia(E, pid, xid, o_que, degrau):
     if L.get('troca') or not L.get('paga'): sys.exit(f"{_nm(E, de)} não tem prata para pagar: a paga é {paga_diz(E, L)}" if L.get('troca') else f"{_nm(E, de)} não tem com que pagar")
     nova = int(min(L['paga'] * (1 + H.CAIXA_PAGA[degrau]), P.BOLSA * (L['valor'] if L['mod'] == 'divida' else _p(E, de).get('moedas') or 0)))
     if nova <= L['paga']: sys.exit(f"{_nm(E, de)} não tem prata para pagar mais")
-    novo = dict(L, paga=nova); return degrau, f"a paga vai a {nova} de prata", [['mundo', 'caixa', xid, 'opcoes', 'poe', dict(x['opcoes'], a=f"aceitar, por {paga_diz(E, novo)}")], _com(E, pid, novo)]
+    novo = dict(L, paga=nova); return degrau, f"a paga vai a {nova} de prata", [['mundo', 'caixa', xid, 'opcoes', 'poe', _opcoes(E, pid, novo)], _com(E, pid, novo)]
 
 
 # ---------- o fecho ----------
