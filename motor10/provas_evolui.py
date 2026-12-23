@@ -269,6 +269,7 @@ def ev6():
 
 def ev7():
     E, pid = mundo(False, 'corte_brasa'); m0 = prata(E); R = {'sem o marco, nada se pergunta': not quieto(HB.sobe, E, pid) and not quieto(EV.no_fecho, E) and not perguntas(E)}
+    R['nem se grava jeito que a luta não leria'] = 'ainda não entrou' in (recusa(EV.escolhe, E, pid, 'corte_brasa', 'a') or '') and not E['gente'][pid]['habilidades']['corte_brasa'].get('pendor')
     S = dict(fim='A', dureza=dict(A=3)); E['gente'][pid]['habilidades']['passo_fantasma'] = reg(2); R['nem conta quem anda junto'] = not EV._conta_par(E, S, dict(lado='A', estado='pe', hab_usos=dict(corte_brasa=1, passo_fantasma=1)), pid)
     quieto(EV.entrada, E); R['a prata é a mesma'] = prata(E) == m0; R['o estado inteiro'] = not estado.valida(E); R['a segunda vez recusa'] = 'não roda duas vezes' in (recusa(EV.entrada, E) or ''); R['e passa a perguntar'] = bool(quieto(HB.sobe, E, pid)); import etapa310
     R['a frente está na lista da entrada'] = 'evolui' in etapa310.FRENTES; return _fim('EV7 A ENTRADA NO SAVE', R)

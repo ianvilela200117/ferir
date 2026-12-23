@@ -423,6 +423,7 @@ def escolhe(E, pid, k, x):
     """grava o jeito da técnica (x: a, b ou o nome dele). Uma vez, para a vida toda"""
     import estado
     p = E['gente'][pid]; HB = _HB(); k = H.chave(k) or sys.exit(f'técnica desconhecida: "{k}"'); reg = (p.get('habilidades') or {}).get(k)
+    if not vale(E): sys.exit('o jeito das técnicas ainda não entrou neste mundo: `python3 evolui.py entrada`')      # (sem o marco a luta não o leria: não se grava o que não vale)
     if not isinstance(reg, dict): sys.exit(f"{p['nome']} não tem {HB.nome(k)}")
     ps = par(k) or sys.exit(f"{HB.Nome(k)} não ganha jeito (só as que se mandam fazer)")
     if HB.grau_de(reg) < V.GRAU: sys.exit(f"{HB.Nome(k)} ainda não chegou ao {H.GRAUS[V.GRAU]}: é lá que ela ganha o jeito")
@@ -474,7 +475,7 @@ def volta(E, pid, k, mestre, blocos=None):
         cabe = M.JORNADA - ato.jornada(E, mestre)
         if cabe < 1: sys.exit(f"{o['nome']} já deu a jornada de hoje ({M.JORNADA} blocos pagos): treina de novo amanhã")
         pode = min(cabe, p['moedas'] // preco)
-        if pode < vez: vez = pode; parou = 'a jornada dele acabou' if pode == cabe else 'a prata acabou'
+        if pode < vez: vez = pode; parou = f"a jornada de {o['nome']} acabou por hoje" if pode == cabe else 'a prata acabou'
     def a_mais(i):
         n_ = feito + i + 1; dia = E['relogio']['dia']; fim_ = n_ >= V.VOLTA_BLOCOS
         paga = [['pessoa', pid, 'moedas', 'soma', -preco], ['pessoa', mestre, 'moedas', 'soma', preco], ['pessoa', mestre, 'marca.jornada_dia', 'poe', dia], ['pessoa', mestre, 'marca.jornada', 'poe', ato.jornada(E, mestre) + 1]] if preco else []
@@ -574,7 +575,7 @@ def recusa_par(k1, k2):
 
 
 def pares():
-    """todos os pares que se trançam hoje (a prova EV12 mede cada um)"""
+    """todos os pares que se trançam hoje (a prova EV15 mede cada um)"""
     ks = [k for k in list(H.ARTES) + list(V.TRADUZ) if not (H.ARTES.get(k) or {}).get('tranca')]
     return [(a, b) for i, a in enumerate(ks) for b in ks[i + 1:] if recusa_par(a, b) is None]
 
@@ -996,6 +997,7 @@ if __name__ == '__main__':
     if pos[0] == 'entrada': t_ = entrada(E_); estado.grava(E_); print(t_); sys.exit()
     pid_ = op.get('quem') or estado.eu(E_)
     if pid_ not in E_['gente']: sys.exit('não há personagem vivo' if not pid_ else f'não há a pessoa "{pid_}"')
+    if not vale(E_): sys.exit('o jeito e a trança das técnicas ainda não entraram neste save: `python3 evolui.py entrada`')
     if pos[0] == 'ver': print(ver(E_, pid_)); sys.exit()
     if pos[0] == 'cumpre' and len(pos) == 1: t_ = cumpre(E_, op.get('nome'))
     elif pos[0] == 'treina' and len(pos) == 1: t_ = treina(E_, pid_, op.get('blocos'))
