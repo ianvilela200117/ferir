@@ -11,7 +11,7 @@ VE2 confere): chave nova no catálogo sem lugar nesta tabela faz a prova falhar,
 VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem veio é o COMUM ('comum'): a regra de sempre, a de todo o resto do mundo
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
-DIZ = {'fundo': 'vale um degrau acima (na luta, ainda mais), custa o dobro e o deixa exposto', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo', 'comum': 'a regra de sempre'}
+DIZ = {'fundo': 'vale um degrau acima e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
 PORQUE = {'fundo': 'o número dela não cresce', 'largo': 'ela não se conta por vezes, ou a segunda vez nunca viria', 'leve': 'o preço dela não se parte, ou ela não teria o que perder em troca'}      # por que um veio não serve a uma habilidade
 LETRA = {'a': 'fundo', 'b': 'largo', 'c': 'leve', 'd': 'comum'}      # as respostas da sexta pergunta da criação
 

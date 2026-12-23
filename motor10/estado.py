@@ -2544,6 +2544,7 @@ def valida(E):
         if (p.get('marca') or {}).get('unicas') is not None:      # (a etapa 310, a parte 10) a conta das únicas
             import unica
             P.extend(f'{n}: {e}' for e in unica.valida(E, pid, p))
+        if (p.get('marca') or {}).get('veio_unica') is not None: import veio; P.extend(f'{n}: {e}' for e in veio.valida(E, pid, p))      # (a equipe, veio) o veio da única
         uso_ = (p.get('marca') or {}).get('uso')
         if uso_ is not None and (not isinstance(uso_, dict) or any(a not in at_ or not _int(q) or q < 0 for a, q in uso_.items())): P.append(f'{n} tem o uso dos atributos torto (marca.uso)')
         elif 'Afinidade' in at_ and at_['Afinidade'] - _postos(p).get('Afinidade', 0) - (uso_ or {}).get('Afinidade', 0) < 1: P.append(f'{n} tem a Afinidade de base abaixo de 1 (a subida e o uso passam do que ela tem)')

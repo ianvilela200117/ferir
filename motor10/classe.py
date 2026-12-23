@@ -279,7 +279,7 @@ def oferta_diz(E, pid, k):
     """a oferta inteira (8.2): o que dá, o que custa (a fraqueza, o voto, o fardo, o preço da Lendária) e o que deixa"""
     p = E['gente'][pid]; f = ficha_de(E, k); g0 = TC.entra(k); o = _oferta(p, k)
     L = [f"{_nome(f)} ({'Secreta, ' + f['rar'] if f.get('secreta') else f['rar']}{', ' + ' e '.join(_de(c) for c in f['maes']) if f['maes'] else ''})" + (' · como SEGUNDA classe (o tributo: as assinaturas param no Mestre; as duas fraquezas e os dois votos valem)' if o.get('segunda') else '')]
-    L.append('Dá: ' + (' · '.join(_assin_diz(f, g0)) or 'só o que é dela')); L += _unicas_diz(f, 0)
+    L.append('Dá: ' + (' · '.join(_assin_diz(f, g0)) or 'só o que é dela')); L += _unicas_diz(f, 0, None if o.get('segunda') else __import__('veio').na_oferta(p, f))      # (a equipe, veio) quem tem veio lê os números que vai ter
     custo = [f"fraqueza: {f['fraqueza']}"]
     if f.get('voto'): custo.append('voto: ' + ' ou '.join(f"{TC.VOTOS[x]['nome']} ({TC.VOTOS[x]['diz']})" for x in f['voto']) + ('; escolha um: `voto=CHAVE`' if len(f['voto']) > 1 else ''))
     if f.get('fardo'): custo.append(f"fardo: {f['fardo']}")
@@ -513,6 +513,7 @@ def _degrau_ef(E, pid, L):
             c = p[campo]; d = c.get('degrau', 0) + 1; ef.append(['pessoa', pid, campo, 'degrau', d])
             if d == 2 and TC.FAMA.get(c.get('rar')): ef.append(['pessoa', pid, 'fama', 'soma', TC.FAMA[c['rar']]])
             L.append(f"{c['nome'][:1].upper() + c['nome'][1:]} fica {TC.DEGRAUS[d].upper()}" + (' (os números sobem ao degrau do meio; abre a classe de cima na linha)' if d == 1 else ' (os números vão ao cheio; o título, a fama, a porta da segunda classe)'))
+            if d == 1 and campo == 'classe': __import__('veio').firmou(E, pid, ef, L)      # (a equipe, veio) quem nasceu com a escolha do veio pode trocá-lo, uma vez
     return ef
 
 

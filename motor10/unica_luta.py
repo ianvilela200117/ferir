@@ -3496,7 +3496,7 @@ def _preco(n, b=None):
     out = [f"{n['acao']} ação" if n.get('acao') == 1 else f"{n['acao']} ações" if n.get('acao') else 'sem gastar ação']
     if n.get('folego_custa'): out.append(f"{n['folego_custa']} de fôlego")
     if n.get('mana_custa'): out.append(f"{n['mana_custa']} de Mana")
-    if (n.get('pv') or 0) < 0: out.append(f"{round(-100 * n['pv'])}% do PV")
+    if (n.get('pv') or 0) < 0: out.append(f"{unica._pc(-n['pv'])}% do PV")
     if n.get('reacao'): out.append('a reação')
     if (n.get('prata') or 0) < 0: out.append(f"{-n['prata']} de prata")
     if n.get('divida'): out.append(f"{n['divida']} de dívida")

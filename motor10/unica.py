@@ -486,13 +486,16 @@ CALA = ('usos', 'por', 'a_cada_dias', 'descanso_dias', 'conta')      # o limite 
 PCT = ('cura_pct', 'preco', 'pv', 'pv_pct_fim', 'pv_abaixo', 'pv_abaixo_eu', 'pv_se_cai', 'pv_teto', 'ignora_protecao', 'pedagio', 'encontro', 'protecao', 'protecao_alvo')
 
 
+def _pc(v, sinal=''): return f'{round(100 * v, 1):{sinal}g}'.replace('.', ',')      # (a equipe, veio) a fração em por cento: 0,15 é 15 (como sempre), e a metade de um preço de 5% é 2,5, e não 2
+
+
 def _v(k, v):
     if isinstance(v, bool): return 'sim' if v else 'não'
     if isinstance(v, dict): return ', '.join(f'{q} de {b}' for b, q in v.items())
-    if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], float) and isinstance(v[1], int): return f"{round(100 * v[0])}% por {v[1]} rodada{'s' if v[1] > 1 else ''}"      # (um filete: [fração, rodadas])
+    if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], float) and isinstance(v[1], int): return f"{_pc(v[0])}% por {v[1]} rodada{'s' if v[1] > 1 else ''}"      # (um filete: [fração, rodadas])
     if isinstance(v, (list, tuple)): return ', '.join(str(x) for x in v)
-    if k in PCT and isinstance(v, float): return f'{round(100 * v):+d}%' if v < 0 or k in ('preco', 'protecao') else f'{round(100 * v)}%'
-    if k == 'dano' and isinstance(v, (int, float)): return f'{round(100 * (v - 1)):+d}%'
+    if k in PCT and isinstance(v, float): return f'{_pc(v, "+")}%' if v < 0 or k in ('preco', 'protecao') else f'{_pc(v)}%'
+    if k == 'dano' and isinstance(v, (int, float)): return f'{_pc(v - 1, "+")}%'
     if isinstance(v, float): return f'{v:g}'.replace('.', ',')
     if isinstance(v, int) and k in ('acerto', 'acerto1', 'defesa', 'coragem', 'resist', 'soma', 'rastro', 'prumo', 'opiniao'): return f'{v:+d}'
     return str(v)
@@ -524,7 +527,7 @@ def numeros_dizem(n):
         if t: out.append(f'{t} {_v(k, v)}'); continue
         t = re.split(r' \(|: |\. |; ', d)[0]                # a legenda do vocabulário, até o primeiro parêntese
         if isinstance(v, (int, float)) and v < 0 and 'a menos' in t: v = -v
-        if isinstance(v, float) and abs(v) <= 1 and (d.startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance', 'dano a mais')) or k == 'dano_teto'): out.append(f'{t}: {round(100 * v)}%'); continue
+        if isinstance(v, float) and abs(v) <= 1 and (d.startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance', 'dano a mais')) or k == 'dano_teto'): out.append(f'{t}: {_pc(v)}%'); continue
         out.append(t if v == 1 and k in _sim_ou_nao() else f'{t}: {_v(k, v)}')
     return ' · '.join(out).replace('-', '−')
 
