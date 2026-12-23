@@ -313,10 +313,22 @@ def volta_a_eles(E, pid, ant, L, visto):
     return MS._entra(E, pid, ant, L, escondido=not visto)
 
 
-def na_saida(E, d):
-    """o grupo está na sala da entrada, e quem está à frente veio até ele (ou não há sala atrás): recuar dali é sair da masmorra. Quem entra na escada voltando de dentro e acha gente ali recua para dentro"""
-    enc = d.get('encontro') or {}
-    return bool(enc) and d['sala'] == E['lugares'][d['masmorra']].get('entrada') and bool(enc.get('vem') or d.get('anterior') not in E['lugares'])
+def na_saida(E, d, pid=None):
+    """o grupo está na sala da entrada, e quem está à frente veio até ele (ou não há sala atrás): recuar dali é sair da masmorra. Quem entra na escada voltando de dentro e acha gente ali recua para dentro.
+    Quem desceu pela porta que riscou, e por ela pode sair, também sai por ela"""
+    enc = d.get('encontro') or {}; veio = d.get('anterior') in E['lugares']
+    if enc and pid and not veio and d['sala'] != E['lugares'][d['masmorra']].get('entrada'): return __import__('unica_oficio').sai_pela_porta(E, pid, d)
+    return bool(enc) and d['sala'] == E['lugares'][d['masmorra']].get('entrada') and bool(enc.get('vem') or not veio)
+
+
+def atras(E, pid, d):
+    """(o gancho do masmorra.acerta e do recuar) a sala para onde vai quem perde o campo: a de onde veio. Com gente também nela, a primeira do caminho até a escada, se está livre: sem isto, entre dois
+    bandos, fugir era ir de um ao outro sem fim, e não havia saída. Quem não veio de sala nenhuma (a porta riscada) vai pelo caminho que conhece, ou pela passagem que abrir. None: na entrada (é sair)"""
+    MS = _MS(); sid = d['sala']; ant = d.get('anterior') if d.get('anterior') in E['lugares'] else None; r = MS._rota(E, pid, d)
+    if ant and not MS.ocupada(E, ant): return ant
+    if r == []: return None
+    if r and not MS.ocupada(E, r[0]): return r[0]
+    return ant or next(iter(r or [v for v in MS._viz(E, sid) if (MS.porta(E, sid, v) or {}).get('estado') not in ('trancada', 'emperrada')]), None)
 
 
 def recua_para_fora(E, pid, d, enc, jura_ef, quebraram):

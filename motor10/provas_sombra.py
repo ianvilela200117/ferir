@@ -357,6 +357,37 @@ def so3(n):
             r = quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: recuar"])
         R['na entrada, quem larga a luta sai da masmorra'] = E['gente']['eu']['estado'] != 'vivo' or r['fase'] == 'fim' and desc(E) is None and 'larga o campo e sai da masmorra' in r['texto'] and E['lugares']['cripta_1']['bichos'].get('esqueleto', 0) >= 1 and estado.valida(E) == []
         E = na_escada({'esqueleto': 2}, vem=False); E['gente']['eu']['marca']['masmorra']['anterior'] = 'cripta_2'; E['lugares']['cripta_2'].update(bichos={}, armadilhas=[]); quieto(MS.recuar, E, 'eu'); R['quem volta de dentro e acha gente na escada recua para dentro'] = desc(E)['sala'] == 'cripta_2'
+        # quem vinha voltando por uma sala com gente, larga a luta e recua para dentro ainda sabe por onde veio (antes: a tela mandava `recuar`, o `recuar` mandava `sair`, o `sair` mandava `recuar`)
+        for s in range(1, 9):
+            E = cena(semente=s, com=()); E['lugares']['cripta_5'].update(bichos={}, armadilhas=[])
+            with dado(19): quieto(MS.contornar, E, 'eu', 'cripta_5'); t = quieto(MS.voltar, E, 'eu')['texto']
+            quieto(MS.atacar, E, 'eu')
+            for _ in range(20):
+                if desc(E) and desc(E).get('fase') == 'luta': quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: fugir"])
+            if E['gente']['eu']['estado'] == 'vivo' and desc(E) and desc(E)['sala'] == 'cripta_5': break
+        d = desc(E) or {}; R['quem foge da luta para dentro sabe por onde veio, e o `recuar` que a tela oferece vale'] = d.get('sala') == 'cripta_5' and d.get('anterior') == 'cripta_3' and d.get('caminho', [])[-2:] == ['cripta_3', 'cripta_5'] and estado.valida(E) == []
+        # entre dois bandos (a sala de onde veio também tem gente): quem foge da luta corre para o lado da escada, e o `recuar` segue sendo a sala de onde veio (antes: ia de um bando ao outro sem fim)
+        def cercado(d2=None):
+            E = cena(com=()); E['lugares']['cripta_5'].update(bichos={'esqueleto': 1}, armadilhas=[]); d = json.loads(json.dumps(desc(E)))
+            d.update(dict(sala='cripta_3', anterior='cripta_5', caminho=['cripta_1', 'cripta_2', 'cripta_3']) | (d2 or {})); d['encontro'].update(viu='eles', inicio='perto', surpresa=None); MS._marca(E, 'eu', d, 'a prova o põe entre dois bandos'); return E
+        def larga_a_luta(E):
+            quieto(MS.atacar, E, 'eu'); r = None
+            for _ in range(20):
+                if (desc(E) or {}).get('fase') != 'luta': break
+                r = quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: fugir"])
+            return r
+        for s in range(8):
+            E = cercado(); r = larga_a_luta(E)
+            if E['gente']['eu']['estado'] == 'vivo': break
+        F = cercado(); quieto(MS.recuar, F, 'eu'); R['entre dois bandos, quem foge da luta sai para o lado da escada; o `recuar` volta à sala de onde veio'] = desc(E)['sala'] == 'cripta_2' and desc(E)['fase'] == 'anda' and desc(E)['anterior'] == 'cripta_1' and desc(F)['sala'] == 'cripta_5' and desc(F)['encontro']['viu'] == 'eles' and estado.valida(E) == []
+        # quem desceu pela porta que riscou (não veio de sala nenhuma): recua pelo caminho que conhece, ou sai pela porta, se por ela se sai (antes: `recuar` dizia que ali era a entrada, e só restava lutar)
+        import unica_oficio
+        porta_ = dict(anterior=None, caminho=['cripta_3']); E = cercado(porta_); F = cercado(porta_); sai = unica_oficio.sai_pela_porta; quieto(MS.recuar, E, 'eu')
+        try: unica_oficio.sai_pela_porta = lambda E, pid, d: d['sala'] == 'cripta_3'; t2 = '\n'.join(MS.le_encontro(F, 'eu')); quieto(MS.recuar, F, 'eu')
+        finally: unica_oficio.sai_pela_porta = sai
+        R['quem desceu pela porta riscada recua pelo caminho que conhece, ou por ela'] = desc(E)['sala'] == 'cripta_2' and desc(F) is None and 'sai da masmorra' in t2 and estado.valida(E) == [] and estado.valida(F) == []
+        R['com a tocha acesa, a volta por onde se passou ao largo é `escondido`, e não `no escuro`'] = '(2 lances, escondido)' in t and 'no escuro' not in t
+        R['sem ninguém à frente, `atacar`, `esperar` e `recuar` dizem isso em palavras'] = all('não há ninguém à frente' in (recusa(f, cena_vazia, 'eu') or '') for cena_vazia in [E] for f in (MS.atacar, MS.esperar, MS.recuar)) if d.get('fase') == 'anda' else False
         # sem gente na sala, tudo como antes
         E = PMA.vila(); quieto(MS.descer, E, 'eu', 'cripta', com=[], luz='tocha', quem_luz='eu'); d = desc(E); L, ef = [], []
         R['sem gente à frente, o gesto não existe'] = sombra.gesto(E, 'eu', d, 'eu', L, ef, 'x') is None and not L and not ef and sombra.mao(E, 'eu', d) is None and sombra.fases(E, 'eu') == ('anda',) and sombra.punhado(E, 'eu', d, {'prata': 99}, [1]) == ({'prata': 99}, [1]) and sombra.gestos(E, 'eu', d) == []
