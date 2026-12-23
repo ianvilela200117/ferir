@@ -301,7 +301,7 @@ def _minha(E, pid, vivo=True):
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: quem decide é quem comanda (`quem={vai_com(p)}`)")
     s = saida(p)
     if not s and p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}. Não há saída aberta para fechar.")
-    if not s: sys.exit(f"{p['nome']} não tem saída aberta (`caca.py sair`)")
+    if not s: sys.exit(f"{p['nome']} não tem saída aberta ({estado.o_aberto(E, pid, '`caca.py sair`')})")
     if s.get('ermo') not in E['lugares'] or s.get('fase') not in ('procura', 'encontro', 'luta') or not isinstance(s.get('restam'), int) or not isinstance(s.get('com', []), list):
         sys.exit(f"a saída de {p['nome']} está torta (o estado não a descreve direito: `estado.py valida`). SÓ O MESTRE: `caca.py larga \"por quê\"` a fecha sem as contas")
     s.setdefault('com', []); s.setdefault('lutas', 0)
@@ -1105,7 +1105,7 @@ def main(a=None):
     elif pos[0] == 'deixar': R = deixar(E, pid)
     elif pos[0] == 'fugir': R = fugir(E, pid, quebra='quebra' in pos[1:])
     elif pos[0] == 'segue': R = segue(E, pid)
-    elif pos[0] == 'larga': R = larga(E, pid, pos[1] if len(pos) > 1 else '')
+    elif pos[0] == 'larga': R = larga(E, pid, ' '.join(pos[1:]))      # (a equipe, acertos) a razão inteira, com aspas ou sem (guardava só a primeira palavra)
     else: R = volta(E, pid)
     R['texto'] = UO.ato_fecha(E, pid, R['texto'])           # (a parte 10) o remate do trio
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou
