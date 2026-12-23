@@ -285,7 +285,20 @@ def du4(n):
     R['recusa: quem está longe'] = (recusa(duelo.desafia, copy.deepcopy(E0), pid, longe) or '').endswith('Nada mudou.'); R['recusa: quem não vive de arma'] = 'não há honra' in (recusa(duelo.desafia, E, pid, manso) or '')
     E = copy.deepcopy(E0); mestre(E, ['pessoa', pid, 'pv', 'soma', -int(estado.pv_max(E['gente'][pid]) * 0.4)]); R['recusa: ferido demais'] = 'um duelo pede 75%' in (recusa(duelo.desafia, E, pid, k) or '')
     E = copy.deepcopy(E0); corre_duelo(E, pid, k); cuida(E, pid); cuida(E, k); R['um desafio seu a cada 28 dias em cada lugar'] = 'outro desafio seu só no Dia' in (recusa(duelo.desafia, E, pid, k) or '')
-    return [_fim('DU4 A APOSTA', R, f"técnica na mesa: {tec}")]
+    import itens                                            # a troca é justa: todo lutador do mundo, a faca velha e a peça boa, do mais fraco ao mais forte (sem isto, uma faca de 10 de prata valia um escudo de 180)
+    fora = []; pos = collections.Counter()
+    for c in (0.3, 0.45, 0.5, 0.6, 0.62, 0.7, 0.8):
+        for it in (itens.item('arma', 0, 'faca', familia='adaga'), itens.item('arma', 0, 'espada', familia='espada'), itens.item('armadura', 1, 'couro', material='couro'), itens.item('arma', 2, 'espada', familia='espada')):
+            v = duelo._valor(it)
+            for q in sorted(G0):
+                if not duelo.duela(E0, q): continue
+                x = duelo._contra(E0, q, it, c); w = duelo._valor(I0[x['contra']]) if x and 'contra' in x else x['n'] if x else None; pos['nada' if w is None else 'peça' if 'contra' in x else 'prata'] += 1
+                if w is not None and (not X.PECA_RAZAO[0] * v - 1 <= w <= X.PECA_RAZAO[1] * v or c * w - (1 - c) * v > 0.26 * v or c >= 0.7 or w > (G0[q].get('moedas') or 0) and 'n' in x): fora.append((c, it['nome'], v, q, w))
+    R['a peça dele vale perto da sua, e a aposta não é mina'] = not fora and pos['peça'] > 0 and pos['prata'] > 0
+    t = duelo.chance; pobre = next(i for i, it in sorted(I0.items()) if it.get('dono') == pid and it.get('tipo') in X.PECAS)
+    try: duelo.chance = lambda *a, **b: 0.75; y = recusa(duelo.desafia, copy.deepcopy(E0), pid, k, pobre) or ''; R['quem sabe que perde não põe peça, e diz quanta prata aceita'] = 'não põe peça na mesa' in y and 'aceita até' in y and y.endswith('Nada mudou.')
+    finally: duelo.chance = t
+    return [_fim('DU4 A APOSTA', R, f"técnica na mesa: {tec}; contra a sua peça, {dict(pos)}" + (f'; fora: {fora[:4]}' if fora else ''))]
 
 
 
