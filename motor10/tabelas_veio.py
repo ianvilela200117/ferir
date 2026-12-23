@@ -116,7 +116,7 @@ SEMPRE_NELE = ('prende', 'silencia')                         # estes dois são s
 TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice_baixa', 'osso_por_osso', 'runa_de_chumbo', 'venham_todos', 'desafio', 'quem_da_mais', 'tempera_azeda', 'sinal_na_pegada', 'porta_abaixo', 'pedra_gemea',
                'decalque', 'risco_giz'}
 # O QUE A MEDIDA MANDOU CORTAR (300 duelos por casa: o que passou do teto da raridade perde o que passou)
-SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso'}              # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
+SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso', 'fel_no_vento'}      # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
 SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte')}      # estes números o FUNDO não melhora na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça,
                                                              # a Gota Forte com uma dose a menos faria prata, e as duas da forja passariam a chance de quem está um degrau acima (a lei da escada, REGRAS 33.14)
 SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara'}                # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)

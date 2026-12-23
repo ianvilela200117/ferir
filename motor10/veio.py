@@ -289,7 +289,7 @@ def _frase(f, v):
     """a frase f das tabelas com o número v no lugar"""
     import unica
     if f == '': return ''
-    num = _num(v); virg = lambda t: t.replace('.', ',').replace('-', '−'); t = ' e '.join(V.PARTES.get(x, str(x)) for x in (v if isinstance(v, (list, tuple)) else [v]))
+    num = _num(v); virg = lambda t: t.replace('.', ',').replace('-', '−'); ps = [V.PARTES.get(x, str(x)) for x in (v if isinstance(v, (list, tuple)) else [v])]; t = ' e '.join([', '.join(ps[:-1])] + ps[-1:] if len(ps) > 1 else ps)
     for c, x in (('{+p}', f'{round(100 * v, 1):+g}' if num else t), ('{+}', f'{v:+g}' if num else t), ('{p}', unica._pc(abs(v)) if num else t), ('{n}', f'{abs(v):g}' if num else t), ('{a}', 'ação' if num and abs(v) == 1 else 'ações'), ('{s}', '' if num and abs(v) == 1 else 's'),
                  ('{c}', V.CATEGORIAS[v - 1] if isinstance(v, int) and 1 <= v <= len(V.CATEGORIAS) else str(v)), ('{t}', t)): f = f.replace(c, virg(x) if c in ('{+p}', '{+}', '{n}') else x)
     return f
@@ -350,6 +350,9 @@ def lado_diz(o, g, v, lado):
 
 
 def NOME(v): return V.NOME[v]
+def _prep(q, nome):
+    """'de' ou 'em' colado no artigo do nome: da Meia-Volta, no Convite, de Duas na Corda"""
+    a, _, r = nome.partition(' '); return f"{'d' if q == 'de' else 'n'}{a} {r}" if a in ('o', 'a', 'os', 'as') else f'{q} {nome}'
 
 
 def diz(o, g, v, curto=False):
@@ -422,7 +425,7 @@ def ao_nascer(classe, v):
     """(o cria.nasce) o veio pedido por quem nasce com esta classe: (a marca, o aviso ou ''). O que não serve à única dela não se cobra nem se finge: ele nasce como todo mundo, e a escolha continua dele"""
     import unica
     k = a_unica(dict(classe=dict(chave=classe))); v = le(v) if v else None
-    if v in V.VEIOS and not serve_a(k, v): return {'v': V.COMUM}, f"o {NOME(v)} não muda nada em {U.hab(k)['nome']} enquanto a classe está na Recebida ({V.PORQUE[v]}): ela nasce como a de todo mundo, e a escolha do veio fica para quando a classe chegar a Firmada."
+    if v in V.VEIOS and not serve_a(k, v): return {'v': V.COMUM}, f"o {NOME(v)} não muda nada {_prep('em', U.hab(k)['nome'])} enquanto a classe está na Recebida ({V.PORQUE[v]}): ela nasce como a de todo mundo, e a escolha do veio fica para quando a classe chegar a Firmada."
     return {'v': v or V.COMUM}, ''
 
 
@@ -442,7 +445,7 @@ def _grau_de(p): return max(0, min(2, (p.get('classe') or {}).get('degrau') or 0
 def firmou(E, pid, ef, L):
     """(o classe._degrau_ef) a classe principal fica Firmada: quem nasceu com a escolha do veio pode trocá-lo, uma vez"""
     p = E['gente'][pid]; m = marca(p); k = a_unica(p, E); c = p['classe']['chave']
-    if m and k and (m.get('classe') != c or 'abriu' in m): ef.append(['pessoa', pid, f'marca.{MARCA}', 'poe', dict(m, classe=c, abriu=E['relogio']['dia'])]); L.append(f"o veio de {U.hab(k)['nome']} pode mudar, uma vez (hoje: {NOME(m['v'])}): `python3 veio.py ver` mostra os números, e `python3 veio.py troca` muda ou guarda")
+    if m and k and (m.get('classe') != c or 'abriu' in m): ef.append(['pessoa', pid, f'marca.{MARCA}', 'poe', dict(m, classe=c, abriu=E['relogio']['dia'])]); L.append(f"o veio {_prep('de', U.hab(k)['nome'])} pode mudar, uma vez (hoje: {NOME(m['v'])}): `python3 veio.py ver` mostra os números, e `python3 veio.py troca` muda ou guarda")
 
 
 def aberta(p): m = marca(p) or {}; return 'abriu' in m and m.get('classe') == (p.get('classe') or {}).get('chave')      # (quem largou a classe com a troca aberta espera a nova firmar)
@@ -471,8 +474,8 @@ def troca(E, pid, qual):
     if estado.luta_aberta(E): sys.exit('no meio de uma luta não se troca o veio: feche a luta primeiro. Nada mudou.')
     v = m['v'] if str(qual or '').strip().lower() == 'fica' else le(qual); o = U.hab(k); g = _grau_de(p)
     if not v: sys.exit(f"diga o veio: `python3 veio.py troca {'|'.join(_outros(p, E))}`, ou `python3 veio.py troca fica` para guardar o de hoje ({NOME(m['v'])}). Nada mudou.")
-    if v in V.VEIOS and v != m['v'] and not serve_a(k, v, g): sys.exit(f"o {NOME(v)} não muda nada em {o['nome']} ({V.PORQUE[v]}). Nada mudou.")
-    estado.aplica(E, 'classe', [['pessoa', pid, f'marca.{MARCA}', 'poe', {'v': v, 'classe': m['classe']}]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} guarda o veio da única: {NOME(v)}" if v == m['v'] else f"o veio de {o['nome']} muda: {NOME(m['v'])} → {NOME(v)}")
+    if v in V.VEIOS and v != m['v'] and not serve_a(k, v, g): sys.exit(f"o {NOME(v)} não muda nada {_prep('em', o['nome'])} ({V.PORQUE[v]}). Nada mudou.")
+    estado.aplica(E, 'classe', [['pessoa', pid, f'marca.{MARCA}', 'poe', {'v': v, 'classe': m['classe']}]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} guarda o veio da única: {NOME(v)}" if v == m['v'] else f"o veio {_prep('de', o['nome'])} muda: {NOME(m['v'])} → {NOME(v)}")
     return '\n'.join([f"{o['nome']} fica {NOME(v)}, e o veio não muda mais nesta classe." if v == m['v'] else f"{o['nome']} era {NOME(m['v'])} e agora é {NOME(v)}, e o veio não muda mais nesta classe."] + mostra(o, g, v, so=v))
 
 
