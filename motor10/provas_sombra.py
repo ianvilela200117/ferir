@@ -223,6 +223,20 @@ def so3(n):
             with dado(1): t = quieto(f, E, 'eu', *a)['texto']
             d = desc(E); R[f'{k}: falhou, eles acordam, e nada saiu do lugar'] = d['fase'] == 'encontro' and d['encontro']['viu'] == 'eles' and d['sala'] == sala and 'ELES ACORDAM' in t and E['lugares'][sala].get('atento') == 1 and E['lugares']['cripta'].get('alarme', 0) == al + TS.GESTO_ALARME and dict(E['lugares'][sala].get('estoque') or {}) == b0 and E['gente']['eu']['moedas'] == a0 and estado.valida(E) == []
         R['acordados, o gesto acabou'] = bool(recusa(MS.contornar, E, 'eu', 'cripta_5'))
+        # o Passo Manso (a frente do catálogo; aqui, com o módulo dele ou com um de mentira no lugar): a falha por pouco não acorda ninguém, e nada foi feito
+        import types
+        try: import catalogo as CT
+        except ImportError: CT = types.SimpleNamespace(falso=True); sys.modules['catalogo'] = CT
+        velho = getattr(CT, 'por_pouco', None); CT.por_pouco = lambda E, r: not r['passou']
+        try:
+            for k, (sala, f, a) in atos.items():
+                E = cena(sala, com=()); a0 = E['gente']['eu']['moedas']; l0 = desc(E).get('lances', 0); s0 = E['lugares'][sala].get('atento')
+                with dado(1): t = quieto(f, E, 'eu', *a)['texto']
+                d = desc(E); R[f'{k}: a falha por pouco de quem tem o Passo Manso não acorda ninguém, e nada foi feito'] = d['sala'] == sala and d['encontro']['viu'] == 'grupo' and 'pisa em falso' in t and 'SEM SER VISTO' in t and d['lances'] > l0 and sombra.mexido(E, 'eu', sala) == 1 and E['gente']['eu']['moedas'] == a0 and E['lugares'][sala].get('atento') == s0 and estado.valida(E) == []
+        finally:
+            if getattr(CT, 'falso', False): sys.modules.pop('catalogo', None)
+            else: CT.por_pouco = velho
+        R['sem o módulo dele, falhou é falhou'] = sombra.por_pouco(E, dict(passou=False, margem=-1, teste='escondido', quem='eu')) is False
         E = cena('cripta_4', com=(), estala=True)
         with dado(19): t = quieto(MS.abrir, E, 'eu', 'guardado', 'grampo')['texto']
         R['a armadilha que ninguém achou estala, e acorda a sala'] = desc(E)['encontro']['viu'] == 'eles' and 'ELES ACORDAM' in t
@@ -472,6 +486,9 @@ def so9(n):
     E, pid = mundo(moedas=40); junta = sombra.junta; L = gente.mesa(E)
     try: sombra.junta = lambda x: x; L0 = gente.mesa(E)
     finally: sombra.junta = junta
+    falou = '- {}: desconfia de você (-2) — ouviu falar de Prova, ' + __import__('tabelas_dons').ALCUNHAS['furto'][1]
+    R['a fama da praça sai numa linha só, no plural, e quem lembra de mais coisa segue na sua'] = sombra.junta([falou.format(x) for x in ('Rosa', 'Cosme', 'Hereu', 'Iria', 'Bento')] + [falou.format('Ana') + '; levou o meu recado', '- Rui: gosta de você (+1) — outra coisa']) == \
+        ['- Rosa, Cosme, Hereu e mais 2: desconfiam de você (-2) — ouviram falar de Prova, ' + __import__('tabelas_dons').ALCUNHAS['furto'][1], falou.format('Ana') + '; levou o meu recado', '- Rui: gosta de você (+1) — outra coisa']
     R['quem nunca furtou não ganha linha: nem na mesa, nem no SÓ O MESTRE, nem na tranca'] = sombra.mesa(E) == [] and sombra.so_mestre(E) == [] and sombra.presa(E) is None and L == L0 and not [x for x in E['gente'][pid].get('marca') or {} if x.startswith('sombra')]
     E = PMA.vila(); antes = json.dumps(E, sort_keys=True, default=str); R['a vila de teste, onde ninguém lembra, recusa com a frase'] = all('mundo de verdade' in (recusa(f, E, 'eu', *a) or '') for f, a in ((sombra.furta, ('lino',)), (sombra.furta, ()), (sombra.recado, ()), (sombra.olheiro, ()), (sombra.achado, ()), (sombra.devolve, ()))) and sombra.mesa(E) == [] and json.dumps(E, sort_keys=True, default=str) == antes
     for i, torta in enumerate((dict(mao=7, preso=3, achado='x', fez=[], tentou=None, mexeu={'a': 1}), dict(mao={'x': [1, [2]]}, preso={'onde': 4}, achado={'dia': 1}, mexeu={'a': [1]}, multas=9, pego=2))):

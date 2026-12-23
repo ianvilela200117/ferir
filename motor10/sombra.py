@@ -162,7 +162,20 @@ def gesto(E, pid, d, q, L, ef, o_que, lances=1, barulho='', peca=None):
     L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + [_mexe(E, pid, d['sala'])]; MS._treina(d, [q])
     if r['passou']: L.append('Ninguém se mexe.'); return None
     d['lances'] = d.get('lances', 0) + lances
-    return acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto")
+    return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto")
+
+
+def por_pouco(E, r):
+    """o Passo Manso (a equipe, catálogo), quando o motor o tem: a falha por pouco de quem anda calado não o entrega. Sem ele no motor, falhou é falhou"""
+    try: import catalogo
+    except ImportError: return False
+    return bool(getattr(catalogo, 'por_pouco', lambda *a: False)(E, r))
+
+
+def congela(E, pid, d, L, ef, q):
+    """a falha por pouco: ninguém acorda, e nada foi feito; o lance correu, e a sala sentiu o gesto"""
+    MS = _MS(); quem = MS._pn(E, q); MS._marca(E, pid, d, f"{quem} pisa em falso, e ninguém acorda", mais=list(ef)); L.append(f"{quem} pisa em falso e congela: alguém se mexe, e volta a ficar quieto. Nada foi feito, e ninguém acordou (o Passo Manso).")
+    R = MS._fecha_blocos(E, pid, L); return R or dict(fase='encontro', texto='\n'.join([MS._txt(x) for x in L] + MS.le_encontro(E, pid)))
 
 
 def punhado(E, pid, d, est, its):
@@ -238,7 +251,7 @@ def contorna(E, pid, para=None):
     q, contra, mais = conta(E, pid, d, g); r = MS._manha().testa(E, q, 'escondido', contra=contra, o_que='passar ao largo deles', oculto=True, mais=mais); L = [teste.diz(E, r)]
     ef = list(r.get('efeitos') or []) + [_mexe(E, pid, sid)]; MS._treina(d, g)
     if not r['passou']:
-        d['lances'] = d.get('lances', 0) + MS.K.CUSTO['escondido'] * (1 if MS._ve(E, pid, d) else 2); return acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto no meio da sala")
+        d['lances'] = d.get('lances', 0) + MS.K.CUSTO['escondido'] * (1 if MS._ve(E, pid, d) else 2); return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto no meio da sala")
     d.update(fase='anda', encontro=None, largo=list(dict.fromkeys(list(d.get('largo') or []) + [sid]))); MS._marca(E, pid, d, f"o grupo passa ao largo de quem está {MS._em(E, sid)}", mais=ef)
     L.append('O grupo passa ao largo, e ninguém se mexe.'); R = MS.ir(E, pid, para, escondido=True); d = json.loads(json.dumps(MS.descida(E['gente'][pid]) or {}))
     if d.get('sala') == sid and d.get('fase') == 'anda':    # parou na porta (a armadilha dela, achada): o grupo segue ali, escondido
@@ -624,7 +637,9 @@ def junta(L):
         if not k: out.append(x); continue
         if k not in g: g[k] = [len(out), []]; out.append(None)
         g[k][1].append(m.group(1))
-    for k, (i, ns) in g.items(): out[i] = '- ' + (', '.join(ns) if len(ns) <= 3 else f"{', '.join(ns[:3])} e mais {len(ns) - 3}") + ': ' + k
+    for k, (i, ns) in g.items():
+        if len(ns) > 1: k = next((b + k[len(a):] for a, b in TS.JUNTOS.items() if k.startswith(a)), k).replace(' ouviu falar de', ' ouviram falar de')
+        out[i] = '- ' + (ns[0] if len(ns) == 1 else ', '.join(ns[:-1]) + ' e ' + ns[-1] if len(ns) <= 3 else f"{', '.join(ns[:3])} e mais {len(ns) - 3}") + ': ' + k
     return out
 
 

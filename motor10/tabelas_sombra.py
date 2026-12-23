@@ -34,6 +34,7 @@ MULTAS = 2              # a guarda de cada vila aceita a multa tantas vezes; da�
 ALCUNHA_FLAGRA = 2      # do segundo flagrante em diante (ou do primeiro cepo, que é na praça) a alcunha de Mão-Leve corre a estrada
 CEPO_DORME = (5, 0)     # os blocos em que se dorme no cepo (no chão, mal)
 CEPO_COME = 3           # o bloco da refeição do cepo (uma por dia, a pão e água, do celeiro da vila)
+JUNTOS = {'odeia ': 'odeiam ', 'não gosta ': 'não gostam ', 'desconfia ': 'desconfiam ', 'não tem ': 'não têm ', 'gosta ': 'gostam ', 'confia ': 'confiam ', 'faria ': 'fariam '}      # a linha da praça junta fala de muitos (tabelas_regiao.OPINIAO_DIZ no plural)
 LISTA = 6               # quantas bolsas o `manha.py furtar` lista (as que mais rendem, contando a chance)
 
 # ---------- 3. sem prata (um de cada por dia, 1 bloco cada) ----------
