@@ -297,7 +297,7 @@ def mesa(E):
     """as linhas do contrato para a MESA.md: quem está a seu soldo, e quem se contrata aqui, por quanto, e o que sabe (só no mundo novo)"""
     eu = estado.eu(E)
     if not eu or not mundo_novo(E) or E['gente'][eu]['estado'] != 'vivo' or estado.fora(E, eu): return []
-    return _linhas(E, eu, C.CONTRATO_MESA)
+    return _linhas(E, eu, 2 if __import__('explica').sabe(E, eu, 'servicos') else C.CONTRATO_MESA)      # (as pequenas coisas) da segunda MESA em diante, dois nomes e a conta
 
 
 def retomar(E):

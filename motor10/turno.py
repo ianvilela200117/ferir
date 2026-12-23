@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """turno.py — MOTOR 10: O TURNO EM DOIS COMANDOS. `abre` gera a página do Mestre a partir do estado; `fecha` recusa fechar se algo ficou solto.
 
-  python3 turno.py abre                         só lê. Gera e mostra a MESA.md: o relógio, o corpo, o lugar, o que dá para fazer, as perguntas abertas, e o SÓ O MESTRE.
+  python3 turno.py abre [tudo]                  só lê. Gera e mostra a MESA.md: o relógio, o corpo, o lugar, o que dá para fazer, as perguntas abertas, e o SÓ O MESTRE.
   python3 turno.py responde "1a.2b"             confere os códigos do jogador contra as perguntas abertas e diz o que cada um quer dizer
                                                 (cada pergunta guarda o número com que foi aberta até o turno fechar; a já respondida recusa segunda resposta;
                                                  vale como o jogador escreve: "1c.2 a", "1c, 2a", "1c 2a")

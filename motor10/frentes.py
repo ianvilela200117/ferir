@@ -364,7 +364,8 @@ def mesa(E):
     if not tem(E): return []
     eu = estado.eu(E)
     if not eu or E['gente'][eu]['estado'] != 'vivo' or estado.fora(E, eu): return []
-    k = conhecidas(E, eu)
+    k = conhecidas(E, eu); F = dict(todas(E))
+    if __import__('explica').sabe(E, eu, 'mestre') and any(not F[f].get('fim') for f in k if f in F): k = {f: x for f, x in k.items() if f not in F or not F[f].get('fim')}      # (as pequenas coisas) a que já chegou ao fim fica no `frentes.py ver`
     return ['**As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):'] + [f"- {diz(E, eu, f)}" for f in sorted(k, key=lambda x: -k[x])[:5]] if k else []
 
 

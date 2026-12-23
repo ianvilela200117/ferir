@@ -1,4 +1,4 @@
-"""explica.py — MOTOR 10: O QUE A MESA EXPLICA UMA VEZ SÓ (as pequenas coisas do Dia 310; REGRAS 48.17).
+"""explica.py — MOTOR 10: O QUE A MESA EXPLICA UMA VEZ SÓ (as pequenas coisas do Dia 310; REGRAS 48, "As pequenas coisas").
 
   A MESA de uma cidade tinha de 17 a 25 KB, e o Mestre a lê inteira a cada turno. O que é EXPLICAÇÃO (como funciona o balcão, o que a coleta pede) sai por extenso na primeira MESA em
   que aparece; daí em diante a linha fica curta. O que é LISTA (a prateleira inteira, os feitos tortos do mundo) sai sempre curto no mundo novo: só o que o personagem usa para agir hoje.

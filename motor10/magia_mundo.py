@@ -877,13 +877,13 @@ def mesa(E):
     luta = lambda q: [f for f in q.get('feiticos') or [] if T.FEITICOS[f]['grau'] >= 1 or f not in T.TRUQUES]
     naograve = lambda q: any(f['grave'] for f in p['feridas']) and trata(q) and not grave(q)      # (o jogador de guerra) a mesa mandava ao curandeiro quem só tinha ferida grave, e o tratar recusava
     quem = sorted(((k, q) for k, q in aqui if luta(q)), key=lambda kq: (not especial(kq[0]), -len(luta(kq[1]))))      # quem mais sabe, primeiro (a ordem de quem empata é a de sempre); (a equipe, MAGIA) antes de todos, quem ensina a ELE por menos
-    paga = lambda q: M.SALARIO[q.get('grau_oficio', 'diarista')]; ps = [paga(q) for _, q in quem[:W.MESA_MAGIA['quem']]]; comum = max(set(ps), key=lambda x: (ps.count(x), x), default=None); comum = comum if ps.count(comum) >= 3 else None      # o preço que três ou mais cobram diz-se uma vez, no alto
-    ja = __import__('explica').sabe(E, pid, 'servicos')     # (as pequenas coisas) lido uma vez o que cada um sabe, três feitiços por pessoa bastam (`magia_mundo.py ver ID` diz todos)
-    for k, q in quem[:W.MESA_MAGIA['quem']]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
+    ja = __import__('explica').sabe(E, pid, 'servicos'); QUEM = min(5, W.MESA_MAGIA['quem']) if ja else W.MESA_MAGIA['quem']     # (as pequenas coisas) lido uma vez o que cada um sabe, cinco pessoas com três feitiços cada bastam (`gente.py quem` e `magia_mundo.py ver ID` dizem o resto)
+    paga = lambda q: M.SALARIO[q.get('grau_oficio', 'diarista')]; ps = [paga(q) for _, q in quem[:QUEM]]; comum = max(set(ps), key=lambda x: (ps.count(x), x), default=None); comum = comum if ps.count(comum) >= 3 else None      # o preço que três ou mais cobram diz-se uma vez, no alto
+    for k, q in quem[:QUEM]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
         fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = 3 if ja else W.MESA_MAGIA['feiticos']
         L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + ('' if paga(q) == comum else f" · ensina a {paga(q)} de prata por bloco")
                  + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (f' · trata {o_que(q)}' + (' (a sua, grave, não)' if naograve(q) else '') if trata(q) else '') + especial(k))
-    if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabe{'m' if len(quem) - W.MESA_MAGIA['quem'] > 1 else ''} magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
+    if len(quem) > QUEM: L.append(f"- e mais {len(quem) - QUEM} que sabe{'m' if len(quem) - QUEM > 1 else ''} magia: " + ', '.join(q['nome'] for _, q in quem[QUEM:]))
     so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]; vistos = all(q.get('papel') for k, q in aqui if q.get('feiticos') and not luta(q))
     if so:                                                  # (quem tem papel já sai na lista "Quem está aqui" com o truque que sabe: gente.apresenta; não se repete)
         n = W.MESA_MAGIA['truque']
