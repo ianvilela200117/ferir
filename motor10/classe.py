@@ -1021,19 +1021,25 @@ def _unica(E, med, top):
 
 
 # ---------- A MISSÃO OCULTA (o pedido de confiança; projeto/etapa_classes/MISSAO_OCULTA.md) ----------
+def _aonde(E, casa):
+    """(a equipe, feitiços) os lugares a que se manda alguém de confiança: os de povo, com estrada aberta até lá (num save sem estrada, qualquer um que não seja sala de masmorra). O sorteio era entre todos os lugares do
+    save, e quatro em cada cinco pedidos saíam numa sala que ninguém de fora conhece ("levar uma encomenda a o pátio de dentro")"""
+    import regiao
+    L = sorted(l for l in E['lugares'] if l != casa and not str(l).startswith('estrada') and E['lugares'][l].get('tipo') != 'sala'); P = [l for l in L if regiao.povoado(E, l)]
+    return [l for l in P if regiao.caminho(E, casa, l)] or P or L or sorted(E['lugares'])
+
+
 def _pedido(E, q, eu):
     x = E['gente'][q]; m = TC.missao_de(E['relogio']['semente'], q, x.get('papel'))
     r = estado.sorte_fixa(E, f'missao_alvo|{q}')
-    vai = tuple(M.POVOADOS) + (('ermo',) if m['tipo'] == 'visita' else ())      # (a equipe, o jogador de ofício) sorteava entre todos os lugares, e 7 em 10 eram salas de masmorra: "levar uma encomenda a a cozinha", "como estão as coisas em o buraco escondido"
-    lids = sorted(l for l, z in E['lugares'].items() if l != x.get('lugar') and z.get('tipo') in vai) or sorted(l for l in E['lugares'] if l != x.get('lugar')) or sorted(E['lugares'])
-    m['alvo'] = r.choice(lids)
+    ermos = sorted(l for l, z in E['lugares'].items() if l != x.get('lugar') and z.get('tipo') == 'ermo') if m['tipo'] == 'visita' else []      # (a equipe, o jogador de ofício) a visita pode ser ao mato; a encomenda, só a lugar de gente
+    m['alvo'] = r.choice(_aonde(E, x.get('lugar')) + ermos)
     return m
 
 
 def _missao_frase(E, q, m):
-    x = E['gente'][q]; lnome = (E['lugares'].get(m.get('alvo')) or {}).get('nome', m.get('alvo'))
-    la = estado.em(E, m['alvo']) if m.get('alvo') in E['lugares'] else f'em {lnome}'      # (a equipe, o jogador de ofício) dizia "em o Souto das Águas", "a o Souto das Águas"
-    t = {'entrega': f"levar uma encomenda até {lnome}", 'visita': f"ir ver como estão as coisas {la}", 'caca': f"matar {m['n']} bichos do ermo que rondam",
+    x = E['gente'][q]; ha = m.get('alvo') in E['lugares']; a_l = __import__('masmorra')._a(E, m['alvo']) if ha else f"a {m.get('alvo')}"; em_l = estado.em(E, m['alvo']) if ha else f"em {m.get('alvo')}"
+    t = {'entrega': f"levar uma encomenda {a_l}", 'visita': f"ir ver como estão as coisas {em_l}", 'caca': f"matar {m['n']} bichos do ermo que rondam",
          'recado': 'levar um recado que ninguém mais pode ouvir', 'segredo': 'guardar um segredo que lhe confia e trazê-lo de volta na hora certa', 'vinganca': 'cobrar uma ofensa antiga que lhe fizeram'}[m['tipo']]
     b = max(0, x.get('moedas') or 0); pg = m['paga']         # (a equipe, o jogador de ofício) prometia 25 de prata de quem não tem uma moeda
     paga = f"paga {pg} de prata" if b >= pg else f"queria pagar {pg} de prata, e hoje tem {b}" if b else 'não tem prata para pagar: pede pela confiança'
@@ -1047,6 +1053,7 @@ def _missoes_abrem(E, pid, L):
     ef = []; mudou = False; lid = estado.onde(E, pid)
     for q, m in list(ms.items()):                            # o que o script vê cumprir (a entrega e a visita: estar lá; a caça: os bichos)
         if m.get('feito'): continue
+        if m['tipo'] in ('entrega', 'visita') and (E['lugares'].get(m.get('alvo')) or {}).get('tipo') == 'sala' and lid != m['alvo']: m = ms[q] = dict(m, alvo=_pedido(E, q, pid)['alvo']); mudou = True; L.append('O PEDIDO, MELHOR DITO. ' + _missao_frase(E, q, m))      # (a equipe, feitiços) o que um save de antes abriu numa sala
         if (m['tipo'] in ('entrega', 'visita') and lid == m.get('alvo')) or (m['tipo'] == 'caca' and _m(p).get('abates', 0) - m.get('abates0', 0) >= m['n']):
             ms[q] = dict(m, feito=True); mudou = True; L.append(f"O PEDIDO DE {E['gente'][q]['nome'].upper()} está feito: volte a {E['gente'][q]['nome']} (`classe.py missao cumpre {q}`)")
     if len([1 for m in ms.values() if not m.get('feito')]) < TC.MISSAO_ABERTAS:

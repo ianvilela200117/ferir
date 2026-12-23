@@ -92,7 +92,7 @@ def ce2():
     for t in range(0, 90 * M.BLOCOS_DIA):
         q = ceu._em(E, z, t); m = ceu.muda(E, lid, t, pid); txt = ceu.curto(E, pid, t); n += 1; diz.add(q)
         if m:
-            k, x = m; ok = all(ceu._em(E, z, t + j) == q for j in range(k)) and ceu._em(E, z, t + k) == x and K.QUANDO[(t + k) % 6] in txt and (f' {K.VEM[x]} ' in txt if x in K.VEM else 'e deixa lama' in txt if x == 'lama' else f' {K.PARA[q]} ' in txt)
+            k, x = m; ok = all(ceu._em(E, z, t + j) == q for j in range(k)) and ceu._em(E, z, t + k) == x and K.QUANDO[(t + k) % 6] in txt and (f' {K.VEM[x]} ' in txt if x in K.VEM else 'e deixa lama' in txt if x == 'lama' else f' {K.PARA[q]} ' in txt) and (' amanhã ' in txt) == (k >= K.AMANHA and (t % 6 + k) // 6 == 1)      # (o jogador de magia) às 12h, "para à tarde" era a tarde de amanhã
         else: ok = all(ceu._em(E, z, t + j) == q for j in range(1, K.OLHA + 1)) and (txt.endswith(K.DIZ[q]) if q == 'limpo' else 'sem mudar até amanhã' in txt)
         if not ok or not txt.startswith(f' · céu: {K.DIZ[q]}'): mau.append((t, q, m, txt))
     R[f'em {n} blocos a linha diz o que vem ({mau[:1]})'] = not mau; R['e houve de tudo'] = len(diz) >= 5; feito = 0

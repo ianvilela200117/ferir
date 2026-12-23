@@ -30,6 +30,7 @@ JANELA = {
 LAMA = 2                    # os blocos de lama que a chuva deixa quando para
 NOME_PUXA = {'névoa': ('neblina', 1.5), 'vento': ('vento', 1.5), 'águas': ('chuva', 1.3)}      # a terra cuja cidade tem isto no nome: aquele tempo vem mais (vezes o peso do dia)
 OLHA = 6                    # até quantos blocos à frente a promessa olha (um dia)
+AMANHA = 5                  # ... e, de tantos em diante, se já é o outro dia, ela diz "amanhã" (às 12h, "chuva, para à tarde" era a tarde do dia seguinte)
 
 # ---------- NA LUTA ----------
 FREIO = {'neblina': dict(ate=2, casas=6), 'lama': dict(de_perto=2)}      # a neblina cobre as duas primeiras rodadas, e nela se atira até 6 casas (na do feitiço, até 3); a lama só pega da 2ª em diante, se a luta não começa longe
