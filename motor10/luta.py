@@ -1180,6 +1180,7 @@ def _livre(S, f, nx, avanca):
 
 def _troca(S, f, a, avanca):
     """f pode trocar de lugar com o aliado a? (a não vai para onde f vai, os dois tomam o mesmo tanto do corredor, e ninguém tira do lugar quem o bicho agarrou)"""
+    if S.get('boca') and not avanca and a['lado'] == 'A' and _ordem_de(S, a) == 'segurar': return __import__('sombra').toma_o_lugar(S, f, a)      # (a equipe, sombra) quem segura a boca toma o lugar de quem recua
     return _fica(S, a) == avanca and a.get('ocupa', 1) == f.get('ocupa', 1) and not _agarrado(S, a) and not (S.get('magia') and (a.get('est') or {}).get('preso'))      # (o preso do feitiço não troca de lugar)
 
 
@@ -1321,6 +1322,7 @@ def _decide(S, f, pagou):
     if acao == 'segurar':
         apanha = any(arma_de(S, e)['distancia'] or dist(e, f) <= max(1, arma_de(S, e)['alcance']) for e in inimigos(S, f))
         if not apanha: return ('espera',)
+        if S.get('boca') and f['lado'] == 'A' and not f.get('controla'): return __import__('sombra').apanha_na_boca(S, f)      # (a equipe, sombra) quem segura a boca da escada fica até a ordem; a luta para e diz
         if f.get('controla'):
             _para(S, f, f"{f['nome']} está ao alcance deles e não alcança ninguém: segurar assim é só apanhar"); return ('espera',)
     if f.get('acuado'): return ('espera',)                  # (fase 1b) o ACUADO não avança contra quem o assustou: só segura, guarda, toma fôlego ou recua
@@ -1871,6 +1873,7 @@ def situacao(S):
     if S.get('magia') and magia.campo(S): L.append(magia.campo(S))
     if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(S['avisos']))
     if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(S['paradas']))
+    if S.get('boca'): L += __import__('sombra').diz_boca(S)      # (a equipe, sombra) quem segura a boca da escada, e as palavras que soltam
     if any(f.get('controla') and f['lado'] == 'A' and f['estado'] == 'pe' for f in S['L']) and not S.get('fim'):      # (a etapa 310, a parte 7) AS ORDENS DE AGORA de quem o jogador comanda (nada rola)
         import agora; L += agora.linhas(S)
     return '\n'.join(L)

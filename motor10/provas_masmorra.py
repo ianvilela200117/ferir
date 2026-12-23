@@ -102,7 +102,8 @@ def luta_robo(E, pid, recua=ROBO['recua']):
         if not d or d.get('fase') != 'luta': return dict(fase=(d or {}).get('fase', 'fim'))
         S = json.load(open(estado.arq_abre(d['luta']), encoding='utf-8')); f = next((x for x in S['L'] if x.get('id') == pid), None)
         ordem = 'recuar' if f and f['estado'] == 'pe' and f['pv'] < recua * f['pvmax'] and len([x for x in S['L'] if x['lado'] == 'A' and x['estado'] == 'pe']) > 1 else 'atacar'
-        try: R = quieto(MS.luta_roda, E, pid, [f'{nome}: {ordem}'])
+        solta = ['grupo: atacar'] if S.get('boca') and S['ordens'].get('grupo') == 'segurar' else []      # (a equipe, sombra) na boca da escada o grupo agora segura até a ordem: o robô solta os outros na primeira parada, e a luta dele é a de antes, golpe por golpe
+        try: R = quieto(MS.luta_roda, E, pid, [f'{nome}: {ordem}'] + solta)
         except SystemExit: R = quieto(MS.luta_roda, E, pid, [])
         if R['fase'] != 'luta': return R
     raise RuntimeError('a luta não acaba')
