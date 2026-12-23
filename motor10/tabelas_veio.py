@@ -12,7 +12,10 @@ VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem vei
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
 DIZ = {'fundo': 'vale um degrau acima e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
-PORQUE = {'fundo': 'o número dela não cresce', 'largo': 'ela não se conta por vezes, ou a segunda vez nunca viria', 'leve': 'o preço dela não se parte, ou ela não teria o que perder em troca, ou seria um golpe de graça'}      # por que um veio não serve a uma habilidade
+NASCE = {'fundo': 'mais forte (já nasce com os números do degrau de cima), pelo dobro do preço; na luta, o deixa exposto até o fim da rodada; fora dela, 1 de cansaço', 'largo': 'um uso a mais; a vez a mais custa o dobro e 1 de cansaço',
+         'leve': 'metade do preço e sem gastar ação, com três quartos da força', 'comum': 'a regra de sempre'}      # os mesmos, ditos a quem ainda vai nascer (a sexta pergunta da criação)
+PORQUE = {'cresce': 'o número dela não cresce', 'teto': 'mais do que isso passaria do teto da casa', 'conta': 'ela não se conta por vezes', 'segunda': 'a segunda vez nunca viria', 'mato': 'o mato não dá em dobro no mesmo dia',
+          'preco': 'o preço dela não se parte', 'perder': 'ela não teria o que perder em troca', 'graca': 'pela metade do preço e sem ação, sairia de graça', 'sozinha': 'ali ela vale sem se pagar', 'nada': 'ali ela não se usa'}      # por que um veio não serve a uma habilidade
 LETRA = {'a': 'fundo', 'b': 'largo', 'c': 'leve', 'd': 'comum'}      # as respostas da sexta pergunta da criação
 
 # ---------- OS TRÊS NÚMEROS ----------
@@ -99,6 +102,8 @@ MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('c
           ('salto_da_vara', 'casas'): 2, ('ponta_garganta', 'casas'): 2, ('raio_na_vara', 'casas'): 2}      # (e quem luta de haste fica a 2 casas: a 1 ele nunca chegaria a usá-la)
 # fora da luta, o LARGO não se oferece: diz-se na partida e vale a saída (ou a viagem) toda, ou toma a noite inteira, ou se dorme uma vez só depois da fúria; a segunda vez nunca viria
 SO_UMA = {'sono_pedra', 'lua_costas', 'golpe_veio', 'troca_no_toco', 'golpe_serra', 'promessa_de_estrada', 'golpe_ruina', 'nao_ha_toca'}
+# nem nas que tiram do mato a matéria: uma vez por dia já rende quase o teto da casa (8 de matéria por dia por cima de quem não a tem: a CU9, REGRAS 33.14); duas renderiam o dobro
+DO_MATO = {'dizimo_do_mato', 'palmo_a_mais', 'onde_o_bicho_come', 'raiz_que_grita', 'pele_pedida', 'ficou_no_chao'}
 # e na luta: a que só vale quando a luta começa, a jura que se faz uma vez
 SO_UMA_NA_LUTA = {'nome_temido', 'encomenda_rei', 'eu_jurei'}
 # na luta, estas valem sem ninguém as usar (a marca já está feita, a ruína já foi lida, o morto já ouviu): ali nada se paga, e veio nenhum mexe nelas; o veio delas é o de fora da luta
@@ -117,8 +122,10 @@ TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice
                'decalque', 'risco_giz'}
 # O QUE A MEDIDA MANDOU CORTAR (300 duelos por casa: o que passou do teto da raridade perde o que passou)
 SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso', 'fel_no_vento'}      # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
-SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte')}      # estes números o FUNDO não melhora na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça,
-                                                             # a Gota Forte com uma dose a menos faria prata, e as duas da forja passariam a chance de quem está um degrau acima (a lei da escada, REGRAS 33.14)
+SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte'),
+               ('palmo_a_mais', 'chance'), ('onde_o_bicho_come', 'chance'), ('raiz_que_grita', 'chance'), ('semente_guardada', 'rende'), ('sumo_do_dia', 'doses_mais')}
+# (estes números o FUNDO não melhora na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça; a Gota Forte com uma dose a menos faria prata; as duas da forja passariam a chance de quem está um degrau acima, a lei da
+#  escada, REGRAS 33.14; e as cinco do mato e da erva, medidas numa estação de 91 dias, passariam o teto da casa, de 8 de matéria por dia por cima de quem não as tem: davam de 8,2 a 11,5)
 SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara'}                # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)
 SEGUNDA_SEM = {'onde_a_seta_cai': ('golpe_livre',)}          # e a destas vem sem isto: na segunda vez ele muda de lugar, e não há outra flecha na corda
 # onde um veio não se oferece: a Mana guardada pela metade do preço voltaria maior do que entrou; o feitiço repetido e o tiro à espera, sem gastar ação, eram um feitiço e um tiro de graça (+28 e +23)

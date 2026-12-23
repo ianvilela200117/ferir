@@ -50,10 +50,10 @@ def ve1(n):
         onde = [t for t in EFEITOS if c in getattr(V, t)]
         if c not in preco: R[f'o número "{c}" (de {k}) tem um lugar, e um só, no que é efeito ({", ".join(onde) or "nenhum"})'] = len(onde) == 1
     chaves = {veio._sem(k) for k in USAVEIS}
-    ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
+    ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.DO_MATO) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
     ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.SEM_QUARTO) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER]
     for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
-    R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(v in V.PORQUE for v in V.VEIOS)
+    R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.NASCE and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(V.PORQUE[veio._porque(U.HABS[k], g, v, q)] for k, o, g, q in _casas() for v in V.VEIOS if not veio.serve(o, g, v, q))
     return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
 
 
@@ -208,7 +208,7 @@ def ve4(n):
     import turno
     R = {}; E = mundo(); quieto(cria.perguntas, E); ps = E['turno']['perguntas']; q6 = ps[5]; bs = cria.bercos(E)
     R['as cinco de sempre com o número de sempre, e a sexta, o veio'] = [(q['n'], q['cria']) for q in ps] == [(1, 'povo'), (2, 'berco'), (3, 'inclinacao'), (4, 'build'), (5, 'inclinacao2'), (6, 'veio')] and cria.CAMPOS == ('povo', 'berco', 'inclinacao', 'build', 'inclinacao2')
-    R['a sexta é curta, diz os quatro com o preço, e que é à escolha'] = list(q6['opcoes']) == list('abcd') and 'à escolha' in q6['texto'] and all(V.NOME[V.LETRA[l]] in t and V.DIZ[V.LETRA[l]] in t for l, t in q6['opcoes'].items()) and len(q6['texto']) + sum(map(len, q6['opcoes'].values())) < 700
+    R['a sexta é curta, diz os quatro com o preço, e que é à escolha'] = list(q6['opcoes']) == list('abcd') and 'à escolha' in q6['texto'] and all(V.NOME[V.LETRA[l]] in t and V.NASCE[V.LETRA[l]] in t for l, t in q6['opcoes'].items()) and len(q6['texto']) + sum(map(len, q6['opcoes'].values())) < 700
     m = turno.mesa(E); tam = len(m.encode()); R[f'a MESA da criação traz a sexta por inteiro, em menos de 13.000 bytes ({tam})'] = tam < 13000 and all(t in m for t in q6['opcoes'].values()) and 'à escolha' in m.split('Para nascer')[-1]
     sem_ = [b['nome'] for b in (x for tb in TB.BUILDS.values() for x in tb) if not veio.serve_a(veio.a_unica(dict(classe=dict(chave=b['classe']))), 'leve')]
     R['a opção do LEVE diz em que builds ele não muda nada, e o FUNDO e o LARGO servem a todas'] = all(x in q6['opcoes']['c'] for x in sem_) and 'não muda nada' not in q6['opcoes']['a'] + q6['opcoes']['b']
@@ -623,7 +623,7 @@ def ve11(n):
 def ve12(n):
     """a conta exata (sem dado) das duas leis da casa que o FUNDO podia furar: a poção e a peça trocadas por outra coisa nunca valem mais do que valiam (as metas da CU9), e a obra com a única não passa
     da chance de quem está um degrau acima (a escada, 33.14, a meta da CU8). O degrau guardado na obra leva o veio dentro (veio.guarda), e é por ele que o número sai aqui"""
-    import math, mercado, oficio, tabelas_mercado as C, tabelas_oficio as TO, unica_oficio as O, provas_oficio as PO, provas_unicas_oficio as PU
+    import math, mercado, oficio, tabelas_mercado as C, tabelas_oficio as TO, unica_oficio as O, provas_oficio as PO, provas_unicas_oficio as PU, provas_mercado as PMe
     ruins = []; trocas = contas = 0; topo = (0, ''); nm = lambda k, v, g: f"{U.HABS[k]['nome']} {V.NOME[v]} na {TC.DEGRAUS[g]}"; com = lambda g, v: g + V.GUARDA * V.COD[v]
     for v in V.VEIOS:
         for g in (0, 1, 2):
@@ -660,8 +660,20 @@ def ve12(n):
                         if w - b0 > topo[0]: topo = (w - b0, f'{nm(k, v, g)} ({q}: {b0:.0%} vira {w:.0%}, e o de cima tem {lim:.0%})')
             un = {k: dict(g=com(1, 'fundo'), cat=cat, **PU.DITAS[k]) for k in ('obra_prometida', 'dente_na_liga', 'rebite_dobrado')}; c = oficio.valor(E, 'eu', cat, un=un)
             if c['soma'] - c0['soma'] > O.SOMA_OBRA: ruins.append(f"três FUNDAS juntas somam {c['soma'] - c0['soma']} à obra")
-    return ('VE12 A BOLSA E A ESCADA: com os números de cada veio, a dose e a peça trocadas por outra coisa nunca valem mais do que valiam, a obra não passa da chance de quem está um degrau acima, o teto dela não sobe, e o que as únicas somam não passa do limite',
-            f'{trocas} trocas e {contas} obras, na conta exata; a que mais rende: {topo[1]}' + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and trocas > 0 and contas > 0)
+        # o mato: uma estação (91 dias) de quem a usa no FUNDO, na Plena, todo dia em que ela deixa, por cima de quem não a tem: o teto é o da CU9 (os outros degraus do FUNDO têm os números do de cima, que ela já mede)
+        ks = [k for k in PU.CAMPO if k in USAVEIS and veio.serve(U.HABS[k], 2, 'fundo', 'numeros')]; ks = ks if n >= 100 else ks[::3]; mato = []; velho = PU.mundo; no = [None]
+        def com_marca(k, g=0, *a, **q):
+            E, eu = velho(k, g, *a, **q)
+            if no[0]: _poe(E['gente'][eu], no[0])
+            return E, eu
+        PU.mundo = com_marca
+        try:
+            for k in ks:
+                no[0] = 'fundo'; a = [PU.estacao(k, 2, True, s) for s in (0, 1)]; no[0] = None; b = [PU.estacao(k, 2, False, s) for s in (0, 1)]; da, ag = (sum(x[i] for x in a) / 2 - sum(x[i] for x in b) / 2 for i in (0, 1)); mato.append((round(da, 1), U.HABS[k]['nome']))
+                if da > PU.CAMPO_MAX or ag > PMe.MINA_DEPOIS: ruins.append(f"{nm(k, 'fundo', 2)}: {da:+.1f} de matéria e {ag:+.1f} de prata por dia")
+        finally: PU.mundo = velho
+    return ('VE12 A BOLSA E A ESCADA: com os números de cada veio, a dose e a peça trocadas por outra coisa nunca valem mais do que valiam; a obra não passa da chance de quem está um degrau acima, o teto dela não sobe, e o que as únicas somam não passa do limite; e o FUNDO no mato não passa do teto da casa',
+            f"{trocas} trocas e {contas} obras, na conta exata; a que mais rende: {topo[1]}; {len(mato)} estações no mato, a melhor {'%+.1f' % max(mato)[0]} de matéria por dia ({max(mato)[1]}; o teto: {PU.CAMPO_MAX})" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and trocas > 0 and contas > 0)
 
 
 BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10, ve11=ve11, ve12=ve12)
