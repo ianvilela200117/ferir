@@ -56,8 +56,8 @@ def respondeu(E, pares, abertas, dito=None):
     escreveu em vez da letra (o nome do feitiço serve). Devolve as linhas do que ele passou a saber"""
     out = []; t = E['turno']
     for n, letra in pares:
-        q = abertas[n]; C = q.get('chaves') or {}; frase = f"-{T.chave_nome(str(dito))}-" if dito else ''
-        f = C.get(letra) or next((x for x in sorted(C.values(), key=len, reverse=True) if frase and f'-{T.chave_nome(x)}-' in frase), None)      # "quero o de vigiar", "fio aceso", "BREU": o nome em qualquer lugar da frase
+        q = abertas[n]; C = q.get('chaves') or {}; frase = ' ' + ' '.join(''.join(c if c.isalnum() else ' ' for c in T.chave_nome(str(dito))).split()) + ' ' if dito else ''
+        f = C.get(letra) or next((x for x in sorted(C.values(), key=len, reverse=True) if frase and f' {T.chave_nome(x)} ' in frase), None)      # "quero o de vigiar", "fio aceso", "BREU": o nome em qualquer lugar da frase
         if not q.get('licao') or not f: continue
         out.append(licao(E, estado.eu(E), f)); r = next(r for r in reversed(t['respondidas']) if r.get('n') == n); r['opcao'] += FEITO
     return out

@@ -91,6 +91,26 @@ COMBINA = {
     ('casca', 'fogo'): dict(vezes=1.3, diz='com pele de casca: o fogo fere 30% mais'),
 }
 
+# ---------- (a equipe, MAGIA) CURTO OU CHEIO: o mesmo feitiço de dois jeitos ----------
+# O curto é o de sempre. O CHEIO (`lancar seta cheia em NOME`) gasta o turno todo (as duas ações: quem lança não anda) e a Mana daqui. Os de grau 2 já gastavam o turno: o cheio deles começa agora e
+# sai no começo do próximo turno, com a mesma concentração do raio. Só por ordem de quem o jogador comanda: os magos do mundo seguem no curto. Vale também para o feitiço do seu jeito que saiu de um destes.
+#   mana  o que ele custa (o próprio, com o ganho ou a perda dele em cima) · pal: a palavra da ordem · diz: a frase da mesa · soma: o que se soma à linha do feitiço · poe: o que se troca nela
+CHEIO = {
+    'seta':          dict(mana=3, pal='cheia', diz='o escuro, a chuva, a cobertura e gente no caminho não atrapalham, e +4 no lance', poe=dict(limpa=True, conj=4)),
+    'escudo':        dict(mana=3, pal='cheio', diz='em você e num dos seus a até 4 casas', poe=dict(dois=True)),
+    'cura':          dict(mana=5, pal='cheia', diz='alcança 4 casas (a curta é colada)', soma=dict(alc=3)),
+    'amparo':        dict(mana=3, pal='cheio', diz='todos os seus caídos e sangrando a até 2 casas', poe=dict(alc=2, roda=2)),
+    'medo':          dict(mana=5, pal='cheio', diz='no alvo e em mais um a 1 casa dele', poe=dict(mais_um=1)),
+    'afugentar':     dict(mana=5, pal='cheio', diz='no alvo e em mais um bicho a 1 casa dele', poe=dict(mais_um=1)),
+    'espinho':       dict(mana=3, pal='cheio', diz='o veneno dura 5 rodadas em vez de 3', poe=dict(veneno=(0.25, 5))),
+    'sangria':       dict(mana=3, pal='cheia', diz='devolve a você tudo o que tirou (a curta, metade)', poe=dict(rouba=1.0)),
+    'prender':       dict(mana=4, pal='cheio', diz='3 turnos em vez de 2, e puxa o alvo 1 casa', soma=dict(dur=1), poe=dict(puxa=1)),
+    'raízes':        dict(mana=4, pal='cheias', diz='3 turnos em vez de 2, e puxam o alvo 1 casa', soma=dict(dur=1), poe=dict(puxa=1)),
+    'lança-de-fogo': dict(mana=6, pal='cheia', diz='atravessa, e fere cada inimigo na linha até o alvo; sai no começo do próximo turno', poe=dict(linha=True)),
+    'bola-de-fogo':  dict(mana=8, pal='cheia', diz='poupa os seus; sai no começo do próximo turno', poe=dict(poupa=True)),
+}
+CHEIO_PALAVRAS = ('cheia', 'cheio', 'cheias', 'cheios')      # a ordem aceita qualquer uma
+
 # ---------- os números de cena (magia_mundo.cena) ----------
 CENA = {
     'destrancar': dict(mais=0, emperra=5),      # a conta da gazua (manha.GAZUA_PESO), com o foco no lugar dela

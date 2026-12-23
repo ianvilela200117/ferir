@@ -108,6 +108,31 @@ ARTE_GRANDE_FAZ = {'lamina_vento': 'o corte voa e fere de longe', 'danca_laminas
                    'tiro_certo': 'o tiro que quase não erra', 'chuva_setas': 'as setas caem sobre uma casa, em todos dela', 'flecha_prende': 'a flecha prega o alvo no lugar'}
 
 
+def _cheio(S, f, k, al):
+    """(a equipe, MAGIA) o feitiço CHEIO (magia.TF.CHEIO), só quando a cena o pede e a Mana paga: o ' em NOME' da ordem, ou None. A tela do celular não enche: de dia, no limpo, a seta cheia não aparece"""
+    MG = _mg(); L = _lt(); b = MG._b(k)
+    if k not in TM.FEITICOS or not MG.cheio_de(k) or (f.get('mana') or 0) < MG.custo(f, k, True): return None
+    sp = MG.ficha(k, True); est = lambda o, q: (o.get('est') or {}).get(q); em = f" em {al['nome']}" if al else ''; perto = bool(al) and L.dist(f, al) <= max(1, sp['alc'])
+    if b == 'seta': return em if perto and MG.mira(S, f, al, False) < MG.mira(S, f, al, False, True) else None      # o escuro, a chuva, a cobertura, gente no caminho
+    if b == 'escudo':
+        o = min([o for o in L.de_pe(S, f['lado']) if o is not f and L.dist(f, o) <= sp['alc'] and not est(o, 'guardado')], key=lambda o: min(L.dist(o, e) for e in L.inimigos(S, f)) if L.inimigos(S, f) else 0, default=None)
+        return f" em {o['nome']}" if o and not est(f, 'guardado') else None
+    if b == 'cura':
+        x = _ferido(S, f, sp['alc'], caido=True)
+        return _em(f, x) if x and x is not f and L.dist(f, x) > 1 and (x['estado'] == 'caido' or x['pv'] < x['pvmax'] * 0.6) else None
+    if b == 'amparo': return '' if len(MG.precisa_amparo(S, f, sp['roda'])) >= 2 else None
+    if b in ('medo', 'afugentar', 'lança-de-fogo'):         # o alvo que pega mais gente (a lança: o do fundo da fila); empatados, o que ele já mirava, ou o mais perto
+        c = [(len(MG._alvos(S, f, e, sp)), e is al, -L.dist(f, e), e['nome']) for e in L.inimigos(S, f) if L.dist(f, e) <= max(1, sp['alc']) and (e.get('bicho') or not sp.get('so_bicho'))]
+        return f' em {max(c)[3]}' if c and max(c)[0] > 1 else None
+    if b == 'espinho': return em if perto and not MG.sem_vida(al) and not al.get('veneno') and al['pv'] >= al['pvmax'] * 0.7 else None      # o veneno longo rende em quem ainda vai durar
+    if b == 'sangria': return em if perto and f['pv'] < f['pvmax'] * 0.7 else None
+    if b in ('prender', 'raízes'): return em if perto and L.dist(f, al) >= 3 and not L.arma_de(S, al)['distancia'] and not est(al, 'preso') else None
+    if b == 'bola-de-fogo':                                 # a casa com mais inimigos em que há também um dos seus
+        casas = {e['x']: sum(1 for x in L.inimigos(S, f) if x['x'] == e['x']) for e in L.inimigos(S, f) if abs(e['x'] - f['x']) <= sp['alc'] and any(o['x'] == e['x'] for o in L.de_pe(S, f['lado']))}
+        return f' casa {max(casas, key=lambda x: (casas[x], -abs(x - f["x"])))}' if casas else None
+    return None
+
+
 def _magia(S, f, al):
     if not S.get('magia'): return []
     MG = _mg(); L = _lt(); out = []; mn = f.get('mana') or 0
@@ -129,6 +154,11 @@ def _magia(S, f, al):
         else: em = ''
         longe = t in MG.HOSTIS and al and L.dist(f, al) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
         out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (f' ({cb})' if (cb := MG.combina_diz(S, al, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
+    for k in f.get('feiticos') or []:                       # (a equipe, MAGIA) CURTO OU CHEIO: a segunda linha do mesmo feitiço, logo abaixo dele, só quando serve à cena
+        em = _cheio(S, f, k, al)
+        if em is None: continue
+        i = next((i + 1 for i, o in enumerate(out) if o['k'] == k), len(out)); q = MG.custo(f, k, True); c = MG.cheio_de(k)
+        out.insert(i, dict(k=f'{k} cheio', nome=_nm(MG.nome_c(k, True)), ordem=f"lancar {k} {c['pal']}{em}", faz=c['diz'], preco=f'o turno todo, {q} de Mana' if q else 'o turno todo, sem Mana', pode=True, porque='', magia=True))
     lim = T.doses_dia((f.get('atributos') or {}).get('Vigor', 50)); ja = f.get('doses', 0)
     for n in POCAO_FAZ:
         ps = MG.pocoes(f, n)

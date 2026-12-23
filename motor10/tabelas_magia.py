@@ -78,6 +78,7 @@ FEITICOS = {
 }
 import tabelas_feiticos as TF
 FEITICOS.update(TF.T2)
+CHEIO = TF.CHEIO            # (a equipe, MAGIA) curto ou cheio: o que cada um muda quando gasta o turno todo e mais Mana
 for _k, _e in TF.ELEM.items():
     if _k in FEITICOS: FEITICOS[_k]['elem'] = _e
 MEDO = 25                   # o teste de coragem de quem o medo (ou o afugentar) pegou (fase 5b: 26 → 25; o medo era o único acima do teto do grau 1)
