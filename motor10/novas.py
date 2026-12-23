@@ -98,7 +98,6 @@ SO_UMA = ', uma vez em cada inimigo'
 
 def na_ordem(S, f, a, al, o):
     """a linha das ORDENS DE AGORA (agora._artes): o preço de quem não cobra fôlego nem Mana sai inteiro, sem "dá para"; e a que pede um estado diz qual deles o alvo tem"""
-    if meia(a['k'], L.arma_de(S, f)): o['faz'] = o['faz'].replace(N.frase(a['k'], HB.g(f, a['k'])), N.frase(a['k'], HB.g(f, a['k']), meia=True))      # (na besta ela soma a metade: o número da linha é o que vale)
     if a.get('cada'): o['preco'] = f"{a['preco']}{SO_UMA}"; o['faz'] = o['faz'].replace(f', sem gastar ação{SO_UMA}', '')      # (o preço já o diz)
     elif a['resta'] is None: o['preco'] = a['preco']
     if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)):
@@ -158,7 +157,12 @@ def onde(a, parte):
     return (H.ARTES.get(a['_arte']['k']) or {}).get('parte') or parte
 
 
-def meia(k, w): return k in N.MEIA_NA_BESTA and bool(w.get('recarga'))      # na arma que se recarrega, esta técnica soma a metade
+def meia(k, w):
+    """na arma que se recarrega, esta técnica soma a metade? As de MEIA_NA_BESTA, e a trança pequena que leva uma delas (a que paga Mana é um lance, e não um tiro da arma; a que só a besta faz vai inteira)"""
+    h = H.ARTES.get(k) or {}
+    return bool(w.get('recarga')) and h.get('porte') == 'pequena' and (H.HABILIDADES.get(k) or {}).get('armas') != ('besta',) and any(x in N.MEIA_NA_BESTA for x in (k, *(h.get('de') or ())))
+
+
 def no_golpe(k, gr, w):
     """o que a técnica pequena põe no golpe da arma (o `_arte` da ficha): o acerto e o dano da linha dela, no grau; na besta, as de MEIA_NA_BESTA somam a metade (e o fogo também: habilidade._arte_efeitos)"""
     ac, dn = HB._an(k, 'acerto', gr, 0), HB._an(k, 'dano', gr, 1.0)

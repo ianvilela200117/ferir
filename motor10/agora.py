@@ -103,6 +103,7 @@ def _artes(S, f, al):
         if not pode and not H.ARTES[a['k']]['g'].get('ponta') and recusa(S, f, o) is None: pode = True; nota = (' (longe: ele chega e faz)' if vai else ' (longe: a ordem espera o alvo entrar no alcance)') if 'alcance' in porque else f' (a ordem espera: {porque})'      # o alcance não a recusa: a ordem fica de pé enquanto ele anda até lá
         out.append(dict(k=a['k'], nome=_nm(a['nome']), ordem=o, faz=(TB.faz(a['k'], HB.g(f, a['k'])) or ARTE_GRANDE_FAZ.get(a['k'], '')) + nota, preco=f"{a['preco']}, dá para {a['resta']}", pode=pode, porque=porque))
         if HB.novas.minha(a['k']): HB.novas.na_ordem(S, f, a, al, out[-1]); out[-1]['porque'] = _sem_nome(out[-1]['porque'], a['nome'])      # (a equipe, novas) o preço de quem não cobra fôlego nem Mana; como o outro se abriu
+        if HB.novas.meia(a['k'], w): out[-1]['preco'] += ' · ' + HB.novas.N.NA_BESTA      # (a equipe, novas) a besta dá um tiro e recarrega: o que esta técnica soma vale a metade
         al = aq
     return out
 
