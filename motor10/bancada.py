@@ -360,12 +360,14 @@ def bebeu_fora(E, q, n, cat, ef, quem_bebe, nome):
     return f"{quem_bebe} {nome}: por {B.ANTES_DURA} blocos, {faz}"
 
 
-def sangue_pode(E, q, cat, at, nome):
+def sangue_pode(E, q, cat, at, nome, de=None):
     """(alquimia.beber, antes de gastar e de rolar) o atributo que o elixir de sangue alimenta, já conferido. Quem não o disse ouve a conta do Vigor antes do gole: a mesma que o dado vai pedir"""
     import atributos, corpo, tabelas_atributos as TA
     estado = _E(); p = E['gente'][q]; ja = (p.get('marca') or {}).get('sangue') or []; dito = next((a for a in atributos.ATRS if sem_acento(a) == sem_acento(at or '')), None)
     if cat in ja: sys.exit(f"{p['nome']} já teve o seu elixir de sangue {T.CATS[cat]}: o corpo só o aceita uma vez na vida. Nada mudou.")
     if not all(a in p['atributos'] for a in atributos.ATRS): sys.exit(f"o {nome} não acha o que alimentar em {p['nome']}. Nada mudou.")
+    n = estado.hoje(E, p, 'doses')                          # o corpo cheio poria o elixir para fora inteiro (o dado do enjoo): e esperar um dia não custa nada
+    if n >= T.doses_dia(p['atributos']['Vigor']) + __import__('unica_gente').doses(E, de or q, q): sys.exit(f"{p['nome']} já bebeu {estado.tantos(n, 'poção', 'poções')} hoje, o que o corpo aguenta num dia: poria para fora o {nome} inteiro. Amanhã ele entra. Nada mudou.")
     if not dito:
         v = p['atributos']['Vigor']; c = T.chance_teste(B.SANGUE_CD[cat] - T.bonus(v) - corpo.pena(p, estado.agora(E)), v)
         sys.exit((f'"{at}" não é um atributo. ' if at else '') + f"Diga o atributo que ele alimenta: `alquimia.py beber ID atributo=Força` ({', '.join(atributos.ATRS)}). O corpo de {p['nome']} aceita o gole inteiro em {c:.0%} (Vigor contra "

@@ -199,7 +199,7 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     if pocao in W.SO_NA_LUTA: sys.exit(f"{nome}: fora da luta não faz nada (" + ('não há veneno a tirar' if pocao == 'antídoto' else 'o fôlego da luta volta sozinho no repouso' if pocao == 'fôlego' else 'a fúria é de cinco rodadas') + '). Na luta: a ordem `beber`.')
     if pocao in W._TB.OLEO: sys.exit(f'{nome} não se bebe: passa-se na arma (`alquimia.py oleo {pocao}`)')      # (a bancada inteira)
     if pocao in W._TB.FRASCO: sys.exit(f'{nome} não se bebe: atira-se na luta (a ordem `atirar {pocao} em NOME`)')
-    if pocao == 'sangue': import bancada; mid = bancada.sangue_pode(E, q, cat, mid, nome)      # (a bancada inteira) o atributo dito, antes de gastar e de rolar
+    if pocao == 'sangue': import bancada; mid = bancada.sangue_pode(E, q, cat, mid, nome, de=pid)      # (a bancada inteira) o atributo dito, antes de gastar e de rolar
     if pocao == 'veneno': sys.exit('o veneno de lâmina não se bebe: passa-se na arma (`alquimia.py lamina`)')
     if pocao in W._TB.BEBER: import bancada; bancada.ja_bebeu(E, q, pocao, cat, nome)      # (a bancada inteira) a que não acrescentaria nada, antes de gastar
     if pocao == 'vigília' and (b.get('marca') or {}).get('vigilia_dia') == dia: sys.exit(f"{b['nome']} já bebeu vigília hoje: a segunda não faz nada")
