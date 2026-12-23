@@ -217,7 +217,9 @@ def atira(S, f, bem, x):
             if tr and L.inteiro(S, tr['item']): L._gasta_armadura(S, e, tr['nome'], tr['item'], d['gasta'][c])
         if n == 'fogo' and e.get('males'): import unica_oficio; dano = unica_oficio.morde(e, 'fogo', dano)
         MG.fere(S, f, e, dano, j['crit'], 'frasco-' + ('fogo' if n == 'fogo' else 'ácido'), c, d.get('queima', False))
-        if d.get('expoe') and e['estado'] == 'pe': e['exposto'] = max(e.get('exposto', -1), S['r'] + d['expoe']); L.diz(S, f"    o ácido deixa {e['nome']} exposto (+50% no dano que leva)")
+        if d.get('expoe') and e['estado'] == 'pe':          # (o prazo é o do efeito Expõe: soma uma vez por rodada, e a classe que aguenta o exposto o testa)
+            L._prazo(S, e, 'exposto', d['expoe'])
+            if e['exposto'] >= S['r']: L.diz(S, f"    o ácido deixa {e['nome']} exposto (+50% no dano que leva)")
 
 
 def robo(S, f):

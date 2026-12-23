@@ -50,7 +50,7 @@ OLEO_ACIMA = 1 / 3                                 # na arma de categoria acima 
 ATIRA = dict(alc=4, por_turno=1)                   # joga-se a até 4 casas; um frasco por turno; é 1 ação
 FRASCOS = {                                        # pega todos da casa (até tabelas_magia.AREA_ALVOS), amigo ou inimigo
     'fogo':  dict(dado='1d6', queima=True, faz='fogo em todos de uma casa, os seus também'),
-    'ácido': dict(dado='1d4', gasta=(1, 2, 3), expoe=0, faz='come a armadura de todos de uma casa e os deixa expostos (+50% no dano) até o fim desta rodada'),
+    'ácido': dict(dado='1d4', gasta=(1, 2, 3), expoe=1, faz='come a armadura de todos de uma casa e os deixa expostos (+50% no dano) até o fim desta rodada'),
     'visgo': dict(preso=2, faz='prende no lugar todos de uma casa por 2 turnos'),
     'fumo':  dict(cego=(1, 2, 2), faz='cega todos de uma casa (1 turno a Comum, 2 da Incomum para cima): erram mais, e não dão golpe livre em quem sai'),
 }

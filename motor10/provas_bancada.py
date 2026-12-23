@@ -5,7 +5,7 @@ BA1 A CONTA DAS RECEITAS: cada receita e cada pedra gasta matéria do motor e cu
 BA2 A BOTICA NOVA: as onze receitas saem da bancada, a que não cabe na categoria é recusada, a poção que se bebe antes da luta chega à ficha de luta, o óleo vai à arma e o frasco não se bebe; a cinza e o sapo
     valem contra todo fogo e todo veneno que o motor tem, e a mesa só os oferece quando o fogo ou o veneno já se viu (o que o mago sabe é do Mestre).
 BA3 A PEDRA: grava-se o feitiço que se sabe (o que não se sabe, a cura e a categoria baixa demais são recusados), solta-se na luta sem Mana, e some da carga.
-BA4 O FRASCO NA LUTA: a ordem é lida, pega a casa inteira (também os seus), gasta a dose; e a mesa da luta o oferece.
+BA4 O FRASCO NA LUTA: a ordem é lida, pega a casa inteira (também os seus), gasta a dose; e a mesa da luta o oferece; cada um faz o que a frase dele diz (o fogo queima, o ácido gasta e expõe, o visgo prende, o fumo cega).
 BA5 A PEÇA QUE CRESCE: a luta fácil não conta, a dura conta, o grau vem com o que promete, outro dono recomeça, e o reforço só abre no grau 3.
 BA6 A RECEITA PRÓPRIA: batiza, soma no dado e na mesa pela mesma parcela, cresce com as obras, respeita as vagas, e larga-se.
 BA7 A ENCOMENDA COM HISTÓRIA: as sete, do pedido ao desfecho (entregue, recusada, prometida e não entregue, com quem pediu morto, e com quem fez morto): fecha, o estado fica inteiro e nenhuma prata nasce; a obra tem de ser
@@ -142,6 +142,21 @@ def ba4():
     R['a casa longe de toda gente é recusada, e os próprios pés também: o turno não se perde'] = 'não há ninguém perto' in (recusa(luta.ordem, S, 'Rui: atirar fogo casa 99') or '') and all('próprios pés' in (recusa(luta.ordem, S, o) or '') for o in (f"Rui: atirar fogo casa {f['x']}", 'Rui: atirar fogo em Rui'))
     S, f = abre({'fogo:0': 1, 'fôlego:0': 1}); R['"atirar o frasco de fogo em", "beber folego" e "beber poção de fôlego" valem'] = not any(recusa(luta.ordem, S, 'Rui: ' + o) for o in ('atirar o frasco de fogo em Mau 1', 'beber folego', 'beber poção de fôlego'))
     R['a recusa de beber não oferece o frasco'] = 'fogo' not in (recusa(luta.ordem, S, 'Rui: beber cura') or 'fogo')
+    def voa(n, c, serve):                                   # dois inimigos e um dos seus na mesma casa; a semente em que o frasco pega os três
+        for s in range(400):
+            luta.semente(s); S = luta.nova([g('Rui', controla=True, carga={f'{n}:{c}': 1}), g('Tilo')], [g('Mau'), g('Pior')], 'perto', quieto=True); f, *al = S['L']; f['x'] = 0; S['r'] = 1
+            for e in al: e['x'] = 2; e['pv'] = e['pvmax'] = 900
+            quieto(bancada.atira, S, f, f'{n}:{c}', 2)
+            if all(serve(e) for e in al): return S, al
+        return None, []
+    dur = lambda S, e: S['itens'][e['partes']['tronco']['item']]['dur']
+    for c in range(3):
+        S, al = voa('ácido', c, lambda e: e['pv'] < e['pvmax']); d = B.FRASCOS['ácido']['gasta'][c]
+        R[f'o ácido {T.CATS[c]} fere os três da casa, o seu também, gasta {d} da armadura de cada um e os deixa expostos só até o fim da rodada'] = bool(al) and all(dur(S, e)[1] - dur(S, e)[0] == d and e['exposto'] == S['r'] for e in al)
+        S, al = voa('fumo', c, lambda e: (e.get('est') or {}).get('cego')); R[f'o fumo {T.CATS[c]} cega os três por {B.FRASCOS["fumo"]["cego"][c]}'] = bool(al) and all(e['est']['cego'] == B.FRASCOS['fumo']['cego'][c] for e in al)
+    S, al = voa('visgo', 0, lambda e: (e.get('est') or {}).get('preso')); R['o visgo prende os três por 2 turnos'] = bool(al) and all(e['est']['preso'] == B.FRASCOS['visgo']['preso'] for e in al)
+    S, al = voa('fogo', 0, lambda e: e['pv'] < e['pvmax']); _, a2 = voa('fogo', 2, lambda e: e['pv'] < e['pvmax'] and (not e['feridas'] or e.get('queimando'))); R['o fogo fere os três, e a ferida que ele abre queima'] = len(al) == len(a2) == 3
+    luta.semente(3); S = luta.nova([g('Rui', controla=True)], [g('Mau')], 'perto', quieto=True); quieto(bancada._mg().fere, S, S['L'][0], S['L'][1], 40, True, 'frasco-fogo', 0, True); R['a queimadura do frasco fica escrita como fogo'] = bool(S['L'][1]['feridas']) and bool(S['L'][1].get('queimando'))
     return _fim('BA4 O FRASCO NA LUTA', R)
 
 
