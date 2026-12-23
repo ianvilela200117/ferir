@@ -601,11 +601,11 @@ def larga(E, pid, iid=None):
 
 
 def laco_mesa(E, pid):
-    p = E['gente'][pid]; L = []
-    for iid, x in ((p.get('marca') or {}).get('laco') or {}).items():
-        it = E['itens']['itens'].get(iid)
-        if not it or it.get('dono') != pid: continue
-        g = x['grau']; L.append(f"{it['nome']} ({iid}), {B.LACO_NOME[g]}: " + (f"{min(x['n'], B.LACO[g])} de {B.LACO[g]} pontos para o grau {g + 1}" + (f', e falta uma vitória de dureza {B.LACO_VENCE[g]} com ela' if B.LACO_VENCE[g] > x['forte'] else '') if g < 3 else f'aceita o reforço (`oficio.py forjar ... reforca={iid}`)'))
+    p = E['gente'][pid]; L = []; tem = [k for k in ((p.get('marca') or {}).get('laco') or {}) if (E['itens']['itens'].get(k) or {}).get('dono') == pid]
+    for iid in tem:
+        it = E['itens']['itens'][iid]; x = laco(p, iid)
+        g = x['grau']; L.append(f"{it['nome']} ({iid}), {B.LACO_NOME[g]}: " + (f"{min(x['n'], B.LACO[g])} de {B.LACO[g]} pontos para o grau {g + 1}" + (f', e falta uma vitória de dureza {B.LACO_VENCE[g]} com ela' if B.LACO_VENCE[g] > x['forte'] else '') if g < 3 else f'aceita o reforço (`oficio.py forjar ... reforca={iid}`)')
+                                + (f'; fora de uso, segura uma das {B.LACO_PEGA} vagas (`bancada.py larga {iid}` abre a vaga)' if len(tem) >= B.LACO_PEGA and not it.get('uso') else ''))      # (a peça nova na mão não cresce, e ele tem de saber por quê)
     return [f"**As peças que crescem com você** (a luta fácil não conta): {' · '.join(L)}"] if L else []
 
 

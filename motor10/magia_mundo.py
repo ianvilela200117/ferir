@@ -81,7 +81,7 @@ def bonus_foco(E, pid, t):
     it = foco_de(E, pid)
     if not it: return W.SEM_FOCO
     c = it['cat'] - (0 if t in T.FOCOS[it['forma']]['de'] else W.FOCO_OUTRO)
-    return T.BON[c] if c >= 0 else W.SEM_FOCO
+    return T.BON[c] + (1 if __import__('bancada').laco_grau(E['gente'][pid], it['id']) else 0) if c >= 0 else W.SEM_FOCO      # (a bancada inteira) o foco que conhece a mão lança com 1 a mais, aqui como na luta
 
 
 def cat_foco(E, pid, t):
