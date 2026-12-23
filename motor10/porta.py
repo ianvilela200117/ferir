@@ -362,8 +362,9 @@ def briga(esp, c, m, n=None, so='só atacando'):
     e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia e {so}, você vence {cem(c)} de 100 e morre em {cem(m)}"
 
 
-def aviso(E, pid, esp):
-    """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece"""
+def aviso(E, pid, esp, ms=None):
+    """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece. A quem leva alguma coisa, a hora de sair"""
+    if (ms or {}).get('leva'): return P.LEVA_AVISO
     a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); p = _p(E, pid); so = so_faz(p); fim = f"No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(p)}`, costuma sair-se melhor."
     if b <= a: return f"Descansado, {briga(esp, c, m, so=so)}. {fim}"
     c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m, so=so)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
@@ -466,7 +467,13 @@ def _caminho(E, m):
     """o caminho de quem leva alguma coisa, de onde o personagem está: quantos blocos de estrada, e o perigo dela. '' se dali não há estrada direta e aberta"""
     import regiao
     la, eu = _p(E, m['de']).get('lugar'), _p(E, _eu(E)).get('lugar'); e = next((e for e, o in regiao.estradas(E, eu, abertas=True) if o == la), None) if eu in E['lugares'] else None
-    return f"{estado.tantos(E['lugares'][e]['longe'], 'bloco')} de estrada {regiao.perigo_diz(E, e)}" if e else ''
+    return estrada_diz(E, e) if e else ''
+
+
+def estrada_diz(E, e):
+    """quantos blocos tem a estrada, e o perigo dela nas palavras da mesa: "3 blocos de estrada tranquila\""""
+    import regiao
+    return f"{estado.tantos(E['lugares'][e]['longe'], 'bloco')} de estrada {regiao.perigo_diz(E, e)}"
 
 
 def como(E, m):
@@ -495,11 +502,17 @@ def _pq(E, pqs, rs):
     ja = {m.get('porque'): k for k, m in sorted(missoes.todas(E).items())}; novos = [x for x in pqs if x not in ja]; return rs.choice(novos) if novos else min(pqs, key=lambda x: ja[x])
 
 
+def risco(E, e):
+    """a chance de topar com alguma coisa numa estrada, só de ida e de dia: a conta do `viagem._chance` (do Mestre)"""
+    import tabelas_regiao as R
+    l = E['lugares'][e]; return 1 - (1 - R.VIAGEM['base'].get(l.get('perigo', 1), 0.03) - l.get('bando', 0) * R.VIAGEM['por_bando']) ** l.get('longe', 3)
+
+
 def _leva(E, pid, lid, fora, rs):
     """o que ficou aqui com alguém e é de quem mora na vila vizinha, a até P.LEVA_BLOCOS de estrada aberta (de preferência gente dos seus): quem recebe paga, lá. A missão, ou None"""
     import gente, missoes, regiao
-    vila = {o: E['lugares'][e].get('longe', 3) for e, o in regiao.estradas(E, lid, abertas=True) if regiao.povoado(E, o) and E['lugares'][e].get('longe', 3) <= P.LEVA_BLOCOS}; dele = set(_p(E, pid).get('lacos') or {}); aqui_ = [k for k in _moradores(E, lid) if k not in dele]
-    la = {a: max(P.LEVA_MIN, P.LEVA_PAGA * n) for o, n in sorted(vila.items()) for a in _moradores(E, o) if a not in dele and gente.opiniao(E, a, pid)[0] >= -2}; la = {a: v for a, v in la.items() if int(E['gente'][a]['moedas'] * P.BOLSA) >= v}
+    vila = {o: E['lugares'][e] for e, o in regiao.estradas(E, lid, abertas=True) if regiao.povoado(E, o) and E['lugares'][e].get('longe', 3) <= P.LEVA_BLOCOS and risco(E, e) <= P.LEVA_RISCO}; dele = set(_p(E, pid).get('lacos') or {}); aqui_ = [k for k in _moradores(E, lid) if k not in dele]
+    la = {a: max(P.LEVA_MIN, P.LEVA_PAGA.get(l.get('perigo', 1), 3) * l.get('longe', 3)) for o, l in sorted(vila.items()) for a in _moradores(E, o) if a not in dele and gente.opiniao(E, a, pid)[0] >= -2}; la = {a: v for a, v in la.items() if int(E['gente'][a]['moedas'] * P.BOLSA) >= v}
     pares = [(k, a) for k in aqui_ for a in sorted(_p(E, k).get('lacos') or {}) if a in la] or ([(rs.choice(aqui_), a) for a in la] if aqui_ else [])
     if not pares: return None
     ja = {m['alvo']: k for k, m in sorted(missoes.todas(E).items()) if m.get('leva')}; L = [x for x in P.LEVA if x[0] not in fora]; obj, pq = rs.choice([x for x in L if x[0] not in ja] or [min(L, key=lambda x: ja[x[0]])]); k, a = rs.choice(pares)
