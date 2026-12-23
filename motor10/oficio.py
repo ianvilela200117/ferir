@@ -1956,7 +1956,7 @@ def ver(E, pid):
     if len(por_escolher) > 4: L.append(f"... e mais {tantos(len(por_escolher) - 4, 'peça', 'peças')} com efeitos por escolher (a linha das peças mostra todas)")
     for oid, o in obras_de(E, pid).items():
         L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (f" · RUBRA: os dados caíram e esperam por ele (`oficio.py fecha {oid}` fecha como está; " + ('largar agora é o mesmo que fechar' if o['tipo'] in ('leva', 'gravar') else f"largar agora perde a matéria{' e o núcleo' if o.get('nucleo') else ''}") + ')' if o.get('dados') else ''))
-    mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[1] is not None}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
+    mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[0] in M.MATERIAS and n > 0}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
     if p.get('classe') or p.get('classe2'): import unica_oficio; L += unica_oficio.oficina_a_vista(E, pid)      # (a parte 10) o Olho de Oficina
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
     if v is None: return L

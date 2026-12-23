@@ -224,6 +224,18 @@ def paga(E, pid, bem, n, lid=None, vista=False):
     return math.floor(round(pt * lote(E, lid or p['lugar'], bem, n, compra=False, segura=sg) * (1 + ca), 6)) if ca else math.floor(round(pt * lote(E, lid or p['lugar'], bem, n, compra=False, segura=sg), 6))
 
 
+def custa_regateado(E, lid, bem, n, pid, ps):
+    """(a equipe, a estrada) o que n unidades custam com `ps` passos de regateio: a conta da compra e a do `preco` são a mesma"""
+    return max(1, math.ceil(round(_com_regateio(compra_vezes(E, pid), ps) * lote(E, lid, bem, n, compra=True), 6)))
+
+
+def paga_regateado(E, pid, bem, n, ps):
+    """(a equipe, a estrada) o que a loja paga por n unidades com `ps` passos de regateio, dentro da folga da loja: a conta da venda e a do `preco` são a mesma"""
+    import tabelas_habilidades as HT
+    pt, ca, sg = _vezes(E, pid, min(HT.TETO_BENS, max(parte_de(E, pid), parte_de(E, pid) + HT.PASSO_PRECO * ps)), carisma(E, pid))      # (o conserto da prata) o regateio também fica dentro da folga da loja
+    return math.floor(round(pt * lote(E, E['gente'][pid]['lugar'], bem, n, compra=False, segura=sg) * (1 + ca), 6))
+
+
 def cabe(E, pid, bem, lid=None, conta=None):
     """quantas unidades deste bem a loja consegue pagar agora a esta pessoa (no máximo, o que ela carrega). (a equipe, acertos) pela conta da própria venda (`conta`: a do regateio), e não por uma parte sem a
     única, sem a primeira venda e sem o regateio: "hoje ela compra até 12" era recusado logo em seguida"""
@@ -284,7 +296,7 @@ def comprar(E, pid, bem, n):
     prata = custa(E, lid, bem, n, pid); antes = preco(E, lid, bem); ps = _passos(E, pid, bem)
     if ps:                                                  # (fase 2) o regateio: cada passo tira 5 pontos do que a loja cobra, nunca abaixo da base (os 10% de cima); (o conserto da prata) e nunca acima do que ele já pagava
         import fala
-        prata = max(1, math.ceil(round(_com_regateio(compra_vezes(E, pid), ps) * lote(E, lid, bem, n, compra=True), 6)))
+        prata = custa_regateado(E, lid, bem, n, pid, ps)
     if p['moedas'] < prata: sys.exit(f"{_m(n)} de {nome_bem(bem)} {'custa' if n == 1 else 'custam'} {_m(prata)} de prata {_em(E, lid)}; {p['nome']} tem {_m(p['moedas'])}")
     ef = [['pessoa', pid, 'moedas', 'soma', -prata], ['estoque', lid, 'prata', 'soma', prata], ['estoque', lid, bem, 'soma', -n], ['pessoa', pid, 'carga.' + bem, 'soma', n]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
     ef += __import__('unica_gente').comprou(E, pid, lid, bem, n)      # (o conserto da prata) o Gole de Prova não vale para a dose comprada hoje nesta loja: a compra fica anotada
@@ -301,9 +313,8 @@ def vender(E, pid, bem, n):
     if tem < n: sys.exit(f"{p['nome']} carrega {_m(tem)} de {nome_bem(bem)} (quis vender {_m(n)})")
     prata = paga(E, pid, bem, n); antes = preco(E, lid, bem); cx = caixa(E, lid); ps = _passos(E, pid, bem); conta = None
     if ps:                                                  # (fase 2) o regateio: cada passo põe 5 pontos no que a loja paga, nunca acima de 80% pelos bens
-        import tabelas_habilidades as HT, fala
-        pt, ca, sg = _vezes(E, pid, min(HT.TETO_BENS, max(parte_de(E, pid), parte_de(E, pid) + HT.PASSO_PRECO * ps)), carisma(E, pid))      # (o conserto da prata) o regateio também fica dentro da folga da loja
-        conta = lambda q: math.floor(round(pt * lote(E, lid, bem, q, compra=False, segura=sg) * (1 + ca), 6)); prata = conta(n)
+        import fala
+        conta = lambda q: paga_regateado(E, pid, bem, q, ps); prata = conta(n)
     if prata < 1: sys.exit(f"{_m(n)} de {nome_bem(bem)} não {'vale' if n == 1 else 'valem'} uma moeda de prata {_em(E, lid)}: junte mais para vender")
     if cx < prata:
         k = cabe(E, pid, bem, conta=conta); sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} por {_m(n)} de {nome_bem(bem)}" + (f': hoje ela compra até {_m(k)}' if k and (conta or (lambda q: paga(E, pid, bem, q)))(k) >= 1 else ': hoje ela não compra'))
@@ -766,6 +777,8 @@ def diz_preco(E, pid, bem, n=1):
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
     q = paga(E, pid, bem, n, vista=True); pct = min(parte_de(E, pid, vista=True) * (1 + carisma(E, pid)), teto_venda(E, pid))      # (a equipe, acertos: com a única) (o conserto da prata) a parte de verdade: com o Carisma, e dentro da folga da loja (dizia 80% a quem ela pagava 88%)
     L.append(f"Vender {_m(n)}: a loja paga {_m(q)} de prata ({pct:.0%} do preço)" + (f"; ela tem {_m(caixa(E, lid))}" if caixa(E, lid) < q else '') + (f"; você carrega {_m(p.get('carga', {}).get(bem, 0))}" if p.get('carga', {}).get(bem, 0) < n else ''))
+    ps = _passos(E, pid, bem)                               # (a equipe, a estrada) o regateio ganho hoje muda a conta do negócio: o `preco` dizia o preço sem ele, e a loja cobrava outro
+    if ps: L.append('Com o regateio que você ganhou hoje: ' + (f"comprar {_m(k)} sai por {_m(custa_regateado(E, lid, bem, k, pid, ps))}; " if k else '') + f"vender {_m(n)} rende {_m(paga_regateado(E, pid, bem, n, ps))} (vale no próximo negócio de {nome_bem(bem)} nesta loja)")
     return '\n'.join(L) + __import__('unica_gente').vizinhos(E, pid, bem)      # (a etapa 310, a parte 10) o Preço do Outro Lado
 
 
