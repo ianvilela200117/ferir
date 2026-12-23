@@ -37,7 +37,7 @@ def licao(E, pid, f):
     return f"A última lição de casa: {p['nome']} sabe {_nf(f)} ({faz(f)})." + (' Falta escolher ' + ' e '.join(LICAO_DIZ[k] for k in m) + '.' if m else '')
 
 
-FEITO = ' (feito: já sabe)'
+FEITO = ' (feito: aprendeu)'
 LICAO_DIZ = {'truque': 'um truque da casa', 'feitico': 'um feitiço da sua tradição'}
 def faz(f): import agora; return TF.FAZ_CENA.get(f) or TF.FAZ_TRUQUE.get(f) or TF.FAZ_RITO.get(f) or agora.FEITICO_FAZ.get(f, '')
 
