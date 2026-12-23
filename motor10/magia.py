@@ -287,7 +287,8 @@ def chance_lance(S, f, k, e, cheio=False):
     sp = ficha(k, cheio); hu = copy.copy(e.get('hab_usos')); df = defesa(S, f, e, False)
     if hu is None: e.pop('hab_usos', None)
     else: e['hab_usos'] = hu                                # olhar a chance não conta como uso da guarda de quem se defende
-    return T.chance_teste(math.ceil(df - conj(S, f, k)[0] - TM.FORCADO * falta_mao(f, k) - sp.get('conj', 0) - mira(S, f, e, bool(sp.get('linha')), bool(sp.get('limpa')), sp.get('elem'))))
+    ceu_ = __import__('ceu').nao_perde(S, sp) if S.get('ceu') and sp.get('elem') else 0      # (a junção) o mesmo que o resolve soma: a chuva não tira a mira do raio
+    return T.chance_teste(math.ceil(df - conj(S, f, k)[0] - TM.FORCADO * falta_mao(f, k) - sp.get('conj', 0) - mira(S, f, e, bool(sp.get('linha')), bool(sp.get('limpa')), sp.get('elem')) - ceu_))
 
 
 # ---------- o que a magia mexe no golpe de aço (o luta.golpe chama) ----------

@@ -183,6 +183,8 @@ def ce6():
     R['o feitiço que só o outro lado tem não vai à mesa'] = not any('Mana a menos' in x for x in S['avisos']) and next(x for x in S['L'] if x['lado'] == 'B').get('ceu_mana') == 'verde'
     import tabelas_magia as TM; a, b = S['L'][0], S['L'][1]; pena = T.TEMPO['chuva']['tiro']; tot = lambda f: magia.mira(S, a, b, False) + ceu.nao_perde(S, TM.FEITICOS[f])
     R['na chuva, a seta perde a mira e o raio não'] = tot('seta') == pena and tot('raio') == 0
+    com = magia.chance_lance(S, a, 'raio', b); q_ = S['tempo'], S['ceu']; S['tempo'], S['ceu'] = [], None; seco = magia.chance_lance(S, a, 'raio', b); S['tempo'], S['ceu'] = q_
+    R['a chance que a mesa diz do raio é a mesma na chuva e no seco (a junção)'] = com == seco > 0
     R['o feitiço de mira `limpa` não ganha a mira duas vezes, nem entra na linha da mesa'] = ceu.nao_perde(S, dict(TM.FEITICOS['raio'], limpa=True)) == 0
     E, pid = mundo('torre'); eu(E)['feiticos'] = ['seta']; x = ceu.para_ele(E, pid, 'chuva', 2); sp = TM.FEITICOS['seta']
     try: sp['limpa'] = True; y = ceu.para_ele(E, pid, 'chuva', 2)

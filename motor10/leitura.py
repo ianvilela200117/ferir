@@ -326,7 +326,7 @@ def sempre(S, f):
     if ferida: out.append(_op('guardar', '', f"guardar {ferida['nome']}", f"o golpe que ia em {ferida['nome']} vai em {f['nome']}, um por rodada"))
     a = next((a for a in perto_ if a.get('guarda') != f['nome'] and not aperto(a) and not L.arma_de(S, a)['distancia']), None)
     if a: out.append(_op('cobre', '', f"{a['nome']}: guardar {f['nome']}", f"o golpe que ia em {f['nome']} vai em {a['nome']}, um por rodada", de=a['nome'], saida=True, so_aperto=True))
-    if not all(e.get('bicho') and not e.get('povo') for e in ini): out.append(_op('render', '', 'render', 'para de lutar: sai com vida, nas mãos deles', saida=True, sem_conta=True, so_aperto=True))
+    if not all(e.get('bicho') and not e.get('povo') for e in ini): out.append(_op('render', '', 'render', 'baixa a arma: perde o duelo, e ninguém o prende' if _no_duelo(S) else 'para de lutar: sai com vida, nas mãos deles', saida=True, sem_conta=True, so_aperto=True))
     for o in out:
         g = L.por_nome(S, o['de']) if o.get('de') else f; q = _ag().recusa(S, g, o['ordem'].partition(': ')[2] if o.get('de') else o['ordem'])
         if q: o.update(pode=False, porque=q)
@@ -418,13 +418,17 @@ def _largaveis(S, f):
     return [] if f.get('foge_sem') else [k for k, tem in (('carga', f.get('com_carga') or f.get('carga')), ('arma', not f['sem_arma'] and not (f.get('punho') and f['arma'].get('item') == f['punho'].get('item')))) if tem]
 
 
+def _no_duelo(S): return bool(S.get('duelo')) and S['duelo']['fase'] != 'serio'      # (a junção) num duelo, largar é perder o duelo: não há campo, nem despojo, nem preso
+
+
 def _fugas(S, f):
     """as linhas de fugir, no molde do agora.opcoes: a de sempre e, se há o que largar e adianta, a de quem larga"""
     if _impede(S, f): return []
     q = fuga(S, f); L = _lt(); caidos = [a['nome'] for a in S['L'] if a['lado'] == f['lado'] and a is not f and a['estado'] == 'caido']; ficam = [a['nome'] for a in L.de_pe(S, f['lado']) if a not in q['vao']]
     com = (f" com {_junta([a['nome'] for a in q['vao'][1:]])}" if len(q['vao']) > 1 else '') + (f"; {_junta(ficam)} {'fica' if len(ficam) == 1 else 'ficam'}" if ficam else '') + (f"; {_junta(caidos)} fica{'m' if len(caidos) > 1 else ''} no chão" if caidos else '')
-    if not q['atras']: return [_op('fugir', '', 'fugir', f'{pct(1)} de sair{com}: ninguém pode ir atrás agora', 'perde o campo e o despojo', saida=True, sem_conta=True, chance=1.0)]
-    out = [_op('fugir', '', 'fugir', f"{pct(q['chance'])} de sair{com}; se falhar, leva um golpe livre e perde a vez", 'perde o campo e o despojo', saida=True, sem_conta=True, chance=q['chance'])]
+    perde = 'deixa a praça: perde o duelo' if _no_duelo(S) else 'perde o campo e o despojo'
+    if not q['atras']: return [_op('fugir', '', 'fugir', f'{pct(1)} de sair{com}: ninguém pode ir atrás agora', perde, saida=True, sem_conta=True, chance=1.0)]
+    out = [_op('fugir', '', 'fugir', f"{pct(q['chance'])} de sair{com}; se falhar, leva um golpe livre e perde a vez", perde, saida=True, sem_conta=True, chance=q['chance'])]
     if q['chance'] < 0.97:
         for k in _largaveis(S, f)[:1]:
             z = fuga(S, f, k); out.append(_op('fugir_' + k, '', f'fugir {TL.LARGAR[k]}', f"{pct(z['chance'])} de sair, e {'a carga' if k == 'carga' else 'a arma'} fica para trás", saida=True, sem_conta=True, chance=z['chance'], par=q['chance']))

@@ -265,7 +265,7 @@ A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
   - Cada ordem da tela se ensaia até 100 vezes. Na luta de muita gente, menos (nunca menos de 16), e a conta erra mais: a parada custa o mesmo na luta de dois e na de dezesseis. Quem tem o Olho de Luta vê duas voltas.
 - **Sempre pode.** O que toda pessoa sempre pôde mandar, e a mesa não mostrava: `atacar ALVO` · `atacar ALVO agressiva` · `atacar` o mais ferido ao alcance · `segurar` (com o inimigo ainda longe) · `folego` (abaixo da metade) · `guardar NOME` (o ferido colado) · `recuar` · `fugir` · e, para quem está noutra postura, `firme`. A `defensiva` só aparece quando falta o que escolher: medida, é mau negócio.
 - **No aperto, as saídas vêm primeiro,** a mais segura na frente: fugir, recuar, a poção e o que mais devolver ou poupar a vida dele, o aliado que cobre (`Ana: guardar Bento`), render-se (não contra bicho). Aperto é ter menos de 40% do PV, ou ir ao chão em 4 de cada 10 ensaios até na melhor ordem de luta.
-- **A tela do celular.** Até dez linhas de ordem, nunca menos de três. As três que mais rendem vêm primeiro, e pesam diferente entre si. O que não coube vai numa linha só, "também: ...", com a ordem exata. A parada inteira (o registro, o quadro e as ordens) cabe em 2.500 bytes. Para caber, encolhe o texto, depois descem para o "também" as linhas de menor conta, depois saem os avisos de lado ("não agora", "valem sozinhas"), e só no fim o que cada técnica faz. Só passa disso a luta de muita gente, em que o registro já enche a tela sozinho.
+- **A tela do celular.** Até dez linhas de ordem, nunca menos de três. As três que mais rendem vêm primeiro, e pesam diferente entre si. O que não coube vai numa linha só, "também: ...", com a ordem exata. A parada inteira (o registro, o quadro e as ordens) cabe em 2.500 bytes. Para caber, encolhe o texto, depois descem para o "também" as linhas de menor conta, depois saem os avisos de lado ("não agora", "valem sozinhas"), e só no fim o que cada técnica faz, e o preço. Só passa disso a luta de muita gente, em que o registro já enche a tela sozinho.
   - O cabeçalho diz o que acontece sem ordem nova: "ataca", "segue `ORDEM`" ou "vale a de antes". O feitiço e a Arte saem uma vez, e com `sempre` no fim seguem.
   - A quem já agiu, a mesa diz que a ordem vale na próxima rodada, e quem ainda age antes dela.
   - Tudo, sem corte: `python3 leitura.py LUTA.json [Nome]`. Só lê.
@@ -4817,8 +4817,9 @@ O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, 
 41.1 **O céu do dia.** Chove, venta, a neblina desce, e isso pesa na luta a céu aberto, dos dois lados. A primeira linha da MESA diz o céu de agora e o que vem ("céu: chuva, para à tarde e
 deixa lama"). A linha de baixo diz o que ele muda para o PERSONAGEM, com os números dele, e só aparece se muda alguma coisa: quem só bate de perto, ou só trabalha na forja, quase nunca a lê.
 A última linha de cada comando e a chegada de uma viagem também dizem o céu.
-**A promessa não mente:** o céu sai da semente do mundo, da terra, do dia e da estação, e é o mesmo para quem espera e para quem vai. Ir agora ou esperar é escolha dele
-(quando o céu é contra ele, a linha traz o comando inteiro: `ato.py esperar 2`).
+**A promessa não mente:** o céu sai da semente do mundo, da terra, do dia e da estação, e é o mesmo para quem espera e para quem vai. Na estrada entre duas terras, a linha diz as duas coisas: o que
+vem para quem para ali, e o que vem "seguindo viagem". Ir agora ou esperar é escolha dele: quando o céu é contra ele, a linha traz o comando inteiro (`ato.py esperar 2`), e só se o bloco de lá é
+mesmo melhor do que este. O escuro entra nessa conta (−8 no tiro, mais do que qualquer céu): a chuva que só para de noite manda "esperar passar e clarear".
 
 41.2 **O que cada céu faz.** São os tempos do 3.9, com os números de sempre: o céu só escolhe qual vale.
 
@@ -4840,7 +4841,8 @@ duas delas não é o mesmo. O nome da cidade puxa: na terra de uma cidade "da N�
 neblina pesa uma vez e meia no sorteio.
 
 41.4 **Onde vale.** Na luta a céu aberto: a praça, a estrada, o ermo, a caçada. Não há céu na masmorra nem na gruta. **A luta debaixo de teto (a taverna, a casa, o templo) leva
-`"teto": true` no cenário:** é o Mestre quem diz. Na caçada e na estrada vale o céu do bloco em que o bicho apareceu, como o escuro, e a tela do encontro o diz. O `"tempo"` que o Mestre escreve
+`"teto": true` no cenário:** é o Mestre quem diz. Na caçada e na estrada vale o céu do bloco em que o bicho apareceu, como o escuro: a tela do encontro o diz, e a primeira linha da MESA também, se
+o de agora já é outro ("céu: limpo; na luta deste encontro: vento forte"). O `"tempo"` que o Mestre escreve
 à mão no cenário manda no do céu e vale a luta inteira (`"tempo": ["limpo"]` tira o céu). Fora da luta o céu é cena: não muda o passo da viagem, o rastro, a coleta nem a obra.
 
 41.5 **O freio, medido** (quem nasce, contra o guarda, 800 lutas por casa). Em pontos de vitória: chuva −8 a −15 em quem atira ou mira feitiço; vento −4 a −7; neblina −2 a −14; lama −2 a +6;
@@ -4878,10 +4880,13 @@ O voto quebrado e o verde sem laço não mexem em nada: sobra o truque.
 | o noviço do templo | 98% | 92% | 82% | 68% | 42% |
 
 41.8 **O freio do improviso.** Um por bloco e três por dia, de quem faz e de quem recebe (o que é da cena, feito por um companheiro, conta no dia do personagem). Um ganho de pé por vez. Vale no
-bloco em que foi feito e no seguinte, **num teste só**, e some. A soma entra no teto de +8 de sempre, junto do que já ajuda aquele teste. Não treina atributo nem tradição. Não se faz com a luta aberta.
+bloco em que foi feito e no seguinte, **num teste só**, e some. **O teto é +8,** com tudo o que já ajuda aquele teste: a habilidade, a árvore, o povo, a única, a sola virada, o truque de casa (o atributo e
+a mão não contam). A conta já diz o número certo ("+3, e não +6: ele já leva +5 nele"), e, onde ele não daria nada, o comando recusa antes do dado: o pequenino que anda escondido (+8) não precisa do ar.
+Não treina atributo nem tradição. Não se faz com a luta aberta.
 
-41.9 **Onde o ganho entra,** e em mais lugar nenhum: no `teste.py`; no pedido da `fala.py` (no preço, não); na fuga da estrada e do bicho; em andar escondido, escutar à porta, procurar (vale a procura
-inteira), abrir com a gazua, desarmar e arrombar; e na abertura da próxima luta. O estorvo do escuro deixa procurar, abrir e desarmar sem luz na masmorra; o frio, a fumaça e o barulho são do Mestre:
+41.9 **Onde o ganho entra,** e em mais lugar nenhum: no `teste.py` (no teste de preço, de obra, de cura ou de estudo, não: ele fica de pé, e o comando o diz); no pedido da `fala.py` (no preço, não); na
+fuga da estrada e do bicho; em andar escondido, escutar à porta, procurar (vale a procura inteira da sala; o rastro da caçada e a coleta, não: dão matéria), abrir com a gazua, desarmar e arrombar; e na
+abertura da próxima luta. O estorvo do escuro deixa procurar, abrir e desarmar sem luz na masmorra; o frio, a fumaça e o barulho são do Mestre:
 ele não cobra pena nem teste por isso. **O comando recusa antes do dado,** e nada se gasta: prata, matéria, peça, comida, cura, preço, obra, estudo e cópia.
 
 41.10 **O comando** (do personagem, ou `quem=ID`):
@@ -4906,7 +4911,7 @@ contra 35: passa 59%`. E o dado: `34 contra 35: FALHA. não ganha.` A magia ajud
 
 **Quem não sabe nada.** Tomé, filho de caçador, pede o mesmo e lê: `Tomé não tem magia com que improvisar: quem sabe um truque que seja já mexe na coisa dele. Um truque se aprende em 3 blocos leves, com quem o sabe, que cobra a hora dele.
 Aqui: Bilita sabe conservar (magia_mundo.py estudar conservar com=bilita)`. Ele paga 9 de prata, estuda 3 blocos, e na manhã seguinte já mexe na planta: `improviso planta miúdo achar "o capim pisado se levanta e mostra o
-rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contra 19: PASSA`, e a procura do rastro leva +4.
+rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contra 19: PASSA`, e o teste que o Mestre lhe pede (`teste.py "procurar o rastro do ladrão" Percepção contra=26`) leva +4. O rastro da caçada (`caca.py`) não o leva.
 
 41.12 **O que é do Mestre.**
 - **A verdade** é uma frase, e é verdadeira: o que a coisa viu ou sente ali (a água do poço viu quem bebeu; o osso sabe como morreu). Se não há o que saber, é isso que ele diz. O pedido fica na
@@ -5105,9 +5110,11 @@ Quem nasce num mundo com o fio (34) tem, no próprio dia, **um pedido na caixa**
 
 ### 44.2 O quadro de perto
 
-- **Onde o personagem está, e em todo lugar de povo a até um dia de estrada aberta (6 blocos), o quadro tem sempre pelo menos uma missão que ele alcança,** num mato a até 2 blocos. Se a que havia venceu ou foi feita, outra aparece na virada; e, quando ele chega de viagem a outro lugar, o quadro de lá já tem a dele. Ela tem prazo de 8 a 14 dias, **não ocupa vaga do quadro** (23) e os rivais não a tomam. Duas seguidas no mesmo lugar não pedem a mesma coisa, se o mato dá outra, nem vêm da mesma pessoa, se há outra com bolsa.
+- **Onde o personagem está, e em todo lugar de povo a até um dia de estrada aberta (6 blocos), o quadro tem sempre pelo menos uma missão que ele alcança,** num mato a até 2 blocos. Se a que havia venceu ou foi feita, outra aparece na virada; e, quando ele chega de viagem a outro lugar, o quadro de lá já tem a dele. Ela tem prazo de 8 a 14 dias, **não ocupa vaga do quadro** (23) e os rivais não a tomam. A que ele tomou vale por ela durante 3 dias; se ainda não a fez (o bicho não aparece, o bando é grande demais), o quadro põe outra, de outra coisa, até duas tomadas no mesmo lugar. Duas seguidas no mesmo lugar não pedem a mesma coisa, se o mato dá outra, nem vêm da mesma pessoa, se há outra com bolsa.
 - **A caça** (de 1 a 4 cabeças: corça, ratazana, javali, lobo, surucucu, urso) só é oferecida se ele, **descansado, de dia, com as peças de agora e só atacando**, vence o menor bando dela em pelo menos **70 de 100** lutas e morre em no máximo **10**. Não é conta de cabeça: são 200 lutas corridas no mesmo motor da luta, com um dado à parte, e nelas ele luta como quem o jogador comanda (não foge nem se rende sozinho) com a ordem mais simples: `atacar`, ou, em quem sabe um feitiço de ferir, lançá-lo sempre (`lancar seta sempre`). **O quadro diz os dois números:** "contra uma, de dia e só atacando, você vence 94 de 100 e morre em 4". Ao tomar, a mesa diz também a conta contra o bando maior que pode aparecer, e lembra que se pode `caca.py deixar`. No escuro é pior; quem usa as suas habilidades, e não só `atacar`, costuma sair-se melhor.
 - **A colheita** (erva, madeira ou metal Comum): o que se entrega tem de ter saído do mato **pela mão dele, depois de tomada**. Comprar na loja e entregar não vale, e a mesa diz quanto ele já colheu.
+- **O que se tira do mato paga um pedido só.** A corça que pagou a missão de uma vila não paga a da vila vizinha, nem a de quem bateu à porta; e a erva entregue a um não conta para o outro. A mesa mostra o que ainda serve ("0 de 2"). O bicho morto na noite de guarda também já está pago.
+- **A fama** de uma missão de perto é a de sempre (+1), e **para em 10**: lenha e corça fazem o nome de quem começa, não o de quem já tem um. A paga, a experiência e a memória de quem pediu seguem, e a tela diz "sem fama". O nome grande vem das missões grandes: a masmorra (+5), o dono da frente (+8).
 - **Paga quem tem a bolsa:** um morador com motivo e com prata (até 60% do que tem); sem ele, a loja; **sem prata no lugar, a paga é cama e comida por 2 a 6 dias, matéria do estoque (a do ofício dele, se o lugar tem de sobra) ou ensino** (blocos de treino numa arte que ele já começou, com quem é Treinado nela). O quadro diz qual.
 - **A missão de um mato aparece no quadro das vilas encostadas nele,** e ali se toma: a que a capital pôs sobre o mato ao lado da aldeia, a aldeia mostra (até 2, "posta em Vale do Corvo").
 
