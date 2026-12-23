@@ -48,6 +48,7 @@ HASTE_COLADO = -2           # arma de alcance 2 contra quem está colado: a hast
 BESTA_FORCA = 1.2           # a besta não usa o braço: a força do golpe dela é fixa
 ESCUDO_BASE = 4             # o escudo dá isto na Defesa, mais o bônus da categoria dele (a arma que apara dá só o bônus da dela)
 QUEBRADA = -4               # arma quebrada: um pedaço de ferro Comum, com isto no acerto
+POR_POUCO = 2               # (o jogador de guerra) a peça com isto ou menos de durabilidade está por pouco: a MESA e a abertura da luta avisam (toda luta tira 1, e no zero ela quebra)
 
 # ---------- as armaduras ----------
 # fator da proteção · o que pede de Força · fôlego a mais por rodada em que a pessoa age · Defesa · iniciativa

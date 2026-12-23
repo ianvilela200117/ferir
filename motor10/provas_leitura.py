@@ -465,6 +465,15 @@ def le14(n):
     arq = os.path.join(AQUI, 'projeto', 'etapa_310', 'regra_leitura.md'); t = open(arq, encoding='utf-8').read() if os.path.exists(arq) else ''; g = re.search(r'```guia\n(.*?)\n```', t, re.S); m = re.search(r'```mudancas\n(.*?)\n```', t, re.S)
     R['a regra escrita existe'] = bool(t); R[f"a cola do Mestre cabe em 450 bytes ({len(g.group(1).encode()) if g else 'falta'})"] = bool(g) and len(g.group(1).encode()) <= 450; R['e o MUDANCAS, em duas linhas'] = bool(m) and len(m.group(1).split('\n')) == 2
     for nome, v in (('RETIRADA', '8 casas'), ('LE_CASAS', f'{TL.LE_CASAS} casas'), ('APERTO', f'{100 * TL.APERTO:.0f}%'), ('TELA', '2.500 bytes'), ('COLADO', f'+{TL.COLADO}'), ('COLADO_MAIS', f'+{TL.COLADO_MAIS}'), ('LARGA', f'−{-TL.LARGA}'), ('PORTA', f'{TL.PORTA} casas da porta'), ('ENSAIOS', str(TL.ENSAIOS)), ('LE_PERCEPCAO', str(TL.LE_PERCEPCAO))): R[f'o número da regra escrita é o da tabela: {nome} ({v})'] = v in t
+    # (o jogador de guerra) a Guarda de Ponta com todos já colados diz por que espera, uma vez só; e a peça que está no fim avisa antes da luta que a quebra (a dele; a do inimigo, não)
+    def ponta(casas):
+        _semeia(5); S = abre([heroi('guarda', 1)], [homem('Rui')], quieto=False); p, r = luta.por_nome(S, 'Prova'), luta.por_nome(S, 'Rui'); r['x'] = p['x'] + casas; p['pv'] = p['pvmax'] = r['pv'] = r['pvmax'] = 900; S['log'] = []; luta.ordem(S, 'Prova: fazer guarda de ponta')
+        for _ in range(4): luta.corre(S, interativo=True)
+        return sum('guarda a ordem da Guarda de Ponta: ninguém mais há de entrar no alcance' in x for x in S['log'])
+    def gasta(d, de='Prova'):
+        a, b = heroi('guarda', 1), homem('Rui'); (a if de == 'Prova' else b)['equip']['arma']['dur'] = [d, 10]; return ' '.join(abre([a], [b])['avisos'])
+    R['a Guarda de Ponta que não sai diz por quê, uma vez'] = (ponta(1), ponta(3)) == (1, 0); av = {d: f'está por pouco ({d} de 10): toda luta tira 1, e no zero a peça quebra' in gasta(d) for d in (1, 2, 3, 10)}
+    R[f'a peça no fim avisa na abertura ({av})'] = av == {1: True, 2: True, 3: False, 10: False} and 'por pouco' not in gasta(1, 'Rui')
     return _fim('LE14 O TEXTO CUMPRE: a ordem que "segue", o "já agiu", nenhuma chave crua; a regra escrita com os números da tabela', R, f"{D['paradas']} paradas lidas: {D['segue']} com a ordem de antes escrita, {D['agiu']} com quem já tinha agido")
 
 

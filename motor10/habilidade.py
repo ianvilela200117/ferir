@@ -800,6 +800,9 @@ def _arte_alvos(S, f, k, w, alvo=None, casa=None):
     return ordem_(perto)[:teto]                             # colados e volta
 
 
+PONTA_ESPERA = 'ninguém mais há de entrar no alcance'      # o que a Guarda de Ponta espera quando todos já chegaram
+
+
 def arte_pode(S, f, k, alvo=None, casa=None, pagou=True, na_ordem=False):
     """a Arte k sai agora? ('sim', '') · ('espera', porquê): ainda não, mas a ordem fica de pé (o alcance, a Arte do turno, as ações) · ('nao', porquê): falta o que ela pede.
     na_ordem: a conferência de quando a ordem é dita (o turno ainda não começou: não conta as ações nem a Arte deste turno)"""
@@ -826,7 +829,7 @@ def arte_pode(S, f, k, alvo=None, casa=None, pagou=True, na_ordem=False):
         ac = h['acoes']
         if f.get('_ra', 0) < (1 if ac == 'resto' else ac): return 'espera', 'o turno já não dá'
         if _an(k, 'planta', g(f, k)) and f.get('arte_andou') == f['turnos_n']: return 'espera', 'já andou neste turno'
-    if h['g'].get('ponta') and not any(L.dist(f, e) > max(1, w['alcance']) for e in L.inimigos(S, f)): return 'espera', 'ninguém mais há de entrar no alcance'
+    if h['g'].get('ponta') and not any(L.dist(f, e) > max(1, w['alcance']) for e in L.inimigos(S, f)): return 'espera', PONTA_ESPERA
     if h['alvo'] != 'si' and not _arte_alvos(S, f, k, w, alvo, casa): return 'espera', 'ninguém ao alcance naquela casa' if casa is not None else 'fora do alcance'
     return 'sim', ''
 
@@ -836,6 +839,8 @@ def _decide_arte(S, f, o, pagou):
     fôlego) e ela espera; o que falta de vez (o alvo caiu, a Mana, a arma) para a luta e pergunta. Com `sempre`, uma por turno, e a falta de fôlego só faz esperar"""
     k = o['hab']; sempre = o.get('sempre'); st, why = arte_pode(S, f, k, o.get('alvo'), o.get('casa'), pagou)
     def volta_ordem(): L._acabou(S, f, o)                   # (a equipe, acertos) a única que espera em cima dela fica
+    if st == 'espera' and H.ARTES[k]['g'].get('ponta') and why == PONTA_ESPERA and not o.get('disse'):      # (o jogador de guerra) com todos já colados, a Guarda de Ponta esperava a luta inteira sem dizer nada, e ele só batia
+        o['disse'] = True; L.diz(S, f"  {f['nome']} guarda a ordem {_contrai('de', k)}: {why}")
     if st == 'espera' or (st == 'nao' and sempre and 'fôlego' in why): return None
     if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar' and not _arte_arma(S, f, k)['distancia']: return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
     if st == 'nao':
