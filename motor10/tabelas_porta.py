@@ -63,7 +63,7 @@ CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a
 }
 CACA_PAPEIS = ('lavrador', 'ancião', 'taverneiro', 'senhor', 'capitão', 'caçador', 'nobre')      # quem costuma pedir (entre os que têm a bolsa)
 COLHE = {                   # o que se colhe com a mão: (de quanto a quanto, a paga por unidade, quem pede, por quê). Um bloco que passa rende 1 de erva ou de metal, ou 2 de madeira
-    'erva:0':    ((2, 3), 5, ('curandeiro', 'benzedeira', 'alquimista', 'druida', 'bruxa', 'sacerdote'), ('tem de ser da colhida hoje, que a guardada já secou', 'é para um chá que não pode esperar', 'há febre na rua de baixo, e o pote está vazio')),
+    'erva:0':    ((2, 3), 5, ('curandeiro', 'benzedeira', 'alquimista', 'druida', 'bruxa', 'sacerdote'), ('tem de ser fresca, que a guardada já secou', 'é para um chá que não pode esperar', 'há febre na rua de baixo, e o pote está vazio')),
     'madeira:0': ((4, 6), 3, ('ancião', 'taverneiro', 'lavrador', 'senhor', 'lenhador'), ('o telhado não aguenta outra chuva', 'a ponte do riacho perdeu duas tábuas', 'é para o berço de quem ainda vai nascer')),
     'metal:0':   ((2, 3), 7, ('ferreiro', 'mercador', 'mineiro', 'capitão'), ('quer ver o veio de onde sai', 'o do estoque veio com escória', 'é para um cadeado que não pode ceder')),
 }
@@ -121,7 +121,7 @@ RESPOSTA = 3                # a caixa espera tantos dias pelo sim ou pelo não (
 FEBRE_VOLTA = 60            # (a equipe, o jogador de ofício) quem o personagem curou da febre não volta à cama antes de tantos dias, nem pela porta nem pela encomenda (curada no Dia 313, a mesma pessoa vinha de novo no Dia 317)
 FOLGA = 2                   # fechado um pedido, ninguém bate antes de tantos dias
 CHANCE_ALVO = (0.58, 0.78)  # procuram-no para o que está ao alcance da mão dele: o número do teste é o mais alto que ainda lhe dá uma chance nesta faixa (sorteada). Mão melhor, caso mais difícil...
-CONTRA = (23, 45)           # ... entre estes dois números
+CONTRA = (23, 60)           # ... entre estes dois números (a conferência: com 45, o mago gnomo nascia com 83%, e o mago feito não falhava nunca)
 PAGA_CONTRA = 0.08          # e a paga sobe esta fração por ponto acima de PAGA_BASE_CONTRA
 PAGA_BASE_CONTRA = 27
 CALMA = 3                   # `porta.py faz calma`: um bloco a mais, e isto a mais no teste

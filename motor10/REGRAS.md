@@ -5126,7 +5126,7 @@ Quem nasce num mundo com o fio (34) tem, no próprio dia, **um pedido na caixa**
 - **a) ouve:** gasta 1 bloco e abre a primeira camada do fio, pela porta de sempre (`fio.py investigar`).
 - **b) outro dia:** a pessoa espera, sem mágoa, e o relógio do inimigo anda 1. **Calar o pedido por 4 dias vale isto.**
 - **c) manda calar:** o relógio anda 1, a opinião dela cai 1, e abaixo de zero ela não conta. Desfeita a mágoa (um presente, um favor), conta.
-- **Se quem lembra mora noutra vila,** a história passa a alguém dali, que a ouviu dele antes de o personagem nascer; ao contar, diz de quem veio ("ouviu de Selma, em Ponte da Cruz"). Quem conta nunca é o inimigo do fio, e só é da casa do personagem se não houver mais ninguém no lugar.
+- **Se quem lembra mora noutra vila,** a história passa a alguém dali, que a ouviu dele há muitos anos; ao contar, diz de quem veio ("ouviu de Selma, em Ponte da Cruz"), e só diz "antes de você nascer" se quem conta e quem contou são pelo menos 8 anos mais velhos que o personagem. Quem conta nunca é o inimigo do fio, e só é da casa do personagem se não houver mais ninguém no lugar.
 - **O que a rua conta.** Todo passo do relógio do inimigo, este e os que vierem, deixa um sinal onde o personagem mora: "um homem de fora perguntou por Fulano na taverna, e pagou a bebida de quem respondeu". Sem número e sem o nome de quem manda. O sinal piora com o passo.
 
 ### 44.2 O quadro de perto
@@ -5159,7 +5159,7 @@ O `oficio.py jornal` olha o caixa **antes** de gastar o bloco:
 
 - há prata: paga como sempre (7.12);
 - não há, e ele não tem casa ali: cada bloco paga **1 a 2 dias de cama e comida** com quem responde pela oficina, e a tela diz com quem e até que dia;
-- não há, e ele já come e dorme de graça ali (ou o celeiro está vazio): **recusa, e nada muda**; se a prata chega para um bloco e ele pediu dois, serve um, e o resto do dia fica livre.
+- não há, e ele já come e dorme de graça ali (ou o celeiro está vazio): **recusa, e nada muda**; se a prata chega para um bloco e ele pediu dois, serve um, e o resto do dia fica livre (pediu mais blocos do que há serviço: também fica livre, e a tela diz).
 
 ### 44.7 A porta bate para todos
 
@@ -5167,13 +5167,13 @@ De tempos em tempos alguém com nome procura o personagem, **pelo que ele sabe f
 
 - **Quando.** A primeira vez, de 2 a 4 dias depois do nascimento; as outras, **de 6 a 12 dias depois da última**. Conta junto com a encomenda com história da bancada: nunca há dois pedidos abertos, nem um a menos de 6 dias do outro. Se no dia marcado ninguém tem motivo, ou ele está fora na estrada, a porta bate no primeiro dia em que houver motivo e ele estiver em casa. Os quatro últimos motivos não se repetem, se houver outro.
 - **Quem.** Gente viva do lugar, que não o detesta e que **não sabe fazer aquilo sozinha**: quem dá conta do que ronda a casa não chama guarda, quem mata a fera não paga por ela (o senhor paga), o curandeiro Treinado não chama outro para a febre, e o mago Treinado lê a marca da própria porta.
-- **As respostas.** a) aceita, pela paga dita · b) aceita **sem cobrar**: a pessoa lembra 1 a mais · c) diz não: ela lembra (−1), e a coisa se resolve sem ele. Calar por 3 dias vale não. Antes de aceitar dá para pedir mais prazo ou mais paga, com o teste de fala de sempre (`fala.py caixa`).
-- **A chance está ao lado de aceitar,** e é a do dado. O número do teste é escolhido na hora do pedido para dar a ele **de 58% a 78%**: quem tem mão melhor é procurado para caso mais difícil, e mais bem pago (8% por ponto acima de 27). Com `calma` no fim do comando, um bloco a mais e +3; quem sabe um feitiço que serve soma +2.
+- **As respostas.** a) aceita, pela paga dita · b) aceita **sem cobrar**: a pessoa lembra 1 a mais · c) diz não: ela lembra (−1), e a coisa se resolve sem ele. Calar por 3 dias vale não. Antes de aceitar dá para pedir mais prazo ou mais paga, com o teste de fala de sempre (`fala.py caixa`); ganha, cada uma das duas muda uma vez só por pedido.
+- **A chance está ao lado de aceitar,** e é a do dado. O número do teste é escolhido na hora do pedido para dar a ele **de 58% a 78%** no jeito em que ele é melhor (o número vai de 23 a 60): quem tem mão melhor é procurado para caso mais difícil, e mais bem pago (8% por ponto acima de 27). Com `calma` no fim do comando, um bloco a mais e +3; quem sabe um feitiço que serve soma +2.
 - **A paga** sai da bolsa de quem pede (até 60% dela) quando está feito; sem prata, casa, matéria ou ensino. Fazer vale também fama +1, a memória de quem pediu (+3) e a experiência de uma missão Comum.
 - **Aceitar e faltar** é pior que dizer não: −2. Quem tentou até o fim e não conseguiu não faltou: +1. `porta.py larga` é faltar; não se larga quem já está na estrada com ele, nem quem já chegou.
 - **A pergunta anda com o pedido.** Negociada a paga ou o prazo, a pergunta aberta ao jogador diz os novos; o pedido que venceu, ou que se resolveu por outra porta, sai das perguntas.
 - **A Brecha** (a única do mercador; `caixa.py brecha`) serve para dizer não sem a mágoa, e para calar o fio sem mágoa e sem dar tempo ao inimigo. Aceitar e ouvir não têm custo de que fugir: a recusa vem antes do dado.
-- **Se quem pediu se muda ou morre** antes do fim, o pedido se solta, sem culpa.
+- **Se quem pediu se muda ou morre** antes do fim, o pedido se solta, sem culpa. O mesmo se quem se muda é a outra pessoa da história: quem tem a febre, quem deve, ou quem ficou com o objeto.
 - **Se o personagem morre** com um pedido aberto, a história acaba sem ele, pelo dado do mundo, e ninguém o culpa; as missões de perto postas para a mão dele saem do quadro. Quem joga depois (o herdeiro ou um estranho) começa sem nada disso.
 - **Se ele não faz, acontece.** O dado do mundo decide, e a rua conta com nome de gente. Em cinco motivos (o mau-olhado, a casa, a marca, o objeto e a dívida), **falhar no teste não encerra a história**: um ou dois dias depois a coisa acaba como acabaria sem ele.
 

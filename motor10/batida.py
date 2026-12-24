@@ -173,7 +173,7 @@ def _a_fera(E, pid, lid, rs, res):
     if not c: return None
     _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); B = bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n)
     de = _quem(E, pid, [k for k in res if E['gente'][k].get('papel') == 'senhor' or not _da_conta(E, k, B)], P.BATE['fera']['papeis'], rs)      # quem a mata sozinho não pede (o senhor paga a quem mate)
-    return de and dict(de=de, er=er, esp=esp, n=n, porque=porta._pq(E, pq, rs), quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 2) for x in porta.fera(E, pid, esp, memo)])
+    return de and dict(de=de, er=er, esp=esp, n=n, porque=porta._pq(E, pq, rs), quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 3) for x in porta.fera(E, pid, esp, memo)])
 
 
 def _a_mau_olhado(E, pid, lid, rs, res):
@@ -320,7 +320,7 @@ def _opcoes(E, pid, L):
 
 def _motivo(E, pid, L):
     """o que a caixa diz ao lado das respostas: até quando dá para fazer, e a chance de cada jeito, com o dia em que foi medida"""
-    return f"até o Dia {L['ate']}" + (f"; no Dia {_dia(E)}, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else '') + ('; cada dia que passa fica mais difícil' if L['mod'] == 'perdido' else '')
+    return f"dá para fazer até o Dia {L['ate']}" + (f"; no Dia {_dia(E)}, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else '') + ('; cada dia que passa fica mais difícil' if L['mod'] == 'perdido' else '')
 
 
 def fresco(E, xid, x):
@@ -344,6 +344,9 @@ def como(E, pid, L, curto=False):
     if L['fase'] == 'cobrou': return f"os {L['valor']} de prata que {n['alvo']} devia estão com você: `porta.py faz entrega`{onde}, a {n['de']}"
     if mod == 'vigia': return f"`porta.py faz`{onde}, de noite (das 20h às 4h): {chance_diz(E, pid, L)}"
     if mod == 'acompanha' and _p(E, pid).get('lugar') == L['destino'] == _p(E, L['de']).get('lugar'): return 'vocês já chegaram: `porta.py faz`'      # (a equipe, a estrada) mandava viajar para onde os dois já estavam
+    if mod == 'acompanha' and estado.viajante(E, L['de']) == pid: return f"{n['de']} já vai com você: `viagem.py segue` até {n['destino']}, e lá `porta.py faz`"
+    if mod == 'acompanha' and _p(E, L['de']).get('lugar') == L['destino']: return f"{n['de']} já está {estado.em(E, L['destino'])}: vá até lá, e `porta.py faz`"
+    if mod == 'acompanha' and _p(E, pid).get('lugar') != L['onde']: return f"{'a espera é' if curto else n['de'] + ' espera'} {n['onde']}: volte lá, e então `viagem.py ir {L['destino']} com={L['de']}`"      # (a conferência) mandava ir para onde ele já estava, ou por estrada que dali não há
     if mod == 'acompanha': return f"`viagem.py ir {L['destino']} com={L['de']}` ({porta.estrada_diz(E, L['est'])}), e lá `porta.py faz`" + ('' if curto else f'. {P.LEVA_AVISO[:-1]}')
     if mod == 'fera': return f"`caca.py sair {L['er']} alvo={L['esp']}` ({porta.serve(E, pid, 'caça', L['esp'], L['ev0'])} de {L['n']}), e depois `porta.py faz`{onde}"
     return (chance_curta if curto else chance_diz)(E, pid, L) + (f" ({estado.em(E, L['onde'])})" if onde else '') + (' · hoje já tentou: só amanhã' if L.get('tentou') == _dia(E) else '')
@@ -358,7 +361,7 @@ def paga_diz(E, L):
 def _calibra(E, pid, L, rs):
     """o número do teste: o mais alto que ainda lhe dá a chance sorteada em CHANCE_ALVO (procuram-no para o que está ao alcance da mão dele)"""
     alvo = rs.uniform(*P.CHANCE_ALVO); lo, hi = P.CONTRA
-    return next((c for c in range(hi, lo, -1) if conta(E, pid, dict(L, contra=c))['chance'] >= alvo), lo)
+    return next((c for c in range(hi, lo, -1) if max(conta(E, pid, dict(L, contra=c), m)['chance'] for m in P.TESTE[L['mod']]) >= alvo), lo)      # (a conferência) pelo jeito em que ele é melhor: medido só pelo primeiro, o guerreiro cobrava a dívida pelo medo com 95%
 
 
 def _paga(E, pid, L, quer, rs):
@@ -417,6 +420,8 @@ def negocia(E, pid, xid, o_que, degrau):
     """(porta.negocia) mais prazo (para responder e para fazer), ou mais paga: +25% ou +50%, até P.BOLSA do que quem pede tem (a da dívida, até P.BOLSA dela). (degrau, o que muda, os efeitos)"""
     import fala, tabelas_habilidades as H
     L = _L(E, pid); x = E['mundo']['caixa'][xid]; de = L['de']
+    if o_que in (L.get('negociou') or ()): sys.exit(f"{'o prazo' if o_que == 'prazo' else 'a paga'} deste pedido já mudou uma vez: {_nm(E, de)} não muda outra. Nada mudou.")      # (a conferência) pedida e ganha quatro vezes no mesmo dia, a paga ia de 17 a 40
+    L = dict(L, negociou=list(L.get('negociou') or []) + [o_que])
     if o_que == 'prazo': n = H.CAIXA_PRAZO; return 'pequeno', f"o prazo vai ao Dia {x['prazo'] + n}, e o da coisa, ao Dia {L['ate'] + n}", [['mundo', 'caixa', xid, 'prazo', 'poe', x['prazo'] + n], _com(E, pid, dict(L, ate=L['ate'] + n))]
     if o_que != 'paga': sys.exit('na caixa se negocia o prazo ou a paga')
     degrau = fala.degrau_de(degrau or 'medio')
@@ -472,7 +477,7 @@ def _deu(E, pid, L, modo, ok):
         import frentes
         if ok:
             c = L['campo']; E2 = dict(E, mundo=dict(E['mundo'], oculto=dict(E['mundo'].get('oculto') or {}, **{f"frente/{L['frente']}/{c}": _dia(E)})))
-            return f"{f['eu']} leu a marca da porta de {f['de']}", [['mundo', 'oculto', f"frente/{L['frente']}/{c}", 'poe', _dia(E)]], True, None, f"A marca diz {dict(passo='há quanto tempo isto anda', dono='quem está por trás', meta='o que se quer', onde='de onde vem')[c]}: {frentes.diz(E2, pid, L['frente'])}.", False
+            return f"{f['eu']} leu a marca da porta de {f['de']}", [['mundo', 'oculto', f"frente/{L['frente']}/{c}", 'poe', _dia(E)]], True, None, f"A marca diz {dict(passo='há quanto tempo isto anda', dono='quem está por trás', meta='o que se quer', onde='de onde vem')[c]}: {frentes.diz(E2, pid, L['frente']).split(' · ', 1)[1]} (a {L['frente']} da sua lista).", False
         return f"{f['eu']} olhou a marca da porta de {f['de']}, e não soube dizer o que era", [], False, None, 'Você olhou o risco de todos os lados, e ele não lhe disse nada.', False
     if mod == 'doente':
         doente = (E['gente'][al].get('marca') or {}).get('u_doente')
@@ -515,7 +520,7 @@ def _sai(E, pid, L, r, txt, diz, dito, parou=''):
 def faz(E, pid, pals=()):
     """`porta.py faz [JEITO] [calma]`: faz o que pediram. O dado rola uma vez, com o número que a mesa disse"""
     import ato, teste
-    L = _aberto_ou_sai(E, pid); pals = list(pals); mod = L['mod']; de = L['de']; n = _nm(E, de); calma = 'calma' in pals; pals = [x for x in pals if x != 'calma']
+    L = _aberto_ou_sai(E, pid); pals = [str(x).lower() for x in pals]; mod = L['mod']; de = L['de']; n = _nm(E, de); calma = 'calma' in pals; pals = [x for x in pals if x != 'calma']
     jeitos = dict(achou=('denuncia', 'cala'), cobrou=('entrega',)).get(L['fase']) or tuple(P.TESTE.get(mod, {'': 0})); modo = pals[0] if pals else ''
     if len(pals) > 1 or modo not in jeitos or (calma and (mod not in P.TESTE or L['fase'] != 'aberta')):
         sys.exit('este pedido se faz assim: ' + ' ou '.join(f"`porta.py faz{' ' + j if j else ''}`" for j in jeitos) + ('' if mod not in P.TESTE or L['fase'] != 'aberta' else ' (e `calma` no fim, por um bloco a mais)') + '. Nada mudou.')
@@ -523,6 +528,7 @@ def faz(E, pid, pals=()):
     p = estado.presente(E, pid, 'atender quem pediu')
     if not _vivo(E, de): _perdeu(E, pid, L); return f'{n} morreu: já não há quem espere.'
     if mod == 'acompanha': return _chegou(E, pid, L)
+    if _mudou(E, L): return _foi(E, pid, L) + ': já não há o que fazer.'
     _no_lugar(E, pid, L['onde'], n)
     if L['fase'] == 'achou': return _ladrao(E, pid, L, modo)
     if L['fase'] == 'cobrou': return _entrega(E, pid, L)
@@ -660,13 +666,20 @@ def larga(E, pid):
 def _acabou(E, L): return not _vivo(E, L['de']) or (bool(L.get('alvo')) and not _vivo(E, L['alvo']))      # quem pediu, ou quem precisava, já morreu
 
 
-def _mudou(E, L): return L['mod'] != 'acompanha' and L['fase'] in ('pedida', 'aberta', 'achou') and _p(E, L['de']).get('lugar') != L['onde'] and not estado.fora(E, L['de'])      # quem pediu já não mora ali: não há a quem fazer
+def _mudou(E, L):
+    """quem pediu já não mora ali (não há a quem fazer), ou quem devia, quem ficou com a coisa ou quem tem febre se mudou de vila (não há com quem): o id de quem foi embora, ou None"""
+    if L['mod'] == 'acompanha' or L['fase'] not in ('pedida', 'aberta', 'achou'): return None
+    return next((k for k in [L['de']] + [L.get('alvo')] * (L['mod'] in ('doente', 'volta', 'divida')) if _p(E, k).get('lugar') != L['onde'] and not estado.fora(E, k)), None)
+
+
+def _foi(E, pid, L): return _perdeu(E, pid, L, f"{_nm(E, _mudou(E, L))} foi embora {estado.de(E, L['onde'])} antes de a história acabar")
 
 
 def _perdeu(E, pid, L, txt=None):
     """a razão do pedido acabou (quem pediu, ou quem precisava, morreu): fecha sem culpa"""
     n = nomes(E, pid, L); txt = txt or (f"{n['de']} morreu antes de a história acabar" if not _vivo(E, L['de']) else f"{n['alvo']} morreu antes de alguém chegar")
     volta = [['pessoa', L['alvo'], 'lugar', 'poe', L['onde']]] if L['mod'] == 'perdido' and _vivo(E, L['alvo']) and _p(E, L['alvo']).get('lugar') == L['er'] else []
+    if L['mod'] == 'doente' and _vivo(E, L['alvo']) and (_p(E, L['alvo']).get('marca') or {}).get('u_doente'): volta.append(['pessoa', L['alvo'], 'marca.u_doente', 'poe', None])      # (a febre não fica para sempre em quem ninguém mais vigia)
     if porta._aberto(E, L['xid']): volta.append(porta._fecha_ef(L['xid'], 'c'))
     estado.aplica(E, 'noticia', _fecho(E, pid, L, txt, volta, ok=False)[0], onde=L['onde'], quem=[pid], texto=txt); return txt
 
@@ -740,7 +753,7 @@ def virada(E, pid):
     if L:
         fase = L['fase']
         if _acabou(E, L): _perdeu(E, pid, L)
-        elif _mudou(E, L): _perdeu(E, pid, L, f"{_nm(E, L['de'])} foi embora {estado.de(E, L['onde'])} antes de a história acabar")
+        elif _mudou(E, L): _foi(E, pid, L)
         elif fase == 'sem' and hoje >= L['depois']: _sem(E, pid, L)
         elif fase in ('aberta', 'achou', 'cobrou', 'guarda') and hoje > L['ate'] and not (L['mod'] == 'acompanha' and estado.viajante(E, L['de'])): _passou(E, pid, L)      # (quem já está na estrada com ele chega)
         elif fase == 'luta' and not estado.luta_aberta(E): estado.aplica(E, 'mestre', [_com(E, pid, dict(L, fase='aberta'))], texto='a noite de guarda ficou por fechar (segredo do Mestre)')
