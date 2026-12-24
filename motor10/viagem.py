@@ -252,7 +252,7 @@ def le(E, pid): return _le(E, pid) + __import__('ceu').no_encontro(E, pid)      
 def _le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
-    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid, T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid))}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
+    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}, {_escapa(E, pid, enc)}%")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         ar = [b['veste']['arma'][0] for b in _salteadores(E, pid, v, enc)]; ar = ', '.join(f"{ar.count(a)} de {a}" for a in dict.fromkeys(sorted(ar, key=lambda a: a == 'arco')))
