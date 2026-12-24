@@ -1026,6 +1026,13 @@ def fe11(n):
     F = copy.deepcopy(E); vila, erm = next((l, [k for k in F['lugares'][l].get('vizinhos') or [] if F['lugares'][k].get('tipo') == 'ermo']) for l in sorted(F['lugares']) if F['lugares'][l].get('pop') and any(F['lugares'][k].get('tipo') == 'ermo' for k in F['lugares'][l].get('vizinhos') or []))
     F['gente'][pid]['lugar'] = vila; F['gente'][pid].pop('laco', None); so = MM.diz_laco(F, pid); F['gente'][pid]['laco'] = dict(ermo=erm[0], dia=1); com = MM.diz_laco(F, pid)
     Q['`laco` sozinho lista os ermos daqui, e a quem tem laço diz qual e que outro o larga'] = all(f'laco {k}`' in so for k in erm) and 'larga este' in com and f'laco {erm[0]}`' not in com
+    import unica, estado as ES                              # em quem, pelo nome que a tela mostra: antes só servia `alvo=` com o ID, e a tela não dizia nem isso
+    viu = []; guarda = (unica.usa, unica.sys.argv, ES.carrega, ES.grava, unica.de); alguem = E['gente'][de]['nome'].lower()
+    try:
+        unica.usa = lambda E_, p_, k_, **x: viu.append(x.get('alvo')) or ''; ES.carrega = lambda *a, **k: F2; ES.grava = lambda *a, **k: None; F2 = copy.deepcopy(E); F2['gente'][de]['lugar'] = F2['gente'][pid]['lugar']; unica.de = lambda *a, **k: []
+        for f in ([alguem], ['em', alguem.title()], [f'alvo={alguem}'], [f'alvo={de}']): unica.sys.argv = ['unica.py', 'usa', 'emplastro_mascado', *f, f'quem={pid}']; quieto(unica.main)
+    finally: unica.usa, unica.sys.argv, ES.carrega, ES.grava, unica.de = guarda
+    Q[f'a única se usa em alguém pelo nome ({viu})'] = len(viu) == 4 and len(set(viu)) == 1 and E['gente'].get(viu[0], {}).get('nome', '').lower() == alguem
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 
