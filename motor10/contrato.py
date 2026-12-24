@@ -302,7 +302,7 @@ def mesa(E):
     """as linhas do contrato para a MESA.md: quem está a seu soldo, e quem se contrata aqui, por quanto, e o que sabe (só no mundo novo)"""
     eu = estado.eu(E)
     if not eu or not mundo_novo(E) or E['gente'][eu]['estado'] != 'vivo' or estado.fora(E, eu): return []
-    return _linhas(E, eu, C.CONTRATO_MESA)
+    return _linhas(E, eu, 2 if __import__('explica').sabe(E, eu, 'servicos') else C.CONTRATO_MESA)      # (as pequenas coisas) da segunda MESA em diante, dois nomes e a conta
 
 
 def retomar(E):
@@ -369,6 +369,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x and ' ' not in x.split('=', 1)[0]); pos = [x for x in a if not ('=' in x and ' ' not in x.split('=', 1)[0])]
     if not pos or pos[0] not in ('ver', 'contrata', 'favor'): print(__doc__); return
+    pos = __import__('sombra').palavras('contrato', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); eu = op.get('quem') or estado.eu(E)
     if eu not in E['gente']: sys.exit(estado.falta_pessoa(eu))
     if pos[0] == 'ver': print('\n'.join(ver(E, eu))); return

@@ -3546,7 +3546,10 @@ def comando(script, a=None):
     if nomes[-1:] == ('feitico',) and len(pos) > len(nomes): x['feitico'] = _feitico_dito(' '.join(pos[len(nomes):])) or x['feitico']      # (a equipe, acertos) `guarda Prender`, `truque fio aceso`: como a mesa o escreve
     for q in ('alvo', 'para', 'ids'):                      # (a equipe, o jogador de ofício) `cura.py emplastro eu`: `eu` é o personagem de hoje, como no `tratar eu`; antes, "Ferord morreu no Dia 183"
         if 'eu' in str(x.get(q) or '').split(','): x[q] = ','.join(estado.pessoa_dita(E, z) if z == 'eu' else z for z in x[q].split(','))
-    x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
+    x['solto'] = pos[1 + len(nomes):]; f = unica.feita(k) if isinstance(k, str) else k; uso = _uso(script, pos[0], k)      # (o que sobra) a palavra e a opção que ninguém lê recusam aqui
+    if nomes[-1:] in (('pergunta',), ('nome',)) and x['solto'] and nomes[-1] not in op: x[nomes[-1]] = ' '.join([x[nomes[-1]]] + x['solto']); x['solto'] = []      # (o texto livre sem aspas vale inteiro: guardava só a primeira palavra)
+    __import__('sombra').das_unicas(script, pos[0], f, () if nomes[-1:] == ('feitico',) or 'degrau' in nomes else x['solto'], 'solto', op, uso.split(' ', 1)[1] if uso else ' '.join([pos[0]] + [y.upper() for y in nomes if y != '_em']))
+    x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
     if 'ids2' in x: x['ids'] = ','.join(filter(None, (x['ids'], x.pop('ids2'), x.pop('ids3', None))))
     unica._dominios(); _falta(script, pos[0], k, nomes, x)
     t = unica.usa(E, pid, k, **_alvo_do_limite(E, pid, k, x)) if isinstance(k, str) else k(E, pid, **x)

@@ -434,7 +434,7 @@ def frase_de(E, pid, p0, ef):
     return frase(dict(E, gente={**E['gente'], pid: p0}), pid, ef)
 
 
-def linha(E, pid):
+def linha(E, pid, mesa=False):
     """A LINHA DO NÍVEL (a MESA, em "Você"): o nível, a experiência, os pontos por pôr com o par, a ordem que vale sempre"""
     p = E['gente'][pid]; o = ordem_par(p)
     t = f"NÍVEL {p['nivel']} · {experiencia(p)} de {TD.XP_NIVEL} de experiência (hoje {xp_hoje(E, p)} de {TD.XP_DIA})"
@@ -443,7 +443,7 @@ def linha(E, pid):
     sl_n = _m(p).get('raro_n') if isinstance(_m(p).get('raro_n'), int) and not isinstance(_m(p).get('raro_n'), bool) else 0
     if po and not (raro(p) == 'sangue_largo' and not _m(p).get('raro_visto') and sl_n > 0):      # (a conferência do Dia 59) os pontos do Sangue Largo escondido (o do talento) não vão à mesa como "subida posta"; (o conserto F) só quando há pontos de nascença (o raro_n do escondido): o dom posto pelo Mestre sem eles não apaga a subida de verdade
         t += ' · subida posta: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n)
-    t += ' · ordem do par: ' + (', '.join(f"{caminho_diz(c)} → {a}" for c, a in o.items()) if o else 'nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)')
+    t += ' · ordem do par: ' + (', '.join(f"{caminho_diz(c)} → {a}" for c, a in o.items()) if o else 'nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)') if o or not mesa or not __import__('explica').sabe(E, pid, 'par') else ''
     return t
 
 
@@ -451,7 +451,7 @@ def voce(E):
     import estado
     pid = estado.eu(E)
     if not pid or E['gente'][pid].get('estado') != 'vivo': return []
-    return [linha(E, pid)]
+    return [linha(E, pid, mesa=True)]
 
 
 if __name__ == '__main__':
@@ -459,7 +459,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     import estado, ato
-    op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = [x for x in a if not x.startswith('quem=')]
+    op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = __import__('sombra').palavras('nivel', [x for x in a if not x.startswith('quem=')], op) if a[0][:5] != 'quem=' else sys.exit(__doc__)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'ver':

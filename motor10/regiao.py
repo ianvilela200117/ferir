@@ -194,6 +194,7 @@ def so_mestre(E):
     if not pid: return []
     lid = E['gente'][pid]['lugar']
     es = [(E['lugares'][e]['nome'], E['lugares'][e].get('bando', 0)) for e, o in estradas(E, lid)]; b = [f'{n}: {q}' for n, q in es if q]
+    if not b and __import__('explica').sabe(E, pid, 'mestre'): es = []      # (as pequenas coisas) estrada limpa não pede linha todo turno
     if es and len(b) < len(es): b.append('nas outras, nenhum' if b else 'nenhum')      # só a estrada que tem bando leva o nome
     fome = [f"{E['lugares'][x]['nome']} ({dias_de_comida(E, x):.0f} dias)" for x in povoados(E) if dias_de_comida(E, x) < R.FOME_DIAS]
     return ([f"os salteadores nas estradas daqui: {'; '.join(b)}"] if b else []) + ([f"celeiro baixo: {', '.join(fome)}"] if fome else [])

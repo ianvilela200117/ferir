@@ -268,6 +268,9 @@ def so_mestre(E, todos=False):
     quem = [(k, x) for k, x in E['gente'].items() if isinstance(x, dict) and x.get('estado') == 'vivo' and (k == pid or estado.onde(E, k) == aqui) and (talentos(x) or doms(x))]
     eu = [f"talento e dom de {x['nome']}: {tudo(x)}" for k, x in quem if k == pid]
     outros = [x for k, x in quem if k != pid and curto(x)]; pesa = [x for x in outros if doms(x) or any(v and (TT.TALENTO[v][0] == 'Prodígio' or aparece(x, c)) for c, v in talentos(x).items())]
+    if not todos and __import__('explica').sabe(E, pid, 'mestre'):      # (as pequenas coisas) a praça já lida uma vez: só quem tem o Dom, que é o que muda uma cena
+        ds = [f"{x['nome']}: " + '; '.join(y for y in curto(x).split('; ') if ' em ' in y) for x in outros if doms(x)]
+        return ([f"os dons de quem está aqui (os talentos: `talento.py mestre aqui`): {' · '.join(ds)}"] if ds else []) + eu
     if not todos and len(outros) > PRACA:
         def so(x): return '; '.join(y for y in curto(x).split('; ') if y.startswith('P ') or '*' in y or ' em ' in y)
         return [f"talento e dom de quem está aqui (P Prodígio, J Jeitoso; * já aparece; os outros {len(outros) - len(pesa)}: `talento.py mestre aqui`): {' · '.join(x['nome'] + ': ' + so(x) for x in pesa if so(x))}"] * bool(pesa) + eu

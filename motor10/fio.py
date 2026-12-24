@@ -447,6 +447,7 @@ if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     a = sys.argv[1:]
     if not a or a[0] not in ('ver', 'investigar', 'mestre'): print(__doc__); sys.exit()
+    a = __import__('sombra').palavras('fio', a, {})      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); eu = estado.eu(E) or sys.exit('não há personagem')
     if a[0] == 'ver': L = confere(E, eu); print('\n'.join(L + [ver(E, eu)])); estado.grava(E) if L else None
     elif a[0] == 'investigar': print('\n'.join(investigar(E, eu))); estado.grava(E)

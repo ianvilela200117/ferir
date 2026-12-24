@@ -289,6 +289,7 @@ if __name__ == '__main__':
     if __import__('unica_gente').comando('missoes'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]; op = dict(x.split('=', 1) for x in a if '=' in x); a = [x for x in a if '=' not in x]
     if not a or a[0] not in ('ver', 'toma', 'entrega', 'larga'): print(__doc__); sys.exit()
+    a = __import__('sombra').palavras('missoes', a, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if a[0] == 'ver':
         print('\n'.join(mesa(E)) or 'nada no quadro daqui, e nenhuma missão tomada.')

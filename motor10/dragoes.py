@@ -410,7 +410,10 @@ def mesa(E):
 def so_mestre(E):
     """SÓ O MESTRE: o registro de cada dragão do mundo (o PV, o sono, a vigília, o tesouro em prata e peças, a vila, o próximo ataque, quem ele lembra)"""
     L = []; dia = E['relogio']['dia']
+    eu = estado.eu(E); aqui = estado.onde(E, eu) if eu else None; ja = bool(eu) and __import__('explica').sabe(E, eu, 'mestre')
     for lid, d in covis(E):
+        if ja and vigilia(E, lid) is not None and not d.get('feriu') and aqui not in (lid, d.get('vila')) and aqui != (E['lugares'][lid].get('masmorra') or lid):      # (as pequenas coisas) o que dorme longe, lido uma vez: uma linha curta
+            L.append(f"{d['nome']} dorme {estado.em(E, lid)} até o Dia {d['dorme_ate']} (`dragoes.py covil {lid}`)"); continue
         e = _esp(d); mx = pv_max(d['tipo'], d['idade']); v = vigilia(E, lid); pec = guardadas(E, lid); vila = d.get('vila') if d.get('vila') in E['lugares'] else None
         sono = (f"dorme até o Dia {d['dorme_ate']} (vigília {v}, mais {TD.VIGILIA['sobe']} por punhado; {int(d.get('punhados') or 0)} tirados neste sono)" if v is not None else 'ACORDADO')
         L.append(f"{d['nome']} ({e['nome']}, grau {e['grau']}{', ' + str(d['anos']) + ' anos' if _int(d.get('anos')) else ''}) {estado.em(E, lid)}: PV {pv(E, lid)} de {mx} · {sono} · "

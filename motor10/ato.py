@@ -649,6 +649,7 @@ if __name__ == '__main__':
     op = dict(x.split('=', 1) for x in a if '=' in x and ':' not in x); pos = [x for x in a if '=' not in x or ':' in x]
     cmds = ('comer', 'dormir', 'trabalhar', 'treinar', 'descansar', 'esperar', 'pecas', 'vestir', 'tirar', 'luta')
     if not pos or pos[0] not in cmds: print(__doc__); sys.exit()
+    pos = __import__('sombra').palavras('ato', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     n = lambda i: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else sys.exit(f'diga quantos blocos, em número inteiro (1 ou mais): `ato.py {pos[0]} 2`. Um bloco são 4 horas.')

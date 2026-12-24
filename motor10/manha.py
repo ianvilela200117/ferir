@@ -354,6 +354,7 @@ def main(a=None):
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if pos and pos[0] in __import__('sombra').COMANDOS: return __import__('sombra').comando(pos, op)      # (a equipe, sombra) a mão na bolsa, a multa e o cepo, e o dia de quem não tem prata
     if not pos or pos[0] not in ('ver', 'chance', 'treinar'): print(__doc__); return
+    pos = __import__('sombra').palavras('manha', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     import estado
     E = estado.carrega(); pid = op.get('quem') or (pos[1] if pos[0] == 'ver' and len(pos) > 1 else None) or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))

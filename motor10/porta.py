@@ -942,6 +942,7 @@ def ver(E, pid):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a or a[0] not in ('ver', 'faz', 'larga'): print(__doc__); return
+    a = __import__('sombra').palavras('porta', a, {})      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = estado.eu(E) or sys.exit('não há personagem')
     if not vale(E): sys.exit('a porta ainda não entrou neste mundo (`etapa310.py entrada`)')
     import batida

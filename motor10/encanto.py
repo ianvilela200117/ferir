@@ -237,6 +237,7 @@ def mesa(E):
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
     L = ver(E, pid)
+    if len(L) == 1 and __import__('explica').sabe(E, pid, 'encanto'): return ['## O encanto', f"{E['lugares'][E['gente'][pid]['lugar']]['nome']}: {oficio.nome_banca('encanto', oficio.banca(E, E['gente'][pid]['lugar'], 'encanto'))} (`encanto.py ver`){__import__('bancada').pedra_convida(E['gente'][pid])}"] if L[0].startswith('**') else ['## O encanto'] + L
     return ['## O encanto'] + L if L else []
 
 
@@ -255,18 +256,21 @@ def main(a=None):
         tipo = pos[i] if len(pos) > i else falta('diga a peça: foco FORMA CATEGORIA, ou amuleto CATEGORIA', 'pede amuleto Comum')
         if tipo == 'foco':
             if len(pos) < i + 3: falta('diga a forma e a categoria do foco', 'pede foco varinha Comum')
+            __import__('sombra').sobrou('encanto', pos[i + 4:], f'{pos[0]} foco FORMA CATEGORIA [EFEITO]')
             return oficio.molde('foco', pos[i + 2], pos[i + 3] if len(pos) > i + 3 else None, forma=pos[i + 1])
         if tipo == 'amuleto':
             if len(pos) < i + 2: falta('diga a categoria do amuleto', 'pede amuleto Comum')
+            __import__('sombra').sobrou('encanto', pos[i + 3:], f'{pos[0]} amuleto CATEGORIA [EFEITO]')
             return oficio.molde('amuleto', pos[i + 1], pos[i + 2] if len(pos) > i + 2 else None)
         sys.exit('o encanto faz foco e amuleto (a arma, a armadura e o escudo são da forja)')
+    if pos[0] != 'pedra': pos = __import__('sombra').palavras('encanto', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de mesa de runas aqui.'); return
     if pos[0] in ('pede', 'fazer', 'gravar', 'runa'): __import__('bancada').fogo_fora(op)      # (a bancada inteira) o fogo brando é da botica e das pedras
     if pos[0] == 'pede': print(oficio.pede(E, pid, peca(1))); return
     if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca(1), blocos=num('blocos'), nucleo=op.get('nucleo'), reforca=op.get('reforca'))['texto']      # (a bancada inteira) reforca=ITEM: o foco que cresce com o dono volta à mesa de runas
     elif pos[0] == 'pedra':                                # (a bancada inteira) a pedra de feitiço
         import bancada
-        conta = bool(op.get('conta')) or 'conta' in pos; pos = bancada.junta_nome([x for x in pos if x != 'conta'], {f: f'pedra de {f}' for f in T.FEITICOS})
+        conta = bool(op.get('conta')) or 'conta' in pos; pos = bancada.junta_nome([x for x in pos if x != 'conta'], {f: f'pedra de {f}' for f in T.FEITICOS}); pos = __import__('sombra').palavras('encanto', pos, op)
         if len(pos) < 3: falta('diga o feitiço e a categoria', 'pedra seta Comum')
         if conta: print(bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), so_conta=True, fogo=op.get('fogo'))['texto']); return
         out = bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), blocos=num('blocos'), fogo=op.get('fogo'))['texto']

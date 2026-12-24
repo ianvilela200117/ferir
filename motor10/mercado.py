@@ -686,13 +686,40 @@ def funda_rara(E, lid, como=''):
 
 
 # ---------- a mesa ----------
-def _linha_rara(E, pid, lid):
+def _linha_rara(E, pid, lid, curta=False):
     """a feira rara numa linha só (a MESA da cidade não estoura): de cada matéria Rara, quanto há, o que custa uma e o que a loja paga por uma"""
     l = E['lugares'][lid]; carga = E['gente'][pid].get('carga', {}); out = []
     for b in raras(E, lid):
         tem = l['estoque'].get(b, 0); leva = carga.get(b, 0)
         out.append(f"{nome_bem(b)} " + (f"{_m(tem)}, a {_m(custa(E, lid, b, 1, pid))}" if tem >= 1 else 'acabou') + f" (paga {_m(paga(E, pid, b, 1, vista=True))}" + (f"; você leva {_m(leva)}" if leva else '') + ')')
+    if out and curta: return ['**A feira rara** (o que há, o preço de uma e o que a loja paga): ' + ' · '.join(out)]
     return ['', '**A feira rara** (pouca; cada uma encarece a seguinte, e volta em semanas): ' + ' · '.join(out)] if out else []
+
+
+def _tabela_curta(E, pid, lid, bens):
+    """os bens na MESA do mundo novo: duas linhas em vez de uma tabela de vinte. De cada um, o que ele paga e o que a loja lhe paga; o que há no lugar só entra quando é pouco
+    (a tabela, com o estoque e o preço do dia: `mercado.py ver`)"""
+    carga = E['gente'][pid].get('carga', {}); g = {10: [], 1: []}
+    for b in bens:
+        tem = E['lugares'][lid]['estoque'].get(b, 0); un = 1 if C.base(b) >= 5 else 10; x = fator(E, lid, b); k = int(tem) >= un
+        diz = ([f'há {_m(int(tem))}'] if tem < 5 * un else []) + (['caro hoje'] if x >= 1.2 else ['barato hoje'] if x <= .8 else []) + ([f'você leva {_m(carga[b])}'] if carga.get(b) else [])
+        g[un].append(f"{nome_bem(b)} {_m(custa(E, lid, b, un, pid)) if k else 'não há'}/{_m(paga(E, pid, b, un, vista=True))}" + (f" ({', '.join(diz)})" if diz else ''))
+    return [f"**Os bens, {'de 10 em 10' if u == 10 else 'um a um'}** (o que você paga/o que a loja paga): " + ' · '.join(g[u]) for u in (10, 1) if g[u]]
+
+
+def _prateleira_curta(E, pid, loja):
+    """a prateleira para quem já a leu uma vez: um id por feitio, o preço e quantas iguais; o que a bolsa de hoje não paga entra só pelo nome, sem id (`mercado.py ver` diz todos)"""
+    tem = E['gente'][pid].get('moedas', 0); novas = {}; caras = {}; gastas = []
+    for i, it in loja.items():
+        pr = preco_peca_de(E, pid, it, vista=True); nome = it['nome'].removesuffix(' ' + T.CATS[it['cat']]).removesuffix(' ' + FEM[it['cat']])
+        if pr > tem: x = caras.setdefault(it['cat'], [set(), []]); x[0].add(nome); x[1].append(pr)
+        elif it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], pr), {}).setdefault(nome, []).append(i)
+        else: gastas.append(f"{i} {_diz_peca(it)}, a {_m(pr)}")
+    L = ['**A prateleira** (cada uma nova, com um id de cada feitio; no parêntese, quantas iguais):']
+    L += [f"- {T.CATS[c]}, a {_m(pr)}: " + ' · '.join(f"{nome} {ids[0]}" + (f' ({len(ids)})' if len(ids) > 1 else '') for nome, ids in v.items()) for (c, pr), v in sorted(novas.items(), key=lambda x: x[0])]
+    if gastas: L.append('- gastas: ' + ' · '.join(gastas[:5]) + (f' · e mais {len(gastas) - 5}' if len(gastas) > 5 else ''))
+    if caras: L.append('- acima da sua bolsa: ' + '; '.join(f"{T.CATS[c]} ({f'de {_m(min(ps))} a {_m(max(ps))}' if min(ps) < max(ps) else f'a {_m(ps[0])}'}): {', '.join(sorted(ns, key=str.lower)[:5])}" + (f' e mais {len(ns) - 5}' if len(ns) > 5 else '') for c, (ns, ps) in sorted(caras.items())))
+    return L
 
 
 def raras(E, lid): return [M.materia(n, C.FEIRA_RARA_CAT) for n in C.BASE_MATERIA] if E['lugares'][lid].get('feira_rara') else []      # a matéria Rara que vai na linha da feira rara (e não na tabela)
@@ -727,8 +754,9 @@ def _mais_diz(E, pid):
     p = E['gente'][pid]; return ''.join(f"; {q}: {_pct(abs(x))} {'a mais' if x > 0 else 'a menos'}" for q, x in (('o seu Carisma', TA.venda(atributos.le(E, p, 'Carisma'))), ('os seus nós', arvore.mod(p, 'venda'))) if x)
 
 
-def ver(E, pid):
-    """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga"""
+def ver(E, pid, mesa=False):
+    """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga. Na `mesa`, o que já se explicou uma vez sai curto (explica.py)"""
+    curta = lambda k: mesa and __import__('explica').sabe(E, pid, k)
     p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; pop = povo(E, lid)
     if estado.fora(E, pid): return [f"**{p['nome']} está fora, {_em(E, estado.fora(E, pid))}:** lá não há mercado. Vende-se o despojo na volta."]
     if not pop: return [f"**{l['nome']}:** não há mercado aqui (lugar sem povo contado: não se compra nem se vende)."]
@@ -741,14 +769,16 @@ def ver(E, pid):
     ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga
     so = [b for b in mg + ms if M.le_materia(b)[1] is None]                                     # (a equipe, a junção: a MESA cresceu) a água benta, a peçonha e a tocha não têm categoria: linha da mesma tabela
     fr = raras(E, lid); tem = [b for b in C.bens() if b not in fr and (l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0)]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
-    if tem or so: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem + so]
+    if (tem or so) and curta('tabela'): L += _tabela_curta(E, pid, lid, tem + so)
+    elif tem or so: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem + so]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
-    L += _linha_rara(E, pid, lid)
-    L += __import__('bancada').na_loja(E, pid, lid, [b for b in mg if b not in so])     # (a bancada inteira) as poções de sempre e as novas numa linha só por categoria (eram uma tabela de 14 linhas)
+    L += _linha_rara(E, pid, lid, curta('tabela'))
+    L += __import__('bancada').na_loja(E, pid, lid, [b for b in mg if b not in so], curta('pocoes'))     # (a bancada inteira) as poções de sempre e as novas numa linha só por categoria (eram uma tabela de 14 linhas)
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
     loja = prateleira(E, lid)
-    if loja:
+    if loja and curta('loja'): L += _prateleira_curta(E, pid, loja)
+    elif loja:
         novas = {}; outras = []
         L += ['', '**A prateleira** (o preço de tabela, menos o desgaste'
               + (f"; para {p['nome']}, {_n(_liga(p, vista=True) * 100, 1)} pontos a mais: o fardo do Olho de Liga" if _liga(p, vista=True) else '') + '):']
@@ -759,10 +789,14 @@ def ver(E, pid):
         L += outras[:8] + ([f"- ... e mais {estado.tantos(len(outras) - 8, 'peça gasta', 'peças gastas')}"] if len(outras) > 8 else [])
     minhas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and _e_peca(it)]
     bc = diz_balcao(E, lid)                                 # O BALCÃO dito antes da venda (a etapa do Dia 310): quanto a loja paga hoje e quando volta ao preço inteiro; livre, a regra numa frase
+    if curta('balcao'):
+        L += ['**O balcão** ' + (f'hoje paga {bc}.' if bc else 'livre: paga o preço inteiro pela primeira peça.') + (' **As suas peças**, o que a loja paga hoje por uma: ' + ' · '.join(f"{i} {_diz_peca(it)}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in guarda[:8]) + (f' · e mais {len(guarda) - 8}' if len(guarda) > 8 else '') if (guarda := [(i, it) for i, it in minhas if not it.get('uso')]) else '')]
+        minhas = bc = None
     if minhas or bc: L += ['', f"**O balcão** (a loja comprando peça sua: {_pct(ptp)} do valor, {1 - C.FARTA:.0%} a menos por igual que ela já tem): " + (f'hoje paga {bc}.' if bc else
                      f"livre, paga o preço inteiro pela primeira; cada peça vendida tira {1 - C.BALCAO:.0%} da seguinte, seja qual for (a obra nova, de autor vivo, pesa mais: a Incomum por 2, a Rara por 4; a achada ou tomada, por 1), e um lugar se desocupa a cada {C.balcao_dias(l.get('tipo'))} dias.")]
     if minhas: L += ['**As suas peças** (o que a loja paga hoje por uma; a que está em uso não se vende sem guardar): '
                      + ' · '.join(f"{i} {_diz_peca(it)}{' EM USO' if it.get('uso') else ''}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in minhas[:8]) + (f' · e mais {len(minhas) - 8}' if len(minhas) > 8 else '')]
+    if curta('tabela'): return L + ['Negociar não gasta bloco (`mercado.py ...`): `comprar BEM N` · `vender BEM N` · `vender tudo` · `comprar ITEM` · `vender ITEM` · `preco BEM N` · tudo, com os ids e os preços: `mercado.py ver`']
     L += ['', 'Negociar não gasta bloco (`python3 mercado.py ...`): `comprar BEM N` · `vender BEM N|tudo` · `vender tudo` (a cesta: um troco só) · `comprar ITEM` · `vender ITEM` · `preco BEM N` (só olha)']
     return L
 
@@ -772,7 +806,7 @@ def mesa(E):
     pid = estado.eu(E)
     if not pid: return []
     if estado.fora(E, pid): return []                        # quem está no ermo não tem mercado à frente: a MESA não o mostra
-    return ['## O mercado'] + ver(E, pid)
+    return ['## O mercado'] + ver(E, pid, mesa=True)
 
 
 def diz_preco(E, pid, bem, n=1):
@@ -795,6 +829,7 @@ def main(a=None):
     if not a: print(__doc__); return
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if not pos or pos[0] not in ('ver', 'preco', 'comprar', 'vender', 'funda', 'magia', 'masmorra', 'rara'): print(__doc__); return
+    pos = __import__('sombra').palavras('mercado', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] not in ('ver', 'magia', 'masmorra', 'rara') and len(pos) < 2:                    # uma frase por erro, em vez do uso inteiro
         sys.exit(dict(preco='diga de que bem quer o preço: `python3 mercado.py preco comida 10`', funda='diga quanta gente tem o lugar, em número inteiro (1 ou mais): `python3 mercado.py funda 400 "como foi"`')
                  .get(pos[0], f'diga o que {pos[0]}: um bem e quantas unidades (`python3 mercado.py {pos[0]} comida 3`) ou o id de uma peça (`python3 mercado.py {pos[0]} i0007`)'))
@@ -810,6 +845,7 @@ def main(a=None):
         out = funda_rara(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return
     if pos[0] == 'preco': print(diz_preco(E, pid, pos[1], pos[2] if len(pos) > 2 else 1)); return
     e_item = pos[1] in E['itens']['itens']
+    if e_item: __import__('sombra').sobrou('mercado', [x for x in pos[2:] if x not in ('1', 'quebra')], f'{pos[0]} {pos[1]} (a peça é uma só)')
     if pos[0] == 'vender' and pos[1:] == ['tudo']: out = vender_cesta(E, pid)['texto']
     elif pos[0] == 'comprar' and e_item: out = comprar_peca(E, pid, pos[1])['texto']
     elif pos[0] == 'vender' and e_item: out = vender_peca(E, pid, pos[1], quebra='quebra' in pos[2:])['texto']

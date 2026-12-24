@@ -235,6 +235,7 @@ def voce(E):
     if not isinstance(p, dict) or p.get('estado') != 'vivo': return []
     pv = de(p); idade = p.get('idade'); anos = f", {idade} anos" if isinstance(idade, int) else ''
     if _quem(p) is None or (pv == TP.HUMANO and not anos): return []
+    if __import__('explica').sabe(E, pid, 'povo'): return [f"Povo: {pv}{anos} (o que muda: `povos.py ver {pv}`)."]
     return [f"Do povo dos {TP.PLURAL[pv]}{anos}. " + '. '.join(x[0].upper() + x[1:] for x in _diz_pessoa(p)) + '.']
 
 

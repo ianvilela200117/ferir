@@ -580,7 +580,7 @@ def _medo(S, f, e, k, cd):
 def _rende(S, f, e, k, cd):
     """testa a coragem contra cd ou se rende (só gente; quem o jogador comanda só fraqueja; o chefe não se rende)"""
     if e['estado'] != 'pe' or not _gente(e) or e.get('moral') == 'firme': return False
-    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(e, 'Vontade') + e['vontade_b'] + e.get('coragem', 0) + L._fixo(S, e, 'coragem'); L.diz(S, f"    {_nm(k)}: a coragem de {e['nome']}, {t} contra {cd}: {'aguenta' if t >= cd else 'falha'}")
+    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(e, 'Vontade') + e['vontade_b'] + e.get('coragem', 0) + L.da_mao(S, e, 'coragem') + L._fixo(S, e, 'coragem'); L.diz(S, f"    {_nm(k)}: a coragem de {e['nome']}, {t} contra {cd}: {'aguenta' if t >= cd else 'falha'}")
     if t >= cd: return False
     if e.get('controla'): e['abalado'] = True; L._para(S, e, f"{e['nome']} fraquejou ({_nm(k)})"); return True
     L._rende(S, e); return True
@@ -640,7 +640,7 @@ def _acorda(S, e):
 
 def _troca_arma(S, f):
     """a outra arma vem à mão sem gastar ação"""
-    if f.get('arma2') and not f['sem_arma'] and not f.get('bicho'): f['arma'], f['arma2'] = f['arma2'], f['arma']; f['recarga'] = 0; L.diz(S, f"    {f['nome']} troca de arma: {f['arma']['nome']}"); return True
+    if f.get('arma2') and not f['sem_arma'] and not f.get('bicho'): f['arma'], f['arma2'] = f['arma2'], f['arma']; f['recarga'] = 0; L.segue_mao(S, f); L.diz(S, f"    {f['nome']} troca de arma: {f['arma']['nome']}"); return True
     return False
 
 
@@ -2066,7 +2066,7 @@ def _firme_mestre(S, f, k, n, quando, quem=None, t=0, cd=0, **x):
 
 def _de_novo(S, g, k, cd, mais=0):
     """o susto rola de novo (uma vez só). True: agora aguentou"""
-    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(g, 'Vontade') + g['vontade_b'] + g.get('coragem', 0) + L._fixo(S, g, 'coragem') + mais; ok = t >= cd; L.diz(S, f"    {_nm(k)}: {g['nome']} testa a coragem de novo, {t} contra {cd}: {'aguenta' if ok else 'não adianta'}"); return True if ok else None
+    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(g, 'Vontade') + g['vontade_b'] + g.get('coragem', 0) + L.da_mao(S, g, 'coragem') + L._fixo(S, g, 'coragem') + mais; ok = t >= cd; L.diz(S, f"    {_nm(k)}: {g['nome']} testa a coragem de novo, {t} contra {cd}: {'aguenta' if ok else 'não adianta'}"); return True if ok else None
 
 
 @_faz('morte_solta')
@@ -2478,7 +2478,7 @@ def _rancor(S, f, k, n, quando, alvo=None, w=None, livre=False, **x):
 @_faz('corta_corda')
 def _corda(S, f, k, n, quando, alvo=None, como=None, **x):
     """não mira o homem: mira o que está pendurado nele. O tiro que acerta não fere: solta a alça, corta a corda, apaga a luz, derruba a bolsa"""
-    w = L.arma_de(S, f); m = n['opcoes'][como or 'escudo']; _anuncia(S, f, k, [alvo], f" ({como or 'escudo'})"); j = L.jogada(w['acerto'] + L._fixo(S, f, 'acerto', w, alvo) + n['acerto']); df = alvo['def_fixa'] + L._fixo(S, alvo, 'defesa', w, f); _paga_folego(S, f, n, w); f['recarga'] = recarga(S, f, w); ok = j['crit'] or not j['falha'] and j['total'] >= df; L.diz(S, f"    {L._n(j['total'])} contra {L._n(df)}: {'corta' if ok else 'erra'}")
+    w = L.arma_de(S, f); m = n['opcoes'][como or 'escudo']; _anuncia(S, f, k, [alvo], f" ({como or 'escudo'})"); j = L.jogada(w['acerto'] + L._fixo(S, f, 'acerto', w, alvo) + n['acerto']); df = alvo['def_fixa'] + L.da_mao(S, alvo, 'defesa') + L._fixo(S, alvo, 'defesa', w, f); _paga_folego(S, f, n, w); f['recarga'] = recarga(S, f, w); ok = j['crit'] or not j['falha'] and j['total'] >= df; L.diz(S, f"    {L._n(j['total'])} contra {L._n(df)}: {'corta' if ok else 'erra'}")
     if not ok: return 0
     if 'escuro' in m and 'escuro' not in S['tempo']: S['tempo'] = list(S['tempo']) + ['escuro']; S['uni_escuro'] = S['r'] + n['turnos']; L.diz(S, '    a luz se apaga')
     if 'sem_escudo' in m: _poe(S, alvo, k, f, m['sem_escudo'], dict(sem_escudo=1)); L.diz(S, f"    o escudo de {alvo['nome']} pende da alça ({m['sem_escudo']} turno{_s(m['sem_escudo'])})")
@@ -2702,7 +2702,7 @@ def _bolso(S, f, k, n, quando, **x):
         f['uni_rasgou'] = True; L.diz(S, f"    {_nm(k)}: a placa atrás do bolso segura o golpe, e o bolso se rasga"); return True
     _anuncia(S, f, k); b = _que_frasco(f, None, True) if (f.get('carga') or f.get('elixires')) and f['pv'] < f['pvmax'] * 0.7 else None
     if b is not None: magia.bebe(S, f, b)
-    elif f['sem_arma'] and f.get('arma2'): f['sem_arma'] = False; f['arma'], f['arma2'] = f['arma2'], f['arma']; L.diz(S, f"    {f['nome']} saca {f['arma']['nome']}")
+    elif f['sem_arma'] and f.get('arma2'): f['sem_arma'] = False; f['arma'], f['arma2'] = f['arma2'], f['arma']; L.segue_mao(S, f); L.diz(S, f"    {f['nome']} saca {f['arma']['nome']}")
     else: _troca_arma(S, f)
 
 

@@ -5,7 +5,7 @@ O mundo mora em `motor10/mundo/` (a semente 5 do `gera.py`). A regra: `REGRAS.md
 ## Abrir a sessão
 De dentro de `motor10/` (o mundo novo é o padrão):
 1. `cat mundo/RETOMAR.md` (o que houve, as PERGUNTAS ABERTAS, o SÓ O MESTRE).
-2. `python3 turno.py responde "1a.2b"` (os códigos do jogador) e `python3 turno.py abre` (a saída já é a `mundo/MESA.md` inteira: não reler o arquivo).
+2. `python3 turno.py responde "1a.2b"` (os códigos do jogador) e `python3 turno.py abre` (a saída já é a `mundo/MESA.md`: não reler o arquivo; ela é curta, e `turno.py abre tudo` mostra as listas e as explicações inteiras).
 3. Jogar pelos comandos abaixo; todo dado sai de script e rola uma vez.
 4. Fechar: duas perguntas (`turno.py pergunta "..." "a=..." "b=..."`), `python3 turno.py fecha "o que houve" git` (guarda e envia).
 
@@ -44,7 +44,7 @@ De dentro de `motor10/` (o mundo novo é o padrão):
   `caca.py fugir quebra`, `masmorra.py recuar quebra` e `masmorra.py atacar passagem quebra`. A ordem de render-se: `luta "Nome: render"` (quem o jogador comanda se rende já, antes de
   qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho, ninguém se rende).
   SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, com o "o primeiro a ..." de cada aberto
-  e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA só traz os nomes dos feitos.
+  e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA não os traz: é o comando que os diz.
   O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.
 
 ## O QUE A EQUIPE TROUXE (Dia 310; uma linha por parte; a regra, pelo capítulo)

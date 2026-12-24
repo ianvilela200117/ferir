@@ -475,6 +475,7 @@ FALA_MEMORIA = dict(manso=1, nao_grande=-1, duro=-1, ofende=-3)        # o que e
 FALA_MANSO_SEMANA = 7
 FALA_CAMINHO = dict(negocio='comércio', oficio=None, sermao='fé', mentira='manha')   # a mão do caminho: comércio no negócio; a do ofício quando se fala dele; fé no sermão; manha na mentira
 PASSO_PRECO = 0.05          # um passo é 5 pontos no que a loja paga ou cobra; uma vez por loja por dia
+REGATEIO_SEGURA = 2         # o preço do regateio que passa por pouco (0 a 5): dos pontos ganhos, o mercador segura estes (1 passo rende 3 pontos, e não 5)
 TETO_BENS = 0.80            # nunca acima dos tetos de hoje: 80% pelos bens, 60% pelas peças (na compra, nunca abaixo da base)
 TETO_PECAS = 0.60
 PASSOS_COMPRA = 2           # na compra, o regateio tira até a margem da loja (os 10% de cima: dois passos); a peça da prateleira (do Perito da Língua de Feira), o mesmo

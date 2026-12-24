@@ -883,7 +883,8 @@ def so_mestre(E, todos=False, pistas=False):
         rs = [f"{p['nome']} [{k_}]: {nome_raro(raro(p))}" + ('' if visto(p) else ' (escondido)') + f", {estado.em(E, estado.onde(E, k_))}" for k_, p in sorted(E['gente'].items())
               if isinstance(p, dict) and p.get('estado') == 'vivo' and raro(p)]
         out.append(f'os dons raros da gente viva ({len(rs)}): ' + ('; '.join(rs) or 'nenhum'))
-    pid = estado.eu(E)
+    pid = estado.eu(E); ja = bool(pid) and not todos and not pistas and __import__('explica').sabe(E, pid, 'mestre')      # (as pequenas coisas) os feitos abertos e o líder de cada medida, lidos uma vez, ficam no comando
+    if ja: out = []
     if pid:
         aqui = estado.onde(E, pid)
         raros = [f"{p['nome']}: {nome_raro(raro(p))}" + ('' if visto(p) else ' (escondido)') for k_, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' and raro(p) and (k_ == pid or estado.onde(E, k_) == aqui)]
@@ -892,7 +893,7 @@ def so_mestre(E, todos=False, pistas=False):
         if mk: out.append('a conta do dom desperto do personagem: ' + ', '.join(f"{c} {n}" for c, n in mk.items()))
     for med, d in TD.MEDIDAS.items():
         l = lider(E, med)
-        if l: out.append(f"{d['sinal']} ({d['nome']}): {E['gente'].get(l, {}).get('nome', l)}")
+        if l and (not ja or l == pid): out.append(f"{d['sinal']} ({d['nome']}): {E['gente'].get(l, {}).get('nome', l)}")
     if pistas: out += ['as pistas do dom desperto (o Mestre as usa como boato, uma de cada vez: nunca a lista):'] + [f"- {d['nome']}: {d['pista']}" for k, d in TD.RAROS.items() if d.get('pista')]
     return out
 
@@ -913,6 +914,7 @@ if __name__ == '__main__':
         sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
+    pos = __import__('sombra').palavras('dons', pos, op) if pos else sys.exit(__doc__)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit(estado.falta_pessoa(None))
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver' and __import__('nome_lamina').diz_boato(E, sempre=True): print('O QUE SE CONTA: ' + __import__('nome_lamina').diz_boato(E, sempre=True))      # (a equipe, nome) o boato deste mês

@@ -1207,6 +1207,7 @@ def so_mestre(E):
     if not vale(E): return []
     pid = estado.eu(E); L = [f"classes: os feitos tortos deste mundo: {', '.join(TC.tortos_vale(E['relogio']['semente']))}"]
     if not pid: return L
+    if __import__('explica').sabe(E, pid, 'mestre'): L = []      # (as pequenas coisas) a lista dos feitos tortos é a mesma o ano todo
     p = E['gente'][pid]; W = (E.get('mundo') or {}).get('oculto') or {}
     cd = W.get(f'cadeia_{pid}')
     if cd and (_m(p).get('cadeia') or {}).get('faltam'): L.append(f"classes: o prazo da cadeia (oculto): Dia {cd['prazo']}" + (' VENCIDO: +4 na dureza das obras que faltam' if cd['prazo'] < _dia(E) else ''))
@@ -1253,6 +1254,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     op = dict(x.split('=', 1) for x in a if '=' in x and not x.startswith('"')); pos = [x for x in a[1:] if '=' not in x]
+    pos = __import__('sombra').palavras('classe', [a[0]] + pos, op)[1:]      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     cmd = a[0]
     if cmd == 'entrada':

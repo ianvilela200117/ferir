@@ -1943,8 +1943,9 @@ def virada(E):
 def _diz_preparos(E, pid): return ' · '.join(f"{k}: {'não há' if v is None else 'até o ' + T.CATS[min(v, len(T.CATS) - 1)]}" for k, v in preparos(E, pid).items())
 
 
-def ver(E, pid):
-    """as linhas da oficina para esta pessoa: o lugar, a mão, o preparo, as obras, a matéria, o que dá para fazer e o que custa"""
+def ver(E, pid, mesa=False):
+    """as linhas da oficina para esta pessoa: o lugar, a mão, o preparo, as obras, a matéria, o que dá para fazer e o que custa. Na `mesa`, o que já se explicou uma vez sai curto (explica.py)"""
+    curta = lambda k: mesa and __import__('explica').sabe(E, pid, k)
     p = E['gente'][pid]; l = E['lugares'][p['lugar']]; v = oficina(E, p['lugar']); L = []; itens = E['itens']['itens']
     if estado.fora(E, pid): return [f"**{p['nome']} está fora, {_em(E, estado.fora(E, pid))}:** lá não há bancada."]
     L.append(f"**{l['nome']}:** " + ('não há oficina (não se forja, não se conserta, não se ajusta aqui).' if v is None else f"{nome_oficina(v)} · conserta, pago, até o {T.CATS[min(v + O.OFICINA_CONSERTA, len(T.CATS) - 1)]}"))
@@ -1959,7 +1960,7 @@ def ver(E, pid):
     L.append('Mão: ' + ' · '.join(maos)); L.append('Preparo (+2 cada, na obra que ele alcança): ' + _diz_preparos(E, pid))
     f = ferramentas(E, pid, 'forja'); vm, vt, fc = valor_ferramentas(E, pid, 'forja')
     lugar = lambda k, nome: (f"{f[k][0]} {_peca(f[k][1])}" + (' (o jogo: martelo e tenaz)' if (f[k][1].get('forma') or 'jogo') == 'jogo' else '') if f[k] else f"nenhum{'a' if k == 'tenaz' else ''} ({nome})")
-    L.append(f"Ferramentas (somam na Lei do Valor): martelo de forja: {lugar('martelo', 'forjar ferramenta martelo CATEGORIA')}, +{vm} · tenaz: {lugar('tenaz', 'forjar ferramenta tenaz CATEGORIA')}, +{vt}" + (_diz_poder(fc) if fc is not None else ''))
+    if not curta('ferreiro') or f['martelo'] or f['tenaz']: L.append(f"Ferramentas (somam na Lei do Valor): martelo de forja: {lugar('martelo', 'forjar ferramenta martelo CATEGORIA')}, +{vm} · tenaz: {lugar('tenaz', 'forjar ferramenta tenaz CATEGORIA')}, +{vt}" + (_diz_poder(fc) if fc is not None else ''))
     fx = efeitos_em_uso(E, pid, 'forja')
     if _diz_fx(fx): L.append(f"Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até {O.PRUMO_MAX}): " + _diz_fx(fx).split(': ', 1)[1])
     rc = (p.get('marca') or {}).get('receita')
@@ -1976,11 +1977,18 @@ def ver(E, pid):
     if v is None: return L
     if not (mao(p, 'forja') or mao(p, 'couro') or bancada(p, 'forja') or bancada(p, 'couro') or any(M.le_materia(k)[0] not in M.SO_DA_BOTICA for k in mat) or nuc or obras_de(E, pid)):      # (o Dia 310: a MESA cresceu) quem nunca pegou no martelo lê a porta do ofício, e não a tabela dele
         gasta = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
+        if mesa:                                             # (as pequenas coisas) quem não é do ofício lê, na MESA, o lugar e o que dá para pedir: duas linhas
+            tem = [k for k in ('martelo', 'tenaz') if f[k]]
+            return [L[0] + ' (`oficio.py ver`: a mão, o preparo e as ferramentas)'] + [x for x in L[1:] if not x.startswith(('Mão: ', 'Preparo (', 'Ferramentas ('))] + ([x for x in L if x.startswith('Ferramentas (')] if tem else []) + [
+                f"O conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto" + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + (f" {O.conserto_pago(it['cat'], it['dur'][1] - it['dur'][0], M.peso_do_item(it))} de prata" if it['cat'] <= v + O.OFICINA_CONSERTA else ' esta oficina não conserta') for i, it in gasta[:4]) if gasta else '')
+                + f" · jornal, {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco (hoje: {ato.jornada(E, pid)} de {M.JORNADA}) (`oficio.py jornal N`) · forjar: `oficio.py pede arma espada Comum` diz a matéria e a chance"]
         return L + ['', '**Na bancada**, com a mão de Leigo: `oficio.py pede arma espada Comum` diz a matéria, as quatro partes e a chance de qualquer obra antes de abrir (a prateleira vende a peça pronta) · '
                     + f"o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, e um bloco de espera a cada {O.PAGO_BLOCO} pontos ou parte"
                     + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + (f" {O.conserto_pago(it['cat'], it['dur'][1] - it['dur'][0], M.peso_do_item(it))} de prata" if it['cat'] <= v + O.OFICINA_CONSERTA else ' esta oficina não conserta') for i, it in gasta[:4]) if gasta else '')
                     + f" · jornal: {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco, até a jornada ({M.JORNADA} blocos pagos por dia; hoje: {ato.jornada(E, pid)}) (`oficio.py jornal N`)"]
-    L += ['', '**Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria, as quatro partes, a chance e as escolhas antes de abrir):',
+    if curta('ferreiro'):                                   # (as pequenas coisas) quem já leu a Lei do Valor lê os quatro dados de hoje, as peças gastas e as ordens
+        L.append('Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} {_sinal(x['soma'])}" for x in partes_da_obra(E, pid, 0)))
+    else: L += ['', '**Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria, as quatro partes, a chance e as escolhas antes de abrir):',
           '- forjar (a LEI DO VALOR): escolhe-se a peça e a matéria; os blocos vêm dela (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1))
           + f'); do {T.CATS[M.MATERIA_ATE + 1]} para cima, a matéria Rara e um núcleo (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1, O.FORJA_ATE + 1)) + ' blocos). '
           + 'Quatro dados: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} {_sinal(x['soma'])}" for x in partes_da_obra(E, pid, 0)) + ' (obra Comum, hoje). '
@@ -1992,6 +2000,8 @@ def ver(E, pid):
         pago = f"pago, {O.conserto_pago(it['cat'], q, M.peso_do_item(it))} de prata e {tantos(math.ceil(q / O.PAGO_BLOCO), 'bloco')} de espera" if it['cat'] <= v + O.OFICINA_CONSERTA else 'esta oficina não conserta'
         L.append(f"- consertar {it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]}): {eu_txt}; {pago}")
     if len(gastas) > 4: L.append(f"- ... e mais {tantos(len(gastas) - 4, 'peça gasta', 'peças gastas')}")
+    if curta('ferreiro'):
+        return L + [f"Outras ordens: `oficio.py forjar arma espada Comum` · `consertar ITEM` (ou `consertar ITEM pago`) · " + (f'`ajustar ITEM` (grau {O.ajuste_grau(mao(p))}) · ' if O.ajuste_grau(mao(p)) else '') + f"`jornal N`, {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco (hoje: {ato.jornada(E, pid)} de {M.JORNADA})"]
     L.append(f"- o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, em prata inteira (arredonda para cima: um ponto de uma espada Comum custa {O.conserto_pago(0, 1)} de prata), "
              f"e um bloco de espera por peça (a cada {O.PAGO_BLOCO} pontos ou parte): mandar consertar quatro peças leva quatro blocos")
     g = O.ajuste_grau(mao(p)); medida = bool(fx.get('mao_de_medida'))
@@ -2006,7 +2016,7 @@ def mesa(E):
     pid = estado.eu(E)
     if not pid: return []
     if estado.fora(E, pid): return []                        # quem está no ermo não tem bancada à frente: a MESA não a mostra
-    return ['## A oficina'] + ver(E, pid)
+    return ['## A oficina'] + ver(E, pid, mesa=True)
 
 
 # ---------- a linha de comando ----------
@@ -2016,6 +2026,7 @@ def main(a=None):
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     cmds = ('ver', 'pede', 'forjar', 'continua', 'larga', 'consertar', 'ajustar', 'jornal', 'preparo', 'oficina', 'efeito', 'receita', 'fecha', 'batiza', 'entrega') + tuple(__import__('unica_oficio').ORDENS_OFICIO)
     if not pos or pos[0] not in cmds: print(__doc__); return
+    pos = __import__('sombra').palavras('oficio', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1):       # uma frase por erro, em vez do uso inteiro
         sys.exit("diga quantos blocos de jornal, em número inteiro (1 ou mais): `python3 oficio.py jornal 2`" + (f' (veio "{pos[1]}")' if len(pos) > 1 else '') + '. Um bloco são 4 horas.')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -2027,7 +2038,7 @@ def main(a=None):
         if tipo in SEM_FAMILIA: fam = None; resto = pos[i + 1:]
         else: fam = pos[i + 1] if len(pos) > i + 1 else None; resto = pos[i + 2:]
         if tipo in FORJA and not resto: sys.exit('falta a categoria da peça. Veja o uso: python3 oficio.py')
-        resto = resto or [0]
+        resto = resto or [0]; __import__('sombra').sobrou('oficio', resto[2:], f'{pos[0]} PEÇA CATEGORIA [EFEITO]')
         return molde(tipo, resto[0], resto[1] if len(resto) > 1 else None, familia=fam if tipo == 'arma' else None, material=fam if tipo == 'armadura' else None,
                      cobre=op['cobre'].split(',') if op.get('cobre') else None, forma=fam if tipo == 'foco' else None, talhe=talhe_de(tipo), oficio=fam if tipo == 'ferramenta' else None)
     def talhe_de(tipo):

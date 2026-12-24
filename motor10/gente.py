@@ -595,13 +595,13 @@ def sobre_visto(p):
     return re.sub(r'^o mestre\b', 'a mestra', re.sub(r'^o mais velho\b', 'a mais velha', re.sub(r'\b(veteran|novat|sozinh|herdeir)o\b', r'\1a', s)))
 
 
-def oficio_visto(p):
-    """a classe e a magia que se VEEM numa pessoa: 'Benzedor; cura, bênção' ('' se não há). A Secreta não se vê; no máximo dois feitiços, os mais altos (só truque, o truque)"""
+def oficio_visto(p, truque=True):
+    """a classe e a magia que se VEEM numa pessoa: 'Benzedor; cura, bênção' ('' se não há; `truque` falso cala quem só tem truque). A Secreta não se vê; no máximo dois feitiços, os mais altos (só truque, o truque)"""
     c = p.get('classe'); out = []
     if isinstance(c, dict) and c.get('nome') and not c.get('apagada') and not str(c.get('chave', '')).startswith('S:'):
         a, _, b = c['nome'].partition(' '); nm = b if a.lower() in ('o', 'a', 'os', 'as') and b else c['nome']; out.append(nm[0].upper() + nm[1:])
     fs = sorted(p.get('feiticos') or [], key=lambda f: -T.FEITICOS.get(f, {}).get('grau', 0)); alto = [f for f in fs if T.FEITICOS.get(f, {}).get('grau', 0) >= 1]
-    if fs: out.append(', '.join(T.nome_feitico(f) for f in (alto or fs)[:2]))
+    if alto or fs and truque: out.append(', '.join(T.nome_feitico(f) for f in (alto or fs)[:2]))
     return '; '.join(out)
 
 
@@ -616,12 +616,12 @@ def _conhecido(E, p):
     eu = estado.eu(E); return bool(eu) and (eu in (p.get('lacos') or {}) or any(m.get('de') == eu for m in p.get('memoria') or [] if isinstance(m, dict)))
 
 
-def apresenta(E, pid):
+def apresenta(E, pid, truque=True):
     """como a mesa diz alguém: 'Fábio, sacerdote (Benzedor; cura, bênção)'. O papel, a classe e a magia que se veem; quem tem um dizer só seu (o rival da guilda, a bruxa do brejo, o nobre da casa)
     fica com o dizer. Quem não tem papel (a vila de teste) sai como sempre: o nome e o `sobre`"""
     p = E['gente'][pid]; s = p.get('sobre') or ''; pap = p.get('papel')
     if not pap: return p['nome'] + (f' ({s})' if s else '')
-    padrao = (R.SOBRE.get(pap) or pap).split('{')[0]; v = oficio_visto(p); un = unica_vista(p, E, True) if v and _conhecido(E, p) else ''      # (de quem ele conhece, o nome da única vai junto)
+    padrao = (R.SOBRE.get(pap) or pap).split('{')[0]; v = oficio_visto(p, truque); un = unica_vista(p, E, True) if v and _conhecido(E, p) else ''      # (de quem ele conhece, o nome da única vai junto)
     if un: v += f'; {un}'
     if pap != 'nobre' and (not s or s.startswith(padrao)): return f"{p['nome']}, {R.PAPEL_ELA.get(pap, pap) if _dela(p) else pap}" + (f' ({v})' if v else '')
     return p['nome'] + f" ({'; '.join(x for x in (s.split(';')[0], v) if x)})"

@@ -101,7 +101,7 @@ def mesa(E):
     if not tem(E): return []
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo' or estado.fora(E, pid): return []
-    lid = E['gente'][pid]['lugar']; ch = chegadas(E, lid)[:R.MESA_NOTICIAS]
+    lid = E['gente'][pid]['lugar']; ch = chegadas(E, lid); hist = [x for x in ch if 'história' in (x[2].get('tags') or [])][1:]; ch = [x for x in ch if x not in hist][:R.MESA_NOTICIAS]; ch = ch[:2] + [x for x in ch[2:] if E['relogio']['dia'] - x[0] <= R.MESA_NOTICIA_DIAS]      # (as pequenas coisas) a de semanas atrás só entra se não há nova; das velhas histórias que se contam, uma por vez: elas tomavam a metade das linhas
     if not ch: return []
     return ['**Notícias que chegaram aqui** (as mais novas):'] + [f"- Dia {d}" + (f" (de {E['lugares'][n['onde']]['nome']})" if n['onde'] != lid else '') + f": {diz(E, n, s)}" for d, s, n in ch]
 

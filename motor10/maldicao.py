@@ -393,7 +393,10 @@ def so_mestre(E):
     """toda maldição andando no mundo, e todo lugar e peça malditos (o Mestre vê tudo)"""
     L = [f"maldição de {diz(E, pid, m, mestre=True)}" for pid, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' for m in minhas(p)]
     L += [f"lugar maldito: {l['nome']} ({l['maldito']['nome']}, {FEM[l['maldito']['cat']]}, {l['maldito']['tipo']})" for l in E['lugares'].values() if isinstance(l.get('maldito'), dict)]
-    pm = [f"{i} {it['nome']} ({it['maldita']['nome']}, {FEM[it['maldita']['cat']]}, {it['maldita']['tipo']}; quebra: {diz_condicao(E, it['maldita']['condicao'])})" for i, it in E['itens']['itens'].items() if isinstance(it.get('maldita'), dict)]
+    eu = estado.eu(E); aqui = estado.onde(E, eu) if eu else None; ja = bool(eu) and __import__('explica').sabe(E, eu, 'mestre')      # (as pequenas coisas) lidas uma vez, as peças malditas de longe viram a conta; a daqui, ou de quem está aqui, sai sempre
+    perto = lambda it: not ja or it.get('onde') == aqui or it.get('dono') in E['gente'] and estado.onde(E, it['dono']) == aqui; longe = sum(1 for it in E['itens']['itens'].values() if isinstance(it.get('maldita'), dict) and not perto(it))
+    pm = [f"{i} {it['nome']} ({it['maldita']['nome']}, {FEM[it['maldita']['cat']]}, {it['maldita']['tipo']}; quebra: {diz_condicao(E, it['maldita']['condicao'])})" for i, it in E['itens']['itens'].items() if isinstance(it.get('maldita'), dict) and perto(it)]
+    if longe: L.append(f"peças malditas longe daqui: {longe}")
     if pm: L.append(('peça maldita: ' if len(pm) == 1 else 'peças malditas: ') + ' · '.join(pm))
     return L
 
@@ -421,7 +424,7 @@ def main(a=None):
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     cmds = ('ver', 'mestre', 'rito', 'devolver', 'perdoa', 'cumpre', 'poe', 'peca', 'lugar')
     if not pos or pos[0] not in cmds: print(__doc__); return
-    falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 maldicao.py {exemplo}`')
+    falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 maldicao.py {exemplo}`'); pos = __import__('sombra').palavras('maldicao', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pos, op = estado.eu_dito(E, pos, op); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] in ('ver', 'mestre'):
