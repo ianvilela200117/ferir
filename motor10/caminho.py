@@ -414,7 +414,7 @@ def ver(E, pid):
     campo, c, f = v
     if not m or m['chave'] != c['chave']: return [f"{_titulo(f)}: ninguém chamou ainda. Quem sabe mais do caminho costuma ouvir falar de quem tem a classe em uma ou duas semanas."]
     if m['elo'] < 3 and c.get('degrau', 0) >= 1 and m['fase'] in ('espera', 'fechado'): m = dict(m, elo=3)      # (o jogador de guerra) a Firmada veio por outro feito: o que ele espera é a escolha (o _chama já faz assim), e não o mestre nem o rival
-    luta = de_luta(E['gente'][pid], f); elo = m['elo']; est = lambda n: 'cumprido' if elo > n or (elo == n and m['fase'] == 'degrau') else 'agora' if elo == n and m['fase'] in CORRE else f"fechado até o Dia {m['abre']}" if elo == n and m['fase'] == 'fechado' else 'ainda não'
+    luta = de_luta(E['gente'][pid], f); elo = m['elo']; est = lambda n: 'já passou' if elo == 3 > n else 'cumprido' if elo > n or (elo == n and m['fase'] == 'degrau') else 'agora' if elo == n and m['fase'] in CORRE else f"fechado até o Dia {m['abre']}" if elo == n and m['fase'] == 'fechado' else 'ainda não'
     if elo == 3 and c.get('degrau', 0) >= 1 and not m.get('quem') and not m.get('rival'): cedo = 'a Firmada já veio'
     else: cedo = ''
     L = [_titulo(f), f"  1. O MESTRE ({cedo or est(1)}): mostrar trabalho a quem sabe mais, na terra dele. Ele corrige a sua mão" + (f" (+{X.ELO_1_MARCAS} marcas numa habilidade da classe)" if classe._h_suas(E['gente'][pid], c['chave'], f) else '') + '.',

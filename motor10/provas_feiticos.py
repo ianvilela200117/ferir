@@ -1017,6 +1017,11 @@ def fe11(n):
     import caixa; de = next(k for k, q in sorted(E['gente'].items()) if k != pid and q['estado'] == 'vivo' and q['lugar'] == p['lugar']); q0 = dict(E['mundo'].get('caixa') or {})
     E['mundo']['caixa'] = dict(q0, cxp=dict(de=de, pede='um duelo', prazo=999, opcoes=dict(a='aceito', b='recuso'), padrao='b', efeitos=dict(a=[['pessoa', pid, 'marca.duelo_marcado', 'poe', dict(com=de, de='ele', lugar=p['lugar'], ate=999)]], b=[])))
     dito = caixa.responde(E, 'cxp', 'a'); Q['o duelo aceito na caixa diz a ordem e até quando'] = f'ato.py duelo {de}`' in dito and 'até o Dia 999' in dito
+    import caminho                                          # o rival da ESCOLHA fazia a tela dizer cumprido o elo que ele nunca fez (a Firmada veio por outro feito)
+    F = copy.deepcopy(E); F['gente'][pid]['classe'] = dict(chave='erveiro', degrau=1); F['gente'][pid].setdefault('marca', {})['caminho'] = dict(chave='erveiro', campo='classe', elo=3, fase='caixa', abre=1, ate=None, quem=de, rival=de, contra=None, falhou={}, c='cura', luta=False)
+    try: cam = str(caminho.ver(F, pid))
+    except (SystemExit, KeyError) as e: cam = f'ERRO {e!r}'
+    Q[f'o elo do rival não se diz cumprido a quem chegou à escolha ({cam[:150]})'] = 'O RIVAL (já passou)' in cam and '(cumprido)' not in cam
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 
