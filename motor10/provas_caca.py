@@ -858,7 +858,7 @@ def _a_mesa(n):
     with rascunho():
         E = mundo(1, habitat='serra', perigo=3); pid = 'eu'; poe(E, lobo=5, urso=0); estado.grava(E); L = caca.mesa(E); txt = '\n'.join(L); pub = txt; mestre = '\n'.join(caca.so_mestre(E))        # a parte pública (caca.mesa) e a do Mestre (caca.so_mestre: o turno.py a põe na seção SÓ O MESTRE)
         chefes = [d['nome'] for d in TB.ESPECIES.values() if d['chefe']]
-        certo = ('a Mata de Prova' in pub and 'lobo (há, mas rareou)' in pub and 'urso (sumiu)' in pub and not any(c in pub for c in chefes) and 'lobo 5/12' in mestre and 'serpe 1/1' in mestre and 'metal Comum (há fartura)' in pub and 'caca.py sair' in pub
+        certo = ('a Mata de Prova' in pub and 'lobo (há, mas rareou)' in pub and 'urso (sumiu)' in pub and not any(c in pub for c in chefes) and 'lobo 5/12' in mestre and 'serpe 1/1' in mestre and 'metal Comum (há fartura; você: ' in pub and 'caca.py sair' in pub
                  and 'SÓ O MESTRE' not in pub and 'contagem' not in pub and '5/12' not in pub)
         pagina = turno.mesa(E); no_lugar = 'a contagem na Mata de Prova' in pagina and pagina.index('a contagem na Mata de Prova') > pagina.index('## SÓ O MESTRE') > pagina.index('## A caça e a coleta')        # na MESA.md inteira, a contagem vem DEPOIS do título SÓ O MESTRE
         pouca = f"metal Raro ({K.POUCA_DIZ}" in pub and 'Raro (há fartura' not in pub and K.fartura_materia(4, 4) == K.POUCA_DIZ and K.fartura_materia(1, 4) == 'é raro ver' and K.fartura_materia(150, 150) == 'há fartura'      # o veio de 5 unidades, cheio
