@@ -122,8 +122,10 @@ def salas(E, mid):
 
 
 def masmorras(E, lid):
-    """as masmorras vizinhas de um lugar"""
-    return [v for v in (E['lugares'][lid].get('vizinhos') or []) if (E['lugares'].get(v) or {}).get('tipo') == 'masmorra']
+    """as masmorras aonde se vai deste lugar: as vizinhas, e as que ficam para lá do ermo vizinho. (o jogador de guerra) Seis das oito do mundo novo (a mina, as ruínas, as tocas) só são vizinhas de um ermo, e
+    ninguém podia descer a elas: o quadro pagava 360 de prata para limpar a Toca do Sal, e o `descer` dizia que ela não era vizinha"""
+    Ls = E['lugares']; tem_ = lambda l, t: [v for v in (Ls[l].get('vizinhos') or []) if (Ls.get(v) or {}).get('tipo') == t]
+    return tem_(lid, 'masmorra') + [m for er in (tem_(lid, 'ermo') if Ls[lid].get('tipo') != 'ermo' else []) for m in tem_(er, 'masmorra') if m not in (Ls[lid].get('vizinhos') or [])]
 
 
 def _sala(E, sid): return E['lugares'][sid]
@@ -133,7 +135,11 @@ def _viz(E, sid): return [v for v in (_sala(E, sid).get('vizinhos') or []) if v 
 def bichos_de(E, sid): return {e: int(q) for e, q in _num(_sala(E, sid).get('bichos')).items() if estado.especie(e) and q >= 1}
 def _pk(a, b): return '|'.join(sorted((a, b)))
 def porta(E, a, b): return (_m(E, a).get('portas') or {}).get(_pk(a, b))
-def _longe(E, mid): v = E['lugares'][mid].get('longe'); return v if isinstance(v, int) and not isinstance(v, bool) and v >= 1 else 1
+def _longe(E, mid):
+    """os blocos de caminho até a entrada; a que fica no ermo soma o caminho até ele"""
+    n = lambda k: (lambda v: v if isinstance(v, int) and not isinstance(v, bool) and v >= 1 else 1)(E['lugares'][k].get('longe'))
+    viz = [v for v in E['lugares'][mid].get('vizinhos') or [] if v in E['lugares']]; er = [v for v in viz if E['lugares'][v].get('tipo') == 'ermo']
+    return n(mid) + (min(map(n, er)) if er and len(er) == len(viz) else 0)
 
 
 def _chefe_vivo(E, sid):
@@ -493,6 +499,14 @@ def _escuro_diz():
             + (f" ({n(tv)} para quem vê no escuro)" if tv != t else ' (também para quem vê no escuro)'))
 
 
+def _risco(E, pid, d, enc, corr):
+    """(o jogador de guerra) a conta deste encontro, como `masmorra.py atacar` o abriria (porta.conta_do_encontro), e a de esperar na boca do corredor, quando há"""
+    chefe_p, bs = _bando(E, pid, enc['sala'], d.get('lutas', 0) + 1); onde = enc.get('onde', enc['sala']); lg = lambda s: {'largura': E['lugares'][s]['largura']} if E['lugares'][s].get('largura') else {}
+    od = _ordem(E, pid, d); com = [x for x in od if x != pid]; luz = _luz_de(E, pid, d) or bool(_sala(E, onde).get('acesa')); surp = 'B' if enc['viu'] == 'grupo' else enc.get('surpresa')
+    boca = lg(d['anterior']) if corr and surp != 'A' and onde == d['sala'] and _sala(E, enc['sala']).get('largura') != 1 else None
+    return __import__('porta').conta_do_encontro(E, pid, ([chefe_p] if chefe_p else []) + bs, com, enc.get('inicio') or 'perto', surp, lg(onde), None if luz else ['escuro'], boca, chefe=bool(chefe_p), ordem=od)
+
+
 def le_encontro(E, pid):
     """o que o grupo lê com alguém à frente: quem é (a ameaça), quem viu primeiro, e as escolhas"""
     p = E['gente'][pid]; d = descida(p)
@@ -516,6 +530,9 @@ def le_encontro(E, pid):
     D = _dragoes(); dorme = bool(enc.get('dragao') and D and _dragao(E, enc['sala']) and not D.acordado(E, enc['sala']))
     if enc['viu'] == 'grupo' and dorme: L.append(f"O DRAGÃO DORME. `masmorra.py punhado` ({_lances(K.CUSTO['pegar'])}: um teste de andar escondido contra a vigília dele) pega um punhado do tesouro; falhou, ele acorda.")
     aqui = '; aqui é corredor de um' if _sala(E, enc.get('onde', enc['sala'])).get('largura') == 1 else ''      # (a conferência da sombra) a luta na escada é um a um, e a tela não dizia
+    if not enc.get('ouviu') and not enc.get('dragao'):
+        c = _risco(E, pid, d, enc, corr)
+        if c: L.append(c)
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
         L.append(f"ESCOLHA: `masmorra.py atacar [inicio={'|'.join(inis)}]" + (' [passagem]' if corr else '') + "` (eles perdem o primeiro turno" + (f"; `passagem`: o grupo espera na boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if corr else '') + aqui + ")"
@@ -989,7 +1006,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
     else:
         if alvo not in _viz(E, sid): sys.exit(f'"{alvo}" não é uma sala vizinha {_de(E, sid)}, nem "guardado"')
         pt = porta(E, sid, alvo)
-        if not pt or pt.get('estado') in ('aberta', 'arrombada'): sys.exit(f"{_cap(_porta_diz(E, sid, alvo, pid))} não tem porta fechada: `masmorra.py ir {alvo}`")
+        if not pt or pt.get('estado') in ('aberta', 'arrombada'): sys.exit(f"{_cap(_porta_diz(E, sid, alvo, pid))} já está aberta: `masmorra.py ir {alvo}`")
         fech, cat, chave_alvo, nome, estado_p = pt.get('fechadura'), pt.get('cat', 0), _pk(sid, alvo), _porta_diz(E, sid, alvo, pid), pt['estado']
         ach = _arm_porta(E, sid, alvo)
         if ach is not None and ach[1].get('achada') is None:
@@ -1689,6 +1706,20 @@ def _mapa_diz(E, pid, d):
     return L
 
 
+def costuma_morar(E, pid, mid):
+    """(o jogador de guerra) O QUE COSTUMA MORAR ALI: a mesa mandava ler "o que se sabe" e nada dizia, e o quadro pagava 360 de prata para limpar a toca sem uma palavra do perigo. É o que o povo sabe do TIPO de
+    lugar (o molde e a fundura do primeiro nível), nunca o que há nesta sala ou naquela; e a conta do menor bando de cada um, para quem pergunta, com o corpo descansado e só atacando"""
+    import porta, tabelas_porta as TP
+    m = E['lugares'][mid]; Md = K.MOLDES.get(m.get('molde')) or {}; c = (m.get('niveis') or [{}])[0].get('cat', 0); lst = [e for e in (*(Md.get('ninho') or ()), *(Md.get('mora') or ()), *(Md.get('covil') or ())) if estado.especie(e)]
+    if m.get('molde') == 'covil': return 'Covil tem um dono só, e grande. Quem entrou por prata não voltou para contar.'
+    if isinstance(m.get('limpa'), dict) or not lst: return ''
+    # (a categoria do nível veste quem mora nele, como na sala: o goblin da mina Incomum é bem outro que o da mata)
+    ok = [e for e in lst if _esp(e)['cat'] <= c] or sorted(lst, key=lambda e: _esp(e)['cat'])[:1]; L = []
+    for e in ok[:TP.MORA_CONTAS]:
+        n = max(1, _esp(e)['bando'][0]); r = porta.conta_curta(E, pid, bichos.bando(e, estado.sorte_fixa(E, f'porta|bando|{e}'), n=n, cat=max(c, _esp(e)['cat']))); L.append(caca._nome(e, n) + (f" (só você: vence {r[0]} em 100 e morre em {r[1]})" if r else ''))
+    return f"Em lugar assim costuma morar {_e(L)}{'; mais fundo, coisa pior' if len(m.get('niveis') or ()) > 1 else ''}. São muitas salas, e no fundo há um chefe."
+
+
 def ver(E, pid):
     """as linhas da masmorra para esta pessoa: a descida aberta (onde, a luz, o tempo, o alarme, o grupo, o mapa visto, o que se faz daqui), ou as masmorras vizinhas"""
     p = E['gente'][pid]; L = []
@@ -1714,7 +1745,8 @@ def ver(E, pid):
     for mid in masmorras(E, p['lugar']):
         m = E['lugares'][mid]; mp = ((p.get('marca') or {}).get('mapa') or {}).get(mid) or {}
         x = f"**{m['nome']}**, a {caca._bl(_longe(E, mid))}{__import__('catalogo').picada_diz(E, pid, mid, _longe(E, mid))} [`{mid}`]" + (f": {m['sobre']}" if m.get('sobre') else '') + (f" (o grupo já viu {estado.tantos(len(mp.get('salas') or []), 'sala')} dela)" if mp.get('salas') else '')
-        L.append(x.rstrip('.') + '.' + (f" Contam que foi limpa no Dia {m['limpa']['dia']}." if isinstance(m.get('limpa'), dict) else ''))
+        L.append(x.rstrip('.') + '.' + (f" Contam que foi limpa no Dia {m['limpa']['dia']}." if isinstance(m.get('limpa'), dict) else '')); c = costuma_morar(E, pid, mid)
+        if c: L.append('  ' + c)
     if L: L.append("`masmorra.py descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,ID] [luz=tocha|feitiço|nada] [quem_luz=ID]` (a tocha arde um bloco; a loja a vende)")
     return [_txt(x) for x in L]
 

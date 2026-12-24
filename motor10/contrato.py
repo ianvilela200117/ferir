@@ -279,9 +279,14 @@ def _papel_diz(q, sem=None):
     pap = q.get('papel') or sem; return R.PAPEL_ELA.get(pap, pap) if gente._dela(q) else pap
 
 
+def _onde_diz(E, eu, k):
+    """(o jogador de guerra) o contratado que ficou noutra vila: a mesa dizia "a seu soldo" como se ele estivesse ali; e, ao lado de quem paga, com que palavra se leva"""
+    a, b = E['gente'][k]['lugar'], E['gente'][eu]['lugar']; return f" · leva-se com `com={k}`" if a == b else f" · ficou {estado.em(E, a)}"
+
+
 def _linhas(E, eu, teto=None):
     """as linhas do contrato: com `teto` (a MESA), uma linha só com os primeiros; sem ele (`contrato.py ver`), uma por pessoa"""
-    L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])})" for k in _a_soldo(E, eu)]
+    L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])}){_onde_diz(E, eu, k)}" for k in _a_soldo(E, eu)]
     ks = lista(E, eu)
     if ks and teto: L.append('**Quem se contrata aqui** (`caca.py contrata ID dias=N`' + para_descer(E, eu) + (f'; todos os {len(ks)}: `contrato.py ver`' if len(ks) > teto else '') + '): ' + ' · '.join(_curta(E, eu, k) for k in ks[:teto]))
     elif ks:

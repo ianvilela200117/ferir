@@ -147,7 +147,7 @@ def mesa(E):
         L += ['', '## Aqui'] + _so_o_que_vale(E, _aqui(E))      # (a equipe, acertos) a refeição, só a quem tem fome; a comida da carga, só a quem a leva
         for linhas in _modulos(E, 'mesa'): L += [''] + linhas      # cada módulo do mundo põe na mesa a sua parte (o mercado, a oficina, a caça)
     L += ['', '## Perguntas abertas']
-    L += lista_perguntas(t) or ['(nenhuma: o turno precisa abrir pelo menos duas antes de fechar)']
+    L += lista_perguntas(t, E) or ['(nenhuma: o turno precisa abrir pelo menos duas antes de fechar)']
     if t['respondidas']: L += ['', '**Respondido neste turno (cumprir antes de fechar):** ' + ' · '.join(f"{_titulo(r)} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]      # (o Dia 310: a MESA cresceu) da pergunta, o título: inteira, ela já foi lida e respondida
     L += ['', '## SÓ O MESTRE']
     oc = [r for r in t['dados'] if r['oculto']]             # (o Dia 310: a MESA cresceu) das ocultas do turno, as últimas por inteiro; as de antes, numa linha só: o que se rolou, a conta e se passou
@@ -193,7 +193,9 @@ def numera(t):
     return t['perguntas']
 
 
-def lista_perguntas(t): return [f"{q['n']}. {q['texto']}  " + ' · '.join(f"**{k})** {v}" for k, v in q['opcoes'].items()) for q in numera(t)]        # as perguntas abertas, cada uma com o número dela
+def lista_perguntas(t, E=None):
+    """as perguntas abertas, cada uma com o número dela. (o jogador de guerra) Com E, a do pedido da caixa diz a chance de agora: a linha da caixa dizia 72% e a pergunta, aberta de manhã, ainda dizia 64%"""
+    return [f"{q['n']}. {q['texto']}  " + ' · '.join(f"**{k})** {v}" for k, v in (__import__('caixa').de_agora(E, q) if E and q.get('caixa') else q['opcoes']).items()) for q in numera(t)]
 
 
 def pergunta(E, texto, opcoes):
@@ -270,7 +272,7 @@ def retomar_perguntas(E):
     if not os.path.exists(arq): return 'não há RETOMAR.md para refazer'
     txt = open(arq, encoding='utf-8').read(); i = txt.find('## PERGUNTAS ABERTAS'); j = txt.find('## SÓ O MESTRE', i + 1)
     if i < 0 or j < 0: return 'o RETOMAR.md não tem as seções PERGUNTAS ABERTAS e SÓ O MESTRE: nada foi trocado'
-    open(arq, 'w', encoding='utf-8').write(txt[:i] + '\n'.join(['## PERGUNTAS ABERTAS'] + lista_perguntas(E['turno'])) + '\n\n' + txt[j:])
+    open(arq, 'w', encoding='utf-8').write(txt[:i] + '\n'.join(['## PERGUNTAS ABERTAS'] + lista_perguntas(E['turno'], E)) + '\n\n' + txt[j:])
     return 'RETOMAR.md: a lista das perguntas abertas saiu de novo'
 
 
@@ -378,7 +380,7 @@ def fecha(E, resumo, parado=False, git=False):
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
     L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E), lid=(E['gente'].get(estado.eu(E)) or {}).get('lugar'))
-    L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t)
+    L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t, E)
     ocultas = [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- {n}" for n in t['notas']]
     houve = any(e.get('tipo') == 'entrada' for e in evs)    # a entrada de uma etapa rodou NESTE turno (o mundo novo do gera.py já nasce com ela: as coletoras dele são o gerador a fazer o mundo, e o primeiro RETOMAR falava de uma entrada que não houve)
     ocultas += [f"- Dia {e['dia']}, {M.BLOCOS[e['bloco']]}: {e.get('texto') or e['tipo']} (evento #{e.get('id', '?')}, do {'gerador' if e['tipo'] == 'gera' else 'Mestre'}: fora dos fatos)" for e in evs if secreto(e) and not (houve and da_entrada(e)) and not (not t.get('evento0') and e['tipo'] == 'gera')]
