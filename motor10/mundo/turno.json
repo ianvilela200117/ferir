@@ -1,37 +1,29 @@
 {
- "n": 98,
+ "n": 99,
  "aberto": {
-  "dia": 326,
-  "bloco": 2
+  "dia": 329,
+  "bloco": 0
  },
- "evento0": 26121,
+ "evento0": 26354,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "E agora, em Várzea Brava? (22 de prata; cama e comida de graça na casa de Eulália)",
+   "texto": "[cx0005] Irania pede ajuda para achar Constança, que mora ao lado: saiu para a Charneca dos Sinos e não voltou (prazo: Dia 332; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "juntar prata para um malho Incomum: a matéria custa 99, 97% de sair Incomum; jornal na oficina, 6 de prata por dia, uns 13 dias, e cada bloco treina a mão da forja (80 de 150 para Treinado)",
-    "b": "forjar já um elmo de malha Incomum para você: 21 de prata de matéria, 3 blocos, 97% de sair Incomum",
-    "c": "seguir o fio do mestre Urka: Ermida Verde, 4 blocos de estrada por Ponte da Cruz"
-   }
+    "a": "aceitar, por 16 de prata (no Dia 329, 70%)",
+    "b": "aceitar sem cobrar: Irania não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0005"
   },
   {
    "n": 2,
-   "texto": "Jorelada, a taverneira, paga 12 de prata por 4 de madeira colhida no mato (até o Dia 335), na Charneca dos Sinos, a 2 blocos",
+   "texto": "Depois de Irania: o malho Incomum ou o mestre Urka primeiro? (16 de prata; a matéria do malho custa hoje 102)",
    "opcoes": {
-    "a": "vai buscar antes de tudo: uns 2 dias, 99% de achar por bloco",
-    "b": "não vai"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "Nível 7: 1 ponto, em qualquer atributo",
-   "opcoes": {
-    "a": "Inteligência (59 para 60): sobe já +1 na MATÉRIA da forja",
-    "b": "Vigor (80 para 81): vida; na forja ainda não muda número",
-    "c": "Força (70 para 71): caminho para bater mais forte; na forja ainda não muda número"
+    "a": "o malho: jornal na oficina, 6 de prata por dia, uns 15 dias (uns 12, se cobrar de Irania); a mão da forja vai de 84 a uns 110 de 150; depois Ermida Verde, com ele na mão",
+    "b": "Urka já: 4 blocos de estrada por Ponte da Cruz, com o malho Comum; o jornal fica para a volta"
    }
   }
  ],

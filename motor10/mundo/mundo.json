@@ -4014,9 +4014,9 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 134,
-  "noticia": 294,
-  "caixa": 4
+  "missao": 135,
+  "noticia": 296,
+  "caixa": 5
  },
  "frentes": {
   "f01": {
@@ -5095,7 +5095,7 @@
    "paga": 16,
    "prazo": 344,
    "frente": null,
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "nynena",
    "desde": 323,
    "cat": 0,
@@ -5105,8 +5105,8 @@
    "onde": "varzea_brava",
    "prazo": 335,
    "frente": null,
-   "estado": "aberta",
-   "quem": null,
+   "estado": "cumprida",
+   "quem": "eu_3",
    "desde": 323,
    "perto": true,
    "para": "eu_3",
@@ -5118,7 +5118,8 @@
    "cat": 0,
    "ermo": "charneca_dos_sinos",
    "porque": "o telhado não aguenta outra chuva",
-   "colhe": true
+   "colhe": true,
+   "ev0": 26121
   },
   "m0131": {
    "onde": "castro_branco",
@@ -5204,85 +5205,31 @@
     0.72,
     0.01
    ]
+  },
+  "m0135": {
+   "onde": "varzea_brava",
+   "prazo": 337,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 327,
+   "perto": true,
+   "para": "eu_3",
+   "de": "orlando",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "o trigo verde está deitado, e não foi o vento",
+   "briga": [
+    0.72,
+    0.01
+   ]
   }
  },
  "noticias": {
-  "n00215": {
-   "dia": 237,
-   "onde": "coval_do_vento",
-   "texto": "Drastum cumpriu a missão de Coval do Vento: matar 3 javalis no Souto das Águas",
-   "peso": 1,
-   "tags": [
-    "missão"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     237,
-     0
-    ],
-    "varzea_da_nevoa": [
-     238,
-     1
-    ],
-    "castro_real": [
-     238,
-     1
-    ],
-    "vale_do_corvo": [
-     239,
-     2
-    ],
-    "penha_das_rosas": [
-     239,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     239,
-     2
-    ],
-    "castro_branco": [
-     239,
-     2
-    ],
-    "pedra_velha": [
-     240,
-     3
-    ],
-    "castro_do_sal": [
-     240,
-     3
-    ],
-    "souto_negro": [
-     241,
-     4
-    ],
-    "varzea_brava": [
-     241,
-     4
-    ],
-    "pedra_verde": [
-     241,
-     4
-    ],
-    "ponte_da_cruz": [
-     242,
-     5
-    ],
-    "ribeira_do_lobo": [
-     242,
-     5
-    ],
-    "ermida_verde": [
-     243,
-     6
-    ],
-    "pinhal_do_ferro": [
-     243,
-     6
-    ]
-   },
-   "janela": false
-  },
   "n00216": {
    "dia": 239,
    "onde": "pedra_velha",
@@ -10674,6 +10621,22 @@
     "pinhal_do_ferro": [
      326,
      3
+    ],
+    "varzea_da_nevoa": [
+     327,
+     4
+    ],
+    "coval_do_vento": [
+     327,
+     4
+    ],
+    "vale_do_corvo": [
+     328,
+     5
+    ],
+    "penha_das_rosas": [
+     328,
+     5
     ]
    },
    "janela": false
@@ -10730,6 +10693,26 @@
     "ribeira_do_lobo": [
      326,
      3
+    ],
+    "varzea_da_nevoa": [
+     327,
+     4
+    ],
+    "coval_do_vento": [
+     327,
+     4
+    ],
+    "pinhal_do_ferro": [
+     327,
+     4
+    ],
+    "vale_do_corvo": [
+     328,
+     5
+    ],
+    "penha_das_rosas": [
+     328,
+     5
     ]
    },
    "janela": false
@@ -10771,6 +10754,34 @@
     "castro_branco": [
      326,
      3
+    ],
+    "pedra_velha": [
+     327,
+     4
+    ],
+    "castro_do_sal": [
+     327,
+     4
+    ],
+    "souto_negro": [
+     328,
+     5
+    ],
+    "varzea_brava": [
+     328,
+     5
+    ],
+    "pedra_verde": [
+     328,
+     5
+    ],
+    "ponte_da_cruz": [
+     329,
+     6
+    ],
+    "ribeira_do_lobo": [
+     329,
+     6
     ]
    },
    "janela": false
@@ -10831,6 +10842,22 @@
     "castro_real": [
      326,
      3
+    ],
+    "varzea_da_nevoa": [
+     327,
+     4
+    ],
+    "coval_do_vento": [
+     327,
+     4
+    ],
+    "vale_do_corvo": [
+     328,
+     5
+    ],
+    "penha_das_rosas": [
+     328,
+     5
     ]
    },
    "janela": false
@@ -10899,6 +10926,14 @@
     "pinhal_do_ferro": [
      326,
      3
+    ],
+    "vale_do_corvo": [
+     327,
+     4
+    ],
+    "penha_das_rosas": [
+     327,
+     4
     ]
    },
    "janela": false
@@ -10915,6 +10950,42 @@
     "ponte_da_cruz": [
      326,
      0
+    ],
+    "ermida_verde": [
+     327,
+     1
+    ],
+    "pedra_verde": [
+     327,
+     1
+    ],
+    "varzea_brava": [
+     327,
+     1
+    ],
+    "souto_negro": [
+     327,
+     1
+    ],
+    "ribeira_do_lobo": [
+     328,
+     2
+    ],
+    "castro_do_sal": [
+     328,
+     2
+    ],
+    "pedra_velha": [
+     328,
+     2
+    ],
+    "pinhal_do_ferro": [
+     329,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     329,
+     3
     ]
    },
    "janela": false
@@ -10931,6 +11002,126 @@
     "pedra_velha": [
      326,
      0
+    ],
+    "souto_negro": [
+     327,
+     1
+    ],
+    "castro_do_sal": [
+     327,
+     1
+    ],
+    "varzea_brava": [
+     327,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     327,
+     1
+    ],
+    "ponte_da_cruz": [
+     328,
+     2
+    ],
+    "pedra_verde": [
+     328,
+     2
+    ],
+    "castro_branco": [
+     328,
+     2
+    ],
+    "castro_real": [
+     328,
+     2
+    ],
+    "ermida_verde": [
+     329,
+     3
+    ],
+    "ribeira_do_lobo": [
+     329,
+     3
+    ],
+    "varzea_da_nevoa": [
+     329,
+     3
+    ],
+    "coval_do_vento": [
+     329,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00295": {
+   "dia": 327,
+   "onde": "pinhal_do_ferro",
+   "texto": "Nynena cumpriu a missão de Pinhal do Ferro: matar 3 javalis nos Baldios de Pinhal do Ferro",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "pinhal_do_ferro": [
+     327,
+     0
+    ],
+    "ribeira_do_lobo": [
+     328,
+     1
+    ],
+    "pedra_verde": [
+     329,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00296": {
+   "dia": 327,
+   "onde": "varzea_brava",
+   "texto": "Ferroem cumpriu a missão de Várzea Brava: colher no mato 4 de madeira Comum para Jorelada",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     327,
+     0
+    ],
+    "ponte_da_cruz": [
+     328,
+     1
+    ],
+    "pedra_velha": [
+     328,
+     1
+    ],
+    "souto_negro": [
+     328,
+     1
+    ],
+    "pedra_verde": [
+     328,
+     1
+    ],
+    "ermida_verde": [
+     329,
+     2
+    ],
+    "castro_do_sal": [
+     329,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     329,
+     2
+    ],
+    "ribeira_do_lobo": [
+     329,
+     2
     ]
    },
    "janela": false
@@ -11648,6 +11839,25 @@
    "motivo": "nível 12, luta de feitiço; dizem que luta limpo; a sua chance, medida: 40%",
    "desde": 320,
    "fim": "b"
+  },
+  "cx0005": {
+   "de": "irania",
+   "pede": "ajuda para achar Constança, que mora ao lado: saiu para a Charneca dos Sinos e não voltou",
+   "prazo": 332,
+   "opcoes": {
+    "a": "aceitar, por 16 de prata (no Dia 329, 70%)",
+    "b": "aceitar sem cobrar: Irania não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 335; no Dia 329, `porta.py faz`, Percepção, 70% (com `calma` no fim, 80%); cada dia que passa fica mais difícil",
+   "desde": 329,
+   "fim": null
   }
  }
 }

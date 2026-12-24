@@ -1,5 +1,5 @@
 {
- "seq": 1168,
+ "seq": 1169,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -23308,7 +23308,7 @@
     "metal:0": 1
    },
    "id": "i1149",
-   "uso": "veste"
+   "uso": null
   },
   "i1150": {
    "tipo": "arma",
@@ -23835,8 +23835,45 @@
    },
    "id": "i1168",
    "uso": null
+  },
+  "i1169": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "elmo de malha Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "robusta"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 328: Ferroem forjou em Várzea Brava (a soma: 159; a obra era de matéria Incomum); a Incomum é o teto desta obra (a régua para em 2): faltaram 1 para a Rara (160) (com o prumo 1, contam 0): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 328: o fogo deu à peça o efeito: Robusta: resistência à carga +4 (metade na coragem) e fôlego máximo +2 (no sorteio)",
+    "Dia 328: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_3",
+   "dia": 328,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 1
+   },
+   "id": "i1169",
+   "uso": "veste"
   }
  },
- "oseq": 66,
+ "oseq": 67,
  "obras": {}
 }
