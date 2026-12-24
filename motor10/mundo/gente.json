@@ -137,6 +137,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "teima": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -263,6 +271,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "brado": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "feiticos": [
@@ -409,6 +425,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "lanca_luz": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -1047,6 +1071,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "ferro_brasa": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "memoria": [
@@ -1220,6 +1252,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "tranco": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -2401,6 +2441,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "empurrao": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -2693,6 +2741,14 @@
     "classe": true
    },
    "areia_olhos": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "ameaca_surda": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -3083,6 +3139,14 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corte_brasa": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -3277,6 +3341,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "guarda_ponta": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -3442,6 +3514,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "gancho": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -3600,6 +3680,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "esquenta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "feiticos": [
@@ -3733,6 +3821,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "teima": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "feiticos": [
@@ -4322,6 +4418,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "palavra_firme": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -4718,6 +4822,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "pele_ferro": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -4841,7 +4953,8 @@
    "limpar",
    "desfazer",
    "ver-através",
-   "rajada"
+   "rajada",
+   "bola-de-fogo"
   ],
   "tradicao": "arcano",
   "idade": 21,
@@ -5153,6 +5266,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "muro_pontas": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -5353,6 +5474,14 @@
     "classe": true
    },
    "agarrao": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "tranco": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -5924,6 +6053,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "tempera_certa": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -6983,6 +7120,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "martelo_volta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -7379,6 +7524,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "ameaca_surda": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -8825,6 +8978,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "flecha_prende": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -9575,6 +9736,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "passo_fantasma": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -9794,6 +9963,14 @@
     "classe": true
    },
    "carvao_vivo": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "ferro_brasa": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -10169,6 +10346,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "trunfos": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "classe": {
@@ -10272,6 +10457,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "tiro_firme": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -10931,6 +11124,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "danca_laminas": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -11141,6 +11342,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "golpe_quebra": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -11567,6 +11776,14 @@
     "classe": true
    },
    "duas_setas": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "chuva_setas": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -13069,6 +13286,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "tiro_certo": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -13524,6 +13749,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "brado": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -14167,6 +14400,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "sanha": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -14414,6 +14655,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "palavra_firme": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -14970,6 +15219,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "flecha_brasa": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -15384,6 +15641,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "trunfos": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -15873,6 +16138,14 @@
     "classe": true
    },
    "bote_tocaia": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "tiro_andando": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -17016,6 +17289,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "estanca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "feiticos": [
@@ -17166,6 +17447,14 @@
     "classe": true
    },
    "bote_tocaia": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "colher_jeito": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -17338,6 +17627,14 @@
     "classe": true
    },
    "ombrada": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "varrer_terra": {
     "grau": 2,
     "marcas": 30,
     "origem": "mestre",
@@ -17968,6 +18265,14 @@
     "desde": 310,
     "dia_grau": null,
     "feitos": []
+   },
+   "lamina_vento": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -18423,6 +18728,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "estocada_longa": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -18773,6 +19086,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "golpe_quebra": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "feiticos": [
@@ -25728,6 +26049,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "trovao_malho": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -25838,6 +26167,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "giro_malho": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -26346,6 +26683,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "golpe_terra": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "vicios": [
@@ -26842,6 +27187,14 @@
    "ajoelha": {
     "grau": 2,
     "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "colher_jeito": {
+    "grau": 1,
+    "marcas": 10,
     "origem": "mestre",
     "desde": 310,
     "dia_grau": null,
@@ -27542,6 +27895,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "esquenta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   }
  },
@@ -28210,6 +28571,14 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   },
+   "estanca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
    }
   }
  },
@@ -28851,7 +29220,8 @@
    "sombra",
    "fio-de-cabelo",
    "sonho-emprestado",
-   "sanguessuga"
+   "sanguessuga",
+   "ler"
   ],
   "tradicao": "pacto",
   "divida": 2,
@@ -28877,6 +29247,14 @@
    "cobranca": {
     "grau": 2,
     "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "arco_aco": {
+    "grau": 1,
+    "marcas": 10,
     "origem": "mestre",
     "desde": 310,
     "dia_grau": null,
@@ -29068,7 +29446,8 @@
    "unha-da-noite",
    "mordaça",
    "sono",
-   "sonho-emprestado"
+   "sonho-emprestado",
+   "nó"
   ],
   "tradicao": "pacto",
   "divida": 2,
@@ -29102,6 +29481,14 @@
    "cobranca": {
     "grau": 2,
     "marcas": 30,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "ciclone": {
+    "grau": 1,
+    "marcas": 10,
     "origem": "mestre",
     "desde": 310,
     "dia_grau": null,
