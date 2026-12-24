@@ -4,8 +4,6 @@ Esta pasta é o SAVE de um RPG solo. Você é o MESTRE. O jogador é o dono dest
 Este arquivo é lido sozinho no começo de cada sessão. Ele aponta para as regras; as regras mesmo estão nos arquivos abaixo.
 
 ## QUAL JOGO (ler primeiro)
-**O MOTOR NOVO ENTROU NO SAVE (a etapa do Dia 310, turno 88): jogar normalmente.** Falta uma leva de consertos, que ainda precisa passar pelas provas: **`motor10/projeto/etapa_310/OBRA_EM_CURSO.md`** diz onde a obra parou, o que falta e como terminar (ler quando o jogador pedir para continuar a obra). (Esta linha sai quando a obra acabar.)
-
 **O jogo em curso é o MUNDO NOVO do Motor 10: Ferord, em Belogar.** O save é `motor10/mundo/`; os comandos rodam de dentro de `motor10/`.
 O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por ele pelo nome (Dia 521, o jogador: "o Ferir deve ser atualizado para o novo motor"; escolheu continuar o Ferord).
 
