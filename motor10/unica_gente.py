@@ -2281,7 +2281,7 @@ def _desafio_fora(E, pid, k, n, alvo=None, **x):
     if aceita: ef.append(_poe(pid, 'duelo', dict(com=alvo, ate_dia=_dia(E) + 1)))
     else: ef += ([['pessoa', alvo, 'fama', 'soma', max(n['fama_recusa'], -fb)]] if fb > 0 else []) + _noticia(E, lid, f"{b['nome']} recusou o desafio de {p['nome']}, diante de todos", 2, ('luta',), quem=alvo)
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid, alvo], texto=f"{p['nome']} desafia {b['nome']} {estado.em(E, lid)}")
-    return f"{p['nome']} chama {b['nome']} pelo nome. " + (f"{b['nome']} ACEITA: o duelo é hoje ou amanhã (abra a luta com `ato.py luta`); se {p['nome']} perder, {b['nome']} leva 10 da fama dele." if aceita else f"{b['nome']} RECUSA: perde {min(-n['fama_recusa'], max(0, fb))} de fama, e a praça conta.")
+    return f"{p['nome']} chama {b['nome']} pelo nome. " + (f"{b['nome']} ACEITA: o duelo é hoje ou amanhã (`ato.py duelo {b['nome']}`); se {p['nome']} perder, {b['nome']} leva até 10 da fama de quem o chamou." if aceita else f"{b['nome']} RECUSA: perde {min(-n['fama_recusa'], max(0, fb))} de fama, e a praça conta.")
 
 
 def _brecha_opcao(E, x, letra, eu):

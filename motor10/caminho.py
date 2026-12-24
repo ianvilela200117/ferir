@@ -123,7 +123,7 @@ def partido(E, pid, k, elo):
         c = de(par(x), X.ENSAIOS_DITOS)
         if falta(c) < falta(melhor[1]): melhor = (par(x), c)
         if not falta(c): break
-    return melhor[0], melhor[1], falta(melhor[1]) <= X.ELO_FOLGA / 2
+    return melhor[0], melhor[1], falta(melhor[1]) <= X.ELO_FOLGA / 5      # (dois pontos, e não cinco: a carta dizia 20% num elo que promete de 25 a 45)
 
 
 def mede(E, pid, k, m, elo):
@@ -351,6 +351,7 @@ def _chama(E, pid, m, c, f):
 
 def _combina(m, x): return dict(piso=x, partido=None) if m['luta'] else dict(piso=None, partido=x)      # o partido fica combinado no dia do pedido
 def _serve(E, m, k): return bool(k and _vivo(E, k) and not estado.fora(E, k) and (m.get('falhou') or {}).get(k, 0) < X.ELO_VEZES and (not m['luta'] or _arma(E, k)))
+def conta_com(E, pid, k): m = _m(E, pid); return bool(m and m['fase'] in ('caixa', 'prova') and k in (m.get('contra'), m.get('rival')))      # (duelo.fecha) ele veio para a prova da classe, e ela ainda não se fez
 def ocupa(E, pid): m = _m(E, pid); return bool(m and m.get('luta') and m['fase'] in ('caixa', 'prova'))      # (duelo.virada) com a prova da classe em aberto, ninguém mais o desafia
 
 

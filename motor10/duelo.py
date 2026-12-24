@@ -9,7 +9,7 @@ feito grande (a dureza para em 2; na missão da classe, em 3). Quem assiste apre
   python3 ato.py duelo NOME                         abre o duelo marcado com ele; ou, uma vez a cada 28 dias em cada lugar, VOCÊ desafia (sem aposta: só pela fama)
   python3 ato.py duelo NOME aposta=40               ... por 40 de prata de cada lado
   python3 ato.py duelo NOME aposta=ITEM             ... a sua peça contra uma dele que valha perto disso (ou contra o que ela vale, em prata)
-  python3 ato.py duelo NOME aposta=tecnica          ... a arma que você tem na mão contra o jeito da técnica dele (vencida, o `habilidade.py copia` abre sem ter de vê-la três vezes)
+  python3 ato.py duelo NOME aposta=tecnica          ... a arma (ou o foco) que você tem na mão contra o jeito da técnica dele (vencida, o `habilidade.py copia` abre sem ter de vê-la três vezes)
   python3 ato.py duelo NOME [aposta=...] chance     só a conta: a chance, a aposta, o que ele acha; nada acontece
   Depois a luta corre como toda luta (`ato.py luta roda ARQ "Nome: ordem"`). Se ele não segura a mão, ela para: `Nome: parar` ou `Nome: seguir`.
   python3 duelo.py entrada                          SÓ O MESTRE: põe a frente num save que já passou pela entrada da etapa
@@ -60,7 +60,7 @@ def cai(S, e):
     if e.get('vidros'): L._parte_vidro(S, e)
     e['estado'] = 'caido'; e['pv'] = min(e['pv'], 0); e['morte'] = [3, 0]
     if S.get('magia') and e.get('canaliza'): L.magia.perde(S, e, 'sem teste')
-    L.diz(S, f"    ▼ {e['nome']} CAI, e o duelo acaba: ninguém bate em quem caiu"); L._para(S, e, f"{e['nome']} caiu"); L._fim(S)
+    L.diz(S, f"    ▼ {e['nome']} CAI" + (', com o duelo já acabado: acodem na hora' if d['fase'] == 'fim' else ', e o duelo acaba: ninguém bate em quem caiu')); L._para(S, e, f"{e['nome']} caiu"); L._fim(S)
     return True
 
 
@@ -108,7 +108,7 @@ def fim(S):
     else: p = a if fa else b
     v = _o_outro(S, p); como = {'pe': 'metade', 'caido': 'caiu'}.get(p['estado'], p['estado']); s = next((x for x in (v, p) if x['nome'] in d['solto']), None)
     if s and v['estado'] == 'pe' and p['estado'] == 'pe':
-        d.update(fase='pergunta', perdeu=p['nome'], como=como, passou=s['nome']); L.diz(S, f"  {_porque(S)}, e {s['nome']} NÃO PARA: não segura a mão"); L._para(S, _o_outro(S, s), pergunta(S))
+        d.update(fase='pergunta', perdeu=p['nome'], como=como, passou=s['nome']); L.diz(S, f"  {_porque(S)}, e {'' if s is p else s['nome'] + ' '}NÃO PARA: não segura a mão"); L._para(S, _o_outro(S, s), pergunta(S))
         return True
     return _acaba(S, v, p, como)
 
@@ -125,7 +125,7 @@ def _quem_segue(S): d = S['duelo']; return next(x for x in _par(S) if x['nome'] 
 def pergunta(S):
     """a pergunta do duelo parado, com as duas respostas e o que cada uma faz"""
     s = _quem_segue(S); o = _o_outro(S, s); venceu = S['duelo']['perdeu'] == s['nome']
-    return (f"{s['nome']} não segura a mão. {'Você já venceu pela regra' if venceu else 'Pela regra você já perdeu'}, e o próximo golpe já vem: `{o['nome']}: parar` (você baixa a arma: leva um último golpe, que fere mas não mata, seguram-no, e vale a regra) · "
+    return (f"{s['nome']} não segura a mão. {'Você já venceu pela regra' if venceu else 'Pela regra você já perdeu'}, e o próximo golpe já vem: `{o['nome']}: parar` (você baixa a arma: leva um último golpe, que fere mas não mata; seguram {s['nome']}, e vale a regra) · "
             f"`{o['nome']}: seguir` (daqui em diante é luta de verdade: pode morrer gente, e a aposta é de quem ficar de pé)")
 
 
@@ -153,7 +153,7 @@ def responde(S):
     p = L.por_nome(S, d['perdeu']); v = _o_outro(S, p); como = d['como']; d['fase'] = 'ultimo'; w = L.arma_de(S, s)
     L.diz(S, f"  {o['nome']} baixa a arma, e {s['nome']} ainda bate:")
     if s['estado'] == 'pe' and not s['sem_arma'] and (w['distancia'] or L.dist(s, o) <= max(1, w['alcance'])): L.golpe(S, s, o, w, livre='o golpe depois da hora')
-    else: L.diz(S, f"  {s['nome']} não alcança {o['nome']}: seguram-no a tempo")
+    else: L.diz(S, f"  {s['nome']} não alcança {o['nome']}: seguram {s['nome']} a tempo")
     d['fase'] = 'pergunta'; S['fila'] = []; return _acaba(S, v, p, como)
 
 
@@ -164,7 +164,7 @@ def quadro(S):
     """(luta.situacao) a linha do duelo no quadro"""
     d = S['duelo']; a, b = _par(S)
     if d['fase'] == 'serio': return 'ERA UM DUELO: agora é luta de verdade. Pode morrer gente, e a aposta é de quem ficar de pé.'
-    if d['fase'] == 'pergunta': return f"DUELO PARADO: {_porque(S)}, e {_quem_segue(S)['nome']} não segura a mão."
+    if d['fase'] == 'pergunta': return f"DUELO PARADO: {_porque(S)}, e {'' if _quem_segue(S)['nome'] == d['perdeu'] else _quem_segue(S)['nome'] + ' '}não segura a mão."
     if d.get('piso'): return f"DUELO a primeiro sangue, com partido: acaba quando {a['nome']} perde {diz_piso(_piso(S, a))} do PV (até {_limite(S, a)}), ou {b['nome']} perde {diz_piso(_piso(S, b))} (até {_limite(S, b)}), ou um dos dois cai, baixa a arma ou deixa a praça (quem sai perde). Ninguém morre."
     return f"DUELO a primeiro sangue: acaba quando um dos dois chega à metade do PV ({a['nome']} {_limite(S, a)}, {b['nome']} {_limite(S, b)}), cai, baixa a arma ou deixa a praça (quem sai perde). Ninguém morre."
 
@@ -264,6 +264,7 @@ def _ceu(E, S, pid): import ceu; ceu.no_ensaio(E, S, pid)      # a chuva que tir
 
 
 def _arma_na_mao(E, pid): return estado.pecas(E, pid)['arma']
+def _penhor(E, pid): p = estado.pecas(E, pid); return p['arma'] or p['foco']      # o que ele põe contra a técnica do outro: a arma da mão, ou o foco de quem só tem o foco nela (o mago de cajado ouvia que estava "sem arma", e a carta nunca lhe oferecia a letra)
 
 
 def tecnica_de(E, pid, k):
@@ -328,7 +329,7 @@ def _candidatos(E, pid):
     lid = E['gente'][pid]['lugar']; sal = regiao.saltos(E, lid); ja = _m(E, pid).get('quem') or []; out = []
     for k in sorted(E['gente']):
         q = E['gente'][k]
-        if k == pid or k in ja or not isinstance(q, dict) or q.get('estado') != 'vivo' or sal.get(q.get('lugar'), 99) > X.LONGE or not duela(E, k) or not _em_casa(E, k) or _do_personagem(E, pid, k): continue
+        if k == pid or k in ja or not isinstance(q, dict) or q.get('estado') != 'vivo' or (q.get('marca') or {}).get('duelo_casa') or sal.get(q.get('lugar'), 99) > X.LONGE or not duela(E, k) or not _em_casa(E, k) or _do_personagem(E, pid, k): continue
         s = sal[q['lugar']]
         if s and (q.get('papel') not in X.ANDAM or (q.get('marca') or {}).get('contrato')): continue
         out.append((s, k))
@@ -357,7 +358,7 @@ def chega(E, pid, com=None):
             if faixa[0] <= c <= faixa[1]: achados.append((c, k))
             if len(achados) >= X.ESCOLHE: break
     if not achados: return None
-    c, k = r.choice(achados); q = E['gente'][k]; n = _prata_justa(E, pid, k); tec = tecnica_de(E, pid, k); arma = _arma_na_mao(E, pid); ate = hoje + X.RESPOSTA + X.ESPERA; seg = 0 if forte else m.get('seguidas', 0)
+    c, k = r.choice(achados); q = E['gente'][k]; n = _prata_justa(E, pid, k); tec = tecnica_de(E, pid, k); arma = _penhor(E, pid); ate = hoje + X.RESPOSTA + X.ESPERA; seg = 0 if forte else m.get('seguidas', 0)
     base = dict(m, prox=hoje + (X.CADA if _nome_corre(E, pid) else X.DESCANSO), quem=((m.get('quem') or []) + [k])[-X.NAO_REPETE:], seguidas=seg)
     ab = dict(com=k, de='ele', lugar=lid, ate=ate); prata = dict(t='prata', n=n) if n else dict(t='nada')
     op = {'a': f"aceito, {'por ' + str(n) + ' de prata de cada lado' if n else 'só pela fama'}"}; ef = {'a': [_marca(pid, dict(ab, aposta=prata))]}
@@ -436,11 +437,11 @@ def _aposta_da_ordem(E, pid, k, txt, c):
     if str(txt).isdigit():
         n = int(txt); mx = int((q.get('moedas') or 0) * teto)
         if n > (p.get('moedas') or 0): sys.exit(f"você tem {p.get('moedas') or 0} de prata: não dá para apostar {n}. Nada mudou.")
-        if n > mx: sys.exit(f"{q['nome']} não põe {n} na mesa: contra você, aceita até {mx} de prata. Nada mudou.")
+        if n > mx: sys.exit((f"{q['nome']} não põe {n} na mesa: contra você, aceita até {mx} de prata" if mx else f"{q['nome']} não tem prata que ponha na mesa contra você") + '. Nada mudou.')
         return dict(t='prata', n=n)
     if txt in ('tecnica', 'técnica'):
-        a = _arma_na_mao(E, pid); h = tecnica_de(E, pid, k)
-        if not a: sys.exit(f"a aposta da técnica põe a arma da sua mão contra o jeito de {q['nome']}, e você está sem arma. Nada mudou.")
+        a = _penhor(E, pid); h = tecnica_de(E, pid, k)
+        if not a: sys.exit(f"a aposta da técnica põe a arma (ou o foco) da sua mão contra o jeito de {q['nome']}, e a sua mão está vazia. Nada mudou.")
         if estado._presa(E, a): sys.exit(f"{a['nome']} não sai da sua mão: não serve de aposta. Nada mudou.")
         if not h: import habilidade as HB; sys.exit((f"você não tem vaga para outra técnica (cabem {HB.vagas(p)} no nível {p['nivel']})" if HB.vagas_livres(p) < 1 else f"{q['nome']} não tem técnica que você possa colher") + '. Nada mudou.')
         return dict(t='tecnica', item=a['id'], k=h)
@@ -475,8 +476,9 @@ def abre(E, pid, k, a, c=None):
     marca(S, p['nome'], q['nome'], solto=[q['nome']] if solta else [], ids=[pid, k], aposta=ap, de=a['de'], **({'elo': a['elo']} if a.get('elo') else {}), **({'piso': {p['nome']: piso[0], q['nome']: piso[1]}} if piso else {})); luta.salva(S, alvo)
     cab = (f"O DUELO: {p['nome']} e {q['nome']}, a primeiro sangue, {estado.em(E, a['lugar'])}, diante de quem quiser ver.\n" + (f"É o {a['elo']}º elo do caminho da classe: quem vence leva o nome.\n" if a.get('elo') else f"A aposta: {diz_aposta(E, pid, k, ap)}.\n") + f"De {q['nome']}, {diz_mao(E, k)}.\n"
             f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, com o céu de agora e os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n")
-    return (cab + luta.situacao(dict(S, cabecalho=len(cab.encode()))) + "\n\n"      # (a equipe, leitura) a tela do celular conta o que já se escreveu em cima
-            f"Siga com `python3 ato.py luta roda {arq} \"{p['nome']}: atacar {q['nome']}\"` (sem ordem nova, vale a de antes).")
+    q_ = luta.situacao(dict(S, cabecalho=len(cab.encode())))      # (a equipe, leitura) a tela do celular conta o que já se escreveu em cima
+    import re; o = re.search(r'\nORDENS DE AGORA[^\n]*\n  `([^`]+)`', q_); o = o.group(1) if o else f"atacar {q['nome']}"      # (a primeira ordem da lista: ao mago dizia `atacar`, que era a pior delas)
+    return cab + q_ + f"\n\nSiga com `python3 ato.py luta roda {arq} \"{p['nome']}: {o}\"`, ou outra ordem da lista."
 
 
 def desafia(E, pid, nome, aposta=None, so_conta=False):
@@ -497,6 +499,8 @@ def desafia(E, pid, nome, aposta=None, so_conta=False):
         if falta: sys.exit(falta + f". Sem a aposta não há duelo (ele espera até o Dia {a['ate']}). Nada mudou.")
         if so_conta: return f"O duelo marcado com {q['nome']}: {diz_aposta(E, pid, k, a['aposta'])}; {diz_mao(E, k)}. A sua chance: {diz_chance(chance(E, pid, k, n=X.ENSAIOS_DITOS, piso=a.get('piso')))}. Abra com `ato.py duelo {q['nome']}`."
         return abre(E, pid, k, a)
+    import caixa
+    if any(x['de'] == k and 'duelo' in x['pede'] for _, x in caixa.abertos(E)): sys.exit(f"{q['nome']} já chamou você, e espera a resposta: `caixa.py ver`. Nada mudou.")      # (desafiado à parte, ele ia embora no dia seguinte, e a carta aceita depois virava falta)
     if not duela(E, k): sys.exit(f"{q['nome']} não vive de arma nem de feitiço de luta: não há honra nisso. Nada mudou.")
     if not _em_casa(E, k): sys.exit(f"{q['nome']} está de saída e não aceita duelo hoje. Nada mudou.")
     m = _m(E, pid); livre = (m.get('lugares') or {}).get(lid, 0)
@@ -526,7 +530,7 @@ def lista(E, pid):
     L.append(f"QUEM ACEITA UM DUELO {estado.em(E, lid).upper()}:" if sim else f"Ninguém {'mais ' if a and a['lugar'] == lid else ''}aceita um duelo seu {estado.em(E, lid)} hoje.") ; L += sim
     if nao: L.append('  Não aceitam (longe demais da sua força, para cima ou para baixo): ' + ', '.join(t for _, t in sorted(nao)[:X.LISTA_NAO]) + (f' e mais {len(nao) - X.LISTA_NAO}' if len(nao) > X.LISTA_NAO else ''))
     lv = (m.get('lugares') or {}).get(lid, 0)
-    if sim: L.append(f"  Você já desafiou alguém aqui: outro desafio seu, neste lugar, só no Dia {lv}." if lv > hoje else f"  Agora não dá: {por}. As chances acima são as de agora." if (por := _pronto(E, pid)) else '  Desafie com `ato.py duelo NOME`, e `aposta=40` (prata), `aposta=ITEM` (uma peça sua) ou `aposta=tecnica` (a sua arma contra o jeito dele); com `chance` no fim, só a conta, medida mais de perto.')
+    if sim: L.append(f"  Você já desafiou alguém aqui: outro desafio seu, neste lugar, só no Dia {lv}." if lv > hoje else f"  Agora não dá: {por}. As chances acima são as de agora." if (por := _pronto(E, pid)) else '  Desafie com `ato.py duelo NOME`, e `aposta=40` (prata), `aposta=ITEM` (uma peça sua) ou `aposta=tecnica` (a arma, ou o foco, da sua mão contra o jeito dele); com `chance` no fim, só a conta, medida mais de perto.')
     return '\n'.join(L + _conta_diz(m))
 
 
@@ -537,14 +541,15 @@ def _conta_diz(m):
 
 
 def _le_ordem(a):
-    """a ordem como o jogador a escreve: `NOME aposta=40`, `NOME aposta 40`, `NOME Aposta = 40`, `NOME 40 de prata`. (as opções, as palavras do nome)"""
+    """a ordem como o jogador a escreve: `NOME aposta=40`, `NOME aposta 40`, `NOME Aposta = 40`, `NOME 40 de prata`, `NOME tecnica`. (as opções, as palavras do nome)"""
     import re
     a = re.sub(r'\s*=\s*', '=', re.sub(r'(?i)\b(aposta)\s+(?=\S)(?!=)', r'\1=', ' '.join(a))).split(); op = {}; pos = []
     for x in a:
         if '=' in x: k, v = x.split('=', 1); op[k.lower()] = v.lower() if k.lower() == 'aposta' else v
         else: pos.append(x)
     while len(pos) > 1 and pos[-1].lower() in ('prata', 'de'): pos.pop()
-    if len(pos) > 1 and pos[-1].isdigit() and 'aposta' not in op: op['aposta'] = pos.pop()
+    if len(pos) > 1 and (pos[-1].isdigit() or pos[-1].lower() in ('tecnica', 'técnica')) and 'aposta' not in op: op['aposta'] = pos.pop().lower()
+    while len(pos) > 1 and pos[-1].lower() == 'por': pos.pop()
     return op, pos
 
 
@@ -618,9 +623,11 @@ def fecha(E, S):
         if fl['estado'] == 'pe' and fv['nome'] in (fl.get('feriram') or []) and G[v]['estado'] == 'vivo':      # quem perdeu ficou de pé (parou na metade): a luta não o contou por vencido, e a experiência sai aqui, a mesma
             xp = NV.feito(E, v, [NV.nivel_vencido(fl, fv)], dons._caminho_luta(S, fv), 'o duelo')
             if xp and v == pid: L.append(NV.diz_subida(E, pid, xp))
+            elif v == pid: L += [y for y in [NV.sem_xp(E, G[pid], [NV.nivel_vencido(fl, fv)])] if y]
             ef += xp
+        elif v == pid and nl not in mortos and fv['nome'] not in (fl.get('feriram') or []): L.append('sem experiência: não foi você quem o feriu')
     elif ap['t'] != 'nada': L.append('ninguém venceu: a aposta volta a cada um')
-    if frouxo and (G[k].get('fama') or 0) + (X.FAMA_VENCE if v == k else 0) >= 1: ef.append(['pessoa', k, 'fama', 'soma', -min(-X.MAO_SOLTA_FAMA, (G[k].get('fama') or 0) + (X.FAMA_VENCE if v == k else 0))]); L.append(f"{G[k]['nome']} não parou na metade: a fama paga")
+    if frouxo and (G[k].get('fama') or 0) + (X.FAMA_VENCE if v == k else 0) >= 1: ef.append(['pessoa', k, 'fama', 'soma', -min(-X.MAO_SOLTA_FAMA, (G[k].get('fama') or 0) + (X.FAMA_VENCE if v == k else 0))]); L += [f"{G[k]['nome']} não parou na metade: a fama paga"] * (G[k]['estado'] == 'vivo')
     ef += gente.lembra(E, k, pid, 'aceitou o duelo e largou antes do primeiro golpe', X.OPINIAO['recusou']) if correu else gente.lembra(E, k, pid, 'mediu-se comigo de frente, e venceu' if v == pid else 'mediu-se comigo de frente, e perdeu de pé' if v == k else 'mediu-se comigo de frente', X.OPINIAO['venceu' if v == pid else 'perdeu']) if G[k]['estado'] == 'vivo' else []
     txt = (f"{nv} matou {mortos[0]} num duelo que passou da regra" if mortos and v and nl in mortos else f"{nv} venceu {nl} em duelo" + ('' if serio else ' a primeiro sangue') if v else f"{G[pid]['nome']} e {G[k]['nome']} mediram-se em duelo, e ninguém venceu")
     ef += noticias.nova(E, lid, txt, 1, ('duelo',), ja=ef, quem=v or pid)
@@ -628,7 +635,7 @@ def fecha(E, S):
         c = dict(m.get('conta') or {}); c['venceu' if v == pid else 'perdeu' if v == k else 'empate'] = c.get('venceu' if v == pid else 'perdeu' if v == k else 'empate', 0) + 1
         n = dict(m, conta=c, prox=max(m.get('prox') or 0, hoje + X.CADA), seguidas=(m.get('seguidas') or 0) + 1 if v == pid else 0 if v == k else m.get('seguidas') or 0, fim=((m.get('fim') or []) + [f"Dia {hoje}: {txt}"])[-3:]); ef.append(_poe(pid, n))
         if (_aberto(E, pid) or {}).get('com') == k: ef.append(_marca(pid, None))
-    if isinstance((G[k].get('marca') or {}).get('duelo_casa'), dict) and G[k]['estado'] == 'vivo': ef.append(['pessoa', k, 'marca.duelo_casa', 'poe', dict(G[k]['marca']['duelo_casa'], volta=hoje + 1)])
+    if isinstance((G[k].get('marca') or {}).get('duelo_casa'), dict) and G[k]['estado'] == 'vivo' and not __import__('caminho').conta_com(E, pid, k): ef.append(['pessoa', k, 'marca.duelo_casa', 'poe', dict(G[k]['marca']['duelo_casa'], volta=hoje + 1)])      # (quem veio de longe para a prova da classe fica até ela: ia embora no dia seguinte a um duelo qualquer, e o elo se perdia)
     estado.aplica(E, 'duelo', ef, onde=lid, quem=[x for x in (pid, k) if G[x]['estado'] == 'vivo'], texto=txt)
     olho, t = _quem_olhou(E, S, pid, k)
     if olho: estado.aplica(E, 'habilidade', [['pessoa', olho[0], 'habilidade', 'aprende', dict(chave=olho[1], origem='copia')]], onde=lid, quem=[olho[0]], texto=t); L.append(t)
