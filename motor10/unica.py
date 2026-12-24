@@ -293,6 +293,7 @@ def usa(E, pid, chave, **x):
     m = pode(E, pid, chave, **x)
     if m: sys.exit(m + '. Nada mudou.')
     o, g, n = _numeros_de(E, pid, chave, {}); f = feita(chave, 'fora')
+    if f is None: sys.exit(f"{o['nome']} não se usa por aqui: a ordem é {o['ordem']}. Nada mudou.")      # (o jogador de magia) a que só vale na luta, ou no comando de outro ofício, quebrava
     if not o.get('remate'): return f(E, pid, o['chave'], n, **x)
     import unica_gente; a = unica_gente.antes(E, pid, chave); return unica_gente.remate(E, pid, o, f(E, pid, o['chave'], n, **x), a, x)      # a do trio que pegou: o remate do terceiro caminho
 
