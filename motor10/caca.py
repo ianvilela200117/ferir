@@ -203,6 +203,12 @@ def chance(precisa): return min(1.0, sum(p for s, p in _SOMAS.items() if s >= pr
 def fuga_contra(esp): return T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + T.passivo(_E(esp)['atributos']['Agilidade'])      # o número de fugir desta espécie: a base e a Agilidade dela (quem não rola: metade do peso novo)
 
 
+def _fuga_chance(E, pid, esp):
+    """(o jogador de magia) a chance de escapar do bicho que vem atrás, pronta para a mesa"""
+    p = E['gente'][pid]; a = p['atributos']['Agilidade']
+    return T.chance_teste(fuga_contra(esp) - __import__('unica_gente').foge(E, pid) - T.bonus(a) - _soma(E, p, 'fuga'), a=a)
+
+
 def coleta_rende(bem, margem, ha):
     """quantas unidades um bloco de coleta rende, dada a margem do teste (o total menos o número) e o que há no ermo: passou, o da tabela (e só isso); falhou, nada"""
     return min(int(ha), K.COLETA[M.le_materia(bem)[0]]['rende']) if margem >= 0 else 0
@@ -635,7 +641,7 @@ def _le_encontro(E, pid, enc, restam):
         L.append(f"ESCOLHA: `caca.py atacar [inicio={'|'.join(inis)}]" + (f" [vantagem={'|'.join(K.VANTAGENS)}]" + (' (até duas, com vírgula)' if nv > 1 else '') if nv else '') + f"` · `caca.py deixar` ({'segue a procura: ' + _s(restam, 'resta', 'restam') + ' ' + _bl(restam) if restam > 0 else _s(n, 'deixa o bicho ir', 'deixa os bichos irem') + '; não resta bloco de procura: é a volta'}) · `caca.py fugir` (larga a caçada e volta)")
     else:
         L.append(f"ESCOLHA: `caca.py atacar` (a luta começa {K.INICIO_ACASO}; ninguém é surpreendido) · `caca.py deixar` (fica onde está: {_s(n, 'ele pode', 'eles podem')} investir, e aí a luta é a mesma) · "
-                 f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, a sua Agilidade, 2d20 + {T.atr_diz(E['gente'][pid]['atributos']['Agilidade'], _soma(E, E['gente'][pid], 'fuga'))}, contra {fuga_contra(esp) - __import__('unica_gente').foge(E, pid)}: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
+                 f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, a sua Agilidade, 2d20 + {T.atr_diz(E['gente'][pid]['atributos']['Agilidade'], _soma(E, E['gente'][pid], 'fuga'))} ({_fuga_chance(E, pid, esp):.0%}), contra {fuga_contra(esp) - __import__('unica_gente').foge(E, pid)}: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
     return L + __import__('unica_oficio').le_encontro(E, pid, enc)      # (a parte 10) o que as únicas leem nele, e o que se pode fazer com elas
 
 

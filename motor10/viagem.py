@@ -197,23 +197,27 @@ def _diz_enc(E, enc, so=False):
 
 def _fuga_conta(E, pid, v, enc):
     """(o jogador de guerra) a ordem de fugir na estrada com a conta e o preço ditos antes do dado (diante do bicho não se dizia nem o número)"""
-    return (f"`viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)}: "
+    return (f"`viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid, T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid))}, contra {T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)}: "
             f"passando, é a volta a {E['lugares'][v['sai']]['nome']}; falhando, a luta começa" + ('' if _nao_surpreende(E, pid) else ', e pega você desprevenido' if not v.get('com') else ', e pega vocês desprevenidos') + ')')
 
 
-def _fuga_diz(E, pid):
+def _fuga_diz(E, pid, contra=None):
     """a conta da fuga como a mesa a lê antes de rolar: os dados e o bônus da Agilidade, a pena do corpo, o pé que cresceu, o povo e a Astúcia por cima (as parcelas do fugir)"""
     import dons, tabelas_dons as TD, atributos, povos
     p = _p(E, pid); pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + getattr(povos, 'mod', lambda *a, **k: 0)(p, 'fuga')
     pe += __import__('nome_lamina').reconhece(E, p)          # (a equipe, nome) o título: −2 onde o nome já chegou
-    return T.atr_diz(p['atributos']['Agilidade'], corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia'))
+    a = p['atributos']['Agilidade']; mais = corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia'); diz = T.atr_diz(a, mais)
+    if contra is None: return diz
+    falta = contra - T.bonus(a) - mais                      # (o jogador de magia) a chance pronta: no telefone ninguém soma 2d20 + 3d6 de cabeça. Os dados são os do `fugir` (o 20 não rola de novo)
+    ch = sum(w / 400 for s, w in T.dados_dist(a).items() for i in range(1, 21) for j in range(1, 21) if i + j + s >= falta)
+    return f'{diz} ({ch:.0%})'
 
 
 def le(E, pid): return _le(E, pid) + __import__('ceu').no_encontro(E, pid)      # (a equipe, céu) o céu do bloco em que o bicho (ou o bando) apareceu: é nele que a luta vai ser
 def _le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
-    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
+    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid, T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid))}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         ar = [b['veste']['arma'][0] for b in _salteadores(E, pid, v, enc)]; ar = ', '.join(f"{ar.count(a)} de {a}" for a in dict.fromkeys(sorted(ar, key=lambda a: a == 'arco')))
