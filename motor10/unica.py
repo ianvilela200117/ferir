@@ -622,6 +622,9 @@ def main():
         import estado
         x = dict(y.split('=', 1) for y in a[2:] if '=' in y); E = estado.carrega(); pid = x.pop('quem', None) or estado.eu(E)
         if len(a) < 2: sys.exit('usa qual? `python3 unica.py ver` diz as suas')
+        if not U.hab(_base(a[1])):                              # (o jogador de magia) o nome da tela, ou a palavra da ordem, das que ele tem
+            dito = ' '.join(y for y in a[1:] if '=' not in y); minhas = [o['chave'] for o, *_ in de(E['gente'][pid], E) if o['quando'] != 'passiva']; k = _pelo_nome(dito)[0]
+            a[1] = k if k and U.hab(k) else next((q for q in minhas if q.split('_')[0] == dito), None) or sys.exit(f'não há a habilidade "{dito}"' + (f' (as suas: {", ".join(U.hab(_base(q))["nome"] for q in minhas)})' if minhas else ''))
         t = usa(E, pid, a[1], **x); estado.grava(E); print(t); return
     if c != 'ver': sys.exit(__doc__)
     if len(a) > 1 and not a[1].startswith('quem='):

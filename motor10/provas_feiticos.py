@@ -984,6 +984,16 @@ def fe11(n):
         if not c: Q[f'{molde}: onde ninguém ensina, a ficha o diz'] = 'aqui ninguém ensina o arcano' in L[0]; continue
         p['moedas'] = 100; p.setdefault('marca', {})['estudo'] = {c[1]: _quase(E, pid, c[1])}
         with pasta(E): r, t, D = est_(c[1], f'com={c[2]}'); Q[f"{molde}: e o comando dela ensina de verdade ({E['gente'][c[2]]['nome']}, {T.nome_feitico(c[1])}): ele entra no arcano, e a tela avisa que as outras se fecham"] = not r and c[1] in D['gente'][pid]['feiticos'] and D['gente'][pid].get('tradicao') == 'arcano' and 'ENTRA NO ARCANO' in t
+    # (o jogador de magia) o ermo do laço ensina de perto, como o santuário
+    E, pid = nascido('druida', 'a'); p = E['gente'][pid]; v = next(f for f, x in T.FEITICOS.items() if x['grau'] == 1 and x['de'] == 'verde' and f not in p['feiticos']); erm = p['laco']['ermo']
+    with pasta(E): r, t, D = est_(v, 'ermo'); Q['ao pé do ermo do laço, o druida estuda nele'] = not r and int(D['gente'][pid]['marca']['estudo'].get(v, 0)) == int((p['marca'].get('estudo') or {}).get(v, 0)) + 1
+    p['lugar'] = next(k for k, l in sorted(E['lugares'].items()) if l.get('tipo') not in ('ermo', 'estrada', 'masmorra') and erm not in (l.get('vizinhos') or []))
+    with pasta(E): r, t, D = est_(v, 'ermo'); Q['longe dele, não: a tela diz onde, e nada passa'] = 'está longe daqui' in (r or '') and D['relogio'] == E['relogio']
+    import unica, historia_publica; at = [o['chave'] for o, *_ in unica.de(E['gente'][pid], E) if o['quando'] != 'passiva']      # (o jogador de magia) a única pelo nome que a tela mostra
+    with pasta(E): r, t, D = comando('unica', 'usa', 'nada disso'); Q['a única que não existe: a tela diz as suas'] = 'não há a habilidade "nada disso"' in (r or '') and all(unica.U.hab(k)['nome'] in r for k in at)
+    for k in at:
+        with pasta(E): r, t, D = comando('unica', 'usa', *unica.U.hab(k)['nome'].split()); Q[f"a única pelo nome da tela ({unica.U.hab(k)['nome']})"] = 'não há a habilidade' not in (r or '') + t
+    Q['a crônica não chama Genoveva de sozinho'] = 'sozinho' not in historia_publica.limpa('Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro.')
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 

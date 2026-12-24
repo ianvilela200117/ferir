@@ -255,6 +255,10 @@ def _fonte(E, pid, f, t, fonte):
     if fonte == 'ermo':
         if t != 'verde': sys.exit('o ermo do laço ensina os feitiços do verde')
         if not laco_vale(E, p): sys.exit(f"{p['nome']} não tem laço com ermo nenhum (`magia_mundo.py laco ERMO`)")
+        e = p['laco']['ermo']; perto = lambda l: [x for x in l.get('vizinhos') or [] if (E['lugares'].get(x) or {}).get('tipo') == 'ermo']
+        if e not in perto(E['lugares'][p['lugar']]):                # (o jogador de magia) o mato do laço ensina de perto: estudava-se o verde numa taverna a dias dele
+            onde = next((l for k, l in sorted(E['lugares'].items()) if l.get('tipo') not in ('ermo', 'estrada', 'masmorra') and e in perto(l)), None); aqui = perto(E['lugares'][p['lugar']])
+            sys.exit(f"{E['lugares'][e]['nome']}, o ermo do laço, está longe daqui: ele ensina a quem está ao pé dele" + (f", em {onde['nome']}" if onde else '') + (f"; ou faça o laço com um ermo daqui (`magia_mundo.py laco {aqui[0]}`, 1 bloco)" if aqui else ''))
         return None
     sys.exit('diga de onde vem o estudo: com=PESSOA (quem ensina), escrito=ITEM, santuario (a fé) ou ermo (o verde)')
 
@@ -694,7 +698,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         if (b.get('marca') or {}).get('tratado_dia') == dia: sys.exit(f"{b['nome']} já foi tratado hoje: um tratamento por dia")
         tem = lambda x: (E['gente'][x].get('carga') or {}).get('remédio', 0) - remedios.get(x, 0)
         de = q if tem(q) >= 1 else pid if tem(pid) >= 1 else None
-        if de is None: sys.exit(f"tratar gasta 1 remédio, e nem {p['nome']} nem {b['nome']} levam (a loja vende; a botica faz)")
+        if de is None: sys.exit(f"tratar gasta 1 remédio, e {(p['nome'] + ' não leva nenhum') if p is b else f"nem {p['nome']} nem {b['nome']} levam"} (a loja vende; a botica faz)")
         remedios[de] = remedios.get(de, 0) + 1
         preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
         e_ = esq if i == 0 else dict(n=esq['n'] + 1, dias=habilidade.H.ESQUENTA_DIAS * min(habilidade.H.num('esquenta', 'pilha', habilidade.grau_de(habilidade._reg(E, pid, 'esquenta'))), esq['n'] + 1)) if habilidade._reg(E, pid, 'esquenta') else esq
