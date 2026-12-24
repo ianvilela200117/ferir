@@ -130,7 +130,7 @@ def ct2(n):
     R['a falha por pouco não dá surpresa a eles'] = CT.calado_ali(E, pid, 'eles', 'A', 1, fake(-2), L) is None and CT.calado_ali(E, pid, 'eles', 'A', 1, fake(-9), L) == 'A'
     # na rua: a falha é escrita, e a que foi por pouco não tem dono
     ts = []
-    for i in range(60):
+    for i in range(200):                                    # (cai por pouco em 8 de cada 100: com 60 a prova às vezes não via nenhuma)
         E, pid = mundo({'passo_manso': 3}); ts.append((quieto(unica_gente.escondido, E, pid), E['turno']['dados'][-1]))
     R['na rua, a falha por pouco'] = all(('pisa em falso' in t) == (-2 <= r['total'] - r['contra'] < 0) for t, r in ts) and any('pisa em falso' in t for t, r in ts)
     return _fim('CT2 O PASSO MANSO', R)

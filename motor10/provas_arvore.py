@@ -85,8 +85,9 @@ def ar1_ar3(N):
         out.append(f"  {ok(v <= 40)}  AR2 {A.ARVORES[arv]['nome'].upper()} CHEIA (a forquilha a, e o selo): {v:+.1f} (até +40)")
         seed += 13
         com = lambda: [lado('arvore', fam, nos, hb)]; acima = lambda: [lado('arma', fam, cat=R + 1)]
-        a = vence(acima, com, N // 2, seed); b = vence(com, acima, N - N // 2, seed + 7919); w = 100 * (a + (1 - b)) / 2
-        out.append(f"  {ok(w >= 55)}  AR3 O ITEM DECIDE ({fam}): a arma uma acima, sem árvore, contra a árvore cheia: vence {w:.0f}% (55% ou mais)")
+        n3 = max(N, 8000) if N >= 1000 else N      # (a Haste fica a pouco mais de 1 ponto da meta: com 1.000 lutas o erro é de 1,6, e a linha caía por acaso)
+        a = vence(acima, com, n3 // 2, seed); b = vence(com, acima, n3 - n3 // 2, seed + 7919); w = 100 * (a + (1 - b)) / 2
+        out.append(f"  {ok(w >= 55)}  AR3 O ITEM DECIDE ({fam}): a arma uma acima, sem árvore, contra a árvore cheia: vence {w:.1f}% (55% ou mais; {n3} lutas)")
     return out
 
 
