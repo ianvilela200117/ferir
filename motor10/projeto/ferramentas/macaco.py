@@ -16,7 +16,7 @@ os.makedirs(os.path.join(M, 'saidas'), exist_ok=True)
 with open(os.path.join(SAVE, 'eventos.jsonl'), encoding='utf-8') as f: ult = collections.deque(f, maxlen=1500)
 open(os.path.join(M, 'eventos.jsonl'), 'w', encoding='utf-8').writelines(ult)
 os.environ['MOTOR10_MUNDO'] = M; sys.dont_write_bytecode = True
-MODS = [x[:-3] for x in sorted(os.listdir('.')) if x.endswith('.py') and not x.startswith(('provas', 'estresse', 'vila_teste', 'gera'))]
+MODS = [x[:-3] for x in sorted(os.listdir('.')) if x.endswith('.py') and not x.startswith(('provas', 'zz', 'estresse', 'vila_teste', 'gera'))]
 for m in MODS:
     try:
         with contextlib.redirect_stdout(io.StringIO()): __import__(m)
