@@ -112,7 +112,7 @@ def _preve(X, nomes):
     """o próximo turno de cada um destes inimigos, votado: a luta anda na cópia, com as ordens que estão de pé, até todos terem agido uma vez; repete-se com outros dados, e conta-se o que cada um fez. (Rodar só o
     turno dele, como se ninguém mais se mexesse, errava uma vez em cinco: o seu também anda.) Devolve {nome: Counter de (que, em quem, o quê)}"""
     L = _lt(); b = pickle.dumps(X, -1); votos = {nm: collections.Counter() for nm in nomes}; era = L._decide
-    for i in range(TL.LE_ENSAIOS):
+    for i in range(max(TL.LE_ENSAIOS_PISO, min(TL.LE_ENSAIOS, TL.LE_TURNOS // max(1, len(L.de_pe(X)))))):
         Y = pickle.loads(b); L.semente(TL.SEMENTE + 5000 + i); faltam = {e['nome']: e for e in Y['L'] if e['nome'] in votos}; acs = []
         def olha(S, g, pagou): ac = era(S, g, pagou); acs.append((g, ac)); return ac
         L._decide = olha

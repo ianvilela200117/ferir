@@ -13,7 +13,8 @@ Esta página não importa nada.
 LE_CASAS = 4                # daqui para longe só lê quem tem bom olho
 LE_PERCEPCAO = 60           # este é o bom olho
 LE_ESCURO = 1               # no escuro (de quem não vê nele) e na névoa do feitiço, só quem está colado (na neblina do céu, mais rala, as quatro de sempre)
-LE_ENSAIOS = 48             # quantas vezes se ensaia o turno que vem deles: diz-se o mais votado
+LE_ENSAIOS = 48             # quantas vezes se ensaia o turno que vem deles: diz-se o mais votado ...
+LE_TURNOS, LE_ENSAIOS_PISO = 384, 24      # ... e na luta de mais de 8, menos (tantos turnos ao todo), nunca abaixo do piso: a parada custa o mesmo na luta de dois e na de dezesseis
 LE_CERTO = 0.7              # em quem: só se diz o nome se é o mesmo em tantas das vezes; senão, "em um de vocês"
 LE_LINHAS = 5               # quantas coisas diferentes a linha diz: o resto vira "e mais N"
 # o ato que pesa no turno dele: (um só, mais de um). {a}: em quem · {q}: o quê
