@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nascer em Belogar</title>
+<meta name="claude:search" content="Montador de personagem de um RPG solo de fantasia. A pessoa toca no povo, no berço, na build, na inclinação e no veio da habilidade única, escreve o nome, e a página monta o código da resposta para copiar. Página escura, verde de maré e brasa, feita para celular. Também: ficha de criação, criador de personagem.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2224;--card:#113236;--alto:#17444a;--ink:#eef7f1;--fraco:#a9ccc4;--mare:#7fe3cd;--brasa:#ff6f4d;--fio:#26595f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,h3{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,9vw,60px)}h2{font-size:clamp(30px,7vw,42px)}h3{font-size:25px}
+p{margin:0}
+header{position:relative;min-height:420px;overflow:hidden;background:#06181c}
+header svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%}
+header div{position:relative;padding:34px max(5vw,16px) 0;max-width:1240px;width:100%;margin:auto}
+header p{max-width:36em;margin-top:8px;font-size:18px}
+section{padding:34px max(5vw,16px) 6px;max-width:1240px;margin:auto}
+section>p{color:var(--fraco);max-width:44em;margin:6px 0 16px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+label.c{display:block;position:relative;background:var(--card);border-radius:14px;padding:15px 16px 16px;cursor:pointer;border:2px solid transparent}
+label.c input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+label.c:has(:checked){background:var(--alto);border-color:var(--brasa)}
+label.c:has(:focus-visible),summary:focus-visible,button:focus-visible,input[type=text]:focus-visible{outline:3px solid var(--mare);outline-offset:2px}
+.c p{margin-top:7px;font-size:16px}
+.mais b{color:var(--mare)}.menos b{color:#ffb39f}
+.peq{color:var(--fraco);font-size:15px!important}
+details{background:#0e2b2e;border-radius:16px;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;padding:15px 44px 15px 16px;position:relative;border-radius:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:20px;top:24px;width:10px;height:10px;border:solid var(--mare);border-width:0 3px 3px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(225deg);top:30px}
+details[data-sim] summary{box-shadow:inset 0 0 0 2px var(--brasa)}
+summary p{color:var(--fraco);font-size:16px;margin-top:3px}
+details>.g{padding:2px 12px 14px}
+details label.c{background:var(--card)}
+.un{background:#0a2224;border-radius:10px;padding:10px 12px;margin-top:10px}
+.un b{color:var(--mare)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+button{font:700 16px/1.2 "Alegreya Sans",system-ui,sans-serif;min-height:44px;border:0;border-radius:22px;padding:0 18px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--mare);color:#06201f}
+.g.mini{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.mini label.c{padding:11px 14px}.mini h3{font-size:21px}.mini p{font-size:15px;color:var(--fraco);margin-top:2px}
+input[type=text]{width:100%;max-width:420px;min-height:48px;font:500 18px "Alegreya Sans",system-ui,sans-serif;border:2px solid var(--fio);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px}
+#barra{position:fixed;left:0;right:0;bottom:0;background:var(--brasa);color:#1d0a04;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px))}
+#barra>div{max-width:1160px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#cod{font:800 21px/1.2 "Alegreya Sans",system-ui,sans-serif;overflow-wrap:anywhere;user-select:all}
+#falta{font-size:15px;font-weight:500;line-height:1.3}
+#copia{background:#1d0a04;color:#fff;flex:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="60 0 700 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06181c"/><stop offset="1" stop-color="#1c6068"/></linearGradient><linearGradient id="luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3cd" stop-opacity="0"/><stop offset="1" stop-color="#7fe3cd" stop-opacity=".75"/></linearGradient></defs>
+<rect width="800" height="400" fill="url(#ceu)"/>
+<circle cx="560" cy="42" r="25" fill="#eef7f1"/><circle cx="550" cy="37" r="22" fill="#0a272c"/>
+<g fill="#eef7f1"><circle cx="250" cy="178" r="1.6"/><circle cx="352" cy="190" r="1.4"/><circle cx="468" cy="176" r="1.8"/><circle cx="540" cy="196" r="1.4"/><circle cx="586" cy="168" r="1.6"/><circle cx="664" cy="184" r="1.8"/><circle cx="726" cy="160" r="1.4"/><circle cx="118" cy="190" r="1.6"/></g>
+<path d="M0 300 C120 250 210 282 310 258 C420 232 520 286 640 252 C710 234 760 248 800 240 V400 H0Z" fill="#144a50"/>
+<g fill="url(#luz)"><path d="M182 196 h26 l8 146 h-42z"/><path d="M286 170 h34 l10 180 h-54z"/><path d="M398 206 h24 l8 134 h-40z"/></g>
+<path d="M0 350 C140 316 250 340 390 326 C540 310 660 340 800 312 V400 H0Z" fill="#0f373c"/>
+<g fill="#08201f"><path d="M173 366 l7 -52 q16 -14 30 2 l6 50z"/><path d="M270 374 l10 -76 q22 -18 42 4 l8 72z"/><path d="M386 362 l6 -44 q16 -12 28 2 l6 42z"/></g>
+<g stroke="#7fe3cd" stroke-width="4" fill="none" stroke-linecap="round"><path d="M192 358 l4 -16 -6 -11 6 -13"/><path d="M297 366 l6 -23 -9 -16 9 -22"/><path d="M405 355 l4 -14 -5 -9 5 -9"/></g>
+<g transform="translate(-34 66)"><g fill="#07191a"><path d="M520 300 v-44 l26 -24 26 24 v44z"/><path d="M572 300 v-34 l34 -26 34 26 v34z"/><path d="M640 300 v-62 l14 -30 14 30 v62z"/><path d="M668 300 v-36 l28 -22 28 22 v36z"/></g>
+<g fill="#ff6f4d"><rect x="538" y="268" width="11" height="14"/><rect x="598" y="272" width="12" height="13"/><rect x="650" y="250" width="8" height="14"/><rect x="690" y="272" width="11" height="12"/></g></g>
+<path d="M0 380 C160 356 300 378 450 364 C600 352 700 372 800 360 V401 H0Z" fill="#0a2224"/>
+</svg>
+<div><h1>Nascer em Belogar</h1><p>Toque no que você quer ser. O código da resposta se monta embaixo: copie e mande no chat, com o nome.</p></div>
+</header>
+<main>
+<section id="s-povo"><h2>Que povo?</h2><p>Cada um é o melhor numa coisa e o pior noutra. No caminho forte o talento nasce quase sempre bom; no contra, quase sempre ruim.</p><div class="g" id="povos"></div></section>
+<section id="s-berco"><h2>Que berço e que build?</h2><p>O berço é a casa onde você cresce. Cada um tem três builds, com a arma, as técnicas de luta e uma classe com a habilidade que só ela tem.</p><div class="chips" id="filtro"></div><div id="bercos"></div></section>
+<section id="s-inc"><h2>Que inclinação?</h2><p>O caminho em que o talento tem mais chance de nascer bom. Vale qualquer um, mesmo longe da sua build.</p><div class="g mini" id="incs"></div></section>
+<section id="s-inc2" hidden><h2>E a segunda inclinação?</h2><p>Só o humano tem. Ela vale como caminho forte, melhor até que a primeira.</p><div class="g mini" id="incs2"></div></section>
+<section id="s-veio"><h2>Em que veio nasce a sua única?</h2><p>É o jeito de usar a habilidade que só a sua classe tem. À escolha: sem resposta, ela nasce como a de todo mundo.</p><div class="g" id="veios"></div></section>
+<section id="s-nome"><h2>E o nome?</h2><p>O personagem passa a se chamar assim em todo o reino.</p><input type="text" id="nome" maxlength="40" autocomplete="off" aria-label="O nome do personagem" placeholder="Escreva o nome"></section>
+</main>
+<div id="barra"><div><div><div id="cod" aria-live="polite"></div><div id="falta"></div></div><button id="copia" type="button">Copiar</button></div></div>
+<script>
+{
+const D=/*DADOS*/null;
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),M=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const F={todas:/./,fio:/espada|adaga|montante|machado/,haste:/lança|alabarda/,peso:/martelo|malho|maça/,tiro:/arco|besta/,magia:/magia|varinha|cajado|talismã/};
+const N={todas:'Todas',fio:'Lâmina',haste:'Lança e alabarda',peso:'Martelo e maça',tiro:'Arco',magia:'Magia'};
+let st={},fil='todas';
+try{st=JSON.parse(localStorage.getItem('belogar-nascer')||'{}')||{}}catch(x){}
+const lado=s=>{const i=s.indexOf(':');return i<0?e(s):`<b>${e(M(s.slice(0,i).toLowerCase()))}:</b> ${e(s.slice(i+1).trim())}`};
+const caixa=(g,v,h)=>`<label class="c"><input type="radio" name="${g}" value="${v}">${h}</label>`;
+$('povos').innerHTML=D.povos.map(p=>caixa('povo',p.l,`<h3>${e(M(p.n))}</h3><p>${e(M(p.frase))}</p><p class="mais">${lado(p.mais)}</p><p class="menos">${lado(p.menos)}</p><p class="peq">Atributos: ${e(p.atr)}. ${e(p.resto)}</p>`)).join('');
+$('bercos').innerHTML=D.bercos.map(b=>`<details data-b="${b.l}"><summary><h3>${e(M(b.fam))}</h3><p>${e(M(b.oque))}. Leva ${e(b.prata)}. Na luta, começa ${e(b.luta)}.</p></summary><div class="g">${b.builds.map(x=>caixa('build',b.l+x.l,`<h3>${e(x.n)}</h3><p>${e(M(x.arma))}: ${e(x.quem)}.${x.oficio?' <b>De ofício: na luta, a mais fraca das três.</b>':''}</p>${x.tec.map(t=>`<p><b>${e(t.n)}</b>: ${e(t.f)}</p>`).join('')}<div class="un"><p style="margin:0"><b>${e(M(x.un))}</b>, só do ${e(x.classe)}: ${e(x.uf)}.</p></div><p class="menos"><b>Contra:</b> ${e(x.contra)}${x.fraq?'; '+e(x.fraq):''}.</p>${x.muda?`<p class="peq">Muda o que o berço leva: ${e(x.muda)}.</p>`:''}`)).join('')}</div></details>`).join('');
+const inc=(g,a)=>a.map(i=>caixa(g,i.l,`<h3>${e(M(i.n))}</h3><p>${e(M(i.o))}</p>`)).join('');
+$('incs').innerHTML=inc('inc',D.inclinacoes);
+$('incs2').innerHTML=inc('inc2',D.inclinacoes.concat({l:'r',n:'nenhuma',o:'só a primeira'}));
+$('veios').innerHTML=D.veios.map(v=>caixa('veio',v.l,`<p style="margin:0" class="mais">${lado(v.t)}</p>`)).join('');
+const pinta=()=>{
+ for(const k of['povo','build','inc','inc2','veio']){const r=st[k]&&document.querySelector(`input[name=${k}][value="${st[k]}"]`);document.querySelectorAll(`input[name=${k}]`).forEach(x=>x.checked=x===r)}
+ $('s-inc2').hidden=st.povo!=='a';
+ document.querySelectorAll('details').forEach(d=>d.toggleAttribute('data-sim',!!st.build&&d.dataset.b===st.build[0]));
+ const n=D.num,p=[],f=[],hum=st.povo==='a';
+ st.povo?p.push(n.povo+st.povo):f.push('o povo');
+ st.build?p.push(n.berco+st.build[0]):f.push('o berço e a build');
+ st.inc?p.push(n.inclinacao+st.inc):f.push('a inclinação');
+ if(st.build)p.push(n.build+st.build[1]);
+ if(hum)st.inc2?p.push(n.inclinacao2+st.inc2):f.push('a segunda inclinação');
+ if(st.veio)p.push(n.veio+st.veio);
+ const nome=(st.nome||'').trim();if(!nome)f.push('o nome');
+ $('cod').textContent=(p.join('.')||'Toque para começar')+(nome?' · '+nome:'');
+ $('falta').textContent=f.length?'Falta: '+f.join(', '):'Pronto para mandar no chat';
+ try{localStorage.setItem('belogar-nascer',JSON.stringify(st))}catch(x){}
+};
+const filtra=()=>{
+ $('filtro').innerHTML=Object.keys(F).map(k=>`<button type="button" data-f="${k}" aria-pressed="${k===fil}">${N[k]}</button>`).join('');
+ D.bercos.forEach((b,i)=>{const d=document.querySelectorAll('details')[i];let q=0;b.builds.forEach((x,j)=>{const ok=fil==='magia'?!!x.magia:F[fil].test(x.arma);d.querySelectorAll('label')[j].hidden=!ok;q+=ok});d.hidden=!q;if(fil!=='todas')d.open=!!q});
+};
+document.addEventListener('change',x=>{const t=x.target;if(t.type==='radio'){st[t.name]=t.value;pinta()}});
+$('nome').addEventListener('input',x=>{st.nome=x.target.value;pinta()});
+$('filtro').addEventListener('click',x=>{const b=x.target.closest('button');if(b){fil=b.dataset.f;if(fil==='todas')document.querySelectorAll('details').forEach((d,i)=>d.open=d.hasAttribute('data-sim')||!i);filtra()}});
+$('copia').addEventListener('click',async()=>{const t=$('cod').textContent;try{await navigator.clipboard.writeText(t);$('copia').textContent='Copiado'}catch(x){const r=document.createRange();r.selectNodeContents($('cod'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copia').textContent='Selecionado'}setTimeout(()=>$('copia').textContent='Copiar',1800)});
+const comeca=d=>{if(d&&d.st)st=d.st;$('nome').value=st.nome||'';document.querySelectorAll('details').forEach((d,i)=>d.open=st.build?d.dataset.b===st.build[0]:!i);filtra();pinta()};
+window.claude?.hot?.snapshot(()=>({st}));
+window.claude?.hot?.ready?window.claude.hot.ready(comeca):comeca(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
