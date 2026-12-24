@@ -49,7 +49,7 @@ def efeitos_entrada(E):
     """[(tipo, efeitos, texto, lugar)] da entrada (etapa310.FRENTES). Recusa rodar duas vezes"""
     if vale(E): sys.exit('os mestres das técnicas de antes já estão neste mundo: a entrada não roda duas vezes')
     q = quem_sabe(E); ef = [['pessoa', i, 'habilidade', 'aprende', dict(chave=k, origem='mestre', grau=g)] for i, (k, g) in sorted(q.items())]
-    return [('entrada', [['mundo', 'oculto', MARCO, 'poe', E['relogio']['dia']]], 'as técnicas de antes voltam a ter quem as ensine', None)] + ([('entrada', ef, f'{len(q)} pessoas do mundo sabem e ensinam as técnicas de antes', None)] if ef else [])
+    return [('mestre', [['mundo', 'oculto', MARCO, 'poe', E['relogio']['dia']]], 'as técnicas de antes voltam a ter quem as ensine (segredo do Mestre: descobre-se na boca do lugar)', None)] + ([('mestre', ef, f'{len(q)} pessoas do mundo sabem e ensinam as técnicas de antes (segredo do Mestre)', None)] if ef else [])
 
 
 def entra(E):

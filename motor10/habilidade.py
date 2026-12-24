@@ -18,6 +18,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 habilidade.py mao                      a linha 🛠️ do turno (as suas habilidades: grau, marcas, a de luta, a pilha da cena)
   python3 habilidade.py esquece CHAVE            esquece uma habilidade (a vaga volta; as marcas dela se perdem)
   python3 habilidade.py sobe                     confere a subida de grau (o fim do ato já confere sozinho)
+  python3 habilidade.py ensina                   todos os que ensinam aqui, com o que cada um ensina (a mesa mostra três)
   python3 habilidade.py ensina PID CHAVE [blocos=N]   o mestre (PID), no mesmo lugar, ensina: uma jornada de treino juntos (2 blocos; 6, 10 ou 20 ao todo, pelo teto dela),
                                                  de graça a quem ele estima, ou pelo salário dele por bloco; no último bloco, ela nasce
   python3 habilidade.py estuda ITEM              estuda o escrito com a técnica (os blocos do livro), ou o caderno de um legado (30 blocos)
@@ -1642,7 +1643,7 @@ def ensina(E, pid, mestre, k, blocos=None):
             + (f". {frase}." if fim else '.') + (f' PAROU: {pq}' if pq else ''))
 
 
-def mestres(E):
+def mestres(E, todos=False):
     """(a etapa do Dia 310) QUEM ENSINA O QUÊ NESTE LUGAR, numa linha da MESA: só o que o personagem ainda não tem e que serve à arma ou à mão dele (a arma primeiro); de graça a quem o mestre estima, ou por
     quanto o bloco; com o teto de gente e de técnicas (ENSINA_MESA), e quantos mais há"""
     import estado
@@ -1659,14 +1660,14 @@ def mestres(E):
         if ks: quem.append(((not serve(ks[0])) + sem_mao(ks[0]), o, q, ks))
     if not quem: return []
     pede = lambda o, k: (c := ensino_conta(E, pid, o, k)) and (c[1] or (10 ** 9 if c[0] else 0)); quem = sorted(((x[0], pede(x[1], x[3][0]), *x[1:]) for x in quem), key=lambda x: x[:3])      # (a equipe, novas) dos que lhe servem igual, primeiro quem ensina de graça, depois o mais barato, e por último quem não o ensina: num lugar de muitos mestres a linha só mostra três
-    n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []; ja = set()
+    n, t = (999, 99) if todos else (H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']); L = []; ja = set()      # (a conferência) `habilidade.py ensina`, sozinho, diz todos: a mesa dizia "e mais 12" e nada os mostrava
     for _, _, o, q, ks in quem:
-        ks = [k for k in ks if k not in ja]                 # (a equipe, novas) a técnica que outro daqui já ensina por menos não se repete
+        ks = [k for k in ks if todos or k not in ja]        # (a equipe, novas) a técnica que outro daqui já ensina por menos não se repete
         if not ks or len(L) >= n: continue
         ja.update(ks[:t]); nao, preco, bl = ensino_conta(E, pid, o, ks[0])
         diz = lambda k: (c := __import__('tabelas_build').curta(k)) and ': ' + c      # (a equipe, novas) o que ela faz, em duas ou três palavras: quem lê escolhe
         L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k}{diz(k)})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
-    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - len(L)}' if len(quem) > len(L) else '')]
+    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ('\n  ' if todos else ' · ').join(['', *L] if todos else L) + (f' · e mais {len(quem) - len(L)} (`habilidade.py ensina`)' if len(quem) > len(L) else '')]
 
 
 def licao(E, pid, k, como):
@@ -2114,6 +2115,7 @@ if __name__ == '__main__':
     elif pos[0] == 'esquece' and len(pos) == 2: out = esquece(E, pid, pos[1])
     elif pos[0] == 'copia' and len(pos) == 3 and pos[2] == 'chance' and op.get('de'): print(copia_chance(E, pid, pos[1], op['de'])); sys.exit()
     elif pos[0] == 'copia' and len(pos) == 2 and op.get('de'): out = copia(E, pid, pos[1], op['de'])
+    elif pos == ['ensina']: out = '\n'.join(mestres(E, todos=True)) or 'Ninguém aqui ensina técnica que sirva à sua mão e que você já não saiba.'
     elif pos[0] == 'ensina' and len(pos) == 3: out = ensina(E, pid, pos[1], pos[2], op.get('blocos'))
     elif pos[0] == 'ferro' and len(pos) == 2: out = ferro(E, pid, pos[1])
     elif pos[0] == 'licao' and len(pos) == 3: out = licao(E, pid, pos[1], pos[2])

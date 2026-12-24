@@ -145,7 +145,7 @@ def orfaos(E):
         else: sem.append(f)
     if not sabe: sys.exit('nenhum feitiço está sem quem o ensine' if not sem else f"ninguém vivo tem mão para ensinar: {', '.join(_nf(f) for f in sem)}. Nada mudou.")
     ditos = [f"{E['gente'][k]['nome']} ({estado.em(E, E['gente'][k]['lugar'])}): {', '.join(_nf(f) for f in L)}" for k, L in sorted(sabe.items())]
-    estado.aplica(E, 'mestre', [['pessoa', k, 'feitico', 'aprende', f] for k, L in sorted(sabe.items()) for f in L], texto='os feitiços que ninguém ensinava voltam a ter quem os ensine')
+    estado.aplica(E, 'mestre', [['pessoa', k, 'feitico', 'aprende', f] for k, L in sorted(sabe.items()) for f in L], texto='os feitiços que ninguém ensinava voltam a ter quem os ensine (segredo do Mestre)')
     return 'SÓ O MESTRE: aprenderam, e agora ensinam: ' + '; '.join(ditos) + (f". Sem mão que os alcance: {', '.join(_nf(f) for f in sem)}" if sem else '')
 
 

@@ -405,11 +405,11 @@ def nv6(n):
     # o ensino, pela porta de sempre: aprende, e a ordem aparece na luta
     E, pid = PB.nascido('guarda', 'a'); k = 'carvao_vivo'; m = next(x for x in _ensinam(E, k) if E['gente'][x].get('lugar') in E['lugares']); p = E['gente'][pid]; p['lugar'] = E['gente'][m]['lugar']; p['moedas'] = 4000; p['atributos'] = {x: 60 for x in p['atributos']}; p['marca'].pop('viagem', None)
     if HB.vagas_livres(p) < 1: p['habilidades'].pop(next(x for x in p['habilidades'] if H.HABILIDADES[x].get('arte')))
-    mesa = HB.mestres(E); D['a MESA do lugar diz quem ensina técnica nova, numa linha, também a quem não tem a mão do ofício'] = len(mesa) == 1 and any(f'({x}: {TB.curta(x)})' in mesa[0] for x in NOVAS) and HB.mao_no(p, k) < 1
+    mesa = HB.mestres(E); D['a MESA do lugar diz quem ensina técnica nova, numa linha, também a quem não tem a mão do ofício'] = len(mesa) == 1 and 'habilidade.py ensina' in mesa[0] and any(f'({x}: {TB.curta(x)})' in HB.mestres(E, todos=True)[0] for x in NOVAS) and HB.mao_no(p, k) < 1
     F = copy.deepcopy(E); q = F['gente'][pid]; aqui = sorted(x for x, o in F['gente'].items() if x != pid and o.get('estado') == 'vivo' and o.get('lugar') == q['lugar'] and not o.get('rival') and not estado.fora(F, x)); caro, graca = aqui[0], aqui[-1]
     for x in aqui: F['gente'][x].update(habilidades={}, memoria=[dict(de=pid, o_que='x', peso=3, dia=1)] if x == graca else [], marca={}); F['gente'][x].pop('povo', None)      # num lugar de muitos mestres a linha mostra três: o de graça vem na frente do que cobra, e a mesma técnica não se repete
     for x in (caro, graca): estado.aplica(F, 'mestre', [['pessoa', x, 'habilidade', 'aprende', dict(chave='arco_aco', origem='mestre', grau=2)]], texto='prova')
-    mf = (HB.mestres(F) or [''])[0]; D[f'dois ensinam a mesma: a MESA diz o de graça, uma vez, e que há mais um ({mf[45:150]})'] = mf.count('arco_aco') == 1 and f'[{graca}]' in mf and f'[{caro}]' not in mf and 'de graça' in mf and mf.endswith('e mais 1')
+    mf = (HB.mestres(F) or [''])[0]; D[f'dois ensinam a mesma: a MESA diz o de graça, uma vez, e que há mais um ({mf[45:150]})'] = mf.count('arco_aco') == 1 and f'[{graca}]' in mf and f'[{caro}]' not in mf and 'de graça' in mf and mf.endswith('e mais 1 (`habilidade.py ensina`)')
     fr = ''
     for _ in range(60):
         p = E['gente'][pid]                                 # (o estado troca a pessoa inteira a cada evento)
