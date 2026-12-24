@@ -668,14 +668,19 @@ def _do_fundo(E, q):
     return (dons.TD.VOLTOU_ARMADILHA if 'voltou_fundo' in dons.feitos(E['gente'][q]) else 0) + __import__('nome_lamina').armadilha(E, q)      # (a equipe, nome) a alcunha da masmorra que vale: +2
 
 
+def _oculta(o_que):
+    """(a equipe, sombra) a linha das rolagens ocultas de quem olha a sala: UMA, haja o que houver escondido, e sem o número. Uma linha por coisa escondida contava quantas havia: o jogador lia
+    "não acha nada" depois de duas rolagens e sabia que ali havia duas coisas (e, sem linha nenhuma, que não havia nada)"""
+    return f"rolagem oculta ({o_que})"
+
+
 def _de_passagem(E, pid, d, sid, onde, L):
-    """quem vai na frente olha, de graça, ao entrar na sala (o chão) ou ao chegar à porta (6 mais difícil; oculta). Devolve [(índice, armadilha)] das achadas agora"""
+    """quem vai na frente olha, de graça, ao entrar na sala (o chão) ou ao chegar à porta (6 mais difícil; oculta, e sem linha na tela: ela só diz o que ele viu, que uma linha a cada armadilha não vista a denunciava). Devolve [(índice, armadilha)] das achadas agora"""
     f = _frente(E, pid, d); mh = _manha(); achou = []; arms = json.loads(json.dumps(_sala(E, sid).get('armadilhas') or []))
     if not _ve(E, pid, d, f): return []
     for i, a in enumerate(arms):
         if a.get('achada') is not None or a.get('feita') is not None or a.get('onde', 'chão') != onde: continue
         r = mh.testa(E, f, 'achar', cat=a['cat'], o_que=f"ver de passagem o que há {_em(E, sid)}", oculto=True, mais=K.PASSAGEM + _do_fundo(E, f), pedra=na_pedra(E, sid))
-        L.append(teste.diz(E, r))
         if r['passou']: arms[i]['achada'] = E['relogio']['dia']; achou.append((i, arms[i]))
     if achou:
         estado.aplica(E, EVENTO, [['lugar', sid, 'armadilhas', 'poe', arms]] + _mapa_ef(E, pid, d, armadilhas=[f"{sid}#{i}" for i, _ in achou]), onde=sid, quem=[f],
@@ -946,13 +951,14 @@ def procurar(E, pid, quem=None):
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não procura nada (é preciso luz, ou ver no escuro)")
     l = _sala(E, sid); arms = json.loads(json.dumps(l.get('armadilhas') or [])); segs = json.loads(json.dumps(l.get('segredos') or [])); L = []; achou = []; ef = []
     if R_ := __import__('sombra').gesto(E, pid, d, q, L, ef, f"procurar {_em(E, sid)}", K.CUSTO['procurar']): return R_      # (a equipe, sombra) escondido: o gesto antes; falhou, eles acordam
+    L.append(_oculta(f"procurar {_em(E, sid)}"))
     for i, a in enumerate(arms):
         if a.get('achada') is not None or a.get('feita') is not None: continue
-        r = mh.testa(E, q, 'achar', cat=a['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, mais=_do_fundo(E, q), pedra=na_pedra(E, sid)); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or [])
+        r = mh.testa(E, q, 'achar', cat=a['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, mais=_do_fundo(E, q), pedra=na_pedra(E, sid)); ef += list(r.get('efeitos') or [])
         if r['passou']: arms[i]['achada'] = E['relogio']['dia']; achou.append(f"{_arm_nome(a)} {_arm_onde(E, sid, a)}")
     novas = []
     for x in list(segs):
-        r = mh.testa(E, q, 'achar', cat=x['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, pedra=na_pedra(E, sid)); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or [])
+        r = mh.testa(E, q, 'achar', cat=x['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, pedra=na_pedra(E, sid)); ef += list(r.get('efeitos') or [])
         if r['passou'] and x.get('para') in E['lugares']: segs.remove(x); novas.append(x['para']); achou.append(f"uma passagem escondida ({x['para']})")
     ef += __import__('improviso').procurou(E, q)            # (a equipe, céu) o improviso vale esta procura, haja ou não o que achar
     if arms != (l.get('armadilhas') or []): ef.append(['lugar', sid, 'armadilhas', 'poe', arms])
@@ -1024,7 +1030,9 @@ def abrir(E, pid, alvo, como=None, quem=None):
         if gs: L.append('A arma de arrombar sente o golpe (perde 1).')
     if abriu:
         if alvo == 'guardado': ef.append(['lugar', sid, 'guardado', 'poe', dict(_sala(E, sid)['guardado'], aberto=True)])
-        else: ef.append(['lugar', mid, f'portas.{chave_alvo}', 'poe', dict(porta(E, sid, alvo), estado='arrombada' if como == 'força' else 'aberta')])
+        else:
+            ef.append(['lugar', mid, f'portas.{chave_alvo}', 'poe', dict(porta(E, sid, alvo), estado='arrombada' if como == 'força' else 'aberta')])
+            if como not in ('chave', 'mão'): L.append(f"{_cap(nome)} {'cede' if como == 'força' else 'se abre'}: `masmorra.py {'contornar' if __import__('sombra').escondido(d) else 'ir'} {alvo}`.")      # (a equipe, sombra) antes, só o "PASSA" do dado
     elif como != 'força': L.append(f"{_pn(E, q)} não abre {nome}.")
     else: L.append(f"{_cap(nome)} aguenta.")
     d['lances'] = d.get('lances', 0) + K.CUSTO['tenta']
@@ -1418,9 +1426,11 @@ def acerta(E, pid):
     if not vivo: R.update(fase='morto', texto='\n'.join(_txt(x) for x in L + [f"{p['nome']} morreu {_em(E, onde)}. A descida acaba aqui (quem ia junto sai sozinho: cena do Mestre)."])); return R
     if not campo:
         fora = descida(E['gente'][pid])['sala'] == sid == E['lugares'][mid].get('entrada')      # (a equipe, sombra) na entrada não há sala atrás: quem larga a luta ali sai da masmorra (antes, o grupo ficava de pé na escada com quem o pôs para correr)
-        L.append('O grupo larga o campo e sai da masmorra.' if fora else f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}." if descida(E['gente'][pid])['sala'] != sid else 'O grupo larga a luta e não tem por onde sair: toda passagem está trancada.')
-        if fora and ocupada(E, sid) and not enc.get('dragao'): R2 = sair(E, pid, rola=False); R.update(fase=R2['fase'], texto='\n'.join([_txt(x) for x in L] + [R2['texto']])); return R
-        if ocupada(E, sid) and enc.get('viu') != 'grupo':
+        preso = next((f['nome'] for f in S['L'] if f.get('id') == pid and f['estado'] == 'rendido'), None)      # (a equipe, sombra) quem se rendeu não "larga o campo e recua", e ninguém corre atrás de quem já tem na mão
+        if preso: L.append(f"{preso} está nas mãos deles: o que tomam, e quando soltam, é cena do Mestre. Depois dela, a descida segue {_em(E, descida(E['gente'][pid])['sala'])}.")
+        else: L.append('O grupo larga o campo e sai da masmorra.' if fora else f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}." if descida(E['gente'][pid])['sala'] != sid else 'O grupo larga a luta e não tem por onde sair: toda passagem está trancada.')
+        if fora and not preso and ocupada(E, sid) and not enc.get('dragao'): R2 = sair(E, pid, rola=False); R.update(fase=R2['fase'], texto='\n'.join([_txt(x) for x in L] + [R2['texto']])); return R
+        if not preso and ocupada(E, sid) and enc.get('viu') != 'grupo':
             R2 = _persegue(E, pid, enc, descida(E['gente'][pid])['sala'], L)
             if R2: R.update(fase=R2['fase'], texto=R2['texto']); return R
     if ocupada(E, at_ := descida(E['gente'][pid])['sala']) and (at_ != sid or not campo): R2 = __import__('sombra').volta_a_eles(E, pid, at_, L, True); R.update(fase=R2['fase'], texto=R2['texto']); return R      # (a equipe, sombra) a luta com quem não é dali acabou numa sala com gente (a contornada): ela aparece agora

@@ -208,7 +208,7 @@ def confere(E, pid, com, blocos, tira=None, desce=False):
             sys.exit(f"o contrato de {q['nome']} acaba no {_quando(v['ate'])}, antes da volta ({estado.tantos(blocos, 'bloco', 'blocos')} fora{', contando um dia lá embaixo' if desce else ''}): renove antes (`caca.py contrata {c} dias={math.ceil((blocos - v['ate'] + estado.agora(E)) / M.BLOCOS_DIA)}`)" + ('' if desce else ' ou saia por menos blocos'))
         if v or not (p.get('jogador') and mundo_novo(E) or c == tira) or de_graca(E, pid, c): continue
         ns = _nao_serve(E, pid, c); dia = pede(E, pid, c)
-        sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: ' + _porque_nao(E, pid, c) if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias=1`); se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
+        sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: ' + _porque_nao(E, pid, c) if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias={math.ceil(blocos / M.BLOCOS_DIA)}`); se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
 
 
 # ---------- a virada: o contrato que acaba ----------

@@ -354,7 +354,7 @@ def sempre(S, f):
     if ferida: out.append(_op('guardar', '', f"guardar {ferida['nome']}", f"o golpe que ia em {ferida['nome']} vai em {f['nome']}, um por rodada"))
     a = next((a for a in perto_ if a.get('guarda') != f['nome'] and not aperto(a) and not L.arma_de(S, a)['distancia']), None)
     if a: out.append(_op('cobre', '', f"{a['nome']}: guardar {f['nome']}", f"o golpe que ia em {f['nome']} vai em {a['nome']}, um por rodada", de=a['nome'], saida=True, so_aperto=True))
-    if not all(e.get('bicho') and not e.get('povo') for e in ini): out.append(_op('render', '', 'render', 'baixa a arma: perde o duelo, e ninguém o prende' if _no_duelo(S) else 'para de lutar: sai com vida, nas mãos deles', saida=True, sem_conta=True, so_aperto=not _no_duelo(S)))
+    if not L.sem_prisao(ini): out.append(_op('render', '', 'render', 'baixa a arma: perde o duelo, e ninguém o prende' if _no_duelo(S) else 'para de lutar: sai com vida, nas mãos deles', saida=True, sem_conta=True, so_aperto=not _no_duelo(S)))
     for o in out:
         g = L.por_nome(S, o['de']) if o.get('de') else f; q = _ag().recusa(S, g, o['ordem'].partition(': ')[2] if o.get('de') else o['ordem'])
         if q: o.update(pode=False, porque=q)
