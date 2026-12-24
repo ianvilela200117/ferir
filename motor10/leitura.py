@@ -608,7 +608,7 @@ def _curto(o, n):
 def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
-    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else (_curto(o, n) if o.get('veio') and o.get('unica') and n <= TL.TEXTO[0][0] else _corta(_curto(o, n), n)) if n > 0 else ''; preco = _preco(o, n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else (_curto(o, n) if o.get('veio') and o.get('unica') and n <= TL.TEXTO[0][0] else _corta(_curto(o, n), n)) if n > 0 else ''; preco = _preco(dict(o, preco=_ag().sem_dobro(faz, o['preco'])) if o.get('unica') and o.get('preco') else o, n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" e `{o['com']}`" if o.get('com') else '') + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 

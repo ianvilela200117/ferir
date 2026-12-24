@@ -130,7 +130,7 @@ def ac1():
                     if tem is not None and y.get('marcas') != quer: perdido.append(f"{k}: {h} com {H.MARCAS[tem]} marcas ficou com {y.get('marcas')} (devia ter {quer})")
                     e = estado._hab_reg_erro(E['gente'][pid], h, y)
                     if e: torto.append(f'{k}: {e}')
-                    if tem is None and negado and (y['grau'] != min(g, 2) or (g > 2) != (f"nasce {H.GRAUS[2]}, e não {H.GRAUS[g]}" in diz)): calada.append(f"{k}: {h} nasceu {H.GRAUS[y['grau']]} (o nó dá {H.GRAUS[g]}), e a árvore diz {diz!r}")
+                    if tem is None and negado and (y['grau'] != min(g, 2) or (g > 2) != (f"nasce {H.GRAUS[2]}, e não {H.GRAUS[g]}" in diz.replace('nascem ', 'nasce '))): calada.append(f"{k}: {h} nasceu {H.GRAUS[y['grau']]} (o nó dá {H.GRAUS[g]}), e a árvore diz {diz!r}")
     R[f"o nó da habilidade que a pessoa já tem sobe um grau dela, ou soma as marcas dele ({n2} compras)" + (': ' + '; '.join(perdido[:4]) if perdido else '')] = not perdido
     R["o talento que tranca recebe o nó até onde pode, e o save fica direito" + (': ' + '; '.join(torto[:4]) if torto else '')] = not torto
     R['e a árvore diz isso antes do ponto' + (': ' + '; '.join(calada[:3]) if calada else '')] = not calada
