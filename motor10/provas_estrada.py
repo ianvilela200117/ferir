@@ -26,6 +26,7 @@ ET20 A FERIDA QUE SE TRATA: onde há quem a trate, a mesa diz a ordem ao ferido,
 ET21 O PREÇO DO REGATEIO: quem passa por pouco leva 3 pontos por 5 (o mercador segura 2), dito antes do dado e depois, com e sem mercador de nome; a loja cobra e paga essa conta, e nenhuma pergunta de preço se abre.
 ET22 O QUE SOBRA: a palavra e a opção que o comando não conhece recusam com uma frase, em todos os comandos da tabela (tabelas_palavras.py), sem mudar o save (`viagem.py volta volta`, `jeitto=manso`, `gti` no fecha passavam calados).
 ET23 A MESA CURTA: o que é explicação sai por extenso uma vez, e o que é lista fica no comando; o que decide o turno (as perguntas, os preços, a vida, as ordens) segue lá; `abre tudo` mostra a inteira, sem mudar nada.
+ET24 O PRAZO NA ESTRADA: quem sai com uma missão cujo prazo passa antes de chegar lê isso na saída, com a ordem de entregar; quem tem tempo não lê nada.
 Uso: python3 provas_estrada.py [N] [et15 ...]
 """
 import os, re, sys
@@ -496,7 +497,18 @@ def et23():
     return _fim(f'ET23 A MESA CURTA (bytes na primeira, na segunda e em `abre tudo`: {tams})', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17, et18, et19, et20, et21, et22, et23)
+def et24():
+    """(o jogador de magia) a missão "pronta" vencia no caminho, custava fama, e nada o dizia ao sair"""
+    import missoes, regiao, viagem; R = {}
+    def sai(dias, bloco):
+        E, pid = mundo(); lid = E['gente'][pid]['lugar']; k, m = next(iter(missoes.todas(E).items())); m.update(estado='tomada', quem=pid, onde=lid, prazo=E['relogio']['dia'] + dias); E['relogio']['bloco'] = bloco
+        return k, viagem._prazos(E, pid, regiao.estradas(E, lid) and E['lugares'][regiao.estradas(E, lid)[0][0]]['longe'])
+    k, t = sai(0, 5); R['no fim do último dia, a saída avisa, com a ordem'] = len(t) == 1 and f'missoes.py entrega {k}' in t[0]
+    R['com nove dias, não diz nada'] = sai(9, 5)[1] == []
+    return _fim('ET24 O PRAZO NA ESTRADA', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17, et18, et19, et20, et21, et22, et23, et24)
 
 
 def main(N=60, so=None):

@@ -10,3 +10,4 @@
 - **O antepassado do fio é do povo de quem nasce** (`fio.do_sangue`), se a crônica tem um; o mestiço também descende de gente humana. (FE11)
 - **A fuga diz a chance em cem** (`viagem._fuga_diz`, `caca._fuga_chance`): na estrada e no mato, junto dos dados, antes do dado. (ET11)
 - **Miúdos da tela:** `unica.py usa` aceita o nome que a tela mostra, e em quem, pelo nome (`usa emplastro em Brug`); a única que só vale na luta diz a ordem dela; `magia_mundo.py laco`, sozinho, lista os ermos daqui, e fazer outro laço avisa que o de antes acaba; o duelo aceito na caixa diz o comando e o prazo. (FE11)
+- **O prazo que passa na estrada se diz na saída** (`viagem._prazos`): a missão tomada, pronta ou não, que vence antes de a viagem acabar, com a ordem de entregar. Antes ela vencia no caminho, custava fama, e nada avisava. (ET24)

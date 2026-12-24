@@ -99,10 +99,19 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=longe, com=com, fase='anda', desde=estado.agora(E))
     import unica_oficio; v, efu, Lu = unica_oficio.parte(E, pid, v, un, devagar)      # (a etapa 310, a parte 10) as únicas ditas ao sair (a marcha, a promessa)
     if v['longe'] >= l['longe']: import catalogo; v['longe'] = catalogo.abre_picada(E, pid, e, v['longe'], com, v, efu, Lu)      # (a equipe, catálogo) a Picada: não soma com o Pé de Estrada (nem com a marcha que já encurtou)
+    Lu = _prazos(E, pid, v['longe']) + Lu
     _marca(E, pid, v, f"{p['nome']} sai {estado.de(E, lid)} pela {l['nome'][2:]}" + (f", com {', '.join(E['gente'][c]['nome'] for c in com)}" if com else ''),
            mais=[['pessoa', c, 'marca.viagem', 'poe', dict(de=pid)] for c in com] + efu)
     if devagar: return '\n'.join(Lu + [f"{p['nome']} está à saída, {estado.em(E, e)}: {estado.tantos(v['longe'], 'bloco')} até {E['lugares'][o]['nome']}. Vai devagar: `viagem.py segue` anda um bloco de cada vez."])
     return '\n'.join(Lu + [anda(E, pid)])
+
+
+def _prazos(E, pid, blocos):
+    """(o jogador de magia) as missões tomadas cujo prazo passa antes de esta estrada acabar: a "pronta" vencia no caminho, custava fama, e nada o dizia ao sair"""
+    import missoes; fim = estado.agora(E) + blocos
+    L = [f"{missoes.texto_curto(E, m)} (Dia {m['prazo']}; {'já pronta, entrega-se' if missoes.confere(E, k, pid)[0] else 'entrega-se'} {estado.em(E, m['onde'])}: `missoes.py entrega {k}`)"
+         for k, m in missoes.todas(E).items() if m['estado'] == 'tomada' and m.get('quem') == pid and m['prazo'] * M.BLOCOS_DIA - 1 < fim]
+    return ['O PRAZO PASSA NESTA ESTRADA, e falhar custa fama: ' + ' · '.join(L) + '.'] if L else []
 
 
 def _chance(E, l, pid=None):
