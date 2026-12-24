@@ -1386,6 +1386,13 @@ def de_longe(S, f):
                 and (i is None or i == f['foco'] or (S['itens'].get(i) or {}).get('familia') in ('adaga', 'punho')))
 
 
+def exemplo(arq, nome):
+    """(o jogador de magia) a ordem de exemplo do pé da tela que abre a luta: quem luta de longe com feitiço lança; os outros atacam (o mago lia "Siga com: atacar" e ia bater de cajado)"""
+    import json, porta
+    S = json.load(open(arq, encoding='utf-8')); f = L.por_nome(S, nome)
+    return porta.ordem_simples(f) if f and de_longe(S, f) else 'atacar'
+
+
 def sem_ordem(S, f):
     """(a equipe, MAGIA; luta._decide) o mago que o jogador comanda e que ainda não recebeu ordem nenhuma não vai para cima: segura, e a luta para uma vez para perguntar"""
     if f['nome'] in S['ordens'] or not de_longe(S, f): return

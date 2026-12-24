@@ -24,6 +24,7 @@ VAZIO = {'contada': '*(o Mestre conta aqui a história por inteiro)*', 'ouviu': 
 def limpa(t):
     """o texto da crônica, com a gramática do gerador consertada e sem a peça que ficou com o corpo"""
     t = t.replace('à a ', 'à ').replace('à o ', 'ao ')
+    t = t.replace('segurou sozinho a ponte', 'segurou sem ajuda a ponte')      # (o jogador de magia) "Genoveva segurou sozinho": o gerador não sabe quem é ele ou ela
     t = re.sub(r'; (As|Os) (.+?) é saquead[oa]\.', lambda m: f"; {m.group(1).lower()} {m.group(2)} são saquead{'as' if m.group(1) == 'As' else 'os'}.", t)
     t = re.sub(r'; (O|A) (.+?) é saquead', lambda m: f"; {m.group(1).lower()} {m.group(2)} é saquead", t)
     t = t.replace('Ponte da Cruz é saqueado', 'Ponte da Cruz é saqueada')

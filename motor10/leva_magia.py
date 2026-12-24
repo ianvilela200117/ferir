@@ -2,6 +2,7 @@
 
   python3 leva_magia.py ver                 quem ensina cada feitiço novo, por lugar (só olha; é do Mestre)
   python3 leva_magia.py entrada             a leva sozinha, uma vez, num save em que a etapa do Dia 310 já entrou (o `etapa310.py entrada` e o mundo novo já a chamam)
+  python3 leva_magia.py orfaos              o feitiço que ninguém ensina passa a quem tem mais mão naquela tradição (um evento; sem órfão, recusa)
 
 Quem sabe o quê sai da semente e da pessoa (estado.sorte_fixa): o mesmo mundo, a mesma gente. Nada cria prata: o escrito da loja entra como peça da prateleira, como os do mercado.funda_magia."""
 import random, sys, zlib
@@ -128,6 +129,26 @@ def fontes(E, f, sabe=None):
     return out
 
 
+def _orfaos(E, sabe=None):
+    """(o jogador de magia) os feitiços dos graus 1 a 4 que hoje ninguém ensina: nem pessoa, nem escrito, nem santuário, nem ermo. Eram três no save (a bola de fogo, ler e o nó): a entrada
+    só olhava os novos, e os fundos das masmorras acabavam antes dos graus baixos"""
+    return [f for f, d in T.FEITICOS.items() if d['de'] in T.TRADICOES and 1 <= d['grau'] <= 4 and not d.get('base') and not fontes(E, f, sabe)]
+
+
+def orfaos(E):
+    """SÓ O MESTRE, num save que já existe: cada feitiço que ninguém ensina passa a quem tem mais mão naquela tradição (o caderno velho que ele enfim leu). Num evento; sem órfão, recusa"""
+    import mare
+    sabe = {}; sem = []
+    for f in _orfaos(E):
+        d = T.FEITICOS[f]; q = [(mare._mao(p, d['de']), -len(sabe.get(k, [])), k) for k, p in mare._vivos(E) if p.get('tradicao') == d['de'] and mare._mao(p, d['de']) >= TM.MAO[d['grau']]]
+        if q: sabe.setdefault(max(q)[2], []).append(f)
+        else: sem.append(f)
+    if not sabe: sys.exit('nenhum feitiço está sem quem o ensine' if not sem else f"ninguém vivo tem mão para ensinar: {', '.join(_nf(f) for f in sem)}. Nada mudou.")
+    ditos = [f"{E['gente'][k]['nome']} ({estado.em(E, E['gente'][k]['lugar'])}): {', '.join(_nf(f) for f in L)}" for k, L in sorted(sabe.items())]
+    estado.aplica(E, 'mestre', [['pessoa', k, 'feitico', 'aprende', f] for k, L in sorted(sabe.items()) for f in L], texto='os feitiços que ninguém ensinava voltam a ter quem os ensine')
+    return 'SÓ O MESTRE: aprenderam, e agora ensinam: ' + '; '.join(ditos) + (f". Sem mão que os alcance: {', '.join(_nf(f) for f in sem)}" if sem else '')
+
+
 def _leva(E):
     """{pessoa: [o que ela acorda sabendo]}: no save que já existe, quem seguia tradição ganha dos novos pela mão que tem, e quem sabia truque, às vezes outro (quem a Maré já fez acordar com um dos
     novos não ganha mais); e, nos dois mundos, o feitiço novo que ninguém saiba vai para quem tem mais mão nele (só a quem o lança sem forçar)"""
@@ -142,7 +163,7 @@ def _leva(E):
         tr = [f for f in TF.TRUQUES_NOVOS if f not in tem]
         if len(tr) == len(TF.TRUQUES_NOVOS) and mare.sabe_truque(p) and r.random() < TF.LEVA_TRUQUE: ganha.append(r.choice([f for f in tr if f in W.TRUQUE_PAPEL.get(p.get('papel'), ())] or tr))
         if ganha: sabe[k] = ganha
-    for f in novos():                                       # nenhum feitiço novo sem alguém que o saiba, se há mão que o lance
+    for f in novos() + [f for f in _orfaos(E, sabe) if f not in TF.NOVOS]:      # nenhum feitiço novo sem alguém que o saiba, se há mão que o lance
         d = T.FEITICOS[f]
         if not 1 <= d['grau'] <= 4 or any(f in L for L in sabe.values()) or any(f in (p.get('feiticos') or []) for _, p in G): continue
         q = [(mare._mao(p, d['de']), -len(sabe.get(k, [])), k) for k, p in G if p.get('tradicao') == d['de'] and mare._mao(p, d['de']) >= TM.MAO[d['grau']]]
@@ -213,7 +234,7 @@ def ver(E):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] not in (['ver'], ['entrada']): print(__doc__); sys.exit()
+    if a[:1] not in (['ver'], ['entrada'], ['orfaos']): print(__doc__); sys.exit()
     E = estado.carrega()
     if a[0] == 'ver': print(ver(E))
-    else: out = entrada(E); estado.grava(E); print(out)
+    else: out = (orfaos if a[0] == 'orfaos' else entrada)(E); estado.grava(E); print(out)

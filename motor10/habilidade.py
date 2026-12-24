@@ -1452,11 +1452,19 @@ def _foge_cedo(S, lado):
     return sum(bool(f.get('bicho')) and f.get('coragem', 0) <= q['coragem'] for f in L_) / len(L_) * q['cercada' if S['lugar'].get('sem_saida') == lado else 'solta']
 
 
+def _perfil_da_dureza(S, f):
+    """(o jogador de magia) o perfil da conta rápida; quem luta de longe com feitiço fere pela Afinidade, e não pela Força (contra dois goblins, a conta dava 18% ao mago gnomo da torre, e a luta passa de 90%:
+    a dureza saía 5, e a luta comum trazia o feito grande da classe)"""
+    import conta
+    p = conta._perfil(f)
+    return dict(p, fo=max(p['fo'], f['afin_b'])) if S.get('magia') and f.get('afin_b') and __import__('magia').de_longe(S, f) else p
+
+
 def dureza_luta(S):
     """a dureza da luta para cada lado (6.2: a chance de perder, pela conta rápida, ao abrir; entre iguais, 3)"""
     import conta
     try:
-        pa = [conta._perfil(f) for f in S['L'] if f['lado'] == 'A']; pb = [conta._perfil(f) for f in S['L'] if f['lado'] == 'B']
+        pa = [_perfil_da_dureza(S, f) for f in S['L'] if f['lado'] == 'A']; pb = [_perfil_da_dureza(S, f) for f in S['L'] if f['lado'] == 'B']
         p = conta.chance_perfis(pa, pb); z = _foge_cedo(S, 'B') - _foge_cedo(S, 'A')
         if z: p = 1 / (1 + (1 - p) / p * math.exp(-z))      # (o jogador de guerra) as duas corças valiam dureza 3: marca, estalo, feito da classe e peça que cresce sem risco nenhum
     except (KeyError, ValueError, ZeroDivisionError, TypeError): p = 0.5

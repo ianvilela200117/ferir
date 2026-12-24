@@ -1741,7 +1741,7 @@ O SÓ O MESTRE vê tudo de todos (a força, a Firmeza, a chance de andar amanhã
 
 ## 14. A magia no mundo: estudar, as tradições, a Mana, os ritos e os serviços (etapa da magia)
 
-14.1 **Qualquer um aprende magia**, como se aprende uma arma (`magia_mundo.py estudar FEITICO com=PESSOA|escrito=ITEM|santuario|ermo`). Um feitiço se estuda em blocos leves, vezes o talento na tradição dele: o truque 3, o grau 1 6, o grau 2 18, o grau 3 54, o grau 4 162. Os truques da casa (o capítulo 39) se estudam sem tradição nenhuma: qualquer um os aprende de quem os saiba. Os blocos de estudo são treino da tradição: a maestria sobe pela tabela das armas (40, 160, 500, 1.500; de Mestre para cima, com um feito). **A fonte:** (quem criou o personagem não cobra o primeiro, e a lição se ganha na fala: 40.7) quem saiba o feitiço e queira ensinar (cobra o salário do grau de ofício dele por bloco, e só ensina dentro da jornada dele: 2 blocos por dia); um escrito que o ensine (de graça); um santuário (os feitiços da fé, a quem tem voto); o ermo do laço (os do verde, a quem tem laço). Os seis de grau 1 de uma tradição somam 36 blocos: é quase o Iniciante.
+14.1 **Qualquer um aprende magia**, como se aprende uma arma (`magia_mundo.py estudar FEITICO com=PESSOA|escrito=ITEM|santuario|ermo`). Um feitiço se estuda em blocos leves, vezes o talento na tradição dele: o truque 3, o grau 1 6, o grau 2 18, o grau 3 54, o grau 4 162. Os truques da casa (o capítulo 39) se estudam sem tradição nenhuma: qualquer um os aprende de quem os saiba. Os blocos de estudo são treino da tradição: a maestria sobe pela tabela das armas (40, 160, 500, 1.500; de Mestre para cima, com um feito). **A fonte:** (quem criou o personagem não cobra o primeiro, e a lição se ganha na fala: 40.7) quem saiba o feitiço e queira ensinar (cobra o salário do grau de ofício dele por bloco, e só ensina dentro da jornada dele: 2 blocos por dia); um escrito que o ensine (de graça); um santuário (os feitiços da fé, a quem tem voto); o ermo do laço (os do verde, a quem tem laço e está num lugar ao pé desse ermo). Os seis de grau 1 de uma tradição somam 36 blocos: é quase o Iniciante.
 
 14.2 **Uma tradição por pessoa.**
 
@@ -1761,7 +1761,7 @@ O SÓ O MESTRE vê tudo de todos (a força, a Firmeza, a chance de andar amanhã
 14.5 **Os ritos** (1 bloco leve cada):
 - **a prece** do clérigo (uma por dia);
 - **ler** (`magia_mundo.py ler maldicao|dom|peca`): quem sabe o feitiço ler, ou a fé de Treinado para cima; 2 de Mana. Lê toda maldição de alguém (passa a saber tudo), o dom de alguém (ele se mostra), ou uma peça (se é maldita, que maldição e o que a quebra; e os encantos);
-- **quebrar a maldição** (capítulo 13);
+- **quebrar a maldição** (capítulo 13): quem sabe o feitiço, ou o clérigo de mão de Mestre com o voto inteiro, num santuário (lê o rito no livro do altar). A maldição já lida diz quem o faz aqui, ou o mais perto;
 - **a praga** da bruxa, pelo toque (`magia_mundo.py praga ALVO [tipo=]`): 6 de Mana; 2d20 + metade dos dados da Afinidade + a Conjuração do pacto, contra a Firmeza do alvo + 3 + metade do que o peso daria à Vontade dele (37.1); pegou, uma maldição da categoria do foco dela, que quebra com o perdão ou a morte dela; a dívida sobe pegue ou não;
 - **a água benta** (`magia_mundo.py agua N`, num santuário): cada uma, 1 de erva Comum e 2 de Mana; até 3 por rito;
 - **benzer a arma** (`magia_mundo.py benzer ARMA`, num santuário): 2 de Mana; por 7 dias ela conta inteira contra o que não tem corpo.
@@ -4817,7 +4817,7 @@ A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na
 
 40.9 **A magia no mundo.**
 - **Na rua, agora:** onde há quem saiba, a MESA mostra numa linha uma ou duas pessoas dali fazendo o que **sabem de verdade** ("Tomásia acende os lampiões da rua com o dedo"). De noite, a rua não mostra nada.
-- **De quem se aprende:** quem o sabe; o escrito; o santuário (a fé; o grau 4, só o da capital); o ermo do laço (o verde; o grau 4, só com a fartura em 90% ou mais). Nenhum feitiço novo fica sem quem o ensine: o que nenhuma pessoa viva sabe dorme num escrito, no fundo de uma masmorra (`leva_magia.py ver` diz onde: SÓ O MESTRE). O feitiço do arcano ou do pacto que uma pessoa só sabe pode se perder com ela.
+- **De quem se aprende:** quem o sabe; o escrito; o santuário (a fé; o grau 4, só o da capital); o ermo do laço (o verde; o grau 4, só com a fartura em 90% ou mais). Nenhum feitiço novo fica sem quem o ensine: o que nenhuma pessoa viva sabe dorme num escrito, no fundo de uma masmorra (`leva_magia.py ver` diz onde: SÓ O MESTRE). Dos feitiços velhos também: na entrada, o que ninguém ensina (nem pessoa, nem escrito, nem santuário, nem ermo) passa a quem tem mais mão naquela tradição; no save que já entrou, `leva_magia.py orfaos` faz o mesmo, num evento, e recusa se não há órfão. O feitiço do arcano ou do pacto que uma pessoa só sabe pode se perder com ela.
 - **Os escritos no tesouro:** 15 em 100 das peças de um tesouro novo são um escrito, no lugar da peça (e não a mais), com um ou dois feitiços de uma tradição.
 - **O feitiço que alguém inventou** só se aprende dele, ou de um escrito dele.
 
@@ -5504,7 +5504,7 @@ O que o livro de obra guardava como sabido e não mexido. A prova de cada um est
 4. **O ganho da mão segue a arma na mão** (o item 1 deste capítulo; AR9): a Defesa, o fôlego, a iniciativa, a coragem e a Firmeza que um nó dá "com a arma da família" mudam na hora em que a pessoa troca de arma no meio da luta. A luta em que ninguém troca sai igual, dado por dado.
 5. **O grupo anda junto** (`rivais.segue_lider`; RG16): na virada da semana, o companheiro que vinha antes do líder na lista largava o plano dos outros. Agora ele espera o plano do líder.
 
-## 49. O que jogar mostrou: a guerra e a estrada (a equipe do Dia 310)
+## 49. O que jogar mostrou: a guerra, a estrada e a magia (a equipe do Dia 310)
 
 Seis agentes jogaram o motor junto, em cópias, como o jogador jogaria. O que virou regra, com a prova de cada uma:
 
@@ -5554,6 +5554,19 @@ Seis agentes jogaram o motor junto, em cópias, como o jogador jogaria. O que vi
 - **A mágoa de quem foi mandado calar se vê antes da viagem**: a pista do fio avisa que a pessoa não vai falar, e a recusa diz o presente que desfaz. (ET10)
 - **A vila que a horda tomou o diz** na mesa de quem chega. (ET7)
 - **A casa não viaja** (`porta.lar`): quem criou o personagem, levado na viagem, não lhe dá cama e prato na vila dos outros; de volta à dele, dá. (ET14)
+
+### 49.3 A magia
+
+- **A ordem que acabou não volta** (a luta; `luta._sem_alvo`). O feitiço ou a Arte que seguia com `sempre` num inimigo que já caiu não volta debaixo da ordem de uma vez dada depois: a luta pergunta de novo. Antes o mago lançava o clarão no segundo goblin e, na mesma vez, batia de cajado, porque a ordem velha era no primeiro, já morto. (FE9)
+- **A dureza conta a Afinidade de quem luta de feitiço** (6.2; `habilidade._perfil_da_dureza`). Para quem luta de longe com feitiço, a conta rápida usa a maior entre a Força e a Afinidade. Antes dois goblins valiam dureza 5 para o mago, e o feito grande da classe saía quase sem risco. (FE9)
+- **O pé da tela manda o que ele faz** (`magia.exemplo`; na caça, na estrada, na masmorra e no duelo): o exemplo de ordem do mago é o feitiço dele, e não `atacar`. (FE9)
+- **A porta da fé se vê.** Quem não tem tradição e está onde há santuário lê na ficha que a fé se abre pelo voto; `magia_mundo.py voto`, sem dizer qual, lista os três e o que cada um proíbe. A quem já fez o voto, a mesa diz que o altar ensina os feitiços da fé sem cobrar; ao druida, que o ermo do laço ensina os do verde. (FE11)
+- **O ermo do laço ensina de perto** (14.1): só num lugar ao pé dele, como o santuário só ensina onde está. Antes o druida o estudava numa taverna a dias de estrada. (FE11)
+- **O rito de quebrar a maldição tem quem o faça** (14.5; `magia_mundo.pode_quebrar`): quem sabe o feitiço, ou o clérigo de mão de Mestre com o voto inteiro, num santuário (lê o rito no livro do altar). A maldição já lida diz quem o faz aqui, com a ordem, ou o mais perto; e lembra a poção. No save ninguém sabia o feitiço, e a mesa prometia o rito. (FE11)
+- **Nenhum feitiço dos graus 1 a 4 fica sem quem o ensine** (40.9; `leva_magia._orfaos`). Na entrada, o que ninguém ensina passa a quem tem mais mão na tradição. No save que já entrou, `python3 leva_magia.py orfaos` (SÓ O MESTRE) faz o mesmo num evento, e recusa se não há órfão: a bola de fogo, o ler e o nó estavam assim. (FE11)
+- **O antepassado do fio é do povo de quem nasce** (`fio.do_sangue`), se a crônica tem um; o mestiço também descende de gente humana. (FE11)
+- **A fuga diz a chance em cem** (`viagem._fuga_diz`, `caca._fuga_chance`): na estrada e no mato, junto dos dados, antes do dado. (ET11)
+- **Miúdos da tela:** `unica.py usa` aceita o nome que a tela mostra, e a única que só vale na luta diz a ordem dela; o duelo aceito na caixa diz o comando e o prazo. (FE11)
 
 ## Os comandos
 

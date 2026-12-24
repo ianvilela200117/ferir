@@ -1,0 +1,12 @@
+### O jogador de magia: o que a regra ganha
+
+- **A ordem que acabou não volta** (a luta; `luta._sem_alvo`). O feitiço ou a Arte que seguia com `sempre` num inimigo que já caiu não volta debaixo da ordem de uma vez dada depois: a luta pergunta de novo. Antes o mago lançava o clarão no segundo goblin e, na mesma vez, batia de cajado, porque a ordem velha era no primeiro, já morto. (FE9)
+- **A dureza conta a Afinidade de quem luta de feitiço** (6.2; `habilidade._perfil_da_dureza`). Para quem luta de longe com feitiço, a conta rápida usa a maior entre a Força e a Afinidade. Antes dois goblins valiam dureza 5 para o mago, e o feito grande da classe saía quase sem risco. (FE9)
+- **O pé da tela manda o que ele faz** (`magia.exemplo`; na caça, na estrada, na masmorra e no duelo): o exemplo de ordem do mago é o feitiço dele, e não `atacar`. (FE9)
+- **A porta da fé se vê.** Quem não tem tradição e está onde há santuário lê na ficha que a fé se abre pelo voto; `magia_mundo.py voto`, sem dizer qual, lista os três e o que cada um proíbe. A quem já fez o voto, a mesa diz que o altar ensina os feitiços da fé sem cobrar; ao druida, que o ermo do laço ensina os do verde. (FE11)
+- **O ermo do laço ensina de perto** (14.1): só num lugar ao pé dele, como o santuário só ensina onde está. Antes o druida o estudava numa taverna a dias de estrada. (FE11)
+- **O rito de quebrar a maldição tem quem o faça** (14.5; `magia_mundo.pode_quebrar`): quem sabe o feitiço, ou o clérigo de mão de Mestre com o voto inteiro, num santuário (lê o rito no livro do altar). A maldição já lida diz quem o faz aqui, com a ordem, ou o mais perto; e lembra a poção. No save ninguém sabia o feitiço, e a mesa prometia o rito. (FE11)
+- **Nenhum feitiço dos graus 1 a 4 fica sem quem o ensine** (40.9; `leva_magia._orfaos`). Na entrada, o que ninguém ensina passa a quem tem mais mão na tradição. No save que já entrou, `python3 leva_magia.py orfaos` (SÓ O MESTRE) faz o mesmo num evento, e recusa se não há órfão: a bola de fogo, o ler e o nó estavam assim. (FE11)
+- **O antepassado do fio é do povo de quem nasce** (`fio.do_sangue`), se a crônica tem um; o mestiço também descende de gente humana. (FE11)
+- **A fuga diz a chance em cem** (`viagem._fuga_diz`, `caca._fuga_chance`): na estrada e no mato, junto dos dados, antes do dado. (ET11)
+- **Miúdos da tela:** `unica.py usa` aceita o nome que a tela mostra, e a única que só vale na luta diz a ordem dela; o duelo aceito na caixa diz o comando e o prazo. (FE11)

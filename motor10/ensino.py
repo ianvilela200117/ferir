@@ -193,10 +193,11 @@ def voce(E, pid, x):
         if k == pid or not isinstance(q, dict) or q.get('estado') != 'vivo' or q.get('lugar') != p.get('lugar') or estado.fora(E, k): continue
         L = sorted((f for f in q.get('feiticos') or [] if 1 <= T.FEITICOS[f]['grau'] <= 4 and T.FEITICOS[f]['de'] in ('arcano', 'todas') and f not in (p.get('feiticos') or [])), key=lambda f: (T.FEITICOS[f]['de'] == 'todas', T.FEITICOS[f]['grau']))
         if L: aqui.append((conta(E, pid, k, L[0])['prata'], -len(L), k, L))
-    if not aqui or estado.fora(E, pid): return [f'Magia: {s} · sem tradição' + ('' if estado.fora(E, pid) else ' (aqui ninguém ensina o arcano)')]
+    fe = '' if estado.fora(E, pid) or E['lugares'][p['lugar']].get('santuario') is None else ' A fé se abre pelo voto, no santuário daqui (`magia_mundo.py voto` diz os três).'      # (o jogador de magia) o criado no santuário só lia quem ensina o arcano
+    if not aqui or estado.fora(E, pid): return [f'Magia: {s} · sem tradição' + ('' if estado.fora(E, pid) else ' (aqui ninguém ensina o arcano)' + ('.' + fe if fe else ''))]
     aqui.sort(); n = N['mesa']; um = lambda pr, k, L: f"{E['gente'][k]['nome']} ({', '.join(_nf(f) for f in L[:n['quantos']])}{f' e mais {len(L) - n['quantos']}' if len(L) > n['quantos'] else ''}; {f'{pr} de prata o bloco' if pr else 'a você, sem cobrar'})"
     return [f"Magia: {s} · sem tradição. Ensinam aqui: {' · '.join(um(pr, k, L) for pr, _, k, L in aqui[:n['quem']])}{f' · e mais {len(aqui) - n['quem']}' if len(aqui) > n['quem'] else ''} (`magia_mundo.py estudar {aqui[0][3][0]} com={aqui[0][2]}`). "
-            'A primeira lição do arcano escolhe a tradição, uma só na vida.']
+            'A primeira lição do arcano escolhe a tradição, uma só na vida.' + fe]
 
 
 if __name__ == '__main__':

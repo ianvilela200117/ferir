@@ -820,6 +820,9 @@ def fe9(n):
     S['paradas'] = []; t = turno(S, f); Q['no turno seguinte segue segurando, sem perguntar outra vez'] = f['x'] == 0 and not S['paradas']
     S, f = cena(['seta', 'escudo'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'atacar b1'); manda(S, 'lancar seta em b1'); turno(S, f); Q['quem tinha ordem de antes volta a ela'] = S['ordens'][EU]['acao'] == 'atacar' and not any(so in x for x in S['paradas'])
     S, f = cena(['seta', 'escudo'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'lancar seta em b1 sempre'); t = '\n'.join(turno(S, f) for _ in range(3)); Q['com `sempre`, segue lançando, sem andar'] = t.count(' lança ') >= 5 and f['x'] == 0
+    for vivo in (True, False):                              # (jogador de magia) a ordem que seguia num alvo que caiu não volta debaixo da ordem nova (o mago passava a vez batendo de cajado)
+        S, f = cena(['seta', 'clarão'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 6}); luta.leva(S, [f'{EU}: lancar seta em b1 sempre']); vivo or q(S, 'b1').update(estado='morto', pv=0); luta.leva(S, [f'{EU}: lancar clarão em b2']); turno(S, f)
+        Q['o feitiço de uma vez volta ao que segue, se o alvo dele está de pé' if vivo else 'e, se o alvo dele caiu, pergunta: a ordem acabada não volta'] = (S['ordens'][EU].get('alvo') == 'b1') if vivo else (S['ordens'][EU]['acao'] == 'segurar' and any(so in x for x in S['paradas']))
     S, f = cena(['raio', 'seta'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'lancar raio em b1'); turno(S, f); a = list(S['paradas']); turno(S, f); Q['o feitiço longo: a pergunta vem quando ele sai, e não antes'] = not any(so in x for x in a) and any(so in x for x in S['paradas']) and f['x'] == 0
     S, f = cena(['seta', 'escudo'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'lancar seta em b1'); q(S, 'b1').update(estado='morto', pv=0); turno(S, f); Q['o alvo caiu antes: guarda a Mana e o lugar, e pergunta'] = f['mana'] == 40 and f['x'] == 0 and any('não está mais de pé' in x for x in S['paradas'])
     for sd in range(1, 12):
@@ -834,6 +837,26 @@ def fe9(n):
     Q['quem luta com o aço segue como antes: 20 lutas iguais, dado por dado'] = com == sem_
     def perto(arma): S, f = cena(['seta', 'escudo']); f['arma'] = dict(f['arma'], item=arma); S['itens'][arma] = dict(S['itens'].get(arma) or {}, familia='espada'); return MG.de_longe(S, f)
     Q['quem tem espada na mão, mesmo sabendo a seta, não é tomado por quem luta de longe'] = not perto('uma espada'); S, f = cena(['juízo', 'cura']); Q['nem o clérigo da maça, que briga de perto'] = not MG.de_longe(S, f)
+    # (o jogador de magia) o pé da tela e a dureza de quem luta de longe com feitiço
+    with tempfile.TemporaryDirectory() as d:
+        ex = {}
+        for nm, ks, arma in (('mago', ['seta', 'escudo'], None), ('espada', ['seta', 'escudo'], 'uma espada')):
+            S, f = cena(ks)
+            if arma: f['arma'] = dict(f['arma'], item=arma); S['itens'][arma] = dict(familia='espada')
+            json.dump(S, open(os.path.join(d, 'l.json'), 'w'), default=list); ex[nm] = MG.exemplo(os.path.join(d, 'l.json'), EU)
+    Q['o pé da tela que abre a luta manda o mago lançar, e quem tem espada atacar'] = ex == {'mago': 'lancar seta sempre', 'espada': 'atacar'}
+    import bichos, habilidade, random, tabelas_habilidades as H
+    import conta
+    E, pid = nascido('torre', 'a'); k = max(60, n); err = [0, 0]; dz = []
+    for esp, qt in (('goblin', 2), ('goblin', 4), ('javali', 1)):
+        v = 0
+        for sd in range(k):
+            luta.semente(sd); S = luta.nova([estado.lutador(E, pid)], bichos.bando(esp, random.Random(sd), n=qt), quieto=True, inicio='longe')
+            if not sd: ps = [[[pf(f) for f in S['L'] if f['lado'] == l] for l in 'AB'] for pf in (conta._perfil, lambda f: habilidade._perfil_da_dureza(S, f))]; dz.append(habilidade.dureza_luta(S)['A'])
+            luta.corre(S, interativo=False); v += S['fim'] == 'A'
+        for i, p in enumerate(ps): err[i] += abs(conta.chance_perfis(*p) - v / k) / 3 * 100
+        dz[-1] = (dz[-1], H.dureza(1 - v / k))
+    Q[f'a dureza da luta do mago chega mais perto da luta de verdade (o erro da conta, de {err[0]:.0f} para {err[1]:.0f} pontos; a dureza dita e a medida: {dz})'] = err[1] < err[0] - 5 and abs(dz[-1][0] - dz[-1][1]) <= 1
     return _fim('FE9 O MAGO QUE NÃO ANDA SOZINHO', Q)
 
 
@@ -956,11 +979,49 @@ def fe11(n):
     with pasta(E): r, t, D = _pede(kh[0], kh[1], ALTO); Q[f"a técnica pedida assim ({H.HABILIDADES[kh[1]]['nome']}) também vale"] = not r and (D['gente'][pid]['marca'].get('ensino_aceito') or {}).get('chave') == kh[1]
     # quem não é mago
     for molde in ('guarda', 'forja', 'mercador'):
-        E, pid = nascido(molde, 'a'); L = [x for x in MM.voce(E) if x.startswith('Magia: ')]; p = E['gente'][pid]; Q[f'{molde}: a ficha diz a Mana, e que está sem tradição'] = len(L) == 1 and f'Mana {estado.mana(p)} de {estado.mana_max(p)}' in L[0] and 'sem tradição' in L[0]
+        E, pid = nascido(molde, 'a'); L = [x for x in MM.voce(E) if x.startswith('Magia: ')]; p = E['gente'][pid]; Q[f'{molde}: a ficha diz a Mana, e que está sem tradição'] = len(L) == 1 and f'Mana {estado.mana(p)} de {estado.mana_max(p)}' in L[0] and 'sem tradição' in L[0]; Q[f'{molde}: onde há santuário, a ficha diz a porta da fé; onde não há, não'] = ('magia_mundo.py voto' in L[0]) == (E['lugares'][p['lugar']].get('santuario') is not None)
         c = re.search(r'magia_mundo\.py estudar (\S+) com=(\S+?)`', L[0])
         if not c: Q[f'{molde}: onde ninguém ensina, a ficha o diz'] = 'aqui ninguém ensina o arcano' in L[0]; continue
         p['moedas'] = 100; p.setdefault('marca', {})['estudo'] = {c[1]: _quase(E, pid, c[1])}
         with pasta(E): r, t, D = est_(c[1], f'com={c[2]}'); Q[f"{molde}: e o comando dela ensina de verdade ({E['gente'][c[2]]['nome']}, {T.nome_feitico(c[1])}): ele entra no arcano, e a tela avisa que as outras se fecham"] = not r and c[1] in D['gente'][pid]['feiticos'] and D['gente'][pid].get('tradicao') == 'arcano' and 'ENTRA NO ARCANO' in t
+    # (o jogador de magia) o ermo do laço ensina de perto, como o santuário
+    E, pid = nascido('druida', 'a'); p = E['gente'][pid]; v = next(f for f, x in T.FEITICOS.items() if x['grau'] == 1 and x['de'] == 'verde' and f not in p['feiticos']); erm = p['laco']['ermo']
+    with pasta(E): r, t, D = est_(v, 'ermo'); Q['ao pé do ermo do laço, o druida estuda nele'] = not r and int(D['gente'][pid]['marca']['estudo'].get(v, 0)) == int((p['marca'].get('estudo') or {}).get(v, 0)) + 1
+    p['lugar'] = next(k for k, l in sorted(E['lugares'].items()) if l.get('tipo') not in ('ermo', 'estrada', 'masmorra') and erm not in (l.get('vizinhos') or []))
+    with pasta(E): r, t, D = est_(v, 'ermo'); Q['longe dele, não: a tela diz onde, e nada passa'] = 'está longe daqui' in (r or '') and D['relogio'] == E['relogio']
+    import unica, historia_publica; at = [o['chave'] for o, *_ in unica.de(E['gente'][pid], E) if o['quando'] != 'passiva']      # (o jogador de magia) a única pelo nome que a tela mostra
+    with pasta(E): r, t, D = comando('unica', 'usa', 'nada disso'); Q['a única que não existe: a tela diz as suas'] = 'não há a habilidade "nada disso"' in (r or '') and all(unica.U.hab(k)['nome'] in r for k in at)
+    for k in at:
+        with pasta(E): r, t, D = comando('unica', 'usa', *unica.U.hab(k)['nome'].split()); Q[f"a única pelo nome da tela ({unica.U.hab(k)['nome']})"] = 'não há a habilidade' not in (r or '') + t
+    Q['a crônica não chama Genoveva de sozinho'] = 'sozinho' not in historia_publica.limpa('Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro.')
+    import fio, historia; ls = historia.lendas_mortas(E['mundo'].get('cronica') or []); ha = [x['nome'] for x in ls if fio.do_sangue(dict(povo='elfo'), x)]
+    from collections import Counter; saiu = Counter()
+    for i in range(12):
+        F = copy.deepcopy(E); F['gente'][pid].update(povo='elfo', nome=f'Prova {i}'); fio.berco, velho = (lambda E, p: 'fora'), fio.berco
+        try: saiu[fio.tira(F, pid)[0]['antepassado']['nome']] += 1
+        finally: fio.berco = velho
+    Q[f'o antepassado do elfo é elfo, se a crônica tem um ({dict(saiu)})'] = not ha or set(saiu) <= set(ha)
+    # (o jogador de magia) o rito de quebrar a maldição tem quem o faça: o clérigo Mestre, no santuário, sem o feitiço na lista
+    E, pid = nascido('templo', 'a'); lid = E['gente'][pid]['lugar']; cl = next(k for k, q in sorted(E['gente'].items()) if k != pid and q['estado'] == 'vivo' and q['lugar'] == lid and q.get('tradicao') == 'fé' and MM.voto_vale(q)); q = E['gente'][cl]
+    q['feiticos'] = [f for f in q['feiticos'] if f != 'quebrar-maldição']; q['maestria']['fé'] = 4; Q['o rito: a mão de Treinado, sem o feitiço, não'] = bool(MM.pode_quebrar(E, q))
+    q['maestria']['fé'] = 6; Q['a de Mestre, num santuário, sim'] = MM.pode_quebrar(E, q) is None; Q['e a maldição lida diz o nome e a ordem'] = f'quem={cl}`' in MM.quem_quebra(E, pid)
+    s0 = E['lugares'][lid].pop('santuario'); Q['fora do santuário, não'] = bool(MM.pode_quebrar(E, q)); E['lugares'][lid]['santuario'] = s0
+    # (o jogador de magia) nenhum feitiço dos graus 1 a 4 sem quem o ensine
+    for sd in (1, 2, 3):
+        E = quieto(mundo, sd) if sd > 1 else E; Q[f'mundo {sd}: nenhum feitiço de grau 1 a 4 sem quem o ensine'] = not LM._orfaos(E)
+    for q in E['gente'].values(): q['feiticos'] = [f for f in q.get('feiticos') or [] if f != 'bola-de-fogo']
+    for k in [k for k, i in E['itens']['itens'].items() if 'bola-de-fogo' in (i.get('feiticos') or [])]: E['itens']['itens'][k]['feiticos'] = ['luz']
+    Q['o órfão se vê'] = LM._orfaos(E) == ['bola-de-fogo']; quieto(LM.orfaos, E); Q['e o comando lhe dá quem o ensine, uma vez'] = not LM._orfaos(E) and 'nenhum feitiço está sem' in (recusa(lambda: LM.orfaos(E)) or '')
+    E, pid = nascido('druida', 'a'); Q['a mesa diz ao druida que o ermo do laço ensina'] = any('estudar FEITICO ermo' in x for x in MM.voce(E))
+    E, pid = nascido('templo', 'a'); p = E['gente'][pid]; antes = any('FEITICO santuario' in x for x in MM.mesa(E)); p.update(tradicao='fé', voto=dict(qual='socorro', santuario=p['lugar'], dia=1)); Q['e a quem fez o voto, que o altar ensina (antes do voto, calada)'] = not antes and any('FEITICO santuario' in x for x in MM.mesa(E))
+    import caixa; de = next(k for k, q in sorted(E['gente'].items()) if k != pid and q['estado'] == 'vivo' and q['lugar'] == p['lugar']); q0 = dict(E['mundo'].get('caixa') or {})
+    E['mundo']['caixa'] = dict(q0, cxp=dict(de=de, pede='um duelo', prazo=999, opcoes=dict(a='aceito', b='recuso'), padrao='b', efeitos=dict(a=[['pessoa', pid, 'marca.duelo_marcado', 'poe', dict(com=de, de='ele', lugar=p['lugar'], ate=999)]], b=[])))
+    dito = caixa.responde(E, 'cxp', 'a'); Q['o duelo aceito na caixa diz a ordem e até quando'] = f'ato.py duelo {de}`' in dito and 'até o Dia 999' in dito
+    import caminho                                          # o rival da ESCOLHA fazia a tela dizer cumprido o elo que ele nunca fez (a Firmada veio por outro feito)
+    F = copy.deepcopy(E); F['gente'][pid]['classe'] = dict(chave='erveiro', degrau=1); F['gente'][pid].setdefault('marca', {})['caminho'] = dict(chave='erveiro', campo='classe', elo=3, fase='caixa', abre=1, ate=None, quem=de, rival=de, contra=None, falhou={}, c='cura', luta=False)
+    try: cam = str(caminho.ver(F, pid))
+    except (SystemExit, KeyError) as e: cam = f'ERRO {e!r}'
+    Q[f'o elo do rival não se diz cumprido a quem chegou à escolha ({cam[:150]})'] = 'O RIVAL (já passou)' in cam and '(cumprido)' not in cam
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 

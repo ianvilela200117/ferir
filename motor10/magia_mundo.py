@@ -112,6 +112,9 @@ def diz_mana(p): a, b = mana_vista(p); return f"{a} de {b}"
 VOTO_REGRA = dict(lâmina='não pôr em uso arma de corte nem de ponta', pobreza=f'não guardar mais de {W.VOTO_POBREZA} de prata na virada (o resto vai ao santuário)', socorro='não recusar cura pedida')      # o que cada voto proíbe (o comando do voto, o nascimento e a MESA dizem o mesmo)
 
 
+def diz_votos(): return 'O voto (1 bloco, num santuário) abre a fé, e é um só: ' + ' · '.join(f'`magia_mundo.py voto {k}`: {v}' for k, v in VOTO_REGRA.items()) + '. Quebrado, apaga a Mana e deixa uma marca. Nada mudou.'      # (o jogador de magia) sozinho, o comando pedia "o voto" e só dizia um
+
+
 def voto_vale(p): v = p.get('voto'); return isinstance(v, dict) and v.get('quebrado') is None
 def laco_vale(E, p): l = p.get('laco'); return isinstance(l, dict) and l.get('ermo') in E['lugares']
 
@@ -148,7 +151,7 @@ def lancador(E, pid, f, fora_ok=False):
         estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]
     else: p = estado.presente(E, pid, 'lançar aqui')
     t = trad_de(p, f)
-    if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
+    if f not in (p.get('feiticos') or []) and (f != 'quebrar-maldição' or pode_quebrar(E, p)): sys.exit(f"{p['nome']} não sabe {_nf(f)}" + (f': {pode_quebrar(E, p)}' if f == 'quebrar-maldição' else ''))
     pq = poder(E, p, t)
     if pq: sys.exit(f"{p['nome']} não tem o poder: {pq}")
     custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana']) if fora_ok else T.FEITICOS[f]['mana']      # (a etapa 310, a parte 10) as únicas: a conta que o lancar cobra
@@ -252,6 +255,10 @@ def _fonte(E, pid, f, t, fonte):
     if fonte == 'ermo':
         if t != 'verde': sys.exit('o ermo do laço ensina os feitiços do verde')
         if not laco_vale(E, p): sys.exit(f"{p['nome']} não tem laço com ermo nenhum (`magia_mundo.py laco ERMO`)")
+        e = p['laco']['ermo']; perto = lambda l: [x for x in l.get('vizinhos') or [] if (E['lugares'].get(x) or {}).get('tipo') == 'ermo']
+        if e not in perto(E['lugares'][p['lugar']]):                # (o jogador de magia) o mato do laço ensina de perto: estudava-se o verde numa taverna a dias dele
+            onde = next((l for k, l in sorted(E['lugares'].items()) if l.get('tipo') not in ('ermo', 'estrada', 'masmorra') and e in perto(l)), None); aqui = perto(E['lugares'][p['lugar']])
+            sys.exit(f"{E['lugares'][e]['nome']}, o ermo do laço, está longe daqui: ele ensina a quem está ao pé dele" + (f", em {onde['nome']}" if onde else '') + (f"; ou faça o laço com um ermo daqui (`magia_mundo.py laco {aqui[0]}`, 1 bloco)" if aqui else ''))
         return None
     sys.exit('diga de onde vem o estudo: com=PESSOA (quem ensina), escrito=ITEM, santuario (a fé) ou ermo (o verde)')
 
@@ -567,6 +574,23 @@ def pode_ler(E, p):
     return 'lê quem sabe o feitiço ler (a bruxa), ou quem é da fé com mão de Treinado'
 
 
+def pode_quebrar(E, p):
+    """(o jogador de magia) por que a pessoa não faz o rito de quebrar a maldição (ou None): faz quem sabe o feitiço; e o clérigo que a mão já deixa aprendê-lo (Mestre), de voto inteiro,
+    num santuário: lê o rito no livro do altar. O sorteio das listas podia não dar o feitiço a ninguém, e a mesa prometia o rito a quem não tinha onde pedi-lo"""
+    if 'quebrar-maldição' in (p.get('feiticos') or []): return None
+    if p.get('tradicao') == 'fé' and mao(p, 'fé') >= __import__('tabelas_magia').MAO[T.FEITICOS['quebrar-maldição']['grau']] and voto_vale(p) and (E['lugares'].get(p['lugar']) or {}).get('santuario') is not None: return None
+    return 'quebra a maldição quem sabe o feitiço, ou o clérigo de mão de Mestre, num santuário'
+
+
+def quem_quebra(E, pid):
+    """quem faz o rito para pid: os daqui, com a ordem; ou o mais perto; ou que não há (o texto da mesa e do `ler`)"""
+    p = E['gente'][pid]; faz = [(k, q) for k, q in sorted(E['gente'].items()) if k != pid and q.get('estado') == 'vivo' and not estado.fora(E, k) and not pode_quebrar(E, q)]
+    aqui = [f"{q['nome']} (`maldicao.py rito {pid} quem={k}`)" for k, q in faz if q['lugar'] == p['lugar']]
+    if aqui: return 'aqui o faz ' + ', '.join(aqui[:3])
+    import regiao, contrato; S = regiao.saltos(E, p['lugar']); m = min(((contrato._volta_dias(E, p['lugar'], q['lugar']), S[q['lugar']], k) for k, q in faz if S.get(q['lugar'], 0) > 0), default=None)
+    return f"o mais perto que o faz é {E['gente'][m[2]]['nome']}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({contrato._dias(m[0])} de estrada)" if m else 'hoje, ninguém que se saiba o faz'
+
+
 def ler(E, pid, o_que, alvo=None, paga_=None):
     """O RITO DE LER (1 bloco leve, 2 de Mana): a MALDIÇÃO de alguém (todas as que andam nele: passa a saber tudo), o DOM de alguém (ele se mostra), ou uma PEÇA
     (a dele, a de quem está com ele, ou uma solta aqui: se é maldita, que maldição, e o que a quebra; e os encantos)"""
@@ -691,7 +715,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         if (b.get('marca') or {}).get('tratado_dia') == dia: sys.exit(f"{b['nome']} já foi tratado hoje: um tratamento por dia")
         tem = lambda x: (E['gente'][x].get('carga') or {}).get('remédio', 0) - remedios.get(x, 0)
         de = q if tem(q) >= 1 else pid if tem(pid) >= 1 else None
-        if de is None: sys.exit(f"tratar gasta 1 remédio, e nem {p['nome']} nem {b['nome']} levam (a loja vende; a botica faz)")
+        if de is None: sys.exit(f"tratar gasta 1 remédio, e {(p['nome'] + ' não leva nenhum') if p is b else f"nem {p['nome']} nem {b['nome']} levam"} (a loja vende; a botica faz)")
         remedios[de] = remedios.get(de, 0) + 1
         preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
         e_ = esq if i == 0 else dict(n=esq['n'] + 1, dias=habilidade.H.ESQUENTA_DIAS * min(habilidade.H.num('esquenta', 'pilha', habilidade.grau_de(habilidade._reg(E, pid, 'esquenta'))), esq['n'] + 1)) if habilidade._reg(E, pid, 'esquenta') else esq
@@ -865,7 +889,7 @@ def compromisso_diz(E, pid):
     if p.get('tradicao') == 'verde' and laco_vale(E, p):
         e = p['laco']['ermo']; f = sorted(W.FARTURA, reverse=True)
         L.append(f"O LAÇO com {E['lugares'][e]['nome']} (fartura {fartura(E, e):.0%}): a força do verde segue a fartura desse ermo: " + '; '.join(f"abaixo de {lim:.0%}, {v_} na Conjuração" for lim, v_ in f).replace('-', '−')
-                 + '. Quem caça e colhe lá até o fim enfraquece o próprio druida.')
+                 + '. Quem caça e colhe lá até o fim enfraquece o próprio druida. Ao pé dele, o ermo ensina os feitiços do verde, sem cobrar (`magia_mundo.py estudar FEITICO ermo`).')      # (o jogador de magia) o druida pagava a benzedeira pelo que o mato dá
     if p.get('tradicao') == 'pacto':
         lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
         L.append(f"A DÍVIDA do pacto: deve {p.get('divida') or 0}. Sobe com o feitiço forte do pacto e com a praga; acima de {lim} (a Vontade ÷ {W.DIVIDA_LIMITE}) vira maldição em você (a Conta). "
@@ -895,7 +919,7 @@ def mesa(E):
     for k, q in quem[:QUEM]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
         fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = 3 if ja else W.MESA_MAGIA['feiticos']
         L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + ('' if paga(q) == comum else f" · ensina a {paga(q)} de prata por bloco")
-                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (f' · trata {o_que(q)}' + (' (a sua, grave, não)' if naograve(q) else '') if trata(q) else '') + especial(k))
+                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if not pode_quebrar(E, q) else '') + (' · cura' if 'cura' in fs[n:] else '') + (f' · trata {o_que(q)}' + (' (a sua, grave, não)' if naograve(q) else '') if trata(q) else '') + especial(k))
     if len(quem) > QUEM: L.append(f"- e mais {len(quem) - QUEM} que sabe{'m' if len(quem) - QUEM > 1 else ''} magia: " + ', '.join(q['nome'] for _, q in quem[QUEM:]))
     so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]; vistos = all(q.get('papel') for k, q in aqui if q.get('feiticos') and not luta(q))
     if so:                                                  # (quem tem papel já sai na lista "Quem está aqui" com o truque que sabe: gente.apresenta; não se repete)
@@ -913,6 +937,7 @@ def mesa(E):
         import regiao, contrato; S = regiao.saltos(E, lid); m = min(((contrato._volta_dias(E, lid, q['lugar']), S[q['lugar']], k) for k, q in E['gente'].items() if q.get('estado') == 'vivo' and S.get(q['lugar'], 0) > 0 and grave(q) and not estado.fora(E, k)), default=None)
         if m: q = E['gente'][m[2]]; L.append(f"- a sua ferida grave, ninguém daqui a trata: o mais perto é {q['nome']} [`{m[2]}`], {contrato._papel_diz(q, 'gente da terra')}, {estado.em(E, q['lugar'])} ({contrato._dias(m[0])} de estrada)")
     if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto, a prece, `magia_mundo.py agua N`, `magia_mundo.py benzer ARMA`, `magia_mundo.py jornal N`" if ja else f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")
+    if l.get('santuario') is not None and p.get('tradicao') == 'fé' and voto_vale(p): L.append('- o altar ensina a você os feitiços da fé, sem cobrar: `magia_mundo.py estudar FEITICO santuario`')      # (o jogador de magia) a mesa só mostrava quem cobra
     L = __import__('leva_magia').rua(E, lid, pid) + L                          # (a segunda leva) a magia que se vê, na boca da cena
     if not L: return []
     if ja: return ['## A magia daqui', f"(o preço de cada serviço e de cada lição: `magia_mundo.py ver ID` e `estudar`; cura {W.SERVICO['cura']} o lance, ler {W.SERVICO['ler']}" + (f"; ensina-se a {comum} de prata por bloco, salvo onde se diz outro preço)" if comum else ')')] + L
@@ -963,7 +988,7 @@ def main(a=None):
         if len(pos) < 2: falta('diga o feitiço e a fonte', 'estudar seta com=anselmo')
         fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
         out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos') or next((x for x in pos[2:] if x.isdigit()), None))['texto']      # (a equipe, feitiços) `estudar escudo 2 santuario`, como o `jornal 2`: o número solto era ignorado, e o estudo ia até a fome
-    elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else falta('diga o voto', 'voto lâmina'))
+    elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else sys.exit(diz_votos()))
     elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else falta('diga o ermo', 'laco mata'))
     elif pos[0] == 'pacto': out = pacto(E, pid)
     elif pos[0] == 'prece': out = prece(E, pid)

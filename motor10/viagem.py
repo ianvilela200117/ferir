@@ -243,7 +243,7 @@ def le(E, pid): return _le(E, pid) + __import__('ceu').no_encontro(E, pid)      
 def _le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
-    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
+    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid, T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid))}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         ar = [b['veste']['arma'][0] for b in _salteadores(E, pid, v, enc)]; ar = ', '.join(f"{ar.count(a)} de {a}" for a in dict.fromkeys(sorted(ar, key=lambda a: a == 'arco')))
@@ -342,7 +342,7 @@ def _luta_abre(E, pid, ini, surp):
     if enc.get('desafeto'): quadro = __import__('desafeto').abre(E, enc, base + '_luta.json')      # (a equipe, duelo) a cicatriz, o medo, a lição
     v.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), encontro=enc)
     _marca(E, pid, v, f"{_p(E, pid)['nome']} luta {estado.em(E, v['estrada'])} contra {_diz_enc(E, enc).split(' fecham')[0].split(' (')[0]}")
-    return f"A LUTA ABRE (começa {ini}" + ((', vocês surpreendidos' if v.get('com') else ', e pega você de surpresa: o primeiro turno é deles') if surp == 'A' else ', eles surpreendidos' if surp == 'B' else '') + f").\n{quadro}\nSiga com `viagem.py luta \"{_p(E, pid)['nome']}: atacar\"`." + unica_oficio.aviso(E, pid)
+    return f"A LUTA ABRE (começa {ini}" + ((', vocês surpreendidos' if v.get('com') else ', e pega você de surpresa: o primeiro turno é deles') if surp == 'A' else ', eles surpreendidos' if surp == 'B' else '') + f").\n{quadro}\nSiga com `viagem.py luta \"{_p(E, pid)['nome']}: {__import__('magia').exemplo(base + '_luta.json', _p(E, pid)['nome'])}\"`." + unica_oficio.aviso(E, pid)
 
 
 def luta(E, pid, ordens=()):

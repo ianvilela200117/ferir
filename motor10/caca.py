@@ -712,7 +712,7 @@ def _luta_abre(E, pid, ini, lugar, surp, vs, L):
     enc.update(n=n, inicio=ini, vantagens=vs, surpresa=surp); s.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), lutas=k, encontro=enc)
     _marca(E, pid, s, f"{p['nome']} luta com {_nome(esp, n)} {_em(E, s['ermo'])} (começa {ini}" + (f", {', '.join(vs)}" if vs else '') + ({'A': ', e perde o primeiro turno', 'B': _s(n, ', o bicho surpreendido', ', os bichos surpreendidos')}.get(surp, '')) + ')')
     L = L + [f"A LUTA ABRE: {p['nome']} contra {_nome(esp, n)}, começando {ini}" + (f"; terreno: {', '.join(vs)}" if vs else '') + ({'A': _s(n, '; a surpresa é do bicho', '; a surpresa é dos bichos') + ': VOCÊ perde o primeiro turno', 'B': _s(n, '; o bicho foi surpreendido (perde o primeiro turno)', '; os bichos foram surpreendidos (perdem o primeiro turno)')}.get(surp, '')) + '.',
-             quadro, f'Siga com `caca.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {s["luta"]} "{p["nome"]}: ORDEM"`); acabada a luta, `caca.py segue` ou `caca.py volta`.' + unica_oficio.aviso(E, pid)]
+             quadro, f'Siga com `caca.py luta "{p["nome"]}: {__import__("magia").exemplo(base + "_luta.json", p["nome"])}"` (ou `ato.py luta roda {s["luta"]} "{p["nome"]}: ORDEM"`); acabada a luta, `caca.py segue` ou `caca.py volta`.' + unica_oficio.aviso(E, pid)]
     return dict(fase='luta', luta=_arq(s), encontro=enc, texto='\n'.join(L))
 
 

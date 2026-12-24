@@ -56,7 +56,8 @@ def responde(E, xid, letra):
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
     except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {e}')
-    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito."
+    d = next((f[4] for f in x['efeitos'].get(letra) or [] if isinstance(f, list) and f[2:4] == ['marca.duelo_marcado', 'poe'] and isinstance(f[4], dict)), None)      # (o jogador de magia) o duelo aceito dizia só "Feito", sem a ordem nem o prazo
+    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito." + (f" O duelo está marcado: `python3 ato.py duelo {d['com']}`, {estado.em(E, d['lugar'])}, até o Dia {d['ate']}." if d else '')
 
 
 def quita(E):
