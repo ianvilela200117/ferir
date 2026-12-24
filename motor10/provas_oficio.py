@@ -1346,6 +1346,12 @@ def _sorteio(n):
         F = obra_de(E, m, *FIO); it = L()[F['item']]; ks = [e['chave'] for e in it['efeitos']]
         R[f'{nome}: nasce sorteada, sem repetir, sem sobra, com o cheio no número'] = 'No sorteio' in F['texto'] and len(ks) == len(set(ks)) == 4 and not it.get('efeitos_livres') and not it.get('cheios_livres') and sum(bool(e.get('cheio')) for e in it['efeitos']) == 1 and all(oficio.de_numero(e['chave']) for e in it['efeitos'] if e.get('cheio'))
         tira(E, F['item'])
+    W = ferord(3); liga(W)                                      # a gente do mundo e a loja: sorteiam também
+    estado.aplica(W, 'gera', [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=30, atributos=dict(W['gente']['eu']['atributos']), lugar=W['gente']['eu']['lugar'])]], texto='o ferreiro da prova')
+    def solta(dono=None):
+        x = IT.item('arma', 1, familia='espada', **(dict(dono=dono) if dono else dict(onde=W['gente']['eu']['lugar']))); x.update(efeitos_livres=3, cheios_livres=1, teto_efeitos=4); estado.aplica(W, 'gera', [['item', 'nasce', x]], texto='a peça'); return f"i{W['itens']['seq']:04d}"
+    a1, a2, b1 = solta('zeca'), solta(), solta('zeca'); f1 = oficio._escolhe_ao_nascer(W, 'zeca', a1); oficio.escolhe_sozinho(W, a2, quem=W['gente']['eu']['lugar']); oficio.escolhe_sozinho(W, b1, quem='zeca')
+    L2 = W['itens']['itens']; R['o ferreiro do mundo e a loja também sorteiam'] = 'No sorteio' in f1 and all(len(L2[q]['efeitos']) == 3 and not L2[q].get('efeitos_livres') and 'no sorteio' in ' '.join(L2[q]['historia']) for q in (a1, a2, b1)) and len({tuple(e['chave'] for e in L2[q]['efeitos']) for q in (a1, a2, b1)}) > 1 and not estado.valida(W)
     conta = collections.Counter(); contra = collections.Counter(); m = 1500; base = IT.item('arma', 0, dono='eu', familia='malho'); base['efeitos_livres'] = 1; cabem = oficio.efeitos_que_cabem(base)
     real = oficio._escolhe; falso = dict(E, itens=dict(E['itens'], itens={}))
     def finge(E_, iid, k, contra=None, **kw): it = E_['itens']['itens'][iid]; it['efeitos'] = [dict(chave=k, contra=contra)]; it['efeitos_livres'] = 0; return k

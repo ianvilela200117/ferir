@@ -1743,6 +1743,7 @@ def escolhe_sozinho(E, iid, quem=None, jt=None):
     escolhe, sorteado pela semente (mesma semente, mesma escolha). Na fase 1a, só na ferramenta. Devolve (o jeito, os escolhidos)."""
     it = E['itens']['itens'][iid]
     if not escolhe_agora(it) or not it.get('efeitos_livres'): return None, []
+    if sorteio_vale(E): return None, sorteia(E, iid, quem or it.get('dono') or it.get('feito_por'))      # (o jogador, Dia 323: "tudo que eu e todo mundo forja") o ferreiro do mundo, o rival e a loja também sorteiam
     quem = quem or it.get('dono') or it.get('feito_por'); jt = jt or jeito(E, quem)
     papel = TE.PAPEL_LUTA.get((E['gente'].get(it.get('dono')) or {}).get('papel')) if it.get('tipo') in TE.PECAS_LUTA else None      # (fase 1b) o PAPEL do dono, se é de luta; senão, o jeito
     como = f'o papel de {papel}' if papel else f'o jeito {O.JEITO_DIZ[jt]}'
@@ -1784,6 +1785,7 @@ def _escolhe_ao_nascer(E, pid, iid):
     if not E['gente'][pid].get('jogador'):
         papel = TE.PAPEL_LUTA.get(E['gente'][pid].get('papel')) if it.get('tipo') in TE.PECAS_LUTA else None
         jt, feitos = escolhe_sozinho(E, iid, pid)
+        if sorteio_vale(E): return 'No sorteio, o fogo deu: ' + (' e '.join(feitos) or 'nada coube')
         return f"{E['gente'][pid]['nome']} escolhe " + (f"pelo papel de {papel}" if papel else f"pelo jeito {O.JEITO_DIZ[jt]}") + ': ' + (' e '.join(feitos) if feitos else 'nada coube')
     if sorteio_vale(E): return 'No sorteio, o fogo deu: ' + (' e '.join(sorteia(E, iid, pid)) or 'nada coube')
     rc = receita_de(E, pid, it); txt = ''
