@@ -260,7 +260,7 @@ def _guarda_item(S, it):
 # ---------- olhar o campo ----------
 def diz(S, txt):
     if not S['quieto']: S['log'].append(TB.contrai(txt))
-def _n(x): return f'{x:g}'.replace('.', ',')                 # 23,5
+def _n(x): return f'{x:g}'.replace('.', ',').replace('-', '−')                 # 23,5 · −2,5
 def _oa(f): return 'A' if f.get('bicho') and TB.ESPECIES.get(f['bicho'], {}).get('artigo') == 'a' else 'O'       # ENCURRALADA: o gênero do BICHO, que a espécie diz. De gente a luta não sabe o gênero: as frases de gente não dependem dele
 def _acoes(n): return f"{n} {'ação' if n == 1 else 'ações'}"
 def _parte(e, parte): return TB.PARTES_BICHO.get(parte, parte) if e.get('bicho') else parte                       # bicho não tem braços
@@ -1918,7 +1918,7 @@ def situacao(S):
                      + (' · fraquejou' if f['abalado'] else '') + (' · no chão' if f['chao'] and f['estado'] != 'pe' else '') + (' · sem a arma' if f['sem_arma'] else '') + (' · perna presa: não sai do lugar' if f['preso'] and f['estado'] == 'pe' else '')
                      + (f" · com veneno ({f['veneno'][0]} por rodada)" if f.get('veneno') and f['estado'] == 'pe' else '') + (f" · {f['agarrado']} não solta" if f['estado'] == 'pe' and _agarrado(S, f) else '')
                      + (f" · bicho {f['tamanho']}" + (', no ar' if f['estado'] == 'pe' and _no_ar(S, f) else '') + (', encurralad' + oa.lower() if f.get('encurralado') else '') if f.get('bicho') else '')
-                     + (linha_1b(S, f) if f['estado'] == 'pe' else '') + (magia.linha(S, f) if S.get('magia') else '') + (habilidade.linha(S, f) if S.get('hab') else '') + (unica_luta.linha(S, f) if S.get('unicas') else ''))
+                     + (linha_1b(S, f) if f['estado'] == 'pe' else '') + TB.contrai((magia.linha(S, f) if S.get('magia') else '') + (habilidade.linha(S, f) if S.get('hab') else '')) + (unica_luta.linha(S, f) if S.get('unicas') else ''))
     if S.get('magia') and magia.campo(S): L.append(magia.campo(S))
     if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(__import__('leitura').avisos(S)))      # (a equipe, leitura) os do mesmo lado com a mesma falta, numa frase só
     if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(S['paradas']))

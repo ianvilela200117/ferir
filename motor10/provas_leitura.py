@@ -17,9 +17,10 @@ LE13 O QUE OUTRA MÃO PUSER: uma ordem nova no agora.opcoes entra na tela com a 
 LE14 O TEXTO CUMPRE: a ordem que "segue" é a que segue; quem "já agiu" já agiu; sem travessão, chave crua nem lugar vazio; a cola do Mestre cabe em 450 bytes.
 LE15 QUEM SEGUE A PRIMEIRA LINHA ganha pelo menos tanto quanto quem só ataca.
 LE16 A LEITURA COM AS OUTRAS FRENTES (a conferência do motor junto): o duelo, os aliados, a neblina, o conjurador, a ação que a única dá, a trança na tabela inteira; a técnica que só espera não leva a conta de outra ordem.
+LE17 O QUE A TELA CALAVA: `atar` e as ordens do dom e da peça na tela, aceitas; o sangue que derruba antes de o outro agir; a técnica de tiro que espera; o Golpe de Voto no registro; o registro que junta os erros.
 Uso: python3 provas_leitura.py [N] [le1 le9 ...]      (N: as lutas das medidas; sem ele, 300)
 """
-import contextlib, copy, io, json, os, pickle, random, re, sys, time
+import collections, contextlib, copy, io, json, os, pickle, random, re, sys, time
 import tabelas as T, tabelas_leitura as TL
 import agora, bichos, criaturas, estado, leitura, luta, magia
 import provas_build as PB
@@ -583,7 +584,44 @@ def le16(n):
     R['e a conta diz de quanto tempo é'] = any(l.startswith('(tira e leva: a média de uma rodada, ') for l in t); return _fim('LE16 A LEITURA COM AS OUTRAS FRENTES: a conta do duelo, a técnica que espera', R)
 
 
-BANCO = dict(le1=le1, le2=le2, le3=le3, le4=le4, le5=le5, le6=le6, le7=le7, le8=le8, le9=le9, le10=le10, le11=le11, le12=le12, le13=le13, le14=le14, le15=le15, le16=le16)
+# ---------- LE17 a conferência da leitura: o que a tela calava ----------
+def le17(n):
+    """jogadas as 21 builds em 18 cenas, parada a parada (Dia 310): o que a luta aceitava e a tela não dizia, e o que ela dizia torto"""
+    R = {}
+    def cena(A, B, inicio='colado', antes=None):
+        _semeia(3); S = abre(A, B, inicio); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova')
+        for a in luta.de_pe(S, 'A'): a['x'] = f['x']
+        if antes: antes(S, f)
+        return S, f
+    ordens = lambda S, f: {o['ordem']: o for o in leitura.opcoes(S, f)}; vale = lambda S, x: recusa(luta.leva, pickle.loads(pickle.dumps(S)), [x if ':' in x else f'Prova: {x}']) is None
+    def sangra(S, f): f['sangra'] = [20, 5]; luta.por_nome(S, 'Ana')['sangra'] = [12, 2]
+    S, f = cena([heroi(), homem('Ana')], [homem('Rui')], antes=sangra); o = ordens(S, f); q = [x for x in ('atar', 'atar Ana', 'Ana: atar Prova') if x in o]; R[f'quem sangra vê o `atar`, o do aliado colado e o que o aliado faz nele ({q})'] = len(q) == 3 and all(vale(S, x) for x in q)
+    R['e a linha diz quanto o sangue tira'] = 'estanca o sangue que tira 20 por rodada' in o.get('atar', {}).get('faz', ''); Y = pickle.loads(pickle.dumps(S)); luta.leva(Y, ['Prova: atar']); t0 = luta.por_nome(Y, 'Prova')['turnos_n']
+    for _ in range(9):
+        if luta.por_nome(Y, 'Prova')['turnos_n'] > t0 or Y['fim']: break
+        luta.passo(Y) if Y['fila'] else luta._abre_rodada(Y)
+    R['mandado, o sangue para'] = not luta.por_nome(Y, 'Prova')['sangra']
+    S, f = cena([heroi(), homem('Ana')], [homem('Rui')]); R['sem sangue, sem dom e sem peça, nada novo na tela'] = not [x for x in ordens(S, f) if x.split(': ')[-1].split()[0] in ('atar', 'puxar', 'dobrar', 'animar', 'sede')]
+    def dons(S, f): f['dons'] = dict(f.get('dons') or {}, feitos=['maos_puxam', 'voz_dobra']); a = luta.por_nome(S, 'Ana'); a.update(estado='caido', pv=0, morte=[0, 0]); f.update(sede_arma=True, sede_acesa=False)
+    S, f = cena([heroi(), homem('Ana')], [homem('Rui')], antes=dons); o = ordens(S, f); q = [x for x in ('puxar Ana', 'dobrar', 'sede') if x in o]; R[f'quem tem o dom e a Sede vê as ordens deles, e a luta aceita ({q})'] = len(q) == 3 and all(vale(S, x) for x in q)
+    def fim(S, f): f['pv'] = 15; f['sangra'] = [20, 3]; S['fila'] = ['Prova']; S['r'] = 1
+    S, f = cena([heroi()], [homem('Rui')], antes=fim); l = leitura.le(S); l = l if isinstance(l, str) else ' '.join(map(str, l or [])); R[f'o sangue que o derruba antes de o outro agir é dito, e a linha não some ({l[:110]})'] = 'nada antes de Prova cair' in l
+    log = ['— RODADA 1 —'] + [f'  goblin 4 atira em Teste: {x} contra 29,5, erra' for x in ('19,5', '−2,5', '8,5')] + ['  goblin 4 atira em Teste: 30 contra 29,5, tronco: 6 (90/100)', '  goblin 5 atira em Teste: 7 contra 29,5, erra']; cheio = ['x' * TL.REGISTRO]
+    R['o registro grande junta os erros seguidos, com os dados todos; o pequeno fica como é'] = leitura.enxuga(log) == log and leitura.enxuga(cheio + log)[1:] == [log[0], '  goblin 4 atira em Teste e erra as 3: 19,5 · −2,5 · 8,5 contra 29,5', log[4], log[5]]
+    v = collections.Counter({('vem_bate', 'Prova', None): 11, ('bate', 'Ana', None): 9}); w = collections.Counter({('vem_bate', 'Prova', None): 11, ('bate', 'Prova', None): 6, ('bate', 'Ana', None): 3}); R['em quem, contado em todas as vezes em que ele bate, e não só nas em que vem'] = (leitura._mais_votado(v)[1], leitura._mais_votado(w)[1]) == ('um de vocês', 'Prova')
+    R['o número negativo leva o sinal de menos'] = (luta._n(-2.75), luta._n(23.5), luta._n(0)) == ('−2,75', '23,5', '0')
+    # a técnica de tiro mandada com o inimigo colado esperava a luta inteira, calada
+    a = heroi('caça', 1); a['habilidades'] = dict(a['habilidades'], tiro_perna=dict(grau=2)); S, f = cena([a], [homem('Rui')]); r = luta.por_nome(S, 'Rui'); f['pv'] = f['pvmax'] = r['pv'] = r['pvmax'] = 900; luta.leva(S, ['Prova: fazer tiro na perna em Rui']); vezes = 0
+    for _ in range(4): vezes += luta.corre(S, interativo=True) == 'parada' and any('espera: com o inimigo colado' in x for x in S['paradas'])
+    R[f'o tiro que espera porque o inimigo colou para a luta e diz por quê, uma vez ({vezes})'] = vezes == 1
+    # o Golpe de Voto gastava a Mana calado
+    S, f = cena([heroi('templo', 1)], [homem('Rui')]); r = luta.por_nome(S, 'Rui'); f['pv'] = f['pvmax'] = r['pv'] = r['pvmax'] = 900; m0 = f['mana']; S['quieto'] = False; S['log'] = []; luta.leva(S, ['Prova: fazer voto em Rui sempre'])
+    while f['mana'] == m0 and S['r'] < 12 and not S['fim']: luta.passo(S) if S['fila'] else luta._abre_rodada(S)
+    R['o Golpe de Voto que saiu está no registro, com o preço'] = f['mana'] < m0 and any('o Golpe de Voto de Prova: +' in x and 'de Mana)' in x for x in S['log'])
+    return _fim('LE17 O QUE A TELA CALAVA: o atar, as ordens do dom e da peça, o sangue que derruba antes, a técnica que espera, o Voto; o registro enxuto', R)
+
+
+BANCO = dict(le1=le1, le2=le2, le3=le3, le4=le4, le5=le5, le6=le6, le7=le7, le8=le8, le9=le9, le10=le10, le11=le11, le12=le12, le13=le13, le14=le14, le15=le15, le16=le16, le17=le17)
 
 
 def provas(n=300, so=None):

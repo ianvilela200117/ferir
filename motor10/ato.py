@@ -445,6 +445,7 @@ def luta_roda(E, arq_luta, ordens):
             return 'Esta luta já tinha acabado: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
         sys.exit('esta luta já acabou.')
     luta.leva(S, ordens); fim = luta.corre(S, interativo=True); luta.salva(S, arq_luta)      # (a leva limpa o registro ANTES das ordens: o que elas escrevem nele, a que ficou sem efeito, chega à mesa)
+    S['log'] = __import__('leitura').enxuga(S['log'])       # (a equipe, leitura) na luta de muita gente, os erros seguidos numa linha só: sobra tela para as ordens
     out = '\n'.join(S['log']) + '\n\n' + luta.situacao(S)
     if fim == 'fim': out += '\n\nFIM: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
     return out

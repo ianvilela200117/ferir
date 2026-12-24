@@ -112,7 +112,7 @@ def _preve(X, nomes):
     """o próximo turno de cada um destes inimigos, votado: a luta anda na cópia, com as ordens que estão de pé, até todos terem agido uma vez; repete-se com outros dados, e conta-se o que cada um fez. (Rodar só o
     turno dele, como se ninguém mais se mexesse, errava uma vez em cinco: o seu também anda.) Devolve {nome: Counter de (que, em quem, o quê)}"""
     L = _lt(); b = pickle.dumps(X, -1); votos = {nm: collections.Counter() for nm in nomes}; era = L._decide
-    for i in range(TL.LE_ENSAIOS):
+    for i in range(max(TL.LE_ENSAIOS_PISO, min(TL.LE_ENSAIOS, TL.LE_TURNOS // max(1, len(L.de_pe(X)))))):
         Y = pickle.loads(b); L.semente(TL.SEMENTE + 5000 + i); faltam = {e['nome']: e for e in Y['L'] if e['nome'] in votos}; acs = []
         def olha(S, g, pagou): ac = era(S, g, pagou); acs.append((g, ac)); return ac
         L._decide = olha
@@ -134,9 +134,10 @@ def _mais_votado(v):
     if vem + bate > n / 2 and min(vem, bate) >= n / 4: return ('vem_se', None, None)
     (que, oq), k = atos.most_common(1)[0]; em = collections.Counter()
     for (x, q, y), c in v.items():
-        if (x, y) == (que, oq) and q: em[q] += c
-    if not em: return (que, None, oq)
-    q, c = em.most_common(1)[0]; return (que, q if c >= TL.LE_CERTO * k else 'um de vocês', oq)
+        if q: em[q] += c
+    if not any(q for (x, q, y) in v if (x, y) == (que, oq)): return (que, None, oq)
+    # (a conferência da leitura) em quem, contado em TODAS as vezes em que ele pega alguém, e não só nas deste ato: quem ora vem até você e ora bate no aliado que veio até ele saía "vem e bate em você", e em mais da metade batia no outro
+    q, c = em.most_common(1)[0]; return (que, q if c >= TL.LE_CERTO * sum(em.values()) else 'um de vocês', oq)
 
 
 def _em_quem(Y, f, ac):
@@ -176,6 +177,13 @@ def _pesa_mais(Y, f, acs, puxa):
     return ('espera', None, None)
 
 
+def _antes_deles(S, X, meus):
+    """(a conferência da leitura) em nenhum ensaio um deles chegou a agir, e a linha sumia: é o sangue, o veneno ou o fogo que acaba com alguém antes. É o que há de mais urgente a dizer"""
+    L = _lt(); tira = lambda f: L._filetes_rodada(f) + (f['veneno'][0] if f.get('veneno') else 0); q = [m for m in meus if tira(m) >= max(1, m['pv'])]
+    if q: return f"O QUE ELES VÃO FAZER: nada antes de {_junta([m['nome'] for m in q])} cair: {'as feridas tiram' if len(q) > 1 else f'o sangue e o veneno tiram {tira(q[0])}' if q[0].get('veneno') and L._filetes_rodada(q[0]) else f'o veneno tira {tira(q[0])}' if q[0].get('veneno') else f'o sangue tira {tira(q[0])}'} de PV no fim desta rodada"
+    return 'O QUE ELES VÃO FAZER (se nada mudar): nenhum deles chega a agir'
+
+
 def le(S, X=None):
     """O QUE ELES VÃO FAZER, numa linha: o próximo turno de cada inimigo de pé, SE NADA MUDAR (se cada um seguir com a ordem que tem). '' se não há o que ler. Quem faz a mesma coisa na mesma pessoa vem junto"""
     L = _lt(); meus = _meus(S); eles = [e for e in L.de_pe(S, 'B') if not e.get('uni_some')]
@@ -194,6 +202,7 @@ def le(S, X=None):
             if (ditos.get(e['nome']) or ('',))[0] in TL.DE_CAJADO and (e.get('mana') or 0) > 0 and _mg().de_longe(S, dict(e, feiticos=['seta'])) and not any(_mg().TM.FEITICOS[k]['tipo'] == 'dano' for k in viu(e)): ditos[e['nome']] = ('guarda', None, None)
     for e in eles:                                          # o que não se ensaia não se diz
         if ditos.get(e['nome']): grupos.setdefault(ditos[e['nome']], []).append(e['nome'])
+    if faltam and all(nm not in ditos or not ditos[nm] for nm in faltam) and not grupos: return _antes_deles(S, X, meus)
     if not grupos: return ''
     gs = sorted(grupos.items(), key=lambda x: x[0][0] in ('longe', 'escuro', 'neblina')); diz = [f"{_junta(ns)} {TL.ATOS[q[0]][len(ns) > 1].format(a=q[1], q=q[2])}" for q, ns in gs[:TL.LE_LINHAS]]
     if gs[TL.LE_LINHAS:]: diz.append(f'e mais {sum(len(ns) for _, ns in gs[TL.LE_LINHAS:])}')
@@ -243,10 +252,10 @@ def _ensaia(b, nome, de, ate, voltas, c):
         c['morre'] += g['estado'] == 'morto'
 
 
-def _nota(c, f, S):
-    """quanto esta ordem rende: o que os dois lados perdem (em parte do PV de cada lado inteiro), menos o risco de ele cair, mais o inimigo que sai da luta ou se abre"""
+def _nota(c, f, S, mais=0):
+    """quanto esta ordem rende: o que os dois lados perdem (em parte do PV de cada lado inteiro), menos o risco de ele cair, mais o inimigo que sai da luta ou se abre (`mais`: o PV que ela poupa depois desta rodada)"""
     L = _lt(); n = max(1, c['n']); eles = sum(e['pvmax'] for e in L.de_pe(S, 'B')) or 1; seus = sum(o['pvmax'] for o in L.de_pe(S, 'A')) or 1
-    return ((c['tira'] + c['outros']) / eles - (c['leva'] + c['seus']) / seus - TL.VALE_CAIR * c['cai'] + (TL.VALE_CAIR if c['duelo'] else TL.VALE_ACABAR) * c['acaba'] + TL.VALE_ABRIR * c['abre']) / n
+    return ((c['tira'] + c['outros']) / eles - (c['leva'] + c['seus']) / seus - TL.VALE_CAIR * c['cai'] + (TL.VALE_CAIR if c['duelo'] else TL.VALE_ACABAR) * c['acaba'] + TL.VALE_ABRIR * c['abre']) / n + mais / seus
 
 
 def _voltas(S, f): return 2 if S.get('hab') and _hb().tem(f, 'olho_luta') else 1      # o Olho de Luta vê duas voltas
@@ -268,7 +277,7 @@ def conta(S, f, ops, X=None, todas=False, reparte=1):
             o['conta'] = dict.fromkeys(CONTA, 0)
             try: Y = pickle.loads(base); L.leva(Y, [o['ordem'] if o.get('de') else f"{f['nome']}: {o['ordem']}"] + ([f"{f['nome']}: {o['com']}"] if o.get('com') else [])); prontas[id(o)] = pickle.dumps(Y, -1)
             except (SystemExit, Exception): o['conta'] = None
-        vivas = [o for o in vivas if o['conta']]; q = max(1, len(vivas)) * volta; n1 = max(TL.PISO_PENEIRA, min(TL.PENEIRA, total // 3 // q)); anota = lambda: [o.update(nota=_nota(o['conta'], f, S)) for o in vivas if o['conta']]
+        vivas = [o for o in vivas if o['conta']]; q = max(1, len(vivas)) * volta; n1 = max(TL.PISO_PENEIRA, min(TL.PENEIRA, total // 3 // q)); anota = lambda: [o.update(nota=_nota(o['conta'], f, S, o.get('poupa', 0))) for o in vivas if o['conta']]
         for o in vivas: passa(o, 0, n1)
         for o in vivas:                                     # a técnica que espera o alcance (longe, e a ordem que fica não o leva até lá) e quase nunca sai nesta rodada: a conta dela era a da outra ordem
             if o.get('espera') and o['conta'] and o['conta']['fica'] > o['conta']['n'] / 2: o.update(pode=False, porque=o['espera'], conta=None)
@@ -352,6 +361,7 @@ def sempre(S, f):
     out += _fugas(S, f)
     perto_ = [a for a in L.de_pe(S, f['lado']) if a is not f and L.dist(a, f) <= 1]; ferida = min((a for a in perto_ if a['pv'] < a['pvmax'] * TL.FERIDO and f.get('guarda') != a['nome']), key=lambda a: a['pv'] / a['pvmax'], default=None)
     if ferida: out.append(_op('guardar', '', f"guardar {ferida['nome']}", f"o golpe que ia em {ferida['nome']} vai em {f['nome']}, um por rodada"))
+    out += _socorro(S, f)
     a = next((a for a in perto_ if a.get('guarda') != f['nome'] and not aperto(a) and not L.arma_de(S, a)['distancia']), None)
     if a: out.append(_op('cobre', '', f"{a['nome']}: guardar {f['nome']}", f"o golpe que ia em {f['nome']} vai em {a['nome']}, um por rodada", de=a['nome'], saida=True, so_aperto=True))
     if not all(e.get('bicho') and not e.get('povo') for e in ini): out.append(_op('render', '', 'render', 'baixa a arma: perde o duelo, e ninguém o prende' if _no_duelo(S) else 'para de lutar: sai com vida, nas mãos deles', saida=True, sem_conta=True, so_aperto=not _no_duelo(S)))
@@ -359,6 +369,29 @@ def sempre(S, f):
         g = L.por_nome(S, o['de']) if o.get('de') else f; q = _ag().recusa(S, g, o['ordem'].partition(': ')[2] if o.get('de') else o['ordem'])
         if q: o.update(pode=False, porque=q)
     if sum(1 for o in out if o['pode'] and not o.get('so_aperto')) < TL.MINIMO and p != 'defensiva': out.append(_op('defensiva', 'com cautela', f'atacar {em} defensiva', 'acerta menos, defende mais (até trocar)'))
+    return out
+
+
+def _socorro(S, f):
+    """(a conferência da leitura) as ordens que a luta sempre aceitou e tela nenhuma dizia: `atar`, que é de toda pessoa (quem tem a Mão que Estanca já a lê no agora.opcoes), e as do dom e da peça de quem os tem:
+    `puxar`, `dobrar`, `animar`, `sede`. `poupa`: o sangue das rodadas que a conta de uma rodada não vê"""
+    L = _lt(); out = []; fs = L._dons(f).get('feitos') or (); perto = lambda x, n: L.dist(f, x) <= n
+    colados = [a for a in L.de_pe(S, f['lado']) if a is not f and perto(a, 1)]; sabe = lambda x: S.get('hab') and _hb().tem(x, TL.ATA_SABE)
+    def ata(o, de=None):
+        q, r, fogo = max([(x[0], x[1], x[2] == 'fogo') for x in o['filetes'] if not x[3]] + ([(*o['sangra'], bool(o.get('queimando')))] if o['sangra'] else []), default=(0, 0, False))
+        if q >= o['pvmax'] * TL.ATA_DESDE: out.append(_op('atar', '', f"{de['nome']}: atar {o['nome']}" if de else 'atar' if o is f else f"atar {o['nome']}", f"{'apaga o fogo' if fogo else 'estanca o sangue'} que tira {q} por rodada" + (f" (ainda {r} rodadas)" if r > 1 else ''), '1 ação' + (f" de {de['nome']}" if de else ''), poupa=min(q * min(r - 1, TL.ATA_RODADAS), max(0, o['pv'])), **(dict(de=de['nome']) if de else {})))
+    if not sabe(f):
+        for o in [f] + sorted(colados, key=lambda a: -L._ataveis_rodada(a))[:1]: ata(o)      # ele, e o dos seus colados que mais sangra
+    if colados: ata(f, max(colados, key=lambda a: (not a.get('controla'), bool(sabe(a)), a['pv'])))      # e o aliado colado pode atá-lo, sem gastar a vez dele
+    d = L._dons(f); D = L.TD.FEITOS
+    if 'maos_puxam' in fs and (d.get('maos_dia') or 0) + int(f.get('maos_usos') or 0) < D['maos_puxam']['usos'][1]:
+        x = next((x for x in S['L'] if x['lado'] == f['lado'] and x['estado'] == 'caido' and perto(x, 1) and max(x['morte']) < 3), None)
+        if x: out.append(_op('puxar', 'as Mãos que Puxam', f"puxar {x['nome']}", 'quem caiu para de sangrar e não rola mais a morte', '1 ação, 1 vez por dia'))
+    if 'voz_dobra' in fs and 'voz_dobra' not in f['usou'] and (d.get('voz_dia') or 0) + int(f.get('voz_usos') or 0) < D['voz_dobra']['usos'][2] and any(perto(e, D['voz_dobra']['casas']) and e.get('moral') != 'firme' for e in L.inimigos(S, f)):
+        out.append(_op('dobrar', 'a Voz que Dobra', 'dobrar', f"todo inimigo a {D['voz_dobra']['casas']} casas testa a coragem", '1 ação, 1 vez por luta'))
+    if L.efeito(S, f, 'escudo_que_conta') and 'escudo_que_conta' not in f['usou'] and any(perto(o, L.TE.ESCUDO_CONTA['casas']) and (o is not f or o['abalado']) for o in L.de_pe(S, f['lado'])):
+        out.append(_op('animar', 'o Escudo que Conta', 'animar', f"os seus a {L.TE.ESCUDO_CONTA['casas']} casas perdem um degrau do medo e resistem mais a ele", '1 ação, 1 vez por luta'))
+    if f.get('sede_arma') and not f.get('sede_acesa'): out.append(_op('sede', 'a Sede acorda', 'sede', f"+{round(100 * L.TPC.SEDE['dano'])}% de dano até o fim da luta; a maldição da arma anda um passo", '1 ação, 1 vez por luta'))
     return out
 
 
@@ -523,7 +556,7 @@ def foge(S):
             if larga == 'arma': f['sem_arma'] = True
             else: f['carga'] = {}
         if q['contra'] is None: passou = True; dado = 'ninguém pode ir atrás'
-        else: total = sum(L.d20x()) + sum(L.d20x()) + T.dados_rola(q['agil'], L.D.d) + q['soma']; passou = total >= q['contra']; dado = f"{total:g} contra {q['contra']:g}".replace('.', ',')
+        else: total = sum(L.d20x()) + sum(L.d20x()) + T.dados_rola(q['agil'], L.D.d) + q['soma']; passou = total >= q['contra']; dado = f"{L._n(total)} contra {L._n(q['contra'])}"
         if passou:
             for a in vao: a['estado'] = 'saiu'
             if f.get('foge_sem'): f['largou'] = f['foge_sem']
@@ -676,7 +709,7 @@ def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
         mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n > 0 else b['curto']); ag = _agiu(S, b['f'])
         if ag: out.append(ag)
         quem = _voce(S, b['f']); cs = [None] + [diz_conta(o, com_outros, quem) for o in mostra]; out += [_linha(o, n, com_outros, quem, c) for o, c in zip(mostra, cs)]
-        tambem = [(f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
+        tambem = [(f"`{o['ordem']}`" + (' (junto do feitiço)' if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
         while passa and tam() > cabe and not all(s for _, s in tambem): tambem.pop(max(i for i, (_, s) in enumerate(tambem) if not s)); foram += 1
         if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
         if b['nao'] and avisa: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
@@ -703,6 +736,21 @@ def _monta(S, ja=()):
     if not meus or S.get('fim'): return []
     X = esquece(S); ler = le(S, X); blocos = [_bloco(S, f, X, len(meus)) for f in meus]; blocos = [b for b in blocos if b['ops'] or b['nao'] or b['soz']]
     return _cabe(S, blocos, ler, len(('\n'.join(list(S.get('log') or []) + list(ja))).encode()) + TL.RODAPE + 3 + S.get('cabecalho', 0))      # (3: as linhas em branco entre o registro, o quadro e isto)
+
+
+def enxuga(log):
+    """(o ato.luta_roda chama) o registro que já passa de TL.REGISTRO bytes: os golpes seguidos do mesmo no mesmo, que erram contra o mesmo número, numa linha só (os dados, todos escritos). Numa luta de muita gente
+    eles enchiam a tela, e as ordens é que encolhiam"""
+    if len('\n'.join(log).encode()) <= TL.REGISTRO: return log
+    out = []; era = None; ds = []
+    def poe():
+        if era: a, c = era; out.append(f"{a}: {ds[0]} contra {c}, erra" if len(ds) == 1 else f"{a} e erra as {len(ds)}: {' · '.join(ds)} contra {c}")
+    for l in log:
+        m = re.match(r'^(  .+? (?:golpeia|atira em) .+?): ([−\d,]+) contra ([−\d,]+), erra$', l); q = m and (m[1], m[3])
+        if q and q == era: ds.append(m[2]); continue
+        poe(); era = q or None; ds = [m[2]] if m else []
+        if not m: out.append(l)
+    poe(); return out
 
 
 def linhas(S, ja=()):
