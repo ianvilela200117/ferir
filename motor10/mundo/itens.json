@@ -23535,12 +23535,22 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "couraca"
+    },
+    {
+     "chave": "devolve"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 321: Ferroem forjou em Várzea Brava (a soma: 119; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 321: Ferroem forjou em Várzea Brava (a soma: 119; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 323: o fogo deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5% (no sorteio)",
+    "Dia 323: o fogo deu à peça o efeito: Devolve: 10% do dano levado volta em quem golpeia o dono de perto (no sorteio)",
+    "Dia 323: Ferroem entregou a encomenda em Pedra Verde: o filho que vai"
    ],
-   "dono": "eu_3",
+   "dono": "hugo",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -23549,7 +23559,6 @@
    "feito_por": "eu_3",
    "dia": 321,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
    "obra_levou": {
     "metal:0": 1
    },

@@ -1,15 +1,15 @@
-# MESA · turno 94 · Dia 323, alvorada (4h) · inverno · céu: limpo, chove de manhã
+# MESA · turno 95 · Dia 323, alvorada (4h) · inverno · céu: limpo, chove de manhã
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
-**Ferroem**, nível 5 · PV 161/161 · 25 de prata · em Pedra Verde
+**Ferroem**, nível 5 · PV 161/161 · 30 de prata · em Pedra Verde
 Corpo: sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0)
 ```
 Ferroem (nível 5, mão de Iniciante) · PV 161/161 · fôlego 15 · 2 ações (a mais: 1 pelo dobro do fôlego)
   malho Comum: acerto +3,5 · 1d12 × 1,25 (impacto), força × 1,21 · 3 de fôlego por golpe
   Defesa 27,5 · proteção: tronco 0,7 · braços 0,7 · pernas 0,7 · cabeça 1 · vê no escuro, resiste a veneno
 ```
-Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i1147 Couro de Ferroem (Comum, 10/10) · EM USO, no corpo · i1148 martelo de forja Incomum (20/20) · ferramenta, na carga · afinada · i1149 Elmo de Ferroem (Comum, 10/10) · EM USO, na cabeça · Temível 20 · Robusta +3 · i1157 malho Comum (10/10) · EM USO, na mão · Gume +10% · Segundo Golpe ×1 · i1158 Elmo de Hugo (Comum, 10/10) · na guarda · efeitos por escolher: 2 (`oficio.py efeito i1158` mostra o que cabe)
+Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i1147 Couro de Ferroem (Comum, 10/10) · EM USO, no corpo · i1148 martelo de forja Incomum (20/20) · ferramenta, na carga · afinada · i1149 Elmo de Ferroem (Comum, 10/10) · EM USO, na cabeça · Temível 20 · Robusta +3 · i1157 malho Comum (10/10) · EM USO, na mão · Gume +10% · Segundo Golpe ×1
 Carga: 1 de madeira Comum, 2 de comida, 2 de poção de cura Comum
 Treino: forja: 76 blocos (Iniciante) · malho: 44 blocos (Iniciante) · comércio: 4 dias de negócio (Leigo)
 Magia: Mana 12 de 12 · sabe: remendar · sem tradição (aqui ninguém ensina o arcano). A fé se abre pelo voto, no santuário daqui (`magia_mundo.py voto` diz os três).
@@ -30,7 +30,7 @@ Improviso (`magia_mundo.py improviso`): mexe em ferro (só o miúdo) · restam 3
 
 ## Aqui
 **Pedra Verde** · comida no lugar: 21.058 · há cama
-Quem está aqui: Valada, senhora (Esgrimeiro), Valora, ferreira (Temperador), Joaquim, aprendiz, Domingas, taverneira (Feirante), Afonso, caçador (Espreitador), Benedita, lavradora, Hugo, aprendiz, Natália, curandeira (Catador), Louão, mercador (Pregoeiro), Celinia, anciã, Gila, aprendiz, Fernanda, benzedeira (Silvano; espinho, vinha)
+Quem está aqui: Valada, senhora (Esgrimeiro), Valora, ferreira (Temperador), Joaquim, aprendiz, Domingas, taverneira (Feirante), Afonso, caçador (Espreitador; a Presa Jurada), Benedita, lavradora, Hugo, aprendiz, Natália, curandeira (Catador), Louão, mercador (Pregoeiro), Celinia, anciã, Gila, aprendiz, Fernanda, benzedeira (Silvano; espinho, vinha)
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (agora, sem fome)
@@ -46,8 +46,10 @@ Quem está aqui: Valada, senhora (Esgrimeiro), Valora, ferreira (Temperador), Jo
 **A prateleira** (cada uma nova, com um id de cada feitio; no parêntese, quantas iguais):
 - Comum, a 8: elmo de couro i0194 · elmo de malha i0196
 - Comum, a 10: adaga i0187 (4) · amuleto i0202 (2)
-- acima da sua bolsa: Comum (de 27 a 30): arco, armadura de couro, armadura de malha, Cartilha do arcano, escudo e mais 6; Incomum (a 180): armadura de couro, escudo, espada, lança
-**O balcão** livre: paga o preço inteiro pela primeira peça. **As suas peças**, o que a loja paga hoje por uma: i1158 Elmo de Hugo (Comum, 10/10): 1
+- Comum, a 30: espada i0188 (4) · maça i0189 (5) · machado i0190 (5) · lança i0191 (8) · arco i0192 · armadura de couro i0193 · armadura de malha i0195 · escudo i0197 · varinha i0204 · símbolo i0205 · Cartilha do arcano i0206
+- gastas: i1000 machado Comum (5/10), a 27
+- acima da sua bolsa: Incomum (a 180): armadura de couro, escudo, espada, lança
+**O balcão** livre: paga o preço inteiro pela primeira peça.
 Negociar não gasta bloco (`mercado.py ...`): `comprar BEM N` · `vender BEM N` · `vender tudo` · `comprar ITEM` · `vender ITEM` · `preco BEM N` · tudo, com os ids e os preços: `mercado.py ver`
 
 ## A oficina
@@ -56,7 +58,6 @@ Mão: forja Iniciante (76 blocos de bancada; Treinado aos 150)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: não há · fogo: até o Incomum · bigorna: até o Incomum
 Ferramentas (somam na Lei do Valor): martelo de forja: i1148 martelo de forja Incomum, +4 · tenaz: nenhuma (forjar ferramenta tenaz CATEGORIA), +0
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): afinada +1
-Efeitos por escolher em i1158 Elmo de Hugo (Comum): 2 (`oficio.py efeito i1158` mostra o que cabe)
 O Olho de Oficina lê as peças de quem está aqui: Valada: Espada de Valada (Incomum), Armadura de malha de Valada (Raro), Escudo de Valada (Incomum) · Valora: Martelo de Valora (Incomum), Armadura de couro de Valora (Comum) · Afonso: Arco de Afonso (Comum), Adaga de Afonso (Comum), Armadura de couro de Afonso (Comum) · Domingas: Adaga de Domingas (Comum) · Natália: Adaga de Natália (Comum)
 Matéria na carga: 1 de madeira Comum
 Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: MATÉRIA +18 · PROCESSO +26 · TÉCNICA +23 · ACASO +10
@@ -90,12 +91,15 @@ Hoje: 0 poções bebidas de 2 sem enjoar · cura recebida 0 de 80 (o teto do dia
 - para Castro do Sal: 3 blocos; tranquila
 - para Ribeira do Lobo: 5 blocos; de assalto às vezes
 
+**O que a gente daqui lembra de você:**
+- Afonso: gosta de você (+1) — fez a peça de que eu precisava
+
 **O quadro de missões daqui** (`missoes.py toma MID`):
 - m0121 · levar meia colcha a Perina, em Castro do Sal · 9 de prata, de quem recebe · prazo: Dia 331 · de Benedita · Benedita fez esta metade, e a outra está lá · 3 blocos de estrada tranquila
 **As suas missões** (`missoes.py entrega MID`):
 - m0122 · levar um pote de mel a Sebastião, em Várzea Brava · prazo: Dia 332 · Sebastião espera em Várzea Brava · `viagem.py ir varzea_brava` (3 blocos de estrada de assalto às vezes)
 
-**O ranking da semana 47** (fama e peças): 1. Drastum (387) · 2. Nynena (339) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
+**O ranking da semana 47** (fama e peças): 1. Drastum (387) · 2. Nynena (339) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 1
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
 - f12 · luzes nas ruínas de noite em Penha das Rosas
@@ -112,17 +116,17 @@ Hoje: 0 poções bebidas de 2 sem enjoar · cura recebida 0 de 80 (o teto do dia
 **A bancada de agora** (a matéria que você leva ainda não dá para nada): falta pouco: escudo Comum (faltam 1 de madeira Comum, 1 de metal Comum), elmo de malha Comum (falta 1 de metal Comum)
 
 ## Encomendas
-**A encomenda de Afonso** (O filho que vai): um elmo de malha, Comum ou melhor, por 5 de prata; a entrega é em Pedra Verde, até o Dia 338 (faltam 15 dias): a obra já está com você, `oficio.py entrega i1158`
+Você entregou a encomenda de Afonso. O que saiu dela ainda não se sabe.
 
 **SUAS PEÇAS NO MUNDO**
 - Dia 321: Veseleu foi a sós atrás de um lobo na Charneca dos Sinos e voltou ferido.
 - Dia 320: Brites matou a sós um javali no Brejo do Ferro, com a besta de Ferord.
-- Em mão alheia (2): Brites (1 feito), com a besta de Ferord. Com mais 1 pessoa: `nome_lamina.py`
+- Em mão alheia (3). Aqui: Hugo, com o Elmo de Hugo (da sua mão). Com mais 2 pessoas: `nome_lamina.py`
 **O que se conta:** A parteira daqui segurou um homem do lado de cá uma vez, e ficou três dias na cama. Quem segurasse três no mesmo dia, ela diz, tinha mão de outra coisa.
 
 ## Perguntas abertas
-1. O Elmo de Hugo espera 2 efeitos antes da entrega. Quais?  **a)** Temível e Robusta, iguais aos do seu: quem ataca testa a coragem, e ele aguenta melhor em pé · **b)** Couraça e Firme: 5% menos dano dos golpes, e ele não é derrubado · **c)** Temível e Devolve: o teste de coragem, e 10% do dano volta em quem bateu de perto
-2. Entregue o elmo (5 de prata), para onde? (sai hoje, Dia 323, às 4h; você tem 25 de prata)  **a)** Ermida Verde, sozinho: 4 blocos, por Ponte da Cruz, com os 2 últimos na estrada perigosa (perto de 1 em 6 de cruzar com bicho) · **b)** Ermida Verde com Afonso a soldo por 1 dia: 24 de prata; ele é caçador e luta ao seu lado · **c)** Castro do Sal primeiro: 3 blocos de estrada tranquila, levando a meia colcha de Benedita a Perina (9 de prata); lá vive Herarina, que quer ver 2 obras suas até o Dia 358 e pode corrigir a sua mão; Ermida Verde fica para depois
+1. Entregue o elmo, para onde? (Dia 323, 4h; você tem 30 de prata)  **a)** Ermida Verde, sozinho: 4 blocos, por Ponte da Cruz, com os 2 últimos na estrada perigosa (perto de 1 em 6 de cruzar com bicho) · **b)** Ermida Verde com Afonso a soldo por 1 dia: 24 de prata; ele é caçador e luta ao seu lado · **c)** Castro do Sal primeiro: 3 blocos de estrada tranquila, levando a meia colcha de Benedita a Perina (9 de prata); lá vive Herarina, que quer ver 2 obras suas até o Dia 358 e pode corrigir a sua mão; Ermida Verde fica para depois
+2. O sorteio dos efeitos vale também para as suas ferramentas (martelo e tenaz)?  **a)** sim, tudo que eu forjo é sorteado · **b)** não: na ferramenta eu escolho; só armas e equipamentos são sorteados
 
 ## SÓ O MESTRE
 - a contagem na Devesa de Pedra Verde: corça 10/14 · javali 6/6 · ratazana 12/12 · acaso 1% por bloco
@@ -136,7 +140,7 @@ Hoje: 0 poções bebidas de 2 sem enjoar · cura recebida 0 de 80 (o teto do dia
 - dois fatos que não tocam o personagem (para a cena): Brites matou a sós um javali no Brejo do Ferro, com a besta de Ferord na mão · O metal some das lojas em Vale do Corvo
 - a conta do dom desperto do personagem: pecas 1
 - o fio: o mestre Urka · erro aprendiz · o inimigo Vesanado (1/1), relógio 0/6 · a próxima chave: investiga
-- encomenda com história: O filho que vai (filho), de Afonso, fase aberta
+- encomenda com história: O filho que vai (filho), de Afonso, fase entregue, o desfecho cai no Dia 331
 - a porta: a próxima batida no Dia 329, ou no primeiro dia com motivo
 - duelo: o mundo volta a olhar no Dia 334
 - no chão em Pedra Verde (soltas; quem fica com elas entra por evento): i0442 Espada de Elvira · i0443 Armadura de couro de Elvira · e mais 4

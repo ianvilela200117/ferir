@@ -11725,7 +11725,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 28,
+  "moedas": 23,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11838,6 +11838,12 @@
     "de": "afonso",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo achar e vigiar",
     "peso": 1
+   },
+   {
+    "dia": 323,
+    "de": "eu_3",
+    "o_que": "fez a peça de que eu precisava",
+    "peso": 1
    }
   ],
   "classe": {
@@ -11854,7 +11860,14 @@
   "feiticos": [
    "achar",
    "vigiar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 6,
+    "r": 0,
+    "da": 323
+   }
+  }
  },
  "benedita": {
   "nome": "Benedita",
@@ -30009,7 +30022,7 @@
    "malho": 44,
    "comércio": 4
   },
-  "moedas": 25,
+  "moedas": 30,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30093,8 +30106,12 @@
       },
       "prata": 5,
       "ate": 338,
-      "fase": "aberta",
-      "alvo": "hugo"
+      "fase": "entregue",
+      "alvo": "hugo",
+      "cat": 0,
+      "item": "i1158",
+      "bem": null,
+      "depois": 331
      }
     ],
     "prox": 315,
@@ -30255,6 +30272,7 @@
    "Inteligência": 10,
    "Vontade": 4
   },
-  "experiencia": 90
+  "experiencia": 90,
+  "fama": 1
  }
 }

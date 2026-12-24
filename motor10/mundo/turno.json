@@ -1,29 +1,28 @@
 {
- "n": 94,
+ "n": 95,
  "aberto": {
   "dia": 323,
   "bloco": 1
  },
- "evento0": 25883,
+ "evento0": 25887,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O Elmo de Hugo espera 2 efeitos antes da entrega. Quais?",
-   "opcoes": {
-    "a": "Temível e Robusta, iguais aos do seu: quem ataca testa a coragem, e ele aguenta melhor em pé",
-    "b": "Couraça e Firme: 5% menos dano dos golpes, e ele não é derrubado",
-    "c": "Temível e Devolve: o teste de coragem, e 10% do dano volta em quem bateu de perto"
-   }
-  },
-  {
-   "n": 2,
-   "texto": "Entregue o elmo (5 de prata), para onde? (sai hoje, Dia 323, às 4h; você tem 25 de prata)",
+   "texto": "Entregue o elmo, para onde? (Dia 323, 4h; você tem 30 de prata)",
    "opcoes": {
     "a": "Ermida Verde, sozinho: 4 blocos, por Ponte da Cruz, com os 2 últimos na estrada perigosa (perto de 1 em 6 de cruzar com bicho)",
     "b": "Ermida Verde com Afonso a soldo por 1 dia: 24 de prata; ele é caçador e luta ao seu lado",
     "c": "Castro do Sal primeiro: 3 blocos de estrada tranquila, levando a meia colcha de Benedita a Perina (9 de prata); lá vive Herarina, que quer ver 2 obras suas até o Dia 358 e pode corrigir a sua mão; Ermida Verde fica para depois"
+   }
+  },
+  {
+   "n": 2,
+   "texto": "O sorteio dos efeitos vale também para as suas ferramentas (martelo e tenaz)?",
+   "opcoes": {
+    "a": "sim, tudo que eu forjo é sorteado",
+    "b": "não: na ferramenta eu escolho; só armas e equipamentos são sorteados"
    }
   }
  ],
