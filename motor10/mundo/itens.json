@@ -1,5 +1,5 @@
 {
- "seq": 1167,
+ "seq": 1168,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -23249,7 +23249,7 @@
    "cat": 1,
    "nome": "martelo de forja Incomum",
    "dur": [
-    20,
+    16,
     20
    ],
    "efeitos": [
@@ -23804,116 +23804,39 @@
    },
    "id": "i1167",
    "uso": null
-  }
- },
- "oseq": 66,
- "obras": {
-  "o0066": {
-   "quem": "eu_3",
-   "lugar": "castro_do_sal",
-   "tipo": "forjar",
+  },
+  "i1168": {
+   "tipo": "ferramenta",
    "oficio": "forja",
-   "peca": {
-    "tipo": "ferramenta",
-    "cat": 1,
-    "nome": "Tenaz de Ferroem",
-    "oficio": "forja",
-    "forma": "tenaz"
-   },
+   "forma": "tenaz",
    "cat": 1,
-   "blocos": 3,
-   "pede": 3,
-   "materia": {
+   "nome": "Tenaz de Ferroem",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "remendo"
+    }
+   ],
+   "historia": [
+    "Dia 324: Ferroem forjou em Castro do Sal (a soma: 155; a obra era de matéria Incomum); a Incomum é o teto desta obra (a régua para em 2): faltaram 5 para a Rara (160) (com o prumo 1, contam 4): 2 da faixa, 0 dos 20, 1 a menos pelo dado que abriu em 1 = 1: 1 efeito por escolher, e 1 cheio (o número da categoria de cima num efeito de número, com a têmpera)",
+    "Dia 324: o fogo deu à peça o efeito: remendo: o conserto na bancada devolve 8 pontos por bloco, não 5 (no sorteio) (1 cheio se perde: não há mais efeito de número onde cair)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "feito_por": "eu_3",
+   "dia": 324,
+   "teto_efeitos": 4,
+   "obra_levou": {
     "metal:1": 1,
     "madeira:1": 1
    },
-   "nucleo": null,
-   "quarto": "acaso",
-   "id": "o0066",
-   "dia": 324,
-   "dados": {
-    "n": 2,
-    "dia": 324,
-    "bloco": 4,
-    "quem": "eu_3",
-    "o_que": "forjar Tenaz de Ferroem (Incomum)",
-    "atributo": "obra",
-    "dados": [
-     [
-      19
-     ],
-     [
-      9
-     ],
-     [
-      19
-     ],
-     [
-      1
-     ]
-    ],
-    "bonus": 0,
-    "pena": 0,
-    "mais": 97,
-    "total": 145,
-    "contra": 120,
-    "passou": true,
-    "oculto": false,
-    "partes": [
-     {
-      "parte": "materia",
-      "nome": "MATÉRIA",
-      "dado": [
-       19
-      ],
-      "mais": 38,
-      "soma": 57
-     },
-     {
-      "parte": "processo",
-      "nome": "PROCESSO",
-      "dado": [
-       9
-      ],
-      "mais": 26,
-      "soma": 35
-     },
-     {
-      "parte": "tecnica",
-      "nome": "TÉCNICA",
-      "dado": [
-       19
-      ],
-      "mais": 23,
-      "soma": 42
-     },
-     {
-      "parte": "acaso",
-      "nome": "ACASO",
-      "dado": [
-       1
-      ],
-      "mais": 10,
-      "soma": 11
-     }
-    ]
-   },
-   "rubra": {
-    "teto": 1,
-    "fc": 1,
-    "fx": {
-     "prumo": 1,
-     "tempera": 0,
-     "remendo": 0,
-     "de": {
-      "afinada": [
-       "i1148"
-      ]
-     },
-     "afinada": true
-    },
-    "em": 1942
-   }
+   "id": "i1168",
+   "uso": null
   }
- }
+ },
+ "oseq": 66,
+ "obras": {}
 }

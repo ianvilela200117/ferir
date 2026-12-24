@@ -1,28 +1,37 @@
 {
- "n": 97,
+ "n": 98,
  "aberto": {
-  "dia": 324,
-  "bloco": 4
+  "dia": 326,
+  "bloco": 2
  },
- "evento0": 25978,
+ "evento0": 26121,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A tenaz está rubra na bigorna: 145 (Incomum pede 120), mas o dado do acaso abriu em 1 e comeu o efeito. Como fecha?",
+   "texto": "E agora, em Várzea Brava? (22 de prata; cama e comida de graça na casa de Eulália)",
    "opcoes": {
-    "a": "fechar assim: Incomum certa, +3 em toda obra sua, sem efeito",
-    "b": "a Última Martelada no PROCESSO: 95% de seguir Incomum, com 0,7 efeito em média (sorteado); 5% de cair para Comum; custa 2 de cansaço e 4 de durabilidade do martelo (tem 20)"
+    "a": "juntar prata para um malho Incomum: a matéria custa 99, 97% de sair Incomum; jornal na oficina, 6 de prata por dia, uns 13 dias, e cada bloco treina a mão da forja (80 de 150 para Treinado)",
+    "b": "forjar já um elmo de malha Incomum para você: 21 de prata de matéria, 3 blocos, 97% de sair Incomum",
+    "c": "seguir o fio do mestre Urka: Ermida Verde, 4 blocos de estrada por Ponte da Cruz"
    }
   },
   {
    "n": 2,
-   "texto": "Depois de mostrar as obras a Herarina, para onde? (6 de prata; o mel de Sebastião vence no Dia 332, em Várzea Brava)",
+   "texto": "Jorelada, a taverneira, paga 12 de prata por 4 de madeira colhida no mato (até o Dia 335), na Charneca dos Sinos, a 2 blocos",
    "opcoes": {
-    "a": "3 dias de jornal na oficina daqui (6 de prata por dia, menos cama e comida) e então Várzea Brava com o mel, por Pedra Velha (5 blocos, assalto às vezes)",
-    "b": "Várzea Brava já amanhã com o mel, por Pedra Velha: 8 de prata, e cama e comida de graça na casa de Eulália",
-    "c": "Várzea Brava já amanhã, por Pedra Verde: 6 blocos, a primeira metade tranquila"
+    "a": "vai buscar antes de tudo: uns 2 dias, 99% de achar por bloco",
+    "b": "não vai"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "Nível 7: 1 ponto, em qualquer atributo",
+   "opcoes": {
+    "a": "Inteligência (59 para 60): sobe já +1 na MATÉRIA da forja",
+    "b": "Vigor (80 para 81): vida; na forja ainda não muda número",
+    "c": "Força (70 para 71): caminho para bater mais forte; na forja ainda não muda número"
    }
   }
  ],

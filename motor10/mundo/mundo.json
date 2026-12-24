@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 133,
-  "noticia": 292,
+  "missao": 134,
+  "noticia": 294,
   "caixa": 4
  },
  "frentes": {
@@ -4962,7 +4962,7 @@
    "onde": "ponte_da_cruz",
    "prazo": 332,
    "frente": null,
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "eu_3",
    "desde": 321,
    "perto": true,
@@ -5001,8 +5001,8 @@
    "onde": "pedra_velha",
    "prazo": 330,
    "frente": null,
-   "estado": "aberta",
-   "quem": null,
+   "estado": "cumprida",
+   "quem": "eu_3",
    "desde": 322,
    "perto": true,
    "para": "eu_3",
@@ -5014,7 +5014,8 @@
    "n": 1,
    "paga": 12,
    "cat": 0,
-   "porque": "ficou na mesa de Félix, e lá ninguém fecha a conta"
+   "porque": "ficou na mesa de Félix, e lá ninguém fecha a conta",
+   "ev0": 26042
   },
   "m0125": {
    "onde": "souto_negro",
@@ -5181,85 +5182,31 @@
     0.72,
     0.01
    ]
+  },
+  "m0134": {
+   "onde": "pedra_velha",
+   "prazo": 337,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 326,
+   "perto": true,
+   "para": "eu_3",
+   "de": "berareu",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "a semente some do chão antes de brotar",
+   "briga": [
+    0.72,
+    0.01
+   ]
   }
  },
  "noticias": {
-  "n00214": {
-   "dia": 234,
-   "onde": "pedra_velha",
-   "texto": "Nynena cumpriu a missão de Pedra Velha: matar 3 lobos na Charneca dos Sinos",
-   "peso": 1,
-   "tags": [
-    "missão"
-   ],
-   "chegou": {
-    "pedra_velha": [
-     234,
-     0
-    ],
-    "souto_negro": [
-     235,
-     1
-    ],
-    "castro_do_sal": [
-     235,
-     1
-    ],
-    "varzea_brava": [
-     235,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     235,
-     1
-    ],
-    "ponte_da_cruz": [
-     236,
-     2
-    ],
-    "pedra_verde": [
-     236,
-     2
-    ],
-    "castro_branco": [
-     236,
-     2
-    ],
-    "castro_real": [
-     236,
-     2
-    ],
-    "ermida_verde": [
-     237,
-     3
-    ],
-    "ribeira_do_lobo": [
-     237,
-     3
-    ],
-    "varzea_da_nevoa": [
-     237,
-     3
-    ],
-    "coval_do_vento": [
-     237,
-     3
-    ],
-    "pinhal_do_ferro": [
-     238,
-     4
-    ],
-    "vale_do_corvo": [
-     238,
-     4
-    ],
-    "penha_das_rosas": [
-     238,
-     4
-    ]
-   },
-   "janela": false
-  },
   "n00215": {
    "dia": 237,
    "onde": "coval_do_vento",
@@ -10699,6 +10646,34 @@
     "pedra_verde": [
      324,
      1
+    ],
+    "ermida_verde": [
+     325,
+     2
+    ],
+    "castro_do_sal": [
+     325,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     325,
+     2
+    ],
+    "ribeira_do_lobo": [
+     325,
+     2
+    ],
+    "castro_branco": [
+     326,
+     3
+    ],
+    "castro_real": [
+     326,
+     3
+    ],
+    "pinhal_do_ferro": [
+     326,
+     3
     ]
    },
    "janela": false
@@ -10727,6 +10702,34 @@
     "ponte_da_cruz": [
      324,
      1
+    ],
+    "castro_do_sal": [
+     325,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     325,
+     2
+    ],
+    "pedra_verde": [
+     325,
+     2
+    ],
+    "ermida_verde": [
+     325,
+     2
+    ],
+    "castro_branco": [
+     326,
+     3
+    ],
+    "castro_real": [
+     326,
+     3
+    ],
+    "ribeira_do_lobo": [
+     326,
+     3
     ]
    },
    "janela": false
@@ -10748,6 +10751,26 @@
     "varzea_da_nevoa": [
      324,
      1
+    ],
+    "coval_do_vento": [
+     325,
+     2
+    ],
+    "penha_das_rosas": [
+     325,
+     2
+    ],
+    "castro_real": [
+     325,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     326,
+     3
+    ],
+    "castro_branco": [
+     326,
+     3
     ]
    },
    "janela": false
@@ -10780,6 +10803,34 @@
     "castro_do_sal": [
      324,
      1
+    ],
+    "ermida_verde": [
+     325,
+     2
+    ],
+    "souto_negro": [
+     325,
+     2
+    ],
+    "pinhal_do_ferro": [
+     325,
+     2
+    ],
+    "pedra_velha": [
+     325,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     325,
+     2
+    ],
+    "castro_branco": [
+     326,
+     3
+    ],
+    "castro_real": [
+     326,
+     3
     ]
    },
    "janela": false
@@ -10808,6 +10859,78 @@
     "pedra_verde": [
      324,
      1
+    ],
+    "souto_negro": [
+     325,
+     2
+    ],
+    "varzea_brava": [
+     325,
+     2
+    ],
+    "castro_branco": [
+     325,
+     2
+    ],
+    "castro_real": [
+     325,
+     2
+    ],
+    "ponte_da_cruz": [
+     325,
+     2
+    ],
+    "ribeira_do_lobo": [
+     325,
+     2
+    ],
+    "varzea_da_nevoa": [
+     326,
+     3
+    ],
+    "coval_do_vento": [
+     326,
+     3
+    ],
+    "ermida_verde": [
+     326,
+     3
+    ],
+    "pinhal_do_ferro": [
+     326,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00293": {
+   "dia": 326,
+   "onde": "ponte_da_cruz",
+   "texto": "Ferroem cumpriu a missão de Ponte da Cruz: levar um pote de mel a Sebastião, em Várzea Brava",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     326,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00294": {
+   "dia": 326,
+   "onde": "pedra_velha",
+   "texto": "Ferroem cumpriu a missão de Pedra Velha: levar o livro de contas a Sebastião, em Várzea Brava",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "pedra_velha": [
+     326,
+     0
     ]
    },
    "janela": false

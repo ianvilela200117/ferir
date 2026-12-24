@@ -1,0 +1,68 @@
+$ oficio.py martelada o0066 parte=processo
+Ferroem bate mais uma vez na peça rubra: PROCESSO 9 → 19, 35 → 45.
+#2 Ferroem, forjar Tenaz de Ferroem (Incomum): quatro partes, um dado em cada
+  MATÉRIA   19 +38 = 57: boa
+  PROCESSO  19 +26 = 45: boa (bateu de novo: 9 e 19)
+  TÉCNICA   19 +23 = 42: boa
+  ACASO     1 +10 = 11: falhou feio
+  TOTAL     57 + 45 + 42 + 11 = 155
+  as CDs: Comum 80 · Incomum 120 (o teto: Incomum, a porta do degrau) · os efeitos das suas ferramentas: afinada +1 · nesta obra valeu: prumo 1 (das habilidades)
+Ferroem forja Tenaz de Ferroem: soma 155, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 5 para a Rara (160) (com o prumo 1, contam 4): 2 da faixa, 0 dos 20, 1 a menos pelo dado que abriu em 1 = 1: 1 efeito por escolher, e 1 cheio (o número da categoria de cima num efeito de número, com a têmpera). Entrou no Livro de Itens: i1168. No sorteio, o fogo deu: remendo: o conserto na bancada devolve 8 pontos por bloco, não 5 (1 cheio se perde: não há mais efeito de número onde cair)
+(as habilidades: o Malho Quente, calor 3: prumo 1; a Têmpera Certa: 1 cheio (só no teto); se a obra se perder, um quarto da matéria volta)
++20 de experiência (70 de 100)
+Dia 324, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 6 de prata · céu: limpo, venta na alvorada
+
+$ caminho.py mostra
+O CAMINHO DO MALHADOR, O PRIMEIRO ELO, CUMPRIDO. Herarina vira o seu trabalho nas mãos, corrige um dedo aqui, um peso ali, e diz que serve.
++6 marcas no Malho Quente
+O segundo elo vem sozinho, de 3 a 6 semanas depois do primeiro: quem vive da mesma arte vai ouvir falar de você.
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 324, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 6 de prata · céu: limpo, venta na alvorada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 325, noite (20h))
+Dia 325, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 2) · 4 de prata · céu: vento forte, acalma ao entardecer
+
+$ ato.py comer carga
+Ferroem come da própria carga (fome 0; restam 0 de comida)
+Dia 325, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 2) · 4 de prata · céu: vento forte, acalma ao entardecer
+
+$ mercado.py comprar comida 2
+Ferroem compra 2 de comida por 2 de prata em Castro do Sal. O preço do dia: 0,83 → 0,83.
+Dia 325, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 2) · 2 de prata · céu: vento forte, acalma ao entardecer
+
+Ferroem chegou a Pedra Velha (Dia 325, tarde (12h) · inverno · céu: limpo, venta amanhã à tarde).
+o lugar novo: +10 de experiência (80 de 100)
+$ missoes.py toma m0124
+Ferroem tomou a missão m0124: levar o livro de contas a Sebastião, em Várzea Brava · paga: 12 de prata, de quem recebe · prazo: Dia 330 · `viagem.py ir varzea_brava` (3 blocos de estrada de assalto às vezes). Saia de manhã: no escuro aparece mais coisa na estrada, e a luta é pior.
+
+$ viagem.py ir varzea_brava
+NA ESTRADA (3 de 3 blocos): aparecem 2 corças (viram você primeiro).
+CORÇA · grau F (Comum): presa: sozinha quase nunca derruba um homem armado, mas o golpe de sorte abre ferida · média · são 2. O corpo: casco de categoria Comum; pelo Comum, que vale como couro. EM BANDO, o grau F é o de uma só: 2 juntas valem grau E para quem está sozinho (perigo de morte para quem está sozinho com peças Comuns). Até 4 batem em você de perto na mesma rodada, e cada um que já bateu tira 3 da sua Defesa para o próximo (até −9); num corredor de um, só um chega de cada vez. Sabe-se: foge ao primeiro sangue, mas até lá escoiceia. Ferida, testa a coragem (−6) e pode fugir; encurralada, luta até o fim. A conta: é Comum. Qualquer arma passa inteira no pelo dela; o golpe dela passa inteiro em armadura Comum, vale um terço na Incomum, e o triplo em parte do corpo sem armadura.
+A CONTA, com o corpo de agora e só atacando: de cada 100 lutas como esta, você vence 92 e morre em 5.
+`viagem.py segue` (é caça, não barra a estrada: some no mato) · `viagem.py atacar`.
+
+$ viagem.py segue
+As cabeças se erguem, e a caça some no mato (2 corças).
+Ferroem chegou a Várzea Brava (Dia 326, madrugada (0h) · inverno · céu: limpo, venta à tarde).
+Sebastião já viu você chegar com um pote de mel: `missoes.py entrega m0122`.
+Sebastião já viu você chegar com o livro de contas: `missoes.py entrega m0124`.
+
+$ missoes.py entrega m0122
+Missão m0122 cumprida (Sebastião recebe em mãos): 8 de prata, fama +1.
++20 de experiência (0 de 100); ★ SUBIU AO NÍVEL 7; por pôr: 1 ponto em qualquer atributo (`nivel.py poe ATRIBUTO`)
+
+$ missoes.py entrega m0124
+Missão m0124 cumprida (Sebastião recebe em mãos): 12 de prata, fama +1.
++20 de experiência (20 de 100)
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar). PAROU: Ferroem está com fome
+Dia 326, manhã (8h) · inverno · PV 161/161 · com fome (fome 4) · sem sono (sono 0) · com forças (cansaço 1) · pena −2 em todo teste · 22 de prata · céu: limpo, venta à tarde
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 1; 22 de prata)
+Dia 326, manhã (8h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 22 de prata · céu: limpo, venta à tarde
+

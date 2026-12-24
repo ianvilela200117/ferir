@@ -1,40 +1,38 @@
-# RETOMAR · depois do turno 96
+# RETOMAR · depois do turno 97
 
-**Agora:** Dia 324, entardecer (16h) · inverno · Ferroem em Castro do Sal · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 7) · fôlego máximo −2 · 6 de prata
+**Agora:** Dia 326, manhã (8h) · inverno · Ferroem em Várzea Brava · PV 161/161 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 22 de prata
 
-**O que houve no turno 96:** Ferroem deu comida a Nororado, pôs o ponto em Percepção, levou o Malho Quente ao Adepto, fez um elmo Comum com Não Quebra e Temível, e a tenaz Incomum está rubra na bigorna.
+**O que houve no turno 97:** Ferroem salvou o efeito da tenaz com a Última Martelada, mostrou as 2 obras a Herarina (o primeiro elo do Malhador), foi por Pedra Velha a Várzea Brava, entregou o mel e o livro a Sebastião, subiu ao nível 7 e dormiu na casa de Eulália.
 
-**Respondido:** As 2 obras que Herarina quer ver (você tem 39 de prata) → uma tenaz Incomum (matéria 36, 3 blocos: 95% de sair Incomum, +3 em toda obra sua) e um elmo Comum (matéria 4, 1 bloco), com a prata do jornal · Nororado, o senhor daqui, paga 10 de prata a quem lhe trouxer 1 de comida; você tem 2 na carga → entrega 1 · Nível 6: 1 ponto de atributo → Percepção (45): a parte da MATÉRIA na forja, e notar as coisas · Você tem 3 pontos livres de build (as 4 vagas de habilidade estão cheias) → Malho Quente ao Adepto (2 pontos): é uma das duas coisas que a sua classe pede para ficar Firmada; sobra 1
+**Respondido:** A tenaz está rubra na bigorna: 145 (Incomum pede 120), mas o dado do acaso abriu em 1 e comeu o efeito. Como fecha? → a Última Martelada no PROCESSO: 95% de seguir Incomum, com 0,7 efeito em média (sorteado); 5% de cair para Comum; custa 2 de cansaço e 4 de durabilidade do martelo (tem 20) · Depois de mostrar as obras a Herarina, para onde? (6 de prata; o mel de Sebastião vence no Dia 332, em Várzea Brava) → Várzea Brava já amanhã com o mel, por Pedra Velha: 8 de prata, e cama e comida de graça na casa de Eulália
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 323, entardecer: Ferroem toma a missão m0128: trazer 1 de comida a Nororado
-- Dia 323, entardecer: Ferroem cumpre a missão m0128: trazer 1 de comida a Nororado (10 de prata)
-- Dia 323, entardecer: Ferroem põe um ponto de subida em Percepção
-- Dia 323, entardecer: Ferroem toma o Malho Quente
-- Dia 323, entardecer: Ferroem compra 1 de metal Comum por 4 de prata em Castro do Sal
-- Dia 323, entardecer: Ferroem compra 1 de metal Incomum por 23 de prata em Castro do Sal
-- Dia 323, entardecer: Ferroem compra 1 de madeira Incomum por 13 de prata em Castro do Sal
-- Dia 323, entardecer: Ferroem abre a obra: elmo de malha Comum; entram 1 de metal Comum
-- Dia 323, entardecer: Ferroem trabalha na obra: elmo de malha Comum
-- Dia 323, noite: o Malho Quente de Ferroem: calor 1
-- Dia 323, noite: Ferroem: os quatro dados da obra o0065 caíram, e a peça ainda está rubra
-- Dia 323, noite: Ferroem forja elmo de malha Comum: soma 117, a peça sai Comum; a Comum é o teto desta obra (a régua para em 2): faltaram 3 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher
-- Dia 323, noite: o fogo dá a elmo de malha Comum, de Ferroem, o efeito: Não Quebra: não perde durabilidade (no sorteio)
-- Dia 323, noite: o fogo dá a elmo de malha Comum, de Ferroem, o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 20 (no sorteio)
-- Dia 323, a rotina: Ferroem paga a cama · Ferroem dorme (na cama)
-- Dia 324, a rotina: Ferroem dorme (na cama) · Ferroem come em Castro do Sal
-- Dia 324, alvorada: Ferroem acende a Têmpera Certa (vale hoje)
-- Dia 324, alvorada: Ferroem abre a obra: Tenaz de Ferroem (Incomum); entram 1 de metal Incomum, 1 de madeira Incomum
-- Dia 324, alvorada a tarde: Ferroem trabalha na obra: Tenaz de Ferroem (Incomum) (× 3)
-- Dia 324, entardecer: o Malho Quente de Ferroem: calor 3
-- Dia 324, entardecer: Ferroem: os quatro dados da obra o0066 caíram, e a peça ainda está rubra
+- Dia 324, entardecer: Ferroem bate mais uma vez na peça rubra
+- Dia 324, entardecer: Ferroem forja Tenaz de Ferroem: soma 155, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 5 para a Rara (160) (com o prumo 1, contam 4): 2 da faixa, 0 dos 20, 1 a menos pelo dado que abriu em 1 = 1: 1 efeito por escolher, e 1 cheio (o número da categoria de cima num efeito de número, com a têmpera)
+- Dia 324, entardecer: o fogo dá a Tenaz de Ferroem, de Ferroem, o efeito: remendo: o conserto na bancada devolve 8 pontos por bloco, não 5 (no sorteio) (1 cheio se perde: não há mais efeito de número onde cair)
+- Dia 324, entardecer: Ferroem mostra o trabalho a Herarina: o primeiro elo do caminho do Malhador
+- Dia 324, a rotina: Ferroem descansa · Ferroem paga a cama · Ferroem dorme (na cama)
+- Dia 325, a rotina: Ferroem dorme (na cama) · Ferroem come da própria carga
+- Dia 325, alvorada: Ferroem compra 2 de comida por 2 de prata em Castro do Sal
+- Dia 325, alvorada: Ferroem sai de Castro do Sal pela estrada de Castro do Sal a Pedra Velha
+- Dia 325, tarde: Ferroem chega a Pedra Velha
+- Dia 325, tarde: Ferroem toma a missão m0124: levar o livro de contas a Sebastião, em Várzea Brava
+- Dia 325, tarde: Ferroem sai de Pedra Velha pela estrada de Pedra Velha a Várzea Brava
+- Dia 326, madrugada: aparecem 2 corças (viram você primeiro) na estrada de Pedra Velha a Várzea Brava
+- Dia 326, madrugada: Ferroem deixa passar 2 corças na estrada de Pedra Velha a Várzea Brava
+- Dia 326, madrugada: Ferroem chega a Várzea Brava
+- Dia 326, madrugada: Ferroem cumpre a missão m0122: levar um pote de mel a Sebastião, em Várzea Brava (8 de prata)
+- Dia 326, madrugada: Ferroem cumpre a missão m0124: levar o livro de contas a Sebastião, em Várzea Brava (12 de prata)
+- Dia 326, a rotina: Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2) · Ferroem come na casa de Eulália, sem pagar
 
 ## PERGUNTAS ABERTAS
-1. A tenaz está rubra na bigorna: 145 (Incomum pede 120), mas o dado do acaso abriu em 1 e comeu o efeito. Como fecha?  **a)** fechar assim: Incomum certa, +3 em toda obra sua, sem efeito · **b)** a Última Martelada no PROCESSO: 95% de seguir Incomum, com 0,7 efeito em média (sorteado); 5% de cair para Comum; custa 2 de cansaço e 4 de durabilidade do martelo (tem 20)
-2. Depois de mostrar as obras a Herarina, para onde? (6 de prata; o mel de Sebastião vence no Dia 332, em Várzea Brava)  **a)** 3 dias de jornal na oficina daqui (6 de prata por dia, menos cama e comida) e então Várzea Brava com o mel, por Pedra Velha (5 blocos, assalto às vezes) · **b)** Várzea Brava já amanhã com o mel, por Pedra Velha: 8 de prata, e cama e comida de graça na casa de Eulália · **c)** Várzea Brava já amanhã, por Pedra Verde: 6 blocos, a primeira metade tranquila
+1. E agora, em Várzea Brava? (22 de prata; cama e comida de graça na casa de Eulália)  **a)** juntar prata para um malho Incomum: a matéria custa 99, 97% de sair Incomum; jornal na oficina, 6 de prata por dia, uns 13 dias, e cada bloco treina a mão da forja (80 de 150 para Treinado) · **b)** forjar já um elmo de malha Incomum para você: 21 de prata de matéria, 3 blocos, 97% de sair Incomum · **c)** seguir o fio do mestre Urka: Ermida Verde, 4 blocos de estrada por Ponte da Cruz
+2. Jorelada, a taverneira, paga 12 de prata por 4 de madeira colhida no mato (até o Dia 335), na Charneca dos Sinos, a 2 blocos  **a)** vai buscar antes de tudo: uns 2 dias, 99% de achar por bloco · **b)** não vai
+3. Nível 7: 1 ponto, em qualquer atributo  **a)** Inteligência (59 para 60): sobe já +1 na MATÉRIA da forja · **b)** Vigor (80 para 81): vida; na forja ainda não muda número · **c)** Força (70 para 71): caminho para bater mais forte; na forja ainda não muda número
 
 ## SÓ O MESTRE
-- o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Nível 6: 1 ponto de atributo  a) Vigor (80): a vida e a parte do PROCESSO na forja · b) Percepção (45): a parte da MATÉRIA na forja, a sua mais fraca, e notar as coisas · c) Sabedoria (55): a parte do PROCESSO na forja
-- o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: Nível 6: 1 ponto de atributo  a) Vigor (80): conta em dobro para você, na vida e na parte do PROCESSO da forja · b) Percepção (45): a parte da MATÉRIA na forja, e ver melhor o que se esconde · c) Sabedoria (55): a parte do PROCESSO na forja
-- a missão m0128: +20 de experiência (40 de 100)
-- turno 96: a tenaz o0066 está RUBRA (145; o acaso em 1), à espera da resposta 1; a Têmpera Certa está acesa hoje. Rematada a tenaz, são 2 obras: caminho.py mostra. O elmo i1167 (Não Quebra, Temível) está na guarda.
+- a missão m0122: +20 de experiência (0 de 100); ★ SUBIU AO NÍVEL 7; por pôr: 1 ponto em qualquer atributo (`nivel.py poe ATRIBUTO`)
+- a missão m0124: +20 de experiência (20 de 100)
+- o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: E agora, em Várzea Brava? (22 de prata; cama e comida de graça na casa de Eulália)  a) juntar prata para um malho Incomum: a matéria custa 99, 97% de sair Incomum; jornal na oficina, 6 de prata por dia, uns 13 dias, e cada bloco treina a mão da forja (80 de 150 para Treinado) · b) forjar já um elmo de malha Incomum para você: 21 de prata de matéria, 3 blocos, 97% de sair Incomum · c) seguir o fio do mestre Urka: Ermida Verde, 4 blocos de estrada por Ponte da Cruz
+- o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: Nível 7: 1 ponto, em qualquer atributo  a) Inteligência (59 para 60): sobe já +1 na MATÉRIA da forja · b) Vigor (80 para 81): vida; na forja ainda não muda número · c) Força (70 para 71): caminho para bater mais forte; na forja ainda não muda número
+- o Mestre consertou a pergunta 5 antes da resposta do jogador; a redação de antes: Nível 7: 1 ponto, em qualquer atributo  a) Inteligência (59 para 60): entra na MATÉRIA da forja · b) Vigor (80 para 81): vida e PROCESSO da forja · c) Força (70 para 71): o golpe do malho e a TÉCNICA da forja
