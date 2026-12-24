@@ -1,52 +1,31 @@
 {
- "n": 96,
+ "n": 97,
  "aberto": {
-  "dia": 323,
+  "dia": 324,
   "bloco": 4
  },
- "evento0": 25899,
+ "evento0": 25978,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "As 2 obras que Herarina quer ver (você tem 39 de prata)",
+   "texto": "A tenaz está rubra na bigorna: 145 (Incomum pede 120), mas o dado do acaso abriu em 1 e comeu o efeito. Como fecha?",
    "opcoes": {
-    "a": "uma tenaz Incomum (matéria 36, 3 blocos: 95% de sair Incomum, +3 em toda obra sua) e um elmo Comum (matéria 4, 1 bloco), com a prata do jornal",
-    "b": "duas Comuns: um escudo (matéria 7) e um elmo (matéria 4), 2 blocos; a loja paga 9 pelo escudo e quase nada pelo elmo"
+    "a": "fechar assim: Incomum certa, +3 em toda obra sua, sem efeito",
+    "b": "a Última Martelada no PROCESSO: 95% de seguir Incomum, com 0,7 efeito em média (sorteado); 5% de cair para Comum; custa 2 de cansaço e 4 de durabilidade do martelo (tem 20)"
    }
   },
   {
    "n": 2,
-   "texto": "Nororado, o senhor daqui, paga 10 de prata a quem lhe trouxer 1 de comida; você tem 2 na carga",
+   "texto": "Depois de mostrar as obras a Herarina, para onde? (6 de prata; o mel de Sebastião vence no Dia 332, em Várzea Brava)",
    "opcoes": {
-    "a": "entrega 1",
-    "b": "não entrega"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "Nível 6: 1 ponto de atributo",
-   "opcoes": {
-    "a": "Vigor (80): a vida e a parte do PROCESSO na forja",
-    "b": "Percepção (45): a parte da MATÉRIA na forja, e notar as coisas",
-    "c": "Sabedoria (55): a parte do PROCESSO na forja"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "Você tem 3 pontos livres de build (as 4 vagas de habilidade estão cheias)",
-   "opcoes": {
-    "a": "Malho Quente ao Adepto (2 pontos): é uma das duas coisas que a sua classe pede para ficar Firmada; sobra 1",
-    "b": "Liga Dura (2 pontos): +2 na soma de toda obra; sobra 1; fecha a Liga Leve para sempre",
-    "c": "Calejo (2 pontos): +6% de vida máxima; sobra 1",
-    "d": "guarda os 3"
+    "a": "3 dias de jornal na oficina daqui (6 de prata por dia, menos cama e comida) e então Várzea Brava com o mel, por Pedra Velha (5 blocos, assalto às vezes)",
+    "b": "Várzea Brava já amanhã com o mel, por Pedra Velha: 8 de prata, e cama e comida de graça na casa de Eulália",
+    "c": "Várzea Brava já amanhã, por Pedra Verde: 6 blocos, a primeira metade tranquila"
    }
   }
  ],
  "respondidas": [],
- "notas": [
-  "o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Nível 6: 1 ponto de atributo  a) Vigor (80): a vida e a parte do PROCESSO na forja · b) Percepção (45): a parte da MATÉRIA na forja, a sua mais fraca, e notar as coisas · c) Sabedoria (55): a parte do PROCESSO na forja",
-  "o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: Nível 6: 1 ponto de atributo  a) Vigor (80): conta em dobro para você, na vida e na parte do PROCESSO da forja · b) Percepção (45): a parte da MATÉRIA na forja, e ver melhor o que se esconde · c) Sabedoria (55): a parte do PROCESSO na forja"
- ]
+ "notas": []
 }

@@ -1,5 +1,5 @@
 {
- "seq": 1166,
+ "seq": 1167,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -23767,8 +23767,153 @@
    "feito_por": "eulalia",
    "id": "i1166",
    "uso": null
+  },
+  "i1167": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "elmo de malha Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "temivel"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 323: Ferroem forjou em Castro do Sal (a soma: 117; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 3 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 323: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)",
+    "Dia 323: o fogo deu à peça o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 20 (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_3",
+   "dia": 323,
+   "teto_efeitos": 2,
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1167",
+   "uso": null
   }
  },
- "oseq": 64,
- "obras": {}
+ "oseq": 66,
+ "obras": {
+  "o0066": {
+   "quem": "eu_3",
+   "lugar": "castro_do_sal",
+   "tipo": "forjar",
+   "oficio": "forja",
+   "peca": {
+    "tipo": "ferramenta",
+    "cat": 1,
+    "nome": "Tenaz de Ferroem",
+    "oficio": "forja",
+    "forma": "tenaz"
+   },
+   "cat": 1,
+   "blocos": 3,
+   "pede": 3,
+   "materia": {
+    "metal:1": 1,
+    "madeira:1": 1
+   },
+   "nucleo": null,
+   "quarto": "acaso",
+   "id": "o0066",
+   "dia": 324,
+   "dados": {
+    "n": 2,
+    "dia": 324,
+    "bloco": 4,
+    "quem": "eu_3",
+    "o_que": "forjar Tenaz de Ferroem (Incomum)",
+    "atributo": "obra",
+    "dados": [
+     [
+      19
+     ],
+     [
+      9
+     ],
+     [
+      19
+     ],
+     [
+      1
+     ]
+    ],
+    "bonus": 0,
+    "pena": 0,
+    "mais": 97,
+    "total": 145,
+    "contra": 120,
+    "passou": true,
+    "oculto": false,
+    "partes": [
+     {
+      "parte": "materia",
+      "nome": "MATÉRIA",
+      "dado": [
+       19
+      ],
+      "mais": 38,
+      "soma": 57
+     },
+     {
+      "parte": "processo",
+      "nome": "PROCESSO",
+      "dado": [
+       9
+      ],
+      "mais": 26,
+      "soma": 35
+     },
+     {
+      "parte": "tecnica",
+      "nome": "TÉCNICA",
+      "dado": [
+       19
+      ],
+      "mais": 23,
+      "soma": 42
+     },
+     {
+      "parte": "acaso",
+      "nome": "ACASO",
+      "dado": [
+       1
+      ],
+      "mais": 10,
+      "soma": 11
+     }
+    ]
+   },
+   "rubra": {
+    "teto": 1,
+    "fc": 1,
+    "fx": {
+     "prumo": 1,
+     "tempera": 0,
+     "remendo": 0,
+     "de": {
+      "afinada": [
+       "i1148"
+      ]
+     },
+     "afinada": true
+    },
+    "em": 1942
+   }
+  }
+ }
 }

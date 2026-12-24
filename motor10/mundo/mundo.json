@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 132,
-  "noticia": 291,
+  "missao": 133,
+  "noticia": 292,
   "caixa": 4
  },
  "frentes": {
@@ -4252,7 +4252,7 @@
    "dono": "lugar:pedra_verde",
    "onde": "pedra_verde",
    "meta": "secar a colheita",
-   "passo": 4,
+   "passo": 3,
    "forca": 3,
    "passos": [
     "o rio baixa",
@@ -4894,7 +4894,7 @@
    "paga": 360,
    "prazo": 323,
    "frente": "f17",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 316,
    "cat": 1,
@@ -5078,11 +5078,12 @@
    "paga": 10,
    "prazo": 347,
    "frente": "f09",
-   "estado": "aberta",
-   "quem": null,
+   "estado": "cumprida",
+   "quem": "eu_3",
    "desde": 323,
    "cat": 0,
-   "nome_alvo": "a seca de Pedra Verde"
+   "nome_alvo": "a seca de Pedra Verde",
+   "ev0": 25899
   },
   "m0129": {
    "de": "vasco",
@@ -5154,6 +5155,28 @@
    "cat": 0,
    "ermo": "devesa_de_pedra_verde",
    "porque": "a casca do pomar novo amanheceu roída",
+   "briga": [
+    0.72,
+    0.01
+   ]
+  },
+  "m0133": {
+   "onde": "ponte_da_cruz",
+   "prazo": 333,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 324,
+   "perto": true,
+   "para": "eu_3",
+   "de": "loueu",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "capoeiras_de_ponte_da_cruz",
+   "porque": "a horta amanhece comida",
    "briga": [
     0.72,
     0.01
@@ -10636,6 +10659,14 @@
     "ribeira_do_lobo": [
      323,
      3
+    ],
+    "ermida_verde": [
+     324,
+     4
+    ],
+    "pinhal_do_ferro": [
+     324,
+     4
     ]
    },
    "janela": false
@@ -10652,6 +10683,22 @@
     "varzea_brava": [
      323,
      0
+    ],
+    "ponte_da_cruz": [
+     324,
+     1
+    ],
+    "pedra_velha": [
+     324,
+     1
+    ],
+    "souto_negro": [
+     324,
+     1
+    ],
+    "pedra_verde": [
+     324,
+     1
     ]
    },
    "janela": false
@@ -10668,6 +10715,18 @@
     "souto_negro": [
      323,
      0
+    ],
+    "pedra_velha": [
+     324,
+     1
+    ],
+    "varzea_brava": [
+     324,
+     1
+    ],
+    "ponte_da_cruz": [
+     324,
+     1
     ]
    },
    "janela": false
@@ -10685,6 +10744,10 @@
     "vale_do_corvo": [
      323,
      0
+    ],
+    "varzea_da_nevoa": [
+     324,
+     1
     ]
    },
    "janela": false
@@ -10701,6 +10764,50 @@
     "pedra_verde": [
      323,
      0
+    ],
+    "ponte_da_cruz": [
+     324,
+     1
+    ],
+    "ribeira_do_lobo": [
+     324,
+     1
+    ],
+    "varzea_brava": [
+     324,
+     1
+    ],
+    "castro_do_sal": [
+     324,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00292": {
+   "dia": 323,
+   "onde": "castro_do_sal",
+   "texto": "Ferroem cumpriu a missão de Castro do Sal: trazer 1 de comida a Nororado",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     323,
+     0
+    ],
+    "pedra_velha": [
+     324,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     324,
+     1
+    ],
+    "pedra_verde": [
+     324,
+     1
     ]
    },
    "janela": false

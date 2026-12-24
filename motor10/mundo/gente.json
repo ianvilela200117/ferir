@@ -9653,7 +9653,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 420,
+  "moedas": 410,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9670,7 +9670,9 @@
     "manha"
    ]
   },
-  "carga": {},
+  "carga": {
+   "comida": 1
+  },
   "talento": {
    "cura": -2,
    "verde": 1
@@ -9712,6 +9714,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 323,
+    "de": "eu_3",
+    "o_que": "cumpriu a missão que eu paguei (trazer 1 de comida a Nororado)",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -9777,6 +9785,13 @@
    "ps": [
     "cara_briga"
    ]
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 18,
+    "r": 0,
+    "da": 323
+   }
   }
  },
  "nicolau": {
@@ -17646,7 +17661,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 136,
+  "moedas": 135,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17918,7 +17933,7 @@
    "martelo": 40,
    "coleta": 160
   },
-  "moedas": 184,
+  "moedas": 183,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18135,7 +18150,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 301,
+  "moedas": 298,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30030,7 +30045,7 @@
    "Agilidade": 30,
    "Vigor": 80,
    "Vontade": 65,
-   "Percepção": 45,
+   "Percepção": 46,
    "Afinidade": 60,
    "Inteligência": 59,
    "Sabedoria": 55,
@@ -30044,15 +30059,15 @@
    "malho": 2
   },
   "treino": {
-   "forja": 76,
+   "forja": 80,
    "malho": 44,
-   "comércio": 4
+   "comércio": 5
   },
-  "moedas": 39,
+  "moedas": 6,
   "corpo": {
    "fome": 2,
    "sono": 3,
-   "cansaco": 3
+   "cansaco": 7
   },
   "pv": 161,
   "feridas": [],
@@ -30110,11 +30125,11 @@
     "par"
    ],
    "vistos": {
-    "obras": 4,
-    "vendas": 1,
-    "viagens": 2
+    "obras": 5,
+    "vendas": 2,
+    "viagens": 3
    },
-   "vistos_ev": 25876,
+   "vistos_ev": 25966,
    "encomendas": {
     "L": [
      {
@@ -30171,19 +30186,24 @@
     }
    },
    "cama": {
-    "ate": 1937,
-    "onde": "pedra_verde"
+    "ate": 1943,
+    "onde": "castro_do_sal"
    },
-   "pesados_dia": 321,
+   "pesados_dia": 324,
    "pesados": 3,
    "jornada_dia": 321,
    "jornada": 2,
-   "negocio_dia": 322,
-   "tempera_certa": 315,
-   "malho": null,
+   "negocio_dia": 323,
+   "tempera_certa": 324,
+   "malho": {
+    "obra": "o0066",
+    "dia": 324,
+    "calor": 3,
+    "ate": 1942
+   },
    "xp_dia": [
     323,
-    30
+    60
    ],
    "desperta": {
     "pecas": 1
@@ -30200,17 +30220,13 @@
     "pedra_verde",
     "ponte_da_cruz"
    ],
-   "par": [
-    [
-     "Vigor",
-     "Percepção",
-     "Sabedoria"
-    ]
-   ]
+   "postos": {
+    "Percepção": 1
+   }
   },
   "carga": {
    "madeira:0": 1,
-   "comida": 2,
+   "comida": 1,
    "cura:0": 2
   },
   "jogador": true,
@@ -30235,7 +30251,8 @@
    "forja_olho",
    "forja_tempera",
    "peso_batida",
-   "peso_bigorna"
+   "peso_bigorna",
+   "forja_malho"
   ],
   "habilidades": {
    "tranco": {
@@ -30255,9 +30272,9 @@
     "feitos": []
    },
    "malho_quente": {
-    "grau": 0,
-    "marcas": 4,
-    "origem": "classe:malhador",
+    "grau": 2,
+    "marcas": 30,
+    "origem": "arvore",
     "desde": 310,
     "dia_grau": null,
     "feitos": [],
@@ -30296,19 +30313,18 @@
    "remendar"
   ],
   "treino_at": {
-   "Força": 30,
-   "Vigor": 37,
-   "Percepção": 37,
-   "Carisma": 4,
-   "Astúcia": 4,
-   "Agilidade": 4,
-   "Sabedoria": 11,
-   "Sorte": 4,
+   "Força": 34,
+   "Vigor": 41,
+   "Percepção": 43,
+   "Carisma": 5,
+   "Astúcia": 5,
+   "Agilidade": 6,
+   "Sabedoria": 13,
+   "Sorte": 6,
    "Inteligência": 10,
    "Vontade": 4
   },
-  "experiencia": 20,
-  "fama": 2,
-  "pontos": 1
+  "experiencia": 50,
+  "fama": 3
  }
 }

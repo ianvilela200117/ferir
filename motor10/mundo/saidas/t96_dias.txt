@@ -1,0 +1,87 @@
+$ missoes.py toma m0128
+Ferroem tomou a missão m0128: trazer 1 de comida a Nororado · paga: 10 de prata · prazo: Dia 347.
+
+$ missoes.py entrega m0128
+Missão m0128 cumprida (carrega 2 de 1): 10 de prata, fama +1.
++20 de experiência (40 de 100)
+
+$ nivel.py poe Percepção
+Ferroem põe o ponto em Percepção: 46.
+Dia 323, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 49 de prata · céu: chuva, para à noite e deixa lama
+
+$ arvore.py poe forja_malho
+Ferroem toma o Malho Quente: o Malho Quente (você já tem: sobe do Iniciante ao Adepto).
+  O Malho Quente: Adepto, 30 de 80 marcas.
+BUILD: 1 ponto livre (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra); vagas 4 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme, a Guarda de Bigorna, o Malho Quente
+
+$ mercado.py comprar metal 1
+Ferroem compra 1 de metal Comum por 4 de prata em Castro do Sal. O preço do dia: 3,25 → 3,27.
+Dia 323, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 45 de prata · céu: chuva, para à noite e deixa lama
+
+$ mercado.py comprar metal:1 1
+Ferroem compra 1 de metal Incomum por 23 de prata em Castro do Sal. O preço do dia: 19,51 → 20,15.
+Dia 323, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 22 de prata · céu: chuva, para à noite e deixa lama
+
+$ mercado.py comprar madeira:1 1
+Ferroem compra 1 de madeira Incomum por 13 de prata em Castro do Sal. O preço do dia: 11,49 → 11,63.
+Dia 323, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 9 de prata · céu: chuva, para à noite e deixa lama
+
+$ oficio.py forjar armadura malha Comum cobre=cabeça
+Obra o0065 aberta: elmo de malha Comum. Entraram 1 de metal Comum.
+Ferroem trabalha 1 bloco na obra o0065, elmo de malha Comum: 1 de 1
+A PEÇA ESTÁ RUBRA: a obra o0065, elmo de malha Comum. Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#1 Ferroem, forjar elmo de malha Comum: quatro partes, um dado em cada
+  MATÉRIA   6 +18 = 24: fraca
+  PROCESSO  12 +26 = 38: firme
+  TÉCNICA   9 +23 = 32: firme
+  ACASO     13 +10 = 23: firme
+  TOTAL     24 + 38 + 32 + 23 = 117
+  as CDs: Comum 80 (o teto: Comum)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0065`): Comum, com 2 efeitos.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0065 parte=tecnica` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0065 parte=processo` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0065`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 323, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 9 de prata · céu: limpo, o chão em lama, chove de madrugada
+
+$ oficio.py fecha o0065
+#1 Ferroem, forjar elmo de malha Comum: quatro partes, um dado em cada
+  MATÉRIA   6 +18 = 24: fraca
+  PROCESSO  12 +26 = 38: firme
+  TÉCNICA   9 +23 = 32: firme
+  ACASO     13 +10 = 23: firme
+  TOTAL     24 + 38 + 32 + 23 = 117
+  as CDs: Comum 80 (o teto: Comum, a porta do degrau) · os efeitos das suas ferramentas: afinada +1
+Ferroem forja elmo de malha Comum: soma 117, a peça sai Comum; a Comum é o teto desta obra (a régua para em 2): faltaram 3 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher. Entrou no Livro de Itens: i1167. No sorteio, o fogo deu: Não Quebra: não perde durabilidade e Temível: quem começa a luta contra o dono testa a coragem contra 20
++10 de experiência (50 de 100)
+Dia 323, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 9 de prata · céu: limpo, o chão em lama, chove de madrugada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 324, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 324, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 7 de prata · céu: chuva, para de manhã e deixa lama
+
+$ ato.py comer
+Ferroem come (fome 0; 6 de prata)
+Dia 324, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 6 de prata · céu: chuva, para de manhã e deixa lama
+
+$ habilidade.py tempera
+A Têmpera Certa acesa: vale nas obras de hoje (uma obra).
+Dia 324, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 6 de prata · céu: chuva, para de manhã e deixa lama
+
+$ tenaz
+Obra o0066 aberta: Tenaz de Ferroem (Incomum). Entraram 1 de metal Incomum, 1 de madeira Incomum.
+Ferroem trabalha 3 blocos na obra o0066, Tenaz de Ferroem (Incomum): 3 de 3
+A PEÇA ESTÁ RUBRA: a obra o0066, Tenaz de Ferroem (Incomum). Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#2 Ferroem, forjar Tenaz de Ferroem (Incomum): quatro partes, um dado em cada
+  MATÉRIA   19 +38 = 57: boa
+  PROCESSO  9 +26 = 35: firme
+  TÉCNICA   19 +23 = 42: boa
+  ACASO     1 +10 = 11: falhou feio
+  TOTAL     57 + 35 + 42 + 11 = 145
+  as CDs: Comum 80 · Incomum 120 (o teto: Incomum)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0066`): Incomum, sem efeito.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0066 parte=tecnica` (a Última Martelada): Incomum 95% · Comum 5%, 0,1 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0066 parte=processo` (a Última Martelada): Incomum 95% · Comum 5%, 0,7 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0066`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 324, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 7) · fôlego máximo −2 · 6 de prata · céu: limpo, venta na alvorada
