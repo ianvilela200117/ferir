@@ -256,11 +256,11 @@ def gera(E, r):
     if covis:
         k, c = max(covis, key=lambda x: x[1].get('cabecas', 0)); esp = c.get('especie') or next(iter(Ls[k].get('bichos') or {'goblin': 1}))
         feitas.append(nasce(E, 'horda', f'covil:{k}', perto_de(k), alvo=esp, cat=1, ermo=k, especie=esp))
-    # 3 os mortos: a masmorra com necromante ou guardião
-    for sid, s in Ls.items():
-        ch = s.get('chefe') if isinstance(s, dict) else None
-        if isinstance(ch, dict) and ch.get('vivo') and ch.get('qual') in ('necromante', 'guardião da cripta'):
-            m = s['masmorra']; feitas.append(nasce(E, 'mortos', f'chefe:{sid}', perto_de(m), alvo=m, cat=Ls[m]['niveis'][-1]['cat'])); break
+    # 3 os mortos: a masmorra com necromante ou guardião; das que há, a mais funda (o fecho da obra: era a primeira da lista, e a cripta de um nível só os rivais limpavam no dia 12, em metade dos mundos)
+    criptas = [sid for sid, s in Ls.items() if isinstance(s, dict) and isinstance(s.get('chefe'), dict) and s['chefe'].get('vivo') and s['chefe'].get('qual') in ('necromante', 'guardião da cripta')]
+    if criptas:
+        sid = max(criptas, key=lambda x: (len(Ls[Ls[x]['masmorra']]['niveis']), Ls[Ls[x]['masmorra']]['niveis'][-1]['cat'])); m = Ls[sid]['masmorra']
+        feitas.append(nasce(E, 'mortos', f'chefe:{sid}', perto_de(m), alvo=m, cat=Ls[m]['niveis'][-1]['cat']))
     # 4 o dragão jovem
     for k, l in Ls.items():
         d = l.get('dragao') if isinstance(l, dict) else None
