@@ -3,7 +3,8 @@
 A tela de 53 técnicas diz "origem: ... de um mestre", e no mundo ninguém ensinava a maior parte delas. Aqui cada uma passa a ter ao menos tabelas_novas.ENSINAM pessoas que a ensinam: as de melhor mão no
 caminho dela, em lugares diferentes quando há, só quem ainda tem vaga (ninguém esquece nada), e cada pessoa ganha no máximo uma. As apelonas continuam sem mestre: a regra de sempre.
 Quem chama: o etapa310.py (a entrada no save) e o gera.py (o mundo novo, pela mesma lista). Sem dado e sem prata: tudo da semente e da gente de hoje.
-  python3 mestres.py          (só o Mestre) quem ensina cada técnica de antes, e onde"""
+  python3 mestres.py          (só o Mestre) quem ensina cada técnica de antes, e onde
+  python3 mestres.py entra    num save que já existe: põe os mestres, uma vez (a segunda recusa)"""
 import sys
 import estado, novas, talento, habilidade as HB, tabelas_habilidades as H, tabelas_novas as N
 
@@ -51,6 +52,16 @@ def efeitos_entrada(E):
     return [('entrada', [['mundo', 'oculto', MARCO, 'poe', E['relogio']['dia']]], 'as técnicas de antes voltam a ter quem as ensine', None)] + ([('entrada', ef, f'{len(q)} pessoas do mundo sabem e ensinam as técnicas de antes', None)] if ef else [])
 
 
+def entra(E):
+    """num save que já passou pela entrada da etapa: só esta parte"""
+    for tipo, ef, texto, lid in efeitos_entrada(E): estado.aplica(E, tipo, ef, onde=lid, texto=texto)
+    P = estado.valida(E)
+    if P: sys.exit('nada foi gravado, o estado ficou torto:\n  ' + '\n  '.join(P))
+    estado.grava(E); return f"feito: {sum(bool(ensinam(E, k)) for k in antigas())} de {len(antigas())} técnicas de antes têm quem as ensine"
+
+
 if __name__ == '__main__':
     E = estado.carrega()
+    if sys.argv[1:] == ['entra']: print(entra(E)); sys.exit()
+    if sys.argv[1:]: sys.exit(__doc__)
     for k in antigas(): print(f"{HB.nome(k)} [{k}]: " + (', '.join(f"{E['gente'][i]['nome']} ({estado.em(E, E['gente'][i]['lugar'])})" for i in ensinam(E, k)) or 'ninguém'))
