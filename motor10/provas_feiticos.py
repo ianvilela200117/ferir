@@ -1022,6 +1022,10 @@ def fe11(n):
     try: cam = str(caminho.ver(F, pid))
     except (SystemExit, KeyError) as e: cam = f'ERRO {e!r}'
     Q[f'o elo do rival não se diz cumprido a quem chegou à escolha ({cam[:150]})'] = 'O RIVAL (já passou)' in cam and '(cumprido)' not in cam
+    import magia_mundo as MM                                # `laco` sozinho dava de exemplo um ermo que não existe
+    F = copy.deepcopy(E); vila, erm = next((l, [k for k in F['lugares'][l].get('vizinhos') or [] if F['lugares'][k].get('tipo') == 'ermo']) for l in sorted(F['lugares']) if F['lugares'][l].get('pop') and any(F['lugares'][k].get('tipo') == 'ermo' for k in F['lugares'][l].get('vizinhos') or []))
+    F['gente'][pid]['lugar'] = vila; F['gente'][pid].pop('laco', None); so = MM.diz_laco(F, pid); F['gente'][pid]['laco'] = dict(ermo=erm[0], dia=1); com = MM.diz_laco(F, pid)
+    Q['`laco` sozinho lista os ermos daqui, e a quem tem laço diz qual e que outro o larga'] = all(f'laco {k}`' in so for k in erm) and 'larga este' in com and f'laco {erm[0]}`' not in com
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 
