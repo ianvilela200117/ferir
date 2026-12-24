@@ -10,11 +10,10 @@
  "perguntas": [
   {
    "n": 1,
-   "texto": "Nível 6: 1 ponto de atributo",
+   "texto": "As 2 obras que Herarina quer ver (você tem 39 de prata)",
    "opcoes": {
-    "a": "Vigor (80): a vida e a parte do PROCESSO na forja",
-    "b": "Percepção (45): a parte da MATÉRIA na forja, a sua mais fraca, e notar as coisas",
-    "c": "Sabedoria (55): a parte do PROCESSO na forja"
+    "a": "uma tenaz Incomum (matéria 36, 3 blocos: 95% de sair Incomum, +3 em toda obra sua) e um elmo Comum (matéria 4, 1 bloco), com a prata do jornal",
+    "b": "duas Comuns: um escudo (matéria 7) e um elmo (matéria 4), 2 blocos; a loja paga 9 pelo escudo e quase nada pelo elmo"
    }
   },
   {
@@ -29,8 +28,8 @@
    "n": 3,
    "texto": "Nível 6: 1 ponto de atributo",
    "opcoes": {
-    "a": "Vigor (80): conta em dobro para você, na vida e na parte do PROCESSO da forja",
-    "b": "Percepção (45): a parte da MATÉRIA na forja, e ver melhor o que se esconde",
+    "a": "Vigor (80): a vida e a parte do PROCESSO na forja",
+    "b": "Percepção (45): a parte da MATÉRIA na forja, e notar as coisas",
     "c": "Sabedoria (55): a parte do PROCESSO na forja"
    }
   },
@@ -46,5 +45,8 @@
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [
+  "o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Nível 6: 1 ponto de atributo  a) Vigor (80): a vida e a parte do PROCESSO na forja · b) Percepção (45): a parte da MATÉRIA na forja, a sua mais fraca, e notar as coisas · c) Sabedoria (55): a parte do PROCESSO na forja",
+  "o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: Nível 6: 1 ponto de atributo  a) Vigor (80): conta em dobro para você, na vida e na parte do PROCESSO da forja · b) Percepção (45): a parte da MATÉRIA na forja, e ver melhor o que se esconde · c) Sabedoria (55): a parte do PROCESSO na forja"
+ ]
 }

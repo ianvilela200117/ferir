@@ -13,9 +13,9 @@
 - Dia 323, entardecer: Ferroem cumpre a missão m0121: levar meia colcha a Perina, em Castro do Sal (9 de prata)
 
 ## PERGUNTAS ABERTAS
-1. Nível 6: 1 ponto de atributo  **a)** Vigor (80): a vida e a parte do PROCESSO na forja · **b)** Percepção (45): a parte da MATÉRIA na forja, a sua mais fraca, e notar as coisas · **c)** Sabedoria (55): a parte do PROCESSO na forja
+1. As 2 obras que Herarina quer ver (você tem 39 de prata)  **a)** uma tenaz Incomum (matéria 36, 3 blocos: 95% de sair Incomum, +3 em toda obra sua) e um elmo Comum (matéria 4, 1 bloco), com a prata do jornal · **b)** duas Comuns: um escudo (matéria 7) e um elmo (matéria 4), 2 blocos; a loja paga 9 pelo escudo e quase nada pelo elmo
 2. Nororado, o senhor daqui, paga 10 de prata a quem lhe trouxer 1 de comida; você tem 2 na carga  **a)** entrega 1 · **b)** não entrega
-3. Nível 6: 1 ponto de atributo  **a)** Vigor (80): conta em dobro para você, na vida e na parte do PROCESSO da forja · **b)** Percepção (45): a parte da MATÉRIA na forja, e ver melhor o que se esconde · **c)** Sabedoria (55): a parte do PROCESSO na forja
+3. Nível 6: 1 ponto de atributo  **a)** Vigor (80): a vida e a parte do PROCESSO na forja · **b)** Percepção (45): a parte da MATÉRIA na forja, e notar as coisas · **c)** Sabedoria (55): a parte do PROCESSO na forja
 4. Você tem 3 pontos livres de build (as 4 vagas de habilidade estão cheias)  **a)** Malho Quente ao Adepto (2 pontos): é uma das duas coisas que a sua classe pede para ficar Firmada; sobra 1 · **b)** Liga Dura (2 pontos): +2 na soma de toda obra; sobra 1; fecha a Liga Leve para sempre · **c)** Calejo (2 pontos): +6% de vida máxima; sobra 1 · **d)** guarda os 3
 
 ## SÓ O MESTRE
