@@ -819,6 +819,9 @@ def fe9(n):
     S['paradas'] = []; t = turno(S, f); Q['no turno seguinte segue segurando, sem perguntar outra vez'] = f['x'] == 0 and not S['paradas']
     S, f = cena(['seta', 'escudo'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'atacar b1'); manda(S, 'lancar seta em b1'); turno(S, f); Q['quem tinha ordem de antes volta a ela'] = S['ordens'][EU]['acao'] == 'atacar' and not any(so in x for x in S['paradas'])
     S, f = cena(['seta', 'escudo'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'lancar seta em b1 sempre'); t = '\n'.join(turno(S, f) for _ in range(3)); Q['com `sempre`, segue lançando, sem andar'] = t.count(' lança ') >= 5 and f['x'] == 0
+    for vivo in (True, False):                              # (jogador de magia) a ordem que seguia num alvo que caiu não volta debaixo da ordem nova (o mago passava a vez batendo de cajado)
+        S, f = cena(['seta', 'clarão'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 6}); luta.leva(S, [f'{EU}: lancar seta em b1 sempre']); vivo or q(S, 'b1').update(estado='morto', pv=0); luta.leva(S, [f'{EU}: lancar clarão em b2']); turno(S, f)
+        Q['o feitiço de uma vez volta ao que segue, se o alvo dele está de pé' if vivo else 'e, se o alvo dele caiu, pergunta: a ordem acabada não volta'] = (S['ordens'][EU].get('alvo') == 'b1') if vivo else (S['ordens'][EU]['acao'] == 'segurar' and any(so in x for x in S['paradas']))
     S, f = cena(['raio', 'seta'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'lancar raio em b1'); turno(S, f); a = list(S['paradas']); turno(S, f); Q['o feitiço longo: a pergunta vem quando ele sai, e não antes'] = not any(so in x for x in a) and any(so in x for x in S['paradas']) and f['x'] == 0
     S, f = cena(['seta', 'escudo'], pos={EU: 0, 'o Aldo': 0, 'b1': 7, 'b2': 9}); manda(S, 'lancar seta em b1'); q(S, 'b1').update(estado='morto', pv=0); turno(S, f); Q['o alvo caiu antes: guarda a Mana e o lugar, e pergunta'] = f['mana'] == 40 and f['x'] == 0 and any('não está mais de pé' in x for x in S['paradas'])
     for sd in range(1, 12):
@@ -833,6 +836,26 @@ def fe9(n):
     Q['quem luta com o aço segue como antes: 20 lutas iguais, dado por dado'] = com == sem_
     def perto(arma): S, f = cena(['seta', 'escudo']); f['arma'] = dict(f['arma'], item=arma); S['itens'][arma] = dict(S['itens'].get(arma) or {}, familia='espada'); return MG.de_longe(S, f)
     Q['quem tem espada na mão, mesmo sabendo a seta, não é tomado por quem luta de longe'] = not perto('uma espada'); S, f = cena(['juízo', 'cura']); Q['nem o clérigo da maça, que briga de perto'] = not MG.de_longe(S, f)
+    # (o jogador de magia) o pé da tela e a dureza de quem luta de longe com feitiço
+    with tempfile.TemporaryDirectory() as d:
+        ex = {}
+        for nm, ks, arma in (('mago', ['seta', 'escudo'], None), ('espada', ['seta', 'escudo'], 'uma espada')):
+            S, f = cena(ks)
+            if arma: f['arma'] = dict(f['arma'], item=arma); S['itens'][arma] = dict(familia='espada')
+            json.dump(S, open(os.path.join(d, 'l.json'), 'w'), default=list); ex[nm] = MG.exemplo(os.path.join(d, 'l.json'), EU)
+    Q['o pé da tela que abre a luta manda o mago lançar, e quem tem espada atacar'] = ex == {'mago': 'lancar seta sempre', 'espada': 'atacar'}
+    import bichos, habilidade, random, tabelas_habilidades as H
+    import conta
+    E, pid = nascido('torre', 'a'); k = max(60, n); err = [0, 0]; dz = []
+    for esp, qt in (('goblin', 2), ('goblin', 4), ('javali', 1)):
+        v = 0
+        for sd in range(k):
+            luta.semente(sd); S = luta.nova([estado.lutador(E, pid)], bichos.bando(esp, random.Random(sd), n=qt), quieto=True, inicio='longe')
+            if not sd: ps = [[[pf(f) for f in S['L'] if f['lado'] == l] for l in 'AB'] for pf in (conta._perfil, lambda f: habilidade._perfil_da_dureza(S, f))]; dz.append(habilidade.dureza_luta(S)['A'])
+            luta.corre(S, interativo=False); v += S['fim'] == 'A'
+        for i, p in enumerate(ps): err[i] += abs(conta.chance_perfis(*p) - v / k) / 3 * 100
+        dz[-1] = (dz[-1], H.dureza(1 - v / k))
+    Q[f'a dureza da luta do mago chega mais perto da luta de verdade (o erro da conta, de {err[0]:.0f} para {err[1]:.0f} pontos; a dureza dita e a medida: {dz})'] = err[1] < err[0] - 5 and abs(dz[-1][0] - dz[-1][1]) <= 1
     return _fim('FE9 O MAGO QUE NÃO ANDA SOZINHO', Q)
 
 

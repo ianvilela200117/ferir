@@ -2190,6 +2190,12 @@ def _escrita(o):
     return ' '.join(x for x in (a, que, TB.contrai(f"em {o['alvo']}") if o.get('alvo') and a not in ('puxar', 'atacar', 'atar') else o.get('alvo') or '', f"casa {o['casa']}" if o.get('casa') is not None else '', 'sempre' if o.get('sempre') else '') if x)
 
 
+def _sem_alvo(S, f, x):
+    """(jogador de magia) o feitiço ou a Arte que seguia (`sempre`) num inimigo que já não está de pé: essa ordem acabou, e não volta debaixo da ordem nova"""
+    e = por_nome(S, x['alvo']) if x.get('acao') in ('lancar', 'fazer') and x.get('alvo') else None
+    return bool(e and e['lado'] != f['lado'] and e['estado'] != 'pe')
+
+
 def leva(S, txts):
     """AS ORDENS DE UM COMANDO (`luta roda LUTA "Nome: x" "Nome: y"`; o ato.luta_roda e o `luta.py roda` entram por aqui): valem todas, em qualquer ordem de escrita. A fila de cada um fica assim:
     a única que não gasta ação · as de uma vez (a Arte, a atadura, o feitiço, a poção) · a que fica. A de uma vez, acabada, volta à que fica, o `lancar ... sempre` também. Sem isto, `beber cura` e,
@@ -2209,7 +2215,7 @@ def leva(S, txts):
         dita = _solta_artigo(S, t.partition(':')[2], f).split()      # (a equipe, acertos)
         if (dita[0] == 'fazer' or _sem_fazer(S, f, dita)) and o.get('acao') == 'atacar': decls.append(o)
         disse = lambda x: next((y for z, y in guardas if z is x), None); junto = lambda x: esta(x, escritas); livre = lambda x: x.get('acao') == 'unica' and not x.get('remate') and not (unica_luta.unica.luta_n(f, x['unica']).get('acao') or 0)
-        fica = [x for x in ficou if not de_uma_vez(x)]; ficava = [x for x in era if not de_uma_vez(x)]      # (o que vem na `nova` debaixo da ordem escrita é o `atacar` que leva a Arte até o alvo dito)
+        fica = [x for x in ficou if not de_uma_vez(x)]; ficava = [x for x in era if not de_uma_vez(x) and not _sem_alvo(S, f, x)]      # (o que vem na `nova` debaixo da ordem escrita é o `atacar` que leva a Arte até o alvo dito)
         vez = [x for x in era if de_uma_vez(x) and x.get('acao') != 'unica' and not esta(x, ficou)] + [x for x in ficou if de_uma_vez(x)]      # (o aviso da única que cedeu é o unica_luta.larga, que já saiu)
         if de_uma_vez(o) and ficava and not esta(ficava[0], fica) and (not fica or ficava[0].get('acao') != 'atacar'): fica = ficava
         cede = [x for x in vez if x is not o and x.get('acao') != 'unica' and not junto(x) and not livre(o) and not (de_uma_vez(o) and esta(x, ficou))]
