@@ -1,0 +1,87 @@
+$ caixa.py responde cx0004 b
+cx0004: recuso (ele lembra). Feito.
+
+$ caixa.py responde cx0003 a
+cx0003: aceita, por 5 de prata: entrega até o Dia 338. Feito.
+
+$ oficio.py efeito i1149 temivel
+Elmo de Ferroem ganha o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 20. No seu nível, perto de +3,1 pontos de vitória. Ainda há 1 por escolher.
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py efeito i1149 robusta
+Elmo de Ferroem ganha o efeito: Robusta: resistência à carga +3 (metade na coragem) e fôlego máximo +1. No seu nível, perto de +2,9 pontos de vitória.
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py efeito i1157 gume
+malho Comum ganha o efeito: Gume: dano a mais: +10%. No seu nível, perto de +5,6 pontos de vitória. Ainda há 1 por escolher.
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py efeito i1157 segundo_golpe
+malho Comum ganha o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1. No seu nível, perto de +3,0 pontos de vitória.
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+
+$ ato.py vestir i1157
+Ferroem empunha malho Comum (na mão); vai para a guarda: Malho de Ferroem.
+Ferroem (nível 5, mão de Iniciante) · PV 161/161 · fôlego 14 · 2 ações (a mais: 1 pelo dobro do fôlego)
+  malho Comum: acerto +2,5 · 1d12 × 1,25 (impacto), força × 1,21 · 3 de fôlego por golpe
+  Defesa 27,5 · proteção: tronco 0,7 · braços 0,7 · pernas 0,7 · cabeça 1 · vê no escuro, resiste a veneno
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+
+$ mercado.py vender i1146
+Ferroem vende Malho de Ferroem (Comum, 10/10) por 19 de prata em Várzea Brava. O balcão de Várzea Brava: agora a loja paga 70% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 1 lugar ocupado; desocupa um a cada 10 dias, e volta ao preço inteiro em 10 dias).
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 54 de prata · céu: limpo, a neblina desce na alvorada
+
+$ arvore.py poe peso_batida
+Ferroem toma a Batida Firme: +1 de acerto.
+BUILD: 2 pontos livres; da mão: o Peso 1 (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra); vagas 3 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme
+
+$ arvore.py poe peso_bigorna
+Ferroem toma a Guarda de Bigorna: a Guarda de Bigorna (nasce Aprendiz; ocupa vaga).
+BUILD: 2 pontos livres (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra); vagas 4 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme, a Guarda de Bigorna
+
+$ mercado.py comprar metal 1
+Ferroem compra 1 de metal Comum por 4 de prata em Várzea Brava. O preço do dia: 3,14 → 3,16.
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 50 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py forjar armadura malha Comum Elmo de Hugo cobre=cabeça
+Obra o0064 aberta: Elmo de Hugo (Comum). Entraram 1 de metal Comum.
+Ferroem trabalha 1 bloco na obra o0064, Elmo de Hugo (Comum): 1 de 1
+A PEÇA ESTÁ RUBRA: a obra o0064, Elmo de Hugo (Comum). Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#1 Ferroem, forjar Elmo de Hugo (Comum): quatro partes, um dado em cada
+  MATÉRIA   13 +18 = 31: firme
+  PROCESSO  12 +26 = 38: firme
+  TÉCNICA   2 +23 = 25: fraca
+  ACASO     15 +10 = 25: boa
+  TOTAL     31 + 38 + 25 + 25 = 119
+  as CDs: Comum 80 (o teto: Comum)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0064`): Comum, com 2 efeitos.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0064 parte=tecnica` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0064 parte=processo` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0064`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 321, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 50 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py fecha o0064
+#1 Ferroem, forjar Elmo de Hugo (Comum): quatro partes, um dado em cada
+  MATÉRIA   13 +18 = 31: firme
+  PROCESSO  12 +26 = 38: firme
+  TÉCNICA   2 +23 = 25: fraca
+  ACASO     15 +10 = 25: boa
+  TOTAL     31 + 38 + 25 + 25 = 119
+  as CDs: Comum 80 (o teto: Comum, a porta do degrau) · os efeitos das suas ferramentas: afinada +1
+Ferroem forja Elmo de Hugo: soma 119, a peça sai Comum; a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher. Entrou no Livro de Itens: i1158. 2 efeitos por escolher: `oficio.py efeito i1158` mostra o que cabe
++10 de experiência (70 de 100)
+Dia 321, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 50 de prata · céu: limpo, a neblina desce na alvorada
+
+$ mercado.py comprar comida 4
+Ferroem compra 4 de comida por 4 de prata em Várzea Brava. O preço do dia: 0,81 → 0,81.
+Dia 321, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 46 de prata · céu: limpo, a neblina desce na alvorada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 322, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 46 de prata · céu: neblina, abre à tarde
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 46 de prata)
+Dia 322, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 46 de prata · céu: neblina, abre à tarde
+

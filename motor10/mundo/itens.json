@@ -1,5 +1,5 @@
 {
- "seq": 1157,
+ "seq": 1158,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -23207,13 +23207,14 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 310: da casa dos Matos"
+    "Dia 310: da casa dos Matos",
+    "Dia 321: Ferroem vendeu à loja de Várzea Brava, por 19 de prata"
    ],
-   "dono": "eu_3",
-   "onde": null,
+   "dono": null,
+   "onde": "varzea_brava",
    "familia": "malho",
    "id": "i1146",
-   "uso": "arma"
+   "uso": null
   },
   "i1147": {
    "tipo": "armadura",
@@ -23278,10 +23279,19 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "temivel"
+    },
+    {
+     "chave": "robusta"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 315: Ferroem forjou em Várzea Brava (a soma: 113; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 7 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 315: Ferroem forjou em Várzea Brava (a soma: 113; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 7 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 321: Ferroem deu à peça o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 20",
+    "Dia 321: Ferroem deu à peça o efeito: Robusta: resistência à carga +3 (metade na coragem) e fôlego máximo +1"
    ],
    "dono": "eu_3",
    "onde": null,
@@ -23292,7 +23302,6 @@
    "feito_por": "eu_3",
    "dia": 315,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
    "obra_levou": {
     "metal:0": 1
    },
@@ -23489,10 +23498,19 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 316: Ferroem forjou em Várzea Brava (a soma: 125; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 316: Ferroem forjou em Várzea Brava (a soma: 125; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 321: Ferroem deu à peça o efeito: Gume: dano a mais: +10%",
+    "Dia 321: Ferroem deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1"
    ],
    "dono": "eu_3",
    "onde": null,
@@ -23500,15 +23518,43 @@
    "feito_por": "eu_3",
    "dia": 316,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
    "obra_levou": {
     "metal:0": 4,
     "madeira:0": 1
    },
    "id": "i1157",
+   "uso": "arma"
+  },
+  "i1158": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Elmo de Hugo",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 321: Ferroem forjou em Várzea Brava (a soma: 119; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_3",
+   "dia": 321,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1158",
    "uso": null
   }
  },
- "oseq": 63,
+ "oseq": 64,
  "obras": {}
 }

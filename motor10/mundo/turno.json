@@ -1,57 +1,37 @@
 {
- "n": 92,
+ "n": 93,
  "aberto": {
-  "dia": 321,
-  "bloco": 4
+  "dia": 322,
+  "bloco": 3
  },
- "evento0": 25527,
+ "evento0": 25638,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0004] Martim pede um duelo a primeiro sangue em Várzea Brava, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 330; calar vale \"recuso (ele lembra)\")",
+   "texto": "Como você vai a Ermida Verde? (2 blocos de estrada perigosa: perto de 1 em 6 de cruzar com um bicho do Bosque do Urso; você tem 46 de prata)",
    "opcoes": {
-    "a": "aceito, por 5 de prata de cada lado",
-    "b": "recuso (ele lembra)"
-   },
-   "caixa": "cx0004"
+    "a": "agora mesmo, sozinho: chega às 20h",
+    "b": "agora, com o caçador Oselino a soldo por 1 dia: 24 de prata; ele luta ao seu lado",
+    "c": "antes Pedra Verde (2 blocos, estrada mais mansa): entrega o elmo de Hugo e recebe os 5 de prata; Ermida Verde depois"
+   }
   },
   {
    "n": 2,
-   "texto": "[cx0003] Afonso pede um elmo de malha, Comum ou melhor: uma proteção para Hugo, que sai pela estrada; o recado veio de Pedra Verde, e a entrega é lá (prazo: Dia 324; calar vale \"diz não\")",
+   "texto": "O pote de mel de Loueu: levar a Sebastião, em Várzea Brava, até o Dia 332, por 8 de prata (falhar custa fama)",
    "opcoes": {
-    "a": "aceita, por 5 de prata: entrega até o Dia 338",
-    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 338",
-    "c": "diz não"
-   },
-   "caixa": "cx0003"
+    "a": "pega: é o seu caminho de volta",
+    "b": "deixa no quadro"
+   }
   },
   {
    "n": 3,
-   "texto": "O elmo saiu com 2 efeitos por escolher. Quais?",
+   "texto": "Poção de cura para a estrada? (há 2 na loja: uma custa 7, as duas 19)",
    "opcoes": {
-    "a": "Temível e Robusta: quem começa a luta contra você testa a coragem, e você ganha 1 de fôlego máximo e +3 contra ser derrubado (os dois que mais ajudam na sua conta de hoje)",
-    "b": "Temível e Devolve: o teste de coragem, e 10% do dano que você leva de perto volta em quem bateu",
-    "c": "Couraça e Robusta: 5% menos dano dos golpes, e o fôlego e a firmeza a mais"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "O malho novo também saiu com 2 efeitos; o seu de casa não tem nenhum. A loja paga 19 de prata por um deles. O que faz?",
-   "opcoes": {
-    "a": "fica com o novo, com Gume (+10% de dano) e Caçadora contra gente (mais 10% contra salteadores), e vende o velho",
-    "b": "fica com o novo, com Gume e Segundo Golpe (um golpe de graça por luta, serve contra tudo), e vende o velho",
-    "c": "vende o novo e fica com o Malho de Ferroem, que você trouxe de casa"
-   }
-  },
-  {
-   "n": 5,
-   "texto": "Pontos parados antes da estrada: 2 livres e 2 do malho; resta 1 vaga de habilidade",
-   "opcoes": {
-    "a": "o Empurrão (2 pontos, ocupa a vaga: o golpe que fere joga o inimigo 2 casas para trás e bate mais forte) e a Batida Firme (1 ponto: +1 de acerto); sobra 1",
-    "b": "a Guarda de Bigorna (1 ponto, ocupa a vaga: +2 de Defesa, −1 de acerto, quando você quiser) e a Batida Firme (1 ponto); sobram 2",
-    "c": "só a Batida Firme (1 ponto) e guarda a vaga"
+    "a": "uma",
+    "b": "as duas",
+    "c": "nenhuma"
    }
   }
  ],

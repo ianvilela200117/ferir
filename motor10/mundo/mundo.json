@@ -4014,7 +4014,7 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 123,
+  "missao": 125,
   "noticia": 287,
   "caixa": 4
  },
@@ -4788,7 +4788,7 @@
    "onde": "pedra_velha",
    "prazo": 321,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4870,7 +4870,7 @@
    "onde": "souto_negro",
    "prazo": 321,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4994,6 +4994,44 @@
    "ermo": "brejo_do_ferro",
    "porque": "há febre na rua de baixo, e o pote está vazio",
    "colhe": true
+  },
+  "m0124": {
+   "onde": "pedra_velha",
+   "prazo": 330,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 322,
+   "perto": true,
+   "para": "eu_3",
+   "de": "sebastiao",
+   "com": "felix",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "o livro de contas",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "ficou na mesa de Félix, e lá ninguém fecha a conta"
+  },
+  "m0125": {
+   "onde": "souto_negro",
+   "prazo": 332,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 322,
+   "perto": true,
+   "para": "eu_3",
+   "de": "dalva",
+   "com": "vicente",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um anel de noivado",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "Vicente diz que já não é de ninguém daqui"
   }
  },
  "noticias": {
@@ -10396,6 +10434,14 @@
     "coval_do_vento": [
      321,
      5
+    ],
+    "vale_do_corvo": [
+     322,
+     6
+    ],
+    "penha_das_rosas": [
+     322,
+     6
     ]
    },
    "janela": false
@@ -10580,6 +10626,26 @@
     "castro_do_sal": [
      321,
      1
+    ],
+    "souto_negro": [
+     322,
+     2
+    ],
+    "varzea_brava": [
+     322,
+     2
+    ],
+    "varzea_da_nevoa": [
+     322,
+     2
+    ],
+    "coval_do_vento": [
+     322,
+     2
+    ],
+    "pedra_verde": [
+     322,
+     2
     ]
    },
    "janela": false
@@ -11199,7 +11265,7 @@
    "padrao": "c",
    "motivo": "O filho que vai. Hugo sai com quem for, com peça ou sem peça; Afonso não dorme",
    "desde": 319,
-   "fim": null
+   "fim": "a"
   },
   "cx0004": {
    "de": "martim",
@@ -11266,7 +11332,7 @@
    "padrao": "b",
    "motivo": "nível 12, luta de feitiço; dizem que luta limpo; a sua chance, medida: 40%",
    "desde": 320,
-   "fim": null
+   "fim": "b"
   }
  }
 }
