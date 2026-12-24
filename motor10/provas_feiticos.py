@@ -994,6 +994,13 @@ def fe11(n):
     for k in at:
         with pasta(E): r, t, D = comando('unica', 'usa', *unica.U.hab(k)['nome'].split()); Q[f"a única pelo nome da tela ({unica.U.hab(k)['nome']})"] = 'não há a habilidade' not in (r or '') + t
     Q['a crônica não chama Genoveva de sozinho'] = 'sozinho' not in historia_publica.limpa('Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro.')
+    import fio, historia; ls = historia.lendas_mortas(E['mundo'].get('cronica') or []); ha = [x['nome'] for x in ls if fio.do_sangue(dict(povo='elfo'), x)]
+    from collections import Counter; saiu = Counter()
+    for i in range(12):
+        F = copy.deepcopy(E); F['gente'][pid].update(povo='elfo', nome=f'Prova {i}'); fio.berco, velho = (lambda E, p: 'fora'), fio.berco
+        try: saiu[fio.tira(F, pid)[0]['antepassado']['nome']] += 1
+        finally: fio.berco = velho
+    Q[f'o antepassado do elfo é elfo, se a crônica tem um ({dict(saiu)})'] = not ha or set(saiu) <= set(ha)
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 

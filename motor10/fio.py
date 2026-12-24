@@ -61,6 +61,14 @@ def onde_heranca(E, F):
     return h.get('masmorra'), None
 
 
+def do_sangue(p, x):
+    """a lenda x podia ser do sangue de p: do povo dele; o mestiço também descende de gente humana (a crônica só diz o povo de quem não é humano)"""
+    import historia
+    pov = p.get('povo') or 'humano'; quem = next((k for k, pl in historia.PLURAL.items() if x['feito'].startswith(f"{x['nome']}, dos {pl} ")
+                                                  or x['feito'].startswith(f"{x['nome']}, dos {pl},")), 'humano')
+    return quem == pov or pov.startswith('meio') and quem in ('humano', pov.split('-')[-1])
+
+
 # ---------- TIRAR O FIO (a função pura da semente e do estado; nada grava) ----------
 def tira(E, pid, ja=()):
     """o fio de pid: (registro, efeitos que o gravam). Os efeitos: o inimigo novo que nasce (se nenhum vivo casa), a prata dele (do lugar), a frente do fio e o registro no oculto.
@@ -77,6 +85,7 @@ def tira(E, pid, ja=()):
         x = r.choice(ms); ant = dict(nome=x['nome'], diz=f"o mestre {x['nome']}", ano=x['ano'], onde=x['onde'], peca=x['peca'], cat=x['cat'], classe=lend_cls.get(x['nome']))
     elif tipo == 'lenda':
         com = [x for x in ls if x.get('peca')] or ls
+        com = [x for x in com if do_sangue(p, x)] or com      # (o jogador de magia) o antepassado é do povo dele: o elfo descendia de um anão
         if not com: return None, []
         x = r.choice(com); ant = dict(nome=x['nome'], diz=x['nome'], ano=x['ano'], onde=x['onde'], peca=x.get('peca'), feito=x['feito'], classe=None)
     else:
