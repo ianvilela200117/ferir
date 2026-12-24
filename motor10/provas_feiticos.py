@@ -979,7 +979,7 @@ def fe11(n):
     with pasta(E): r, t, D = _pede(kh[0], kh[1], ALTO); Q[f"a técnica pedida assim ({H.HABILIDADES[kh[1]]['nome']}) também vale"] = not r and (D['gente'][pid]['marca'].get('ensino_aceito') or {}).get('chave') == kh[1]
     # quem não é mago
     for molde in ('guarda', 'forja', 'mercador'):
-        E, pid = nascido(molde, 'a'); L = [x for x in MM.voce(E) if x.startswith('Magia: ')]; p = E['gente'][pid]; Q[f'{molde}: a ficha diz a Mana, e que está sem tradição'] = len(L) == 1 and f'Mana {estado.mana(p)} de {estado.mana_max(p)}' in L[0] and 'sem tradição' in L[0]
+        E, pid = nascido(molde, 'a'); L = [x for x in MM.voce(E) if x.startswith('Magia: ')]; p = E['gente'][pid]; Q[f'{molde}: a ficha diz a Mana, e que está sem tradição'] = len(L) == 1 and f'Mana {estado.mana(p)} de {estado.mana_max(p)}' in L[0] and 'sem tradição' in L[0]; Q[f'{molde}: onde há santuário, a ficha diz a porta da fé; onde não há, não'] = ('magia_mundo.py voto' in L[0]) == (E['lugares'][p['lugar']].get('santuario') is not None)
         c = re.search(r'magia_mundo\.py estudar (\S+) com=(\S+?)`', L[0])
         if not c: Q[f'{molde}: onde ninguém ensina, a ficha o diz'] = 'aqui ninguém ensina o arcano' in L[0]; continue
         p['moedas'] = 100; p.setdefault('marca', {})['estudo'] = {c[1]: _quase(E, pid, c[1])}

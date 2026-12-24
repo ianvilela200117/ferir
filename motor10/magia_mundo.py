@@ -112,6 +112,9 @@ def diz_mana(p): a, b = mana_vista(p); return f"{a} de {b}"
 VOTO_REGRA = dict(lâmina='não pôr em uso arma de corte nem de ponta', pobreza=f'não guardar mais de {W.VOTO_POBREZA} de prata na virada (o resto vai ao santuário)', socorro='não recusar cura pedida')      # o que cada voto proíbe (o comando do voto, o nascimento e a MESA dizem o mesmo)
 
 
+def diz_votos(): return 'O voto (1 bloco, num santuário) abre a fé, e é um só: ' + ' · '.join(f'`magia_mundo.py voto {k}`: {v}' for k, v in VOTO_REGRA.items()) + '. Quebrado, apaga a Mana e deixa uma marca. Nada mudou.'      # (o jogador de magia) sozinho, o comando pedia "o voto" e só dizia um
+
+
 def voto_vale(p): v = p.get('voto'); return isinstance(v, dict) and v.get('quebrado') is None
 def laco_vale(E, p): l = p.get('laco'); return isinstance(l, dict) and l.get('ermo') in E['lugares']
 
@@ -957,7 +960,7 @@ def main(a=None):
         if len(pos) < 2: falta('diga o feitiço e a fonte', 'estudar seta com=anselmo')
         fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
         out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos') or next((x for x in pos[2:] if x.isdigit()), None))['texto']      # (a equipe, feitiços) `estudar escudo 2 santuario`, como o `jornal 2`: o número solto era ignorado, e o estudo ia até a fome
-    elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else falta('diga o voto', 'voto lâmina'))
+    elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else sys.exit(diz_votos()))
     elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else falta('diga o ermo', 'laco mata'))
     elif pos[0] == 'pacto': out = pacto(E, pid)
     elif pos[0] == 'prece': out = prece(E, pid)
