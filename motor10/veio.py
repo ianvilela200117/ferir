@@ -85,8 +85,16 @@ def _troca_efeito(n, m):
     return dict(out, **{k: v for k, v in e.items() if k not in out})
 
 
+def _nas_opcoes(n, f):
+    """o preço que mora DENTRO de uma escolha (o Bebe do Meu, sozinho: 8% do PV): f(a cópia da escolha), com a mesma conta do preço de fora. Escolha sem preço próprio fica como está"""
+    ops = n.get('opcoes')
+    if isinstance(ops, dict) and any(isinstance(e, dict) and (e.get('pv') or 0) < 0 for e in ops.values()): n['opcoes'] = {q: f(dict(e)) if isinstance(e, dict) and (e.get('pv') or 0) < 0 else e for q, e in ops.items()}
+    return n
+
+
 def _pontos(n, f):
     """o preço em pontos pela conta f, e a matéria (a que fica em nada sai da conta)"""
+    _nas_opcoes(n, lambda e: dict(e, pv=f('pv', e['pv'])))
     for k in V.PONTOS:
         if n.get(k) and _do_preco(n, k): n[k] = f(k, n[k])
     if n.get(V.MATERIA): n[V.MATERIA] = {b: q for b, q in ((b, f(V.MATERIA, q)) for b, q in n[V.MATERIA].items()) if q}
@@ -154,7 +162,7 @@ def _largo(o, g, lado, extra):
     s = _sem(o['chave']); n = dict(_menor(o, g, lado) if extra and lado == 'luta' and s in V.SEGUNDA_MENOR else _base(o, g, lado)); n['usos'] = n['usos'] + V.USO_LARGO; j = V.JUNTO.get(s) if lado != 'luta' else None
     if j: n[j] = n[j] + V.USO_LARGO
     if extra and lado == 'luta': n = {k: x for k, x in n.items() if k not in V.SEGUNDA_SEM.get(s, ())}
-    if extra: _pontos(n, _dobro); n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_LARGO
+    if extra: _nas_opcoes(_pontos(n, _dobro), lambda e: dict(e, cansaco=V.CANSA_LARGO)); n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_LARGO
     if extra and lado == 'luta' and s in V.GUARDA_ABERTA and (n.get('defesa') or 0) < 0: n['defesa'] = _dobro('defesa', n['defesa'])      # o preço destas é a guarda aberta: em dobro, como o resto
     return n
 
@@ -210,6 +218,13 @@ def luta(f, chave, o, u):
     """(o unica.luta_n) os números da única com veio, agora: na LARGA, a vez que passa dos usos do degrau é a que custa em dobro"""
     if u['v'] != 'largo': return numeros(o, u['g'], u['v'], 'luta')
     foi = ((f.get('unica_usos') or {}).get(chave) or [0])[0] + (f.get('unicas_dia') or {}).get(chave, 0); return numeros(o, u['g'], 'largo', 'luta', foi >= (_base(o, u['g'], 'luta').get('usos') or 0))
+
+
+def vezes_da_mana(f, chave):
+    """(a Palavra Engolida) por quanto o veio multiplica a Mana que não está na tabela, a do feitiço do outro: o FUNDO e a vez a mais do LARGO, em dobro; o LEVE, metade; o resto, 1"""
+    u = f['unicas'][chave]; v = u.get('v'); o = U.hab(chave)
+    if not v or not serve(o, u['g'], v, 'luta'): return 1
+    return {'fundo': V.PRECO_FUNDO, 'leve': V.PRECO_LEVE}.get(v) or (V.PRECO_FUNDO if luta(f, chave, o, u) == numeros(o, u['g'], 'largo', 'luta', True) else 1)
 
 
 def expoe(chave): return _sem(chave) not in V.GUARDA_DOBRA      # a FUNDA desta deixa exposto quem a usa? (a que já abre a guarda para chamar o golpe, não)
@@ -317,12 +332,15 @@ def _frase(f, v):
     return f
 
 
+def _da_escolha(q): return 'um nome' if q.isupper() else 'em si mesmo' if q == 'si' else q
+
+
 def palavras(n, s):
     """os números do efeito n da habilidade s, em frases curtas; o que não tem frase nas tabelas sai pelo vocabulário do catálogo"""
     import unica
     out = []
     for k, v in n.items():
-        if k == 'opcoes' and isinstance(v, dict): out.append('; '.join(f"{'um nome' if q.isupper() else q}: {palavras(e, s)}" for q, e in v.items())); continue
+        if k == 'opcoes' and isinstance(v, dict): out.append('; '.join(f"{_da_escolha(q)}: {palavras(e, s)}" for q, e in v.items())); continue
         if k == 'quem_bate' and isinstance(v, dict): out.append(f'em quem o golpeia de perto: {palavras(v, s)}'); continue
         if k == 'cd' and n.get('teste'): out.append(('ele rola ' if (s, k) in V.AO_CONTRARIO else 'testa ') + f"{re.sub(r' ?[(](a )?dele[)]| dele$', '', n['teste'])} contra {v}"); continue
         if k == 'teste' and n.get('cd') or k == 'chance_de' and n.get('chance'): continue
@@ -345,20 +363,27 @@ def _efeito_diz(n, b, lado):
     return palavras(e, b)
 
 
-def _preco_diz(o, n, v, lado, extra=None, ordem=False):
+def frase_preco(b, k, lado): return (V.FRASE_PRECO_FORA.get((b, k)) if lado != 'luta' else None) or V.FRASE_PRECO_NELA.get((b, k), V.FRASE_PRECO[k])
+
+
+def _preco_diz(o, n, v, lado, extra=None, ordem=False, arma=None):
     """o preço de um uso com o veio, em palavras: o exposto da FUNDA, a vez a mais da LARGA. ordem: o da linha das ORDENS DE AGORA, que a tela do celular corta em V.CABE_PRECO letras: o exposto vai curto e cedo, para nunca ser ele o cortado"""
     b = _sem(o['chave']); ja = ('acao', 'folego_custa', 'mana_custa', 'pv', 'reacao', 'prata', 'divida', 'cansaco', 'fome') if lado == 'luta' else ()
     def diz(x):
-        t = [_frase(V.FRASE_PRECO_NELA.get((_sem(o['chave']), k), V.FRASE_PRECO[k]), w) for k, w in x.items() if k in V.FRASE_PRECO and k not in ja and w and _do_preco(x, k)]
-        if lado == 'luta': import unica_luta; return ', '.join([unica_luta._preco(x, b)] + t)
-        return ', '.join(t + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
+        t = [_frase(frase_preco(b, k, lado), w) for k, w in x.items() if k in V.FRASE_PRECO and k not in ja and w and _do_preco(x, k)]
+        if lado == 'luta':                                   # a que é o próprio golpe: o fôlego que se diz é o que sai, com o da arma dentro
+            import unica_luta; q = unica_luta.fol_do_golpe(b, x, arma); alem = b == 'duas_na_corda'; ps = unica_luta._preco(x if q is None or not arma or alem else dict(x, folego_custa=q), b).split(', ')
+            if q is not None and (alem or not arma): ps[:2] = [ps[0]] + ([ps[1] + (V.FOLEGO_ALEM if alem else V.FOLEGO_DENTRO)] if x.get('folego_custa') else [V.FOLEGO_SO] + ps[1:2])
+            if b == 'palavra_engolida' and not ordem: ps = [p for p in ps if not p.endswith('de Mana')] + [V.PRECO_ENGOLIDO[V.PRECO_FUNDO if v == 'fundo' or x is extra else V.PRECO_LEVE if v == 'leve' else 1]]
+            return ', '.join(ps + ([V.PRECO_DO_FEITICO[b]] if b in V.PRECO_DO_FEITICO and not ordem else []) + t)
+        return ', '.join(t + ([V.PRECO_DO_FEITICO[b]] if b in V.PRECO_DO_FEITICO else []) + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
     t = diz(n)
     if ordem:
         if v != 'fundo' or not expoe(b): return t
         ps = t.split(', '); i = 2 if len(', '.join(ps[:2] + [V.EXPOSTO_CURTO])) <= V.CABE_PRECO - 4 else 1; return ', '.join(ps[:i] + [V.EXPOSTO_CURTO] + ps[i:])
     if v == 'fundo' and lado == 'luta': t += ', ' + (expoe_diz() if expoe(b) else V.GUARDA_DOBRA_DIZ)
     if extra:
-        t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k) and k != 'cansaco' and not (k == 'defesa' and b in V.GUARDA_ABERTA)}, b); sem = palavras({k: x for k, x in e.items() if x and k != 'cansaco' and not f.get(k)}, b)
+        t += f"; a vez a mais: {diz(extra)}" + ''.join(f" ({_da_escolha(q)}: {abs(100 * x['pv']):g}% do PV, {x['cansaco']} de cansaço)" for q, x in (extra.get('opcoes') or {}).items() if isinstance(x, dict) and x.get('cansaco') and (x.get('pv') or 0) < 0); e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k) and k not in ('cansaco', 'opcoes') and not (k == 'defesa' and b in V.GUARDA_ABERTA)}, b); sem = palavras({k: x for k, x in e.items() if x and k != 'cansaco' and not f.get(k)}, b)
         if menos or sem: t += f", e vale menos ({' · '.join(x for x in (menos, sem and 'sem: ' + sem) if x)})"
         if (n.get('cansaco') or 0) < 0: t += f", e tira {V.CANSA_LARGO} de cansaço a menos"
     return t
@@ -415,12 +440,12 @@ def sem_numero(t, ate=150):
     return re.sub('[\ue000-\uf8ff]', lambda m: guarda[ord(m.group(0)) - 0xE000], out)
 
 
-def nas_ordens(f, linhas):
+def nas_ordens(f, linhas, S=None):
     """(o unica_luta.agora) as linhas das ORDENS DE AGORA: a dele perde os números de todo mundo e ganha os do veio, no que faz e no preço"""
     for a in linhas:
         u = (f.get('unicas') or {}).get(a['k']) or {}; v = u.get('v')
         if not v: continue
-        o = U.hab(a['k']); n = luta(f, a['k'], o, u); a['faz'] = sem_numero(a['faz']); a['veio'] = f"{NOME(v)}: {_efeito_diz(n, _sem(a['k']), 'luta')}"; a['preco'] = _preco_diz(o, n, v, 'luta', ordem=True)
+        o = U.hab(a['k']); n = luta(f, a['k'], o, u); a['faz'] = sem_numero(a['faz']); a['veio'] = f"{NOME(v)}: {_efeito_diz(n, _sem(a['k']), 'luta')}"; a['preco'] = _preco_diz(o, n, v, 'luta', ordem=True, arma=__import__('unica_luta')._troca_certa(S, f, _sem(a['k'])) if S else None)
     return linhas
 
 
@@ -505,7 +530,7 @@ def voce(E):
     """(estado.modulos) a linha do "Você": só enquanto a troca está aberta"""
     import estado
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
-    if not p or not aberta(p) or not a_unica(p, E): return []
+    if not p or p.get('estado', 'vivo') != 'vivo' or not aberta(p) or not a_unica(p, E): return []
     return [f"O VEIO DA ÚNICA PODE MUDAR, uma vez (a classe firmou): {U.hab(a_unica(p, E))['nome']} hoje é {NOME(marca(p)['v'])}. `python3 veio.py ver` mostra os números de cada um; `python3 veio.py troca {'|'.join(_outros(p, E))}` muda, `python3 veio.py troca fica` guarda este."]
 
 
@@ -515,6 +540,7 @@ def troca(E, pid, qual):
     p = E['gente'][pid]; m = marca(p); k = a_unica(p, E)
     if not m: sys.exit(f"{p['nome']} nasceu antes de haver veio: a única dele é a de todo mundo. Nada mudou.")
     if not k: sys.exit(f"{p['nome']} não tem classe acesa com habilidade que se use: não há veio a trocar. Nada mudou.")
+    if p.get('estado', 'vivo') != 'vivo': sys.exit(f"{p['nome']} já não vive: não há veio a trocar. Nada mudou.")
     if not aberta(p): sys.exit(f"o veio só se troca uma vez, quando a classe chega a Firmada (hoje: {NOME(m['v'])}). Nada mudou.")
     if estado.luta_aberta(E): sys.exit('no meio de uma luta não se troca o veio: feche a luta primeiro. Nada mudou.')
     v = m['v'] if str(qual or '').strip().lower() == 'fica' else le(qual); o = U.hab(k); g = _grau_de(p)

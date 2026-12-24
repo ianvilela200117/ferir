@@ -34,6 +34,7 @@ GUARDA_DOBRA_DIZ = 'sem ficar exposto por cima: a guarda aberta em dobro já é 
                             # (medido: até o fim da rodada seguinte custava 5 pontos, até o turno seguinte dele 3 ou 4, o resto da rodada 1 ou 2, e a FUNDA empata com a de todo mundo)
 EXPOSTO_CURTO = 'depois fica exposto (+50% no dano que leva)'      # o mesmo, na linha das ORDENS DE AGORA (a tela do celular corta o preço em CABE_PRECO letras: o leitura._linha)
 CABE_PRECO = 110
+FOLEGO_DENTRO, FOLEGO_ALEM, FOLEGO_SO = ' (ou o do golpe, se for mais)', ' além do tiro', 'o fôlego do golpe'      # na única que é ela o golpe da arma sai o MAIOR entre o fôlego da arma e o dela (unica_luta.fol_do_golpe); nas ORDENS DE AGORA a linha diz a conta feita
 CABE_VEIO, CABE_FAZ = 40, 24          # e o que a ordem faz: os números do veio têm lugar para pelo menos estas letras, e o texto dela, para estas
 CANSA_FUNDO = 1             # fora da luta, a FUNDA cansa isto a mais
 USO_LARGO = 1               # o LARGO: tantos usos a mais na janela
@@ -124,7 +125,7 @@ GUARDA_ABERTA = {'convite', 'palavra_na_boca'}
 LEVE_PERDE = {'ultima_martelada': ('soma_parte', -1), 'palavra_na_boca': ('conjuracao', -1)}
 # O QUE SE PÕE NO INIMIGO DURA ATÉ 3 TURNOS (a lei da casa: tabelas_efeitos.PRAZO_MAX), em veio nenhum mais: o FUNDO para aí, e o texto diz o número que a luta faz
 ATE_NELE = 3
-SEMPRE_NELE = ('prende', 'silencia')                         # estes dois são sempre no outro; os `turnos`, só nas habilidades cujo tempo corre no inimigo
+SEMPRE_NELE = ('prende', 'silencia', 'pecas_dormem')         # estes três são sempre no outro; os `turnos`, só nas habilidades cujo tempo corre no inimigo
 TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice_baixa', 'osso_por_osso', 'runa_de_chumbo', 'venham_todos', 'desafio', 'quem_da_mais', 'tempera_azeda', 'sinal_na_pegada', 'porta_abaixo', 'pedra_gemea',
                'decalque', 'risco_giz'}
 # O QUE A MEDIDA MANDOU ACERTAR (de 300 a 900 duelos por casa, com a de todo mundo nos mesmos dados: o que passou do teto da raridade perde o que passou)
@@ -199,15 +200,22 @@ FRASE_FIM = {'turnos': 'até o fim da luta', 'casas': 'a qualquer distância', '
 FRASE_ZERO = {'escuro_pena': 'o escuro não lhe pesa', 'pena_da_ferida': 'a ferida não pesa na luta', 'lances_vezes': 'nenhum lance de perigo', 'reconhecem_em_10': 'ninguém reconhece a peça', 'queda_dano': 'a queda não o fere'}
 # a mesma chave, dita de outro jeito nestas habilidades
 FRASE_NELA = {
+    ('sino_no_ar', 'turnos'): 'por {n} turno{s} nos seus (no inimigo, até 3)',
     ('vento_na_cara', 'casas'): 'recua {n} casa{s} sem golpe livre',      # (a equipe, a estrada) lá o número é o recuo, e não o alcance: saía "a até 5 casas"
     ('ultima_martelada', 'durabilidade_alvo'): 'a peça atingida perde {n} de durabilidade', ('porta_abaixo', 'durabilidade_alvo'): 'o escudo do alvo (ou a arma, se não há escudo) perde {n} de durabilidade',
     ('mal_em_mim', 'divide'): 'fica com {p}% do mal', ('presa_jurada', 'acerto_fora'): '{+} no acerto contra quem não é a presa', ('gota_forte', 'ate'): 'até a categoria {t}', ('gota_forte', 'doses_que_saem'): 'sai {n}',
-    ('oficina_tres', 'durabilidade'): '{n} de durabilidade volta à peça', ('minha_conta', 'corte_pv'): 'no golpe que tira {p}% do PV do outro ou mais', ('nome_fica', 'dias'): 'a cada {n} dia{s}', ('nome_fica', 'durabilidade'): '{n} de durabilidade volta', ('duas_na_corda', 'golpes'): '{n} flechas',
+    ('oficina_tres', 'durabilidade'): '{n} de durabilidade volta à peça', ('bebe_do_meu', 'pv'): 'custa {p}% do PV', ('minha_conta', 'corte_pv'): 'no golpe que tira {p}% do PV do outro ou mais', ('nome_fica', 'dias'): 'a cada {n} dia{s}', ('nome_fica', 'durabilidade'): '{n} de durabilidade volta', ('duas_na_corda', 'golpes'): '{n} flechas',
     ('vento_na_cara', 'viu'): 'ele vê o bicho primeiro', ('ultima_martelada', 'soma_parte'): 'a parte refeita sai com {+}', ('ultima_martelada', 'ate'): 'até o {t}',
     ('corta_fivela', 'ate'): 'até o {t}', ('chamar_fera', 'categoria_teto'): 'bicho de até grau {n}', ('dente_na_liga', 'materia_menos'): 'o dente vale por {n} de metal', ('pedra_gemea', 'le'): 'sabe {t}', ('pele_brasa', 'sem_deslocar'): 'por {n} turno{s}, nada o empurra nem o derruba', ('porta_minha', 'perigo'): 'mais {n} bicho{s} vagueando lá embaixo',
 }
 # o preço, em palavras (na luta, o que o unica_luta._preco ainda não diz; fora dela, tudo)
 FRASE_PRECO_NELA = {('ultima_martelada', 'durabilidade'): '{n} de durabilidade do martelo de forja (se tem um)'}      # quem paga não é a peça da obra
+FRASE_PRECO_FORA = {                                        # só fora da luta: o que não se paga de uma vez, ou só se paga se acontece: sem isto a linha do veio, que vale "e não os de cima", dizia "2 de sono" pela vigília que cobra 2 por bloco
+    ('vigilia_brasa', 'sono'): '{n} de sono por bloco da vigília', ('forja_fria', 'cansaco'): '{n} de cansaço por bloco', ('forja_fria', 'pv'): '{p}% do PV por bloco', ('bigorna_real', 'cansaco'): '{n} de cansaço por bloco', ('dois_ferros', 'cansaco'): '{n} de cansaço por bloco',
+    ('cegar_a_runa', 'mana_custa'): '{n} de Mana por bloco', ('runa_que_pega', 'mana_custa'): '{n} de Mana por dia de rega', ('sarou_no_caminho', 'cansaco'): '{n} de cansaço por dia', ('nome_fica', 'mana_custa'): '{n} de Mana por chamada', ('ferro_com_sede', 'pv'): '{p}% do PV por gole',
+    ('nome_penhorado', 'divida'): '{n} de dívida se falha de novo', ('correia_cintura', 'cansaco'): '{n} de cansaço em quem segura, quando alguém cai'}
+PRECO_DO_FEITICO = {'runa_pele': 'a Mana do feitiço', 'pedra_de_tropeco': 'a Mana do feitiço', 'refrao': 'o preço do feitiço'}      # o que se paga e não é número da tabela: a linha do veio também o diz
+PRECO_ENGOLIDO = {1: 'a Mana do feitiço, se o engole', 2: 'o dobro da Mana do feitiço, se o engole', 0.5: 'metade da Mana do feitiço, se o engole'}      # (a Palavra Engolida) a Mana que ela pede é a do feitiço do outro: o veio dobra ou parte essa (veio.vezes_da_mana)
 FRASE_PRECO = {
     'acao': '{n} {a}', 'folego_custa': '{n} de fôlego', 'folego_cada': '{n} de fôlego por pessoa que pega', 'mana_custa': '{n} de Mana', 'pv': '{p}% do PV', 'pv_pct_fim': '{p}% do PV quando acaba', 'pv_se_cai': '{p}% do PV se cai', 'prata': '{n} de prata',
     'durabilidade': '{n} de durabilidade da peça', 'cansaco': '{n} de cansaço', 'cansaco_se_acaba_antes': '{n} de cansaço se a luta acaba antes', 'sono': '{n} de sono', 'fome': '{n} de fome', 'divida': '{n} de dívida', 'reacao': 'a reação', 'blocos': '{n} bloco{s}',

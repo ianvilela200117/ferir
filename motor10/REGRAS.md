@@ -4021,6 +4021,8 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 | **LEVE** | **metade do preço** (o quebrado a favor dele: 1 vira nada) e **sem gastar ação** | os números do degrau de baixo; na Recebida, que não tem degrau abaixo, três quartos |
 | **como todo mundo** | a regra de sempre (33.12 a 33.16) | nada |
 
+**O preço, até o fim da conta.** Na única que é ela o golpe da arma, o fôlego que sai é o maior entre o da arma e o dela: com arma de 2, o FUNDO que "paga 2 de fôlego" paga o que o golpe já pagava, e o que pesa é ficar exposto; e o LEVE sem fôlego ainda paga o do golpe (a linha da ordem diz a conta feita com a arma da mão; em Duas na Corda o fôlego é além do tiro). O preço que mora numa escolha segue o veio (o Bebe do Meu, em si mesmo: 16% do PV no FUNDO, 4% no LEVE; na vez a mais, 16% e 1 de cansaço). Na Palavra Engolida, a Mana é a do feitiço do outro: em dobro no FUNDO e na vez a mais, metade no LEVE. A Presa Jurada FUNDA cansa 1 ao jurar.
+
 - **O que não se dobra nem se corta:** o tempo (o bloco, a noite, a espera entre uma vez e outra), a reação, a Sanha, a palavra quebrada, o Vigor e o ano de vida. Uma unidade de matéria não se parte: o LEVE a paga inteira. A ação só o LEVE poupa.
 - **O que anda por passos anda um passo:** o número contra o qual se rola, 2; o crítico, 1 (19 vira 18); o dado, um lado (d6 vira d8). O resto se multiplica e se arredonda; o meio vai para o lado da mudança.
 - **Os tetos da casa valem para o FUNDO como para tudo:** o dano na TÉCNICA (+40%), o número fixo no +8, a proteção nunca abaixo de um terço, o golpe livre em 1,4 do golpe, o estado no inimigo em 3 turnos, o PV do preço que nunca mata, a escada da obra (33.14). O castigo que a única põe nele mesmo (o acerto a menos) não cresce.
