@@ -181,7 +181,7 @@ def recua(E, fid, porque):
     if not f or f.get('fim'): return
     if f['passo'] <= 0 and f.get('tipo') == 'fio': return  # (a etapa do peso) o relógio do fio no zero fica no zero: o fio só acaba com o inimigo
     if f['passo'] <= 0: return barra(E, fid, porque)       # no zero, a missão a acaba; antes, tira um passo
-    estado.aplica(E, 'frente', [['mundo', 'frentes', fid, 'passo', 'soma', -1]], onde=f['onde'], texto=f"a frente {fid} recua um passo: {porque}")
+    estado.aplica(E, 'frente', [['mundo', 'frentes', fid, 'passo', 'soma', -1], ['mundo', 'frentes', fid, 'ult', 'poe', E['relogio']['dia']]], onde=f['onde'], texto=f"a frente {fid} recua um passo: {porque}")
 
 
 def _barrada(E, fid, f):
@@ -202,6 +202,11 @@ def _barrada(E, fid, f):
     return None
 
 
+def pressao(f, hoje):
+    """a pressão da frente parada (o jogador, Dia 329): do último passo (para a frente ou para trás) em diante, a 8ª semana parada soma +1 de força, e cada semana a mais, +1; andou, zera"""
+    return max(0, (hoje - (f.get('ult') or f['desde'])) // M.SEMANA - (R.FRENTE_ROLA['parada'] - 1))
+
+
 def virada(E):
     if not tem(E): return
     hoje = E['relogio']['dia']; FR = R.FRENTE_ROLA
@@ -211,7 +216,7 @@ def virada(E):
         cada = FR['calamidade_cada'] if f['tipo'] == 'calamidade' else M.SEMANA
         if (hoje - f['desde']) % cada != 0 or hoje == f['desde']: continue
         rs = estado.sorte(E, f'frente|{fid}|rola|{hoje}'); l = E['lugares'][f['onde']]
-        t = sum(rs.randint(1, FR['dado'][1]) for _ in range(FR['dado'][0])) + f['forca']
+        t = sum(rs.randint(1, FR['dado'][1]) for _ in range(FR['dado'][0])) + f['forca'] + pressao(f, hoje)
         contra = FR['contra'] + (l.get('resiste') or 0) + (l.get('guarda') or 0) // FR['resiste_guarda'] - (FR['comeco'] if f['passo'] < 2 else 0)
         if f['tipo'] == 'fio':
             import tabelas_fio as TF; contra += TF.CONTRA_MAIS  # (a etapa do peso) o fio anda mais devagar

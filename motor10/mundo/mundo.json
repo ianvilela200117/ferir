@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 19,
   "missao": 135,
-  "noticia": 296,
+  "noticia": 297,
   "caixa": 5
  },
  "frentes": {
@@ -4264,7 +4264,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 57,
+   "ult": 323,
    "alvo_missao": "entrega",
    "alvo": "comida",
    "cat": 0,
@@ -11125,6 +11125,22 @@
     ]
    },
    "janela": false
+  },
+  "n00297": {
+   "dia": 329,
+   "onde": "varzea_brava",
+   "texto": "Ferroem achou Constança na Charneca dos Sinos, com vida",
+   "peso": 1,
+   "tags": [
+    "porta"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     329,
+     0
+    ]
+   },
+   "janela": false
   }
  },
  "ranking": {
@@ -11857,7 +11873,7 @@
    "padrao": "c",
    "motivo": "dá para fazer até o Dia 335; no Dia 329, `porta.py faz`, Percepção, 70% (com `calma` no fim, 80%); cada dia que passa fica mais difícil",
    "desde": 329,
-   "fim": null
+   "fim": "a"
   }
  }
 }

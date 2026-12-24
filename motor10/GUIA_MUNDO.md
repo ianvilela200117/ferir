@@ -140,6 +140,7 @@ O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora d
 - **O MUNDO É MÁGICO** (REGRAS 39): quase todos sabem um truque da casa, e um em cinco, magia de luta; na cena a magia é ofício, e só a que "Quem está aqui" e "A magia daqui" dizem. Há poção de cura em todo lugar de povo (aldeia e posto: 2 a 4); o truque, qualquer um que saiba ensina (3 blocos). A Noite da Maré (Dia 310) é fato do mundo: todos ouviram, e quem acordou com um truque se lembra.
 
 ## O que o Mestre lembra
+- **Os eventos grandes não param (o jogador, Dia 329; REGRAS 25.1):** a frente parada há 8 semanas ganha +1 de força por semana, até andar. Os eventos grandes que já chegaram ao lugar (a coroa, a guerra, a horda, a calamidade) entram no 🌍 do turno quando algo muda neles, e não só a notícia pequena do dia.
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
 - O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
 - A ECONOMIA DE TOKENS (o jogador, Dia 128: "economizar tokens sem perder a qualidade"): abrir lê só o RETOMAR, este guia e a saída do `abre`;

@@ -2811,6 +2811,8 @@ luzes; e a calamidade). Cada uma tem dono, meta e um RELÓGIO DE 6 PASSOS; cada 
 estrada fechada, o bando, os bichos, a produção, a morte de alguém com nome, a missão posta, a fama) e manda o SINAL pela notícia. Por semana, 2d10 + a força da frente
 contra 17 + a resistência do lugar (+1 a cada 20 da guarda; 3 a menos nos dois primeiros passos). O passo 6 é o DESFECHO, sem volta. O chão faz nascer outras: o celeiro
 abaixo de 8 dias faz nascer a FOME.
+**A pressão (o jogador, Dia 329):** a frente que passa 8 semanas sem andar ganha +1 de força na 8ª semana e mais +1 a cada semana parada, até andar; aí zera. O passo para trás
+(a missão cumprida contra ela) também conta como andar. Vale para todas, a calamidade também. Antes, num lugar de muita guarda, uma frente podia parar para sempre (0% ou 1% por semana).
 **25.2 Barrar uma frente**: o dono que cai (a pessoa, a toca vazia, o chefe morto, o dragão morto, a criatura caçada), a masmorra limpa, ou as missões contra ela (cada uma
 tira um passo; a que é cumprida com a frente no zero a barra). Investigar (`frentes.py investigar FID`, um bloco: 2d20 + os dados e o bônus da Percepção + manha contra 25 + 2 por categoria)
 abre um campo oculto por vez (o relógio, o dono, a meta, o centro); o rival que a investiga a EXPÕE (aí ela perde um passo, e o quadro passa a pedir o dono).
@@ -2836,7 +2838,7 @@ história, as masmorras (do Épico para cima, só as peças da história: o raro
 dorme), os covis, as peças altas a quem a história manda, as frentes, as missões e as notícias do Dia 1. O mundo nasce inteiro em menos de 1 segundo. Os nomes saem do
 `nomes.py` (os do humano são da terra; os dos outros povos, sílabas do motor; o que bate num nome famoso da fantasia, ou num palavrão, é trocado).
 **26.3 O banco do ano** (`provas_ano.py`): o mundo anda 364 dias sem personagem em 20 sementes (uns 20 segundos cada), e as metas do PROJETO são medidas: a conta fecha,
-os rivais (de 4 a 12 mortes, as peças altas em mãos vivas, o ranking que troca), a primeira Épica nova (dia 40 a 110), as frentes (3 a 6 desfechos, 2 a 5 barradas), o grão
+os rivais (de 4 a 12 mortes, as peças altas em mãos vivas, o ranking que troca), a primeira Épica nova (dia 40 a 110), as frentes (3 a 8 desfechos, 2 a 5 barradas), o grão
 (0,6 a 2,2 da base, a fome em 20 a 60% dos mundos), o tempo e a semente; e os robôs (o parado, o afoito, o mudo). A semente que reprova não vira save: o mundo de verdade
 (`motor10/mundo/`) é a semente 5, a primeira que passou em todas as faixas.
 

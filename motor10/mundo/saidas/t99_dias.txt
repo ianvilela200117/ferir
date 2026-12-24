@@ -1,0 +1,33 @@
+$ estado.py mestre [["mundo","frentes","f09","ult","poe",323]] a seca de Pedra Verde: o passo para trás do Dia 323 conta como andar (a regra da pressão)
+evento #26355 (mestre): a seca de Pedra Verde: o passo para trás do Dia 323 conta como andar (a regra da pressão) · 1 efeito
+
+$ turno.py responde 1a
+1a: [cx0005] Irania pede ajuda para achar Constança, que mora ao lado: saiu para a Charneca dos Sinos e não voltou (prazo: Dia 332; calar vale "dizer não") → aceitar, por 16 de prata (no Dia 329, 70%)
+Para cumprir o pedido: `python3 caixa.py responde cx0005 a`.
+Ficam abertas: 2.
+
+$ caixa.py responde cx0005 a
+cx0005: você aceitou (16 de prata). Até o Dia 335. `porta.py faz`: Percepção contra 23, 70%; com calma (`porta.py faz calma`, um bloco a mais), 80%.
+
+$ porta.py ver
+Onde você está: come e dorme sem pagar, na casa de Eulália.
+O fio: o que restou do mestre Urka está em Ermida Verde (`fio.py ver`).
+Irania espera você (quem não voltou do mato), até o Dia 335, por 16 de prata: `porta.py faz`: Percepção contra 23, 70%; com calma (`porta.py faz calma`, um bloco a mais), 80%.
+O que ficou das outras: Dia 316: Irania não pagou, e Onofre já não vende fiado a ninguém
+
+$ porta.py faz calma
+#1 Ferroem, quem não voltou do mato: 13 e 13, 1d3 (1), +4 de Percepção, +3 = 34 contra 23: PASSA
+Ferroem achou Constança na Charneca dos Sinos, com vida.
+De Irania: 16 de prata, fama +1, +20 de experiência (80 de 100).
+
+$ gente.py ver constanca
+Constança [constanca] · benzedeira · em Várzea Brava · nível 18, 32 anos
+  classe e magia que se veem: Benzedor; cura, amparo
+  a única da classe: o Mal em Mim: Põe a mão na testa do outro e puxa para si o pior mal dele: o veneno, o filete que sangra ou queima, o medo, o olhado; Recebida, fica com ele inteiro, Firmada, com metade, Plena, com um terço (o medo e o olhado não se partem: o medo fica nele com essa chance, o olhado passa inteiro).
+  sobre você: confia em você (+4) — me achou no mato
+  SÓ O MESTRE, a memória: Dia 329, Ferroem: me achou no mato (+4)
+  SÓ O MESTRE, o afeto: 24, o rancor: 0 (conhecido; a lealdade 24)
+
+$ caixa.py ver
+a caixa está vazia.
+

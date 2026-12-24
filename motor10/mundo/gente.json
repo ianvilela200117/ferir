@@ -14631,7 +14631,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 160,
+  "moedas": 144,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14690,6 +14690,12 @@
     "de": "irania",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo aquietar",
     "peso": 1
+   },
+   {
+    "dia": 329,
+    "de": "eu_3",
+    "o_que": "trouxe Constança de volta",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -14723,6 +14729,13 @@
     "cha_cama",
     "olho_erva"
    ]
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 18,
+    "r": 0,
+    "da": 329
+   }
   }
  },
  "onofre": {
@@ -28083,7 +28096,7 @@
  },
  "constanca": {
   "nome": "Constança",
-  "lugar": "charneca_dos_sinos",
+  "lugar": "varzea_brava",
   "grau_oficio": "aprendiz",
   "nivel": 18,
   "atributos": {
@@ -28168,6 +28181,21 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   }
+  },
+  "memoria": [
+   {
+    "dia": 329,
+    "de": "eu_3",
+    "o_que": "me achou no mato",
+    "peso": 4
+   }
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 24,
+    "r": 0,
+    "da": 329
    }
   }
  },
@@ -30028,11 +30056,11 @@
    "comércio": 6,
    "coleta": 2
   },
-  "moedas": 16,
+  "moedas": 32,
   "corpo": {
-   "fome": 1,
-   "sono": 0,
-   "cansaco": 2
+   "fome": 2,
+   "sono": 3,
+   "cansaco": 5
   },
   "pv": 161,
   "feridas": [],
@@ -30065,23 +30093,7 @@
     "prox": 337,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": {
-     "id": "b329",
-     "xid": "cx0005",
-     "mod": "perdido",
-     "onde": "varzea_brava",
-     "desde": 329,
-     "ate": 335,
-     "fase": "pedida",
-     "ev0": 26353,
-     "de": "irania",
-     "alvo": "constanca",
-     "er": "charneca_dos_sinos",
-     "laco": "que mora ao lado",
-     "contra": 23,
-     "paga": 16,
-     "troca": null
-    },
+    "L": null,
     "ult": 329,
     "quem": [
      "onofre",
@@ -30093,7 +30105,8 @@
     ],
     "mortos": [],
     "fim": [
-     "Dia 316: Irania não pagou, e Onofre já não vende fiado a ninguém"
+     "Dia 316: Irania não pagou, e Onofre já não vende fiado a ninguém",
+     "Dia 329: Ferroem achou Constança na Charneca dos Sinos, com vida"
     ],
     "pagos": [
      {
@@ -30189,7 +30202,7 @@
    "tempera_certa": 324,
    "malho": null,
    "xp_dia": [
-    328,
+    329,
     20
    ],
    "desperta": {
@@ -30317,7 +30330,7 @@
   "treino_at": {
    "Força": 40,
    "Vigor": 56,
-   "Percepção": 14,
+   "Percepção": 15,
    "Carisma": 6,
    "Astúcia": 6,
    "Agilidade": 7,
@@ -30326,7 +30339,7 @@
    "Inteligência": 10,
    "Vontade": 4
   },
-  "experiencia": 60,
-  "fama": 6
+  "experiencia": 80,
+  "fama": 7
  }
 }

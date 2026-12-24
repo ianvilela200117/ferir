@@ -1,29 +1,27 @@
 {
- "n": 99,
+ "n": 100,
  "aberto": {
   "dia": 329,
-  "bloco": 0
+  "bloco": 3
  },
- "evento0": 26354,
+ "evento0": 26359,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0005] Irania pede ajuda para achar Constança, que mora ao lado: saiu para a Charneca dos Sinos e não voltou (prazo: Dia 332; calar vale \"dizer não\")",
+   "texto": "Agora o malho Incomum ou o mestre Urka primeiro? (32 de prata; a matéria do malho custa hoje 102)",
    "opcoes": {
-    "a": "aceitar, por 16 de prata (no Dia 329, 70%)",
-    "b": "aceitar sem cobrar: Irania não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0005"
+    "a": "o malho: jornal na oficina, 6 de prata por dia, uns 12 dias; a mão da forja vai de 84 a uns 108 de 150; depois Ermida Verde, com ele na mão",
+    "b": "Urka já: 4 blocos de estrada por Ponte da Cruz, com o malho Comum; o jornal fica para a volta"
+   }
   },
   {
    "n": 2,
-   "texto": "Depois de Irania: o malho Incomum ou o mestre Urka primeiro? (16 de prata; a matéria do malho custa hoje 102)",
+   "texto": "Constança pode ensinar a cura a Ferroem. Aprende? (é da fé; a primeira tradição de magia vale para a vida toda)",
    "opcoes": {
-    "a": "o malho: jornal na oficina, 6 de prata por dia, uns 15 dias (uns 12, se cobrar de Irania); a mão da forja vai de 84 a uns 110 de 150; depois Ermida Verde, com ele na mão",
-    "b": "Urka já: 4 blocos de estrada por Ponte da Cruz, com o malho Comum; o jornal fica para a volta"
+    "a": "sim: 1 bloco para o voto da lâmina no santuário (nunca usar arma de corte nem de ponta; o malho pode), e uns 6 blocos de lição a 3 de prata cada",
+    "b": "agora não"
    }
   }
  ],

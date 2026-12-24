@@ -1,11 +1,11 @@
-# MESA · turno 99 · Dia 329, madrugada (0h) · inverno · céu: limpo, chove na alvorada
+# MESA · turno 100 · Dia 329, tarde (12h) · inverno · céu: chuva, para à noite e deixa lama
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
-**Ferroem**, nível 7 · PV 161/161 · 16 de prata · em Várzea Brava
-Corpo: sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 2)
+**Ferroem**, nível 7 · PV 161/161 · 32 de prata · em Várzea Brava
+Corpo: sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1
 ```
-Ferroem (nível 7, mão de Iniciante) · PV 161/161 · fôlego 16 · 2 ações (a mais: 1 pelo dobro do fôlego)
+Ferroem (nível 7, mão de Iniciante) · PV 161/161 · fôlego 15 · 2 ações (a mais: 1 pelo dobro do fôlego)
   malho Comum: acerto +3,5 · 1d12 × 1,25 (impacto), força × 1,21 · 3 de fôlego por golpe
   Defesa 27,5 · proteção: tronco 0,7 · braços 0,7 · pernas 0,7 · cabeça 3 · vê no escuro, resiste a veneno
 ```
@@ -21,7 +21,7 @@ CORPO: Força 70 (+9, 3d6), Agilidade 30 (+1), Vigor 80 (+11, 4d6)
 MENTE: Inteligência 60 (+7, 2d6), Sabedoria 55 (+6, 1d6+1d3), Percepção 47 (+4, 1d3)
 PRESENÇA: Carisma 39 (+2), Astúcia 45 (+4, 1d3), Empatia 51 (+5, 1d6)
 ESPÍRITO: Vontade 65 (+8, 2d6+1d3), Sorte 47 (+4, 1d3), Afinidade 60 (+7, 2d6)
-NÍVEL 7 · 60 de 100 de experiência (hoje 0 de 100) · subida posta: Percepção +1, Inteligência +1
+NÍVEL 7 · 80 de 100 de experiência (hoje 20 de 100) · subida posta: Percepção +1, Inteligência +1
 CLASSE: o Malhador (Comum) · Recebida · o Malho Quente no Adepto · para Firmada: um feito de dureza 3 com a classe
 ÚNICA: a Última Martelada, no veio FUNDO (`oficio.py martelada OBRA parte=tecnica`; 1 por obra) · sempre: o Olho de Oficina, a Mão de Vila
 **O fio** (`fio.py ver`): 1 de 5 camadas · o que restou do mestre Urka está em Ermida Verde
@@ -29,7 +29,7 @@ Improviso (`magia_mundo.py improviso`): mexe em ferro (só o miúdo) · restam 3
 
 ## Aqui
 **Várzea Brava** · comida no lugar: 29.836 · há cama
-Quem está aqui: Orlando, senhor (Guarda-Linha), Dalva (da casa dos Terigar; Esgrimeiro), Eulália, ferreira (Malhador; a Última Martelada), Jorelada, taverneira (Feirante; Olha a Freguesia), Sebastião, guarda (Piqueiro; a Cancela), Terelão, caçador (Mateiro), Irania, curandeira (Raizeiro), Onofre, mercador (Pregoeiro; Quem Dá Mais), Felícia, anciã, Veseleu, aventureiro (Flecheiro), Kazzu, aventureiro (Esgrimeiro), Norado, aventureiro (Conjurador; lança de fogo, seta), Raul, aventureiro (Gatuno)
+Quem está aqui: Orlando, senhor (Guarda-Linha), Dalva (da casa dos Terigar; Esgrimeiro), Eulália, ferreira (Malhador; a Última Martelada), Jorelada, taverneira (Feirante; Olha a Freguesia), Sebastião, guarda (Piqueiro; a Cancela), Terelão, caçador (Mateiro), Irania, curandeira (Raizeiro; Come do Chão), Onofre, mercador (Pregoeiro; Quem Dá Mais), Felícia, anciã, Veseleu, aventureiro (Flecheiro), Kazzu, aventureiro (Esgrimeiro), Norado, aventureiro (Conjurador; lança de fogo, seta), Raul, aventureiro (Gatuno), Constança, benzedeira (Benzedor; cura, amparo; o Mal em Mim)
 Perto daqui: a Toca do Sal, a 3 blocos. O que se sabe e como descer: `masmorra.py ver`.
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
@@ -46,7 +46,8 @@ Perto daqui: a Toca do Sal, a 3 blocos. O que se sabe e como descer: `masmorra.p
 **A prateleira** (cada uma nova, com um id de cada feitio; no parêntese, quantas iguais):
 - Comum, a 8: elmo de couro i0234 · elmo de malha i0236
 - Comum, a 10: adaga i0227 (6) · amuleto i0242 (2)
-- acima da sua bolsa: Comum (de 30 a 50): arco, armadura de couro, armadura de malha, Cartilha do arcano, escudo e mais 7; Incomum (a 180): armadura de couro, escudo, espada, lança
+- Comum, a 30: espada i0228 (7) · maça i0229 (4) · machado i0230 (6) · lança i0231 (4) · arco i0232 · armadura de couro i0233 · armadura de malha i0235 · escudo i0237 · varinha i0244 · símbolo i0245 · Cartilha do arcano i0246
+- acima da sua bolsa: Comum (a 50): Malho de Ferroem; Incomum (a 180): armadura de couro, escudo, espada, lança
 **O balcão** hoje paga 70% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 1 lugar ocupado; desocupa um a cada 10 dias, e volta ao preço inteiro em 2 dias). **As suas peças**, o que a loja paga hoje por uma: i1149 Elmo de Ferroem (Comum, 10/10): 1 · i1167 elmo de malha Comum (10/10): 1
 Negociar não gasta bloco (`mercado.py ...`): `comprar BEM N` · `vender BEM N` · `vender tudo` · `comprar ITEM` · `vender ITEM` · `preco BEM N` · tudo, com os ids e os preços: `mercado.py ver`
 
@@ -72,7 +73,9 @@ Quem tira a Rara, aqui não há: o mais perto é Olímpia [`olimpia`], mineira, 
 
 ## A magia daqui
 (o preço de cada serviço e de cada lição: `magia_mundo.py ver ID` e `estudar`; cura 3 o lance, ler 10)
+- Na rua, agora: os meninos atiram casca de noz em Norado, e nenhuma chega: há uma placa de luz no meio; Irania assobia, e o burro que empacava volta a andar.
 - Norado: lança de fogo, seta, escudo e mais 3 · ensina a 6 de prata por bloco
+- Constança: cura, amparo, juízo e mais 3 · ensina a 3 de prata por bloco · trata ferida leve
 - um truque da casa (1 de prata): 11 daqui sabem (quem e qual: `gente.py quem`)
 - Irania: trata ferida leve (2 de prata e um remédio; um tratamento por dia; a grave pede mão de Treinado)
 - o santuário (+1): o voto, a prece, `magia_mundo.py agua N`, `magia_mundo.py benzer ARMA`, `magia_mundo.py jornal N`
@@ -94,12 +97,14 @@ De outros povos, aqui (meio-orcs: Kazzu).
 - Eulália (pai/mãe): confia em você (+4); abraça você — é do meu sangue
 - Jorelada: gosta de você (+3) — cumpriu a missão que eu paguei (colher no mato 4 de madeira Comum para Jorelada)
 - Sebastião: confia em você (+6) — cumpriu a missão que eu paguei (levar um pote de mel a Sebastião); cumpriu a missão que eu paguei (levar o livro de contas a Sebastião)
+- Irania: gosta de você (+3) — trouxe Constança de volta
 - Onofre: desconfia de você (-1) — disse não quando eu bati à porta
+- Constança: confia em você (+4) — me achou no mato
 
 **O quadro de missões daqui** (`missoes.py toma MID`):
 - m0135 · matar 1 corça na Charneca dos Sinos · 8 de prata · prazo: Dia 337 · de Orlando · o trigo verde está deitado, e não foi o vento · contra uma, de dia, só atacando e indo atrás do sangue, você a derruba em 72 de 100 e morre em 1
 
-**O ranking da semana 47** (fama e peças): 1. Drastum (387) · 2. Nynena (339) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 6
+**O ranking da semana 47** (fama e peças): 1. Drastum (387) · 2. Nynena (339) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 7
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
 - f06 · o mercador compra todo o metal que acha em Vale do Corvo
@@ -107,16 +112,13 @@ De outros povos, aqui (meio-orcs: Kazzu).
 - f13 · a serra treme de noite em Ribeira do Lobo
 - f18 · o bando da toca cresce em Várzea da Névoa
 
-**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):
-- cx0005 · Irania: é a pergunta 1, abaixo · prazo: Dia 332 (em 3 dias) · calar: c · (dá para fazer até o Dia 335; no Dia 329, `porta.py faz`, Percepção, 70% (com `calma` no fim, 80%); cada dia que passa fica mais difícil)
-
 **Notícias que chegaram aqui** (as mais novas):
+- Dia 329: Ferroem achou Constança na Charneca dos Sinos, com vida
 - Dia 328 (de Vale do Corvo): dizem que o metal some das lojas em Vale do Corvo
 - Dia 327 (de Ponte da Cruz): Ferroem cumpriu a missão de Ponte da Cruz: levar um pote de mel a Sebastião, em Várzea Brava
 - Dia 327 (de Pedra Velha): Ferroem cumpriu a missão de Pedra Velha: levar o livro de contas a Sebastião, em Várzea Brava
 - Dia 327: Ferroem cumpriu a missão de Várzea Brava: colher no mato 4 de madeira Comum para Jorelada
 - Dia 325 (de Castro do Sal): Ferroem cumpriu a missão de Castro do Sal: trazer 1 de comida a Nororado
-- Dia 324 (de Pedra Verde): Ferroem cumpriu a missão de Pedra Verde: levar meia colcha a Perina, em Castro do Sal
 
 ## O que é seu
 **A bancada de agora** (a matéria que você leva ainda não dá para nada): falta pouco: escudo Comum (faltam 1 de madeira Comum, 1 de metal Comum), elmo de malha Comum (falta 1 de metal Comum)
@@ -130,8 +132,8 @@ Você entregou a encomenda de Afonso. O que saiu dela ainda não se sabe.
 - Em mão alheia (5). Aqui: Sebastião, com a alabarda de Ferord; Veseleu, com o arco de Ferord. Com mais 3 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. [cx0005] Irania pede ajuda para achar Constança, que mora ao lado: saiu para a Charneca dos Sinos e não voltou (prazo: Dia 332; calar vale "dizer não")  **a)** aceitar, por 16 de prata (no Dia 329, 70%) · **b)** aceitar sem cobrar: Irania não esquece · **c)** dizer não
-2. Depois de Irania: o malho Incomum ou o mestre Urka primeiro? (16 de prata; a matéria do malho custa hoje 102)  **a)** o malho: jornal na oficina, 6 de prata por dia, uns 15 dias (uns 12, se cobrar de Irania); a mão da forja vai de 84 a uns 110 de 150; depois Ermida Verde, com ele na mão · **b)** Urka já: 4 blocos de estrada por Ponte da Cruz, com o malho Comum; o jornal fica para a volta
+1. Agora o malho Incomum ou o mestre Urka primeiro? (32 de prata; a matéria do malho custa hoje 102)  **a)** o malho: jornal na oficina, 6 de prata por dia, uns 12 dias; a mão da forja vai de 84 a uns 108 de 150; depois Ermida Verde, com ele na mão · **b)** Urka já: 4 blocos de estrada por Ponte da Cruz, com o malho Comum; o jornal fica para a volta
+2. Constança pode ensinar a cura a Ferroem. Aprende? (é da fé; a primeira tradição de magia vale para a vida toda)  **a)** sim: 1 bloco para o voto da lâmina no santuário (nunca usar arma de corte nem de ponta; o malho pode), e uns 6 blocos de lição a 3 de prata cada · **b)** agora não
 
 ## SÓ O MESTRE
 - a contagem na Charneca dos Sinos: corça 62/80 · lobo 1/12 · lobisomem 1/1 · acaso 1% por bloco
@@ -143,14 +145,16 @@ Você entregou a encomenda de Afonso. O que saiu dela ainda não se sabe.
 - a Fome da Serra dorme na câmara do tesouro até o Dia 421 (`dragoes.py covil covil_dos_sinos_3`)
 - os laços: os amigos do peito: Eulália
 - as frentes, pelo passo de 6 (`frentes.py mestre` diz o nome e o que cada uma faz): f03 2 · f06 2 · f09 3 · f12 5 · f13 1 · f14 2 · f15 2 · f16 3 · f18 2 · f19 0; 4 barradas; 5 no desfecho
-- a pauta do diretor (o que pode entrar em cena hoje): a seca de Pedra Verde (passo 3, a 1 estrada daqui) · o herdeiro do erro (passo 3, a 2 estradas daqui) · Fome da Serra, o que dorme (passo 1, a 2 estradas daqui)
+- a pauta do diretor (o que pode entrar em cena hoje): a seca de Pedra Verde (passo 3, a 1 estrada daqui, andou nesta semana) · o herdeiro do erro (passo 3, a 2 estradas daqui) · Fome da Serra, o que dorme (passo 1, a 2 estradas daqui)
 - dois fatos que não tocam o personagem (para a cena): Nynena cumpriu a missão de Pinhal do Ferro: matar 3 javalis nos Baldios de Pinhal do Ferro
 - rivais que estão aqui (as habilidades: `habilidade.py mao quem=ID`): Veseleu, Kazzu, Norado, Raul
+- dons raros aqui: Constança: a Mão de Ourives (escondido)
 - a conta do dom desperto do personagem: pecas 1
-- classes: pedidos selados perto de abrir: Herarina (2: entrega), Jorelada (3: recado), Nororado (3: visita), Perina (3: recado)
+- classes: pedidos selados perto de abrir: Herarina (2: entrega), Irania (3: visita), Jorelada (3: recado), Nororado (3: visita), Perina (3: recado)
 - o fio: o mestre Urka · erro aprendiz · o inimigo Vesanado (1/1), relógio 0/6 · a próxima chave: investiga
 - encomenda com história: O filho que vai (filho), de Afonso, fase entregue, o desfecho cai no Dia 331
-- a porta: quem não voltou do mato, de Irania, fase pedida
+- a porta: a próxima batida no Dia 337, ou no primeiro dia com motivo
 - duelo: o mundo volta a olhar no Dia 334
 - o caminho da classe: o elo 2 abre no Dia 353
+- céu (chuva): vale em toda luta ao ar livre daqui; a luta debaixo de teto (taverna, casa, templo) leva `"teto": true` no cenário
 - o estado está inteiro.

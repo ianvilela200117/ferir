@@ -8,7 +8,7 @@ AN5 a primeira Épica nova do mundo sai entre os dias 40 e 110 (a mediana das se
 B1 (a parte 2, fase 2: o ano com tudo o que a fase trouxe) os rivais nascem com as habilidades que a mão e a vida explicam; nenhum rival mata o dragão no primeiro mês (o dragão
     do PROJETO 2.5: o adulto ou maior; o filhote e o jovem, que uma Lenda já matava antes da fase, contam à parte: DESENHO 12.4); a corrida segue com mortos (a AN4).
 AN5b a história (o RG4 do provas_regiao, aqui em todas as sementes).
-AN6 as frentes do Dia 1: de 3 a 6 chegam ao desfecho e de 2 a 5 são barradas (a mediana, e 60% das sementes na faixa).
+AN6 as frentes do Dia 1: de 3 a 8 chegam ao desfecho (eram 3 a 6 até a pressão da frente parada, pedida pelo jogador no Dia 329: REGRAS 25.1) e de 2 a 5 são barradas (a mediana, e 60% das sementes na faixa).
 AN7 o grão: o preço da comida fica entre 0,6 e 2,2 vezes a base; a fome nasce em 20 a 60% dos mundos; no máximo 2 lugares perdidos (menos de 30% do povo) por mundo.
 AN10 o ano roda em menos de 2 minutos; mesma semente, mesmo mundo.
 ROBÔS (num mundo com personagem): o PARADO (só trabalha e dorme 60 dias) fica abaixo da mediana dos rivais novatos; o AFOITO (vai sempre ao mais perigoso) morre em 30 dias
@@ -196,9 +196,9 @@ def provas(n=20, nr=5):
                 not cedo_g and statistics.median(hb0) >= 1))
     import provas_regiao
     out.append(provas_regiao.rg4())
-    des = [a['desfecho'] for a in anos]; bar = [a['barrada'] for a in anos]; dentro = sum(1 for a in anos if faixa(a['desfecho'], 3, 6) and faixa(a['barrada'], 2, 5))
-    out.append(('AN6 AS FRENTES DO DIA 1', f"chegam ao desfecho: mediana {statistics.median(des)} (de {min(des)} a {max(des)}; a faixa: 3 a 6); barradas: mediana {statistics.median(bar)} (de {min(bar)} a {max(bar)}; a faixa: 2 a 5); "
-                f"as duas na faixa em {dentro} de {n} anos", faixa(statistics.median(des), 3, 6) and faixa(statistics.median(bar), 2, 5) and dentro >= 0.5 * n))
+    des = [a['desfecho'] for a in anos]; bar = [a['barrada'] for a in anos]; dentro = sum(1 for a in anos if faixa(a['desfecho'], 3, 8) and faixa(a['barrada'], 2, 5))
+    out.append(('AN6 AS FRENTES DO DIA 1', f"chegam ao desfecho: mediana {statistics.median(des)} (de {min(des)} a {max(des)}; a faixa: 3 a 8); barradas: mediana {statistics.median(bar)} (de {min(bar)} a {max(bar)}; a faixa: 2 a 5); "
+                f"as duas na faixa em {dentro} de {n} anos", faixa(statistics.median(des), 3, 8) and faixa(statistics.median(bar), 2, 5) and dentro >= 0.5 * n))
     fmin = min(a['fator'][0] for a in anos); fmax = max(a['fator'][1] for a in anos); fome = sum(1 for a in anos if a['fome']); perd = max(a['perdidos'] for a in anos)
     out.append(('AN7 O GRÃO', f"o preço da comida, de {fmin:.2f} a {fmax:.2f} vezes a base (a faixa: 0,6 a 2,2); a fome nasceu em {fome} de {n} mundos ({100 * fome / n:.0f}%; a faixa: 20 a 60%); lugares perdidos por mundo: até {perd} (a faixa: até 2)",
                 fmin >= 0.6 and fmax <= 2.2 and 0.2 * n <= fome <= 0.6 * n and perd <= 2))

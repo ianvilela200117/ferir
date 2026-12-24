@@ -118,7 +118,7 @@ Scripts novos, cerca de 5.500 linhas: `tabelas_mundo` · `estado` · `corpo` · 
 4. Rivais: de 10 a 30% morrem no ano, e entram outros tantos novos; o número de peças Épicas, Únicas e Lendárias em mãos vivas não cai; o líder do ranking troca de 1 a 6 vezes; nenhuma casa grande some sem um evento que a explique.
 5. A primeira Épica nova do mundo sai entre os dias 40 e 110.
 5b. **A história:** em 20 sementes, toda peça Única ou maior tem a cadeia de donos sem buraco; toda ruína tem origem; nenhuma pessoa viva é mais velha que o seu povo permite; toda casa viva tem pelo menos um herdeiro possível.
-6. Das 12 frentes, de 3 a 6 chegam ao fim e de 2 a 5 são barradas.
+6. Das 12 frentes, de 3 a 8 chegam ao fim (eram 3 a 6; a pressão, Dia 329) e de 2 a 5 são barradas.
 7. Grão entre 0,6 e 2,2 vezes a base; fome em 20 a 60% dos mundos; no máximo 2 vilas perdidas.
 8. A conta rápida erra menos de 8 pontos contra o `luta.py`.
 9. **Robôs:** o ferreiro aplicado faz a primeira Épica entre os dias 60 e 85 e a primeira Única entre o 160 e o 220; o parado está abaixo da mediana dos da idade dele no dia 60; o afoito morre em 30 dias em 80% das sementes; o mudo perde por calar (a opinião média sobre ele cai, um rival fica com os clientes).
