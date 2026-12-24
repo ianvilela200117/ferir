@@ -1,5 +1,5 @@
 {
- "seq": 1169,
+ "seq": 1186,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10113,7 +10113,7 @@
    "onde": null,
    "familia": "adaga",
    "id": "i0554",
-   "uso": "arma"
+   "uso": null
   },
   "i0555": {
    "tipo": "armadura",
@@ -10266,7 +10266,7 @@
    "onde": null,
    "familia": "lança",
    "id": "i0562",
-   "uso": "arma"
+   "uso": null
   },
   "i0563": {
    "tipo": "armadura",
@@ -14524,16 +14524,17 @@
    "sob_medida": null,
    "historia": [
     "Dia 70: Ferord forjou em Vale do Corvo (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 70: Ferord vendeu à loja de Vale do Corvo, por 76 de prata"
+    "Dia 70: Ferord vendeu à loja de Vale do Corvo, por 76 de prata",
+    "Dia 330: Dora comprou em Vale do Corvo, por 240 de prata"
    ],
-   "dono": null,
-   "onde": "vale_do_corvo",
+   "dono": "dora",
+   "onde": null,
    "familia": "besta",
    "feito_por": "eu",
    "dia": 70,
    "teto_efeitos": 4,
    "id": "i0743",
-   "uso": null
+   "uso": "arma"
   },
   "i0744": {
    "tipo": "arma",
@@ -15068,16 +15069,17 @@
    "sob_medida": null,
    "historia": [
     "Dia 85: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 88: Ferord vendeu à loja de Castro do Sal, por 120 de prata"
+    "Dia 88: Ferord vendeu à loja de Castro do Sal, por 120 de prata",
+    "Dia 337: Salvador comprou em Castro do Sal, por 300 de prata"
    ],
-   "dono": null,
-   "onde": "castro_do_sal",
+   "dono": "salvador",
+   "onde": null,
    "familia": "alabarda",
    "feito_por": "eu",
    "dia": 85,
    "teto_efeitos": 4,
    "id": "i0770",
-   "uso": null
+   "uso": "arma"
   },
   "i0771": {
    "tipo": "arma",
@@ -15313,7 +15315,7 @@
    "onde": null,
    "familia": "espada",
    "id": "i0782",
-   "uso": "arma"
+   "uso": null
   },
   "i0783": {
    "tipo": "armadura",
@@ -17667,16 +17669,17 @@
    "historia": [
     "Dia 168: Ferord forjou em Ribeira da Névoa (a soma: 60; a obra era de matéria Incomum); faltaram 20 para a Rara (80) (com o prumo 5, contam 15): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 171: Ferord vendeu à loja de Castro Real, por 133 de prata",
-    "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +15% (o jeito do gume (dano, crítico, sangue))"
+    "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +15% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 330: Borvin comprou em Castro Real, por 300 de prata"
    ],
-   "dono": null,
-   "onde": "castro_real",
+   "dono": "borvin",
+   "onde": null,
    "familia": "montante",
    "feito_por": "eu",
    "dia": 168,
    "teto_efeitos": 4,
    "id": "i0892",
-   "uso": null
+   "uso": "arma"
   },
   "i0893": {
    "tipo": "arma",
@@ -23872,6 +23875,440 @@
    },
    "id": "i1169",
    "uso": "veste"
+  },
+  "i1170": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "fio_manso"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 330: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 330: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1170",
+   "uso": null
+  },
+  "i1171": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1171",
+   "uso": null
+  },
+  "i1172": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 330: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)",
+    "Dia 330: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1172",
+   "uso": null
+  },
+  "i1173": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1173",
+   "uso": null
+  },
+  "i1174": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "certeira",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 330: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)",
+    "Dia 330: o fogo deu à peça o efeito: Certeira: acerto: +2 (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1174",
+   "uso": null
+  },
+  "i1175": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1175",
+   "uso": null
+  },
+  "i1176": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "perfura"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 330: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (no sorteio)",
+    "Dia 330: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1176",
+   "uso": null
+  },
+  "i1177": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 330: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)",
+    "Dia 330: o fogo deu à peça o efeito: Gume: dano a mais: +10% (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1177",
+   "uso": null
+  },
+  "i1178": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1178",
+   "uso": null
+  },
+  "i1179": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "perfura"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 337: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 337: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1179",
+   "uso": null
+  },
+  "i1180": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1180",
+   "uso": null
+  },
+  "i1181": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 337: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)",
+    "Dia 337: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1181",
+   "uso": null
+  },
+  "i1182": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1182",
+   "uso": null
+  },
+  "i1183": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1183",
+   "uso": null
+  },
+  "i1184": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 337: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1184",
+   "uso": null
+  },
+  "i1185": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 337: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 337: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1185",
+   "uso": null
+  },
+  "i1186": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "perfura"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 337: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1186",
+   "uso": null
   }
  },
  "oseq": 67,

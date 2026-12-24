@@ -1,27 +1,30 @@
 {
- "n": 100,
+ "n": 101,
  "aberto": {
-  "dia": 329,
-  "bloco": 3
+  "dia": 337,
+  "bloco": 1
  },
- "evento0": 26359,
+ "evento0": 27260,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Agora o malho Incomum ou o mestre Urka primeiro? (32 de prata; a matéria do malho custa hoje 102)",
+   "texto": "[cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "o malho: jornal na oficina, 6 de prata por dia, uns 12 dias; a mão da forja vai de 84 a uns 108 de 150; depois Ermida Verde, com ele na mão",
-    "b": "Urka já: 4 blocos de estrada por Ponte da Cruz, com o malho Comum; o jornal fica para a volta"
-   }
+    "a": "aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes)",
+    "b": "aceitar sem cobrar: Jorelada não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0006"
   },
   {
    "n": 2,
-   "texto": "Constança pode ensinar a cura a Ferroem. Aprende? (é da fé; a primeira tradição de magia vale para a vida toda)",
+   "texto": "As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)",
    "opcoes": {
-    "a": "sim: 1 bloco para o voto da lâmina no santuário (nunca usar arma de corte nem de ponta; o malho pode), e uns 6 blocos de lição a 3 de prata cada",
-    "b": "agora não"
+    "a": "treina o malho, de graça (44 blocos hoje; Treinado aos 150)",
+    "b": "estuda amparo com Constança, 3 de prata o bloco (atrasa o malho)",
+    "c": "descansa"
    }
   }
  ],
