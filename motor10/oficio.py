@@ -56,6 +56,7 @@ Uso (o personagem do jogador, ou quem=ID):
                                                           mesmo o que deixa um cheio sem efeito de número onde cair (sem `perde`, a escolha é recusada, com a frase).
                                                           DA FASE 1b, A PEÇA DE LUTA TAMBÉM ESCOLHE, pelo catálogo de luta (tabelas_efeitos; `efeitos.py ver ITEM`):
                                                           a arma, a armadura, o escudo, o foco e o amuleto (e os que a 1a guardou por escolher); a Caçadora pede contra=TIPO
+  python3 oficio.py efeito ITEM sorteia                  (o Dia 323) no mundo com o sorteio ligado: os efeitos por escolher saem ao acaso (a obra nova já nasce sorteada)
   python3 oficio.py receita [TIPO chave,chave|nada]      a SUA RECEITA, uma ordem que vale sempre (TIPO: martelo, tenaz, jogo, ou ferramenta para todas; e, da fase 1b, arma, armadura,
                                                           escudo, foco, amuleto: `oficio.py receita arma gume,critico,certeira`; a Caçadora com o tipo, cacadora:bicho): a peça que nasce com efeitos
                                                           escolhe por ela, na hora, e a mesa só relata (`oficio.py receita tenaz prumo,afinada,fagulha`); sem nada, mostra as suas
@@ -896,7 +897,7 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     elif lei:
         c = valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un); L.append('A obra, hoje e aqui (a Lei do Valor): ' + diz_valor(c))
         L += _a_prata(E, pid, peca, mat, c)
-        L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
+        L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca, E)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
         L += unica_oficio.rende(E, pid, peca, of, q, cap, un, c)
         L += __import__('catalogo').talho_pede(E, pid, peca, of, molde, FEM[cat]) if not (A and 'molde' in A['un']) else []      # (a equipe, catálogo) o livro de talhos, na conta de antes
     else: L.append('O teste final, hoje e aqui: ' + diz_conta(__import__('bancada').soma_receita(p, conta(E, pid, cat, of), peca['tipo'], peca.get('forma')), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
@@ -952,7 +953,8 @@ def chave_de(k):
     k1 = O.chave_efeito(k); return k1 if k1 in O.FERRAMENTA_EFEITOS else TE.chave(k)
 
 
-def diz_quem_escolhe(peca):
+def diz_quem_escolhe(peca, E=None):
+    if E is not None and escolhe_agora(peca) and sorteio_vale(E): return 'os efeitos saem no sorteio, na hora em que a peça nasce'      # (o Dia 323)
     return ('quem forjou escolhe os efeitos (`oficio.py efeito ITEM CHAVE [cheio]`), ou a sua receita os escolhe sozinha (`oficio.py receita TIPO chave,chave`)'
             if escolhe_agora(peca) else 'esta peça não leva efeito')
 
@@ -1384,8 +1386,9 @@ def _remata_forja(E, o, fecha=False):
     txt += ref_txt
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
+    escolhas = _escolhe_ao_nascer(E, pid, iid) if iid and p.get('jogador') and sorteio_vale(E) else ''      # (o Dia 323) o foco e o amuleto também sorteiam
     gr = sobe(E, pid, of); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
-    out = _cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}{_diz_resto(c, ', ')})\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else ''), _diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (o conserto H) o dom pelo _cola
+    out = _cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}{_diz_resto(c, ', ')})\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else ''), _diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (o conserto H) o dom pelo _cola
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
@@ -1682,7 +1685,7 @@ def _diz_um(k, cat, cheio=False, emprestado=False, contra=None, vidro=False):
 def IT_frase(k, cat): import itens as IT; return IT.frase_efeito({'chave': k}, cat, nome=False)
 
 
-def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contra=None, vidro=False):
+def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contra=None, vidro=False, sorteado=False):
     """UMA escolha, UM evento: o efeito entra na peça, sai um dos por escolher (e um cheio, se cheio); o cheio que não tem mais onde cair se perde. Sem conferir quem é o dono
     (quem chama confere: o comando, a receita, o ferreiro do mundo, a loja). (Fase 1b) A Caçadora leva `contra`."""
     it = E['itens']['itens'][iid]; reg = {'chave': k}
@@ -1695,13 +1698,13 @@ def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contr
     ef = [['item', iid, 'efeito', 'junta', reg], ['item', iid, 'cheios_livres', 'poe', cheios], ['item', iid, 'efeitos_livres', 'soma', -1]]      # (nesta ordem: o junta confere o cheio antes de ele sair)
     frase = _diz_um(k, it['cat'], cheio, emprestado, contra, vidro); nome = E['gente'][quem]['nome'] if quem in E['gente'] else (E['lugares'][quem]['nome'] if quem in E['lugares'] else 'o mundo')
     perde_txt = f" ({tantos(perdidos, 'cheio se perde', 'cheios se perdem')}: não há mais efeito de número onde cair)" if perdidos else ''
-    ef.append(['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {nome} deu à peça o efeito: {frase}" + (f" ({como})" if como else '') + perde_txt])
-    if quem in E['gente']:                                  # (a etapa dos atributos) escolher o efeito treina a Inteligência (2 por escolha)
+    ef.append(['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: " + ('o fogo deu' if sorteado else f'{nome} deu') + f" à peça o efeito: {frase}" + (f" ({como})" if como else '') + perde_txt])
+    if quem in E['gente'] and not sorteado:                 # (a etapa dos atributos) escolher o efeito treina a Inteligência (2 por escolha)
         import atributos, tabelas_atributos as TA
         ef += atributos.treina(E, quem, {'Inteligência': TA.ESCOLHA}, ef)
     tipo = 'forjar' if E['gente'].get(quem, {'jogador': True}).get('jogador') else 'querer'      # (a equipe, o jogador de ofício) a peça que a gente do mundo faz na semana dela não é fato do turno: um efeito por linha enchia o RETOMAR e empurrava para fora o que o jogador fez
     estado.aplica(E, tipo, ef, onde=E['gente'][quem]['lugar'] if quem in E['gente'] else quem if quem in E['lugares'] else None, quem=[quem] if quem in E['gente'] else [],
-                  texto=f"{nome} escolhe o efeito de {it['nome']}: {frase}" + (f" ({como})" if como else '') + perde_txt)
+                  texto=(f"o fogo dá a {it['nome']}, de {nome}, o efeito: {frase}" if sorteado else f"{nome} escolhe o efeito de {it['nome']}: {frase}") + (f" ({como})" if como else '') + perde_txt)
     return frase + perde_txt
 
 
@@ -1746,6 +1749,32 @@ def escolhe_sozinho(E, iid, quem=None, jt=None):
     return jt, aplica_receita(E, iid, receita_do_jeito(E, jt, iid, papel), quem=quem, como=como, contra=TE.CONTRA_PAPEL.get(papel))[0]
 
 
+SORTEIO = 'regra/efeito_sorteado'
+
+
+def sorteio_vale(E):
+    """(o jogador, Dia 323: "eu queria que os efeitos saíssem aleatório quando eu forjasse") a regra ligada neste mundo? O save sem a marca segue escolhendo, como antes"""
+    return ((E.get('mundo') or {}).get('oculto') or {}).get(SORTEIO) is not None
+
+
+def sorteia(E, iid, quem):
+    """O SORTEIO DOS EFEITOS (REGRAS 7.16): cada efeito por escolher sai ao acaso, todos com a mesma chance, entre os que cabem na peça (a porta, o tipo, sem repetir; o tipo da
+    Caçadora também se sorteia; com o degrau emprestado, os da força de cima entram uma vez). O de número leva o cheio enquanto houver, e o que jogaria um cheio fora só sai se
+    não houver outro. A sorte é a da semente e da peça: nunca rola de novo. Devolve os efeitos em palavras."""
+    feitos = []
+    while True:
+        it = E['itens']['itens'][iid]; livres = it.get('efeitos_livres') or 0
+        if not livres or not escolhe_agora(it): return feitos
+        cabem = [(k, False) for k in efeitos_que_cabem(it)]
+        if it.get('degrau') and not _tem_emprestado(it) and len(it.get('efeitos') or []) + livres <= O.DEGRAU_ATE:
+            ja = {k for k, _ in cabem}; cabem += [(k, True) for k in efeitos_que_cabem(it, emprestado=True) if k not in ja]
+        tem_cheio = (it.get('cheios_livres') or 0) > 0
+        bons = [x for x in cabem if not perde_cheio(it, x[0], tem_cheio and de_numero(x[0]), x[1])] or cabem
+        if not bons: return feitos
+        rs = estado.sorte_fixa(E, f"sorteio|{iid}|{len(it.get('efeitos') or [])}"); k, emp = rs.choice(sorted(bons))
+        feitos.append(_escolhe(E, iid, k, cheio=tem_cheio and de_numero(k), emprestado=emp, quem=quem, como='no sorteio', contra=rs.choice(TE.CONTRA) if k == 'cacadora' else None, sorteado=True))
+
+
 def _escolhe_ao_nascer(E, pid, iid):
     """a ferramenta que nasce com efeitos escolhe na hora: a do jogador, pela receita dele (a mesa só relata; pergunta quando a receita não cabe); a de quem não é o jogador,
     sozinha, pelo jeito. A arma, a armadura e o resto guardam os efeitos (a fase 1b). Devolve a frase para a mesa (ou '')."""
@@ -1756,6 +1785,7 @@ def _escolhe_ao_nascer(E, pid, iid):
         papel = TE.PAPEL_LUTA.get(E['gente'][pid].get('papel')) if it.get('tipo') in TE.PECAS_LUTA else None
         jt, feitos = escolhe_sozinho(E, iid, pid)
         return f"{E['gente'][pid]['nome']} escolhe " + (f"pelo papel de {papel}" if papel else f"pelo jeito {O.JEITO_DIZ[jt]}") + ': ' + (' e '.join(feitos) if feitos else 'nada coube')
+    if sorteio_vale(E): return 'No sorteio, o fogo deu: ' + (' e '.join(sorteia(E, iid, pid)) or 'nada coube')
     rc = receita_de(E, pid, it); txt = ''
     if rc:
         feitos, fora, parou = aplica_receita(E, iid, rc, quem=pid, como='pela sua receita', pergunta=True)
@@ -1817,6 +1847,11 @@ def efeito(E, pid, iid, chave=None, cheio=False, emprestado=False, perde=False, 
     n = it.get('efeitos_livres') or 0
     if not escolhe_agora(it): sys.exit(f"{it['nome']} não leva efeito")
     if not n: sys.exit(f"{it['nome']} não tem efeito por escolher (os efeitos nascem da faixa da forja: `oficio.py pede` mostra a régua)")
+    if sorteio_vale(E) and p.get('jogador') and not vidro:      # (o Dia 323) o efeito não se escolhe: sorteia-se
+        if chave is None: return diz_cabem(E, pid, it, iid) + f"\nNESTE MUNDO O EFEITO É SORTEADO entre estes: `oficio.py efeito {iid} sorteia`"
+        if chave != 'sorteia': sys.exit(f"neste mundo o efeito é sorteado, não escolhido (REGRAS 7.16): `oficio.py efeito {iid} sorteia`")
+        return f"{it['nome']}, no sorteio: " + (' e '.join(sorteia(E, iid, pid)) or 'nada coube') + '.'
+    if chave == 'sorteia': sys.exit('neste mundo o efeito se escolhe (o sorteio não está ligado)')
     if chave is None: return diz_cabem(E, pid, it, iid)
     luta_ = it.get('tipo') in TE.PECAS_LUTA
     if chave == 'auto':
@@ -1898,6 +1933,7 @@ def receita(E, pid, tipo=None, chaves=None):
     """A RECEITA DO JOGADOR: uma ordem que vale sempre, por tipo de peça (na fase 1a, as ferramentas: martelo, tenaz, jogo, ou ferramenta para todas); a obra que nasce com efeitos
     escolhe por ela, e a mesa só relata. Sem tipo: mostra as receitas. chaves 'nada': apaga a do tipo."""
     p = E['gente'][pid]; rc = dict((p.get('marca') or {}).get('receita') or {})
+    if sorteio_vale(E) and tipo is not None and chaves != 'nada': sys.exit('neste mundo os efeitos são sorteados (REGRAS 7.16): a receita não escolhe mais')
     if tipo is None: return 'As suas receitas: ' + (' · '.join(f"{t}: {', '.join(v)}" for t, v in rc.items()) if rc else 'nenhuma (`oficio.py receita tenaz prumo,afinada,fagulha`)')
     if tipo not in ('martelo', 'tenaz', 'jogo', 'ferramenta') + TE.PECAS_LUTA:
         sys.exit(f'a receita é por tipo de peça: martelo, tenaz, jogo ou ferramenta (todas), e (da fase 1b) arma, armadura, escudo, foco, amuleto (veio "{tipo}")')

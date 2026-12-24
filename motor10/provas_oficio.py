@@ -1335,6 +1335,30 @@ def provas_faixa(n=300):
     return out
 
 
+def _sorteio(n):
+    """(o jogador, Dia 323) O SORTEIO DOS EFEITOS: ligado, a peça do jogador nasce com os efeitos ao acaso, todos com a mesma chance entre os que cabem; não se escolhe nem se usa receita; desligado, segue como era"""
+    import collections, itens as IT
+    R = {}; L = lambda: E['itens']['itens']; liga = lambda E: estado.aplica(E, 'mestre', [['mundo', 'oculto', oficio.SORTEIO, 'poe', 1]], texto='o sorteio')
+    E = ferord(); F = obra_de(E, oficio.molde('arma', 1, familia='espada'), *FIO); R['desligado, ainda se escolhe'] = L()[F['item']].get('efeitos_livres') == 4; velha = F['item']; liga(E)
+    R['a chave se recusa, e a receita também'] = 'sorteado' in (recusa(lambda: oficio.efeito(E, 'eu', velha, 'gume')) or '') and 'sorteados' in (recusa(lambda: oficio.receita(E, 'eu', 'arma', 'gume')) or '')
+    x = oficio.efeito(E, 'eu', velha, 'sorteia'); R['a peça de antes sorteia pelo comando'] = 'no sorteio' in x and len(L()[velha]['efeitos']) == 4 and not L()[velha].get('efeitos_livres')
+    for nome, m in (('arma', oficio.molde('arma', 1, familia='espada')), ('armadura', oficio.molde('armadura', 1, material='malha')), ('escudo', oficio.molde('escudo', 1)), ('ferramenta', tenaz())):
+        F = obra_de(E, m, *FIO); it = L()[F['item']]; ks = [e['chave'] for e in it['efeitos']]
+        R[f'{nome}: nasce sorteada, sem repetir, sem sobra, com o cheio no número'] = 'No sorteio' in F['texto'] and len(ks) == len(set(ks)) == 4 and not it.get('efeitos_livres') and not it.get('cheios_livres') and sum(bool(e.get('cheio')) for e in it['efeitos']) == 1 and all(oficio.de_numero(e['chave']) for e in it['efeitos'] if e.get('cheio'))
+        tira(E, F['item'])
+    conta = collections.Counter(); contra = collections.Counter(); m = 1500; base = IT.item('arma', 0, dono='eu', familia='malho'); base['efeitos_livres'] = 1; cabem = oficio.efeitos_que_cabem(base)
+    real = oficio._escolhe; falso = dict(E, itens=dict(E['itens'], itens={}))
+    def finge(E_, iid, k, contra=None, **kw): it = E_['itens']['itens'][iid]; it['efeitos'] = [dict(chave=k, contra=contra)]; it['efeitos_livres'] = 0; return k
+    try:
+        oficio._escolhe = finge
+        for i in range(m): falso['itens']['itens'][f'p{i}'] = copy.deepcopy(base); oficio.sorteia(falso, f'p{i}', 'eu'); e = falso['itens']['itens'][f'p{i}']['efeitos'][0]; conta[e['chave']] += 1; contra[e['contra']] += e['chave'] == 'cacadora'
+    finally: oficio._escolhe = real
+    q = 1 / len(cabem); folga = 4 * (m * q * (1 - q)) ** 0.5
+    R[f'todos os {len(cabem)} com a mesma chance (de {min(conta.values())} a {max(conta.values())} em {m}; o justo, {m * q:.0f})'] = set(conta) == set(cabem) and all(abs(v - m * q) <= folga for v in conta.values()) and sum(v > 0 for k, v in contra.items() if k) == 5
+    R['o estado inteiro'] = not estado.valida(E); fora = [k for k, v in R.items() if not v]
+    return ('O SORTEIO DOS EFEITOS (Dia 323)', f"{len(R) - len(fora)} de {len(R)} conferências: " + ' · '.join(R) + (f" (FALHAM: {' · '.join(fora)})" if fora else ''), not fora)
+
+
 def provas(n=300):
     out = []; m = max(400, 2 * n)
     def roda(nome, f):
@@ -1351,6 +1375,7 @@ def provas(n=300):
     for nome, f in (('AS FERRAMENTAS E A OBRA-PRIMA', lambda: _ferramentas(n)), ('Q2 CADA ATRIBUTO CONTA', lambda: _cada_atributo(n)), ('Q3 A CONTA DA MESA', lambda: [_partes_fecham(n)]), ('Q4 AS ESCOLHAS', lambda: [_as_escolhas(n)]),
                     ('Q5 O PESO E A OBRA', lambda: [_peso_e_obra(n)]), ('Q6 A OBRA TREINA', lambda: [_uso_da_obra(n)]), ('Q7 O POVO NA OBRA', lambda: [_povo_na_obra(n)]), ('Q8 O ANÃO', lambda: [_o_anao(n)])):
         roda(nome, f)
+    roda('O SORTEIO DOS EFEITOS', lambda: [_sorteio(n)])
     roda('A FAIXA DA FORJA (a parte 2, fase 1a)', lambda: provas_faixa(n))
     return out
 
@@ -1361,6 +1386,7 @@ def main():
         n = int(a[1]) if len(a) > 1 and a[1].isdigit() else 300; res = provas_faixa(n)
         for nome, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nome}: {deu}")
         print(f'\n{sum(p for _, _, p in res)} de {len(res)} provas passam.'); return all(p for _, _, p in res)
+    if a and a[0] == 'sorteio': r = _sorteio(0); print(('passa' if r[2] else 'FALHA'), *r[:2]); return r[2]
     if a and not a[0].isdigit(): print(__doc__); return True
     n = int(a[0]) if a else 300
     print('BANCO DE PROVAS DO OFÍCIO · etapa 2: forjar, consertar, ajustar · a parte 2, fase 1a: a faixa da forja e as ferramentas (B2, FJ1 a FJ10)\n')
