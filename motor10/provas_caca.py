@@ -1633,7 +1633,7 @@ def _coletor_nao_e_mina(n):
                     ha = caca.coleta_de(E, 'mata').get('metal:2', 0); esp = min(ha, 4 * caca.coleta_conta(E, 'ines', 'mata', 'metal:2')[0] * 1.1)
                     if ha >= 1 and esp * M.SALARIO['oficial'] * 24 > sum(contrato.pede(E, 'eu', k) for k in ks):
                         for k in ks: quieto(contrato.contrata, E, 'eu', k, 1)
-                        quieto(caca.coletar, E, 'eu', 'metal:2', 'mata', 4, ks[1:], 'ines'); idas += 1; passo = 1
+                        quieto(caca.coletar, E, 'eu', 'metal:2', 'mata', 4, ks[1:], 'ines'); encerra(E, 'eu'); idas += 1; passo = 1
                     elif q: mercado.vender(E, 'eu', 'metal:2', int(q))
                 dias_sem_ninguem(E, passo); d += passo
                 if d >= 30 and m30 is None: m30 = E['gente']['eu']['moedas'] - m0
