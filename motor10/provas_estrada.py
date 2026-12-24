@@ -287,7 +287,8 @@ def et15():
     R['a luta acaba, e a tela diz que faltam as contas'] = '`viagem.py segue`' in ato._contas(E, t) and E['gente'][pid]['estado'] == 'vivo'
     x = str(quieto(viagem.segue, E, pid)); R['o segue faz as contas e o leva de volta'] = 'campo: volta para' in x and not E['gente'][pid]['marca'].get('viagem') and E['gente'][pid]['lugar'] == lid and not estado.valida(E)
     import caca
-    for nome_, abre, fecha_ in (('na estrada', None, viagem.segue), ('na caça', 'caca', caca.volta)):      # quem morre na luta rodada por ali: a ordem dita fecha as contas, e o estado fica inteiro para quem nasce depois
+    for nome_, abre, fecha_ in (('na estrada', None, viagem.segue), ('na caça', 'caca', caca.volta)) * 8:      # quem morre na luta rodada por ali: a ordem dita fecha as contas, e o estado fica inteiro para quem nasce depois
+        if f'quem morre {nome_}: a ordem dita fecha as contas' in R: continue      # (com 5 de PV ainda se vence às vezes: tenta-se até ele cair)
         E, pid, lid = _na_estrada('lobo', 6)
         if abre:
             er = next(k for k, l in sorted(E['lugares'].items()) if l.get('tipo') == 'ermo' and (l.get('bichos') or {}).get('lobo', 0) >= 3); E['gente'][pid]['marca']['viagem'] = None; E['gente'][pid]['marca']['caca'] = dict(ermo=er, casa=lid, quer='caça', alvo=None, restam=1, com=[], fase='encontro', encontro=dict(especie='lobo', n=3, viu='bicho', margem=0, escuro=False)); quieto(caca.atacar, E, pid)
@@ -296,8 +297,9 @@ def et15():
         for _ in range(60):
             t = str(quieto(ato.luta_roda, E, arq, []))
             if 'FIM: ' in t: break
-        if E['gente'][pid]['estado'] != 'morto': R[f'{nome_}: morre'] = False; continue
+        if E['gente'][pid]['estado'] != 'morto': continue
         t = ato._contas(E, t); quieto(fecha_, E, pid); R[f'quem morre {nome_}: a ordem dita fecha as contas'] = f"`{ch}.py " in t and not isinstance((E['gente'][pid].get('marca') or {}).get(ch), dict) and not estado.valida(E)
+    R['as duas mortes foram vistas'] = sum('quem morre' in k for k in R) == 2
     return _fim('ET15 NINGUÉM FICA PRESO NA ESTRADA', R)
 
 
