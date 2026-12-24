@@ -1,0 +1,10 @@
+$ missoes.py toma m0121
+Ferroem tomou a missão m0121: levar meia colcha a Perina, em Castro do Sal · paga: 9 de prata, de quem recebe · prazo: Dia 331 · `viagem.py ir castro_do_sal` (3 blocos de estrada tranquila). Saia de manhã: no escuro aparece mais coisa na estrada, e a luta é pior.
+
+$ viagem.py ir castro_do_sal
+Ferroem chegou a Castro do Sal (Dia 323, entardecer (16h) · inverno · céu: chuva, para à noite e deixa lama).
+o lugar novo: +10 de experiência (0 de 100); ★ SUBIU AO NÍVEL 6; por pôr: 1 ponto em Vigor ou Percepção ou Sabedoria (`nivel.py poe ATRIBUTO`)
+Perina já viu você chegar com meia colcha: `missoes.py entrega m0121`.
+
+Missão m0121 cumprida (Perina recebe em mãos): 9 de prata, fama +1.
++20 de experiência (20 de 100)

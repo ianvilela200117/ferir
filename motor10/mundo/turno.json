@@ -1,28 +1,47 @@
 {
- "n": 95,
+ "n": 96,
  "aberto": {
   "dia": 323,
-  "bloco": 1
+  "bloco": 4
  },
- "evento0": 25887,
+ "evento0": 25899,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Entregue o elmo, para onde? (Dia 323, 4h; você tem 30 de prata)",
+   "texto": "Nível 6: 1 ponto de atributo",
    "opcoes": {
-    "a": "Ermida Verde, sozinho: 4 blocos, por Ponte da Cruz, com os 2 últimos na estrada perigosa (perto de 1 em 6 de cruzar com bicho)",
-    "b": "Ermida Verde com Afonso a soldo por 1 dia: 24 de prata; ele é caçador e luta ao seu lado",
-    "c": "Castro do Sal primeiro: 3 blocos de estrada tranquila, levando a meia colcha de Benedita a Perina (9 de prata); lá vive Herarina, que quer ver 2 obras suas até o Dia 358 e pode corrigir a sua mão; Ermida Verde fica para depois"
+    "a": "Vigor (80): a vida e a parte do PROCESSO na forja",
+    "b": "Percepção (45): a parte da MATÉRIA na forja, a sua mais fraca, e notar as coisas",
+    "c": "Sabedoria (55): a parte do PROCESSO na forja"
    }
   },
   {
    "n": 2,
-   "texto": "O sorteio dos efeitos vale também para as suas ferramentas (martelo e tenaz)?",
+   "texto": "Nororado, o senhor daqui, paga 10 de prata a quem lhe trouxer 1 de comida; você tem 2 na carga",
    "opcoes": {
-    "a": "sim, tudo que eu forjo é sorteado",
-    "b": "não: na ferramenta eu escolho; só armas e equipamentos são sorteados"
+    "a": "entrega 1",
+    "b": "não entrega"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "Nível 6: 1 ponto de atributo",
+   "opcoes": {
+    "a": "Vigor (80): conta em dobro para você, na vida e na parte do PROCESSO da forja",
+    "b": "Percepção (45): a parte da MATÉRIA na forja, e ver melhor o que se esconde",
+    "c": "Sabedoria (55): a parte do PROCESSO na forja"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "Você tem 3 pontos livres de build (as 4 vagas de habilidade estão cheias)",
+   "opcoes": {
+    "a": "Malho Quente ao Adepto (2 pontos): é uma das duas coisas que a sua classe pede para ficar Firmada; sobra 1",
+    "b": "Liga Dura (2 pontos): +2 na soma de toda obra; sobra 1; fecha a Liga Leve para sempre",
+    "c": "Calejo (2 pontos): +6% de vida máxima; sobra 1",
+    "d": "guarda os 3"
    }
   }
  ],

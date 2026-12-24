@@ -10913,7 +10913,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 92,
+  "moedas": 83,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10971,12 +10971,25 @@
     "de": "perina",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo conservar e achar",
     "peso": 1
+   },
+   {
+    "dia": 323,
+    "de": "eu_3",
+    "o_que": "cumpriu a missão que eu paguei (levar meia colcha a Perina)",
+    "peso": 3
    }
   ],
   "feiticos": [
    "conservar",
    "achar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 18,
+    "r": 0,
+    "da": 323
+   }
+  }
  },
  "ofelia": {
   "nome": "Ofélia",
@@ -11951,12 +11964,25 @@
     "de": "benedita",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo conservar e vigiar",
     "peso": 1
+   },
+   {
+    "dia": 323,
+    "de": "eu_3",
+    "o_que": "entregou o que eu lhe confiei (meia colcha)",
+    "peso": 1
    }
   ],
   "feiticos": [
    "conservar",
    "vigiar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 6,
+    "r": 0,
+    "da": 323
+   }
+  }
  },
  "hugo": {
   "nome": "Hugo",
@@ -29996,9 +30022,9 @@
  },
  "eu_3": {
   "nome": "Ferroem",
-  "lugar": "pedra_verde",
+  "lugar": "castro_do_sal",
   "grau_oficio": "aprendiz",
-  "nivel": 5,
+  "nivel": 6,
   "atributos": {
    "Força": 70,
    "Agilidade": 30,
@@ -30022,11 +30048,11 @@
    "malho": 44,
    "comércio": 4
   },
-  "moedas": 30,
+  "moedas": 39,
   "corpo": {
-   "fome": 0,
-   "sono": 0,
-   "cansaco": 0
+   "fome": 2,
+   "sono": 3,
+   "cansaco": 3
   },
   "pv": 161,
   "feridas": [],
@@ -30156,21 +30182,30 @@
    "tempera_certa": 315,
    "malho": null,
    "xp_dia": [
-    322,
-    20
+    323,
+    30
    ],
    "desperta": {
     "pecas": 1
    },
    "viagem": null,
-   "ermo_dia": 322,
+   "ermo_dia": 323,
    "andou": [
+    "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_verde_ponte_da_cruz",
     "estrada_varzea_brava_ponte_da_cruz"
    ],
    "conheceu": [
+    "castro_do_sal",
     "pedra_verde",
     "ponte_da_cruz"
+   ],
+   "par": [
+    [
+     "Vigor",
+     "Percepção",
+     "Sabedoria"
+    ]
    ]
   },
   "carga": {
@@ -30262,17 +30297,18 @@
   ],
   "treino_at": {
    "Força": 30,
-   "Vigor": 34,
-   "Percepção": 34,
+   "Vigor": 37,
+   "Percepção": 37,
    "Carisma": 4,
    "Astúcia": 4,
    "Agilidade": 4,
-   "Sabedoria": 8,
+   "Sabedoria": 11,
    "Sorte": 4,
    "Inteligência": 10,
    "Vontade": 4
   },
-  "experiencia": 90,
-  "fama": 1
+  "experiencia": 20,
+  "fama": 2,
+  "pontos": 1
  }
 }

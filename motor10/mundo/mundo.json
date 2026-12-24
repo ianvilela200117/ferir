@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 130,
-  "noticia": 290,
+  "missao": 132,
+  "noticia": 291,
   "caixa": 4
  },
  "frentes": {
@@ -4942,8 +4942,8 @@
    "onde": "pedra_verde",
    "prazo": 331,
    "frente": null,
-   "estado": "aberta",
-   "quem": null,
+   "estado": "cumprida",
+   "quem": "eu_3",
    "desde": 319,
    "perto": true,
    "para": "eu_3",
@@ -4955,7 +4955,8 @@
    "n": 1,
    "paga": 9,
    "cat": 0,
-   "porque": "Benedita fez esta metade, e a outra está lá"
+   "porque": "Benedita fez esta metade, e a outra está lá",
+   "ev0": 25887
   },
   "m0122": {
    "onde": "ponte_da_cruz",
@@ -5116,6 +5117,47 @@
    "ermo": "charneca_dos_sinos",
    "porque": "o telhado não aguenta outra chuva",
    "colhe": true
+  },
+  "m0131": {
+   "onde": "castro_branco",
+   "prazo": 335,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 323,
+   "perto": true,
+   "para": "eu_3",
+   "de": "ines",
+   "tipo": "entrega",
+   "alvo": "metal:0",
+   "n": 2,
+   "paga": 14,
+   "cat": 0,
+   "ermo": "grutas_do_vento",
+   "porque": "é para um cadeado que não pode ceder",
+   "colhe": true
+  },
+  "m0132": {
+   "onde": "pedra_verde",
+   "prazo": 334,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 323,
+   "perto": true,
+   "para": "eu_3",
+   "de": "celinia",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "devesa_de_pedra_verde",
+   "porque": "a casca do pomar novo amanheceu roída",
+   "briga": [
+    0.72,
+    0.01
+   ]
   }
  },
  "noticias": {
@@ -10641,6 +10683,22 @@
    ],
    "chegou": {
     "vale_do_corvo": [
+     323,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00291": {
+   "dia": 323,
+   "onde": "pedra_verde",
+   "texto": "Ferroem cumpriu a missão de Pedra Verde: levar meia colcha a Perina, em Castro do Sal",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "pedra_verde": [
      323,
      0
     ]
