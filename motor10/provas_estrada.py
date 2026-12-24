@@ -17,9 +17,9 @@ ET11 A FUGA NA ESTRADA: diante do bicho a mesa diz a conta da fuga, como dizia d
 ET12 PERDER A ESTRADA: quem larga a luta (ou a perde vivo) volta a pé, pelos blocos que andou, e a tela o diz; o estado fica inteiro.
 ET13 ONDE SE ENTREGA: o bicho e a matéria, no lugar de quem pediu; de longe, a recusa diz onde e por onde ir, nada se paga, e a mesa o diz ao lado do **pronta**.
 ET14 A CASA NÃO VIAJA: quem o criou, levado na viagem, não dá cama e prato de graça na vila dos outros.
-ET15 O PREÇO DO REGATEIO: quem passa por pouco leva 3 pontos por 5 (o mercador segura 2), dito antes do dado e depois, com e sem mercador de nome; a loja cobra e paga essa conta, e nenhuma pergunta de preço se abre.
-ET16 O QUE SOBRA: a palavra e a opção que o comando não conhece recusam com uma frase, em todos os comandos da tabela (tabelas_palavras.py), sem mudar o save (`viagem.py volta volta`, `jeitto=manso`, `gti` no fecha passavam calados).
-ET17 A MESA CURTA: o que é explicação sai por extenso uma vez, e o que é lista fica no comando; o que decide o turno (as perguntas, os preços, a vida, as ordens) segue lá; `abre tudo` mostra a inteira, sem mudar nada.
+ET21 O PREÇO DO REGATEIO: quem passa por pouco leva 3 pontos por 5 (o mercador segura 2), dito antes do dado e depois, com e sem mercador de nome; a loja cobra e paga essa conta, e nenhuma pergunta de preço se abre.
+ET22 O QUE SOBRA: a palavra e a opção que o comando não conhece recusam com uma frase, em todos os comandos da tabela (tabelas_palavras.py), sem mudar o save (`viagem.py volta volta`, `jeitto=manso`, `gti` no fecha passavam calados).
+ET23 A MESA CURTA: o que é explicação sai por extenso uma vez, e o que é lista fica no comando; o que decide o turno (as perguntas, os preços, a vida, as ordens) segue lá; `abre tudo` mostra a inteira, sem mudar nada.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -265,7 +265,7 @@ def et14():
     return _fim('ET14 A CASA NÃO VIAJA', R)
 
 
-def et15():
+def et21():
     import fala, mercado, tabelas_habilidades as H
     from provas_habilidades import _margem
     import teste
@@ -283,10 +283,10 @@ def et15():
         E, pid, lid, _, _, _ = cena(2); m0 = E['gente'][pid]['moedas']; quieto(mercado.vender, E, pid, 'couro:0', 8); R[f'{nome}: e paga essa conta'] = E['gente'][pid]['moedas'] - m0 == contas[.6][1] and contas[0][1] <= contas[.6][1] <= contas[1][1]
         E, pid, lid, antes, depois, abriu = cena(H.FALA_BEM); R[f'{nome}: quem passa bem não paga o preço'] = fala.passos(E, pid, 'couro:0') == 2 and ': 10 pontos no preço' in depois and 'com um preço:' not in depois.split('pontos, e você leva')[-1]
         E, pid, lid, antes, depois, abriu = cena(-2); R[f'{nome}: quem não passa não leva nada'] = fala.passos(E, pid, 'couro:0') == 0
-    return _fim('ET15 O PREÇO DO REGATEIO', R)
+    return _fim('ET21 O PREÇO DO REGATEIO', R)
 
 
-def et16():
+def et22():
     import provas_unicas as PU, shlex, sombra, tabelas_palavras as TW
     from provas_acertos import _Mesa
     R = {}; mau = []; n = 0
@@ -323,10 +323,10 @@ def et16():
         finally:
             if era is None: os.environ.pop('MOTOR10_MUNDO', None)
             else: os.environ['MOTOR10_MUNDO'] = era
-    return _fim('ET16 O QUE SOBRA', R)
+    return _fim('ET22 O QUE SOBRA', R)
 
 
-def et17():
+def et23():
     import provas_unicas as PU, explica, mercado, re
     from provas_acertos import _Mesa
     R = {}; era = os.environ.get('MOTOR10_MUNDO'); tams = []
@@ -359,10 +359,10 @@ def et17():
         finally:
             if era is None: os.environ.pop('MOTOR10_MUNDO', None)
             else: os.environ['MOTOR10_MUNDO'] = era
-    return _fim(f'ET17 A MESA CURTA (bytes na primeira, na segunda e em `abre tudo`: {tams})', R)
+    return _fim(f'ET23 A MESA CURTA (bytes na primeira, na segunda e em `abre tudo`: {tams})', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17)
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et21, et22, et23)
 
 
 def main(N=60, so=None):
