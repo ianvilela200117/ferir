@@ -627,7 +627,7 @@ def _escapa(E, pid, esp):
 
 def _risco(E, pid, enc):
     """(o jogador de guerra) a conta deste encontro, como `caca.py atacar` o abriria sem mais nada dito (porta.conta_do_encontro)"""
-    s = saida(E['gente'][pid]); inis, _, surp = posicao(enc); ini = K.INICIO_PADRAO if K.INICIO_PADRAO in inis else inis[0]
+    s = saida(E['gente'][pid]) or {}; inis, _, surp = posicao(enc); ini = K.INICIO_PADRAO if K.INICIO_PADRAO in inis else inis[0]
     if enc.get('toca'): import criaturas; B = criaturas.toca(E, s['ermo'], enc['n'])
     else: B = bichos.bando(enc['especie'], estado.sorte_fixa(E, f"porta|bando|{enc['especie']}"), n=enc['n'])
     for b, fd in zip(B, enc.get('feridos') or []): b['pv'] = fd['pv']; b['feridas'] = [list(x) for x in fd['feridas']]
