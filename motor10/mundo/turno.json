@@ -1,37 +1,29 @@
 {
- "n": 93,
+ "n": 94,
  "aberto": {
-  "dia": 322,
-  "bloco": 3
+  "dia": 323,
+  "bloco": 1
  },
- "evento0": 25638,
+ "evento0": 25883,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Como você vai a Ermida Verde? (2 blocos de estrada perigosa: perto de 1 em 6 de cruzar com um bicho do Bosque do Urso; você tem 46 de prata)",
+   "texto": "O Elmo de Hugo espera 2 efeitos antes da entrega. Quais?",
    "opcoes": {
-    "a": "agora mesmo, sozinho: chega às 20h",
-    "b": "agora, com o caçador Oselino a soldo por 1 dia: 24 de prata; ele luta ao seu lado",
-    "c": "antes Pedra Verde (2 blocos, estrada mais mansa): entrega o elmo de Hugo e recebe os 5 de prata; Ermida Verde depois"
+    "a": "Temível e Robusta, iguais aos do seu: quem ataca testa a coragem, e ele aguenta melhor em pé",
+    "b": "Couraça e Firme: 5% menos dano dos golpes, e ele não é derrubado",
+    "c": "Temível e Devolve: o teste de coragem, e 10% do dano volta em quem bateu de perto"
    }
   },
   {
    "n": 2,
-   "texto": "O pote de mel de Loueu: levar a Sebastião, em Várzea Brava, até o Dia 332, por 8 de prata (falhar custa fama)",
+   "texto": "Entregue o elmo (5 de prata), para onde? (sai hoje, Dia 323, às 4h; você tem 25 de prata)",
    "opcoes": {
-    "a": "pega: é o seu caminho de volta",
-    "b": "deixa no quadro"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "Poção de cura para a estrada? (há 2 na loja: uma custa 7, as duas 19)",
-   "opcoes": {
-    "a": "uma",
-    "b": "as duas",
-    "c": "nenhuma"
+    "a": "Ermida Verde, sozinho: 4 blocos, por Ponte da Cruz, com os 2 últimos na estrada perigosa (perto de 1 em 6 de cruzar com bicho)",
+    "b": "Ermida Verde com Afonso a soldo por 1 dia: 24 de prata; ele é caçador e luta ao seu lado",
+    "c": "Castro do Sal primeiro: 3 blocos de estrada tranquila, levando a meia colcha de Benedita a Perina (9 de prata); lá vive Herarina, que quer ver 2 obras suas até o Dia 358 e pode corrigir a sua mão; Ermida Verde fica para depois"
    }
   }
  ],

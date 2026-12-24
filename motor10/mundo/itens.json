@@ -1,5 +1,5 @@
 {
- "seq": 1158,
+ "seq": 1166,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -5494,7 +5494,7 @@
    "onde": null,
    "familia": "lança",
    "id": "i0309",
-   "uso": "arma"
+   "uso": null
   },
   "i0310": {
    "tipo": "armadura",
@@ -8613,7 +8613,7 @@
    "onde": null,
    "familia": "lança",
    "id": "i0474",
-   "uso": "arma"
+   "uso": null
   },
   "i0475": {
    "tipo": "armadura",
@@ -14500,16 +14500,17 @@
    "sob_medida": null,
    "historia": [
     "Dia 67: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 18 para a Rara (80): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 67: Ferord vendeu à loja de Vale do Corvo, por 120 de prata"
+    "Dia 67: Ferord vendeu à loja de Vale do Corvo, por 120 de prata",
+    "Dia 323: Herorino comprou em Vale do Corvo, por 300 de prata (pagou Gilela)"
    ],
-   "dono": null,
-   "onde": "vale_do_corvo",
+   "dono": "herorino",
+   "onde": null,
    "familia": "alabarda",
    "feito_por": "eu",
    "dia": 67,
    "teto_efeitos": 4,
    "id": "i0742",
-   "uso": null
+   "uso": "arma"
   },
   "i0743": {
    "tipo": "arma",
@@ -15090,17 +15091,18 @@
    "sob_medida": null,
    "historia": [
     "Dia 86: Ferord forjou em Vale do Corvo (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 89: Ferord vendeu à loja de Pedra Velha, por 120 de prata"
+    "Dia 89: Ferord vendeu à loja de Pedra Velha, por 120 de prata",
+    "Dia 323: Sebastião comprou em Pedra Velha, por 300 de prata (pagou Orlando)"
    ],
-   "dono": null,
-   "onde": "pedra_velha",
+   "dono": "sebastiao",
+   "onde": null,
    "familia": "alabarda",
    "feito_por": "eu",
    "dia": 86,
    "teto_efeitos": 4,
    "efeitos_livres": 1,
    "id": "i0771",
-   "uso": null
+   "uso": "arma"
   },
   "i0772": {
    "tipo": "arma",
@@ -23552,6 +23554,209 @@
     "metal:0": 1
    },
    "id": "i1158",
+   "uso": null
+  },
+  "i1159": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1159",
+   "uso": null
+  },
+  "i1160": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "vampira"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 323: Jorarado deu à peça o efeito: Vampira: cura 15% do dano que faz (no teto da cura do dia) (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 323: Jorarado deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1160",
+   "uso": null
+  },
+  "i1161": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1161",
+   "uso": null
+  },
+  "i1162": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume",
+     "cheio": true
+    },
+    {
+     "chave": "sangria",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 323: Inácio deu à peça o efeito: Gume: dano a mais: +15% (cheio: o número da categoria de cima) (o jeito do tranco (derrubar, atordoar, medo))",
+    "Dia 323: Inácio deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (cheio: o número da categoria de cima) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1162",
+   "uso": null
+  },
+  "i1163": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1163",
+   "uso": null
+  },
+  "i1164": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 323: Herarina deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))",
+    "Dia 323: Herarina deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1164",
+   "uso": null
+  },
+  "i1165": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 323: Valora deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 323: Valora deu à peça o efeito: Gume: dano a mais: +10% (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1165",
+   "uso": null
+  },
+  "i1166": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1166",
    "uso": null
   }
  },

@@ -1,0 +1,23 @@
+$ missoes.py toma m0122
+Ferroem tomou a missão m0122: levar um pote de mel a Sebastião, em Várzea Brava · paga: 8 de prata, de quem recebe · prazo: Dia 332 · `viagem.py ir varzea_brava` (2 blocos de estrada de assalto às vezes). Saia de manhã: no escuro aparece mais coisa na estrada, e a luta é pior.
+
+$ mercado.py comprar cura:0 2
+Ferroem compra 2 de poção de cura Comum por 19 de prata em Ponte da Cruz. O preço do dia: 5,40 → 18,00.
+Dia 322, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 2) · 27 de prata · céu: vento forte, acalma à noite
+
+$ viagem.py ir pedra_verde
+Ferroem chegou a Pedra Verde (Dia 322, noite (20h) · inverno · céu: limpo, chove de manhã).
+o lugar novo: +10 de experiência (90 de 100)
+
+$ ato.py comer carga
+Ferroem come da própria carga (fome 0; restam 3 de comida)
+Dia 322, noite (20h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 27 de prata · céu: limpo, chove de manhã
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 323, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 323, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 25 de prata · céu: limpo, chove de manhã
+
+$ ato.py comer carga
+Ferroem come da própria carga (fome 0; restam 2 de comida)
+Dia 323, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 25 de prata · céu: limpo, chove de manhã
+

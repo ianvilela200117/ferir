@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 125,
-  "noticia": 287,
+  "missao": 130,
+  "noticia": 290,
   "caixa": 4
  },
  "frentes": {
@@ -4166,7 +4166,7 @@
    "dono": "selina",
    "onde": "vale_do_corvo",
    "meta": "ter todo o metal da região na mão",
-   "passo": 1,
+   "passo": 2,
    "forca": 4,
    "passos": [
     "o mercador compra todo o metal que acha",
@@ -4178,7 +4178,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 8,
+   "ult": 323,
    "alvo_missao": "investigar",
    "alvo": "selina",
    "cat": 1,
@@ -4722,7 +4722,7 @@
    "onde": "varzea_brava",
    "prazo": 322,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4961,8 +4961,8 @@
    "onde": "ponte_da_cruz",
    "prazo": 332,
    "frente": null,
-   "estado": "aberta",
-   "quem": null,
+   "estado": "tomada",
+   "quem": "eu_3",
    "desde": 321,
    "perto": true,
    "para": "eu_3",
@@ -4974,7 +4974,8 @@
    "n": 1,
    "paga": 8,
    "cat": 0,
-   "porque": "é promessa de Loueu, e promessa velha azeda"
+   "porque": "é promessa de Loueu, e promessa velha azeda",
+   "ev0": 25638
   },
   "m0123": {
    "onde": "ribeira_da_nevoa",
@@ -5032,161 +5033,92 @@
    "paga": 12,
    "cat": 0,
    "porque": "Vicente diz que já não é de ninguém daqui"
+  },
+  "m0126": {
+   "onde": "ribeira_do_lobo",
+   "prazo": 330,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 322,
+   "perto": true,
+   "para": "eu_3",
+   "de": "olimpia",
+   "tipo": "entrega",
+   "alvo": "madeira:0",
+   "n": 4,
+   "paga": 12,
+   "cat": 0,
+   "ermo": "penhascos_das_aguas",
+   "porque": "a ponte do riacho perdeu duas tábuas",
+   "colhe": true
+  },
+  "m0127": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "limpar",
+   "alvo": "cripta_dos_miraves",
+   "n": 1,
+   "paga": 120,
+   "prazo": 343,
+   "frente": "f03",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 323,
+   "cat": 0,
+   "nome_alvo": "os mortos da Cripta dos Miraves"
+  },
+  "m0128": {
+   "de": "nororado",
+   "onde": "castro_do_sal",
+   "tipo": "entrega",
+   "alvo": "comida",
+   "n": 1,
+   "paga": 10,
+   "prazo": 347,
+   "frente": "f09",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 323,
+   "cat": 0,
+   "nome_alvo": "a seca de Pedra Verde"
+  },
+  "m0129": {
+   "de": "vasco",
+   "onde": "pinhal_do_ferro",
+   "tipo": "caça",
+   "alvo": "javali",
+   "n": 3,
+   "paga": 16,
+   "prazo": 344,
+   "frente": null,
+   "estado": "tomada",
+   "quem": "nynena",
+   "desde": 323,
+   "cat": 0,
+   "ermo": "baldios_de_pinhal_do_ferro"
+  },
+  "m0130": {
+   "onde": "varzea_brava",
+   "prazo": 335,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 323,
+   "perto": true,
+   "para": "eu_3",
+   "de": "jorelada",
+   "tipo": "entrega",
+   "alvo": "madeira:0",
+   "n": 4,
+   "paga": 12,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "o telhado não aguenta outra chuva",
+   "colhe": true
   }
  },
  "noticias": {
-  "n00212": {
-   "dia": 232,
-   "onde": "pedra_verde",
-   "texto": "Celinia conta da história: no ano 873, morre Iranado (de uma flecha na estrada); Dalva assume a casa dos Terigar.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_verde": [
-     232,
-     0
-    ],
-    "ponte_da_cruz": [
-     233,
-     1
-    ],
-    "ribeira_do_lobo": [
-     233,
-     1
-    ],
-    "varzea_brava": [
-     233,
-     1
-    ],
-    "castro_do_sal": [
-     233,
-     1
-    ],
-    "ermida_verde": [
-     234,
-     2
-    ],
-    "souto_negro": [
-     234,
-     2
-    ],
-    "pinhal_do_ferro": [
-     234,
-     2
-    ],
-    "pedra_velha": [
-     234,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     234,
-     2
-    ],
-    "castro_branco": [
-     235,
-     3
-    ],
-    "castro_real": [
-     235,
-     3
-    ],
-    "varzea_da_nevoa": [
-     236,
-     4
-    ],
-    "coval_do_vento": [
-     236,
-     4
-    ],
-    "vale_do_corvo": [
-     237,
-     5
-    ],
-    "penha_das_rosas": [
-     237,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00213": {
-   "dia": 232,
-   "onde": "pedra_velha",
-   "texto": "Erado conta da história: no ano 1134, o que sobrou de Vale da Bruma, saqueada no ano 1134 na guerra do Sal de 1133, e nunca mais erguida.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_velha": [
-     232,
-     0
-    ],
-    "souto_negro": [
-     233,
-     1
-    ],
-    "castro_do_sal": [
-     233,
-     1
-    ],
-    "varzea_brava": [
-     233,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     233,
-     1
-    ],
-    "ponte_da_cruz": [
-     234,
-     2
-    ],
-    "pedra_verde": [
-     234,
-     2
-    ],
-    "castro_branco": [
-     234,
-     2
-    ],
-    "castro_real": [
-     234,
-     2
-    ],
-    "ermida_verde": [
-     235,
-     3
-    ],
-    "ribeira_do_lobo": [
-     235,
-     3
-    ],
-    "varzea_da_nevoa": [
-     235,
-     3
-    ],
-    "coval_do_vento": [
-     235,
-     3
-    ],
-    "pinhal_do_ferro": [
-     236,
-     4
-    ],
-    "vale_do_corvo": [
-     236,
-     4
-    ],
-    "penha_das_rosas": [
-     236,
-     4
-    ]
-   },
-   "janela": false
-  },
   "n00214": {
    "dia": 234,
    "onde": "pedra_velha",
@@ -10646,13 +10578,78 @@
     "pedra_verde": [
      322,
      2
+    ],
+    "ponte_da_cruz": [
+     323,
+     3
+    ],
+    "vale_do_corvo": [
+     323,
+     3
+    ],
+    "penha_das_rosas": [
+     323,
+     3
+    ],
+    "ribeira_do_lobo": [
+     323,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00288": {
+   "dia": 323,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 1146, morre Rodrigo (de uma flecha na estrada); Ferelino assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     323,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00289": {
+   "dia": 323,
+   "onde": "souto_negro",
+   "texto": "Vicente conta da história: no ano 462, Alba faz forjar a Lança da Promessa (Épica).",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "souto_negro": [
+     323,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00290": {
+   "dia": 323,
+   "onde": "vale_do_corvo",
+   "texto": "O metal some das lojas em Vale do Corvo",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f06"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     323,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 46,
+  "semana": 47,
   "lista": [
    [
     "drastum",
@@ -11035,11 +11032,39 @@
       "que": "fera"
      }
     ]
+   },
+   "i0771": {
+    "dia": 323,
+    "onde": "pedra_velha",
+    "como": "comprada",
+    "quem": "sebastiao",
+    "contra": [
+     "lobo",
+     1
+    ],
+    "antes": 0.204,
+    "depois": 0.499,
+    "pagou": "orlando"
+   },
+   "i0742": {
+    "dia": 323,
+    "onde": "vale_do_corvo",
+    "como": "comprada",
+    "quem": "herorino",
+    "contra": [
+     "lobo",
+     1
+    ],
+    "antes": 0.239,
+    "depois": 0.551,
+    "pagou": "gilela"
    }
   },
   "lamina_conta": {
    "fera_brites": 320,
-   "fera_veseleu": 321
+   "fera_veseleu": 321,
+   "senhor_orlando": 323,
+   "senhor_gilela": 323
   }
  },
  "feitos": {
@@ -11077,7 +11102,8 @@
     "ernesto": 4,
     "aerion": 4,
     "drastum": 9,
-    "nynena": 8
+    "nynena": 8,
+    "eu_3": 2
    },
    "lider": "drastum",
    "desde": 274
