@@ -4,7 +4,7 @@ o mercador que quer escolta, o senhor contra a frente, a guilda contra a masmorr
 A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela. Quem toma e não cumpre perde fama, e quem pediu lembra.
 
   python3 missoes.py ver                  o quadro do lugar do personagem e as missões que ele tomou
-  python3 missoes.py toma MID             toma a missão (só no lugar do quadro dela)
+  python3 missoes.py toma MID [mesmo]     toma a missão (só no lugar do quadro dela); a que já não cabe no prazo é recusada, com a conta (com `mesmo`, vai assim)
   python3 missoes.py entrega MID          confere e cumpre: a entrega sai da carga; a caça, a limpeza, a morte e a escolta se conferem pelo que aconteceu; a paga sai da bolsa de quem pediu
   python3 missoes.py larga MID            larga a missão tomada (perde fama; quem pediu lembra)
 Tipos: caça (matar N de uma espécie num ermo) · entrega (levar N de um bem a quem pediu) · limpar (a masmorra, até o chefe) · matar (o dono da frente, ou o chefe)
@@ -200,11 +200,28 @@ def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None, diz=None):
 def texto_curto(E, m): return texto(E, m).split(',')[0].replace(' (a da loja não serve)', '')      # (a conferência) o aviso é do quadro, não da lembrança
 
 
-def toma(E, pid, mid):
+def _sem_tempo(E, m, lid):
+    """(o jogador de ofício) a missão que já não dá para cumprir no prazo, indo agora e acertando tudo: a frase, ou ''. A erva do último dia, a dois blocos dali, se tomava, falhava na volta e custava fama"""
+    if not m.get('perto'): return ''
+    import caca, regiao, math, tabelas_caca as K
+    if m.get('leva'):
+        q = E['gente'].get(m['de']) or {}; cam = regiao.caminho(E, lid, q['lugar']) if q.get('lugar') in E['lugares'] and q['lugar'] != lid else None
+        if not cam: return ''
+        pede = sum(E['lugares'][e]['longe'] for e, _ in cam); qual = f"{estado.tantos(pede, 'bloco')} de estrada"
+    elif m.get('ermo') in E['lugares']:
+        d = caca.longe(E, m['ermo']); k = math.ceil(m['n'] / K.COLETA[M.le_materia(m['alvo'])[0]]['rende']) if m['tipo'] == 'entrega' and M.le_materia(m['alvo'])[0] in K.COLETA else 1
+        pede = 2 * d + k; qual = f"{estado.tantos(d, 'bloco')} de ida, {k} lá e {d} de volta"
+    else: return ''
+    resta = m['prazo'] * M.BLOCOS_DIA - estado.agora(E) - 1
+    return '' if pede <= resta else f"não dá mais tempo: o prazo é o fim do Dia {m['prazo']}, e ela pede pelo menos {qual}, saindo agora. Tomar e falhar custa fama. Nada mudou."
+
+
+def toma(E, pid, mid, mesmo=False):
     p = estado.presente(E, pid, 'tomar missão')
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}" (`missoes.py ver`)')
     if m['estado'] != 'aberta': sys.exit(f'a missão {mid} não está aberta ({m["estado"]})')
     if m['onde'] != p['lugar'] and not __import__('porta').tambem(E, m, p['lugar']): sys.exit(f"a missão {mid} está no quadro {estado.de(E, m['onde'])}: só se toma lá")      # (a equipe, porta) a do mato encostado aqui toma-se aqui
+    if not mesmo and (x := _sem_tempo(E, m, p['lugar'])): sys.exit(x + f" Para tomar assim mesmo (quem tem com que encurtar o caminho): `missoes.py toma {mid} mesmo`.")
     estado.aplica(E, 'missao', [['mundo', 'missoes', mid, 'estado', 'poe', 'tomada'], ['mundo', 'missoes', mid, 'quem', 'poe', pid], ['mundo', 'missoes', mid, 'ev0', 'poe', E['relogio']['eventos']]],
                   onde=p['lugar'], quem=[pid], texto=f"{p['nome']} toma a missão {mid}: {texto(E, m)}")
     return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga: {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']}{__import__('porta').como(E, m)}." + (' ' + __import__('porta').aviso(E, pid, m['alvo'], m) if m.get('briga') or m.get('leva') else '')      # (a equipe, porta) a conta da briga, antes de sair
@@ -293,5 +310,6 @@ if __name__ == '__main__':
     if a[0] == 'ver':
         print('\n'.join(mesa(E)) or 'nada no quadro daqui, e nenhuma missão tomada.')
     else:
+        mesmo = a[0] == 'toma' and a[2:] == ['mesmo']; a = a[:2] if mesmo else a
         if len(a) != 2: sys.exit(f'use: `missoes.py {a[0]} MID`')
-        print({'toma': toma, 'entrega': entrega, 'larga': larga}[a[0]](E, pid, a[1])); estado.grava(E)
+        print({'toma': lambda *x: toma(*x, mesmo=mesmo), 'entrega': entrega, 'larga': larga}[a[0]](E, pid, a[1])); estado.grava(E)

@@ -2771,7 +2771,7 @@ goblin ali" (o chefe não precisa morrer: sem cabeças na toca, ele cai ou foge 
 da espécie desde que tomou, ou estava no evento em que o chefe ou as cabeças da toca caíram. O rival não a toma (a conta dele não tem a toca como alvo: medido, com o rival tomando-a,
 uma frente a mais do Dia 1 era barrada em todo ano, e o banco do ano, o AN6, saía da faixa).
 Tomar só se toma no quadro (o do lugar, ou o de uma vila encostada no mato da missão: 44.2; `missoes.py toma MID`); cumprida (`missoes.py entrega MID`), a paga sai da bolsa de quem pediu, a fama sobe e quem pediu lembra (+3).
-A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela; cumprida com a frente no zero, a barra. Quem toma e não cumpre no prazo perde 1 de fama, e quem pediu lembra (−2).
+A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela; cumprida com a frente no zero, a barra. Quem toma e não cumpre no prazo perde 1 de fama, e quem pediu lembra (−2). A que já não cabe no prazo, indo na hora, o `toma` recusa e diz a conta (`toma MID mesmo` vai assim).
 
 ## 24. A corrida: os rivais, o ranking, o torneio, o leilão (etapa final)
 
@@ -5690,7 +5690,7 @@ python3 desafeto.py ver | mestre                     quem lhe quer mal · SÓ O 
 python3 caminho.py [ver] | mostra | prova            a missão da classe: os três elos · o trabalho diante do mestre · a prova de ofício (46.3)
 python3 noticias.py ver [LUGAR] | todas (SÓ O MESTRE)
 python3 caixa.py ver | responde XID LETRA | pergunta XID
-python3 missoes.py ver | toma MID | entrega MID | larga MID
+python3 missoes.py ver | toma MID [mesmo] | entrega MID | larga MID
 python3 frentes.py ver | investigar FID | mestre (SÓ O MESTRE)
 python3 rivais.py ranking | ver PID | leilao | lance ITEM PRATA | mestre (SÓ O MESTRE)
 python3 diretor.py pauta (SÓ O MESTRE) · python3 historia.py SEMENTE (só olha) · python3 nomes.py gente POVO N · python3 conta.py afina | confere
