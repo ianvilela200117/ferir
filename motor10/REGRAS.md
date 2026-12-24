@@ -4812,7 +4812,7 @@ A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na
 
 40.9 **A magia no mundo.**
 - **Na rua, agora:** onde há quem saiba, a MESA mostra numa linha uma ou duas pessoas dali fazendo o que **sabem de verdade** ("Tomásia acende os lampiões da rua com o dedo"). De noite, a rua não mostra nada.
-- **De quem se aprende:** quem o sabe; o escrito; o santuário (a fé; o grau 4, só o da capital); o ermo do laço (o verde; o grau 4, só com a fartura em 90% ou mais). Nenhum feitiço novo fica sem quem o ensine: o que nenhuma pessoa viva sabe dorme num escrito, no fundo de uma masmorra (`leva_magia.py ver` diz onde: SÓ O MESTRE). O feitiço do arcano ou do pacto que uma pessoa só sabe pode se perder com ela.
+- **De quem se aprende:** quem o sabe; o escrito; o santuário (a fé; o grau 4, só o da capital); o ermo do laço (o verde; o grau 4, só com a fartura em 90% ou mais). Nenhum feitiço novo fica sem quem o ensine: o que nenhuma pessoa viva sabe dorme num escrito, no fundo de uma masmorra (`leva_magia.py ver` diz onde: SÓ O MESTRE). Dos feitiços velhos também: na entrada, o que ninguém ensina (nem pessoa, nem escrito, nem santuário, nem ermo) passa a quem tem mais mão naquela tradição; no save que já entrou, `leva_magia.py orfaos` faz o mesmo, num evento, e recusa se não há órfão. O feitiço do arcano ou do pacto que uma pessoa só sabe pode se perder com ela.
 - **Os escritos no tesouro:** 15 em 100 das peças de um tesouro novo são um escrito, no lugar da peça (e não a mais), com um ou dois feitiços de uma tradição.
 - **O feitiço que alguém inventou** só se aprende dele, ou de um escrito dele.
 

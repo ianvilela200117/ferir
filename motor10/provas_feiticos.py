@@ -1006,6 +1006,12 @@ def fe11(n):
     q['feiticos'] = [f for f in q['feiticos'] if f != 'quebrar-maldição']; q['maestria']['fé'] = 4; Q['o rito: a mão de Treinado, sem o feitiço, não'] = bool(MM.pode_quebrar(E, q))
     q['maestria']['fé'] = 6; Q['a de Mestre, num santuário, sim'] = MM.pode_quebrar(E, q) is None; Q['e a maldição lida diz o nome e a ordem'] = f'quem={cl}`' in MM.quem_quebra(E, pid)
     s0 = E['lugares'][lid].pop('santuario'); Q['fora do santuário, não'] = bool(MM.pode_quebrar(E, q)); E['lugares'][lid]['santuario'] = s0
+    # (o jogador de magia) nenhum feitiço dos graus 1 a 4 sem quem o ensine
+    for sd in (1, 2, 3):
+        E = quieto(mundo, sd) if sd > 1 else E; Q[f'mundo {sd}: nenhum feitiço de grau 1 a 4 sem quem o ensine'] = not LM._orfaos(E)
+    for q in E['gente'].values(): q['feiticos'] = [f for f in q.get('feiticos') or [] if f != 'bola-de-fogo']
+    for k in [k for k, i in E['itens']['itens'].items() if 'bola-de-fogo' in (i.get('feiticos') or [])]: E['itens']['itens'][k]['feiticos'] = ['luz']
+    Q['o órfão se vê'] = LM._orfaos(E) == ['bola-de-fogo']; quieto(LM.orfaos, E); Q['e o comando lhe dá quem o ensine, uma vez'] = not LM._orfaos(E) and 'nenhum feitiço está sem' in (recusa(lambda: LM.orfaos(E)) or '')
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 
