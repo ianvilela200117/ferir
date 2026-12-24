@@ -329,7 +329,9 @@ def pedido(E, codigos='', op=None):
       · se a build respondida era de outro berço (a letra da build é a das três do berço escolhido).
     Quem não é humano e respondeu a 5: a resposta fica de lado, e o aviso o diz. O que valeu por cima do caderno entra nele: a MESA e o RETOMAR dizem o que nasceu, e não a resposta
     desfeita. Devolve (dict(povo, berco, inclinacao, inclinacao2, build), os avisos)"""
-    _pode_nascer(E); op = op or {}; d, fonte, ruins = _lido(E, codigos); avisos = []; t = E['turno']
+    _pode_nascer(E); op = op or {}
+    if (op.get('nome') or '').strip(): nome_serve(E, ' '.join(op['nome'].split()))      # (o jogador de ofício) aqui, na porta do jogador: as provas põem o nome que querem nos mundos delas
+    d, fonte, ruins = _lido(E, codigos); avisos = []; t = E['turno']
     for c in ('povo', 'inclinacao', 'build'):
         if op.get(c): d[c] = op[c].strip(); fonte[c] = 'extenso'; ruins.pop(c, None)
     if op.get('berco'): d['berco'] = _berco_letra(E, op['berco']); fonte['berco'] = 'extenso'; ruins.pop('berco', None)
@@ -386,7 +388,6 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None, veio=N
     if inclinacao2 is not None and (povo != 'humano' or inclinacao2 not in TT.CAMINHOS or inclinacao2 == inclinacao): sys.exit('a segunda inclinação é só do humano, e é outro caminho')
     if not nome or not nome.strip(): sys.exit('o personagem tem nome: `nome=NOME`')
     nome = ' '.join(nome.split())                           # o nome entra aparado (o espaço a mais ia parar no nome das peças: "Martelo de   Borin ")
-    nome_serve(E, nome)
     bs = bercos(E)
     if not isinstance(berco, int) or not 0 <= berco < len(bs): sys.exit(f'não há esse berço: os de hoje vão de a a {LETRAS[len(bs) - 1]} (`cria.py ofertas curto`)')
     b = bs[berco]; fora = b['molde'] in R.BERCO_FORA; papel, _, _, at0, _, grau, _, _, _, laco, _ = R.BERCOS[b['molde']]

@@ -59,7 +59,7 @@ N.4 **ESTRANHO NÃO VAI DE GRAÇA.** No mundo novo, quem o personagem leva ao er
 O comando recusa antes de sair, e diz o preço. **Na estrada (`viagem.py`) nada muda:** a caravana e a escolta de missão seguem como eram. Na vila de teste, que não tem opinião nem laço, a regra não vale.
 - O contratado **luta junto**, passa os mesmos blocos e tem parte no despojo do que ajudou a matar (9.10). A diária compra o risco dele, não a parte dele.
 
-N.5 **QUEM TIRA PODE SER OUTRO** (`caca.py coletar BEM ERMO blocos=4 tira=ID com=ID`). O `tira=` é o coletor: **a trava da mão, o atributo, o dado, o achado da sorte e o treino são dele; a carga é de quem comanda.** Vai junto sem precisar do `com=`; no `com=` vai a escolta.
+N.5 **QUEM TIRA PODE SER OUTRO** (`caca.py coletar BEM ERMO blocos=4 tira=ID com=ID`). O `tira=` é o coletor: **a trava da mão, o atributo, o dado, o achado da sorte e o treino são dele; a carga é de quem comanda.** Vai junto sem precisar do `com=`; no `com=` vai a escolta. Saiu a última unidade com blocos por fazer: a saída para e pergunta (`segue` ou `volta`).
 Serve também para os seus (o irmão que tem mão tira por você, sem soldo). Se o coletor morre lá fora, quem comanda segue tirando, se tem mão; se não tem, volta-se.
 
 N.6 **O risco, medido.** Na cópia do save, o recém-nascido que sai de Castro Branco para as Grutas do Vento por um dia inteiro (1 bloco de ida, 4 de coleta, 1 de volta), em 200 idas:

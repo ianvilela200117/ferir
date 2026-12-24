@@ -1292,7 +1292,7 @@ Com o veio cheio: **Comum 23, Incomum 32, Rara 52**, e mais 20 a cada categoria 
 | Rara | Treinado (160 blocos) |
 
 - **A borda só dá matéria Comum.** A Incomum e a Rara só há do interior para cima (9.15).
-- **Nunca se tira mais do que há:** o que acabou, acabou. O que se tira sai do `coleta` do ermo e entra na carga **no mesmo evento**.
+- **Nunca se tira mais do que há:** o que acabou, acabou. O que se tira sai do `coleta` do ermo e entra na carga **no mesmo evento**. Saiu a última com blocos ainda por fazer: a saída para e pergunta (`segue` ou `volta`); nenhum bloco se gasta no vazio sem você querer.
 - Em todo bloco de coleta o acaso rola (9.5): quem corta lenha não está olhando o mato.
 
 Quanto se acerta por bloco, com o veio cheio (a conta exata do dado; entre parênteses, a de antes). A trava da mão segue: a Incomum pede Iniciante, a Rara pede Treinado.
