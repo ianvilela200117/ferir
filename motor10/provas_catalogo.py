@@ -22,6 +22,7 @@ CT18 AS ÚNICAS QUE SE SENTEM: os números que mudaram, o lobo que joga sozinho,
 HB17 NENHUMA MUDA: cada chave do catálogo tem quem a leia (LEITOR) e, na cena mínima, com e sem ela, o número muda.
 HB18 NENHUM GRAU MUDO: cada habilidade, em cada degrau, muda um número, e a tela da subida o diz.
 CT19 A TELA NÃO MENTE: o `habilidade.py ver` de cada uma, a medida que não cai, o nome sem acento, o preço da única dito uma vez, o plural, e o selo e o cruzamento que avisam como os outros nós.
+CT20 QUEM DIZ "DE UM MESTRE" TEM MESTRE: cada técnica de antes que promete mestre tem quem a ensine, no mundo novo e no save que recebe a entrada.
 
 Uso: python3 provas_catalogo.py [N] [so=CT1,HB17,...]
 """
@@ -836,7 +837,26 @@ def hb18(n):
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'} · frases da oferta sem o número que prometem: {vazias or 'nenhuma'}", not mudos and not calados and not vazias)
 
 
-PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, CT16=ct16, CT17=ct17, CT18=ct18, CT19=ct19, HB17=hb17, HB18=hb18)
+def ct20(n):
+    """(a conferência) a técnica de antes cuja tela diz "de um mestre" tem mestre: no mundo novo e no save que recebe a entrada"""
+    import etapa310, gera, mestres, mercado
+    R = {}; mau = []; um = []
+    for s in (3, 7, 11):
+        E, _ = quieto(gera.mundo, s); R[f'o mundo {s} já nasce com eles, e inteiro'] = mestres.vale(E) and not estado.valida(E)
+        q = {k: len(mestres.ensinam(E, k)) for k in mestres.antigas()}; mau += [f'{k} (mundo {s})' for k, v in q.items() if not v]; um += [k for k, v in q.items() if v == 1]
+    R[f"das {len(q)} técnicas, em três mundos, nenhuma sem quem a ensine" + (f': {mau[:6]}' if mau else '')] = not mau
+    A = copy.deepcopy(E); A['mundo']['oculto'].pop(mestres.MARCO)
+    for i, p in A['gente'].items():
+        for k, r in list((p.get('habilidades') or {}).items()):
+            if k in mestres.antigas() and isinstance(r, dict) and r.get('origem') == 'mestre' and not p.get('jogador'): p['habilidades'].pop(k)
+    hb = {i: set(p.get('habilidades') or {}) for i, p in A['gente'].items()}; p0 = mercado.prata_do_mundo(A); ev = etapa310.das_frentes(A, lambda t, ef, x, l=None: estado.aplica(A, t, ef, onde=l, texto=x))
+    ganho = [len(set(p.get('habilidades') or {}) - hb[i]) for i, p in A['gente'].items() if i in hb]
+    R['no save, entra sozinha, uma vez, sem prata nova, e cada pessoa ganha uma no máximo, sem perder nada'] = ev == {'mestres': 2} and mercado.prata_do_mundo(A) == p0 and not estado.valida(A) and max(ganho) == 1 and all(h <= set(A['gente'][i].get('habilidades') or {}) for i, h in hb.items()) and all(mestres.ensinam(A, k) for k in mestres.antigas())
+    R['a segunda vez recusa'] = 'não roda duas vezes' in (recusa(mestres.efeitos_entrada, A) or '')
+    return ('CT20 QUEM DIZ "DE UM MESTRE" TEM MESTRE', f"{len(q)} técnicas de antes (com um mestre só em algum mundo: {len(set(um))}) · " + ' · '.join(('' if v else 'ERRADO: ') + k for k, v in R.items()), all(R.values()))
+
+
+PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, CT16=ct16, CT17=ct17, CT18=ct18, CT19=ct19, CT20=ct20, HB17=hb17, HB18=hb18)
 
 
 def mede_romper(n):
