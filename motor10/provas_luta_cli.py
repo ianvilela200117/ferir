@@ -440,7 +440,7 @@ def lc6(n):
     S, f = _cena('vento_na_cara', ermo=None); caso('o Vento na Cara fora do ermo: a tabela diz "não agora" e o quadro diz "(armada)"', 'não agora: Vento na Cara' in _tabela(S) and '(armada)' not in quadro(S), quadro(S)[-60:])
     # (4) A LINHA DIZ AS PENAS DO USO (o acerto, o dano e a Defesa que ele tira do próprio dono); e o −2 da linha do Quebra-Dedo é o −2 do golpe
     for k, tem, nao in (('quebra_dedo', ('−2 no acerto', '75% do dano'), ()), ('duas_na_corda', ('−3 no acerto', '50% do dano'), ()), ('convite', (f"−{-U.HABS['convite']['numeros']['recebida']['defesa']} na Defesa",), ()), ('sangue_nos_olhos', ('85% do dano',), ()), ('ultima_martelada', ('−2 no acerto',), ()), ('salto_da_vara', (), ('% do dano',))):
-        l = _linha_da(_cena(k)[0], k); pr = l.rpartition(' · ')[2]; caso(f'a linha de `{k}` não diz o preço inteiro ({", ".join(tem)})', l and all(x in pr for x in tem), pr); caso(f'a linha de `{k}` diz "{"".join(nao)}"', not any(x in pr for x in nao), pr)
+        l = _linha_da(_cena(k)[0], k); pr = l.rpartition(' · ')[2]; caso(f'a linha de `{k}` não diz o preço inteiro ({", ".join(tem)})', l and all(x in l for x in tem), l); caso(f'a linha de `{k}` diz "{"".join(nao)}"', not any(x in pr for x in nao), pr)
     viu = 0
     for s in range(1, m + 1):
         A, _ = _cena('quebra_dedo', 0, s); _manda(A, 'atacar Outro1'); luta.rodada(A); B, _ = _cena('quebra_dedo', 0, s); _manda(B, 'fazer dedo em Outro1'); luta.rodada(B); par = _par(A, B, 'QUEBRA-DEDO')

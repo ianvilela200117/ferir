@@ -73,7 +73,7 @@ ARVORES = {
       N('peso_mao', 'a Mão Pesada', M('acerto', 1)), N('peso_trunfos', 'os Trunfos', H('trunfos'))),
     R('a Bigorna', N('peso_bigorna', 'a Guarda de Bigorna', H('bigorna')), N('peso_teima', 'a Teima', H('teima')), N('peso_calejo', 'o Calejo', M('pv', .06)),
       N('peso_chao', 'o Chão Firme', M('defesa', 1)), N('peso_brado', 'o Brado de Guerra', H('brado')))],
-    selo=N('peso_selo', 'o Martelo que Decide', M('dano', .06), M('acerto', 1), M('pv', .04))),
+    selo=N('peso_selo', 'o Martelo que Decide', M('dano', .03), M('acerto', 1), M('pv', .02))),      # (o conferente do catálogo) eram +6% e +4%: com 46.000 lutas a árvore cheia do Peso segurava a arma uma categoria acima em 54,8% (a AR3 pede 55)
  'tiro': dict(nome='o Tiro', ramos=[
     R('a Mira', N('tiro_mira', 'a Mira Firme', H('mira_firme')), N('tiro_olho', 'o Olho Certo', M('acerto', 1)), N('tiro_ponta', 'a Ponta Funda', M('dano', .07)),
       N('tiro_primeiro', 'o Primeiro Tiro', M('ini', 3)), N('tiro_trunfos', 'os Trunfos', H('trunfos'))),      # (a equipe, acertos) o dano .08 → .07 e a iniciativa 4 → 3: a iniciativa das árvores de arma não valia, e quando passou a valer a Mira encostou no teto da AR1 (+29,2 a +30,2)

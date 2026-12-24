@@ -97,7 +97,7 @@ FIO_MAIS = 2                 # o Fio da Conversa: +2 no próximo pedido por fio;
 FIO_DEGRAU = 3
 MALHO_PRUMO = 2              # o Malho Quente: a obra que fecha quente ganha prumo igual a metade do calor
 MALHO_CANSA_A_CADA = 2
-CORRENTE_CONJ = 1            # A Corrente: cada feitiço seguido dá +1 na Conjuração (no teto de +8) e +5% de dano de feitiço (TÉCNICA)
+CORRENTE_CONJ = 1            # A Corrente: cada feitiço seguido dá +1 na Conjuração (no teto de +8) e +5% de dano de feitiço
 CORRENTE_DANO = 0.05
 TRUNFO_CONDICOES = ('carga', 'pernas', 'abalado', 'metade')      # a condição do trunfo: carga>=N (a barra de cabeça do alvo), pernas>=N, abalado, metade (abaixo de metade do PV)
 TRUNFO_USOS = ('dano', 'rasteira', 'corte', 'tranco', 'ameaca', 'nao')
@@ -167,7 +167,7 @@ HABILIDADES = {
                        faz='1 ação mirando: o próximo tiro tem acerto a mais; do Perito, mirar a fresta pede −5, não −8'),
     'golpe_voto': dict(nome='o Golpe de Voto', campo='batalhar', tipo='ativa', ritmo='mao', custo='2 de Mana (fé), um por rodada', caminho='fé', teto='normal', origens=('C',), armas=None, ordem=None,
                        g=dict(dano=(0.10, 0.15, 0.20, 0.20, 0.25, 0.30), mana=(2,) * 6, dobro=(False,) * 3 + (True,) * 3), medido=None, mede='c', cena='o clérigo de maça contra o igual (e contra o maldito)',
-                       faz='depois do acerto, dano a mais (TÉCNICA); o dobro contra o maldito, do Perito em diante (a força forte abre no Perito: DESENHO 12.4)'),
+                       faz='depois do acerto, dano a mais; do Perito em diante, o dobro contra o maldito'),
     'rito_veia': dict(nome='o Rito de Veia', campo='batalhar', tipo='acesa', ritmo='luta', custo='1 ação e 1d6 de PV que nada reduz (no Grão-Mestre, 1d4); a cura de magia na cena vale metade', caminho='pacto', teto='forte',
                       origens=('C',), armas=None, ordem='rito', g=dict(dado=(4, 4, 6, 6, 8, 8), turnos=(1, 2, 2, 3, 3, 3), custo=(6, 6, 6, 6, 6, 4)), medido=(1.5, 7.1, 11.5, 16.7, 20.2, 20.1), mede='m', cena='duelo de espada',
                       faz='por N turnos (o de abrir é o primeiro), +1 dado em cada golpe e feitiço (o dado somado: não dobra no crítico)'),      # (DESENHO 12.4: o turno de abrir conta; contar os N depois dele mediu +6,7 · +11,7 · +16,4 · +18,3 · +23,7 · +24,2, fora da faixa em cinco graus)
@@ -269,7 +269,7 @@ HABILIDADES = {
     # ---- LANÇAR ----
     'corrente': dict(nome='a Corrente', campo='lançar', tipo='passiva', ritmo='cena', custo='golpear, andar ou ser atordoado zera', caminho='magia', teto='forte', origens=('C', 'Me', 'Lv'), armas=None, ordem=None,
                      g=dict(pilha=(1, 3, 3, 4, 5, 6)), medido=None, mede='d', cena='mago contra mago',      # (fase 5b) o grau 0 de 2 para 1: com o escudo do robô no duelo (R4), media +8,6 (teto 5)
-                     faz='cada feitiço seguido dá +1 na Conjuração (no teto de +8) e +5% de dano de feitiço (TÉCNICA)'),
+                     faz='cada feitiço seguido dá +1 na Conjuração (no teto de +8) e +5% de dano de feitiço'),
     'mao_rito': dict(nome='a Mão no Rito', campo='lançar', tipo='passiva', ritmo='mao', custo='—', caminho='magia', teto='normal', origens=('C', 'Me'), armas=None, ordem=None,
                      g=dict(devolve=(True, True, False, False, True, True), cedo=(0, 0, 1, 1, 1, 1)), medido=None, mede='d', cena='mago contra mago',
                      faz='I·Ap: o feitiço longo que se perde devolve metade da Mana; Ad·P: o longo sai uma rodada mais cedo, uma vez por luta; M·GM: as duas coisas (o "sempre" do contrato media +25: DESENHO 12.4)'),
@@ -422,12 +422,30 @@ FALA = ('fio_conversa', 'lingua', 'palavra_firme', 'voz_praca', 'avaliador', 'am
 TRABALHO = ('malho_quente', 'paciencia', 'tempera_certa', 'brio', 'reparo', 'ajuste_fino')
 
 
+def medida(v):
+    """(o conferente do catálogo) a medida dos seis graus como a tela a diz. Nenhuma técnica piora de um grau ao outro, e a medida (1.500 lutas por grau, mais ou menos 1,5) caía por acaso: o Gancho dizia
+    +10,5 no Adepto e +6,2 no Mestre, e lia-se que piorava. Os vizinhos que descem viram a média deles (com 1.000 lutas de mesma semente, o Gancho deu +8,7 nos três)"""
+    g = []
+    for x in v:
+        g.append([x, 1])
+        while len(g) > 1 and g[-2][0] > g[-1][0]: (a, n), (b, m) = g[-2:]; g[-2:] = [[(a * n + b * m) / (n + m), n + m]]
+    return [x for x, n in g for _ in range(n)]
+
+
+def medida_diz(h):
+    """a linha da medida no `habilidade.py ver`, ou nada (a que não se mede em luta)"""
+    return [f"  a medida ({h['cena']}; a vitória a mais, em pontos, mais ou menos 1,5): " + ' · '.join(f"{CURTO[i]} {x:+.1f}".replace('.', ',').replace('-', '−') for i, x in enumerate(medida(h['medido'])))] if h.get('medido') else []
+
+
+def _liso(s): U = __import__('unicodedata'); return ''.join(c for c in U.normalize('NFD', s.lower()) if U.category(c) != 'Mn')
 def chave(k):
     """a chave do catálogo pelo nome ou apelido (sem acento, com espaço), ou None"""
     if not isinstance(k, str): return None
     k0 = k.strip().lower()
     if k0 in HABILIDADES: return k0
-    return APELIDOS.get(k0) or next((x for x, h in HABILIDADES.items() if h['nome'].lower().split(' ', 1)[-1] == k0 or h['nome'].lower() == k0), None)
+    r = APELIDOS.get(k0) or next((x for x, h in HABILIDADES.items() if h['nome'].lower().split(' ', 1)[-1] == k0 or h['nome'].lower() == k0), None)
+    if r: return r
+    k1 = _liso(k0); return next((x for x, h in HABILIDADES.items() if k1 in (_liso(h['nome']), _liso(h['nome'].split(' ', 1)[-1]))), None)      # (o conferente do catálogo) o nome inteiro sem acento, com o artigo ou sem ele ("a tempera certa", "mao que estanca"): era "desconhecida"
 
 
 def num(k, campo, g):

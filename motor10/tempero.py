@@ -74,6 +74,8 @@ def ver(E, pid):
     import magia_mundo as MM
     p = E['gente'][pid]; P = pode(E, pid); n = len(meus(E, pid)); L = [f"{p['nome']}, OS FEITIÇOS DO SEU JEITO: {n or 'nenhum'} feito{'s' if n > 1 else ''}, cabem {cabem(p, p.get('tradicao') or 'arcano')} (a mão de {T.MAESTRIAS[TF.TEMPERO['mao'][1]]} abre a porta; sobe com ela)."]
     if not P: return L[0] + f" Hoje, nenhum: pede a mão de {T.MAESTRIAS[4]} na tradição (graus 1 e 2), {T.MAESTRIAS[6]} (grau 3) ou {T.MAESTRIAS[8]} (grau 4)."
+    for k in meus(E, pid):                                  # (a conferência) a lista dizia "1 feito" e não dizia qual nem o que ele faz
+        x = T.FEITICOS.get(k) or {}; r = E['mundo']['oculto']['feitiço/' + k]; L.append(f"- FEITO: {T.nome_feitico(k)} (de {T.nome_feitico(r['base'])}): {TF.GANHOS[r['ganho']]['diz']}; {TF.PERDAS[r['perda']]['diz']}. {x.get('mana')} de Mana" + (f", {TM.FEITICOS[k]['alc']} casas" if TM.FEITICOS[k].get('alc') else ''))
     if a_meio(p): m = a_meio(p); L.append(f"A MEIO: {_qual(m)}, de {T.nome_feitico(m['base'])} ({m['feitos']} de {_pede(E, pid, m['base'])[0]} blocos): `tempero.py segue`.")
     for f, g, q in P: b, c = _pede(E, pid, f); L.append(f"- {T.nome_feitico(f)} (grau {T.FEITICOS[f]['grau']}): {b} blocos de estudo, e o dado contra {c}: passa {round(100 * chance(E, pid, f))}%, hoje · ganho: {', '.join(g)} · perda: {', '.join(q)}")
     L.append('O dado rola uma vez, no fim do estudo. Se falha, o feitiço estoura na mão: uma ferida leve no braço, e metade do estudo se perde.')

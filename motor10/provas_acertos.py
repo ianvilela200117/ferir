@@ -130,7 +130,7 @@ def ac1():
                     if tem is not None and y.get('marcas') != quer: perdido.append(f"{k}: {h} com {H.MARCAS[tem]} marcas ficou com {y.get('marcas')} (devia ter {quer})")
                     e = estado._hab_reg_erro(E['gente'][pid], h, y)
                     if e: torto.append(f'{k}: {e}')
-                    if tem is None and negado and (y['grau'] != min(g, 2) or (g > 2) != (f"nasce {H.GRAUS[2]}, e não {H.GRAUS[g]}" in diz)): calada.append(f"{k}: {h} nasceu {H.GRAUS[y['grau']]} (o nó dá {H.GRAUS[g]}), e a árvore diz {diz!r}")
+                    if tem is None and negado and (y['grau'] != min(g, 2) or (g > 2) != (f"nasce {H.GRAUS[2]}, e não {H.GRAUS[g]}" in diz.replace('nascem ', 'nasce '))): calada.append(f"{k}: {h} nasceu {H.GRAUS[y['grau']]} (o nó dá {H.GRAUS[g]}), e a árvore diz {diz!r}")
     R[f"o nó da habilidade que a pessoa já tem sobe um grau dela, ou soma as marcas dele ({n2} compras)" + (': ' + '; '.join(perdido[:4]) if perdido else '')] = not perdido
     R["o talento que tranca recebe o nó até onde pode, e o save fica direito" + (': ' + '; '.join(torto[:4]) if torto else '')] = not torto
     R['e a árvore diz isso antes do ponto' + (': ' + '; '.join(calada[:3]) if calada else '')] = not calada
@@ -897,8 +897,22 @@ def _longe(m, i):
     return S
 
 
+def ac_paga():
+    """o pedido da caixa muda a paga uma vez e o prazo uma vez: antes, cada conversa ganha subia mais"""
+    import caixa, fala
+    E, pid = mundo(); de = next(i for i, x in E['gente'].items() if i != pid and x['estado'] == 'vivo' and x['lugar'] == E['gente'][pid]['lugar'])
+    xid = caixa.nova(E, de, 'levar um recado', E['relogio']['dia'] + 5, dict(a='leva', b='não'), dict(a=[['pessoa', de, 'moedas', 'soma', -20], ['pessoa', pid, 'moedas', 'soma', 20]]), 'b')
+    paga = lambda: E['mundo']['caixa'][xid]['efeitos']['a'][1][4]; R = {}
+    for o, d in (('paga', 'grande'), ('prazo', None)):
+        _, _, _, ef = fala._caixa_pedido(E, pid, xid, o, d); estado.aplica(E, 'fala', ef, texto='a prova: a conversa ganha')
+        try: fala._caixa_pedido(E, pid, xid, o, d); R[o] = 'mudou outra vez'
+        except SystemExit as e: R[o] = str(e)
+    bom = paga() == 30 and all('já mudou uma vez' in x for x in R.values()) and not estado.valida(E)
+    return 'AC14 O PEDIDO SE NEGOCIA UMA VEZ: a paga e o prazo do pedido da caixa mudam uma vez cada (a paga subia a cada conversa ganha)', f"a paga de 20 foi a {paga()} e parou; {R['paga']}", bom
+
+
 PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11, ac12)
-PROVAS += (ac13,)
+PROVAS += (ac13, ac_paga)
 
 
 def main(N=60, so=None):

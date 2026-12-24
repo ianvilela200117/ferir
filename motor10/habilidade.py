@@ -1109,7 +1109,7 @@ ARTE_CAMPO_DIZ.update(cega='golpeia pior no turno seguinte', quebra='quanto prot
 
 
 def _ver_arte(k):
-    if not H.ARTES[k].get('arvore'): return __import__('catalogo').ver_romper(k)      # (a equipe, catálogo) a Arte que não é de árvore nenhuma
+    if k == 'romper_linha': return __import__('catalogo').ver_romper(k)      # (a equipe, catálogo) a Arte que não é de árvore nenhuma (só ela: o gesto, o Agarrão e a trança sem árvore têm a linha deles; diziam aqui "dano +130%" e "vem do estalo")
     h = H.ARTES[k]; alc = {None: 'o da arma'}.get(h['alc'], f"o da arma e {h['alc'][1:]} casa a mais" if isinstance(h['alc'], str) else f"{h['alc']} casa{'s' if h['alc'] != 1 else ''}")
     quem = dict(um='um inimigo', colados='todos os colados', volta='todos os inimigos em volta', linha='os inimigos em linha, do lado do alvo', casa='todos numa casa, amigo ou inimigo', si='em si')[h['alvo']]
     L_ = [f"  {novas.que_e(k) if H.TN.linha(k) else 'a Arte ' + h['porte'].upper() + ' do ramo ' + ('I', 'II', 'III')[h['ramo'] or 0] + ' da árvore'} · alvo: {quem} · alcance: {alc}" + (f" · contra a {dict(defesa='Defesa', area='Defesa sem escudo nem arma', firmeza='Firmeza')[h['contra']]}; o amuleto guarda como do feitiço" if h.get('contra') else '')]
@@ -1123,8 +1123,7 @@ def _ver_arte(k):
     for c, v in h['g'].items():
         if c in ARTE_CAMPO_DIZ and not (c in ('acerto', 'dano') and len(set(v)) == 1 and v[0] in (0, 1.0)): L_.append(f"  {ARTE_CAMPO_DIZ[c]}: " + ' · '.join(f"{H.CURTO[i]} {d(c, x)}" for i, x in enumerate(v)))
     if novas.meia(k, dict(recarga=1)): L_.append('  na besta, que dá um tiro e recarrega: a metade, ' + ('no acerto, no que fere a mais e no fogo' if 'queima' in h['g'] else 'no acerto e no que fere a mais'))      # (a equipe, novas)
-    md = H.HABILIDADES[k].get('medido')
-    if md: L_.append(f"  a medida ({h['cena']}; a vitória a mais, em pontos): " + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',').replace('-', '−') for i, x in enumerate(md)))
+    L_ += H.medida_diz(H.HABILIDADES[k])
     return L_
 
 
@@ -1576,7 +1575,7 @@ def copia(E, pid, k, de):
     try: nb, pq = ato.passa(E, pid, 2, 'treinar', esforco='pesado', texto=f"{p['nome']} treina para colher o jeito {_contrai('de', k)}")      # um dia de treino: a jornada (2 blocos)
     except SystemExit as x: nb, pq = 0, str(x)
     return (pre + '\n' + teste.diz(E, r) + (f"\n{p['nome']} colheu o jeito: {frase} (a cópia para no Mestre)." if r['passou'] else
-                                           f"\nNão pegou." + (' Fechou para sempre (três tentativas).' if t + 1 >= 3 else f' Restam {2 - t} tentativas.'))
+                                           f"\nNão pegou." + (' Fechou para sempre (três tentativas).' if t + 1 >= 3 else (' Resta 1 tentativa.' if t == 1 else f' Restam {2 - t} tentativas.')))
             + (f"\n  (o treino parou: {pq})" if pq else ''))
 
 
@@ -1730,7 +1729,7 @@ def esquece(E, pid, k, mesmo=False):
     if k not in (p.get('habilidades') or {}): sys.exit(f"{p['nome']} não tem {nome(k)}")
     if not mesmo and k.startswith('tr_'): sys.exit(__import__('evolui').some_de_vez(p, k))      # (a equipe, evolui) a trança esquecida não volta, e as duas que ela gastou também não
     estado.aplica(E, 'habilidade', [['pessoa', pid, 'habilidade', 'esquece', k]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} esquece {nome(k)} (as marcas se perdem)")
-    return f"{p['nome']} esqueceu {nome(k)}: a vaga volta; as marcas se perderam."
+    return f"{p['nome']} esqueceu {nome(k)}: a vaga volta; as marcas se perderam." + __import__('evolui').larga_a_que_foi(E, pid)      # (a equipe, evolui) a trança que se treinava com ela acaba ali
 
 
 # ---------- O TRABALHO (nunca no total: só o prumo, o cheio e o tempo; 6.7, trabalhar) ----------
@@ -2067,9 +2066,9 @@ def ver(k=None):
         return '\n'.join(L_)
     k2 = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}" (`habilidade.py ver`)')
     h = H.HABILIDADES[k2]
-    L_ = [f"{Nome(k2).upper()} [{k2}] — {h['campo']} · {RITMO_DIZ.get(h['tipo'], h['tipo'])} · {RITMO_DIZ.get(h['ritmo'], h['ritmo'])} · custo: {h['custo']} · caminho: {h['caminho']} · teto: {h['teto']} · origem: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k2))}"
+    L_ = [f"{Nome(k2).upper()} [{k2}]: {h['campo']} · {RITMO_DIZ.get(h['tipo'], h['tipo'])} · {RITMO_DIZ.get(h['ritmo'], h['ritmo'])} · custo: {h['custo'].replace('—', 'nenhum')} · caminho: {h['caminho']} · teto: {h['teto']} · origem: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k2))}"
           + (f" · arma: {', '.join(h['armas'])}" if h.get('armas') else ''), f"  {h['faz']}"]
-    if h.get('gesto'): L_[0] = f"{Nome(k2).upper()} [{k2}] — custo: {h['custo']}" + (f" · arma: {', '.join(h['armas'])}" if h.get('armas') else ' · qualquer arma')      # (a equipe, novas)
+    if h.get('gesto'): L_[0] = f"{Nome(k2).upper()} [{k2}] · custo: {h['custo']}" + (f" · arma: {', '.join(h['armas'])}" if h.get('armas') else ' · qualquer arma')      # (a equipe, novas)
     def num_diz(x):
         if isinstance(x, bool): return 'sim' if x else 'não'
         if isinstance(x, tuple) and len(x) == 2 and all(isinstance(y, int) for y in x): return f"{x[0]} de d{x[1]}" if k2 == 'trunfos' else f"{x[0]} custam {x[1]}"
@@ -2079,7 +2078,7 @@ def ver(k=None):
     if k2 in H.ARTES: return '\n'.join(L_ + _ver_arte(k2))
     for c, v in h['g'].items():      # (a equipe, catálogo) o número com o nome que a mesa usa, e não o do campo
         if H.TC.rotulo(k2, c): L_.append(f"  {H.TC.rotulo(k2, c)}: " + ' · '.join(f"{H.CURTO[i]} {H.TC.valor(k2, c, x) or num_diz(x)}" for i, x in enumerate(v)))
-    if h.get('medido'): L_.append('  medido (o contrato): ' + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',') for i, x in enumerate(h['medido'])) + (' (a HB1 remede pelas regras de P2 e P3)' if h['mede'] == 'remede' else ''))
+    L_ += H.medida_diz(h)
     if h.get('licao'): L_.append(f"  a lição: {h['licao']}")
     return '\n'.join(L_)
 
@@ -2096,6 +2095,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     if a[0] == 'ver':
+        a[1:] = [' '.join(a[1:]).replace('_', ' ') if len(a) > 2 else a[1]] if len(a) > 1 else []      # (o conferente do catálogo) `ver hora certa`: o nome sem aspas
         if len(a) > 1 and not H.chave(a[1]): __import__('estado').carrega()      # (o jogador de guerra) a trança só entra no catálogo com o save aberto: sem isto, a técnica que é só dele era "desconhecida"
         print(ver(a[1] if len(a) > 1 else None)); sys.exit()
     import estado, ato

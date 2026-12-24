@@ -290,7 +290,7 @@ def pedras_ficha(p):
     """as pedras como encantos soltos da ficha (o pessoas._magia_ficha as junta aos das peças)"""
     out = []
     for b, k, c in p.get('pedras') or []:
-        nm = f"pedra de {k} {('Comum', 'Incomum', 'Rara')[c]}"
+        nm = f"pedra de {T.nome_feitico(k)} {('Comum', 'Incomum', 'Rara')[c]}"
         out.append(dict(item=dict(nome=nm, cat=c, dur=[1, 1], tipo='pedra', efeitos=[]), idx=0, feitico=k, grau=B.PEDRA_GRAU[c], cat=c, carregado=True, dorme=False, nome=nm, solta=b))
     return out
 

@@ -1753,7 +1753,7 @@ O SÓ O MESTRE vê tudo de todos (a força, a Firmeza, a chance de andar amanhã
 
 14.3 **A Mana fora da luta**, por bloco: dormindo, um quarto da máxima; descansando, um oitavo; acordado e leve (ou parado), 1; no bloco pesado, nada. A tradição muda isto (14.2). A maldição do passo 4 não deixa a Mana voltar. **Quem não é o personagem recobra a Mana no descanso em casa** (5.14): quando volta à cena, cada dia inteiro que passou em casa vale 2 blocos dormidos e 4 parados (Anselmo, de Mana 0, volta com 14 dos 19 depois de um dia); o druida segue o lugar onde mora; a bruxa, sozinha, só até a metade; o clérigo de voto inteiro reza a prece do dia em casa (onde há santuário, enche; longe, volta a metade), e essa é a prece do dia. Gastar a Mana também é estar em cena: o dia já contado não enche de novo. A Mana máxima é (Afinidade + Vontade) ÷ 10 + a maestria da melhor tradição + o dom nela (a mesa mostra a que a pessoa conhece: sem o dom que ela ainda não viu).
 
-14.4 **Lançar fora da luta** (`magia_mundo.py lancar FEITICO [alvo=ID]`; não gasta bloco): a **cura** (1d8 × 6 × 3^(a categoria do foco − a ferida mais funda), dentro do teto do dia; o foco de outra tradição rende uma categoria abaixo, e sem foco, Comum), a **bênção** antes da luta (a luta que abrir até o fim do bloco seguinte leva o benzido), a **seiva** (a cura dos blocos dormidos do dia seguinte vale em dobro). A cura em quem está com o PV cheio é recusada antes de gastar a Mana. Os de cena da segunda leva (40.2) também se lançam assim; o resto só muda número na luta. O feitiço custa a Mana da tabela; o de pacto de grau 2 para cima soma dívida, fora ou dentro da luta (a luta a devolve ao estado). (A conferência do Dia 59) **Quem jurou o Sangue no Feitiço** (31.6) não paga Mana no `lancar`, nem precisa dela: o feitiço abre uma ferida leve no braço, e a cura sai um degrau de dado acima (2d8); os ritos (14.5) seguem custando Mana, e a Mana dele só volta pela poção e pela prece. (O conserto E) **A luz da masmorra também é feitiço** (17.4): ele a sustenta sem Mana, com o sangue do braço, uma ferida leve por bloco em que ela arde (o grau acima não vale para ela: a luz não tem grau).
+14.4 **Lançar fora da luta** (`magia_mundo.py lancar FEITICO [alvo=ID]`; não gasta bloco): a **cura** (1d8 × 6 × 3^(a categoria do foco − a ferida mais funda), dentro do teto do dia; o foco de outra tradição rende uma categoria abaixo, e sem foco, Comum), a **bênção** antes da luta (a luta que abrir até o fim do bloco seguinte leva o benzido), a **seiva** (a cura dos blocos dormidos do dia seguinte vale em dobro). A cura em quem está com o PV cheio, ou já no teto do dia, é recusada antes de gastar a Mana; a segunda bênção ou seiva no mesmo bloco, em quem já a tem, também. Os de cena da segunda leva (40.2) também se lançam assim; o resto só muda número na luta. O feitiço custa a Mana da tabela; o de pacto de grau 2 para cima soma dívida, fora ou dentro da luta (a luta a devolve ao estado). (A conferência do Dia 59) **Quem jurou o Sangue no Feitiço** (31.6) não paga Mana no `lancar`, nem precisa dela: o feitiço abre uma ferida leve no braço, e a cura sai um degrau de dado acima (2d8); os ritos (14.5) seguem custando Mana, e a Mana dele só volta pela poção e pela prece. (O conserto E) **A luz da masmorra também é feitiço** (17.4): ele a sustenta sem Mana, com o sangue do braço, uma ferida leve por bloco em que ela arde (o grau acima não vale para ela: a luz não tem grau).
 
 14.5 **Os ritos** (1 bloco leve cada):
 - **a prece** do clérigo (uma por dia);
@@ -3107,7 +3107,7 @@ Um jeito de fazer, com nome, que muda um número ou uma regra quando a pessoa ag
 - **As vagas:** **as do nível** (4 no começo, e as da faixa: 37.2; as de classe não ocupam vaga); a que passa delas pede esquecer uma (`habilidade.py esquece CHAVE`), e as marcas dela se perdem.
 - **Uma acesa por vez:** acender outra apaga a primeira (na Sanha não se dança). **Uma de cargas por luta** (os Trunfos).
 - **A pilha:** o dano a mais vai ao grupo **TÉCNICA** (até +40%; 28.3); o acerto, a Defesa e a coragem, ao teto de **+8** de tudo o que é novo (P3); o fecho fundo multiplica os dados da arma (o maior entre ele, o crítico e o Golpe do Fim, nunca mais de 4); o **dado somado** (o trunfo no dano, o Rito de Veia) entra uma vez e não dobra no crítico; e tudo dentro do teto da pilha (×7).
-- O catálogo inteiro, grau a grau: `python3 habilidade.py ver` (a lista) e `python3 habilidade.py ver CHAVE` (uma habilidade: o que faz, os números por grau, a medida do contrato).
+- O catálogo inteiro, grau a grau: `python3 habilidade.py ver` (a lista) e `python3 habilidade.py ver CHAVE` (uma habilidade: o que faz, os números por grau, a medida; o vizinho que descia por acaso vira a média: nenhuma técnica piora de um grau ao outro).
 
 ### 29.2 O grau pelo uso
 
@@ -3301,7 +3301,7 @@ A medida (os pontos de vitória a mais, do Iniciante ao Perito, na cena da Arte;
 
 **A árvore diz antes da compra** o nó que não serve com a arma de hoje (a razão no alto, a marca `*` em cada nó), e a compra dele pede `mesmo`: `arvore.py poe NÓ mesmo`. O Tranco de Luta vale também com a lança e a alabarda (o cabo bate no queixo). A Paciência da Alquimia virou a **Medida Certa** (antes, vendia a Paciência da forja). E o nó que dá uma habilidade que a pessoa já tem **sobe um grau dela**, até um grau acima do que ele dá, no máximo o Mestre; se ela já passou disso, o nó **soma as marcas dele** (10, 30, 80 ou 200, pelo degrau) e abre o caminho de cima: o ponto nunca se perde. A tela diz qual dos dois, antes da compra.
 
-**O banco** (`python3 provas_catalogo.py N [so=CT1,HB17]`): CT1 a CT16 cada habilidade na cena dela · CT17 a árvore · CT18 as únicas que se sentem · HB17 nenhuma muda (cada chave do catálogo tem quem a leia, e a cena mínima, com e sem ela, dá número diferente) · HB18 nenhum grau mudo (cada degrau muda um número, e a tela da subida o diz). A LU2 (`provas_unicas.py`) cobra o crescer das únicas.
+**O banco** (`python3 provas_catalogo.py N [so=CT1,HB17]`): CT1 a CT16 cada habilidade na cena dela · CT17 a árvore · CT18 as únicas que se sentem · CT19 a tela não mente (o `ver` de cada uma, a medida, o nome sem acento, o preço dito uma vez, o selo e o cruzamento que avisam) · HB17 nenhuma muda (cada chave do catálogo tem quem a leia, e a cena mínima, com e sem ela, dá número diferente) · HB18 nenhum grau mudo (cada degrau muda um número, e a tela da subida o diz). A LU2 (`provas_unicas.py`) cobra o crescer das únicas.
 
 ### 29.13 A técnica que é só dele: o jeito e a trança
 
@@ -3324,10 +3324,10 @@ As que dizem outra coisa:
 | A técnica | a | b |
 |---|---|---|
 | a Pele de Ferro | FUNDA: 2 a mais de Defesa (no teto de +8) | SEGUIDA: chegou ao próximo turno sem perder vida, 1 de fôlego volta |
-| a Mira Firme | SEGUIDA: se o tiro mirado fere, 1 de fôlego volta | FECHADA: quem mira fica com +2 na Defesa |
+| a Mira Firme | FUNDA: o tiro mirado ganha 2 a mais no acerto | FECHADA: quem mira fica com +2 na Defesa |
 | o Golpe de Voto | CHEIO: o voto dá 15% a mais de dano | POUPADO: 1 de Mana a menos |
 | o Brado de Guerra | FUNDO: o medo é 2 mais difícil de aguentar | FECHADO |
-| a Mão que Estanca | FUNDA: devolve metade a mais de vida | SEGUIDA: cada vez que ata, 1 de fôlego volta a quem ata |
+| a Mão que Estanca | FUNDA: devolve metade a mais de vida, também a quem ela levanta do chão | SEGUIDA: cada vez que ata, 1 de fôlego volta a quem ata |
 | o Ferro em Brasa (na luta) | SEGUIDO: 1 de fôlego volta a quem o passa | FECHADO: quem o passa fica com +2 na Defesa |
 | o Sopro de Volta | FUNDO: quem se levanta volta com metade a mais de vida | FECHADO: quem dá e quem se levanta ficam com +2 na Defesa |
 
@@ -3348,24 +3348,24 @@ As que não são de luta (a de fala, a de casa e a de oficina que se mandam faze
 - **Quem copia** (29.6) leva a técnica **sem o jeito**: o segredo não vai junto. Ela pergunta de novo, a ele, quando chegar ao Adepto na mão dele.
 - **A gente do mundo com nome** (o rival, o capitão, o mestre) também tem o jeito dela nas técnicas de luta, do Adepto para cima: sai da semente, é sempre o mesmo para a mesma pessoa, e o jogador o descobre na luta, pelo nome que o registro diz.
 
-**A medida do jeito** (EV14; duelo de iguais de nível 50, no Perito, 400 lutas por casa; pontos de vitória sobre quem não tem a técnica: sem jeito · com o a · com o b). O jeito vale de 0 a uns 9 pontos: menos que um grau, e muda como se joga.
+**A medida do jeito** (EV14; duelo de iguais de nível 50, no Perito, 400 lutas por casa; pontos de vitória sobre quem não tem a técnica: sem jeito · com o a · com o b). O jeito vale de 0 a uns 10 pontos: menos que um grau, e muda como se joga. A que mais ganha é a Cabeçada funda, contra quem não usa elmo: 13 pontos (2.000 lutas).
 
 | A técnica | sem | a | b | | A técnica | sem | a | b |
 |---|---|---|---|---|---|---|---|---|
-| o Corte de Brasa | +6,5 | fundo +10,2 | seguido +8,7 | | a Lâmina de Vento | +12,5 | cheia +20,5 | poupada +17,5 |
-| o Passo Fantasma | +5,0 | seguido +14,2 | fechado +8,5 | | a Dança das Lâminas | +14,8 | cheia +21,0 | poupada +16,3 |
-| a Estocada Longa | +7,2 | seguida +12,0 | fechada +12,5 | | a Lança de Luz | +11,0 | cheia +17,8 | poupada +12,8 |
-| o Gancho | +8,2 | fundo +9,5 | seguido +12,5 | | o Martelo que Volta | +12,0 | cheio +15,5 | poupado +14,2 |
-| o Empurrão | +5,0 | seguido +7,8 | fechado +11,5 | | o Tiro que Não Erra | +18,0 | cheio +25,5 | poupado +18,8 |
-| o Tiro Firme | +5,2 | seguido +6,5 | fechado +7,0 | | o Corte Fundo | +6,0 | fundo +10,0 | seguido +8,2 |
-| a Flecha de Brasa | +3,8 | funda +4,0 | seguida +5,2 | | o Tranco de Luta | +10,5 | seguido +11,7 | fechado +12,5 |
-| o Brado de Guerra | +6,0 | fundo +9,0 | fechado +8,2 | | a Rasteira | +0,5 | funda +1,0 | seguida +1,2 |
+| o Corte de Brasa | +13 | fundo +16 | seguido +14 | | a Lâmina de Vento | +12 | cheia +20 | poupada +18 |
+| o Passo Fantasma | +8 | seguido +18 | fechado +10 | | a Dança das Lâminas | +15 | cheia +21 | poupada +16 |
+| a Estocada Longa | +11 | seguida +15 | fechada +16 | | a Lança de Luz | +12 | cheia +20 | poupada +13 |
+| o Gancho | +11 | fundo +11 | seguido +15 | | o Martelo que Volta | +10 | cheio +13 | poupado +14 |
+| o Empurrão | +9 | seguido +11 | fechado +11 | | o Tiro que Não Erra | +18 | cheio +26 | poupado +19 |
+| o Tiro Firme | +8 | seguido +9 | fechado +11 | | o Corte Fundo | +6 | fundo +10 | seguido +8 |
+| a Flecha de Brasa | +8 | funda +9 | seguida +11 | | o Tranco de Luta | +13 | seguido +12 | fechado +12 |
+| o Brado de Guerra | +6 | fundo +9 | fechado +8 | | a Rasteira | +0 | funda +1 | seguida +1 |
 
 **A TRANÇA.** Duas técnicas que andaram juntas viram **uma, que ninguém mais tem, com o nome que o jogador puser**.
 
 1. **Quando.** As duas no Adepto ou mais, e usadas as duas na mesma luta em **três lutas ganhas de dureza 2 ou mais** (surrar um fraco não ensina nada). O fim da luta conta: "O Corte de Brasa e o Passo Fantasma andaram juntos (2 de 3 lutas ganhas para se trançarem)". Na terceira, a pergunta abre sozinha.
-2. **A pergunta** diz o que ela vai fazer, com os números, o preço e o que se perde, e traz dois nomes; o jogador escolhe um, escreve o dele (`turno.py livre 3 "Coice do Trovão"`) ou diz "ainda não". O nome é só de letras, até 5 palavras e 30 letras, e não pode ser o de outra técnica, de um feitiço nem uma palavra das ordens da luta ("sem voto", "sempre"); "sim" não é nome, e o comando pede um; o artigo que falta o motor põe ("Ventania" é a Ventania), e o "no" de dentro do nome é do nome, e não o alvo (`fazer corte no escuro em guarda 1`). Depois do "ainda não", ela volta com mais 5 lutas, ou quando ele pedir (`evolui.py tranca A B`).
-3. **O treino:** 10 blocos (`evolui.py treina [blocos=N]`), dele com ele mesmo, onde estiver. Até o último, as duas seguem como são e o nome ainda se troca (`evolui.py nome "..."`). Quem mudou de ideia larga (`evolui.py larga`): os blocos feitos se perdem, e as duas ficam.
+2. **A pergunta** diz o que ela vai fazer, com os números, o preço e o que se perde, e traz dois nomes; o jogador escolhe um, escreve o dele (`turno.py livre 3 "Coice do Trovão"`) ou diz "ainda não". O nome é só de letras, até 5 palavras e 30 letras, e não pode ser o de outra técnica, de um feitiço nem uma palavra das ordens da luta ("sem voto", "sempre"), nem o nome inteiro de outra técnica com o jeito dela ("Corte Fundo Seguido"); "sim" não é nome, e o comando pede um; o artigo que falta o motor põe ("Ventania" é a Ventania), e o "no" de dentro do nome é do nome, e não o alvo (`fazer corte no escuro em guarda 1`). Depois do "ainda não", ela volta com mais 5 lutas, ou quando ele pedir (`evolui.py tranca A B`).
+3. **O treino:** 10 blocos (`evolui.py treina [blocos=N]`), dele com ele mesmo, onde estiver. Até o último, as duas seguem como são e o nome ainda se troca (`evolui.py nome "..."`). Quem mudou de ideia larga (`evolui.py larga`): os blocos feitos se perdem, e as duas ficam. Quem esquece uma das duas no meio do treino também o perde, e o comando diz. Com o Tiro Firme, a Flecha de Brasa ou a Veia da Pedra dentro, a trança pequena soma a metade na besta, e a pergunta avisa quem a usa.
 4. **Ela nasce:** as duas somem para sempre, com o jeito que tinham, e **sobra uma vaga**. O grau é o menor dos dois, e sobe pelo uso como as outras, até o Grão-Mestre. Não ganha jeito e não se trança outra vez.
 5. **O que ela faz:** um golpe só, uma vez por turno, por **1 de fôlego** além do da arma, com o acerto e o dano das duas (o dano nunca acima de 140%) e **o que cada uma deixa**: "um golpe que queima 40% do dano por 3 rodadas e depois recua 3 casas sem dar abertura (+3 no acerto, 20% a mais de dano)".
    - Uma pequena com uma que **paga Mana:** sai a grande, pela Mana dela, com o que a pequena deixa.
@@ -3373,12 +3373,12 @@ As que não são de luta (a de fala, a de casa e a de oficina que se mandam faze
    - **A que pega vários** (o Arco de Aço, o Giro do Malho, o Ciclone, a Chuva de Setas) **ou bate mais de uma vez** (a Dança das Lâminas): os alvos, os golpes e o dano são os dela, e o que a outra põe se reparte por todos: o acerto, a corrida e a Defesa valem a metade. Na que paga Mana, o fogo e o sangue também; na pequena, o golpe bate 20% mais leve em todos quando deixa fogo, sangue ou Defesa. Na **guarda em riste** (a Guarda de Ponta), que golpeia cada um que chega, o acerto da outra também vale a metade.
    - Cada grau que ela sobe muda um número.
    - O que uma das duas pede (o pé parado, o escudo no braço, o inimigo caído, um pouco do próprio sangue), a trança também pede. O Tranco vai com os usos dele por luta; com a que empurra, quem perde o turno cai onde está, e o empurrão vale quando o Tranco já não pega.
-6. **O que não se trança** (o comando diz o porquê): duas que pagam Mana; as que não têm arma em comum; a que derruba, prende ou tira o turno com a que pega vários de uma vez; a que puxa com a que empurra; a pequena que prende com a que tira o turno; a que pede o pé parado com a que anda; duas que pegam vários; a que não deixaria nada na outra (o Carvão Vivo num sinal que não fere: a brasa só pega em quem o golpe feriu; ou a técnica seca que somaria quase nada); a corrida do Tiro Andando com o gesto que custa até 2 de Mana (o arqueiro fugiria todo turno quase de graça); a que pede escudo com a de mãos nuas; a passiva, a de fala, a de oficina, o gesto, o apelão, a de uma vez por inimigo e a assinatura da classe.
+6. **O que não se trança** (o comando diz o porquê): duas que pagam Mana; as que não têm arma em comum; a que derruba, prende ou tira o turno com a que pega vários de uma vez; a que puxa com a que empurra; a pequena que prende com a que tira o turno; a que pede o pé parado com a que anda; a que sai sem gastar ação com a que recua (o Berro de Feira com o Passo Fantasma: ele se afastaria antes de bater); duas que pegam vários; a que não deixaria nada na outra (o Carvão Vivo num sinal que não fere: a brasa só pega em quem o golpe feriu; ou a técnica seca que somaria quase nada); a corrida do Tiro Andando com o gesto que custa até 2 de Mana (o arqueiro fugiria todo turno quase de graça); a que pede escudo com a de mãos nuas; a passiva, a de fala, a de oficina, o gesto, o apelão, a de uma vez por inimigo e a assinatura da classe.
 7. **Quantas na vida:** uma até o nível 29, duas até o 59, três depois.
 8. **O que virou trança não volta:** nem por mestre, livro, cópia, estalo, legado ou árvore, nem pelo Eco de Golpe; não serve de aposta num duelo, e pedir que alguém a ensine para antes do dado. O nó de Arte dela é recusado; o nó comum fica como caminho, e a árvore o diz antes da compra. A assinatura da classe é a exceção: a classe ainda a dá.
 9. **O segredo se guarda:** a pessoa com nome que levar a trança **três vezes na mesma luta e sair viva** pega o jeito dela, se tem a arma e uma vaga: nasce no Iniciante, da cópia, e para no Mestre. É a única porta, com a cópia de sempre: ela não se pega de um golpe só pelo Eco, nem de quem assiste a um duelo. Isso vai só ao SÓ O MESTRE; o jogador descobre quando a levar.
 
-**A medida da trança** (EV15, a HB21 do contrato; no Perito, na cena da técnica, 300 lutas por casa, e 1.200 de novo para quem passou do teto na primeira). Dos 45 pares que as técnicas de hoje deixam, nenhum passa da faixa da Arte (a pequena até +14, a que paga Mana até +25, com a folga do acaso do dado), e em média ela vale 1 ponto a mais que a melhor das duas sozinha. Alguns: o Corte de Brasa (+7) com o Passo Fantasma (+9) dá +9 · o Corte de Brasa com o Corte Fundo (+4), +10 · a Estocada Longa (+7) com o Gancho (+7), +10 · a Lâmina de Vento (+14) com o Corte de Brasa, +21 · a Dança das Lâminas (+19) com o Corte de Brasa, +24 · o Martelo que Volta (+10) com o Tranco de Luta (+8), +17 · a Chuva de Setas (+19) com a Flecha de Brasa, +23. O ganho não está na força, e é de propósito: são dois efeitos num golpe só, uma vaga livre, e uma técnica que ninguém mais tem. Com o catálogo novo os pares são uns trezentos: todos foram varridos uma vez (60 lutas cada, e 300 de novo para os vinte que pareceram altos). A pequena vale em média +8 e a que paga Mana +14; as mais altas encostam no teto (a do Tiro Firme com a Flecha que Prende é a maior), e a que passava dele, a da Flecha de Brasa com o Virote que Joga, foi acertada. A conferência varreu os 315 de novo (100 lutas cada) e mediu os 24 mais altos com 1.200 ou 2.400: a Veia da Pedra passava no Tiro Andando (16,9), na Flecha de Brasa (16,1) e no Tranco (17,1), porque a armadura furada não entrava na conta do teto; agora entra, e as três dão 13,2, 13,0 e 11,7. As mais altas que ficaram: o Corte de Brasa com a Cobrança (+25,2) e o Carvão Vivo com ela (+25,4), e o Agarrão com o Dedo no Nervo (+15,3), de 0 a 2 pontos acima da faixa, dentro da folga do dado.
+**A medida da trança** (EV15, a HB21 do contrato; no Perito, na cena da técnica, 150 lutas por casa, e 600 de novo para quem passou do teto na primeira; as treze mais altas e mais baixas de novo, com 800). Dos 314 pares que as técnicas de hoje deixam, nenhum passa da faixa da Arte (a pequena até +14, a que paga Mana até +25, com a folga do acaso do dado), e em média ela vale 3 pontos a mais que a melhor das duas sozinha. Alguns, com 800 lutas: o Giro do Malho (+10) com o Empurrão (+6) dá +15 · a Estocada Longa (+13) com o Tranco de Luta (+12), +16 · o Dedo no Nervo (−3) com o Tranco (+12), +14 · a Chuva de Setas (+16) com o Carvão Vivo (0), +21. Umas poucas rendem menos do que a melhor das duas sozinha no duelo (a Cobrança com o Agarrão, +3; a Estocada Longa com o Sinal de Amarra, −11): prendem ou derrubam sem ferir, e servem a quem luta acompanhado. O ganho não está na força, e é de propósito: são dois efeitos num golpe só, uma vaga livre, e uma técnica que ninguém mais tem. Com o catálogo novo os pares são uns trezentos: todos foram varridos uma vez (60 lutas cada, e 300 de novo para os vinte que pareceram altos). A pequena vale em média +8 e a que paga Mana +14; as mais altas encostam no teto (a do Tiro Firme com a Flecha que Prende é a maior), e a que passava dele, a da Flecha de Brasa com o Virote que Joga, foi acertada. A conferência varreu os 315 de novo (100 lutas cada) e mediu os 24 mais altos com 1.200 ou 2.400: a Veia da Pedra passava no Tiro Andando (16,9), na Flecha de Brasa (16,1) e no Tranco (17,1), porque a armadura furada não entrava na conta do teto; agora entra, e as três dão 13,2, 13,0 e 11,7. As mais altas que ficaram: o Corte de Brasa com a Cobrança (+25,2) e o Carvão Vivo com ela (+25,4), e o Agarrão com o Dedo no Nervo (+15,3), de 0 a 2 pontos acima da faixa, dentro da folga do dado.
 
 **Os dados e os verbos** (junta ao 29.9). `habilidades[CHAVE].pendor` (fundo, seguido, fechado, cheio, poupado; nas que não são de luta: longo, seco, firme, manhoso, caprichoso, leve, forte, largo, agudo, farto) · `trancas: [{chave, nome, de: [A, B], dia}]` · em `marca`: `pares`, `pares_nao`, `tranca` (a que está em treino), `tranca_vista`, `pendor_treino`, `pendor_volta`. Os verbos: `['pessoa', id, 'hab.CHAVE', 'pendor', JEITO]` (uma vez, do Adepto para cima, em habilidade e mestre; com `None`, só no evento em que a volta se cumpre, ou no do Mestre) e `['pessoa', id, 'tranca', 'faz', {nome, de: [A, B]}]` (num golpe só, as duas saem e ela entra). A origem nova é `tranca` (sobe até o Grão-Mestre; ninguém a ensina). Ao abrir o mundo, a trança de quem a fez entra no catálogo; a de outro mundo não existe.
 
@@ -4574,7 +4574,7 @@ Na obra da forja e do couro a régua é a da 7.3: dez pontos a mais num atributo
 - **Refazer (4a): nunca.** A forquilha é para a vida; o nó não se tira.
 - **A gente do mundo:** a build dela vem depois, pela semente e pela vida (a próxima parte da etapa); até lá, só o personagem tem árvore.
 
-37.3 **O banco** (`provas_arvore.py`, metas escritas antes): AR1 cada ramo de arma cheio, de +3 a +30 pontos (medido: de +5,3, o Passo do tiro, a +28,3, a Mira do tiro); AR2 a árvore cheia, até +40 (o Fio +38,5, o Peso +37,5, o Tiro +37,5, a Haste +33,5); AR3 o item decide: a arma uma acima, sem árvore, vence a árvore cheia em 55% ou mais (de 56% a 71%); AR4 as regras da compra; AR5 o gravador num mundo de prova. AR6 as Artes na árvore (as regras da compra); AR7 o ramo cheio com as duas Artes dele, até +40 (a AR1 e a AR2 medem sem elas). O nó que não serve com a arma de hoje diz isso antes da compra e pede `mesmo`; o que dá uma habilidade que a pessoa já tem sobe um grau dela, até um grau acima do que ele dá; daí em diante, soma as marcas do nó (CT17).
+37.3 **O banco** (`provas_arvore.py`, metas escritas antes): AR1 cada ramo de arma cheio, de +3 a +30 pontos (medido, com 4.000 lutas: de +4,4, o Passo do tiro, a +27,9, a Mira do tiro); AR2 a árvore cheia, até +40 (com 6.000 lutas ou mais: o Fio +37,5, o Peso +37,5, o Tiro +38,1, a Haste +36,7); AR3 o item decide: a arma uma acima, sem árvore, vence a árvore cheia em 55% ou mais (de 55,4% a 70,6%, com 8.000 lutas; o selo do Peso desceu de +6% de dano e +4% de PV para +3% e +2%, que com ele ela ficava em 54,8%); AR4 as regras da compra; AR5 o gravador num mundo de prova. AR6 as Artes na árvore (as regras da compra); AR7 o ramo cheio com as duas Artes dele, até +40 (a AR1 e a AR2 medem sem elas). O nó que não serve com a arma de hoje diz isso antes da compra e pede `mesmo`; o que dá uma habilidade que a pessoa já tem sobe um grau dela, até um grau acima do que ele dá; daí em diante, soma as marcas do nó (CT17).
 
 37.4 **Os comandos.** `arvore.py ver [CAMINHO]` · `arvore.py pontos` · `arvore.py poe CHAVE [mesmo]` (evento "arvore": o nó e a habilidade que ele dá; a que a pessoa já tem sobe um grau; o `mesmo` compra o nó que não serve com a arma de hoje) · `arvore.py cruzamentos`. A MESA mostra, em "Você", a linha "BUILD: N pontos livres; da mão: ...; vagas X de Y; nós: ...". O verbo: `['pessoa', id, 'arvore', 'poe', CHAVE]` (eventos arvore, mestre, gera, entrada).
 
@@ -4756,12 +4756,14 @@ o mago **não anda sozinho** para o inimigo, e a mesa só oferece o que faria al
 **Os três truques novos da casa** (com os de 39.2, são oito, mais a luz; 1 de Mana, um de cada por dia, sem voto, laço, foco nem mão): **limpar** (o corpo e a roupa: +1 no que se pede hoje), **achar** (+2 em procurar armadilha e passagem, hoje) e **vigiar** (quem vier de noite não pega ninguém dormindo).
 A ordem de cada feitiço de cena: `magia_mundo.py lancar NOME [alvo=...]` (a lista inteira, no começo do `magia_cena.py`). O dado é o do rito: 2d20 + metade dos dados do atributo + a Conjuração. Tudo o que não cabe é recusado antes de gastar.
 
+**A chance antes do dado.** O feitiço que rola (destrancar, a palavra verdadeira, o sonho emprestado, a praga, quebrar a maldição) mostra a conta com `conta` no fim da mesma ordem: a chance e o que custa falhar. Não rola, não gasta, não grava. O que sai sempre diz que não rola dado.
+
 40.3 **A combinação.** O que já está no alvo, ou no tempo, muda o feitiço que chega. A mesa diz quando está armada ("molhado: o raio fere 30% mais").
 
 | o que está | o que chega | o que acontece |
 |---|---|---|
 | molhado (a chuva, a água, o aguaceiro) | raio | fere 30% mais |
-| molhado | gelo (granizo, estilhaço, inverno) | prende 1 turno |
+| molhado | gelo (granizo, estilhaço, inverno) | prende 1 turno, além do que o feitiço já deixa |
 | molhado | fogo | fere 30% menos, e não pega |
 | coberto de breu | fogo (lança, bola, faísca, estrela) | fere 30% mais, segue ardendo (15% por rodada, 3 rodadas), e o breu se gasta |
 | com pele de casca | fogo | fere 30% mais |
@@ -5124,7 +5126,7 @@ Quem nasce num mundo com o fio (34) tem, no próprio dia, **um pedido na caixa**
 - **a) ouve:** gasta 1 bloco e abre a primeira camada do fio, pela porta de sempre (`fio.py investigar`).
 - **b) outro dia:** a pessoa espera, sem mágoa, e o relógio do inimigo anda 1. **Calar o pedido por 4 dias vale isto.**
 - **c) manda calar:** o relógio anda 1, a opinião dela cai 1, e abaixo de zero ela não conta. Desfeita a mágoa (um presente, um favor), conta.
-- **Se quem lembra mora noutra vila,** a história passa a alguém dali, que a ouviu dele antes de o personagem nascer; ao contar, diz de quem veio ("ouviu de Selma, em Ponte da Cruz"). Quem conta nunca é o inimigo do fio, e só é da casa do personagem se não houver mais ninguém no lugar.
+- **Se quem lembra mora noutra vila,** a história passa a alguém dali, que a ouviu dele há muitos anos; ao contar, diz de quem veio ("ouviu de Selma, em Ponte da Cruz"), e só diz "antes de você nascer" se quem conta e quem contou são pelo menos 8 anos mais velhos que o personagem. Quem conta nunca é o inimigo do fio, e só é da casa do personagem se não houver mais ninguém no lugar.
 - **O que a rua conta.** Todo passo do relógio do inimigo, este e os que vierem, deixa um sinal onde o personagem mora: "um homem de fora perguntou por Fulano na taverna, e pagou a bebida de quem respondeu". Sem número e sem o nome de quem manda. O sinal piora com o passo.
 
 ### 44.2 O quadro de perto
@@ -5157,7 +5159,7 @@ O `oficio.py jornal` olha o caixa **antes** de gastar o bloco:
 
 - há prata: paga como sempre (7.12);
 - não há, e ele não tem casa ali: cada bloco paga **1 a 2 dias de cama e comida** com quem responde pela oficina, e a tela diz com quem e até que dia;
-- não há, e ele já come e dorme de graça ali (ou o celeiro está vazio): **recusa, e nada muda**; se a prata chega para um bloco e ele pediu dois, serve um, e o resto do dia fica livre.
+- não há, e ele já come e dorme de graça ali (ou o celeiro está vazio): **recusa, e nada muda**; se a prata chega para um bloco e ele pediu dois, serve um, e o resto do dia fica livre (pediu mais blocos do que há serviço: também fica livre, e a tela diz).
 
 ### 44.7 A porta bate para todos
 
@@ -5165,13 +5167,13 @@ De tempos em tempos alguém com nome procura o personagem, **pelo que ele sabe f
 
 - **Quando.** A primeira vez, de 2 a 4 dias depois do nascimento; as outras, **de 6 a 12 dias depois da última**. Conta junto com a encomenda com história da bancada: nunca há dois pedidos abertos, nem um a menos de 6 dias do outro. Se no dia marcado ninguém tem motivo, ou ele está fora na estrada, a porta bate no primeiro dia em que houver motivo e ele estiver em casa. Os quatro últimos motivos não se repetem, se houver outro.
 - **Quem.** Gente viva do lugar, que não o detesta e que **não sabe fazer aquilo sozinha**: quem dá conta do que ronda a casa não chama guarda, quem mata a fera não paga por ela (o senhor paga), o curandeiro Treinado não chama outro para a febre, e o mago Treinado lê a marca da própria porta.
-- **As respostas.** a) aceita, pela paga dita · b) aceita **sem cobrar**: a pessoa lembra 1 a mais · c) diz não: ela lembra (−1), e a coisa se resolve sem ele. Calar por 3 dias vale não. Antes de aceitar dá para pedir mais prazo ou mais paga, com o teste de fala de sempre (`fala.py caixa`).
-- **A chance está ao lado de aceitar,** e é a do dado. O número do teste é escolhido na hora do pedido para dar a ele **de 58% a 78%**: quem tem mão melhor é procurado para caso mais difícil, e mais bem pago (8% por ponto acima de 27). Com `calma` no fim do comando, um bloco a mais e +3; quem sabe um feitiço que serve soma +2.
+- **As respostas.** a) aceita, pela paga dita · b) aceita **sem cobrar**: a pessoa lembra 1 a mais · c) diz não: ela lembra (−1), e a coisa se resolve sem ele. Calar por 3 dias vale não. Antes de aceitar dá para pedir mais prazo ou mais paga, com o teste de fala de sempre (`fala.py caixa`); ganha, cada uma das duas muda uma vez só por pedido.
+- **A chance está ao lado de aceitar,** e é a do dado. O número do teste é escolhido na hora do pedido para dar a ele **de 58% a 78%** no jeito em que ele é melhor (o número vai de 23 a 60): quem tem mão melhor é procurado para caso mais difícil, e mais bem pago (8% por ponto acima de 27). Com `calma` no fim do comando, um bloco a mais e +3; quem sabe um feitiço que serve soma +2.
 - **A paga** sai da bolsa de quem pede (até 60% dela) quando está feito; sem prata, casa, matéria ou ensino. Fazer vale também fama +1, a memória de quem pediu (+3) e a experiência de uma missão Comum.
 - **Aceitar e faltar** é pior que dizer não: −2. Quem tentou até o fim e não conseguiu não faltou: +1. `porta.py larga` é faltar; não se larga quem já está na estrada com ele, nem quem já chegou.
 - **A pergunta anda com o pedido.** Negociada a paga ou o prazo, a pergunta aberta ao jogador diz os novos; o pedido que venceu, ou que se resolveu por outra porta, sai das perguntas.
 - **A Brecha** (a única do mercador; `caixa.py brecha`) serve para dizer não sem a mágoa, e para calar o fio sem mágoa e sem dar tempo ao inimigo. Aceitar e ouvir não têm custo de que fugir: a recusa vem antes do dado.
-- **Se quem pediu se muda ou morre** antes do fim, o pedido se solta, sem culpa.
+- **Se quem pediu se muda ou morre** antes do fim, o pedido se solta, sem culpa. O mesmo se quem se muda é a outra pessoa da história: quem tem a febre, quem deve, ou quem ficou com o objeto.
 - **Se o personagem morre** com um pedido aberto, a história acaba sem ele, pelo dado do mundo, e ninguém o culpa; as missões de perto postas para a mão dele saem do quadro. Quem joga depois (o herdeiro ou um estranho) começa sem nada disso.
 - **Se ele não faz, acontece.** O dado do mundo decide, e a rua conta com nome de gente. Em cinco motivos (o mau-olhado, a casa, a marca, o objeto e a dívida), **falhar no teste não encerra a história**: um ou dois dias depois a coisa acaba como acabaria sem ele.
 
@@ -5512,7 +5514,8 @@ Seis agentes jogaram o motor junto, em cópias, como o jogador jogaria. O que vi
 - **A pergunta da trança diz o preço inteiro** (`evolui.preco_diz`): o fôlego ou a Mana, e as ações, quando não é uma só (a da Guarda de Ponta leva o resto do turno; muitas das que pagam Mana, duas). É escolha para a vida, e 80 das 316 calavam isso. `habilidade.py ver NOME` mostra a trança, grau a grau, como as outras. (EV16, EV17)
 - **O elo que vem sozinho diz quando** (`caminho.SOZINHO`): de 3 a 6 semanas depois do primeiro, ou da Firmada. O dia certo continua só com o Mestre. (DU14)
 - **O inimigo e o ferido não se oferecem a soldo** (`contrato._porque_nao`). O rancor conta como o ódio: quem é inimigo do personagem (o rival da escolha da classe, por exemplo, que respeita a mão que o venceu e ainda assim guarda rancor) não vai por prata nenhuma. E quem está ferido fica no fim da lista, com o porquê, até sarar em casa. Antes o recém-inimigo, com 38 de PV, era o primeiro nome da linha "Quem se contrata aqui". (provas_caca, O CONTRATO)
-- **A estrada é uma linha no RETOMAR** (`turno.de_bastidor`): cada bloco andado saía duas vezes ("anda na estrada" e "anda na estrada (2 de 3 blocos)"), e uma ida de três blocos enchia seis linhas do que o jogador lê. A conta dos blocos fica no registro; o RETOMAR diz "alvorada a tarde: Maro anda na estrada (× 3)". (provas_mundo, A ESTRADA É UMA LINHA)
+- **A estrada é uma linha no RETOMAR** (`turno.fatos`): cada bloco andado saía duas vezes, e uma ida de três blocos enchia seis linhas do que o jogador lê. Agora quem chegou tem duas linhas, a saída e a chegada; quem parou no meio tem uma, com a conta: "Maro anda na estrada (2 de 3 blocos)". Cada bloco continua no registro. (provas_mundo, A ESTRADA É UMA LINHA)
+- **O pedido da caixa se negocia uma vez** (`fala._caixa_pedido`): a paga muda uma vez, e o prazo, uma vez. Antes, cada conversa ganha subia a paga outra vez. (AC14)
 
 ### 49.2 A estrada
 
@@ -5622,11 +5625,11 @@ python3 talento.py ver [ID] | mestre [ID|aqui]      o que a pessoa sabe de si ·
 python3 magia_mundo.py ver [ID] | estudar FEITICO com=PESSOA|escrito=ITEM|santuario|ermo [blocos=N] | voto lâmina|pobreza|socorro | laco ERMO | pacto | prece
 python3 magia_mundo.py paga N pv|divida | divida N pv|osso|erva | lancar cura|bênção|seiva [alvo=ID] [paga=N] | ler maldicao|dom|peca [ALVO|ITEM] [paga=N]
 python3 magia_mundo.py lancar acender|benzedura|conservar|aquietar|limpar|achar|vigiar [alvo=ID] [quem=ID] [paga=N] | lancar remendar alvo=ITEM      os truques da casa (39.2, 40.2)
-python3 magia_mundo.py lancar FEITICO [alvo=...] [com=ID,ID] [pergunta="..."] [coisa="..."]      os feitiços de cena: a porta, a estrada, o ermo, a bancada, a conversa, a casa (40.2)
+python3 magia_mundo.py lancar FEITICO [alvo=...] [com=ID,ID] [pergunta="..."] [coisa="..."] [conta]      os feitiços de cena: a porta, a estrada, o ermo, a bancada, a conversa, a casa (40.2)
 python3 magia_mundo.py licao                         a última lição de quem nasceu (40.6)  ·  magia_mundo.py improviso [COISA TAMANHO PARA "o que ele faz"] [em=ID] [contra=ID] [rola]      (41.6)
 python3 tempero.py ver | faz BASE GANHO PERDA "o nome" [blocos=N]      o feitiço do seu jeito (40.5)  ·  python3 ensino.py combina FEITIÇO com=QUEM ...      o combinado da lição (40.7)
 python3 leva_magia.py ver                            quem ensina cada feitiço novo, por lugar (SÓ O MESTRE)  ·  python3 ceu.py [LUGAR]      o céu de agora e, para o Mestre, os próximos seis blocos (41)
-python3 magia_mundo.py praga ALVO [tipo=míngua] ["Nome"] | agua N | benzer ARMA [paga=N] | tratar PACIENTE [paga=N] | jornal N | compra BEM N de=QUEM [preco=P]
+python3 magia_mundo.py praga ALVO [tipo=míngua] ["Nome"] [conta] | agua N | benzer ARMA [paga=N] | tratar PACIENTE [paga=N] | jornal N | compra BEM N de=QUEM [preco=P]
 python3 magia_mundo.py santuario NIVEL|nada "como foi"          (o Mestre registra)
 python3 alquimia.py ver | pede POCAO CATEGORIA | fazer POCAO CATEGORIA [blocos=N] [nucleo=ID] | continua [OBRA] [blocos=N] | larga OBRA
 python3 alquimia.py beber POCAO:CAT|ELIXIR [alvo=ID] [maldicao=MID] | lamina [ARMA] [cat=K] | jornal N | botica NIVEL|nada "como foi"
@@ -5698,7 +5701,7 @@ python3 provas_regiao.py · python3 provas_ano.py [SEMENTES] [robos=N]
 **Os bancos da equipe do Dia 310** (cada um sozinho; `[N]` são as lutas ou as vidas por linha):
 ```
 python3 provas_leitura.py [N] [le1 ...]              a leitura da luta: LE1 a LE15 (3.18 a 3.20)
-python3 provas_catalogo.py [N] [so=CT1,HB17]         nenhuma habilidade muda: CT1 a CT18, HB17, HB18 (29.12)
+python3 provas_catalogo.py [N] [so=CT1,HB17]         nenhuma habilidade muda: CT1 a CT19, HB17, HB18 (29.12)
 python3 provas_evolui.py [N] [ev1 ...]               o jeito e a trança: EV1 a EV19 (29.13)
 python3 provas_veio.py [N] [ve1 ...] | guarda N fora      o veio da única: VE1 a VE12 · mede de novo o que ficou velho (33.17)
 python3 provas_feiticos.py [N] [fe1 ...]             a segunda leva da magia: FE1 a FE16 (40)

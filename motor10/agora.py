@@ -254,6 +254,13 @@ def _sem_nome(por, nome):
     return re.sub(r'^(?:[oa]s? )?' + re.escape(s) + r'[:,]?\s+', '', por, flags=re.I) if s else por
 
 
+def sem_dobro(faz, preco):
+    """o preço sem o que a frase já disse junto do "vez por luta" dela (o Rebite dizia "−2 no acerto" duas vezes na mesma linha, e meia tabela "sem gastar ação"). O que a frase diz noutro lugar é o efeito, e não o preço: fica"""
+    ja = [x for x in re.split(r'[:.] ', str(faz or '')) if 'por luta' in x]
+    tem = lambda p: any(re.search(r'(?<![\d,])' + re.escape(p) + r'(?!\w)', x) or p == 'sem gastar ação' and re.search(r'(?:sem|nenhuma) ação', x) for x in ja)
+    return ', '.join(p for p in str(preco or '').split(', ') if p and not tem(p))
+
+
 def _faz_unica(f, a):
     """o nome e o que a única faz, para a linha da tabela: no degrau dele (um número só, não os três), sem a própria ordem repetida no texto, e curto (os números todos ficam no `corpo.py`)"""
     g = ((f.get('unicas') or {}).get(a.get('k')) or {}).get('g', 0); t = TB.no_degrau(str(a.get('faz') or ''), g).strip(); nm = _nm(a['nome']); pal = (str(a.get('forma') or '').split() + ['', ''])[1]
@@ -296,6 +303,7 @@ def linhas(S):
         uma = '; o feitiço com `sempre` segue até a Mana acabar, o alvo cair ou vir outra ordem; sem ele, e a poção e o encanto, saem uma vez e volta a ordem de antes (se não há, quem lançou segura onde está, e a luta para)' if any(o.get('magia') for o in os_) else ''      # (a ordem de magia não é "a de antes" que fica: o mago da seta lançava uma e ia bater de cajado)
         out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes{uma}):")
         for o in os_:
+            if o['pode'] and o.get('unica'): o = dict(o, preco=sem_dobro(o['faz'], o['preco']))
             if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}` {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))
         nao = [o for o in os_ if not o['pode']]
         for o in nao: out.append(f"  não agora: {o['nome']}, {o['porque'] or 'a luta não deixa'}")

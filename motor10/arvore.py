@@ -217,7 +217,7 @@ def trancadas(p, ks):
     import tabelas_habilidades as H
     if not p: return ''
     L = [(H.HABILIDADES[e[1]]['nome'], tranca(p, e[1]), grau_do(k, e[1])) for k in ks for e in NOS[k]['ef'] if e[0] == 'hab' and k not in tem(p) and e[1] not in (p.get('habilidades') or {}) and tranca(p, e[1]) < grau_do(k, e[1])]
-    return f"o talento de {p['nome']} tranca: " + '; '.join(f'{n} nasce {H.GRAUS[t]}, e não {H.GRAUS[g]}' for n, t, g in L) if L else ''
+    return f"o talento de {p['nome']} tranca: " + '; '.join(f"{n} nasce{'m' if n.split()[0].lower() in ('os', 'as') else ''} {H.GRAUS[t]}, e não {H.GRAUS[g]}" for n, t, g in L) if L else ''
 
 
 def talento_visto(p, hab):
@@ -352,10 +352,10 @@ def linha(p):
 
 def ver_arvore(p, arv, serve=lambda k: ''):
     a = A.ARVORES[arv]; t = set(tem(p)) if p else set(); L = [f"== {a['nome'].upper()} ==" + (f" (a sua mão: {mao(p, arv)}; pontos para ela: {disponivel(p, arv)})" if p else '')]
-    fora = {n['chave']: s for r in a['ramos'] for n in [x for ns in r['nos'].values() for x in ns] + list((r.get('artes') or {}).values()) if n['chave'] not in t for s in [serve(n['chave'])] if s}      # (a equipe, catálogo) o que não serve com a arma de hoje: a razão que se repete vai uma vez, no alto, e o nó leva só a marca
+    fora = {n['chave']: s for r in a['ramos'] for n in [x for ns in r['nos'].values() for x in ns] + list((r.get('artes') or {}).values()) + [a['selo']] + [c for c in A.CRUZAMENTOS if arv in c['arvores']] if n['chave'] not in t for s in [serve(n['chave'])] if s}      # (a equipe, catálogo) o que não serve com a arma de hoje: a razão que se repete vai uma vez, no alto, e o nó leva só a marca
     muitas = [s for s in dict.fromkeys(fora.values()) if list(fora.values()).count(s) >= 3]; marca_ = lambda k, fim='': fim if k not in fora else ' ' + '*' * (muitas.index(fora[k]) + 1) + fim if fora[k] in muitas else fim + f"\n          ({fora[k]})"
     L += [f"  {'*' * (i + 1)} {s.replace('este nó não serve', 'os nós com esta marca não servem').replace('pede', 'pedem')}" for i, s in enumerate(muitas)]
-    da = {k for k, n in NOS.items() if n['arvore'] == arv and k not in t and recusa(p, k) is None} if p else set()      # (o jogador de guerra) o que se compra agora: o quadradinho vazio era o mesmo no nó à mão e no que ainda pede o degrau de baixo, a vaga ou a mão
+    da = {k for k, n in NOS.items() if (n['arvore'] == arv or arv in (n.get('arvores') or ())) and k not in t and recusa(p, k) is None} if p else set()      # (o jogador de guerra) o que se compra agora: o quadradinho vazio era o mesmo no nó à mão e no que ainda pede o degrau de baixo, a vaga ou a mão
     if p: L.append(f"  ■ é seu · ▸ {'compra-se agora' if da else 'compra-se agora (nenhum)'} · □ ainda não: `arvore.py poe CHAVE` diz o que falta, sem gastar nada")
     for ri, r in enumerate(a['ramos']):
         L.append(f"  ramo {ri + 1}: {r['nome']}")
@@ -367,9 +367,10 @@ def ver_arvore(p, arv, serve=lambda k: ''):
             if d in (r.get('artes') or {}):                  # (a etapa 310) a Arte do degrau: a mais, sem forquilha
                 n = r['artes'][d]; h = TH.ARTES[n['ef'][0][1]]
                 L.append(f"    {'■' if n['chave'] in t else '▸' if n['chave'] in da else '□'} {ROMANO[d]:>3} ARTE {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}; paga {TH.arte_custo_diz(h)}]: {h['faz']} ({_hab_diz(p, n['chave'], n['ef'][0][1])})" + marca_(n['chave']))
-    s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '▸' if s['chave'] in da else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s, p)}")
+    s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '▸' if s['chave'] in da else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s, p)}" + marca_(s['chave']))
     cz = [c for c in A.CRUZAMENTOS if arv in c['arvores']]
-    if cz: L.append('  cruzamentos: ' + ' · '.join(f"{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c)}" for c in cz))
+    m_ = lambda k: '■ ' if k in t else '▸ ' if k in da else '□ '      # (o conferente do catálogo) o cruzamento também diz se já é seu, se se compra agora, o que dá a esta pessoa e se serve com a arma de hoje
+    if cz: L.append('  cruzamentos: ' + ' · '.join(f"{m_(c['chave']) if p else ''}{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c, p)}" + ('' if (s := fora.get(c['chave'])) is None else ' ' + '*' * (muitas.index(s) + 1) if s in muitas else f' ({s})') for c in cz))
     tr = tranca_diz(p, [k for k, n in NOS.items() if n['arvore'] == arv])      # (a equipe, acertos) o talento que tranca
     if tr: L.append('  ' + tr)
     L += [f'  no teto: {x[2]}' for x in engole(p, [k for k, n in NOS.items() if n['arvore'] == arv or arv in (n.get('arvores') or ())])]      # (a equipe, acertos) e o teto da build, que engole o número do nó
@@ -393,7 +394,7 @@ if __name__ == '__main__':
     E = estado.carrega(); pid, p = _quem(E, a[1:]); resto = [x for x in a[1:] if not x.startswith('quem=')]
     if a[0] == 'ver':
         if resto:
-            arv = resto[0]
+            arv = next((x for x, y in A.ARVORES.items() if TH._liso(' '.join(resto)) in (TH._liso(x), TH._liso(y['nome']), TH._liso(y['nome'].split(' ', 1)[-1]))), resto[0])      # (o conferente do catálogo) "caca", "a forja": o nome sem acento, ou com o artigo
             if arv not in A.ARVORES: sys.exit(f'árvore desconhecida: "{arv}" (as 17: {", ".join(A.ARVORES)})')
             print(ver_arvore(p, arv, (lambda k: nao_serve(E, pid, k)) if p else (lambda k: '')))
         else:

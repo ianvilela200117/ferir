@@ -60,7 +60,7 @@ def flex(k, j):
 
 def inteiro(k, j=None):
     """o nome inteiro: "o Corte de Brasa, fundo" (sem jeito, o nome de sempre)"""
-    n = _HB().nome(k); return f"{n}, {flex(k, j)}" if j else n
+    n = _HB().nome(k); return f"{n}, {flex(k, j)}" if j and not n.endswith(f', {flex(k, j)}') else n      # (enquanto ela sai, o nome já é o inteiro: o registro dizia "a Ombrada, seguida, seguida")
 
 
 def _caso(k):
@@ -195,10 +195,10 @@ def _comeco(f0, S, f):
 
 
 def _golpe_antes(f0, S, a, e, w, livre, extra):
-    mira = a.get('mira'); hg = f0(S, a, e, w, livre, extra)
-    k = a['_arte']['k'] if a.get('_arte') else hg.get('decl') or ('varrida' if livre == 'a varrida' else 'mira_firme' if mira and not a.get('mira') else None); j = jeito(a, k) if k else None
+    hg = f0(S, a, e, w, livre, extra)
+    k = a['_arte']['k'] if a.get('_arte') else hg.get('decl') or ('varrida' if livre == 'a varrida' else None); j = jeito(a, k) if k else None
     if j: hg['pd'] = k                                      # a técnica com jeito que este golpe leva (o `acertou` a lê)
-    if j == 'fechado' and k != 'mira_firme': _fecha(S, a)   # (a mira fecha quando se mira, não quando se atira)
+    if j == 'fechado': _fecha(S, a)                         # (a mira fecha quando se mira, não quando se atira: `_faz`)
     return hg
 
 
@@ -299,10 +299,10 @@ def _ata(f0, S, f, nome_alvo=None):
     j = jeito(f, 'estanca')
     if j != 'fundo': r = f0(S, f, nome_alvo)
     else:                                                   # a vida que a atadura devolve, metade a mais (a base e a parte da pilha)
-        c0 = H.ESTANCA_CURA; g = H.HABILIDADES['estanca']['g']; H.ESTANCA_CURA = tuple(x * V.ESTANCA_FUNDO for x in c0)
+        c0, l0 = H.ESTANCA_CURA, H.ESTANCA_LEVANTA; g = H.HABILIDADES['estanca']['g']; H.ESTANCA_CURA = tuple(x * V.ESTANCA_FUNDO for x in c0); H.ESTANCA_LEVANTA = l0 * V.ESTANCA_FUNDO      # (e a de quem o Grão-Mestre levanta do chão)
         try:
             with _com_g('estanca', dict(g, cura=tuple(x * V.ESTANCA_FUNDO for x in g['cura'])) if 'cura' in g else g): r = f0(S, f, nome_alvo)
-        finally: H.ESTANCA_CURA = c0
+        finally: H.ESTANCA_CURA, H.ESTANCA_LEVANTA = c0, l0
     if j == 'seguido': _devolve(S, f, 'estanca')
     return r
 
@@ -322,13 +322,13 @@ def _sem_o_jeito(f, resto):
 def _ordem(f0, S, f, resto):
     """o nome inteiro também é entendido: `fazer corte de brasa, fundo em guarda 1` é `fazer corte de brasa em guarda 1`; e o "no" de dentro do nome que o jogador deu é do nome, e não o alvo (`fazer corte no escuro em
     guarda 1`: quem escreve `no guarda 1` tem o "no" lido como "em" antes de a ordem chegar aqui)"""
+    pal = resto.split(); cru = lambda ws: ['em' if w in V.NOME_LIGA else w for w in map(_liso, ws) if w not in ('o', 'a', 'os', 'as')]
+    for n in sorted([H.HABILIDADES[k]['ordem'].split() for k in f.get('hab') or {} if (H.ARTES.get(k) or {}).get('tranca')] if pal and pal[0].lower() == 'fazer' else (), key=lambda n: -len(n)):
+        i = next((i for i in range(len(pal), 1, -1) if cru(pal[1:i]) == cru(n)), None)
+        if i: return f0(S, f, ' '.join(pal[:1] + n + pal[i:]))      # (o nome da trança vem antes: no Corte Seguido, o "seguido" é do nome, e não o jeito de outra)
     for k in f.get('pendor') or {}:
         n = _HB().nome(k).split(' ', 1)[-1]; resto = re.sub(rf"\b({re.escape(n)}),?\s+(?:{'|'.join(V.JEITO[f['pendor'][k]])})\b", r'\1', resto, flags=re.I)
-    resto = _sem_o_jeito(f, resto); pal = resto.split(); cru = lambda ws: ['em' if w in V.NOME_LIGA else w for w in map(_liso, ws) if w not in ('o', 'a', 'os', 'as')]
-    for n in [H.HABILIDADES[k]['ordem'].split() for k in f.get('hab') or {} if (H.ARTES.get(k) or {}).get('tranca')] if pal and pal[0].lower() == 'fazer' else ():
-        i = next((i for i in range(2, len(pal) + 1) if cru(pal[1:i]) == cru(n)), None)
-        if i: resto = ' '.join(pal[:1] + n + pal[i:]); break
-    return f0(S, f, resto)
+    return f0(S, f, _sem_o_jeito(f, resto))
 
 
 def _linha(f0, S, f):
@@ -495,15 +495,26 @@ def _limpa(E, pid):
     return p
 
 
+def larga_a_que_foi(E, pid):
+    """(habilidade.esquece e o fecho do turno) o treino da trança acaba quando uma das duas já não está na mão: a MESA o mandava treinar até o comando dizer que não"""
+    import estado
+    p = _do_jogador(E, pid); t = ((p or {}).get('marca') or {}).get('tranca'); foi = [k for k in t['de'] if k not in (p.get('habilidades') or {})] if isinstance(t, dict) else []
+    if not foi: return ''
+    estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.tranca', 'poe', None]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} larga a trança em treino, {t['nome']}: não tem mais {_HB().nome(foi[0])}")
+    return f" {t['nome'][:1].upper()}{t['nome'][1:]} não se trança mais sem {_ele(foi[0])}: o treino da trança se perdeu."
+
+
 def no_fecho(E):
     """(turno.fecha) as perguntas daqui que já não valem saem, e as que faltam entram: a técnica que subiu pela árvore, pela classe ou pela mão do Mestre"""
     import estado
-    pid = estado.eu(E); return no_caderno(E, pid) if _limpa(E, pid) else []
+    pid = estado.eu(E)
+    if pid and vale(E): larga_a_que_foi(E, pid)
+    return no_caderno(E, pid) if _limpa(E, pid) else []
 
 
 def _vez(blocos, falta):
     """quantos blocos agora: os que o comando disse, 2 se não disse, e nunca mais do que faltam"""
-    if blocos is not None and not str(blocos).isdigit(): sys.exit(f'blocos=N: um número de blocos (veio "{blocos}")')
+    if blocos is not None and not (str(blocos).isdigit() and int(blocos)): sys.exit(f'blocos=N: um número de blocos, de 1 para cima (veio "{blocos}")')
     return max(1, min(int(blocos) if blocos else 2, falta))
 
 
@@ -764,6 +775,7 @@ def recusa_par(k1, k2):
     if h['alvo'] not in ('um', 'si') and any(any(g.get(c) or ()) for c in V.CONTROLE): return 'derrubar, prender ou tirar o turno de muitos de uma vez não se trança'
     if 'puxa' in g and 'afasta' in g: return 'uma puxa e a outra empurra'
     if 'planta' in g and ('anda' in g or 'recua' in g): return 'uma pede o pé parado e a outra anda'
+    if h['acoes'] == 0 and any(g.get('recua') or ()): return 'a que sai sem gastar ação vem antes do golpe, e o recuo da outra tiraria você de perto na hora de bater'      # (o Berro de Feira com o Passo Fantasma: medido contra quatro, 7 pontos abaixo de quem não tem nada, e 19 abaixo do Berro sozinho, em 800 lutas; e é para a vida)
     if h['porte'] == 'grande' and h['mana'] <= V.MIUDA and any(g.get('anda') or ()): return 'a corrida do tiro não cabe num gesto tão curto'      # (o Dardo a 1 de Mana, com a corrida: o arqueiro foge todo turno de graça; medido contra quem chega, 34 pontos em 1.000 lutas)
     for k, o in ((k1, k2), (k2, k1)):
         if not _traz(h, k, o): return f'{N(k)} não deixaria nada na outra'
@@ -806,6 +818,7 @@ def faz_diz(k, gr):
     elif h['alvo'] != 'um': o = f"{seco} em até {v('alvos', 1)} {'colados' if h['alvo'] == 'colados' else 'inimigos'}"
     elif v('golpes', 1) > 1: o = f"{v('golpes')} {seco.split()[1]}s na mesma ação"
     else: o = seco + ('' if h['alc'] is None else ' a uma casa além do alcance da arma,' if isinstance(h['alc'], str) else ' de perto,' if h['alc'] == 1 else f" a até {_casas(h['alc'])},"); so = True
+    if novo('sangra') and h['porte'] == 'grande': o = re.sub(r', ([^,]+) e sangra por \d+ rodadas', r' e \1', o)      # (o Cipó já sangra: vale o sangue mais forte das duas, dito uma vez)
     e = []
     if novo('anda'): e.append(f"antes recua até {_casas(v('anda'))}")
     if novo('queima'): e.append(f"queima {_pct(v('queima')[0])} do dano por {v('queima')[1]} rodadas")
@@ -815,12 +828,12 @@ def faz_diz(k, gr):
     if novo('tranco'): e.append(f"tira o turno dele ({v('tranco')} vez{'es' if v('tranco') > 1 else ''} por luta{'; aí ele cai onde está' if v('afasta') else ''})")
     if novo('puxa'): e.append(f"puxa {_casas(v('puxa'))}")
     if novo('afasta'): e.append(f"joga {_casas(v('afasta'))} para trás")
-    if novo('prende') and h['porte'] == 'pequena': e.append(f"prende por {v('prende')} turno{'s' if v('prende') > 1 else ''}")
+    if novo('prende'): e.append(f"prende por {v('prende')} turno{'s' if v('prende') > 1 else ''}")
     if novo('cega'): e.append(f"tira {abs(v('cega')[0])} do acerto dele no turno seguinte")
     if novo('quebra'): e.append('faz a armadura melhor que a arma proteger menos')
     if novo('recua'): e.append(f"depois recua {_casas(v('recua'))} sem dar abertura")
     if novo('defesa'): e.append(f"deixa você com +{v('defesa')} na Defesa até o próximo turno")
-    n = (['só parado'] if v('planta') else []) + (['só com o escudo no braço'] if h.get('escudo') else []) + ([_em_quem(h['so_em'])] if h.get('so_em') else [])
+    n = (['só parado'] if v('planta') else []) + (['só com o escudo no braço'] if h.get('escudo') else []) + ([q] if h.get('so_em') and (q := _em_quem(h['so_em'])) not in o else [])
     n += [f"+{v('acerto')} no acerto"] if v('acerto') > 0 else [f"−{-v('acerto')} no acerto"] if v('acerto') < 0 else []
     d = round(100 * (v('dano', 1.0) - 1)); n += [f"{abs(d)}% a {'mais' if d > 0 else 'menos'} de dano"] if h['porte'] == 'pequena' and d else []
     return (o + (' que ' if so else '; ') + _e(e) if e else o.rstrip(',')) + (f" ({', '.join(n)})" if n else '')
@@ -871,7 +884,7 @@ def _liso(s):
 
 def _partes(k):
     """(o artigo, a cabeça, o resto) do nome da técnica: ('o', 'Corte', 'de Brasa')"""
-    p = _HB().nome(k).split(' '); return (p[0], p[1], ' '.join(p[2:])) if p[0] in ('o', 'a', 'os', 'as') and len(p) > 1 else ('o', p[0], ' '.join(p[1:]))
+    p = _HB().nome(k).split(' '); return (p[0], p[1], V.NOME_RESTO.get(p[2], ' '.join(p[2:])) if len(p) == 3 else ' '.join(p[2:])) if p[0] in ('o', 'a', 'os', 'as') and len(p) > 1 else ('o', p[0], ' '.join(p[1:]))
 
 
 def _concorda(resto, fem):
@@ -923,24 +936,28 @@ def _artigo(ps):
 
 def arruma_nome(txt):
     """o nome como ele se guarda: sem aspas nem ponto, com o artigo (o que falta se deduz da primeira palavra) e as maiúsculas de nome de técnica"""
-    n = re.sub(r'\s+', ' ', re.sub(r'["“”«»`.!]', ' ', str(txt))).strip().strip("'"); n = re.sub(r'^(?:o nome (?:é|e|dela é)|com o nome|que se chame|quero que se chame|chama(?:-se|r)?|nome\s*:|pode ser|quero|vai ser|trançar|trancar)\s*:?\s*', '', n, flags=re.I).strip()
+    n = re.sub(r'\s+', ' ', re.sub(r'["“”«»`.!]', ' ', re.sub(r'[’‘´]', "'", str(txt)))).strip().strip("'")      # (o apóstrofo do teclado do celular é outro)
+    n = re.sub(r'^(?:o nome (?:é|e|dela é)|com o nome|que se chame|quero que se chame|chama-se|chamar|nome(?=\s*:)|pode ser|quero|vai ser|trançar|trancar)(?:\s*:\s*|\s+|$)', '', n, flags=re.I).strip()
+    n = re.sub(r'^chama (?=[A-ZÀ-Þ])', '', n)               # "chama Noite sem Lua" dá o nome; a Chama Viva e "chama viva" são o nome
     if not n: return n
     ps = n.split(' ')
     if ps[0].lower() not in ('o', 'a', 'os', 'as') or len(ps) == 1: ps = [_artigo(ps)] + ps
-    return ps[0].lower() + ' ' + ' '.join(x.lower() if x.lower() in ('de', 'da', 'do', 'das', 'dos', 'e', 'que', 'com', 'sem', 'por', 'para', 'a', 'o', 'as', 'os', 'à', 'às', 'pelo', 'pela', 'um', 'uma') + V.NOME_LIGA and i else x[:1].upper() + (x[1:].lower() if len(x) > 1 and x.isupper() else x[1:]) for i, x in enumerate(ps[1:]))
+    return ps[0].lower() + ' ' + ' '.join(x.lower() if x.lower() in ('de', 'da', 'do', 'das', 'dos', 'e', 'que', 'com', 'sem', 'por', 'para', 'a', 'o', 'as', 'os', 'à', 'às', 'pelo', 'pela', 'um', 'uma') + V.NOME_LIGA and 0 < i < len(ps) - 2 else x[:2].lower() + x[2:3].upper() + x[3:] if re.match(r"[dD]'.", x) else x[:1].upper() + (x[1:].lower() if len(x) > 1 and x.isupper() else x[1:]) for i, x in enumerate(ps[1:]))
 
 
 def nome_ruim(E, nome, menos=None):
     """por que este nome não serve a uma técnica (None: serve): ele vira ordem na luta (`fazer NOME em ALVO`), e nada pode se confundir com ele. `menos`: a chave da própria trança (que já pode estar no catálogo deste comando)"""
     import tabelas_unicas as U, tabelas as T
     s = _sem_artigo(nome); ps = _liso(s).split()
-    if all(x in V.SIM for x in ps): return 'falta o nome que ela leva'
+    if all(x in V.SIM + ('o', 'a', 'os', 'as', 'um', 'uma') for x in ps): return 'falta o nome que ela leva'
     if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ' -]+", s): return 'o nome é só de letras'
-    if not V.NOME_LETRAS[0] <= len(s) <= V.NOME_LETRAS[1] or len(ps) > V.NOME_PALAVRAS: return f'o nome tem de {V.NOME_LETRAS[0]} a {V.NOME_LETRAS[1]} letras, e até {V.NOME_PALAVRAS} palavras'
+    if not V.NOME_LETRAS[0] <= sum(c.isalpha() for c in s) <= len(s) <= V.NOME_LETRAS[1] or len(ps) > V.NOME_PALAVRAS: return f'o nome tem de {V.NOME_LETRAS[0]} a {V.NOME_LETRAS[1]} letras, e até {V.NOME_PALAVRAS} palavras'
     ruim = next((x for x in ps if x in V.NOME_NAO), None)
     ruim = ruim or next((f'sem {y}' for x, y in zip(ps, ps[1:]) if x == 'sem' and y in V.NOME_SEM), None)
     if ruim: return f'"{ruim}" já é das ordens da luta'
     if any(_liso(_sem_artigo(h['nome'])) == _liso(s) or _liso(k) == _liso(s) for k, h in H.HABILIDADES.items() if k != menos) or _liso(s) in {_liso(a) for a, k in H.APELIDOS.items() if k != menos}: return f'já há uma técnica com o nome {s}'
+    dona = next((k for k in H.HABILIDADES if k != menos for j in par(k) if _liso(s) == _liso(f'{_sem_artigo(H.HABILIDADES[k]["nome"])} {flex(k, j)}')), None)
+    if dona: return f"{s} já é o nome inteiro {_HB().de(dona)}"
     if _liso(s) in {_liso(x) for x in T.FEITICOS} | {_liso(x).replace('-', ' ') for x in T.FEITICOS}: return f'{s} já é um feitiço'
     if ps[0] in {w for k in U.HABS for w in U.palavras(U.hab(k))}: return f'a ordem "fazer {ps[0]}" já é de uma habilidade de classe: comece o nome por outra palavra'
     if any(_liso(_sem_artigo(t['nome'])) == _liso(s) for p in (E.get('gente') or {}).values() if isinstance(p, dict) for t in p.get('trancas') or [] if t.get('chave') != menos): return f'já há uma técnica com o nome {s}'
@@ -1068,10 +1085,15 @@ def _pares_de(p):
 def _os2(k1, k2): return 'as duas' if _fem(k1) and _fem(k2) else 'os dois'
 
 
+def _na_besta(p, h):
+    """a trança que na besta soma a metade diz isso a quem usa a besta, já na pergunta, que é para a vida (na luta, a linha dela o diz: agora.py)"""
+    N = _HB().novas; ar = _armas(*h['de']); return f" ({N.N.NA_BESTA})" if ((p.get('maestria') or {}).get('besta') or 0) > 0 and h['porte'] == 'pequena' and ar != ('besta',) and (ar is None or 'besta' in ar) and any(x in N.N.MEIA_NA_BESTA for x in h['de']) else ''
+
+
 def _pergunta_tranca(E, pid, k1, k2, lutas):
     """abre a pergunta da trança: o que ela faz, o preço, e o nome (dois do motor, ou o dele)"""
     HB = _HB(); p = E['gente'][pid]; h = _junta(k1, k2); g = min(HB.grau_de(p['habilidades'][k]) for k in (k1, k2)); ns = nomes(E, p, k1, k2)[:2]; dois = _os2(k1, k2); f = faz_diz(h, g)
-    txt = (f"{HB.Nome(k1)} e {HB.nome(k2)} andam se procurando na sua mão ({lutas} lutas ganhas com {dois}). Trançar {dois} numa técnica só, que ninguém mais tem? {f[:1].upper()}{f[1:]}; {preco_diz(h)}, uma vez por turno. "
+    txt = (f"{HB.Nome(k1)} e {HB.nome(k2)} andam se procurando na sua mão ({lutas} lutas ganhas com {dois}). Trançar {dois} numa técnica só, que ninguém mais tem? {f[:1].upper()}{f[1:]}{_na_besta(p, h)}; {preco_diz(h)}, uma vez por turno. "
            f"Pede {V.TRANCA_BLOCOS} blocos de treino, e é para a vida: {dois} somem{', com o jeito que têm' if any(p['habilidades'][k].get('pendor') for k in (k1, k2)) else ''}, e sobra uma vaga. Que nome ela leva? Um destes, ou o que você escrever")
     return _pergunta(E, txt, [f"{l}=TRANÇAR: {n}" for l, n in zip('ab', ns)] + [f"{'abc'[len(ns)]}=ainda não"], dict(tipo='tranca', pid=pid, de=[k1, k2], **dict(zip('ab', ns)), nao='abc'[len(ns)]))
 
@@ -1180,7 +1202,7 @@ def voce(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = (p or {}).get('marca') or {}
     t = m.get('pendor_treino'); q = m.get('tranca'); L = []
     if isinstance(q, dict): L.append(f"A TRANÇA, {q['nome']}: {q.get('n', 0)} de {V.TRANCA_BLOCOS} blocos de treino (`python3 evolui.py treina`)")
-    if isinstance(t, dict) and t.get('mestre') in E['gente']: L.append(f"o jeito {_HB().de(t['chave'])} se desfaz com {E['gente'][t['mestre']]['nome']}: {t['n']} de {V.VOLTA_BLOCOS} blocos (`python3 evolui.py volta {t['chave']} com={t['mestre']}`)")
+    if isinstance(t, dict) and (E['gente'].get(t.get('mestre')) or {}).get('estado') == 'vivo' and ((p.get('habilidades') or {}).get(t.get('chave')) or {}).get('pendor'): L.append(f"o jeito {_HB().de(t['chave'])} se desfaz com {E['gente'][t['mestre']]['nome']}: {t['n']} de {V.VOLTA_BLOCOS} blocos (`python3 evolui.py volta {t['chave']} com={t['mestre']}`)")
     return [' · '.join(L)[:1].upper() + ' · '.join(L)[1:]] if L else []
 
 
@@ -1193,7 +1215,7 @@ def ver(E, pid):
         L.append(f"{HB.Nome(k)} ({H.GRAUS[HB.grau_de(hb[k])]}), {quando}: a) {flex(k, a)}: {frase(k, a)} · b) {flex(k, b)}: {frase(k, b)}")
     m = p.get('marca') or {}; q = m.get('tranca')
     if m.get('pendor_volta'): L.append('a volta atrás da vida já se gastou')
-    L += [f"★ {_HB().Nome(t['chave'])}, a trança {HB.de(t['de'][0])} com {HB.nome(t['de'][1])} (Dia {t['dia']}): {faz_diz(t['chave'], HB.grau_de(hb[t['chave']]))}" + f"; {preco_diz(H.ARTES[t['chave']])}" for t in p.get('trancas') or [] if t['chave'] in hb]
+    L += [f"★ {_HB().Nome(t['chave'])}, a trança {HB.de(t['de'][0])} com {HB.nome(t['de'][1])} (Dia {t['dia']}): {faz_diz(t['chave'], HB.grau_de(hb[t['chave']]))}{_na_besta(p, H.ARTES[t['chave']])}" + f"; {preco_diz(H.ARTES[t['chave']])}" for t in p.get('trancas') or [] if t['chave'] in hb]
     if isinstance(q, dict): L.append(f"em treino: {q['nome']}, {q.get('n', 0)} de {V.TRANCA_BLOCOS} blocos (`python3 evolui.py treina`)")
     L += [f"andam junt{'as' if _os2(a, b) == 'as duas' else 'os'}: {HB.nome(a)} com {HB.nome(b)}, {n} luta{'s' if n > 1 else ''} ganha{'s' if n > 1 else ''}" + (' (uma trança de cada vez)' if n >= V.TRANCA_LUTAS and vai else f": `python3 evolui.py tranca {a} {b}`" if n >= V.TRANCA_LUTAS and not recusa_tranca(p, a, b) else f" (a trança pede {V.TRANCA_LUTAS}, e {_os2(a, b)} no {H.GRAUS[V.TRANCA_GRAU]})") for n, a, b in [x for x in _pares_de(p) if not {x[1], x[2]} & set(vai)][:3]]
     return '\n'.join(L) or f"{p['nome']} não tem técnica que ganhe jeito nem que se trance (só as que se mandam fazer)."

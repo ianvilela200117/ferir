@@ -372,6 +372,7 @@ def _caixa_pedido(E, pid, xid, o_que, degrau):
     if de not in E['gente']: sys.exit(f'o pedido {xid} é de {CX._de_quem(E, de)}: não há com quem falar cara a cara')
     import porta; da_porta = porta.negocia(E, xid, o_que, degrau)      # (a equipe, porta) o pedido de quem bateu: o prazo e a paga dele moram na marca do personagem
     if da_porta: return (de,) + da_porta
+    if o_que in (x.get('negociou') or ()): sys.exit(f"{'o prazo' if o_que == 'prazo' else 'a paga'} do pedido {xid} já mudou uma vez: {E['gente'][de]['nome']} não muda outra. Nada mudou.")      # (a conferência) sem isto a paga subia a cada conversa ganha
     if o_que == 'prazo':
         degrau = 'pequeno'; diz = f"o prazo vai ao Dia {x['prazo'] + H.CAIXA_PRAZO}"; efb = [['mundo', 'caixa', xid, 'prazo', 'poe', x['prazo'] + H.CAIXA_PRAZO]]
     elif o_que == 'paga':
@@ -387,7 +388,7 @@ def _caixa_pedido(E, pid, xid, o_que, degrau):
         if efs == x['efeitos']: sys.exit(f'o pedido {xid} não paga prata a negociar')
         efb = [['mundo', 'caixa', xid, 'efeitos', 'poe', efs]]; diz = f"a paga sobe {round(100 * H.CAIXA_PAGA[degrau])}%"
     else: sys.exit('na caixa se negocia o prazo ou a paga')
-    return de, degrau, diz, efb
+    return de, degrau, diz, efb + [['mundo', 'caixa', xid, 'negociou', 'poe', list(x.get('negociou') or []) + [o_que]]]
 
 
 def caixa(E, pid, xid, o_que='prazo', degrau=None, jeito='firme', so_conta=False):

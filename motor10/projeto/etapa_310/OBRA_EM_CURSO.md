@@ -2,6 +2,12 @@
 
 Escrito em 23/12/2026 pela conversa que fez o motor novo. Quem lê isto é a conversa que a termina.
 
+## 0. O ANDAMENTO (24/12/2026; esta parte vale mais que as de baixo)
+- **A leva seguinte JÁ ENTROU no save**, depois da bateria inteira e de medir de novo com muitas lutas o que caiu: `provas.py` 180 de 180 (N=600, com B0), dons DN1/DN3/DN10 (4.000), povos 22 de 22 (1.500), dragões DR2 (2.000), gazua 13 de 13 (2.000), peso 9 de 9, gerais 36 de 36. A única Eu Jurei passou a +4/+5/+6 na Defesa (não crescia).
+- **Falta medir:** `provas_ano.py 20` (com 6 sementes caíram AN6 e AN7) e HB1 (queda antiga).
+- **As conferências e os jogadores** correm em cópias. O que já foi conferido e junto, e ainda não está no save, fica guardado no ramo `claude/determined-maxwell-6j7824` (a obra em prova): dali sai a próxima entrada, depois de outra bateria. Prontas e juntas: magia, evolui.
+- **A página nova:** https://claude.ai/artifact/51BFY3aaPgHX8EfQjkPHWS (a antiga não abre na conta de hoje). Refazer com `passagem/pagina/` se algum número da criação mudar.
+
 ## 1. Onde o jogo está
 - **O motor novo já está no save** (turno 88, Dia 310, noite). O save está inteiro e pronto para jogar: `estado.valida` não acusa nada.
 - **O personagem ainda não nasceu.** As perguntas 1 a 6 e o nome estão feitas; o jogador ainda não respondeu. Ele será `eu_3`.

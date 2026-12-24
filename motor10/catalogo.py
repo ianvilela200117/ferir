@@ -147,9 +147,9 @@ def romper_robo(S, f, inim, pagou):
 
 def ver_romper(k):
     """o `habilidade.py ver romper`: a Arte que não é de árvore nenhuma"""
-    h = H.ARTES[k]; L_ = ['  uma Arte PEQUENA que não é de árvore nenhuma: vem do estalo ou da lição · alvo: um inimigo ao alcance da arma · com toda arma de perto e com as mãos']
+    h = H.ARTES[k]; L_ = ['  uma Arte PEQUENA que não é de árvore nenhuma: vem do estalo, da lição ou de um mestre · alvo: um inimigo ao alcance da arma · com toda arma de perto e com as mãos']
     L_ += [f"  {C.rotulo(k, c)}: " + ' · '.join(f"{H.CURTO[i]} {C.valor(k, c, x)}" for i, x in enumerate(v)) for c, v in h['g'].items() if C.rotulo(k, c)]
-    if H.HABILIDADES[k].get('medido'): L_.append(f"  a medida ({h['cena']}; a vitória a mais, em pontos): " + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',').replace('-', '−') for i, x in enumerate(H.HABILIDADES[k]['medido'])))
+    L_ += H.medida_diz(H.HABILIDADES[k])
     return L_
 
 
