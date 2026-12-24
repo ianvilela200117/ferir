@@ -6266,7 +6266,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 554,
+  "moedas": 543,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6526,7 +6526,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 432,
+  "moedas": 431,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6663,7 +6663,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 383,
+  "moedas": 382,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22407,7 +22407,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 1026,
+  "moedas": 941,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22428,7 +22428,9 @@
     "ate": 343
    }
   },
-  "carga": {},
+  "carga": {
+   "metal:0": 40
+  },
   "talento": {
    "peso": -1,
    "encanto": -1,
@@ -30196,7 +30198,7 @@
  },
  "eu_3": {
   "nome": "Ferroem",
-  "lugar": "varzea_brava",
+  "lugar": "ermida_verde",
   "grau_oficio": "aprendiz",
   "nivel": 7,
   "atributos": {
@@ -30219,16 +30221,16 @@
   },
   "treino": {
    "forja": 100,
-   "malho": 44,
+   "malho": 46,
    "comércio": 8,
    "coleta": 2,
    "fé": 5
   },
-  "moedas": 14,
+  "moedas": 12,
   "corpo": {
-   "fome": 2,
-   "sono": 2,
-   "cansaco": 0
+   "fome": 3,
+   "sono": 3,
+   "cansaco": 5
   },
   "pv": 161,
   "feridas": [],
@@ -30317,11 +30319,11 @@
    "vistos": {
     "obras": 7,
     "vendas": 2,
-    "viagens": 6,
+    "viagens": 7,
     "colheitas": 1,
     "bencaos": 1
    },
-   "vistos_ev": 27256,
+   "vistos_ev": 27328,
    "encomendas": {
     "L": [],
     "prox": 342,
@@ -30360,10 +30362,10 @@
     }
    },
    "cama": {
-    "ate": 2020,
-    "onde": "varzea_brava"
+    "ate": 2027,
+    "onde": "ermida_verde"
    },
-   "pesados_dia": 336,
+   "pesados_dia": 338,
    "pesados": 2,
    "jornada_dia": 336,
    "jornada": 2,
@@ -30371,23 +30373,25 @@
    "tempera_certa": 324,
    "malho": null,
    "xp_dia": [
-    329,
-    20
+    337,
+    10
    ],
    "desperta": {
     "pecas": 1
    },
    "viagem": null,
-   "ermo_dia": 327,
+   "ermo_dia": 337,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_velha_varzea_brava",
     "estrada_pedra_verde_ponte_da_cruz",
+    "estrada_ponte_da_cruz_ermida_verde",
     "estrada_varzea_brava_ponte_da_cruz"
    ],
    "conheceu": [
     "castro_do_sal",
+    "ermida_verde",
     "pedra_velha",
     "pedra_verde",
     "ponte_da_cruz"
@@ -30412,7 +30416,7 @@
   "carga": {
    "madeira:0": 1,
    "cura:0": 2,
-   "comida": 2,
+   "comida": 1,
    "metal:1": 2
   },
   "jogador": true,
@@ -30500,19 +30504,19 @@
    "cura"
   ],
   "treino_at": {
-   "Força": 56,
-   "Vigor": 72,
-   "Percepção": 31,
+   "Força": 58,
+   "Vigor": 78,
+   "Percepção": 36,
    "Carisma": 8,
    "Astúcia": 8,
    "Agilidade": 7,
-   "Sabedoria": 26,
+   "Sabedoria": 30,
    "Sorte": 7,
    "Inteligência": 15,
-   "Vontade": 5,
+   "Vontade": 7,
    "Empatia": 5
   },
-  "experiencia": 80,
+  "experiencia": 90,
   "fama": 8,
   "tradicao": "fé",
   "voto": {

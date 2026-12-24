@@ -1,0 +1,54 @@
+$ turno.py livre 2 vai já a Ermida Verde (Urka); treina o malho por lá; o amparo com Constança, na volta
+2 (livre): As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15) → vai já a Ermida Verde (Urka); treina o malho por lá; o amparo com Constança, na volta
+Ficam abertas: 1.
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 14 de prata)
+Dia 337, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 0) · 14 de prata · céu: limpo, chove de manhã
+
+$ viagem.py ir ponte_da_cruz
+Ferroem chegou a Ponte da Cruz (Dia 337, tarde (12h) · inverno · céu: limpo, venta na alvorada).
+
+$ viagem.py ir ermida_verde
+No caminho: Ferroem está com sono.
+Ferroem chegou a Ermida Verde (Dia 337, noite (20h) · inverno · céu: limpo, venta na alvorada).
+o lugar novo: +10 de experiência (90 de 100)
+
+$ ato.py comer carga
+Ferroem come da própria carga (fome 0; resta 1 de comida)
+Dia 337, noite (20h) · inverno · PV 161/161 · sem fome (fome 0) · com sono (sono 6) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 14 de prata · céu: limpo, venta na alvorada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 338, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 338, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 12 de prata · céu: vento forte, acalma ao entardecer
+
+$ fio.py ver
+O FIO DE FERROEM: 1 de 5 camadas abertas.
+  1. o antepassado e o erro (e a receita do mestre): o mestre Urka; o erro: o aprendiz que traiu: levou a matriz e o nome do mestre, e a obra dele seguiu torta nas mãos de quem veio depois
+A pista: o que restou do mestre Urka está em Ermida Verde. Você está no lugar: `fio.py investigar` (1 bloco; Percepção contra 27: 62%; quem falha tenta de novo noutro bloco).
+
+$ fio.py investigar
+Investigou (45 contra 27): achou.
+A SEGUNDA CAMADA: O Martelo do Lobo está com Nynena, em Várzea da Névoa
+
+$ fio.py ver
+O FIO DE FERROEM: 2 de 5 camadas abertas.
+  1. o antepassado e o erro (e a receita do mestre): o mestre Urka; o erro: o aprendiz que traiu: levou a matriz e o nome do mestre, e a obra dele seguiu torta nas mãos de quem veio depois
+  2. o caminho até a herança: O Martelo do Lobo, em Várzea da Névoa
+A pista: só quem forja uma peça Rara ou melhor lê o que o mestre Urka deixou escrito na obra.
+
+$ ato.py treinar 2 malho
+Ferroem treina 2 blocos com malho
+Dia 338, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1 · 12 de prata · céu: limpo
+
+$ caixa.py ver
+- cx0006 · Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só · prazo: Dia 340 (em 2 dias) · **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não · calar: c · (dá para fazer até o Dia 345)
+
+$ gente.py ver nynena
+Nynena [nynena] · aventureiro · em Várzea da Névoa · nível 165, 175 anos
+  classe e magia que se veem: Sanhudo
+  a única da classe: a Pele de Brasa: Com a Sanha em 3 ou mais, a ferida que ele leva fecha no calor da pele (a grave vira leve; a leve não abre), ele fica firme e nada o derruba, e quem a abriu leva um golpe livre no mesmo instante.
+  sobre você: não tem nada contra você (+0)
+  SÓ O MESTRE, a memória: Dia 98, Drastum: ouviu falar de Drastum, Mata-Serpe (+1) · Dia 151, Drastum: ouviu falar de Drastum, o Campeão do Rei (+2) · Dia 166, Ferord: ouviu falar de Ferord, o do Fogo Guardado (+2)
+  SÓ O MESTRE, o afeto: 0, o rancor: 0 (conhecido; a lealdade 0)
+

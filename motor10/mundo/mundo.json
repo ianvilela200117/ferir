@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 149,
-  "noticia": 315,
+  "missao": 150,
+  "noticia": 317,
   "caixa": 6
  },
  "frentes": {
@@ -4545,7 +4545,7 @@
    ],
    "fim": null,
    "desde": 310,
-   "ult": null,
+   "ult": 338,
    "alvo_missao": "matar",
    "alvo": "vesanado",
    "cat": 2,
@@ -5158,7 +5158,7 @@
    "onde": "pedra_velha",
    "prazo": 337,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 326,
    "perto": true,
@@ -5180,7 +5180,7 @@
    "onde": "varzea_brava",
    "prazo": 337,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 327,
    "perto": true,
@@ -5433,6 +5433,25 @@
    "desde": 337,
    "cat": 0,
    "ermo": "capoeiras_de_ponte_da_cruz"
+  },
+  "m0150": {
+   "onde": "varzea_brava",
+   "prazo": 349,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 338,
+   "perto": true,
+   "para": "eu_3",
+   "de": "irania",
+   "tipo": "entrega",
+   "alvo": "erva:0",
+   "n": 2,
+   "paga": 10,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "é para um chá que não pode esperar",
+   "colhe": true
   }
  },
  "noticias": {
@@ -11315,6 +11334,10 @@
     "vale_do_corvo": [
      337,
      0
+    ],
+    "varzea_da_nevoa": [
+     338,
+     1
     ]
    },
    "janela": false
@@ -11331,6 +11354,22 @@
     "castro_real": [
      337,
      0
+    ],
+    "ribeira_da_nevoa": [
+     338,
+     1
+    ],
+    "castro_branco": [
+     338,
+     1
+    ],
+    "varzea_da_nevoa": [
+     338,
+     1
+    ],
+    "coval_do_vento": [
+     338,
+     1
     ]
    },
    "janela": false
@@ -11347,6 +11386,18 @@
     "castro_do_sal": [
      337,
      0
+    ],
+    "pedra_velha": [
+     338,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     338,
+     1
+    ],
+    "pedra_verde": [
+     338,
+     1
     ]
    },
    "janela": false
@@ -11363,6 +11414,22 @@
     "varzea_brava": [
      337,
      0
+    ],
+    "ponte_da_cruz": [
+     338,
+     1
+    ],
+    "pedra_velha": [
+     338,
+     1
+    ],
+    "souto_negro": [
+     338,
+     1
+    ],
+    "pedra_verde": [
+     338,
+     1
     ]
    },
    "janela": false
@@ -11379,6 +11446,10 @@
     "pinhal_do_ferro": [
      337,
      0
+    ],
+    "ribeira_do_lobo": [
+     338,
+     1
     ]
    },
    "janela": false
@@ -11471,6 +11542,47 @@
    "chegou": {
     "ribeira_do_lobo": [
      337,
+     0
+    ],
+    "pinhal_do_ferro": [
+     338,
+     1
+    ],
+    "pedra_verde": [
+     338,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00316": {
+   "dia": 338,
+   "onde": "ermida_verde",
+   "texto": "Alguém compra todo o metal da praça em Ermida Verde (40 de metal sai de Ermida Verde)",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f19"
+   ],
+   "chegou": {
+    "ermida_verde": [
+     338,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00317": {
+   "dia": 338,
+   "onde": "ermida_verde",
+   "texto": "alguém que ninguém conhece quis saber onde Ferroem dorme",
+   "peso": 2,
+   "tags": [
+    "fio"
+   ],
+   "chegou": {
+    "ermida_verde": [
+     338,
      0
     ]
    },
@@ -11797,7 +11909,8 @@
     },
     {
      "k": "feito",
-     "cat": 2
+     "cat": 2,
+     "seq0": 1186
     },
     {
      "k": "lugar",
@@ -11807,9 +11920,10 @@
      "k": "heranca"
     }
    ],
-   "abertas": 1,
+   "abertas": 2,
    "dias": [
-    310
+    310,
+    338
    ],
    "perdido": null,
    "tomada": null,

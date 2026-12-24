@@ -1,10 +1,10 @@
 {
- "n": 101,
+ "n": 102,
  "aberto": {
-  "dia": 337,
-  "bloco": 1
+  "dia": 338,
+  "bloco": 4
  },
- "evento0": 27260,
+ "evento0": 27335,
  "dados": [],
  "lutas": [],
  "perguntas": [
@@ -20,16 +20,13 @@
   },
   {
    "n": 2,
-   "texto": "As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)",
+   "texto": "De Ermida Verde, para onde? (12 de prata; Dia 338, entardecer)",
    "opcoes": {
-    "a": "treina o malho, de graça (44 blocos hoje; Treinado aos 160)",
-    "b": "estuda amparo com Constança, 3 de prata o bloco (atrasa o malho)",
-    "c": "descansa"
+    "a": "volta a Várzea Brava, 4 blocos: oficina para o malho Incomum (faltam uns 52 de prata) e as lições de amparo com Constança, 3 de prata o bloco",
+    "b": "antes, colhe 5 de madeira para Magrok, por 15 de prata: uns 7 blocos no Bosque do Urso, 99% de achar por bloco, 3% por bloco de aparecer bicho (há lobo, urso e pantera)"
    }
   }
  ],
  "respondidas": [],
- "notas": [
-  "o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  a) treina o malho, de graça (44 blocos hoje; Treinado aos 150) · b) estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · c) descansa"
- ]
+ "notas": []
 }
