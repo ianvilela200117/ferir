@@ -1,66 +1,41 @@
 {
- "n": 90,
+ "n": 91,
  "aberto": {
-  "dia": 310,
-  "bloco": 5
+  "dia": 315,
+  "bloco": 4
  },
- "evento0": 24592,
+ "evento0": 24940,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A última lição de casa: que truque você aprendeu? (1 de Mana, todo dia, sem foco nem mão)",
+   "texto": "[cx0002] Onofre pede que você cobre Irania: deve 42 de prata, e ri de quem pede (prazo: Dia 316; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "acender: fogo na ponta do dedo: quem dorme no chão ao pé dele descansa como em cama (1 de Mana)",
-    "b": "benzedura: a ferida leve sara meio dia mais cedo (1 de Mana)",
-    "c": "conservar: a próxima refeição da carga não gasta comida (1 de Mana)",
-    "d": "remendar: a peça Comum gasta ganha 2 de durabilidade (1 de Mana)",
-    "e": "aquietar: o bicho de casa se amansa e dá o que tem: 1 de fome a menos (1 de Mana)",
-    "f": "limpar: a roupa e o corpo limpos: o que você pede hoje pega um pouco melhor (1 de Mana)",
-    "g": "achar: a mão puxa para o que está escondido: ajuda a procurar armadilha e passagem, hoje (1 de Mana)",
-    "h": "vigiar: um fio de luz em volta de onde se dorme: quem vier não pega ninguém dormindo (1 de Mana)"
+    "a": "aceitar, por 10 de prata (no Dia 313, 38% na conversa, 74% pelo medo)",
+    "b": "aceitar sem cobrar: Onofre não esquece",
+    "c": "dizer não"
    },
-   "licao": "truque",
-   "chaves": {
-    "a": "acender",
-    "b": "benzedura",
-    "c": "conservar",
-    "d": "remendar",
-    "e": "aquietar",
-    "f": "limpar",
-    "g": "achar",
-    "h": "vigiar"
-   }
+   "caixa": "cx0002"
   },
   {
    "n": 2,
-   "texto": "[cx0001] Irania pede um bloco da sua atenção: ouviu o seu martelo da rua e disse: \"só uma pessoa batia nesse compasso\" (prazo: Dia 314; calar vale \"outro dia: Irania espera, e quem não quer essa história contada ganha tempo\")",
+   "texto": "O martelo está rubro na bigorna: os quatro dados deram 136 (Incomum pede 120), e ele nasce Incomum com 1 efeito. Como fecha?",
    "opcoes": {
-    "a": "ouvir agora (1 bloco): o começo da história do seu sangue",
-    "b": "outro dia: Irania espera, e quem não quer essa história contada ganha tempo",
-    "c": "mandar calar: Irania guarda mágoa e só conta quando ela passar, e o outro ganha tempo do mesmo jeito"
-   },
-   "caixa": "cx0001"
-  },
-  {
-   "n": 3,
-   "texto": "O primeiro dia na bancada (você tem 30 de prata, 4 de metal Comum e 2 de madeira Comum)",
-   "opcoes": {
-    "a": "forjar o seu martelo de forja Comum: 1 bloco, 2 de metal e 1 de madeira, 100% de sair; ajuda em toda obra depois",
-    "b": "forjar um malho Comum para vender: 1 bloco, os 4 de metal e 1 de madeira, 100% de sair; a loja paga uns 19 de prata",
-    "c": "esperar pelo material bom: uns 4 dias de jornal na oficina (6 de prata por dia) até comprar metal e madeira Incomuns (50 de prata) e fazer logo o martelo Incomum: 85% de sair Incomum, 15% de sair Comum",
-    "d": "a corça da Felícia na Charneca dos Sinos: 8 de prata, prazo Dia 322; contra uma, de dia, você a derruba em 91 de 100 e morre em 2"
+    "a": "fechar com o Poupa-Ferro: a obra que leva 3 ou mais de metal gasta 1 a menos",
+    "b": "fechar com o Prumo: as próximas peças saem um pouco mais vezes com efeito",
+    "c": "fechar com a Afinada: +1 na soma de toda obra, além do que o martelo já soma",
+    "d": "a Última Martelada antes de fechar: segue Incomum, mas em média fica com 0,6 efeito em vez de 1, e custa 2 de cansaço"
    }
   },
   {
-   "n": 4,
-   "texto": "Os pontos da build (2 da mão na forja, 2 da mão no malho e 2 livres; vagas de habilidade: 2 de 4 ocupadas)",
+   "n": 3,
+   "texto": "E depois do martelo? (você tem 3 de prata, 4 de metal Comum e 2 de madeira Comum)",
    "opcoes": {
-    "a": "a oficina: o Olho de Matéria (+1 na soma da obra) e a Têmpera Certa (uma obra por dia com efeitos cheios, e a perdida devolve 25% da matéria); gasta os 2 da forja",
-    "b": "a briga: a Batida Firme (+1 de acerto) e a Guarda de Bigorna (postura: +2 de Defesa, −1 de acerto); gasta os 2 do malho",
-    "c": "as duas coisas: gasta 4 pontos, sobram os 2 livres, e as 4 vagas ficam cheias",
-    "d": "guardar tudo por agora"
+    "a": "bancada e prata: forjar o malho Comum para vender (100%, uns 19 de prata) e uns dias de jornal (6 de prata por dia)",
+    "b": "a estrada: Ermida Verde, atrás do que restou do mestre Urka: 4 blocos, por Ponte da Cruz, com assalto às vezes, sozinho e quase sem prata",
+    "c": "a corça da Felícia na Charneca dos Sinos: 8 de prata, prazo Dia 322; contra uma, de dia, você a derruba em 91 de 100 e morre em 2",
+    "d": "primeiro a bancada por uns 6 dias, juntar prata e um elmo, e só então a estrada para Ermida Verde"
    }
   }
  ],

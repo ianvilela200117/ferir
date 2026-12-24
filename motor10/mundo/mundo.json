@@ -4015,8 +4015,8 @@
  "seq": {
   "frente": 19,
   "missao": 117,
-  "noticia": 279,
-  "caixa": 1
+  "noticia": 280,
+  "caixa": 2
  },
  "frentes": {
   "f01": {
@@ -4554,36 +4554,6 @@
   }
  },
  "missoes": {
-  "m0094": {
-   "de": "alba",
-   "onde": "vale_do_corvo",
-   "tipo": "matar",
-   "alvo": "valada",
-   "n": 1,
-   "paga": 265,
-   "prazo": 251,
-   "frente": "f15",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 232,
-   "cat": 2,
-   "nome_alvo": "a guerra dos Astolan"
-  },
-  "m0096": {
-   "de": "nororao",
-   "onde": "coval_do_vento",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 3,
-   "paga": 10,
-   "prazo": 252,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "drastum",
-   "desde": 232,
-   "cat": 0,
-   "ermo": "souto_das_aguas"
-  },
   "m0097": {
    "de": "orlando",
    "onde": "varzea_brava",
@@ -9610,6 +9580,54 @@
     "varzea_da_nevoa": [
      310,
      1
+    ],
+    "coval_do_vento": [
+     311,
+     2
+    ],
+    "penha_das_rosas": [
+     311,
+     2
+    ],
+    "castro_real": [
+     311,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     312,
+     3
+    ],
+    "castro_branco": [
+     312,
+     3
+    ],
+    "pedra_velha": [
+     313,
+     4
+    ],
+    "castro_do_sal": [
+     313,
+     4
+    ],
+    "souto_negro": [
+     314,
+     5
+    ],
+    "varzea_brava": [
+     314,
+     5
+    ],
+    "pedra_verde": [
+     314,
+     5
+    ],
+    "ponte_da_cruz": [
+     315,
+     6
+    ],
+    "ribeira_do_lobo": [
+     315,
+     6
     ]
    },
    "janela": false
@@ -9642,6 +9660,50 @@
     "coval_do_vento": [
      310,
      1
+    ],
+    "pedra_velha": [
+     311,
+     2
+    ],
+    "castro_do_sal": [
+     311,
+     2
+    ],
+    "vale_do_corvo": [
+     311,
+     2
+    ],
+    "penha_das_rosas": [
+     311,
+     2
+    ],
+    "souto_negro": [
+     312,
+     3
+    ],
+    "varzea_brava": [
+     312,
+     3
+    ],
+    "pedra_verde": [
+     312,
+     3
+    ],
+    "ponte_da_cruz": [
+     313,
+     4
+    ],
+    "ribeira_do_lobo": [
+     313,
+     4
+    ],
+    "ermida_verde": [
+     314,
+     5
+    ],
+    "pinhal_do_ferro": [
+     314,
+     5
     ]
    },
    "janela": false
@@ -9662,6 +9724,54 @@
     "ribeira_do_lobo": [
      310,
      1
+    ],
+    "pedra_verde": [
+     311,
+     2
+    ],
+    "ponte_da_cruz": [
+     312,
+     3
+    ],
+    "varzea_brava": [
+     312,
+     3
+    ],
+    "castro_do_sal": [
+     312,
+     3
+    ],
+    "ermida_verde": [
+     313,
+     4
+    ],
+    "souto_negro": [
+     313,
+     4
+    ],
+    "pedra_velha": [
+     313,
+     4
+    ],
+    "ribeira_da_nevoa": [
+     313,
+     4
+    ],
+    "castro_branco": [
+     314,
+     5
+    ],
+    "castro_real": [
+     314,
+     5
+    ],
+    "varzea_da_nevoa": [
+     315,
+     6
+    ],
+    "coval_do_vento": [
+     315,
+     6
     ]
    },
    "janela": false
@@ -9686,6 +9796,58 @@
     "castro_real": [
      310,
      1
+    ],
+    "vale_do_corvo": [
+     311,
+     2
+    ],
+    "penha_das_rosas": [
+     311,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     311,
+     2
+    ],
+    "castro_branco": [
+     311,
+     2
+    ],
+    "pedra_velha": [
+     312,
+     3
+    ],
+    "castro_do_sal": [
+     312,
+     3
+    ],
+    "souto_negro": [
+     313,
+     4
+    ],
+    "varzea_brava": [
+     313,
+     4
+    ],
+    "pedra_verde": [
+     313,
+     4
+    ],
+    "ponte_da_cruz": [
+     314,
+     5
+    ],
+    "ribeira_do_lobo": [
+     314,
+     5
+    ],
+    "ermida_verde": [
+     315,
+     6
+    ],
+    "pinhal_do_ferro": [
+     315,
+     6
     ]
    },
    "janela": false
@@ -9714,6 +9876,54 @@
     "ponte_da_cruz": [
      310,
      1
+    ],
+    "castro_do_sal": [
+     311,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     311,
+     2
+    ],
+    "pedra_verde": [
+     311,
+     2
+    ],
+    "ermida_verde": [
+     311,
+     2
+    ],
+    "castro_branco": [
+     312,
+     3
+    ],
+    "castro_real": [
+     312,
+     3
+    ],
+    "ribeira_do_lobo": [
+     312,
+     3
+    ],
+    "varzea_da_nevoa": [
+     313,
+     4
+    ],
+    "coval_do_vento": [
+     313,
+     4
+    ],
+    "pinhal_do_ferro": [
+     313,
+     4
+    ],
+    "vale_do_corvo": [
+     314,
+     5
+    ],
+    "penha_das_rosas": [
+     314,
+     5
     ]
    },
    "janela": false
@@ -9735,6 +9945,54 @@
     "varzea_da_nevoa": [
      310,
      1
+    ],
+    "coval_do_vento": [
+     311,
+     2
+    ],
+    "vale_do_corvo": [
+     311,
+     2
+    ],
+    "castro_real": [
+     311,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     312,
+     3
+    ],
+    "castro_branco": [
+     312,
+     3
+    ],
+    "pedra_velha": [
+     313,
+     4
+    ],
+    "castro_do_sal": [
+     313,
+     4
+    ],
+    "souto_negro": [
+     314,
+     5
+    ],
+    "varzea_brava": [
+     314,
+     5
+    ],
+    "pedra_verde": [
+     314,
+     5
+    ],
+    "ponte_da_cruz": [
+     315,
+     6
+    ],
+    "ribeira_do_lobo": [
+     315,
+     6
     ]
    },
    "janela": false
@@ -9760,6 +10018,58 @@
     "castro_real": [
      310,
      1
+    ],
+    "vale_do_corvo": [
+     311,
+     2
+    ],
+    "penha_das_rosas": [
+     311,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     311,
+     2
+    ],
+    "castro_branco": [
+     311,
+     2
+    ],
+    "pedra_velha": [
+     312,
+     3
+    ],
+    "castro_do_sal": [
+     312,
+     3
+    ],
+    "souto_negro": [
+     313,
+     4
+    ],
+    "varzea_brava": [
+     313,
+     4
+    ],
+    "pedra_verde": [
+     313,
+     4
+    ],
+    "ponte_da_cruz": [
+     314,
+     5
+    ],
+    "ribeira_do_lobo": [
+     314,
+     5
+    ],
+    "ermida_verde": [
+     315,
+     6
+    ],
+    "pinhal_do_ferro": [
+     315,
+     6
     ]
    },
    "janela": false
@@ -9840,6 +10150,83 @@
     ]
    },
    "janela": true
+  },
+  "n00280": {
+   "dia": 311,
+   "onde": "ribeira_da_nevoa",
+   "texto": "Fenrir morreu; ficam Branca (parente), Danano (irmão/irmã)",
+   "peso": 1,
+   "tags": [
+    "morte",
+    "luto"
+   ],
+   "chegou": {
+    "ribeira_da_nevoa": [
+     311,
+     0
+    ],
+    "pedra_velha": [
+     312,
+     1
+    ],
+    "castro_branco": [
+     312,
+     1
+    ],
+    "castro_real": [
+     312,
+     1
+    ],
+    "castro_do_sal": [
+     312,
+     1
+    ],
+    "souto_negro": [
+     313,
+     2
+    ],
+    "varzea_brava": [
+     313,
+     2
+    ],
+    "varzea_da_nevoa": [
+     313,
+     2
+    ],
+    "coval_do_vento": [
+     313,
+     2
+    ],
+    "pedra_verde": [
+     313,
+     2
+    ],
+    "ponte_da_cruz": [
+     314,
+     3
+    ],
+    "vale_do_corvo": [
+     314,
+     3
+    ],
+    "penha_das_rosas": [
+     314,
+     3
+    ],
+    "ribeira_do_lobo": [
+     314,
+     3
+    ],
+    "ermida_verde": [
+     315,
+     4
+    ],
+    "pinhal_do_ferro": [
+     315,
+     4
+    ]
+   },
+   "janela": false
   }
  },
  "ranking": {
@@ -10164,12 +10551,18 @@
      "k": "heranca"
     }
    ],
-   "abertas": 0,
-   "dias": [],
+   "abertas": 1,
+   "dias": [
+    310
+   ],
    "perdido": null,
    "tomada": null,
    "desfeito": null,
    "fim": null
+  },
+  "boato": {
+   "eu": "eu_3",
+   "dia": 290
   }
  },
  "feitos": {
@@ -10257,6 +10650,25 @@
    "padrao": "b",
    "motivo": "o fio do seu sangue: `fio.py ver`",
    "desde": 310,
+   "fim": "a"
+  },
+  "cx0002": {
+   "de": "onofre",
+   "pede": "que você cobre Irania: deve 42 de prata, e ri de quem pede",
+   "prazo": 316,
+   "opcoes": {
+    "a": "aceitar, por 10 de prata (no Dia 313, 38% na conversa, 74% pelo medo)",
+    "b": "aceitar sem cobrar: Onofre não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 322; no Dia 313, na conversa: `porta.py faz`, Empatia, 38% (com `calma` no fim, 50%) · pelo medo: `porta.py faz aperta`, Força, 74% (com `calma` no fim, 84%)",
+   "desde": 313,
    "fim": null
   }
  }

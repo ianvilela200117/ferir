@@ -23237,6 +23237,109 @@
    "uso": "veste"
   }
  },
- "oseq": 60,
- "obras": {}
+ "oseq": 61,
+ "obras": {
+  "o0061": {
+   "quem": "eu_3",
+   "lugar": "varzea_brava",
+   "tipo": "forjar",
+   "oficio": "forja",
+   "peca": {
+    "tipo": "ferramenta",
+    "cat": 1,
+    "nome": "martelo de forja Incomum",
+    "oficio": "forja",
+    "forma": "martelo"
+   },
+   "cat": 1,
+   "blocos": 3,
+   "pede": 3,
+   "materia": {
+    "metal:1": 2,
+    "madeira:1": 1
+   },
+   "nucleo": null,
+   "quarto": "acaso",
+   "id": "o0061",
+   "dia": 315,
+   "dados": {
+    "n": 1,
+    "dia": 315,
+    "bloco": 4,
+    "quem": "eu_3",
+    "o_que": "forjar martelo de forja Incomum",
+    "atributo": "obra",
+    "dados": [
+     [
+      12
+     ],
+     [
+      13
+     ],
+     [
+      13
+     ],
+     [
+      5
+     ]
+    ],
+    "bonus": 0,
+    "pena": 0,
+    "mais": 93,
+    "total": 136,
+    "contra": 120,
+    "passou": true,
+    "oculto": false,
+    "partes": [
+     {
+      "parte": "materia",
+      "nome": "MATÉRIA",
+      "dado": [
+       12
+      ],
+      "mais": 38,
+      "soma": 50
+     },
+     {
+      "parte": "processo",
+      "nome": "PROCESSO",
+      "dado": [
+       13
+      ],
+      "mais": 26,
+      "soma": 39
+     },
+     {
+      "parte": "tecnica",
+      "nome": "TÉCNICA",
+      "dado": [
+       13
+      ],
+      "mais": 19,
+      "soma": 32
+     },
+     {
+      "parte": "acaso",
+      "nome": "ACASO",
+      "dado": [
+       5
+      ],
+      "mais": 10,
+      "soma": 15
+     }
+    ]
+   },
+   "rubra": {
+    "teto": 1,
+    "fc": null,
+    "fx": {
+     "prumo": 1,
+     "tempera": 0,
+     "remendo": 0,
+     "de": {}
+    },
+    "em": 1888
+   }
+  }
+ }
 }
