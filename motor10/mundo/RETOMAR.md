@@ -39,7 +39,7 @@
 
 ## PERGUNTAS ABERTAS
 1. [cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale "dizer não")  **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não
-2. As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  **a)** treina o malho, de graça (44 blocos hoje; Treinado aos 150) · **b)** estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · **c)** descansa
+2. As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  **a)** treina o malho, de graça (44 blocos hoje; Treinado aos 160) · **b)** estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · **c)** descansa
 
 ## SÓ O MESTRE
 - nada oculto neste turno.

@@ -140,9 +140,10 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 331: O filho que vai. Hugo, d
 
 ## Perguntas abertas
 1. [cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale "dizer não")  **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não
-2. As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  **a)** treina o malho, de graça (44 blocos hoje; Treinado aos 150) · **b)** estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · **c)** descansa
+2. As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  **a)** treina o malho, de graça (44 blocos hoje; Treinado aos 160) · **b)** estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · **c)** descansa
 
 ## SÓ O MESTRE
+- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  a) treina o malho, de graça (44 blocos hoje; Treinado aos 150) · b) estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · c) descansa
 - a contagem na Charneca dos Sinos: corça 56/80 · lobo 1/12 · lobisomem 1/1 · acaso 1% por bloco
 - os dons de quem está aqui (os talentos: `talento.py mestre aqui`): Raul: Grande Dom em haste (escondido)
 - talento e dom de Ferroem: Negado em haste, Jeitoso em couro, Prodígio em pacto · inclinação do jogador: forja
