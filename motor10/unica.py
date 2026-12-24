@@ -291,7 +291,7 @@ def gasta(E, pid, chave, **ctx):
 def usa(E, pid, chave, **x):
     """(o comando) usa a única fora da luta: confere tudo antes, e chama quem a faz: `_f(E, pid, k, n, **x)` → o texto à mesa. Quem faz aplica UM evento, com o `gasta` dentro"""
     m = pode(E, pid, chave, **x)
-    if m: sys.exit(m + '. Nada mudou.')
+    if m: sys.exit(m + (f' (`unica.py usa {chave.split("_")[0]} alvo=NOME`)' if 'diga em quem' in m else '') + '. Nada mudou.')
     o, g, n = _numeros_de(E, pid, chave, {}); f = feita(chave, 'fora')
     if f is None: sys.exit(f"{o['nome']} não se usa por aqui: a ordem é {o['ordem']}. Nada mudou.")      # (o jogador de magia) a que só vale na luta, ou no comando de outro ofício, quebrava
     if not o.get('remate'): return f(E, pid, o['chave'], n, **x)
@@ -604,6 +604,9 @@ def falta():
     return out
 
 
+def T_nome(s): import tabelas as T; return T.chave_nome(str(s))
+
+
 def _pelo_nome(dito):
     """(o `ver`) a chave da classe, ou da habilidade, pelo NOME que a mesa mostra ("o Conjurador", "conjurador", "a Palavra na Boca"): o guia manda `unica.py ver CLASSE`, e só a chave servia. (a chave ou None, o nome parecido)"""
     import classe, difflib, estado, tabelas as T
@@ -623,6 +626,10 @@ def main():
         import estado
         x = dict(y.split('=', 1) for y in a[2:] if '=' in y); E = estado.carrega(); pid = x.pop('quem', None) or estado.eu(E)
         if len(a) < 2: sys.exit('usa qual? `python3 unica.py ver` diz as suas')
+        aqui = {T_nome(E['gente'][k]['nome']): k for k in sorted(E['gente'], reverse=True) if E['gente'][k]['estado'] == 'vivo' and E['gente'][k]['lugar'] == E['gente'][pid]['lugar']} if pid in E['gente'] else {}
+        soltos = [y for y in a[2:] if '=' not in y]             # (o jogador de magia) em quem, pelo nome da tela: `usa emplastro brug`, `usa emplastro em Brug`, `alvo=Brug`
+        if soltos and 'alvo' not in x and T_nome(soltos[-1]) in aqui: x['alvo'] = aqui[T_nome(soltos[-1])]; a = a[:2] + [y for y in a[2:] if y != soltos[-1] and y != 'em']
+        elif x.get('alvo') and x['alvo'] not in E['gente'] and T_nome(x['alvo']) in aqui: x['alvo'] = aqui[T_nome(x['alvo'])]
         if not U.hab(_base(a[1])):                              # (o jogador de magia) o nome da tela, ou a palavra da ordem, das que ele tem
             dito = ' '.join(y for y in a[1:] if '=' not in y); minhas = [o['chave'] for o, *_ in de(E['gente'][pid], E) if o['quando'] != 'passiva']; k = _pelo_nome(dito)[0]
             a[1] = k if k and U.hab(k) else next((q for q in minhas if q.split('_')[0] == dito), None) or sys.exit(f'não há a habilidade "{dito}"' + (f' (as suas: {", ".join(U.hab(_base(q))["nome"] for q in minhas)})' if minhas else ''))

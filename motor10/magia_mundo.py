@@ -342,6 +342,13 @@ def voto(E, pid, qual):
     return f"{p['nome']} faz o voto {da} {qual} {estado.em(E, lid)}: {VOTO_REGRA[qual]}. Quebrar o voto apaga a Mana e deixa uma marca."
 
 
+def diz_laco(E, pid):
+    """(o jogador de magia) `laco` sozinho: o laço que ele tem e os ermos daqui com que se pode fazer um (a tela dava de exemplo um ermo que não existe)"""
+    p = E['gente'][pid]; tem = p['laco']['ermo'] if laco_vale(E, p) else None; perto = [k for k in E['lugares'][p['lugar']].get('vizinhos') or [] if E['lugares'][k].get('tipo') == 'ermo' and k != tem]
+    return ((f"{p['nome']} tem laço com {E['lugares'][tem]['nome']} (fartura {fartura(E, tem):.0%}). O laço é um só: fazer outro larga este. " if tem else 'O laço (1 bloco) abre o verde, e a força dele segue a fartura do ermo. ')
+            + ('Daqui: ' + ' · '.join(f"`magia_mundo.py laco {k}`: {E['lugares'][k]['nome']} (fartura {fartura(E, k):.0%})" for k in perto) if perto else 'Não há ' + ('outro ' if tem else '') + 'ermo ao pé daqui') + '. Nada mudou.')
+
+
 def laco(E, pid, ermo):
     """o laço do verde com um ermo vizinho (1 bloco): a Mana do druida volta em dobro no ermo, e a força dele segue a fartura do ermo"""
     p = estado.presente(E, pid, 'fazer o laço'); _entra(E, p, 'verde')
@@ -349,8 +356,9 @@ def laco(E, pid, ermo):
     if l.get('tipo') != 'ermo': sys.exit(f"{l['nome']} não é ermo: o laço é com o mato, o brejo, a serra")
     if ermo not in (E['lugares'][p['lugar']].get('vizinhos') or []): sys.exit(f"{l['nome']} não é vizinho {estado.de(E, p['lugar'])}")
     if laco_vale(E, p) and p['laco']['ermo'] == ermo: sys.exit(f"{p['nome']} já tem laço com {l['nome']}")
+    velho = p['laco']['ermo'] if laco_vale(E, p) else None
     _rito(E, pid, [['pessoa', pid, 'tradicao', 'poe', 'verde'], ['pessoa', pid, 'laco', 'poe', dict(ermo=ermo, dia=E['relogio']['dia'])]], f"{p['nome']} faz o laço com {l['nome']}")
-    return f"{p['nome']} faz o laço com {l['nome']} (fartura {fartura(E, ermo):.0%}). Se o ermo for caçado até o fim, a força do laço cai."
+    return f"{p['nome']} faz o laço com {l['nome']} (fartura {fartura(E, ermo):.0%})." + (f" O laço com {E['lugares'][velho]['nome']} acabou." if velho else '') + f" Se o ermo for caçado até o fim, a força do laço cai."
 
 
 def pacto(E, pid):
@@ -989,7 +997,7 @@ def main(a=None):
         fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
         out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos') or next((x for x in pos[2:] if x.isdigit()), None))['texto']      # (a equipe, feitiços) `estudar escudo 2 santuario`, como o `jornal 2`: o número solto era ignorado, e o estudo ia até a fome
     elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else sys.exit(diz_votos()))
-    elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else falta('diga o ermo', 'laco mata'))
+    elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else sys.exit(diz_laco(E, pid)))
     elif pos[0] == 'pacto': out = pacto(E, pid)
     elif pos[0] == 'prece': out = prece(E, pid)
     elif pos[0] == 'licao': out = __import__('leva_magia').licao(E, pid, pos[1]) if len(pos) > 1 else '\n'.join(__import__('leva_magia').voce(E, pid)) or 'não há lição a escolher.'
