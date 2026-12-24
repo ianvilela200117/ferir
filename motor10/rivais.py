@@ -82,11 +82,26 @@ def _lutadores(E, ids):
     return out
 
 
+def _nomes(A, B):
+    """(o fecho da obra) cada um na luta com um nome só dele: duas salas de ratazanas no mesmo nível davam duas "ratazana 1", a conta recusava, a chance saía zero, e o bando que descia morria sempre"""
+    ja = {a['nome'] for a in A}; out = []
+    for b in B:
+        nm = b['nome']; k = 1
+        while nm in ja: k += 1; nm = f"{b['nome']} ({k}º)"
+        ja.add(nm); out.append(b if nm == b['nome'] else dict(b, nome=nm))
+    return out
+
+
 def chance_contra(E, ids, B):
     import conta
     if not B: return 1.0
-    try: return conta.chance(_lutadores(E, ids), B)
+    try: A = _lutadores(E, ids); return conta.chance(A, _nomes(A, B))
     except (SystemExit, KeyError, ValueError, ZeroDivisionError): return 0.0
+
+
+def chance_descida(E, ids, mid, rs):
+    """a chance de chegar ao fundo: todos os níveis, um depois do outro (o fecho da obra: contavam-se os três primeiros, ou só os oito primeiros moradores, e o bando ia com 98% à morte certa)"""
+    return math.prod(chance_contra(E, ids, ameaca_nivel(E, mid, nv, rs)) for nv in E['lugares'][mid]['niveis'])
 
 
 # ---------- o plano da semana ----------
@@ -131,7 +146,7 @@ def escolhe(E, pid):
         cat = E['itens']['itens'][nuc]['cat']; custo = int(mercado.valor(itens.item('arma', cat, familia='espada')) * R.RIVAL['forja_paga'])
         if p['moedas'] >= custo * R.RIVAL['forja_sinal'] and __import__('nome_lamina').nucleo(E, pid, nuc): return _marca_plano(E, [pid], dict(o_que='caca', ate=hoje + M.SEMANA), f"{p['nome']} espera a resposta de um ferreiro")      # (a equipe, nome) o núcleo que bate à porta do personagem, antes da capital
         if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo ao ferreiro da capital")
-    perto = regiao.saltos(E, regiao_lugar(E, p['lugar'])); op = []; longe = R.RIVAL['longe'][faixa(p)]
+    perto = regiao.saltos(E, regiao_lugar(E, p['lugar'])); op = []; longe = R.RIVAL['longe'][faixa(p)]; desce = estado.sorte(E, f'rival|desce?|{pid}').random() < R.RIVAL['desce']
     for mid, m in missoes.abertas(E).items():                # as missões do quadro, ao alcance (a que já não tem alvo, ninguém toma)
         if perto.get(m['onde'], 99) > longe or m['tipo'] in ('entrega', 'escolta') or m.get('perto'): continue      # (a equipe, porta) a missão miúda de perto não é para eles
         if m['tipo'] == 'investigar':                        # investigar não é luta: a chance é a do olho (a Percepção e a manha)
@@ -141,12 +156,13 @@ def escolhe(E, pid):
         if m['tipo'] == 'limpar' and (E['lugares'].get(m.get('alvo')) or {}).get('limpa'): continue
         B = _ameaca_missao(E, m, rs)
         if not B: continue
-        c = chance_contra(E, ids, B)
+        if m['tipo'] == 'limpar' and not desce: continue
+        c = chance_descida(E, ids, m['alvo'], rs) if m['tipo'] == 'limpar' else chance_contra(E, ids, B)
         if c >= ous: op.append((c * (m['paga'] + 12 * R.MISSAO_FAMA[m['tipo']]), 'missao', mid, c))
     for mid, m in E['lugares'].items():                      # as masmorras que ninguém limpou, ao alcance
         if m.get('tipo') != 'masmorra' or m.get('limpa') or m.get('molde') == 'covil' or perto.get(regiao_lugar(E, mid), 99) > longe: continue
-        cs = [chance_contra(E, ids, ameaca_nivel(E, mid, nv, rs)) for nv in m['niveis'][:3]]
-        c = math.prod(cs) if cs else 0
+        if not desce: continue
+        c = chance_descida(E, ids, mid, rs) if m['niveis'] else 0
         valor = sum(estado.livre(E, s_).get('prata', 0) for nv in m['niveis'] for s_ in nv['salas']) + 150 * len(m['niveis']) + 400
         if c >= ous * 0.8: op.append((c * valor, 'masmorra', mid, c))
     for e, l in E['lugares'].items():                        # o chefe do ermo (o núcleo)
@@ -393,6 +409,7 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
     m = E['lugares'][mid]; feitos = 0
     for nv in m['niveis'][:ate]:
         c = chance_contra(E, [k for k in ids if E['gente'][k]['estado'] == 'vivo'], ameaca_nivel(E, mid, nv, rs))
+        if c < R.RIVAL['ousadia'][faixa(E['gente'][pid])] * 0.8: return feitos      # quem vê, à porta do nível, que não dá volta inteiro (o fecho da obra)
         if rs.random() >= c:
             _perde(E, [k for k in ids if E['gente'][k]['estado'] == 'vivo'], c, nv['salas'][0], rs, f"descendo {estado.de(E, mid)}")
             return feitos

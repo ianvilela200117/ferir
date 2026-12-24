@@ -2783,6 +2783,10 @@ mesma regra. POR SEMANA escolhem um plano: a missão do quadro, a masmorra que n
 caça para viver; cada um só aceita o que a ousadia dele deixa (a chance mínima: novato 25%, oficial 33%, veterano 50%, Lenda 60%) e escolhe o de maior valor esperado.
 A guilda vai junto (até 4 da mesma casa).
 
+**A masmorra é rara para eles** (`rivais.chance_descida`, `RIVAL['desce']`; RG17): na semana em que escolhe, o bando só pensa em descer em 1,5% das vezes, e pela chance de chegar ao fundo, nível por nível; no mundo todo,
+umas duas das oito por ano. À porta de cada nível, se a chance caiu abaixo de 0,8 da ousadia dele, volta inteiro. (Antes, duas salas com o mesmo bicho quebravam a conta: o bando aceitava a missão com 98% e morria
+sempre, e em alguns mundos acabavam 30 dos 40 num ano.)
+
 **24.2 A conta rápida** (`conta.py`): longe do personagem, a luta não roda rodada a rodada: a chance de vencer sai de uma curva (o tempo que cada lado leva para derrubar o
 outro, pela regra de ouro do triplo por categoria; a diferença de categoria; quantos são; a defesa; a mão; a força; e os traços que pesam: o sopro, o veneno, o regenera...),
 AFINADA CONTRA O `luta.py` em 1.500 casos de 48 lutas cada: erra uns 5 pontos em casos novos (a meta: menos de 8). Quem perde a luta da conta pode morrer (70% vezes o quanto

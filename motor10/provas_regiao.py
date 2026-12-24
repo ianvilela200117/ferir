@@ -20,6 +20,7 @@ RG13 A CRIAÇÃO: cada povo nasce inteiro num berço do mundo (a soma dos atribu
 RG14 O HERDEIRO: só um parente, aprendiz ou jurado; morto o personagem, o herdeiro assume (a cadeira do jogador, as peças do morto, a casa, a memória pela metade).
 RG15 O TURNO DO MUNDO NOVO: a MESA da criação; a MESA do personagem com as estradas, o quadro e o ranking; o RETOMAR do primeiro turno sem o ruído do gerador; o save antigo sem nada disto.
 RG16 O PLANO DO GRUPO: quem vai junto com o rival não solta o plano por vir antes dele na lista; o grupo que se marcou é o que vai; quem perdeu o líder volta para casa.
+RG17 A DESCIDA DOS RIVAIS: o mesmo bicho em duas salas do nível não zera a conta; o bando que vê, à porta do nível, que não dá, volta inteiro; e descer é raro.
 Uso: python3 provas_regiao.py [N]      (o provas_mundo.py também roda este banco)
 """
 import contextlib, copy, io, json, os, random, shutil, sys, tempfile, time
@@ -380,9 +381,23 @@ def rg16(dias=57):
             f"em {dias} dias de mundo, {com} de {grupos} grupos foram inteiros", ok)
 
 
+def rg17():
+    """RG17 A DESCIDA DOS RIVAIS (o fecho da obra): dois quartos do mesmo bicho no nível não zeram a conta; o bando que vê, à porta do nível, que não dá, volta inteiro; e descer é raro"""
+    import rivais, tabelas_regiao as R
+    E = copy.deepcopy(mundo(9)); rs = estado.sorte(E, 'prova|descida'); lider = max(rivais.rivais(E), key=lambda k: E['gente'][k]['nivel']); fraco = min(rivais.rivais(E), key=lambda k: E['gente'][k]['nivel'])
+    dobro = lambda nv: any(n > 1 for n in __import__('collections').Counter(b for s in nv['salas'] for b, q in (E['lugares'][s].get('bichos') or {}).items() if q >= 1).values())
+    cs = [(rivais.chance_contra(E, [lider], rivais.ameaca_nivel(E, k, nv, rs)), k) for k, m in E['lugares'].items() if isinstance(m, dict) and m.get('tipo') == 'masmorra' for nv in m['niveis'] if dobro(nv)]
+    conta = len(cs) >= 3 and all(c > 0 for c, _ in cs) and max(cs)[0] > 0.6
+    mid = min(((rivais.chance_contra(E, [fraco], rivais.ameaca_nivel(E, k, m['niveis'][0], rs)), k) for k, m in E['lugares'].items() if isinstance(m, dict) and m.get('tipo') == 'masmorra'))
+    a = E['gente'][fraco]['pv']; feitos = rivais._limpa(E, fraco, [fraco], mid[1], rs); volta = mid[0] < 0.2 and feitos == 0 and E['gente'][fraco]['estado'] == 'vivo' and E['gente'][fraco]['pv'] == a
+    ok = conta and volta and 0 < R.RIVAL['desce'] <= 0.05 and estado.valida(E) == []
+    return ('RG17 A DESCIDA DOS RIVAIS', f"{len(cs)} níveis com o mesmo bicho em duas salas: a conta do melhor rival em todos sai maior que zero: {sn(conta)} (a melhor: {max(cs)[0]:.0%}); o mais fraco, à porta de {E['lugares'][mid[1]]['nome']} (chance de {mid[0]:.0%}), "
+            f"volta inteiro: {sn(volta)}; a chance de pensar numa masmorra na semana: {R.RIVAL['desce']:.1%}", ok)
+
+
 def provas(n=300):
     out = []
-    for f in (rg1, rg2, rg3, rg4, rg5, rg6, rg7, rg8, rg9, rg10, rg11, rg12, rg13, rg14, rg15, rg16):
+    for f in (rg1, rg2, rg3, rg4, rg5, rg6, rg7, rg8, rg9, rg10, rg11, rg12, rg13, rg14, rg15, rg16, rg17):
         try: out.append(f())
         except SystemExit as e: out.append((f.__name__.upper(), f'QUEBROU: {e}', False))
         except Exception as e:

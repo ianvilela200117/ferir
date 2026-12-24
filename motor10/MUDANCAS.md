@@ -723,6 +723,7 @@ Ao capítulo dos acertos, cada linha no item dela:
   - Toda técnica que diz "de um mestre" tem quem a ensine no mundo (`mestres.py`); três feitiços órfãos ganharam mestre (`leva_magia.py orfaos`). As 24 Artes das armas têm uma pessoa só cada, para a magia de luta seguir sendo de um em cinco.
   - O prazo de uma missão que passa na estrada se diz ao sair; a missão que já não cabe no prazo se recusa com a conta; a coleta para quando sai a última unidade.
   - O feitiço que rola diz a chance antes do dado (`conta`).
+  - Os rivais deixaram de ir à morte certa nas masmorras (a conta quebrava com o mesmo bicho em duas salas: REGRAS 24.1): morrem uns 9 por ano, e não 14 (em alguns mundos, 34 dos 40), e limpam umas 2 das 8 por ano.
   - A frente dos mortos mora na cripta mais funda (só em mundo novo): antes acabava no dia 12 em metade dos mundos.
 - **O caminho até a primeira peça Rara, medido** (um ferreiro anão, robô, 12 vidas por linha): contratando o coletor, 8 de 12 chegam, no dia 45 no meio (de 26 a 72), com 145 a 200 de prata em diárias e 3 mortes; colhendo sozinho, 8 de 12, no dia 86, e 3 mortes. Sem risco não há caminho.
 - **O que fica como está, por ser escolha do jogador:** levar mercadoria de vila em vila quase nunca paga; a encomenda de poção mal cobre a matéria comprada; o mago novo sozinho é frágil (vence um lobo em 28 de cada 100).

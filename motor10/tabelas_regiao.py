@@ -272,6 +272,7 @@ INVESTIGA = dict(contra=22, cat=2, campos=('passo', 'dono', 'meta', 'onde'))    
 RIVAL = dict(ousadia={'novato': 0.25, 'oficial': 0.33, 'veterano': 0.5, 'Lenda': 0.6},     # a chance mínima de vencer que cada um aceita para ir
              morre=0.7, morre_junto=0.6,      # (quem vai junto morre menos que quem vai na frente)
                         # quem perde a luta da conta rápida: a chance de morrer (cada um do grupo), vezes o quanto a luta era ruim
+             desce=0.015,             # na semana em que escolhe o que fazer, a chance de o bando pensar numa masmorra: descer é raro, e as masmorras do mundo ficam para quem joga (o fecho da obra: antes a conta delas quebrava, e só iam as missões, à morte certa)
              fere=0.6,                # ... e a de sair ferido (descansa uma semana)
              longe={'novato': 2, 'oficial': 3, 'veterano': 4, 'Lenda': 6},       # até quantas estradas da casa o rival vai atrás de missão, masmorra ou chefe
              olho=0.15,               # a base da chance de o rival expor a frente que investiga (mais a Percepção e a manha)
