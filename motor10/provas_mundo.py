@@ -568,8 +568,8 @@ def provas_volta3(n=300):
     ok('O BASTIDOR NÃO É FATO: o RETOMAR não conta ao jogador a conta da classe, o efeito que o ferreiro de outra vila escolheu, nem o que o Mestre marcou para depois; o que ele mesmo escolheu fica', ' · '.join(x[2:] for x in F),
        F == ['- Dia 2, tarde: Maro escolhe o efeito de machado Comum: Gume: dano a mais: +10%', '- Dia 2, entardecer: o mundo reconhece'] and marca == [1, 1, 1])
     passo = lambda i, b, n: [ev(2 * i, 2, b, 'Maro anda na estrada de A a B', 'viagem'), dict(ev(2 * i + 1, 2, b, f'Maro anda na estrada de A a B ({n} de 3 blocos)', 'viagem'), efeitos=[['pessoa', 'maro', 'marca.viagem', 'poe', {}]])]
-    F = turno.fatos([ev(1, 2, 1, 'Maro sai de A', 'viagem')] + passo(1, 1, 1) + passo(2, 2, 2) + passo(3, 3, 3) + [ev(9, 2, 4, 'Maro chega a B', 'viagem')])
-    ok('A ESTRADA É UMA LINHA: três blocos andados são uma linha só no RETOMAR, com as horas (eram seis, duas por bloco)', ' · '.join(x[2:] for x in F), len(F) == 3 and F[1].endswith('Maro anda na estrada de A a B (× 3)'))
+    va = [ev(1, 2, 1, 'Maro sai de A', 'viagem')] + passo(1, 1, 1) + passo(2, 2, 2) + passo(3, 3, 3); G_ = turno.fatos(va); F = turno.fatos(va + [ev(9, 2, 4, 'Maro chega a B', 'viagem')])
+    ok('A ESTRADA É UMA LINHA: três blocos andados são uma linha só no RETOMAR, a do último (eram seis, duas por bloco); e quem chegou andou tudo: ficam a saída e a chegada', ' · '.join(x[2:] for x in G_ + F), len(G_) == 2 and G_[1].endswith('Maro anda na estrada de A a B (3 de 3 blocos)') and [x.split(': ')[1] for x in F] == ['Maro sai de A', 'Maro chega a B'])
     # 7 as perguntas, como o jogador escreve (J9)
     E = vila(); [turno.pergunta(E, f'Pergunta {k}?', ['a=sim', 'b=não', 'c=talvez']) for k in (1, 2, 3, 4)]
     r1 = turno.responde(E, '1c.2 a'); r2 = turno.responde(E, '3 a, 4 c'); quatro = [(x['n'], x['cod']) for x in E['turno']['respondidas']]
