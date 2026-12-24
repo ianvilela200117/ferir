@@ -1213,7 +1213,7 @@ out = []
 for i in range(N):
     luta.semente(5000 + i); A, B, kw = cena(i)
     S = luta.nova(A, B, quieto=False, **kw); luta.corre(S)
-    txt = '\n'.join(S['log']) + f"\nFIM {S['fim']} {S['r']}"
+    txt = ('\n'.join(S['log']) + f"\nFIM {S['fim']} {S['r']}").replace('−', '-')      # (o fecho da obra) o sinal de menos impresso não é diferença de luta
     out.append(dict(i=i, h=hashlib.sha1(txt.encode()).hexdigest(), mg=bool(S.get('magia'))))
 json.dump(out, open(saida, 'w'), ensure_ascii=False)
 """

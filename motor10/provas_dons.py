@@ -836,7 +836,7 @@ def _sem_experiencia():
         e['estado'] = 'morto'; e['pv'] = 0; e['feriram'] = [f['nome']] if feri else ['Outro']; S['fim'] = 'A'
         if duelo: S['duelo'] = {'x': 1}
         return next((x for x in dons.volta(E, S, f, 'eu')[1] if x.startswith('sem experiência')), '')
-    return 'era pouco para o nível 9' in diz(1, 9) and 'o que cabe num dia' in diz(1, 1, hoje=TD.XP_DIA) and 'foi outro' in diz(1, 1, feri=False) and not diz(1, 1) and not diz(1, 1, feri=False, duelo=True)
+    return 'era pouco para o nível 9' in diz(1, 9) and 'o que cabe num dia' in diz(1, 1, hoje=TD.XP_DIA) and 'não foi a mão de' in diz(1, 1, feri=False) and not diz(1, 1) and not diz(1, 1, feri=False, duelo=True)
 
 
 def _pv_da_luta():

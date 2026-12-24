@@ -414,7 +414,7 @@ def diz_subida(E, pid, ef):
 
 def sem_xp(E, p, niveis):
     """(o jogador de guerra) por que a luta ganha não deu experiência a esta pessoa: a linha só sumia, e quem jogava não sabia se era o bicho, o dia, ou a mão de outro. '' se não há o que dizer"""
-    if not niveis: return 'sem experiência: não foi a mão dele que os feriu'
+    if not niveis: return f"sem experiência: não foi a mão de {p['nome']} que os feriu"
     if xp_hoje(E, p) >= TD.XP_DIA: return f'sem experiência: a de hoje já chegou a {TD.XP_DIA}, o que cabe num dia'
     if not any(TD.xp(x, p['nivel']) for x in niveis): return f"sem experiência: era pouco para o nível {p['nivel']} (conta o inimigo que tem dois terços dele para cima)"
     return ''
