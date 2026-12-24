@@ -627,6 +627,11 @@ def bn13(n):
     o = cria.ofertas(E); R_['a oferta não promete o que só o Mestre vê, nem o contra que todo berço tem'] = 'SÓ O MESTRE' not in o and 'inimigos que nunca viu' not in o
     F = mundo(); quieto(cria.nasce, F, 'humano', ms.index('guarda'), 'fio', '  Borin   Pé-de-Ferro ', None, 'b'); pid = estado.eu(F); nomes = [it['nome'] for it in F['itens']['itens'].values() if it.get('dono') == pid]
     R_['o nome entra aparado, e o elmo se chama elmo'] = F['gente'][pid]['nome'] == 'Borin Pé-de-Ferro' and all(x.endswith(' de Borin Pé-de-Ferro') for x in nomes) and len(set(nomes)) == len(nomes) and any(x.startswith('Elmo ') for x in nomes)
+    G = mundo(); velho = next(p['nome'] for p in G['gente'].values() if p['estado'] == 'vivo'); ev = G['relogio']['eventos']; recusas = []      # (o jogador de ofício) o nome de um vivo parava o mundo na primeira conta de luta entre os dois
+    for ruim in (velho, velho.upper(), 'Grupo', 'Ana: a Boa'):
+        try: quieto(cria.nasce, G, 'humano', ms.index('guarda'), 'fio', ruim, None, 'b'); recusas.append(f'nasceu "{ruim}"')
+        except SystemExit as x: recusas += [] if 'Nada nasceu' in str(x) and G['relogio']['eventos'] == ev else [f'"{ruim}": {x}']
+    R_['o nome de quem já vive (e o que a ordem da luta não lê) é recusado, sem nada nascer; com um segundo nome, nasce' + (f" ({'; '.join(recusas)})" if recusas else '')] = not recusas and bool(quieto(cria.nasce, G, 'humano', ms.index('guarda'), 'fio', velho + ' da Serra', None, 'b'))
     mf = turno.mesa(F); R_['a linha da build na MESA de quem nasce não tem plural de programa ("ponto(s) livre(s)")'] = 'ponto(s)' not in mf and 'livre(s)' not in mf and ('pontos livres' in mf or 'ponto livre' in mf)
     mau = [k for k, v in R_.items() if not v]
     return ('BN13 OS TEXTOS DO NASCIMENTO: o voto, o laço e a dívida do berço ditos a quem nasce; a MESA da criação enxuta (menos de 13 KB) com tudo o que se escolhe; o foco que o berço alcança; os textos tortos',

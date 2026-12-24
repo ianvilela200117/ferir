@@ -1673,10 +1673,42 @@ def _a_entrada_da_materia(n):
             diz_ + f"em {len(ger)} mundos gerados, {min(ger)} a {max(ger)} coletores Treinados de nascença, e a entrada não acha o que fazer" if not F else 'NÃO: ' + '; '.join(F[:4]), not F)
 
 
+def _a_tela_do_coletor(n):
+    """(o jogador de ofício) A TELA DIZ A CHANCE E O CAMINHO: quem paga o coletor lê antes a chance dele por bloco, e ela é a do dado; a obra Rara diz de onde vem a matéria; a recusa do regateio diz os dois preços;
+    quem veio de fora para um duelo não é morador; o preço de uma peça é o que a loja paga"""
+    import contrato, porta, mercado, oficio
+    F = []
+    with _no_save() as (E, save):
+        t = _mundo_com_coletor(E=E, prata=600)
+        if not t: return ('A TELA DO COLETOR', 'não há coletor Treinado vizinho de um ermo com metal Raro neste mundo', False)
+        E, eu, k, es, ermo = t; lid = E['gente'][k]['lugar']; r, e_, blocos, c = contrato.ida(E, k, 'metal:2'); dita = contrato._curta(E, eu, k)
+        N = max(2000, 10 * n); G = copy.deepcopy(E); soma = caca._soma(E, E['gente'][k], 'coleta', 'metal:2'); contra = caca.coleta_contra(E, e_, 'metal:2')
+        vi = sum(teste.rola(G, 'tirar', 'Força', contra, mais=soma, quem=k)['passou'] for _ in range(N)) / N
+        if abs(vi - c) > 0.04: F.append(f'a chance dita é {pc(c)}, e o dado dá {pc(vi)}')
+        if f'{c:.0%} por bloco' not in dita or f'{c:.0%} por bloco' not in contrato._linha(E, eu, k): F.append('a linha de quem se contrata não diz a chance por bloco')
+        d = contrato.de_onde(E, eu, 'metal:2')
+        if 'a feira rara' not in d or 'ao dia' not in d or contrato.de_onde(E, eu, 'metal:1'): F.append(f'de onde vem a matéria: "{d}"')
+        if d not in oficio.pede(E, eu, oficio.molde('arma', 2, familia='espada')) and oficio.banca(E, lid, 'forja') is not None: F.append('o pede da obra Rara não diz de onde vem a matéria')
+        meio, dia = contrato.pede(E, eu, k, 0.5), contrato.pede(E, eu, k)
+        if meio < dia:
+            G = copy.deepcopy(E); estado.aplica(G, 'mestre', [['pessoa', eu, 'moedas', 'soma', meio - 1 - G['gente'][eu]['moedas']]], texto='a bolsa curta')
+            try: quieto(contrato.contrata, G, eu, k, 1, 'firme', True); F.append('regateou sem ter como pagar')
+            except SystemExit as x:
+                if str(dia) not in str(x) or str(meio) not in str(x): F.append(f'a recusa do regateio não diz os dois preços: {x}')
+        outro = next(x for x in porta._moradores(E, lid)); G = copy.deepcopy(E); G['gente'][outro].setdefault('marca', {})['duelo_casa'] = dict(casa='x', volta=1)
+        if outro in porta._moradores(G, lid): F.append('quem veio de fora para o duelo conta como morador')
+        it = next(i for i, x in E['itens']['itens'].items() if x.get('dono') == eu and x['tipo'] == 'escudo' or x.get('dono') == eu and x['tipo'] == 'arma'); G = copy.deepcopy(E)
+        dito = mercado.diz_preco(G, eu, it); m0 = G['gente'][eu]['moedas']; G['itens']['itens'][it]['uso'] = None; quieto(mercado.vender_peca, G, eu, it); pg = G['gente'][eu]['moedas'] - m0
+        if f'paga {pg} de prata' not in dito: F.append(f'o preço dito da peça ("{dito}") não é o pago ({pg})')
+        onde = f"{E['gente'][k]['nome']}, {pc(c)} por bloco {estado.em(E, e_)} ({N} dados: {pc(vi)})"
+    return ('A TELA DIZ A CHANCE DO COLETOR E DE ONDE VEM A RARA: a chance por bloco de quem se contrata é a do dado; a obra Rara diz a feira e o coletor mais em conta, com os dias e o preço; a recusa do regateio diz os dois preços; '
+            'quem veio de fora para o duelo não é morador; o preço dito de uma peça é o que a loja paga', onde + ('; ' + '; '.join(F) if F else ''), not F)
+
+
 def provas_contrato(n=300):
     """as metas da etapa do Dia 310 (a matéria Rara e o coletor contratado)"""
     out = []
-    for nome, f in (('O CONTRATO', lambda: _o_contrato(n)), ('QUEM TIRA É O COLETOR', lambda: _quem_tira_e_o_outro(n)), ('O ERMO COM GENTE A SOLDO', lambda: _ermo_acompanhado(n)), ('O COLETOR A SOLDO NÃO É MINA', lambda: _coletor_nao_e_mina(n)), ('A ENTRADA DA MATÉRIA', lambda: _a_entrada_da_materia(n))):
+    for nome, f in (('A TELA DO COLETOR', lambda: _a_tela_do_coletor(n)), ('O CONTRATO', lambda: _o_contrato(n)), ('QUEM TIRA É O COLETOR', lambda: _quem_tira_e_o_outro(n)), ('O ERMO COM GENTE A SOLDO', lambda: _ermo_acompanhado(n)), ('O COLETOR A SOLDO NÃO É MINA', lambda: _coletor_nao_e_mina(n)), ('A ENTRADA DA MATÉRIA', lambda: _a_entrada_da_materia(n))):
         try: out.append(f())
         except (SystemExit, Exception) as e: out.append((nome, f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     return out

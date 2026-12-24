@@ -11,7 +11,7 @@
     python3 encanto.py pedra FEITICO CATEGORIA [blocos=N]   grava as pedras de feitiço (a mesa de runas; o feitiço que você sabe): duas do grau 1, uma do 2 e do 3
     python3 oficio.py batiza ITEM|BEM "Nome"                dá nome à obra dele: a peça, a poção, o frasco ou a pedra que ele fez vira receita própria (batiza esquece "Nome": larga a receita)
     python3 oficio.py entrega [ITEM|BEM]                    entrega a encomenda com história que ele aceitou (encomendas.py)
-    python3 bancada.py agora                                o que a bolsa já paga na bancada deste lugar, com a chance e a ordem exata: toda leva, toda pedra que ele sabe gravar, o amuleto, o foco, a arma da
+    python3 bancada.py agora                                o que a matéria que ele leva já dá na bancada deste lugar, com a chance e a ordem exata: toda leva, toda pedra que ele sabe gravar, o amuleto, o foco, a arma da
                                                             mão dele, o escudo, o elmo e o gibão (as outras peças: `oficio.py pede`)
     python3 bancada.py larga ITEM                           desfaz o laço com uma peça (cabem duas por pessoa): a vaga abre, os pontos se perdem
   A ENTRADA: efeitos_entrada(E) põe as poções novas, os óleos, os frascos e as pedras nas lojas do mundo que já existe (sem prata nova).
@@ -750,7 +750,7 @@ def agora_mesa(E, pid):
     if out: L.append(' · '.join(f'{n} {c:.0%}' for n, c, _ in out[:v]) + (f' · e mais {len(out) - v} (`bancada.py agora`)' if len(out) > v else ''))
     if quase: L.append('falta pouco: ' + ', '.join(f'{n} ({f})' for n, f in quase[:B.AGORA_QUASE]))
     ordens = list({o.split()[0]: f'`{o}`' for _, _, o in reversed(out)}.values())[::-1]
-    return [f"**A bancada de agora** ({'o que a sua bolsa já paga aqui, e a chance' if out else 'a sua bolsa ainda não paga nada'}): " + '; '.join(L) + (f" ({', '.join(ordens)})" if ordens else '')] if L else []
+    return [f"**A bancada de agora** ({'o que a matéria que você leva já dá aqui, e a chance' if out else 'a matéria que você leva ainda não dá para nada'}): " + '; '.join(L) + (f" ({', '.join(ordens)})" if ordens else '')] if L else []
 
 
 def agora_ver(E, pid):

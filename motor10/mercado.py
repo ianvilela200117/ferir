@@ -34,7 +34,7 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
 
 Uso (o personagem do jogador, ou quem=ID):
   python3 mercado.py ver                          os preços daqui, a prateleira, o que você carrega e quanto a loja paga
-  python3 mercado.py preco BEM [N]                quanto custam N e quanto a loja paga por N, sem negociar nada
+  python3 mercado.py preco BEM [N] | preco ITEM   quanto custam N e quanto a loja paga por N (ou pela peça), sem negociar nada
   python3 mercado.py comprar BEM N                compra N de um bem (comida, lenha, sal, metal:0, couro:1 ...)
   python3 mercado.py vender BEM N|tudo            vende N de um bem que você carrega
   python3 mercado.py vender tudo                  vende, num negócio só, tudo o que você carrega e a loja negocia (a prata arredonda uma vez)
@@ -775,9 +775,23 @@ def mesa(E):
     return ['## O mercado'] + ver(E, pid)
 
 
+def preco_de_peca(E, pid, iid, it):
+    """(o jogador de ofício) `mercado.py preco ITEM`: o que a loja daqui paga por uma peça dele, ou o que pede por uma da prateleira, sem negociar nada. Só se sabia vendendo, ou pela MESA"""
+    lid = E['gente'][pid]['lugar']
+    if not _e_peca(it): sys.exit(f"{_diz_peca(it)}: a loja não negocia isto")
+    if it.get('dono') == pid:
+        q = paga_peca(E, pid, it, lid, vista=True); tem = caixa(E, lid); k = iguais(E, lid, it)
+        return (f"{_diz_peca(it)}: a loja {estado.de(E, lid)} paga {_m(q)} de prata por ela, hoje" + (f" (e tem {_m(tem)} no caixa)" if tem < q else '') + (f"; já tem {k} {'igual' if k == 1 else 'iguais'} na prateleira" if k else '')
+                + ('; está em uso: guarde antes (`ato.py tirar ' + iid + '`)' if it.get('uso') else '') + '.')
+    if it.get('dono') is None and it.get('onde') == lid and iid in {x['id'] for x in prateleira(E, lid)}: return f"{_diz_peca(it)}: a loja pede {_m(preco_peca_de(E, pid, it, vista=True))} de prata (`mercado.py comprar {iid}`)."
+    sys.exit(f"{_diz_peca(it)}: não é sua, nem está na prateleira daqui")
+
+
 def diz_preco(E, pid, bem, n=1):
     """quanto custam n e quanto a loja paga por n, aqui e agora, sem negociar nada"""
-    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
+    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); it = E['itens']['itens'].get(str(bem))
+    if it: return preco_de_peca(E, pid, bem, it)
+    b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
     if n > 10000: sys.exit(f'a conta do preço vai até 10.000 por vez (veio {_m(n)}): o preço anda a cada unidade')      # (a equipe, acertos) um número sem tamanho prendia a máquina
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')

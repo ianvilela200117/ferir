@@ -858,6 +858,20 @@ def _nucleo_diz(E, pid, cat):
     return f'você tem {n}' if n else f'você não tem: fica no corpo da fera ou do chefe de masmorra de categoria {FEM[cat]}, e quem o matou o tira'
 
 
+def _a_prata(E, pid, peca, mat, c=None):
+    """(o jogador de ofício) A PRATA DA OBRA, hoje e aqui, sem negociar nada: o que custa comprar o que falta, e o que a loja daqui paga pela peça nova (sem contar os efeitos: a loja não paga por
+    eles). `c`: a conta das quatro partes, para dizer as categorias que de fato podem sair. Linhas, ou []; e, da matéria Rara que falta, de onde ela vem (contrato.de_onde)"""
+    import mercado, itens, contrato
+    p = E['gente'][pid]; lid = p['lugar']; L = []; falta = {k: n - p.get('carga', {}).get(k, 0) for k, n in mat.items() if p.get('carga', {}).get(k, 0) < n}
+    for k in falta: L += [x for x in [contrato.de_onde(E, pid, k)] if x]
+    if not mercado.tem_mercado(E, lid) or peca['tipo'] not in mercado.LOJA_PECAS or peca['cat'] > M.PECA_LOJA_ATE: return L
+    ha = all(E['lugares'][lid]['estoque'].get(k, 0) >= n for k, n in falta.items())
+    cats = [k for k, x in sorted(((k, x) for k, x in c['chances'].items() if k is not None and k <= M.PECA_LOJA_ATE and x >= 0.05), reverse=True)] if c else [peca['cat']]
+    novo = lambda k: dict(dict(familia=None, material=None, forma=None, efeitos=[], sob_medida=None, historia=[], onde=None, id=None), **dict(peca, cat=k, dur=[T.DUR[k]] * 2, dono=pid, feito_por=pid))
+    paga = ' · '.join(f"{FEM[k]} {mercado.paga_peca(E, pid, novo(k), lid, vista=True)}" for k in cats)
+    return L + ['A PRATA, hoje e aqui: ' + ('a matéria você já tem' if not falta else f"comprar o que falta custa {sum(mercado.custa(E, lid, k, n, pid) for k, n in falta.items())}" if ha else 'a loja não tem toda a matéria que falta') + (f'; a loja paga pela peça: {paga}' if paga else '') + ' (o que o balcão paga cai a cada venda; quem encomenda paga mais).']
+
+
 def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     """o que a obra pede e a conta de hoje, sem abrir nada (na forja e no couro, com o quarto e o capricho ditos: o padrão é o acaso, sem capricho)"""
     p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca(E, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})
@@ -867,9 +881,11 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     L = [f"{_peca(peca)} · ofício: {of} · {tantos(max(1, O.blocos_da_obra(cat, A['quarto_paga'] if A else q, cap) + (A['blocos'] if A else 0)) if lei else O.blocos(cat), 'bloco pesado', 'blocos pesados')} de bancada" + (_diz_escolha(q, cap) if lei else ''),
          'Matéria: ' + ', '.join(f"{n} de {_mat(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items())
          + (' (o poupa-ferro da sua ferramenta tira 1 do metal)' if poupa else '') + (f' · e um núcleo {T.CATS[cat]} ({_nucleo_diz(E, pid, cat)})' if O.pede_nucleo(cat) else '')]
+    if v is None or not lei: L += _a_prata(E, pid, peca, mat)
     if v is None and not (A and A['sem_banca']): L.append(_sem_banca(E, p['lugar'], of) + ': a obra não abre.')
     elif lei:
         c = valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un); L.append('A obra, hoje e aqui (a Lei do Valor): ' + diz_valor(c))
+        L += _a_prata(E, pid, peca, mat, c)
         L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
         L += unica_oficio.rende(E, pid, peca, of, q, cap, un, c)
         L += __import__('catalogo').talho_pede(E, pid, peca, of, molde, FEM[cat]) if not (A and 'molde' in A['un']) else []      # (a equipe, catálogo) o livro de talhos, na conta de antes

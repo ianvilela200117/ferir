@@ -221,3 +221,4 @@ CONTRATO_MESA = 3                           # quantas pessoas o "Quem se contrat
 # OS COLETORES TREINADOS (contrato.efeitos_coletores): quantos o mundo tem de cada papel, e a matéria Rara de que cada um tem de morar perto
 COLETORES = [('mineiro', 'metal', 2), ('lenhador', 'madeira', 1), ('curandeiro', 'erva', 1)]
 COLETOR_MAO = 4                             # a mão deles (Treinado: a que a Rara pede)
+COLETOR_SERVE = 0.15                       # (o jogador de ofício) a chance por bloco a partir da qual o coletor Treinado de fato tira a Rara: a mesa manda ao mais perto destes

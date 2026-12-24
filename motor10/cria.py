@@ -306,6 +306,14 @@ def _lista_velha(E, bs, i=None):
     return ''
 
 
+def nome_serve(E, nome):
+    """(o jogador de ofício) O NOME É DE UM SÓ ENTRE OS VIVOS. A gente do mundo já nasce sem repetir nome; o jogador podia pôr o de um vizinho (a Dora alquimista, na vila da outra Dora),
+    e a primeira conta de luta entre os dois ("nome repetido") parava o mundo: nenhum dia passava mais. A recusa vem antes de tudo e diz a saída"""
+    if ':' in nome or nome.lower() == 'grupo': sys.exit(f'"{nome}" não serve de nome: a ordem da luta usa os dois-pontos e a palavra "grupo". Diga outro. Nada nasceu.')
+    q = next((p for p in E['gente'].values() if p['estado'] != 'morto' and p['nome'].lower() == nome.lower()), None)
+    if q: sys.exit(f"já vive alguém chamado {q['nome']}, em {E['lugares'][q['lugar']]['nome']}: na luta e na mesa, cada um tem um nome só dele. Diga outro nome, ou junte um segundo (\"{nome} {estado.de_nome(E['lugares'][q['lugar']]['nome'])}\"). Nada nasceu.")
+
+
 def _pode_nascer(E):
     """as duas recusas que vêm ANTES de ler o que se pediu: o mundo sem região, e o personagem que já vive (com ele vivo, o `pedido` mandava responder de novo, ou reabrir as perguntas)"""
     if not tem(E): sys.exit('este mundo não tem região: o personagem do mundo novo nasce no mundo do gera.py')
@@ -378,6 +386,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None, veio=N
     if inclinacao2 is not None and (povo != 'humano' or inclinacao2 not in TT.CAMINHOS or inclinacao2 == inclinacao): sys.exit('a segunda inclinação é só do humano, e é outro caminho')
     if not nome or not nome.strip(): sys.exit('o personagem tem nome: `nome=NOME`')
     nome = ' '.join(nome.split())                           # o nome entra aparado (o espaço a mais ia parar no nome das peças: "Martelo de   Borin ")
+    nome_serve(E, nome)
     bs = bercos(E)
     if not isinstance(berco, int) or not 0 <= berco < len(bs): sys.exit(f'não há esse berço: os de hoje vão de a a {LETRAS[len(bs) - 1]} (`cria.py ofertas curto`)')
     b = bs[berco]; fora = b['molde'] in R.BERCO_FORA; papel, _, _, at0, _, grau, _, _, _, laco, _ = R.BERCOS[b['molde']]

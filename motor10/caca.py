@@ -214,13 +214,13 @@ def coleta_pede(p, bem):
     return pede if mao(p, 'coleta') < pede else None
 
 
-def coleta_conta(E, pid, lid, bem):
+def coleta_conta(E, pid, lid, bem, inteiro=False):
     """a conta exata de UM bloco de coleta desta matéria, para esta pessoa, hoje: (a chance de o teste passar, as unidades que o bloco rende em média).
-    Quem não tem a mão que a matéria pede não tira: (0, 0)."""
+    Quem não tem a mão que a matéria pede não tira: (0, 0). `inteiro`: com o corpo descansado (a conta do coletor que ainda não saiu de casa)."""
     import unica_oficio
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
-    a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + corpo.pena(p, estado.agora(E))
+    a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + (0 if inteiro else corpo.pena(p, estado.agora(E)))
     soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem)      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
     D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
     return (sum(w * chance(contra - soma - d) for d, w in D.items()),
@@ -991,12 +991,12 @@ def povoa(E, lid, habitat, perigo=1, vizinho=None, longe_=None, cheio=1.0, como=
 
 
 # ---------- olhar ----------
-def _sabe(E, lid, p=None):
+def _sabe(E, lid, p=None, pid=None):
     """o que todo mundo sabe de um ermo: a fartura de cada espécie (sem os chefes) e de cada matéria, em palavras (e, para a pessoa `p`, a mão que a matéria pede e ela não tem).
     A contagem é do Mestre."""
     B = bichos_de(E, lid); Tt = teto_de(E, lid); ha = coleta_de(E, lid)
     bi = [f"{_E(e)['nome']} ({K.fartura_diz(B.get(e, 0), Tt.get(e, 0)) if Tt.get(e) else 'há' if B.get(e) else 'sumiu'})" for e in sorted(set(B) | set(Tt), key=lambda e: (_E(e)['cat'], e)) if not _E(e)['chefe']]
-    ma = [f"{_bem(b)} ({K.fartura_materia(ha.get(b, 0), t)}" + (f"; pede mão de {T.MAESTRIAS[coleta_pede(p, b)]}" if p and coleta_pede(p, b) is not None else '') + ')' for b, t in coleta_teto(E, lid).items()]
+    ma = [f"{_bem(b)} ({K.fartura_materia(ha.get(b, 0), t)}" + (f"; pede mão de {T.MAESTRIAS[coleta_pede(p, b)]}" if p and coleta_pede(p, b) is not None else f"; você: {coleta_conta(E, pid, lid, b)[0]:.0%} por bloco" if p and pid and ha.get(b, 0) >= 1 else '') + ')' for b, t in coleta_teto(E, lid).items()]      # (o jogador de ofício) a chance vai à mesa antes, em por cento: a conta de cabeça era do leitor
     return bi, ma
 
 
@@ -1008,7 +1008,7 @@ def ver(E, pid):
     if junto: L.append('Vai junto: ' + '; '.join(f"{q['nome']} (PV {q['pv']}/{estado.pv_max(q)} · {corpo.diz(q)}" + (f" · {estado.tantos(len(q['feridas']), 'ferida aberta', 'feridas abertas')}" if q['feridas'] else '') + ')' for q in junto))
     if not viz: return L + [f"{E['lugares'][aqui]['nome']} não tem ermo vizinho: daqui não se sai para caçar nem para coletar."]
     for lid in viz:
-        l = E['lugares'][lid]; bi, ma = _sabe(E, lid, p); n = longe(E, lid)
+        l = E['lugares'][lid]; bi, ma = _sabe(E, lid, p, pid); n = longe(E, lid)
         L.append(f"**{l['nome']}**" + (f" ({l['habitat']}, {K.PERIGOS[l['perigo'] - 1]})" if l.get('habitat') in K.HABITATS and l.get('perigo') in (1, 2, 3) else '') + f", a {_bl(n)}{__import__('catalogo').picada_diz(E, pid, lid, n)} [`{lid}`]"
                  + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
     tr = p.get('treino') or {}
