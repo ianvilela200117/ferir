@@ -39,6 +39,9 @@ Sem o balcão, com a forja nova, os 40% davam 35 por dia ao Treinado e 61 ao Mes
 
 ---
 
+**No 8.7 (a mão de comércio), a linha nova:**
+- **O que o balcão conta** (a etapa do Dia 310): quem é Iniciante em comércio lê, no mercado, que bens dali pagam hoje a compra se levados a um lugar a até 8 blocos de estrada, na conta dos primeiros 10 (`CONTA_*`). A linha diz o bem, o lugar e os blocos, sem o preço de lá (o preço é da única Preço do Outro Lado). Quase sempre ela diz que nada paga: os mercadores do mundo levam o que falta antes (21.6). A rota abre quando uma estrada fecha, uma seca ou uma horda mexe no que há, e dura poucos dias.
+
 ## B. As linhas velhas do `REGRAS.md` a trocar
 
 As linhas são as do arquivo no começo da etapa. **Ficam como estão**, porque já dizem 40%: 909 (de 40 a 60%), 921 a 925 (40 · 45 · 50 · 55 · 60%), 952 a 955 (432 · 302 · 43 · 72), 986, 995, 1294, 2556, 3011, 3102.

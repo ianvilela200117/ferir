@@ -255,6 +255,9 @@ def pt3():
     R[f'toda luta de caça chega ao fim, com a ordem da tela ou sem ordem nenhuma ({len(LUTAS)} lutas, até {max(LUTAS, default=0)} paradas)'] = bool(LUTAS) and max(LUTAS) < 200
     if vez: E, pid, mid = copy.deepcopy(vez[0]); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['relogio']['dia'] = m['prazo'] + 1; missoes.virada(E); R['a missão que passou do prazo, na entrega, diz que o prazo passou'] = f"o prazo dela era o Dia {m['prazo']}" in (recusa(missoes.entrega, E, pid, mid) or '')
     # a colheita
+    E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; F = copy.deepcopy(E); F['relogio']['dia'] = m['prazo']; F['relogio']['bloco'] = 5; ev = F['relogio']['eventos']; s = recusa(missoes.toma, F, pid, mid) or ''
+    ok = 'não dá mais tempo' in s and F['relogio']['eventos'] == ev and 'tomou' in diz(missoes.toma, F, pid, mid, True); G = copy.deepcopy(E); d = caca.longe(G, m['ermo']); G['relogio']['dia'] = m['prazo'] - (2 * d + 6) // 6; ok = ok and 'tomou' in diz(missoes.toma, G, pid, mid)      # (o jogador de ofício)
+    R['a missão que já não cabe no prazo é recusada com a conta, antes de custar a fama; a que ainda cabe se toma'] = ok
     E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['gente'][pid]['carga'][m['alvo']] = m['n']; s = recusa(missoes.entrega, E, pid, mid) or ''
     R['levar o comprado não é colher: a entrega é recusada, e a mesa diz quanto ele colheu'] = 'colheu 0' in s; E['gente'][pid]['carga'].pop(m['alvo'])
     for _ in range(12):

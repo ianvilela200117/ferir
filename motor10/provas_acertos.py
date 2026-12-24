@@ -714,6 +714,8 @@ def ac12():
     E = copy.deepcopy(E0); quieto(peso.entrada, E); longe = next(k2 for k2, n in regiao.saltos(E, casa).items() if n == 2 and regiao.povoado(E, k2)); t = recusa(viagem.ir, E, pid, longe) or ''; m = re.search(r'vai-se por (.+), (\d+) blocos de estrada \(`viagem.py ir (\w+)`\)', t)
     R['o lugar a duas estradas: por onde se vai, quantos blocos e o primeiro passo'] = bool(m) and viagem._destino(E, casa, m.group(3))[0] is not None and m.group(1) == E['lugares'][m.group(3)]['nome']
     F = fio.de(E, pid); F['camadas'][F['abertas']] = dict(k='investiga', onde=longe, contra=20); v = fio.ver(E, pid); F['camadas'][F['abertas']]['onde'] = casa; R['a pista do fio diz o caminho, e cala no lugar dela'] = bool(m) and m.group(0)[1:] in v and 'Vai-se' not in fio.ver(E, pid)
+    m = re.search(r'`fio.py investigar` \(1 bloco; Percepção contra (\d+): (\d+)%', fio.ver(E, pid)); D = copy.deepcopy(E); import teste, atributos; deu = sum(teste.rola(D, 'x', 'Percepção', int(m.group(1)), mais=atributos.por_cima(D, D['gente'][pid], 'Inteligência'), quem=pid)['passou'] for _ in range(2000)) / 20 if m else -99
+    R[f'e no lugar dela diz a ordem e a chance, a do dado ({m.group(2) if m else 0}% contra {deu:.0f}%), e a MESA também'] = bool(m) and abs(int(m.group(2)) - deu) < 4 and 'fio.py investigar' in fio.voce(E)[0]
     return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)
 
 

@@ -172,7 +172,8 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     import fala
     meio, bem = pede(E, eu, k, 0.5), pede(E, eu, k, 1.0)
     if bem >= dia: sys.exit(f"{q['nome']} já pede o menor preço que faz ({dia} de prata por dia): não há o que regatear")
-    _sem_prata(p, q, meio * n, n); jeito = jeito or 'firme'; chave = f'contrata|{k}|{n}|{jeito}'; como = f'contrato.py contrata {k} dias={n} jeito={jeito} conta'
+    if p['moedas'] < meio * n: sys.exit(f"{q['nome']} pede {dia * n} de prata por {_dias(n)}, adiantado; na fala, passar por pouco ainda sai por {meio * n}, e {p['nome']} tem {p['moedas']}: não dá para regatear o que não se pode pagar")      # (o jogador de ofício) a recusa dizia o preço regateado como se fosse o pedido
+    jeito = jeito or 'firme'; chave = f'contrata|{k}|{n}|{jeito}'; como = f'contrato.py contrata {k} dias={n} jeito={jeito} conta'
     if so_conta:
         fala._presentes(E, eu, k, C.CONTRATO_FALA); c = fala.conta(E, eu, k, C.CONTRATO_FALA, jeito, 'negocio')
         return fala.mostra(E, eu, chave, c, fala.diz_conta(E, c) + f"\n  hoje {q['nome']} pede {dia} por dia; passou bem, vai por {bem}; passou por pouco, por {meio}; não passou, não se fala mais em preço hoje")
@@ -249,7 +250,8 @@ def _a_soldo(E, eu): return [k for k in E['gente'] if vivo(E, k, eu)]
 def _linha(E, eu, k):
     q = E['gente'][k]; dia = pede(E, eu, k); i, v = _passo(E, eu, k); nao = _porque_nao(E, eu, k)
     preco = f'não vai: {nao}' if dia is None else f"{dia} por dia" + (f' ({nao})' if nao else '') + (' (desconfia de você: pede o dobro)' if C.CONTRATO_OPINIAO[i][1] > 1 else ' (confia em você: cobra menos)' if C.CONTRATO_OPINIAO[i][1] < 1 else '')
-    return f"- {q['nome']} [`{k}`], nível {q['nivel']}: {sabe(q)} · {preco}"
+    rr = _raras_de(E, k)
+    return f"- {q['nome']} [`{k}`], nível {q['nivel']}: {sabe(q)} · {preco}" + (f' · {rr}' if rr else '')      # (o jogador de ofício) a chance de quem tira vai à mesa antes da prata
 
 
 def lista(E, eu):
@@ -264,13 +266,52 @@ def coletor_mais_perto(E, eu):
     import regiao
     S = regiao.saltos(E, E['gente'][eu]['lugar'])
     ks = [k for k, q in E['gente'].items() if k != eu and q['estado'] == 'vivo' and _mao(q, 'coleta') >= C.COLETOR_MAO and S.get(q['lugar'], 0) > 0 and not estado.fora(E, k) and not vivo(E, k) and not _nao_serve(E, eu, k)]
-    return min(((_volta_dias(E, E['gente'][eu]['lugar'], E['gente'][k]['lugar']), S[E['gente'][k]['lugar']], k) for k in ks), default=None)
+    bom = [k for k in ks if any(x and x[3] >= C.COLETOR_SERVE for x in (ida(E, k, M.materia(n, C.FEIRA_RARA_CAT)) for n in C.BASE_MATERIA))]      # (o jogador de ofício) o mais perto que de fato a tira: a mesa mandava ao que acerta 1 bloco em 10
+    return min(((_volta_dias(E, E['gente'][eu]['lugar'], E['gente'][k]['lugar']), S[E['gente'][k]['lugar']], k) for k in bom or ks), default=None)
 
 
 def _curta(E, eu, k):
     """a pessoa que se contrata, em meia linha (a MESA tem de caber): quem é, o que sabe, quanto pede"""
-    q = E['gente'][k]; dia = pede(E, eu, k); nao = _porque_nao(E, eu, k)
-    return f"{q['nome']} [`{k}`], nível {q['nivel']}, {sabe(q)}, " + (f'não vai: {nao}' if nao else f'{dia} por dia')
+    q = E['gente'][k]; dia = pede(E, eu, k); nao = _porque_nao(E, eu, k); rr = _raras_de(E, k)
+    return f"{q['nome']} [`{k}`], nível {q['nivel']}, {sabe(q)}, " + (f'não vai: {nao}' if nao else f'{dia} por dia' + (f' ({rr})' if rr else ''))
+
+
+def ida(E, k, bem):
+    """(o jogador de ofício) o que UM DIA a soldo deste coletor rende da matéria `bem`: (as unidades em média, o ermo, os blocos de coleta que cabem no dia, a chance por bloco), do ermo vizinho
+    do lugar onde ele mora que mais rende, ou None. Nada rola"""
+    import caca
+    q = E['gente'][k]; m = []
+    for e in caca.ermos(E, q['lugar']):
+        if bem not in caca.coleta_teto(E, e): continue
+        n = min(caca.K.COLETA_MAX, M.BLOCOS_DIA - 2 * caca.longe(E, e)); c, r = caca.coleta_conta(E, k, e, bem, inteiro=True)
+        if n >= 1 and c > 0: m.append((r * n, e, n, c))
+    return max(m, default=None)
+
+
+def _raras_de(E, k, so=None):
+    """a matéria Rara que este coletor alcança, em palavras ("metal Raro: 36% por bloco nos Penhascos das Águas, a 2 blocos"), ou ''"""
+    import caca
+    if _mao(E['gente'][k], 'coleta') < C.COLETOR_MAO: return ''
+    out = [(estado.nome_bem(b), ida(E, k, b)) for b in ([so] if so else [M.materia(n, C.FEIRA_RARA_CAT) for n in C.BASE_MATERIA])]
+    return ', '.join(f"{n}: {x[3]:.0%} por bloco {estado.em(E, x[1])}, a {estado.tantos(caca.longe(E, x[1]), 'bloco')}" for n, x in out if x)
+
+
+def de_onde(E, eu, bem):
+    """(o jogador de ofício) DE ONDE VEM a matéria Rara que falta: a feira rara mais perto, e o coletor a soldo em que cada unidade sai mais barata, com os dias e o preço. A tela da obra pedia
+    a matéria sem dizer onde se acha. '' se não é Rara ou o mundo não a tem. Só o que corre de boca em boca: o lugar, a distância, a paga do coletor e o que um dia com ele rende"""
+    import mercado
+    if M.le_materia(bem)[1] != C.FEIRA_RARA_CAT or not mundo_novo(E): return ''
+    aqui = E['gente'][eu]['lugar']; out = []; longe_ = lambda l: 0 if l == aqui else _volta_dias(E, aqui, l); onde = lambda l: 'aqui' if l == aqui else f"{estado.em(E, l)} ({_dias(longe_(l))} de estrada)"
+    fs = [l for l, x in E['lugares'].items() if x.get('feira_rara')]
+    if fs:
+        f = min(fs, key=lambda l: (longe_(l), l)); q = int(E['lugares'][f]['estoque'].get(bem, 0))
+        out.append(f"a feira rara {onde(f)}" + (f": a primeira custa {mercado.custa(E, f, bem, 1, eu)}, há {q}" if f == aqui and q else ': hoje não há' if f == aqui else f", a perto de {round(mercado.custa(E, f, bem, 1, eu) if q else mercado._base(bem) * 2, -1):.0f} de prata cada"))
+    ks = [(d / x[0], longe_(E['gente'][k]['lugar']), k, d, x) for k, q in E['gente'].items() if k != eu and q['estado'] == 'vivo' and _mao(q, 'coleta') >= C.COLETOR_MAO and not estado.fora(E, k) and not vivo(E, k) and not _nao_serve(E, eu, k)
+          for d, x in [(pede(E, eu, k), ida(E, k, bem))] if d is not None and x]
+    if ks:
+        _, _, k, d, x = min(ks); q = E['gente'][k]
+        out.append(f"ou com quem tira: {q['nome']} [`{k}`], {onde(q['lugar'])}, por {d} ao dia: um dia {estado.em(E, x[1])} são {estado.tantos(x[2], 'bloco')} a {x[3]:.0%}, perto de {f'{x[0]:.1f}'.replace('.', ',')} de {estado.nome_bem(bem)}")
+    return ('De onde vem o ' if M.le_materia(bem)[0] in ('metal', 'couro', 'osso') else 'De onde vem a ') + estado.nome_bem(bem) + ': ' + '; '.join(out) + '.' if out else ''
 
 
 def _papel_diz(q, sem=None):
@@ -294,7 +335,7 @@ def _linhas(E, eu, teto=None):
         L += [_linha(E, eu, k) for k in ks]
     if not any(_mao(E['gente'][k], 'coleta') >= C.COLETOR_MAO for k in [eu] + ks + _a_soldo(E, eu)):      # ninguém aqui tira a Rara: a mesa diz onde mora o mais perto
         m = coletor_mais_perto(E, eu)
-        if m: L.append(f"Quem tira a Rara, aqui não há: o mais perto é {E['gente'][m[2]]['nome']} [`{m[2]}`], {_papel_diz(E['gente'][m[2]], 'gente da terra')}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({_dias(m[0])} de estrada).")
+        if m: L.append(f"Quem tira a Rara, aqui não há: o mais perto é {E['gente'][m[2]]['nome']} [`{m[2]}`], {_papel_diz(E['gente'][m[2]], 'gente da terra')}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({_dias(m[0])} de estrada" + (f'; {_raras_de(E, m[2])}' if _raras_de(E, m[2]) else '') + ').')
     return L
 
 

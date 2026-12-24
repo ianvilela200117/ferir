@@ -1046,6 +1046,7 @@ Do Épico para cima não há matéria: há núcleo (7.3), e núcleo não se nego
 É a mesma prata que paga o salário de quem trabalha no lugar (5.4), e nada a repõe: o lugar não produz prata. De onde entra prata nova é assunto da etapa 3.
 
 8.7 **A mão de comércio** (`maestria.comércio`) decide quanto a loja paga a quem vende. Sobe por **dias de negócio**: o dia em que a pessoa fecha pelo menos um negócio de 10 de prata ou mais conta um (um por dia). As únicas de preço e o mercador com classe entram na mesma parte, o maior dos motivos, dentro do teto (33.16).
+- **O que o balcão conta** (a etapa do Dia 310): quem é Iniciante em comércio lê, no mercado, que bens dali pagam hoje a compra se levados a um lugar a até 8 blocos de estrada, na conta dos primeiros 10 (`CONTA_*`). A linha diz o bem, o lugar e os blocos, sem o preço de lá (o preço é da única Preço do Outro Lado). Quase sempre ela diz que nada paga: os mercadores do mundo levam o que falta antes (21.6). A rota abre quando uma estrada fecha, uma seca ou uma horda mexe no que há, e dura poucos dias.
 
 | Grau | A loja paga pelos bens | A loja paga pelas peças | Dias de negócio | E um feito |
 | --- | --- | --- | --- | --- |
@@ -2773,7 +2774,7 @@ goblin ali" (o chefe não precisa morrer: sem cabeças na toca, ele cai ou foge 
 da espécie desde que tomou, ou estava no evento em que o chefe ou as cabeças da toca caíram. O rival não a toma (a conta dele não tem a toca como alvo: medido, com o rival tomando-a,
 uma frente a mais do Dia 1 era barrada em todo ano, e o banco do ano, o AN6, saía da faixa).
 Tomar só se toma no quadro (o do lugar, ou o de uma vila encostada no mato da missão: 44.2; `missoes.py toma MID`); cumprida (`missoes.py entrega MID`), a paga sai da bolsa de quem pediu, a fama sobe e quem pediu lembra (+3).
-A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela; cumprida com a frente no zero, a barra. Quem toma e não cumpre no prazo perde 1 de fama, e quem pediu lembra (−2).
+A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela; cumprida com a frente no zero, a barra. Quem toma e não cumpre no prazo perde 1 de fama, e quem pediu lembra (−2). A que já não cabe no prazo, indo na hora, o `toma` recusa e diz a conta (`toma MID mesmo` vai assim).
 
 ## 24. A corrida: os rivais, o ranking, o torneio, o leilão (etapa final)
 
@@ -2901,7 +2902,7 @@ No piso da faixa, e dito sem enfeite (a medida da junção, com as únicas já n
 ### 27.2 As perguntas e a criação reaberta
 
 - **As perguntas, hoje:** 1 o povo · 2 o berço · 3 a inclinação · 4 a build · 5 a segunda inclinação (só o humano) · **6 o veio da única (à escolha: 33.17)**. O nome vai por extenso. Cada código se lê **pela pergunta daquele número**, e não pela posição: "4b.3c.1b.2a" vale, e o caderno de antes da build (em que a 4 era a segunda inclinação) também se lê certo.
-- **O nascimento não completa calado:** sem o povo, o berço, a inclinação ou a build, o `cria.py nasce` recusa e diz o que falta (**a 6 é a única que se pode calar**). O humano diz também a 5: um caminho que não seja o da 3, ou "5r" (nenhuma); se repete o caminho, a recusa diz a saída. Quem não é humano e respondeu a 5 nasce, e a saída diz que ela ficou de lado. A resposta livre (`turno.py livre 1 "anão"`) vale, e o que se diz por extenso no próprio nasce (`povo=`, `berco=`, `inclinacao=`, `build=`, `inclinacao2=`, `veio=fundo|largo|leve|comum`) vale por cima do caderno. No caderno que só tem as cinco (aberto antes do veio, e a 6 do turno é outra pergunta), pergunta-se o veio junto com o nome: `python3 cria.py nasce nome=NOME veio=fundo`; o SÓ O MESTRE da criação lembra.
+- **O nascimento não completa calado:** sem o povo, o berço, a inclinação ou a build, o `cria.py nasce` recusa e diz o que falta (**a 6 é a única que se pode calar**). O humano diz também a 5: um caminho que não seja o da 3, ou "5r" (nenhuma); se repete o caminho, a recusa diz a saída. Quem não é humano e respondeu a 5 nasce, e a saída diz que ela ficou de lado. A resposta livre (`turno.py livre 1 "anão"`) vale, e o que se diz por extenso no próprio nasce (`povo=`, `berco=`, `inclinacao=`, `build=`, `inclinacao2=`, `veio=fundo|largo|leve|comum`) vale por cima do caderno. **O nome é de um só entre os vivos:** o de quem já vive é recusado (na luta cada um tem um nome só dele), como é o que a ordem da luta não lê (os dois-pontos, a palavra "grupo"); a recusa sugere o segundo nome. No caderno que só tem as cinco (aberto antes do veio, e a 6 do turno é outra pergunta), pergunta-se o veio junto com o nome: `python3 cria.py nasce nome=NOME veio=fundo`; o SÓ O MESTRE da criação lembra.
 - **Os códigos num turno, o nome no outro:** enquanto ninguém nasceu, o `turno.py fecha` devolve as perguntas da criação às abertas, na frente, de 1 a 6, e o SÓ O MESTRE do RETOMAR diz o que o jogador já respondeu e como repetir (`turno.py responde "1a.2c.3e.4b"` e `cria.py nasce nome=NOME`). O que o nasce trocou, ou deixou de lado, a MESA e o RETOMAR dizem como nasceu ("peso (antes: forja)"). As respostas são de quem nasceu: se ele morre no mesmo turno, não passam ao próximo (é o `cria.py herda`, ou o `cria.py reabre`).
 - **A letra é conferida:** os berços saem do acaso do dia e do bloco. Se a pergunta do berço que o jogador leu já não é a de hoje (o relógio andou, ou a etapa entrou no meio), o nascimento recusa e manda ao `cria.py reabre`; a MESA da criação avisa no SÓ O MESTRE. A build respondida de outro berço também é recusada.
 - **O voto, o laço e a dívida do berço:** a saída do nascimento e o "Você" da MESA dizem qual é, o que proíbe e o que custa quebrar (`magia_mundo.compromisso_diz`). O voto do Martelo do Altar sai no dado do nascimento: o da lâmina ou o do socorro (a oferta diz os dois).
@@ -4609,7 +4610,7 @@ As caravanas trazem **55% do que o povo de lá gasta** dela; por isso o estoque 
 - Não se abre duas vezes, nem em vila, nem em lugar sem mercado. A prata não mexe.
 
 38.2 **QUEM SE CONTRATA.** Quem mora no lugar onde o personagem está e tem mão de Iniciante ou mais em **coleta**, em **caça** ou em **arma**. A MESA diz, numa linha, os três primeiros (`contrato.py ver` diz todos): o nome, o nível, **o que sabe** (e até que categoria tira) e **quanto pede por dia**.
-Se ninguém ali tira a Rara, ela diz quem é o coletor Treinado mais perto, e a quantos dias de estrada. Não vai a soldo: quem manda (o senhor, o capitão, o nobre, o mestre de guilda), a criança, o ancião, o aventureiro do ranking, quem está ferido, quem já tem contrato com outro.
+De quem tira a Rara, diz também a **chance dele por bloco**, com o corpo em dia, no ermo mais perto que a tem (a mesma conta do dado: atributo mediano dá uns 10%, bom dá uns 30%). Se ninguém ali tira a Rara, ela diz quem é o coletor Treinado mais perto que a tira em 15% dos blocos ou mais (`COLETOR_SERVE`; não havendo, o mais perto), a chance dele, e a quantos dias de estrada. No `oficio.py pede` de uma obra Rara, a matéria diz de onde vem: a feira rara mais perto e o coletor mais em conta, com a estrada, a diária e a chance. Não vai a soldo: quem manda (o senhor, o capitão, o nobre, o mestre de guilda), a criança, o ancião, o aventureiro do ranking, quem está ferido, quem já tem contrato com outro.
 O mundo tem **quatro coletores de mão Treinada** ao nascer: dois mineiros, um lenhador e um ervateiro, dos que moram mais perto do ermo que dá a Rara do ofício deles. São gente: morrem, e aí faltam.
 
 38.3 **O CONTRATO** (`caca.py contrata ID dias=N`; o mesmo que `contrato.py contrata`).
@@ -5106,7 +5107,7 @@ O que os quatro ofícios (a forja, o couro, a alquimia, o encanto) e a panela ga
 
 - O prato que hoje não faria nada (o caldo sem cansaço, o azul com a Mana cheia) é recusado antes de gastar, e não aparece na MESA. A palavra que não é prato também: `ato.py comer`, sem mais nada, segue sendo a refeição do lugar.
 
-43.9 **A MESA.** "O que é seu" traz, uma linha de cada e só quando há: as peças que crescem, com o que falta a cada uma; as receitas próprias (no ermo, não); e **a bancada de agora**: o que a bolsa já paga na bancada daquele lugar, na maior categoria em que a mão acerta pelo menos metade das vezes, com a chance (a mesma do dado) e a ordem pronta. As que não couberam, uma por linha: `python3 bancada.py agora` (toda leva, toda pedra que ele sabe gravar, o amuleto, o foco, a arma da mão dele, o escudo, o elmo e o gibão; as outras peças seguem no `oficio.py pede`). A encomenda aberta, o que se espera dela e o que ela fez vêm em "Encomendas".
+43.9 **A MESA.** "O que é seu" traz, uma linha de cada e só quando há: as peças que crescem, com o que falta a cada uma; as receitas próprias (no ermo, não); e **a bancada de agora**: o que a matéria que ele leva já dá na bancada daquele lugar, na maior categoria em que a mão acerta pelo menos metade das vezes, com a chance (a mesma do dado) e a ordem pronta. As que não couberam, uma por linha: `python3 bancada.py agora` (toda leva, toda pedra que ele sabe gravar, o amuleto, o foco, a arma da mão dele, o escudo, o elmo e o gibão; as outras peças seguem no `oficio.py pede`). O `oficio.py pede` fecha com **a prata**: quanto custa comprar ali o que falta e quanto a loja paga pela peça hoje; o `mercado.py preco ITEM` diz o mesmo de uma peça já feita. A encomenda aberta, o que se espera dela e o que ela fez vêm em "Encomendas".
 
 43.10 **A loja.** As boticas vendem as novas até a categoria que fazem para o povo (a de vila a Comum, a de cidade a Incomum, o laboratório a Rara; no mundo novo do `gera.py`, a prateleira nasce também com uma de cada da categoria de cima, como a das poções velhas); a pedra se compra na vila e na cidade até a Incomum, na capital até a Rara, no posto a Comum, e na aldeia nenhuma. O povo gasta um pouco de cada, e a prateleira volta a encher. A venda segue a regra dos bens (8.2). Na MESA do mercado, todas elas vêm numa linha só, por categoria: quantas há, o preço de uma e o que a loja paga; das que a bolsa de hoje não paga, só quantas são, e de quanto a quanto.
 
@@ -5619,7 +5620,7 @@ python3 estado.py valida | eventos [N] | pessoa ID | lugar ID  ·  corpo.py ver 
 python3 estado.py mestre '[["pessoa","eu","moedas","soma",5]]' "achou cinco moedas"      o que o Mestre decide em cena, por evento
 python3 estado.py entrada 1a | 1b | 2      o evento de entrada de uma fase da parte 2 (o marco no save; DESENHO 9.5), uma vez, no mesmo commit da fase (a 1b converte o devolve fixo e o sangra: 28.9; a 2 dá à gente viva as habilidades da vida: 29.8)
 
-python3 mercado.py ver | preco BEM [N] | comprar BEM N | vender BEM N|tudo | vender tudo | comprar ITEM | vender ITEM
+python3 mercado.py ver | preco BEM [N] | preco ITEM | comprar BEM N | vender BEM N|tudo | vender tudo | comprar ITEM | vender ITEM
 python3 mercado.py funda POVO "como foi"             o Mestre abre um mercado onde a pessoa está
 python3 mercado.py rara ["como foi"]                 o Mestre abre a feira rara onde a pessoa está (só capital e cidade: 38.1)
 python3 mercado.py comprar COISA N fiado | pagar ID | recebe | vender COISA N papel=LUGAR|prova|orvalho|sangue com=QUEM|peso=dois | leilao PEÇA | porta COISA N | quente ITEM | medida ITEM para=QUEM | palavra BICHO com=QUEM | palavra entrega | esmola      (as únicas de preço: 33.16)
@@ -5729,7 +5730,7 @@ python3 desafeto.py ver | mestre                     quem lhe quer mal · SÓ O 
 python3 caminho.py [ver] | mostra | prova            a missão da classe: os três elos · o trabalho diante do mestre · a prova de ofício (46.3)
 python3 noticias.py ver [LUGAR] | todas (SÓ O MESTRE)
 python3 caixa.py ver | responde XID LETRA | pergunta XID
-python3 missoes.py ver | toma MID | entrega MID | larga MID
+python3 missoes.py ver | toma MID [mesmo] | entrega MID | larga MID
 python3 frentes.py ver | investigar FID | mestre (SÓ O MESTRE)
 python3 rivais.py ranking | ver PID | leilao | lance ITEM PRATA | mestre (SÓ O MESTRE)
 python3 diretor.py pauta (SÓ O MESTRE) · python3 historia.py SEMENTE (só olha) · python3 nomes.py gente POVO N · python3 conta.py afina | confere

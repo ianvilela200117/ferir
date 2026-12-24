@@ -32,7 +32,7 @@ As caravanas trazem **55% do que o povo de lá gasta** dela; por isso o estoque 
 - Não se abre duas vezes, nem em vila, nem em lugar sem mercado. A prata não mexe.
 
 N.2 **QUEM SE CONTRATA.** Quem mora no lugar onde o personagem está e tem mão de Iniciante ou mais em **coleta**, em **caça** ou em **arma**. A MESA diz, numa linha, os três primeiros (`contrato.py ver` diz todos): o nome, o nível, **o que sabe** (e até que categoria tira) e **quanto pede por dia**.
-Se ninguém ali tira a Rara, ela diz quem é o coletor Treinado mais perto, e a quantos dias de estrada. Não vai a soldo: quem manda (o senhor, o capitão, o nobre, o mestre de guilda), a criança, o ancião, o aventureiro do ranking, quem está ferido, quem já tem contrato com outro.
+De quem tira a Rara, diz também a **chance dele por bloco**, com o corpo em dia, no ermo mais perto que a tem (a mesma conta do dado: atributo mediano dá uns 10%, bom dá uns 30%). Se ninguém ali tira a Rara, ela diz quem é o coletor Treinado mais perto que a tira em 15% dos blocos ou mais (`COLETOR_SERVE`; não havendo, o mais perto), a chance dele, e a quantos dias de estrada. No `oficio.py pede` de uma obra Rara, a matéria diz de onde vem: a feira rara mais perto e o coletor mais em conta, com a estrada, a diária e a chance. Não vai a soldo: quem manda (o senhor, o capitão, o nobre, o mestre de guilda), a criança, o ancião, o aventureiro do ranking, quem está ferido, quem já tem contrato com outro.
 O mundo tem **quatro coletores de mão Treinada** ao nascer: dois mineiros, um lenhador e um ervateiro, dos que moram mais perto do ermo que dá a Rara do ofício deles. São gente: morrem, e aí faltam.
 
 N.3 **O CONTRATO** (`caca.py contrata ID dias=N`; o mesmo que `contrato.py contrata`).

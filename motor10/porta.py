@@ -137,7 +137,12 @@ def jornal_diz(E, pid, tr):
 def _moradores(E, lid):
     """os adultos com nome que moram ali, vivos e em casa (fora o personagem e os rivais)"""
     return [k for k, g in sorted(E['gente'].items()) if isinstance(g, dict) and g.get('estado') == 'vivo' and g.get('lugar') == lid and not g.get('jogador') and not g.get('rival')
-            and g.get('papel') != 'criança' and not estado.fora(E, k)]
+            and g.get('papel') != 'criança' and not estado.fora(E, k) and not _de_passagem(g, lid)]
+
+
+def _de_passagem(g, lid):
+    """(o jogador de ofício) está no lugar e não mora nele: veio de fora para um duelo, ou o contrato acabou longe de casa. (O desafiante pedia companhia para voltar à própria vila, "ficar com o filho, que mora lá")"""
+    m = g.get('marca') or {}; return isinstance(m.get('duelo_casa'), dict) or isinstance(m.get('contrato'), dict) and m['contrato'].get('casa') not in (None, lid)
 
 
 def _quem_lembra(E, pid, F, lid, rs):

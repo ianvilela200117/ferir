@@ -34,7 +34,7 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
 
 Uso (o personagem do jogador, ou quem=ID):
   python3 mercado.py ver                          os preços daqui, a prateleira, o que você carrega e quanto a loja paga
-  python3 mercado.py preco BEM [N]                quanto custam N e quanto a loja paga por N, sem negociar nada
+  python3 mercado.py preco BEM [N] | preco ITEM   quanto custam N e quanto a loja paga por N (ou pela peça), sem negociar nada
   python3 mercado.py comprar BEM N                compra N de um bem (comida, lenha, sal, metal:0, couro:1 ...)
   python3 mercado.py vender BEM N|tudo            vende N de um bem que você carrega
   python3 mercado.py vender tudo                  vende, num negócio só, tudo o que você carrega e a loja negocia (a prata arredonda uma vez)
@@ -754,6 +754,30 @@ def _mais_diz(E, pid):
     p = E['gente'][pid]; return ''.join(f"; {q}: {_pct(abs(x))} {'a mais' if x > 0 else 'a menos'}" for q, x in (('o seu Carisma', TA.venda(atributos.le(E, p, 'Carisma'))), ('os seus nós', arvore.mod(p, 'venda'))) if x)
 
 
+def leva_e_traz(E, pid):
+    """(o jogador de ofício) O QUE O BALCÃO CONTA a quem tem mão de comércio (Iniciante): [(ganho, bem, lugar, blocos)] dos bens que hoje, comprados aqui e vendidos num lugar a até C.CONTA_ATE blocos de estrada, pagam
+    a compra e sobram. Sem isto, o mercador saía com a bolsa cheia e às cegas: de cada vila só se via o preço dela. A mesa diz o bem e o lugar, sem o número (o número é do Preço do Outro Lado, a única)"""
+    import unica_gente
+    p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; out = []
+    if (p.get('maestria') or {}).get('comércio', 0) < C.CONTA_MAO or not tem_mercado(E, lid): return []
+    for d, o in unica_gente._perto(E, lid):
+        if o == lid or d > C.CONTA_ATE or not tem_mercado(E, o): continue
+        for b in C.bens():
+            n = min(C.CONTA_LOTE, int(l['estoque'].get(b, 0)))
+            if n < 1 or b not in E['lugares'][o]['estoque'] or preco(E, o, b) < C.CONTA_VALE * preco(E, lid, b): continue
+            g = paga(E, pid, b, n, o, vista=True) - custa(E, lid, b, n, pid)
+            if g > 0: out.append((g, b, o, d))
+    return sorted(out, key=lambda x: (-x[0], x[3], x[1]))
+
+
+def _balcao_conta(E, pid):
+    if (E['gente'][pid].get('maestria') or {}).get('comércio', 0) < C.CONTA_MAO: return []
+    v = []; ja = set()
+    for g, b, o, d in leva_e_traz(E, pid):                  # um lugar por bem (o que mais paga)
+        if b not in ja: ja.add(b); v.append(f"{nome_bem(b)} a {E['lugares'][o]['nome']} ({estado.tantos(d, 'bloco')})")
+    return ['', '**O que o balcão conta** (a sua mão em comércio): ' + (f"hoje paga a compra levar {' · '.join(v[:4])}, os primeiros {C.CONTA_LOTE} (depois o preço de lá cede)." if v else f'hoje nada daqui, levado a um lugar a até {C.CONTA_ATE} blocos, paga a compra.')]
+
+
 def ver(E, pid, mesa=False):
     """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga. Na `mesa`, o que já se explicou uma vez sai curto (explica.py)"""
     curta = lambda k: mesa and __import__('explica').sabe(E, pid, k)
@@ -773,6 +797,7 @@ def ver(E, pid, mesa=False):
     elif tem or so: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem + so]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid, curta('tabela'))
+    L += _balcao_conta(E, pid)                              # (o jogador de ofício) para onde levar o quê
     L += __import__('bancada').na_loja(E, pid, lid, [b for b in mg if b not in so], curta('pocoes'))     # (a bancada inteira) as poções de sempre e as novas numa linha só por categoria (eram uma tabela de 14 linhas)
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
@@ -809,9 +834,23 @@ def mesa(E):
     return ['## O mercado'] + ver(E, pid, mesa=True)
 
 
+def preco_de_peca(E, pid, iid, it):
+    """(o jogador de ofício) `mercado.py preco ITEM`: o que a loja daqui paga por uma peça dele, ou o que pede por uma da prateleira, sem negociar nada. Só se sabia vendendo, ou pela MESA"""
+    lid = E['gente'][pid]['lugar']
+    if not _e_peca(it): sys.exit(f"{_diz_peca(it)}: a loja não negocia isto")
+    if it.get('dono') == pid:
+        q = paga_peca(E, pid, it, lid, vista=True); tem = caixa(E, lid); k = iguais(E, lid, it)
+        return (f"{_diz_peca(it)}: a loja {estado.de(E, lid)} paga {_m(q)} de prata por ela, hoje" + (f" (e tem {_m(tem)} no caixa)" if tem < q else '') + (f"; já tem {k} {'igual' if k == 1 else 'iguais'} na prateleira" if k else '')
+                + ('; está em uso: guarde antes (`ato.py tirar ' + iid + '`)' if it.get('uso') else '') + '.')
+    if it.get('dono') is None and it.get('onde') == lid and iid in {x['id'] for x in prateleira(E, lid)}: return f"{_diz_peca(it)}: a loja pede {_m(preco_peca_de(E, pid, it, vista=True))} de prata (`mercado.py comprar {iid}`)."
+    sys.exit(f"{_diz_peca(it)}: não é sua, nem está na prateleira daqui")
+
+
 def diz_preco(E, pid, bem, n=1):
     """quanto custam n e quanto a loja paga por n, aqui e agora, sem negociar nada"""
-    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
+    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); it = E['itens']['itens'].get(str(bem))
+    if it: return preco_de_peca(E, pid, bem, it)
+    b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
     if n > 10000: sys.exit(f'a conta do preço vai até 10.000 por vez (veio {_m(n)}): o preço anda a cada unidade')      # (a equipe, acertos) um número sem tamanho prendia a máquina
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
