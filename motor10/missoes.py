@@ -197,7 +197,7 @@ def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None, diz=None):
     return paga
 
 
-def texto_curto(E, m): return texto(E, m).split(',')[0]
+def texto_curto(E, m): return texto(E, m).split(',')[0].replace(' (a da loja não serve)', '')      # (a conferência) o aviso é do quadro, não da lembrança
 
 
 def toma(E, pid, mid):
