@@ -1001,6 +1001,11 @@ def fe11(n):
         try: saiu[fio.tira(F, pid)[0]['antepassado']['nome']] += 1
         finally: fio.berco = velho
     Q[f'o antepassado do elfo é elfo, se a crônica tem um ({dict(saiu)})'] = not ha or set(saiu) <= set(ha)
+    # (o jogador de magia) o rito de quebrar a maldição tem quem o faça: o clérigo Mestre, no santuário, sem o feitiço na lista
+    E, pid = nascido('templo', 'a'); lid = E['gente'][pid]['lugar']; cl = next(k for k, q in sorted(E['gente'].items()) if k != pid and q['estado'] == 'vivo' and q['lugar'] == lid and q.get('tradicao') == 'fé' and MM.voto_vale(q)); q = E['gente'][cl]
+    q['feiticos'] = [f for f in q['feiticos'] if f != 'quebrar-maldição']; q['maestria']['fé'] = 4; Q['o rito: a mão de Treinado, sem o feitiço, não'] = bool(MM.pode_quebrar(E, q))
+    q['maestria']['fé'] = 6; Q['a de Mestre, num santuário, sim'] = MM.pode_quebrar(E, q) is None; Q['e a maldição lida diz o nome e a ordem'] = f'quem={cl}`' in MM.quem_quebra(E, pid)
+    s0 = E['lugares'][lid].pop('santuario'); Q['fora do santuário, não'] = bool(MM.pode_quebrar(E, q)); E['lugares'][lid]['santuario'] = s0
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 

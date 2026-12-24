@@ -1758,7 +1758,7 @@ O SÓ O MESTRE vê tudo de todos (a força, a Firmeza, a chance de andar amanhã
 14.5 **Os ritos** (1 bloco leve cada):
 - **a prece** do clérigo (uma por dia);
 - **ler** (`magia_mundo.py ler maldicao|dom|peca`): quem sabe o feitiço ler, ou a fé de Treinado para cima; 2 de Mana. Lê toda maldição de alguém (passa a saber tudo), o dom de alguém (ele se mostra), ou uma peça (se é maldita, que maldição e o que a quebra; e os encantos);
-- **quebrar a maldição** (capítulo 13);
+- **quebrar a maldição** (capítulo 13): quem sabe o feitiço, ou o clérigo de mão de Mestre com o voto inteiro, num santuário (lê o rito no livro do altar). A maldição já lida diz quem o faz aqui, ou o mais perto;
 - **a praga** da bruxa, pelo toque (`magia_mundo.py praga ALVO [tipo=]`): 6 de Mana; 2d20 + metade dos dados da Afinidade + a Conjuração do pacto, contra a Firmeza do alvo + 3 + metade do que o peso daria à Vontade dele (37.1); pegou, uma maldição da categoria do foco dela, que quebra com o perdão ou a morte dela; a dívida sobe pegue ou não;
 - **a água benta** (`magia_mundo.py agua N`, num santuário): cada uma, 1 de erva Comum e 2 de Mana; até 3 por rito;
 - **benzer a arma** (`magia_mundo.py benzer ARMA`, num santuário): 2 de Mana; por 7 dias ela conta inteira contra o que não tem corpo.

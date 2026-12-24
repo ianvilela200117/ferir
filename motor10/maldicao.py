@@ -133,7 +133,7 @@ def diz(E, pid, m, mestre=False):
     if g == 0: return None
     if g == 1: return f"ALGO ESTÁ ERRADO: {p['nome']} {W.SINAIS.get(m['tipo'], 'não está bem')}. Pesa: {pesa(m)}. (Quem lê diz o que é: um clérigo, ou uma bruxa.)"
     return (f"MALDIÇÃO: {m['nome']} ({FEM[m['cat']]}, {m['tipo']}), passo {m['passo']} de 6 ({PASSOS[m['passo'] - 1]}): {pesa(m)}. Desde o Dia {m.get('desde')}. "
-            f"Veio {_origem(E, m)}. Quebra: {diz_condicao(E, m['condicao'])}; ou o rito de um clérigo ({W.preco_quebrar(m['cat'])} de prata, de pessoa a pessoa)")
+            f"Veio {_origem(E, m)}. Quebra: {diz_condicao(E, m['condicao'])}; ou o rito de um clérigo ({W.preco_quebrar(m['cat'])} de prata, de pessoa a pessoa: {__import__('magia_mundo').quem_quebra(E, pid)}); ou a poção de quebra-maldição de categoria maior (a da mesma recua {W.QUEBRA_RECUA} passos)")
 
 
 def minhas(p): return [m for m in p.get('maldicoes') or [] if isinstance(m, dict)]

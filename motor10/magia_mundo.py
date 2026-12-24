@@ -151,7 +151,7 @@ def lancador(E, pid, f, fora_ok=False):
         estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]
     else: p = estado.presente(E, pid, 'lançar aqui')
     t = trad_de(p, f)
-    if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
+    if f not in (p.get('feiticos') or []) and (f != 'quebrar-maldição' or pode_quebrar(E, p)): sys.exit(f"{p['nome']} não sabe {_nf(f)}" + (f': {pode_quebrar(E, p)}' if f == 'quebrar-maldição' else ''))
     pq = poder(E, p, t)
     if pq: sys.exit(f"{p['nome']} não tem o poder: {pq}")
     custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana']) if fora_ok else T.FEITICOS[f]['mana']      # (a etapa 310, a parte 10) as únicas: a conta que o lancar cobra
@@ -574,6 +574,23 @@ def pode_ler(E, p):
     return 'lê quem sabe o feitiço ler (a bruxa), ou quem é da fé com mão de Treinado'
 
 
+def pode_quebrar(E, p):
+    """(o jogador de magia) por que a pessoa não faz o rito de quebrar a maldição (ou None): faz quem sabe o feitiço; e o clérigo que a mão já deixa aprendê-lo (Mestre), de voto inteiro,
+    num santuário: lê o rito no livro do altar. O sorteio das listas podia não dar o feitiço a ninguém, e a mesa prometia o rito a quem não tinha onde pedi-lo"""
+    if 'quebrar-maldição' in (p.get('feiticos') or []): return None
+    if p.get('tradicao') == 'fé' and mao(p, 'fé') >= __import__('tabelas_magia').MAO[T.FEITICOS['quebrar-maldição']['grau']] and voto_vale(p) and (E['lugares'].get(p['lugar']) or {}).get('santuario') is not None: return None
+    return 'quebra a maldição quem sabe o feitiço, ou o clérigo de mão de Mestre, num santuário'
+
+
+def quem_quebra(E, pid):
+    """quem faz o rito para pid: os daqui, com a ordem; ou o mais perto; ou que não há (o texto da mesa e do `ler`)"""
+    p = E['gente'][pid]; faz = [(k, q) for k, q in sorted(E['gente'].items()) if k != pid and q.get('estado') == 'vivo' and not estado.fora(E, k) and not pode_quebrar(E, q)]
+    aqui = [f"{q['nome']} (`maldicao.py rito {pid} quem={k}`)" for k, q in faz if q['lugar'] == p['lugar']]
+    if aqui: return 'aqui o faz ' + ', '.join(aqui[:3])
+    import regiao, contrato; S = regiao.saltos(E, p['lugar']); m = min(((contrato._volta_dias(E, p['lugar'], q['lugar']), S[q['lugar']], k) for k, q in faz if S.get(q['lugar'], 0) > 0), default=None)
+    return f"o mais perto que o faz é {E['gente'][m[2]]['nome']}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({contrato._dias(m[0])} de estrada)" if m else 'hoje, ninguém que se saiba o faz'
+
+
 def ler(E, pid, o_que, alvo=None, paga_=None):
     """O RITO DE LER (1 bloco leve, 2 de Mana): a MALDIÇÃO de alguém (todas as que andam nele: passa a saber tudo), o DOM de alguém (ele se mostra), ou uma PEÇA
     (a dele, a de quem está com ele, ou uma solta aqui: se é maldita, que maldição, e o que a quebra; e os encantos)"""
@@ -901,7 +918,7 @@ def mesa(E):
     for k, q in quem[:W.MESA_MAGIA['quem']]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
         fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = W.MESA_MAGIA['feiticos']
         L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + ('' if paga(q) == comum else f" · ensina a {paga(q)} de prata por bloco")
-                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (f' · trata {o_que(q)}' + (' (a sua, grave, não)' if naograve(q) else '') if trata(q) else '') + especial(k))
+                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if not pode_quebrar(E, q) else '') + (' · cura' if 'cura' in fs[n:] else '') + (f' · trata {o_que(q)}' + (' (a sua, grave, não)' if naograve(q) else '') if trata(q) else '') + especial(k))
     if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabe{'m' if len(quem) - W.MESA_MAGIA['quem'] > 1 else ''} magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
     so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]; vistos = all(q.get('papel') for k, q in aqui if q.get('feiticos') and not luta(q))
     if so:                                                  # (quem tem papel já sai na lista "Quem está aqui" com o truque que sabe: gente.apresenta; não se repete)
