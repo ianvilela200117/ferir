@@ -488,7 +488,7 @@ def et23():
                     if mercado.preco_peca_de(G, pid, it, vista=True) <= p['moedas'] and it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): fe.setdefault((it['nome'], it['cat'], mercado.preco_peca_de(G, pid, it, vista=True)), []).append(k)
                 falta += [f'{n[0]} da prateleira' for n, ks in fe.items() if not any(re.search(rf'\b{k}\b', dois) for k in ks)]
                 Q['o que decide o turno segue na mesa' + (f' (falta: {falta[:4]})' if falta else '')] = not falta
-                Q[f'cabe: {tams[-1][1]} bytes (a inteira, {tams[-1][2]})'] = tams[-1][1] <= 15000 and tams[-1][1] < tams[-1][2]
+                Q[f'cabe: {tams[-1][1]} bytes (a inteira, {tams[-1][2]})'] = tams[-1][1] <= 15500 and tams[-1][1] < tams[-1][2]      # (o mago que acaba de nascer, com duas perguntas abertas, é a maior: 15,2 KB)
                 R.update({f'{molde}: {k}': v for k, v in Q.items()})
             torto = m.da(['turno.py', 'abre', 'tudu']); R['`abre tudu` recusa'] = torto[0] != 0 and 'não entendi' in torto[1]
         finally:

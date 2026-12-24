@@ -48,7 +48,8 @@ def pergunta(E, pid):
     import turno
     T_ = {'truque': 'A última lição de casa: que truque você aprendeu? (1 de Mana, todo dia, sem foco nem mão)', 'feitico': 'E que feitiço de grau 1 a sua tradição lhe ensinou por último?'}
     for k, L in licao_falta(E, pid).items():
-        turno.pergunta(E, T_[k], [f"{'abcdefghijklmnop'[i]}={_nf(f)}: {faz(f)} ({T.FEITICOS[f]['mana']} de Mana)" for i, f in enumerate(L)])
+        custa = lambda f: '' if k == 'truque' and T.FEITICOS[f]['mana'] == 1 else f" ({T.FEITICOS[f]['mana']} de Mana)"      # (o truque custa 1, e a pergunta já o disse)
+        turno.pergunta(E, T_[k], [f"{'abcdefghijklmnop'[i]}={_nf(f)}: {faz(f)}{custa(f)}" for i, f in enumerate(L)])
         E['turno']['perguntas'][-1].update(licao=k, chaves={'abcdefghijklmnop'[i]: f for i, f in enumerate(L)})      # (a equipe, MAGIA) a letra guarda o feitiço: a resposta já o aplica (respondeu)
 
 
