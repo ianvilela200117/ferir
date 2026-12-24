@@ -889,7 +889,7 @@ def compromisso_diz(E, pid):
     if p.get('tradicao') == 'verde' and laco_vale(E, p):
         e = p['laco']['ermo']; f = sorted(W.FARTURA, reverse=True)
         L.append(f"O LAÇO com {E['lugares'][e]['nome']} (fartura {fartura(E, e):.0%}): a força do verde segue a fartura desse ermo: " + '; '.join(f"abaixo de {lim:.0%}, {v_} na Conjuração" for lim, v_ in f).replace('-', '−')
-                 + '. Quem caça e colhe lá até o fim enfraquece o próprio druida.')
+                 + '. Quem caça e colhe lá até o fim enfraquece o próprio druida. Ao pé dele, o ermo ensina os feitiços do verde, sem cobrar (`magia_mundo.py estudar FEITICO ermo`).')      # (o jogador de magia) o druida pagava a benzedeira pelo que o mato dá
     if p.get('tradicao') == 'pacto':
         lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
         L.append(f"A DÍVIDA do pacto: deve {p.get('divida') or 0}. Sobe com o feitiço forte do pacto e com a praga; acima de {lim} (a Vontade ÷ {W.DIVIDA_LIMITE}) vira maldição em você (a Conta). "
@@ -932,7 +932,7 @@ def mesa(E):
     if any(f['grave'] for f in p.get('feridas') or []) and not any(grave(q) for q in [p] + [q for _, q in aqui]):      # (a equipe, o jogador de ofício) como a do coletor da Rara: o ferido não procura às cegas
         import regiao, contrato; S = regiao.saltos(E, lid); m = min(((contrato._volta_dias(E, lid, q['lugar']), S[q['lugar']], k) for k, q in E['gente'].items() if q.get('estado') == 'vivo' and S.get(q['lugar'], 0) > 0 and grave(q) and not estado.fora(E, k)), default=None)
         if m: q = E['gente'][m[2]]; L.append(f"- a sua ferida grave, ninguém daqui a trata: o mais perto é {q['nome']} [`{m[2]}`], {contrato._papel_diz(q, 'gente da terra')}, {estado.em(E, q['lugar'])} ({contrato._dias(m[0])} de estrada)")
-    if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")
+    if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)" + ('; e o altar ensina a você os feitiços da fé, sem cobrar (`magia_mundo.py estudar FEITICO santuario`)' if p.get('tradicao') == 'fé' and voto_vale(p) else ''))      # (o jogador de magia) a mesa só mostrava quem cobra
     L = __import__('leva_magia').rua(E, lid, pid) + L                          # (a segunda leva) a magia que se vê, na boca da cena
     if not L: return []
     return ['## A magia daqui', f"Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz pela gente do mundo sai sem cobrança): ler {W.SERVICO['ler']} · cura {W.SERVICO['cura']} o lance · bênção {W.SERVICO['bencao']} por pessoa · "

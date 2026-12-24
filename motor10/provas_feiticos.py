@@ -1012,6 +1012,8 @@ def fe11(n):
     for q in E['gente'].values(): q['feiticos'] = [f for f in q.get('feiticos') or [] if f != 'bola-de-fogo']
     for k in [k for k, i in E['itens']['itens'].items() if 'bola-de-fogo' in (i.get('feiticos') or [])]: E['itens']['itens'][k]['feiticos'] = ['luz']
     Q['o órfão se vê'] = LM._orfaos(E) == ['bola-de-fogo']; quieto(LM.orfaos, E); Q['e o comando lhe dá quem o ensine, uma vez'] = not LM._orfaos(E) and 'nenhum feitiço está sem' in (recusa(lambda: LM.orfaos(E)) or '')
+    E, pid = nascido('druida', 'a'); Q['a mesa diz ao druida que o ermo do laço ensina'] = any('estudar FEITICO ermo' in x for x in MM.voce(E))
+    E, pid = nascido('templo', 'a'); p = E['gente'][pid]; antes = any('FEITICO santuario' in x for x in MM.mesa(E)); p.update(tradicao='fé', voto=dict(qual='socorro', santuario=p['lugar'], dia=1)); Q['e a quem fez o voto, que o altar ensina (antes do voto, calada)'] = not antes and any('FEITICO santuario' in x for x in MM.mesa(E))
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 
