@@ -1673,6 +1673,13 @@ def _a_entrada_da_materia(n):
             diz_ + f"em {len(ger)} mundos gerados, {min(ger)} a {max(ger)} coletores Treinados de nascença, e a entrada não acha o que fazer" if not F else 'NÃO: ' + '; '.join(F[:4]), not F)
 
 
+def _dita(f, *a):
+    import contextlib, io
+    o = io.StringIO()
+    with contextlib.redirect_stdout(o): f(*a)
+    return o.getvalue()
+
+
 def _a_tela_do_coletor(n):
     """(o jogador de ofício) A TELA DIZ A CHANCE E O CAMINHO: quem paga o coletor lê antes a chance dele por bloco, e ela é a do dado; a obra Rara diz de onde vem a matéria; a recusa do regateio diz os dois preços;
     quem veio de fora para um duelo não é morador; o preço de uma peça é o que a loja paga"""
@@ -1700,6 +1707,10 @@ def _a_tela_do_coletor(n):
         it = next(i for i, x in E['itens']['itens'].items() if x.get('dono') == eu and x['tipo'] == 'escudo' or x.get('dono') == eu and x['tipo'] == 'arma'); G = copy.deepcopy(E)
         dito = mercado.diz_preco(G, eu, it); m0 = G['gente'][eu]['moedas']; G['itens']['itens'][it]['uso'] = None; quieto(mercado.vender_peca, G, eu, it); pg = G['gente'][eu]['moedas'] - m0
         if f'paga {pg} de prata' not in dito: F.append(f'o preço dito da peça ("{dito}") não é o pago ({pg})')
+        if save:                                            # o nome curto da peça (o que a MESA e a loja usam) é a mesma obra
+            ferr = next(x for x, y in E['gente'].items() if y['estado'] == 'vivo' and y.get('papel') == 'ferreiro'); le = lambda *a: _dita(oficio.main, ['pede', *a, f'quem={ferr}'])
+            for curto, inteiro_ in ((('elmo', 'Comum'), ('armadura', 'malha', 'Comum', 'cobre=cabeça')), (('elmo', 'de', 'couro', 'Comum'), ('armadura', 'couro', 'Comum', 'cobre=cabeça')), (('malha', 'Comum'), ('armadura', 'malha', 'Comum')), (('espada', 'Comum'), ('arma', 'espada', 'Comum'))):
+                if le(*curto) != le(*inteiro_) or 'Matéria' not in le(*curto): F.append(f"pede {' '.join(curto)} não é a mesma obra")
         onde = f"{E['gente'][k]['nome']}, {pc(c)} por bloco {estado.em(E, e_)} ({N} dados: {pc(vi)})"
     return ('A TELA DIZ A CHANCE DO COLETOR E DE ONDE VEM A RARA: a chance por bloco de quem se contrata é a do dado; a obra Rara diz a feira e o coletor mais em conta, com os dias e o preço; a recusa do regateio diz os dois preços; '
             'quem veio de fora para o duelo não é morador; o preço dito de uma peça é o que a loja paga', onde + ('; ' + '; '.join(F) if F else ''), not F)

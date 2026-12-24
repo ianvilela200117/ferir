@@ -2049,6 +2049,9 @@ def main(a=None):
     inteiro = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro, de zero para cima (veio "{op[k]}")') if k in op else None
     def peca(i):
         if pos[i:i + 1] and pos[i] in T.FAMILIAS and pos[i] not in FORJA: pos.insert(i, 'arma')      # (a equipe, o jogador de ofício) "espada Comum" é "arma espada Comum": é assim que a MESA o escreve
+        if pos[i:i + 1] and pos[i] in ('elmo', *O.MATERIA_ARMADURA):      # (o jogador de ofício) e "elmo Comum", "elmo de couro Comum" e "malha Comum" são a armadura: assim a MESA e a loja os chamam
+            elmo = pos[i] == 'elmo'; r = [x for x in pos[i + elmo:] if x != 'de']; mt = r.pop(0) if r and r[0] in O.MATERIA_ARMADURA else 'malha'; pos[i:] = ['armadura', mt] + r
+            if elmo: op.setdefault('cobre', 'cabeça')
         tipo = pos[i] if len(pos) > i else sys.exit('diga o que forjar: arma FAMILIA CATEGORIA, armadura MATERIAL CATEGORIA, escudo CATEGORIA ou gazua CATEGORIA. Veja o uso: python3 oficio.py')
         if tipo in SEM_FAMILIA: fam = None; resto = pos[i + 1:]
         else: fam = pos[i + 1] if len(pos) > i + 1 else None; resto = pos[i + 2:]
