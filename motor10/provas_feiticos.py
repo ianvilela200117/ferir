@@ -1014,6 +1014,9 @@ def fe11(n):
     Q['o órfão se vê'] = LM._orfaos(E) == ['bola-de-fogo']; quieto(LM.orfaos, E); Q['e o comando lhe dá quem o ensine, uma vez'] = not LM._orfaos(E) and 'nenhum feitiço está sem' in (recusa(lambda: LM.orfaos(E)) or '')
     E, pid = nascido('druida', 'a'); Q['a mesa diz ao druida que o ermo do laço ensina'] = any('estudar FEITICO ermo' in x for x in MM.voce(E))
     E, pid = nascido('templo', 'a'); p = E['gente'][pid]; antes = any('FEITICO santuario' in x for x in MM.mesa(E)); p.update(tradicao='fé', voto=dict(qual='socorro', santuario=p['lugar'], dia=1)); Q['e a quem fez o voto, que o altar ensina (antes do voto, calada)'] = not antes and any('FEITICO santuario' in x for x in MM.mesa(E))
+    import caixa; de = next(k for k, q in sorted(E['gente'].items()) if k != pid and q['estado'] == 'vivo' and q['lugar'] == p['lugar']); q0 = dict(E['mundo'].get('caixa') or {})
+    E['mundo']['caixa'] = dict(q0, cxp=dict(de=de, pede='um duelo', prazo=999, opcoes=dict(a='aceito', b='recuso'), padrao='b', efeitos=dict(a=[['pessoa', pid, 'marca.duelo_marcado', 'poe', dict(com=de, de='ele', lugar=p['lugar'], ate=999)]], b=[])))
+    dito = caixa.responde(E, 'cxp', 'a'); Q['o duelo aceito na caixa diz a ordem e até quando'] = f'ato.py duelo {de}`' in dito and 'até o Dia 999' in dito
     return _fim('FE11 A LIÇÃO DE MAGIA', Q)
 
 
