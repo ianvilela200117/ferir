@@ -3,7 +3,7 @@
 *O que o reino guarda dos seus 825 anos: os livros das casas, os cantadores e a memória dos velhos. Hoje é o ano 1218.*
 
 - O mundo começa a contar no ano 393, quando nasce o Reino de Souto Alto. Desde então caíram 3 coroas; a de hoje é o Reino de Belogar, desde 949, nas mãos dos Orirena.
-- Ferord nasceu no ano 1198, em Pedra Velha: quando ele chegou, o mundo já tinha 805 anos de história.
+- Ferroem nasceu no ano 1187, em Várzea Brava: quando ele chegou, o mundo já tinha 794 anos de história.
 - Neste livro: 4 reinos, 6 casas nobres (135 senhores, um atrás do outro), 17 guerras, 6 pestes, 6 invernos de fome, 17 lendas.
 - **O que fica fora** (e se descobre jogando, perguntando ou indo lá): as histórias dos mestres ferreiros e das peças de nome, a origem de cada masmorra, onde está hoje cada peça, e o que o reino não sabe. O mapa do que se conhece de estrada está em `MAPA.svg` (`python3 mapa.py`).
 
@@ -78,7 +78,7 @@
 - **781** — Começa a guerra da Ponte: os Orirena contra os Valedel; Pedra Velha é saqueada.
 - **785** — Acaba a guerra da Ponte: vencem os Orirena.
 - **808** — O inverno da fome em Várzea Brava: o povo come a semente.
-- **812** — Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro.
+- **812** — Genoveva segurou sem ajuda a ponte de Pedra Verde contra um bando inteiro.
 - **821** — Aldo morre em Ribeira da Névoa.
 - **823** — Genoveva morre em Pinhal do Ferro.
 - **830** — Aerine, dos elfos, venceu o torneio do rei três anos seguidos.
@@ -134,27 +134,23 @@
 - **1124** — Começa a guerra do Trigo: os Astasal contra os Astolan; Penha das Rosas é saqueada.
 - **1127** — Brarku, dos meio-orcs, desceu à Cripta dos Miraves e voltou com o que ninguém trouxe.
 - **1128** — Acaba a guerra do Trigo: vencem os Astolan.
-- **1128** — **Começa a casa dos Dorneles em Pedra Velha, gente de forja: a família de Ferord.**
 - **1133** — Começa a guerra do Sal de 1133: os Terigar contra os Astasal; as Grutas do Vento são saqueadas.
 - **1138** — Acaba a guerra do Sal de 1133: vencem os Terigar.
 - **1165** — Brarku morre em Pedra Velha.
 - **1166** — A peste chega a Ribeira do Lobo: morre um em cada três.
 - **1183** — Começa a guerra das Torres: os Orirena contra os Astolan; Vale do Corvo é saqueado.
 - **1184** — Acaba a guerra das Torres: vencem os Orirena.
+- **1187** — **Nasce Ferroem, dos Matos, filho de Eulália, na forja da família, em Várzea Brava.**
+- **1191** — **Começa a casa dos Matos em Várzea Brava, gente de forja: a família de Ferroem.**
 - **1194** — Começa a guerra do Trigo de 1194: os Orirena contra os Astolan; Vale do Corvo é saqueado.
 - **1195** — Nynena, dos elfos, curou a peste em Vale do Corvo com o que sabia do mato: todo o reino sabe o nome.
-- **1198** — **Nasce Ferord, dos Dorneles, filho de Filipa, na forja da família, em Pedra Velha.**
 - **1201** — Acaba a guerra do Trigo de 1194: vencem os Astolan.
 - **1206** — Taskin, dos anões, curou a peste em Várzea da Névoa com o que sabia do mato: todo o reino sabe o nome.
 - **1211** — Drastum, dos anões, achou o veio de ferro que fez a riqueza de Souto Negro: todo o reino sabe o nome.
 
 ### Este ano, 1218 (o que o reino inteiro soube)
 
-- **Dia 35** — Fim de «o bando de Sara na estrada»: quem estava por trás caiu.
-- **Dia 55** — Fim de «os sumiços da Charneca dos Sinos»: quem estava por trás caiu.
-- **Dia 68** — Taskin, a Lenda, da Liga do Sino Rachado, morreu em Pedra Verde, numa missão.
-- **Dia 94** — Drastum matou o dragão: agora o chamam de Mata-Serpe.
-- **Dia 94** — O dragão Brasa caiu.
+- **Dia 260** — A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta.
 
 ## As guerras
 
@@ -228,7 +224,7 @@
 | Tarnin | anão | matou o basilisco que assolava Ponte da Cruz | 607 | morreu em Ribeira do Lobo, em 649 |
 | Valelado | humano | fechou a fenda de onde saíam os mortos, perto de Várzea da Névoa | 721 | morreu em Pedra Verde, em 749 |
 | Aldo | humano | venceu o torneio do rei três anos seguidos | 780 | morreu em Ribeira da Névoa, em 821 |
-| Genoveva | humano | segurou sozinho a ponte de Pedra Verde contra um bando inteiro | 812 | morreu em Pinhal do Ferro, em 823 |
+| Genoveva | humano | segurou sem ajuda a ponte de Pedra Verde contra um bando inteiro | 812 | morreu em Pinhal do Ferro, em 823 |
 | Aerine | elfo | venceu o torneio do rei três anos seguidos | 830 | morreu na Toca do Touro, em 851 |
 | Marana | humano | achou o veio de ferro que fez a riqueza de Castro Branco | 833 | morreu em Pedra Verde, em 860 |
 | Marelão | humano | expulsou os orcs da serra até o último | 961 | morreu em Pinhal do Ferro, em 984 |
@@ -241,7 +237,7 @@
 
 - **Nynena** (elfo): curou a peste em Vale do Corvo com o que sabia do mato (ano 1195). Todo o reino sabe o nome.
 - **Drastum** (anão): achou o veio de ferro que fez a riqueza de Souto Negro (ano 1211). Todo o reino sabe o nome.
-- ~~Taskin~~ (anão): curou a peste em Várzea da Névoa com o que sabia do mato (ano 1206). Morreu em Pedra Verde, no Dia 68 deste ano.
+- ~~Taskin~~ (anão): curou a peste em Várzea da Névoa com o que sabia do mato (ano 1206). Morreu neste ano.
 
 ## As pestes e as fomes
 
@@ -267,9 +263,9 @@
 | Várzea da Névoa | cidade | a sede dos Falaroz (caídos em 704); Valelado fechou a fenda de onde saíam os mortos, perto de Várzea da Névoa (721); Taskin curou a peste em Várzea da Névoa com o que sabia do mato (1206) |
 | Castro Real | vila | saqueado em 698 |
 | Castro do Sal | vila | a sede dos Astasal; Fiddana curou a peste em Castro do Sal com o que sabia do mato (1062) |
-| Pedra Velha | vila | a casa dos Dorneles, a família de Ferord; saqueada em 781, 869, 957; Brarku morreu aqui (1165) |
-| Pedra Verde | vila | a sede dos Astolan; saqueada em 707; a fome de 844; Maskia quebrou o cerco de Pedra Verde (514); Valelado morreu aqui (749); Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro (812); Marana morreu aqui (860); Taskin morreu aqui (1218) |
-| Várzea Brava | vila | a sede dos Terigar; a fome de 808 |
+| Pedra Velha | vila | saqueada em 781, 869, 957; Brarku morreu aqui (1165) |
+| Pedra Verde | vila | a sede dos Astolan; saqueada em 707; a fome de 844; Maskia quebrou o cerco de Pedra Verde (514); Valelado morreu aqui (749); Genoveva segurou sem ajuda a ponte de Pedra Verde contra um bando inteiro (812); Marana morreu aqui (860) |
+| Várzea Brava | vila | a sede dos Terigar; a casa dos Matos, a família de Ferroem; a fome de 808 |
 | Castro Branco | aldeia | a peste de 873; Marana achou o veio de ferro que fez a riqueza de Castro Branco (833) |
 | Coval do Vento | aldeia | saqueado em 1104; a fome de 888; Fuma morreu aqui (615) |
 | Pinhal do Ferro | aldeia | a fome de 872; Genoveva morreu aqui (823); Marelão morreu aqui (984) |
@@ -279,13 +275,19 @@
 | Penha das Rosas | posto | saqueada em 1124; a peste de 740; Pilela morreu aqui (1119); Mapi morreu aqui (1105) |
 | Ribeira do Lobo | posto | a peste de 1166; Tarnin morreu aqui (649) |
 | A Charneca dos Sinos | ermo de campo | nada que se conte |
+| A Devesa de Pedra Verde | ermo de floresta | nada que se conte |
+| As Capoeiras de Ponte da Cruz | ermo de floresta | nada que se conte |
 | As Grutas do Vento | ermo de caverna | saqueadas em 868, 1093, 1133 |
+| As Hortas Velhas de Castro Real | ermo de campo | nada que se conte |
 | O Bosque do Urso | ermo de floresta | nada que se conte |
 | O Brejo do Ferro | ermo de brejo | nada que se conte |
+| O Matagal de Vale do Corvo | ermo de floresta | nada que se conte |
+| O Rossio de Castro do Sal | ermo de campo | nada que se conte |
 | O Souto das Águas | ermo de floresta | saqueado em 895 |
+| Os Baldios de Pinhal do Ferro | ermo de campo | nada que se conte |
 | Os Penhascos das Águas | ermo de serra | saqueados em 1000 |
 
-## O que Ferord já ouviu
+## O que Ferroem já ouviu
 
 <!-- MESTRE:ouviu -->
 *O que chegou aos ouvidos dele, de quem e quando. Só isto ele sabe das peças de nome e dos mestres de antes.*

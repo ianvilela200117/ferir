@@ -1,5 +1,5 @@
 {
- "seq": 1145,
+ "seq": 1147,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -23192,6 +23192,49 @@
    "onde": "toca_do_touro_14",
    "id": "i1145",
    "uso": null
+  },
+  "i1146": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Malho de Ferroem",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 310: da casa dos Matos"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "malho",
+   "id": "i1146",
+   "uso": "arma"
+  },
+  "i1147": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Ferroem",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 310: da casa dos Matos"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1147",
+   "uso": "veste"
   }
  },
  "oseq": 60,

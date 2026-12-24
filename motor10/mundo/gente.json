@@ -13967,7 +13967,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 176,
+  "moedas": 146,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14047,6 +14047,12 @@
     "de": "eulalia",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 310,
+    "de": "eu_3",
+    "o_que": "é do meu sangue",
+    "peso": 4
    }
   ],
   "classe": {
@@ -14065,7 +14071,17 @@
   },
   "feiticos": [
    "acender"
-  ]
+  ],
+  "lacos": {
+   "eu_3": "filho"
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 74,
+    "r": 0,
+    "da": 310
+   }
+  }
  },
  "jorelada": {
   "nome": "Jorelada",
@@ -29903,6 +29919,149 @@
     "feitos": [],
     "classe": true
    }
+  }
+ },
+ "eu_3": {
+  "nome": "Ferroem",
+  "lugar": "varzea_brava",
+  "grau_oficio": "aprendiz",
+  "nivel": 5,
+  "atributos": {
+   "Força": 70,
+   "Agilidade": 30,
+   "Vigor": 80,
+   "Vontade": 65,
+   "Percepção": 45,
+   "Afinidade": 60,
+   "Inteligência": 59,
+   "Sabedoria": 55,
+   "Carisma": 39,
+   "Astúcia": 45,
+   "Empatia": 51,
+   "Sorte": 47
+  },
+  "maestria": {
+   "forja": 2,
+   "malho": 2
+  },
+  "treino": {
+   "forja": 50,
+   "malho": 40
+  },
+  "moedas": 30,
+  "corpo": {
+   "fome": 0,
+   "sono": 0,
+   "cansaco": 0
+  },
+  "pv": 161,
+  "feridas": [],
+  "estado": "vivo",
+  "marca": {
+   "prep_receita": 0,
+   "nascenca": {
+    "build": "ferreiro_batalha",
+    "nos": [
+     "peso_tranco"
+    ],
+    "tec": [
+     "tranco",
+     "giro_malho"
+    ]
+   },
+   "veio_unica": {
+    "v": "fundo"
+   },
+   "licao": {
+    "truque": 1,
+    "feitico": 0
+   },
+   "talento_base": {
+    "peso": 40,
+    "forja": 50
+   },
+   "talento_novos": [
+    "manha"
+   ],
+   "porta": {
+    "desde": 310,
+    "prox": 313,
+    "criou": "eulalia",
+    "fio": "cx0001"
+   },
+   "explicado": [
+    "balcao",
+    "coleta",
+    "bichos",
+    "servicos",
+    "oficina",
+    "ferreiro",
+    "atos",
+    "povo",
+    "par"
+   ]
+  },
+  "carga": {
+   "metal:0": 4,
+   "madeira:0": 2
+  },
+  "jogador": true,
+  "povo": "anão",
+  "talento": {
+   "haste": -2,
+   "couro": 1,
+   "pacto": 2
+  },
+  "inclinacao": "forja",
+  "idade": 31,
+  "sobre": "cresceu na forja da família; tem a mão de Iniciante na forja e no malho (de criação: o sangue é de outro povo)",
+  "casa": "c_matos_varzea_brava",
+  "pais": [
+   "eulalia"
+  ],
+  "lacos": {
+   "eulalia": "pai"
+  },
+  "arvore": [
+   "peso_tranco"
+  ],
+  "habilidades": {
+   "tranco": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "arvore",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "giro_malho": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "mestre",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": []
+   },
+   "malho_quente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:malhador",
+    "desde": 310,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  },
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 310,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
   }
  }
 }

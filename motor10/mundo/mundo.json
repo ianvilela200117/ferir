@@ -4013,9 +4013,10 @@
   }
  },
  "seq": {
-  "frente": 18,
-  "missao": 109,
-  "noticia": 279
+  "frente": 19,
+  "missao": 117,
+  "noticia": 279,
+  "caixa": 1
  },
  "frentes": {
   "f01": {
@@ -4523,6 +4524,33 @@
    "ermo": "souto_das_aguas",
    "especie": "goblin",
    "ramo_de": "f02"
+  },
+  "f19": {
+   "nome": "o herdeiro do erro",
+   "publico": "alguém compra todo o metal da praça em Vale do Corvo",
+   "tipo": "fio",
+   "molde": "fio",
+   "dono": "vesanado",
+   "onde": "vale_do_corvo",
+   "meta": "fechar o que o antepassado abriu, e tomar a herança",
+   "passo": 0,
+   "forca": 3,
+   "passos": [
+    "alguém compra todo o metal da praça",
+    "um aprendiz some da oficina",
+    "há preço na cabeça de alguém do lugar",
+    "um amigo some sem deixar recado",
+    "a herança muda de mão",
+    "o erro se fecha sobre o sangue: não tem volta"
+   ],
+   "fim": null,
+   "desde": 310,
+   "ult": null,
+   "alvo_missao": "matar",
+   "alvo": "vesanado",
+   "cat": 2,
+   "barra": "dono",
+   "fio": "eu_3"
   }
  },
  "missoes": {
@@ -4748,6 +4776,173 @@
    "desde": 309,
    "cat": 2,
    "nome_alvo": "a guerra dos Astolan"
+  },
+  "m0110": {
+   "onde": "varzea_brava",
+   "prazo": 322,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "felicia",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "o trigo verde está deitado, e não foi o vento",
+   "briga": [
+    0.91,
+    0.02
+   ]
+  },
+  "m0111": {
+   "onde": "castro_do_sal",
+   "prazo": 318,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "ofelia",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "rossio_de_castro_do_sal",
+   "porque": "há casa sem carne desde a lua nova",
+   "briga": [
+    0.91,
+    0.02
+   ]
+  },
+  "m0112": {
+   "onde": "ermida_verde",
+   "prazo": 318,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "nelo",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "ermo": "bosque_do_urso",
+   "porque": "a cerca da horta não segura mais nada",
+   "briga": [
+    0.91,
+    0.02
+   ]
+  },
+  "m0113": {
+   "onde": "pedra_velha",
+   "prazo": 321,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "erado",
+   "tipo": "entrega",
+   "alvo": "madeira:0",
+   "n": 5,
+   "paga": 15,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "a ponte do riacho perdeu duas tábuas",
+   "colhe": true
+  },
+  "m0114": {
+   "onde": "pedra_verde",
+   "prazo": 318,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "benedita",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 2,
+   "paga": 16,
+   "cat": 0,
+   "ermo": "devesa_de_pedra_verde",
+   "porque": "a couve da viúva já foi toda",
+   "briga": [
+    0.91,
+    0.02
+   ]
+  },
+  "m0115": {
+   "onde": "ponte_da_cruz",
+   "prazo": 320,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "loueu",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 2,
+   "paga": 16,
+   "cat": 0,
+   "ermo": "capoeiras_de_ponte_da_cruz",
+   "porque": "as flores das covas sumiram, e o rastro é de casco",
+   "briga": [
+    0.91,
+    0.02
+   ]
+  },
+  "m0116": {
+   "onde": "ribeira_da_nevoa",
+   "prazo": 320,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "davi",
+   "tipo": "entrega",
+   "alvo": "madeira:0",
+   "n": 5,
+   "paga": 15,
+   "cat": 0,
+   "ermo": "brejo_do_ferro",
+   "porque": "o telhado não aguenta outra chuva",
+   "colhe": true
+  },
+  "m0117": {
+   "onde": "souto_negro",
+   "prazo": 321,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 310,
+   "perto": true,
+   "para": "eu_3",
+   "de": "vicente",
+   "tipo": "entrega",
+   "alvo": "madeira:0",
+   "n": 6,
+   "paga": 18,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "é para o berço de quem ainda vai nascer",
+   "colhe": true
   }
  },
  "noticias": {
@@ -9912,7 +10107,70 @@
   "entrada/novas": 310,
   "entrada/evolui": 310,
   "entrada/ceu": 310,
-  "entrada/mestres": 310
+  "entrada/mestres": 310,
+  "fio/eu_3": {
+   "pid": "eu_3",
+   "dia": 310,
+   "tipo": "mestre",
+   "berco": "forja",
+   "antepassado": {
+    "nome": "Urka",
+    "diz": "o mestre Urka",
+    "ano": 1049,
+    "onde": "ermida_verde",
+    "peca": "o Martelo do Lobo",
+    "cat": 5,
+    "classe": "L:urka"
+   },
+   "heranca": {
+    "tipo": "peça",
+    "nome": "O Martelo do Lobo",
+    "item": "i0654"
+   },
+   "erro": {
+    "k": "aprendiz",
+    "diz": "o aprendiz que traiu: levou a matriz e o nome do mestre, e a obra dele seguiu torta nas mãos de quem veio depois"
+   },
+   "inimigos": [
+    "vesanado"
+   ],
+   "titulos": [
+    "o aprendiz do mestre, que ainda vive pelo que roubou"
+   ],
+   "ativo": 0,
+   "frente": "f19",
+   "raiz": null,
+   "camadas": [
+    {
+     "k": "lembra",
+     "quem": "irania",
+     "onde": "varzea_brava",
+     "ouviu": "ofelia"
+    },
+    {
+     "k": "investiga",
+     "onde": "ermida_verde",
+     "contra": 24
+    },
+    {
+     "k": "feito",
+     "cat": 2
+    },
+    {
+     "k": "lugar",
+     "contra": 22
+    },
+    {
+     "k": "heranca"
+    }
+   ],
+   "abertas": 0,
+   "dias": [],
+   "perdido": null,
+   "tomada": null,
+   "desfeito": null,
+   "fim": null
+  }
  },
  "feitos": {
   "laco_nucleo": {
@@ -9979,6 +10237,27 @@
   "lamina_mor": {
    "dono": "drastum",
    "desde": 157
+  }
+ },
+ "caixa": {
+  "cx0001": {
+   "de": "irania",
+   "pede": "um bloco da sua atenção: ouviu o seu martelo da rua e disse: \"só uma pessoa batia nesse compasso\"",
+   "prazo": 314,
+   "opcoes": {
+    "a": "ouvir agora (1 bloco): o começo da história do seu sangue",
+    "b": "outro dia: Irania espera, e quem não quer essa história contada ganha tempo",
+    "c": "mandar calar: Irania guarda mágoa e só conta quando ela passar, e o outro ganha tempo do mesmo jeito"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "b",
+   "motivo": "o fio do seu sangue: `fio.py ver`",
+   "desde": 310,
+   "fim": null
   }
  }
 }
