@@ -713,3 +713,16 @@ Ao capítulo dos acertos, cada linha no item dela:
 ### A junção das treze frentes (o motor jogado à mão, de ponta a ponta)
 - **Na entrada da masmorra, recuar é sair** (REGRAS 17.6). **Por quê:** com gente que chegava ao grupo na escada, o `recuar` mandava `sair`, o `sair` mandava `recuar`, e só restava lutar; e quem largava essa luta ficava de pé na escada ao lado de quem o pôs para correr. Agora sai: o morto lento e quem não viu o grupo ficam; quem vem atrás fecha a saída.
 - **A MESA voltou a caber.** Com as treze frentes, a do ladino na capital foi a 31 KB. A fama que a praça inteira ouviu sai numa linha só; do talento de quem está na praça cheia, só o Prodígio, o Dom e o que já aparece (`talento.py mestre aqui` dá a lista); as ocultas do turno, as quatro últimas por inteiro e as de antes numa linha; dos feitos primeiros, só os abertos; a bancada de quem nunca pegou no martelo, numa linha; da pergunta respondida, o título.
+
+## Dia 310 do mundo novo (fora do jogo): o fecho da obra
+- **Por quê:** o jogador pediu a obra terminada por inteiro, sem deixar nada pela metade. Faltavam a última leva de consertos, as provas do peso e do ano, oito conferências (porta, veio, duelo, magia, catálogo, evolução, sombra e leitura), três jogadores de teste (guerra, magia e ofício) e as pequenas coisas sabidas.
+- **Como foi:** cada frente numa cópia, com prova e regra própria (`projeto/etapa_310/regra_*.md`); depois a junção, a bateria inteira, e as que caíram por amostra medidas de novo com muitas lutas.
+- **O que mais muda para quem joga:**
+  - A CONTA do encontro (de cada 100 lutas, quantas vence e em quantas morre) sai antes da escolha, no mato, na estrada e na masmorra; a fuga diz a chance em cem.
+  - A MESA encurtou: a explicação sai uma vez só, e `turno.py abre tudo` mostra a inteira.
+  - Toda técnica que diz "de um mestre" tem quem a ensine no mundo (`mestres.py`); três feitiços órfãos ganharam mestre (`leva_magia.py orfaos`). As 24 Artes das armas têm uma pessoa só cada, para a magia de luta seguir sendo de um em cinco.
+  - O prazo de uma missão que passa na estrada se diz ao sair; a missão que já não cabe no prazo se recusa com a conta; a coleta para quando sai a última unidade.
+  - O feitiço que rola diz a chance antes do dado (`conta`).
+  - A frente dos mortos mora na cripta mais funda (só em mundo novo): antes acabava no dia 12 em metade dos mundos.
+- **O caminho até a primeira peça Rara, medido** (um ferreiro anão, robô, 12 vidas por linha): contratando o coletor, 8 de 12 chegam, no dia 45 no meio (de 26 a 72), com 145 a 200 de prata em diárias e 3 mortes; colhendo sozinho, 8 de 12, no dia 86, e 3 mortes. Sem risco não há caminho.
+- **O que fica como está, por ser escolha do jogador:** levar mercadoria de vila em vila quase nunca paga; a encomenda de poção mal cobre a matéria comprada; o mago novo sozinho é frágil (vence um lobo em 28 de cada 100).
