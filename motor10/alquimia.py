@@ -86,6 +86,7 @@ def pede(E, pid, pocao, cat, un=None):
         if A: k = unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k); k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'], folga=k.get('folga', 0)); L.append('As únicas ditas: ' + A['diz'][2:] + (f" ({unica_oficio._mais(k['unica'])} no teste)" if k.get('unica') else '') + '.')
         L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(k, pouco='por pouco, coalha e se perde' if pocao in W._TB.SO_DO_EPICO and c - 1 <= M.POCAO_ATE else 'sai uma abaixo' if c else 'sai aguada', banca='botica'))      # (a bancada inteira) o elixir de sangue não existe abaixo do Épico
         if bancada.diz_fogos(k, O.blocos(c)): L.append(bancada.diz_fogos(k, O.blocos(c)))
+    if c <= M.POCAO_ATE: L += oficio.a_prata_leva(E, pid, mat, 'remédio' if pocao == 'remédio' else f'{pocao}:{c}', 1 if pocao == 'remédio' else q)      # (o jogador de ofício)
     return '\n'.join(L)
 
 

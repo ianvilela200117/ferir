@@ -872,6 +872,16 @@ def _a_prata(E, pid, peca, mat, c=None):
     return L + ['A PRATA, hoje e aqui: ' + ('a matéria você já tem' if not falta else f"comprar o que falta custa {sum(mercado.custa(E, lid, k, n, pid) for k, n in falta.items())}" if ha else 'a loja não tem toda a matéria que falta') + (f'; a loja paga pela peça: {paga}' if paga else '') + ' (o que o balcão paga cai a cada venda; quem encomenda paga mais).']
 
 
+def a_prata_leva(E, pid, mat, bem, n):
+    """(o jogador de ofício) a mesma linha, da leva: o que custa a matéria inteira, comprada hoje aqui, e o que a loja paga pelas doses. Quem aceita encomenda de poção sabe assim se ela paga a matéria"""
+    import mercado
+    lid = E['gente'][pid]['lugar']; carga = E['gente'][pid].get('carga', {}); falta = {k: x - carga.get(k, 0) for k, x in mat.items() if carga.get(k, 0) < x}
+    if not mercado.tem_mercado(E, lid) or not estado.bem_conhecido(bem): return []
+    ha = all(E['lugares'][lid]['estoque'].get(k, 0) >= x for k, x in falta.items())
+    return ['A PRATA, hoje e aqui: ' + ('a matéria você já tem' if not falta else f"comprar o que falta custa {sum(mercado.custa(E, lid, k, x, pid) for k, x in falta.items())}" if ha else 'a loja não tem toda a matéria que falta')
+            + f"; a loja paga {mercado.paga(E, pid, bem, n, vista=True)} pela leva que sai certa."]
+
+
 def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     """o que a obra pede e a conta de hoje, sem abrir nada (na forja e no couro, com o quarto e o capricho ditos: o padrão é o acaso, sem capricho)"""
     p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca(E, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})

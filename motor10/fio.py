@@ -388,7 +388,7 @@ def voce(E):
     """(no Você da MESA) o fio, até onde o personagem sabe: as camadas abertas e a pista da próxima. Nada do relógio, nada do nome do inimigo antes da terceira."""
     eu = estado.eu(E); F = de(E, eu) if eu and tem(E) else None
     if not F or E['gente'][eu]['estado'] != 'vivo': return []
-    return [f"**O fio** (`fio.py ver`): {F['abertas']} de {TF.CAMADAS} camadas · {pista(E, F)}"]
+    return [f"**O fio** (`fio.py ver`): {F['abertas']} de {TF.CAMADAS} camadas · {pista(E, F)}" + (f".{x}" if (x := aqui(E, eu, F)) else '')]
 
 
 def so_mestre(E):
@@ -406,6 +406,20 @@ def onde_pista(E, F):
     return (g.get('lugar') if g.get('estado') == 'vivo' else c.get('onde')) if c['k'] == 'lembra' else c.get('onde') if c['k'] == 'investiga' else onde_heranca(E, F)[0] if c['k'] == 'lugar' else None
 
 
+def aqui(E, pid, F):
+    """(o jogador de ofício) quem já está no lugar que a pista diz lê a ordem que abre a camada, o preço e a chance (o mesmo número do dado); ou, se quem lembra está ali, a conversa. Fora do lugar, nada"""
+    if not F or F.get('fim') or F['abertas'] >= len(F['camadas']): return ''
+    c = F['camadas'][F['abertas']]; p = E['gente'][pid]; lid = onde_pista(E, F)
+    if c['k'] not in ('lembra', 'investiga', 'lugar') or not lid: return ''
+    g = E['gente'].get(c.get('quem')) or {}
+    if c['k'] == 'lembra' and g.get('estado') == 'vivo': return f" {g['nome']} está aqui: `fio.py investigar` (1 bloco de conversa)." if estado.onde(E, pid) == g['lugar'] else ''
+    if not _no_lugar(E, pid, lid): return ''
+    import atributos, corpo
+    a = p['atributos']['Percepção']; contra = T.cd(c.get('contra', TF.LUGAR_CONTRA) if c['k'] == 'lugar' else c.get('contra', TF.INVESTIGA_CONTRA) if c['k'] == 'investiga' else TF.INVESTIGA_CONTRA)
+    x = T.chance_teste(contra - T.bonus(a) - corpo.pena(p, estado.agora(E)) - atributos.por_cima(E, p, 'Inteligência'), a)
+    return f" Você está no lugar: `fio.py investigar` (1 bloco; Percepção contra {contra}: {x:.0%}; quem falha tenta de novo noutro bloco)."
+
+
 def ver(E, pid):
     F = de(E, pid)
     if not F: return 'não há fio (a entrada do peso: `python3 peso.py entrada`).'
@@ -413,7 +427,7 @@ def ver(E, pid):
     for i in range(F['abertas']): L.append(f"  {i + 1}. {TF.DA[i]}" + (f": {F['antepassado']['diz']}; o erro: {F['erro']['diz']}" if i == 0 else
                                           f": {F['heranca']['nome']}, {estado.em(E, onde_heranca(E, F)[0]) if onde_heranca(E, F)[0] in E['lugares'] else 'perdida'}" if i == 1 else
                                           f": {_nm(E, inimigo(E, F))}" if i == 2 else ''))
-    r = __import__('viagem').rota(E, estado.onde(E, pid), onde_pista(E, F)); L.append(f"A pista: {pista(E, F)}." + (f" Vai-se {r}." if r else ''))
+    r = __import__('viagem').rota(E, estado.onde(E, pid), onde_pista(E, F)); L.append(f"A pista: {pista(E, F)}." + (f" Vai-se {r}." if r else '') + aqui(E, pid, F))
     return '\n'.join(L)
 
 
