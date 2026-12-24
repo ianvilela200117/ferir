@@ -39,6 +39,11 @@ def arte_de(p):
     return [k for k in p.get('habilidades') or {} if k in H.ARTES_DE_ANTES and (H.HABILIDADES.get(k) or {}).get('arte')]      # (a equipe, novas e catálogo) as 24 das árvores de arma: a técnica de ofício, o gesto e o Romper a Linha (que vem da classe de manha) não são a magia do guerreiro, e quem os sabe não entra nesta conta nem perde a vez no sorteio da Arte
 
 
+def de_mestre(p):
+    """das Artes que sabe, todas vêm de ser ele o mestre delas (mestres.py: um por Arte no mundo): fora da conta de 'uma em cinco'"""
+    A = arte_de(p); return bool(A) and not p.get('rival') and all((p['habilidades'][a] or {}).get('origem') == 'mestre' for a in A) and not any(T.FEITICOS.get(f, {}).get('grau', 0) >= 1 for f in p.get('feiticos') or [])
+
+
 def sabe_luta(p):
     """sabe magia que serve na luta: um feitiço de grau 1 ou mais, ou uma Arte"""
     return any(T.FEITICOS.get(f, {}).get('grau', 0) >= 1 for f in p.get('feiticos') or []) or bool(arte_de(p))
@@ -342,11 +347,11 @@ def magos_na_estrada(E, ap):
 def conta(E):
     """quanta gente viva (sem o personagem) sabe truque e magia de luta: dict(n, truque, luta) em número"""
     G = [p for _, p in _vivos(E)]
-    return dict(n=len(G), truque=sum(map(sabe_truque, G)), luta=sum(map(sabe_luta, G)))
+    return dict(n=len(G), truque=sum(map(sabe_truque, G)), luta=sum(map(sabe_luta, G)), mestre=sum(map(de_mestre, G)))      # mestre: dos de luta, os que só o são por ensinarem uma Arte (mestres.py)
 
 
 def ver(E):
-    c = conta(E); n = max(1, c['n']); L = [f"{c['n']} pessoas vivas com nome: {c['truque']} sabem um truque ({c['truque'] / n:.0%}), {c['luta']} sabem magia que serve na luta ({c['luta'] / n:.0%})."]
+    c = conta(E); n = max(1, c['n']); L = [f"{c['n']} pessoas vivas com nome: {c['truque']} sabem um truque ({c['truque'] / n:.0%}), {c['luta']} sabem magia que serve na luta ({c['luta'] / n:.0%}; {c['mestre']} deles só por serem o mestre de uma Arte)."]
     for lid, l in E['lugares'].items():
         if not l.get('pop'): continue
         G = [p for _, p in _vivos(E) if p.get('lugar') == lid]

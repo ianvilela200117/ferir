@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """mestres.py — MOTOR 10 (a obra do Dia 310, a conferência do catálogo): QUEM ENSINA AS TÉCNICAS DE ANTES.
 A tela de 53 técnicas diz "origem: ... de um mestre", e no mundo ninguém ensinava a maior parte delas. Aqui cada uma passa a ter ao menos tabelas_novas.ENSINAM pessoas que a ensinam: as de melhor mão no
-caminho dela, em lugares diferentes quando há, só quem ainda tem vaga (ninguém esquece nada), e cada pessoa ganha no máximo uma. As apelonas continuam sem mestre: a regra de sempre.
+caminho dela, em lugares diferentes quando há, só quem ainda tem vaga (ninguém esquece nada), e cada pessoa ganha no máximo uma. As 24 Artes das armas são magia de luta, que é de poucos (REGRAS 39.1): um mestre só para
+cada uma, e primeiro quem já sabe magia de luta. As apelonas continuam sem mestre: a regra de sempre.
 Quem chama: o etapa310.py (a entrada no save) e o gera.py (o mundo novo, pela mesma lista). Sem dado e sem prata: tudo da semente e da gente de hoje.
   python3 mestres.py          (só o Mestre) quem ensina cada técnica de antes, e onde
   python3 mestres.py entra    num save que já existe: põe os mestres, uma vez (a segunda recusa)"""
 import sys
-import estado, novas, talento, habilidade as HB, tabelas_habilidades as H, tabelas_novas as N
+import estado, mare, novas, talento, habilidade as HB, tabelas_habilidades as H, tabelas_novas as N
 
 MARCO = 'entrada/mestres'
 
 
 def antigas(): return [k for k, h in H.HABILIDADES.items() if 'Me' in h['origens'] and k not in N.ARTES_NOVAS and not H.apelao(k)]
+
+
+def quer(k): return 1 if k in H.ARTES_DE_ANTES and H.HABILIDADES[k].get('arte') else N.ENSINAM
 
 
 def _mao(p, k):
@@ -31,11 +35,11 @@ def quem_sabe(E):
     out = {}; falta = {}
     for k in antigas():
         tem = ensinam(E, k); r = estado.sorte_fixa(E, f'mestres|{k}'); onde = {E['gente'][i].get('lugar') for i in tem}
-        fila = sorted(((_mao(p, k), r.random(), i) for i, p in sorted(G.items()) if k not in (p.get('habilidades') or {})), reverse=True); falta[k] = [len(tem), onde, [(m, i) for m, _, i in fila if m >= min(N.ENSINA_GRAU)]]
+        fila = sorted(((quer(k) == 1 and mare.sabe_luta(p), _mao(p, k), r.random(), i) for i, p in sorted(G.items()) if k not in (p.get('habilidades') or {})), reverse=True); falta[k] = [len(tem), onde, [(m, i) for _, m, _, i in fila if m >= min(N.ENSINA_GRAU)]]
     for volta in range(N.ENSINAM):                          # uma pessoa por técnica de cada vez, começando pelas que têm menos gente que as possa ensinar: nenhuma fica sem ninguém porque outra levou duas
         for k in sorted(falta, key=lambda k: (len(falta[k][2]), k)):
             n, onde, fila = falta[k]
-            if n > volta: continue
+            if n > volta or volta >= quer(k): continue
             for longe in (True, False):
                 m, i = next(((m, i) for m, i in fila if i not in out and not (longe and G[i].get('lugar') in onde) and novas._grau(G[i], k, m) >= H.ENSINA_DESDE), (0, None))
                 if i: out[i] = (k, novas._grau(G[i], k, m)); falta[k][0] += 1; onde.add(G[i].get('lugar')); break

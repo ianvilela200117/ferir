@@ -16,7 +16,7 @@ MM10 QUEM O PERSONAGEM MORTO CONHECIA (a revisão da etapa): quem tratou com um 
 MM11 A ENTRADA DA ETAPA NO SAVE (a revisão da etapa): o mundo novo nasce com o marco, e o `ver` e a `entrada` dizem o mesmo; o segredo do Mestre fica fora dos fatos do RETOMAR; a coletora no feminino.
 Uso: python3 provas_mare.py [N]      (N: quantos mundos na MM2, até 20)
 """
-import contextlib, copy, io, os, shutil, sys, tempfile
+import contextlib, copy, io, os, re, shutil, sys, tempfile
 import tabelas as T
 import tabelas_mundo as M
 import tabelas_magia_mundo as W
@@ -113,10 +113,10 @@ def mm1():
 
 # ---------- MM2 A MAGIA NA GENTE ----------
 def mm2(n):
-    N = tr = lu = 0; torto = []; listas = {}; faixa = []; tot = 0
+    N = tr = lu = mes = 0; torto = []; listas = {}; faixa = []; tot = 0
     sem = range(1, max(5, min(20, n)) + 1)
     for s in sem:
-        E = mundo(s); c = mare.conta(E); N += c['n']; tr += c['truque']; lu += c['luta']; faixa.append((pc(c['truque'], c['n']), pc(c['luta'], c['n'])))
+        E = mundo(s); c = mare.conta(E); N += c['n']; tr += c['truque']; lu += c['luta'] - c['mestre']; mes += c['mestre']; faixa.append((pc(c['truque'], c['n']), pc(c['luta'] - c['mestre'], c['n'])))
         if estado.valida(E): torto.append(f'mundo {s}: {estado.valida(E)[0]}')
         for k, p in _vivos(E):
             t = p.get('tradicao')
@@ -125,9 +125,9 @@ def mm2(n):
                 tot += 1; L = tuple(f for f in p['feiticos'] if T.FEITICOS[f]['grau'] >= 1); listas.setdefault((t, (p.get('maestria') or {}).get(t)), set()).add(L)
                 if any(T.FEITICOS[f]['de'] not in (t, 'todas') for f in p['feiticos']): torto.append(f"{p['nome']} sabe feitiço de outra tradição")
     var = {k: len(v) for k, v in listas.items() if k[1] == 4}
-    ok = 70 <= pc(tr, N) <= 85 and 17 <= pc(lu, N) <= 23 and all(66 <= a <= 88 and 15.5 <= b <= 25 for a, b in faixa) and not torto and len(var) == 4 and min(var.values()) >= 4
+    ok = 70 <= pc(tr, N) <= 85 and 17 <= pc(lu, N) <= 23 and all(66 <= a <= 88 and 15.5 <= b <= 25 for a, b in faixa) and pc(mes, N) <= 11 and not torto and len(var) == 4 and min(var.values()) >= 4
     return ('MM2 A MAGIA NA GENTE', f"{len(faixa)} mundos, {N} pessoas: {pc(tr, N):.0f}% sabem um truque (por mundo, de {min(a for a, _ in faixa):.0f} a {max(a for a, _ in faixa):.0f}%), {pc(lu, N):.1f}% sabem magia que serve na luta "
-            f"(de {min(b for _, b in faixa):.1f} a {max(b for _, b in faixa):.1f}%); {tot} seguem uma tradição, sem o que ela pede: {len(torto)}" + (f" ({torto[0]})" if torto else '')
+            f"(de {min(b for _, b in faixa):.1f} a {max(b for _, b in faixa):.1f}%), e fora dessa conta {pc(mes, N):.1f}% são o mestre de uma Arte (11 ou menos); {tot} seguem uma tradição, sem o que ela pede: {len(torto)}" + (f" ({torto[0]})" if torto else '')
             + f"; listas de feitiços diferentes na mão de Treinado: {', '.join(f'{k[0]} {v}' for k, v in sorted(var.items()))}", ok)
 
 
@@ -185,7 +185,7 @@ def mm5():
             G = copy.deepcopy(E); G['gente']['eu']['lugar'] = lid; txt = turno.mesa(G).split('## SÓ O MESTRE')[0]; vistos += 1
             parte = txt[txt.index('## A magia daqui'):] if '## A magia daqui' in txt else ''; parte = parte.split('\n\n')[0]; tams.append(len(parte.encode()))
             quem = next((x for x in txt.splitlines() if x.startswith('Quem está aqui')), ''); cls = {n for n in (_classe(G, k) for k, p in _vivos(G) if p['lugar'] == lid) if n and n in quem}
-            falta = [o for o, tem in (('poção', 'poção de cura' in txt), ('truque', 'um truque da casa' in parte or 'ensina a' in parte), ('ensina', 'ensina' in parte), ('classes', len(cls) >= 2)) if not tem]
+            falta = [o for o, tem in (('poção', bool(re.search(r'poção (de [^·;]*?, )?de cura', txt))), ('truque', 'um truque da casa' in parte or 'ensina a' in parte), ('ensina', 'ensina' in parte), ('classes', len(cls) >= 2)) if not tem]
             if falta: ruim.append(f"{G['lugares'][lid]['nome']} ({G['lugares'][lid]['tipo']}): sem {', '.join(falta)}")
     return ('MM5 A MESA DE QUALQUER LUGAR', f"{vistos} lugares de povo em 3 mundos: a poção de cura, quem faz truque, quem ensina e duas classes diferentes ou mais à vista; o que falta: {'; '.join(ruim[:3]) or 'nada'}; "
             f"a parte da magia tem de {min(tams)} a {max(tams)} bytes (o teto: {MESA_LINHAS})", not ruim and max(tams) <= MESA_LINHAS)
@@ -276,7 +276,7 @@ def _entra(E):
     rar = {r: pc(sum(v for k, v in cl.items() if TC.raridade(k) == r), len(G)) for r in ('Comum', 'Incomum', 'Rara', 'Épica')}; rar['sem'] = 100 - pc(sum(cl.values()), len(G))
     sem_cura = [E['lugares'][k]['nome'] for k in _povo(E) if E['lugares'][k]['estoque'].get('cura:0', 0) < 1]
     ouviu = [n for n in (E['mundo'].get('noticias') or {}).values() if 'maré' in (n.get('tags') or [])]
-    return dict(puro=puro, P=estado.valida(E), prata=prata(E) == tot, truque=pc(c['truque'], c['n']), luta=pc(c['luta'], c['n']), nomes=len(cl), topo=pc(max(cl.values()), sum(cl.values())), rar=rar, mesa=len(turno.mesa(E).encode()) - m0,
+    return dict(puro=puro, P=estado.valida(E), prata=prata(E) == tot, truque=pc(c['truque'], c['n']), luta=pc(c['luta'] - c['mestre'], c['n']), nomes=len(cl), topo=pc(max(cl.values()), sum(cl.values())), rar=rar, mesa=len(turno.mesa(E).encode()) - m0,
                 duas=recusa(mare.efeitos_entrada_magia, E) or '', n=(len(_vivos(antes)), len(G)), sem_cura=sem_cura, noticia=bool(ouviu) and set(_povo(E)) <= set(ouviu[0]['chegou']), mesma=mesma, conhecidos=conhecidos, con=len(con),
                 eventos=len(ev), publico=[t for tipo, _, t in ev if tipo not in ('gera', 'mestre')], jog={k for k, p in E['gente'].items() if p.get('jogador')} == J)
 
@@ -328,7 +328,7 @@ def mm9():
                 if vazio:
                     ef = mare.arte(E, k, p)
                     if ef: estado.aplica(E, 'gera', ef, texto='prova'); p = E['gente'][k]
-                rv += bool(p.get('rival') and not p.get('tradicao')); As = [a for a in mare.arte_de(p) if (p['habilidades'][a] or {}).get('origem') != 'arvore']
+                rv += bool(p.get('rival') and not p.get('tradicao')); As = [a for a in mare.arte_de(p) if (p['habilidades'][a] or {}).get('origem') != 'arvore' and (p.get('rival') or (p['habilidades'][a] or {}).get('origem') != 'mestre')]      # (o mestre da Arte é outro sorteio: mestres.py)
                 if not As: continue
                 dada += 1; luta += mare.sabe_luta(p); torto += not p.get('rival') or bool(p.get('tradicao')) or any(talento.mao_no(p, H.HABILIDADES[a]['caminho']) < W.ARTE_MAO.get(H.HABILIDADES[a].get('porte'), 6) for a in As)
             P += estado.valida(E)

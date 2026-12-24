@@ -204,7 +204,7 @@ def _mesa_e_dado(n):
         F = PC.mundo(1, 'serra', 1); q = F['gente']['eu']; visto = []; real = teste.rola
         q['marca']['caca'] = dict(ermo='mata', alvo=None, restam=1, com=[], fase='encontro', sangue=None, parou=None, quer='caça', encontro=dict(especie='lobo', n=1, viu='bicho', persegue=True, escuro=False))
         if sola: q['marca']['u_sola'] = dict(ate_dia=F['relogio']['dia'] + 3, n=4, culpa=None)
-        diz = int(next(l for l in caca.le(F, 'eu') if '`caca.py fugir`' in l).split(', contra ')[1].split(':')[0])
+        diz = int(next(l for l in caca.le(F, 'eu') if '`caca.py fugir`' in l).split(', contra ')[1].split(',')[0].split(':')[0])
         def espia(E_, o_que, atributo, contra, **k): visto.append(contra); raise _Rolou()
         teste.rola = espia
         try: quieto(caca.fugir, F, 'eu')
