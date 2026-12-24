@@ -1344,7 +1344,7 @@ def _sorteio(n):
     x = oficio.efeito(E, 'eu', velha, 'sorteia'); R['a peça de antes sorteia pelo comando'] = 'no sorteio' in x and len(L()[velha]['efeitos']) == 4 and not L()[velha].get('efeitos_livres')
     for nome, m in (('arma', oficio.molde('arma', 1, familia='espada')), ('armadura', oficio.molde('armadura', 1, material='malha')), ('escudo', oficio.molde('escudo', 1)), ('ferramenta', tenaz())):
         F = obra_de(E, m, *FIO); it = L()[F['item']]; ks = [e['chave'] for e in it['efeitos']]
-        R[f'{nome}: nasce sorteada, sem repetir, sem sobra, com o cheio no número'] = 'No sorteio' in F['texto'] and len(ks) == len(set(ks)) == 4 and not it.get('efeitos_livres') and not it.get('cheios_livres') and sum(bool(e.get('cheio')) for e in it['efeitos']) == 1 and all(oficio.de_numero(e['chave']) for e in it['efeitos'] if e.get('cheio'))
+        R[f'{nome}: nasce sorteada, sem repetir, sem sobra, com o cheio no número'] = 'No sorteio' in F['texto'] and len(ks) == len(set(ks)) == 4 and not it.get('efeitos_livres') and not it.get('cheios_livres') and sum(bool(e.get('cheio')) for e in it['efeitos']) == min(1, sum(oficio.de_numero(k) for k in ks)) and all(oficio.de_numero(e['chave']) for e in it['efeitos'] if e.get('cheio'))
         tira(E, F['item'])
     W = ferord(3); liga(W)                                      # a gente do mundo e a loja: sorteiam também
     estado.aplica(W, 'gera', [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=30, atributos=dict(W['gente']['eu']['atributos']), lugar=W['gente']['eu']['lugar'])]], texto='o ferreiro da prova')

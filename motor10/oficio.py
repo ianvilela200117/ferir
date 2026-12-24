@@ -1760,8 +1760,8 @@ def sorteio_vale(E):
 
 def sorteia(E, iid, quem):
     """O SORTEIO DOS EFEITOS (REGRAS 7.16): cada efeito por escolher sai ao acaso, todos com a mesma chance, entre os que cabem na peça (a porta, o tipo, sem repetir; o tipo da
-    Caçadora também se sorteia; com o degrau emprestado, os da força de cima entram uma vez). O de número leva o cheio enquanto houver, e o que jogaria um cheio fora só sai se
-    não houver outro. A sorte é a da semente e da peça: nunca rola de novo. Devolve os efeitos em palavras."""
+    Caçadora também se sorteia; com o degrau emprestado, os da força de cima entram uma vez). O de número leva o cheio enquanto houver; se nenhum sai, o cheio se perde
+    (e a frase diz): guardar o lugar do cheio faria o prumo sair sempre na ferramenta de um efeito só. A sorte é a da semente e da peça: nunca rola de novo. Devolve os efeitos em palavras."""
     feitos = []
     while True:
         it = E['itens']['itens'][iid]; livres = it.get('efeitos_livres') or 0
@@ -1770,9 +1770,8 @@ def sorteia(E, iid, quem):
         if it.get('degrau') and not _tem_emprestado(it) and len(it.get('efeitos') or []) + livres <= O.DEGRAU_ATE:
             ja = {k for k, _ in cabem}; cabem += [(k, True) for k in efeitos_que_cabem(it, emprestado=True) if k not in ja]
         tem_cheio = (it.get('cheios_livres') or 0) > 0
-        bons = [x for x in cabem if not perde_cheio(it, x[0], tem_cheio and de_numero(x[0]), x[1])] or cabem
-        if not bons: return feitos
-        rs = estado.sorte_fixa(E, f"sorteio|{iid}|{len(it.get('efeitos') or [])}"); k, emp = rs.choice(sorted(bons))
+        if not cabem: return feitos
+        rs = estado.sorte_fixa(E, f"sorteio|{iid}|{len(it.get('efeitos') or [])}"); k, emp = rs.choice(sorted(cabem))
         feitos.append(_escolhe(E, iid, k, cheio=tem_cheio and de_numero(k), emprestado=emp, quem=quem, como='no sorteio', contra=rs.choice(TE.CONTRA) if k == 'cacadora' else None, sorteado=True))
 
 
