@@ -42,7 +42,7 @@ De dentro de `motor10/` (o mundo novo é o padrão):
   `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento; o núcleo que está numa obra aberta não paga: `oficio.py larga OBRA` antes) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
   para e pergunta (`Nome: recuar quebra`, `Nome: render quebra`, `grupo: recuar quebra|fica`); na estrada, na caça e na masmorra (a jura de quem vai junto também), `viagem.py fugir quebra`,
   `caca.py fugir quebra`, `masmorra.py recuar quebra` e `masmorra.py atacar passagem quebra`. A ordem de render-se: `luta "Nome: render"` (quem o jogador comanda se rende já, antes de
-  qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho, ninguém se rende).
+  qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho ou a um morto que anda, ninguém se rende).
   SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, com o "o primeiro a ..." de cada aberto
   e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA não os traz: é o comando que os diz.
   O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.

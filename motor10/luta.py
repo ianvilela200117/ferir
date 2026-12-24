@@ -267,6 +267,7 @@ def _acoes(n): return f"{n} {'ação' if n == 1 else 'ações'}"
 def _parte(e, parte): return TB.PARTES_BICHO.get(parte, parte) if e.get('bicho') else parte                       # bicho não tem braços
 SUSTOS = dict(lider_caiu='o líder caiu', metade_caiu='metade dos seus caiu', golpe_terrivel='o golpe terrível', ferido_grave='por um fio', ferido='a ferida', pavor='o pavor', medo='o medo',
               medo_peca='o medo das peças')
+def _a_quem(L): return 'um bicho' if all(o.get('bicho') and not tem(o, 'sem vida') for o in L) else 'quem não tem vida' if all(tem(o, 'sem vida') for o in L) else 'um bicho nem a quem não tem vida'
 def de_pe(S, lado=None): return [f for f in S['L'] if f['estado'] == 'pe' and (lado is None or f['lado'] == lado)]
 def _dons(f): return f.get('dons') or {}                     # (fase 3) os dons do lutador (F['dons'], do pessoas.ficha via dons.ficha)
 def _raro(f): return _dons(f).get('raro')
@@ -292,6 +293,7 @@ def lider(S, lado): return next((f for f in S['L'] if f['lado'] == lado and f.ge
 def por_nome(S, nome): return next((f for f in S['L'] if f['nome'] == nome), None)
 def inteiro(S, chave): return S['itens'][chave]['dur'][0] > 0
 def tem(f, traco): return traco in f.get('tracos', ())          # o traço de bicho (lista fechada do tabelas_bichos)
+def sem_prisao(L): return bool(L) and all(o.get('bicho') or tem(o, 'sem vida') for o in L)      # (a equipe, sombra) ninguém se rende a um bicho (3.14), nem ao morto que anda: render-se ao esqueleto era sair da cripta de graça, a qualquer hora
 
 
 def _agarrado(S, f):
@@ -1086,9 +1088,9 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
         _fim(S); return
     if f.get('controla'):       # quem o jogador comanda não foge nem se rende pelo dado: fica abalado, e a escolha é do jogador
         if nova and not f['abalado']: f['calejo_f']['animo'] += 1
-        so_bichos = bool(inimigos(S, f)) and all(o.get('bicho') for o in inimigos(S, f))      # (o conserto F) a parada não oferece a ordem que a luta recusa: ninguém se rende a um bicho (3.14)
+        so_bichos = sem_prisao(inimigos(S, f))      # (o conserto F) a parada não oferece a ordem que a luta recusa: ninguém se rende a um bicho (3.14)
         f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})")
-        _para(S, f, f"{f['nome']} fraquejou ({que}): " + ("seguir lutando assim ou recuar é escolha sua (ninguém se rende a um bicho)" if so_bichos else f"seguir lutando assim, recuar ou render-se (`{f['nome']}: render`) é escolha sua")); return
+        _para(S, f, f"{f['nome']} fraquejou ({que}): " + (f"seguir lutando assim ou recuar é escolha sua (ninguém se rende a {_a_quem(inimigos(S, f))})" if so_bichos else f"seguir lutando assim, recuar ou render-se (`{f['nome']}: render`) é escolha sua")); return
     if t > cd - T.MORAL_QUEBRA and not f['abalado']:
         if nova: f['calejo_f']['animo'] += 1
         f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})"); return
@@ -1101,7 +1103,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     if S.get('duelo') and _duelo().desiste(S, f, f"{que}: {t} contra {cd}"): return      # (a equipe, duelo) quem quebra num duelo baixa a arma: não corre nem leva golpe pelas costas
     rende = f['pv'] < f['pvmax'] * 0.25 or S['lugar'].get('sem_saida') == f['lado']
     if rende and _raro(f) == 'peito_carvalho' and S['lugar'].get('sem_saida') != f['lado']: rende = False       # (fase 3) o fardo do Peito de Carvalho: quebra fugindo, não se rendendo
-    if rende and inimigos(S, f) and all(o.get('bicho') for o in inimigos(S, f)):       # ninguém se rende a um bicho: foge, se tem por onde
+    if rende and sem_prisao(inimigos(S, f)):       # ninguém se rende a um bicho: foge, se tem por onde
         if S['lugar'].get('sem_saida') == f['lado']:
             f['abalado'] = True; diz(S, f"    {f['nome']} não tem a quem se render nem por onde fugir ({que}: {t} contra {cd})"); return
         rende = False
@@ -2123,8 +2125,8 @@ def ordem(S, txt):
     if not pal: pal = ['atacar']
     acao = pal[0]; resto = ' '.join(pal[1:]) or None
     if acao == 'fugir': import leitura; return leitura.ordem_fugir(S, f, resto, quebra)      # (a equipe, leitura) FUGIR DE VERDADE: `fugir`, `fugir largando a carga`, `fugir largando a arma`
-    if acao == 'render' and (resto or (deles and all(o.get('bicho') for o in deles))):      # (a conferência do Dia 59) a ordem de render-se: ninguém se rende a um bicho (3.14)
-        sys.exit(f'"render" não leva nome (veio "{resto}")' if resto else f"ninguém se rende a um bicho (3.14): {f['nome']} foge (`{f['nome']}: recuar`) ou luta")
+    if acao == 'render' and (resto or sem_prisao(deles)):      # (a conferência do Dia 59) a ordem de render-se: ninguém se rende a um bicho (3.14)
+        sys.exit(f'"render" não leva nome (veio "{resto}")' if resto else f"ninguém se rende a {_a_quem(deles)} (3.14): {f['nome']} foge (`{f['nome']}: recuar`) ou luta")
     if _sem_fazer(S, f, pal): return ordem(S, f"{f['nome']}: fazer {resto2_txt(pal, post)}{' quebra' if quebra else ''}")      # (a equipe, acertos)
     k = _jura_que_quebra(S, f, acao)
     if k and not quebra:                                    # (fase 3, DESENHO 7.8) A JURA: a ordem que a quebraria não é recusada: a luta PARA e pergunta

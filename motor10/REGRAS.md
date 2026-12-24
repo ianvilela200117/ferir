@@ -221,9 +221,9 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 
 **A escada do medo** (a parte 2, fase 1b: a única mudança da fase que toca toda luta de gente): falhou por menos de 10, **fraqueja** (ABALADO: −2 no acerto, até o fim da luta); falhou por 10 ou mais, **quebra**. Já abalado, falhou por menos de 5: fica **ACUADO** (−4 no acerto, no lugar dos −2; não avança contra quem o assustou: só segura, guarda, toma fôlego ou recua; desce a abalado depois de 2 rodadas sem susto novo); por 5 ou mais, quebra. Acuado, falhou: quebra. Quem quebra foge (e leva um golpe livre de quem está colado), ou **se rende** se está muito ferido ou sem saída. Rendido é prisioneiro, com nome. (As fontes novas de medo, o Medo e o Temível das peças, testam juntas: 28.6.)
 - **Quem fugia e leva, de costas, o golpe que o põe no chão (ou lhe prende a perna) não sai:** segue na luta, onde caiu.
-- **Ninguém se rende a um bicho:** quem quebraria se rendendo foge; sem saída, fica abalado e luta.
+- **Ninguém se rende a um bicho, nem a quem não tem vida** (o esqueleto, o corpo-seco: não fazem prisioneiro): quem quebraria se rendendo foge; sem saída, fica abalado e luta.
 - **Quem ficou com o campo não testa a coragem:** sem inimigo de pé, ninguém foge nem se rende.
-**Quem o jogador comanda nunca foge nem se rende pelo dado:** ele fraqueja (fica abalado: para no abalado, nunca acuado), a luta para, e a escolha é do jogador: seguir, recuar, fugir (3.19) ou render-se (a ordem `render`, 3.16; contra um lado só de bichos, a parada oferece só seguir ou recuar: ninguém se rende a um bicho). A rendição pela ordem para a luta ali, antes de o próximo da fila agir.
+**Quem o jogador comanda nunca foge nem se rende pelo dado:** ele fraqueja (fica abalado: para no abalado, nunca acuado), a luta para, e a escolha é do jogador: seguir, recuar, fugir (3.19) ou render-se (a ordem `render`, 3.16; contra um lado só de bichos ou de mortos que andam, a parada oferece só seguir ou recuar: ninguém se rende a eles). A rendição pela ordem para a luta ali, antes de o próximo da fila agir.
 
 3.15 **O impasse e a retirada.** Oito rodadas seguidas sem ninguém ferir ninguém de verdade (menos de 2% do PV, somado), e os dois lados se separam. A luta que chega a 60 rodadas acaba em empate.
 **Sair da luta:** quem tem ordem de recuar anda para trás enquanto houver inimigo de pé a menos de 8 casas, e, se acaba a rodada a 8 casas ou mais de todo inimigo de pé, saiu da luta. Quem persegue anda o mesmo que quem foge: só se sai com alguém segurando a passagem, com o chão a favor, ou se o outro lado não vier atrás. Ou pela ordem `fugir`, com a chance dita antes (3.19). O morto da masmorra não vai longe da porta dele (3.20).
@@ -566,7 +566,7 @@ Cada susto testa uma vez por luta; o golpe terrível, uma vez em cada rodada em 
 - **Quem não anda não foge.** O bicho que está no chão não testa: o susto fica para quando ele se levantar. O que levou, de costas, o golpe que o pôs no chão não sai: segue na luta. O de perna presa (a ferida grave nas pernas, 3.12) vale como encurralado.
 - **Encurralado** (o lado dele não tem saída, ou ele não tem pernas para correr): não foge. Na primeira falha fica encurralado e luta até o fim, com +2 no acerto.
 - **O chefe não testa.**
-- **Ninguém se rende a um bicho:** quem quebraria se rendendo (3.14) foge; sem saída, fica abalado e luta.
+- **Ninguém se rende a um bicho, nem a quem não tem vida:** quem quebraria se rendendo (3.14) foge; sem saída, fica abalado e luta.
 - **Quem ficou com o campo não testa a coragem:** sem inimigo de pé, ninguém foge nem se rende. (Vale para gente também.)
 
 6.8 **O grau** é o que o caçador lê. Casa com a categoria do corpo, e fala de **um** bicho contra um homem do mesmo degrau (o conjunto da categoria do bicho).
@@ -2034,7 +2034,7 @@ python3 masmorra.py ver                                     a masmorra vizinha (
 python3 masmorra.py descer [MASMORRA] [com=ID,ID] [ordem=ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
 python3 masmorra.py ir SALA [escondido]                     1 lance (escondido 2; no escuro, o dobro)
 python3 masmorra.py escutar SALA [quem=ID]                  1 lance; rolagem oculta
-python3 masmorra.py procurar [quem=ID]                      2 lances; uma rolagem oculta para cada coisa escondida da sala
+python3 masmorra.py procurar [quem=ID]                      2 lances; a tela diz uma rolagem oculta, haja o que houver (ou não haja nada)
 python3 masmorra.py abrir SALA|guardado [chave|gazua|grampo|força] [quem=ID]     1 lance por tentativa
 python3 masmorra.py desarmar [N] [quem=ID] · contornar [N] · disparar [N]       1 lance
 python3 masmorra.py contornar SALA                          com gente na sala, sem ser visto: o grupo passa ao largo deles (2 lances; no escuro, o dobro)
@@ -2133,7 +2133,7 @@ Quem perde o campo recua à sala de trás (e quem viu pode vir atrás). Com o al
 | runa | 1d8 pela guarda; da Incomum para cima, amaldiçoa (a marca da runa, da categoria dela; quebra com 7 dias sem pôr o pé na sala) | quem pisa | o acerto contra a Firmeza | +1 |
 | alarme | nada | ninguém | | +2 |
 
-**Achar**: quem vai na frente olha de graça ao entrar na sala (o chão) e ao chegar à porta, 6 mais difícil (oculta); **procurar** é a rolagem inteira (2d20 + os dados e o bônus da Percepção + a manha contra 23 + 6 por categoria; oculta). A armadilha do que a sala guarda só se acha procurando.
+**Achar**: quem vai na frente olha de graça ao entrar na sala (o chão) e ao chegar à porta, 6 mais difícil (oculta, e a tela só diz o que ele viu: nenhuma linha avisa que havia algo); **procurar** é a rolagem inteira (2d20 + os dados e o bônus da Percepção + a manha contra 23 + 6 por categoria; oculta). A armadilha do que a sala guarda só se acha procurando.
 
 **A do chão achada para o grupo** à entrada da sala. Resolve-se assim: **desarmar** (2d20 + os dados e o bônus da Agilidade + a manha, contra o número da diferença entre a categoria dela e a da gazua (18.2); sem gazua, um degrau abaixo do Comum; falhar por 5 ou mais a dispara em quem desarmava), **contornar** (1 lance, sem teste; o fosso num corredor de um pede pular, cada um), **disparar de longe** (1 lance; faz o barulho dela) ou voltar. A da porta: desarmar, disparar de longe, ou abrir assim mesmo (ela pega quem abre). A do baú: desarmar, ou abrir e levar. Cada armadilha dispara uma vez. Achada, a do chão nunca mais pega o grupo por descuido.
 

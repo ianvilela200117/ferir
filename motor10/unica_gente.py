@@ -616,7 +616,7 @@ def _falha(E, pid, ef, texto, com=()):
     if _num(E, _p(E, pid), 'casaco_vazio') and unica.pode(E, pid, 'casaco_vazio') is None:
         estado.aplica(E, 'habilidade', [_poe(pid, 'casaco', dict(ef=ef, texto=texto, onde=lid, dia=_dia(E)))], onde=lid, quem=[pid], texto=f"a mão fecha no pano de {_nm(E, pid)}")
         n = _num(E, _p(E, pid), 'casaco_vazio')
-        return f"FALHOU, e a mão já fecha no pano dele: O CASACO VAZIO? `manha.py casaco larga=prata` ({n['prata']} de prata) ou `larga=PEÇA` (uma que ele veste; podem reconhecê-la): a falha fica sem dono. `manha.py casaco nao`: é visto."
+        return f"FALHOU, e a mão já fecha no pano: O CASACO VAZIO? `manha.py casaco larga=prata` ({n['prata']} de prata) ou `larga=PEÇA` (uma que ele veste; podem reconhecê-la): a falha fica sem dono. `manha.py casaco nao`: veem quem foi."
     if ef: estado.aplica(E, 'habilidade', ef, onde=lid, quem=list(dict.fromkeys([pid, *com])), texto=texto)      # (a equipe, catálogo) sem efeito nenhum, a falha é só a frase (antes o comando morria, e o dado que falhou não ficava escrito)
     return texto[:1].upper() + texto[1:] + '.'
 

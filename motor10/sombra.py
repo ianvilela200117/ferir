@@ -214,7 +214,7 @@ def gesto(E, pid, d, q, L, ef, o_que, lances=1, barulho='', peca=None):
     if por_pouco(E, r): return congela(E, pid, d, L, ef, q)
     olho = vigiada(E, d['sala'], peca)
     if olho: ef.append(_poe(pid, 'olho', sorted(set(_m(E['gente'][pid], 'olho') or ()) | {peca['id']})))
-    return acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto" + (f" com a mão na peça que eles vigiam ({peca['nome']}), e dali eles não tiram mais o olho" if olho else ''))
+    return acorda(E, pid, d, L, ef, f"Alguém vê {MS._pn(E, q)}" + (f" com a mão na peça que eles vigiam ({peca['nome']}), e dali eles não tiram mais o olho" if olho else ''))
 
 
 def vigiada(E, sid, peca):
@@ -323,7 +323,7 @@ def _ao_largo(E, pid, d, L):
     MS = _MS(); sid = d['sala']; g = MS._grupo(E, pid, d); q, contra, mais = conta(E, pid, d, g); r = MS._manha().testa(E, q, 'escondido', contra=contra, o_que='passar ao largo deles', oculto=True, mais=mais)
     L.append(teste.diz(E, r)); ef = list(r.get('efeitos') or []) + [_mexe(E, pid, sid)]; MS._treina(d, g)
     if not r['passou']:
-        d['lances'] = d.get('lances', 0) + MS.K.CUSTO['escondido'] * (1 if MS._ve(E, pid, d) else 2); return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto no meio da sala")
+        d['lances'] = d.get('lances', 0) + MS.K.CUSTO['escondido'] * (1 if MS._ve(E, pid, d) else 2); return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"Alguém vê {MS._pn(E, q)} no meio da sala")
     d.update(fase='anda', encontro=None, largo=list(dict.fromkeys(list(d.get('largo') or []) + [sid]))); MS._marca(E, pid, d, f"o grupo passa ao largo de quem está {MS._em(E, sid)}", mais=ef)
     L.append('O grupo passa ao largo, e ninguém se mexe.'); return None
 
@@ -423,7 +423,7 @@ def recua_para_fora(E, pid, d, enc, jura_ef, quebraram):
 # O que fica na pessoa: sombra_mao {vila: [[dia, o que soma no alerta, a vítima, a prata]]} · sombra_tentou {vítima: dia} · sombra_preso {onde, vitima, multa, dia} · sombra_pego {vila: flagrantes}
 # · sombra_multas {vila: multas aceitas} · sombra_fez {ato do dia de quem não tem prata: dia} · sombra_achado {dia, de, prata}
 COMANDOS = ('furtar', 'multa', 'cepo', 'solta', 'recado', 'olheiro', 'achado', 'devolve')
-PEGO = 'foi pego com a mão na bolsa alheia'      # a memória de quem viu (a mesa junta numa linha quem lembra só disto: junta)
+PEGO = 'meteu a mão na bolsa alheia, e a guarda viu'      # a memória de quem viu (a mesa junta numa linha quem lembra só disto: junta)
 
 
 def _mh(): import manha; return manha
@@ -574,8 +574,8 @@ def _flagra(E, pid, v, q, lid):
     for k in _daqui(E, pid):
         if k == v or not E['gente'][k].get('papel'): continue
         ef += gente.lembra(E, k, pid, PEGO, G['guarda'] if E['gente'][k]['papel'] in ('guarda', 'capitão') else G['vila']); viram.append(k)
-    ef += noticias.nova(E, lid, f"{p['nome']} foi pego com a mão na bolsa de {b['nome']}, {em}", 1, ('crime',), quem=pid, ja=ef)
-    if vez >= TS.ALCUNHA_FLAGRA: ef += dons.alcunha(E, pid, 'furto', lid, ja=ef, texto=f"{p['nome']} foi pego outra vez com a mão na bolsa alheia, {em}", viram=viram)
+    ef += noticias.nova(E, lid, f"{p['nome']} meteu a mão na bolsa de {b['nome']}, e a guarda viu, {em}", 1, ('crime',), quem=pid, ja=ef)
+    if vez >= TS.ALCUNHA_FLAGRA: ef += dons.alcunha(E, pid, 'furto', lid, ja=ef, texto=f"{p['nome']} meteu a mão na bolsa alheia outra vez, e a guarda viu, {em}", viram=viram)
     t = unica_gente._falha(E, pid, ef, f"{b['nome']} sente a mão na bolsa e grita, e a guarda segura {p['nome']}", com=[v])
     return t + e_agora(E, pid)
 
@@ -628,7 +628,7 @@ def presa(E):
     return f"a guarda segura {p['nome']} ({_por_que(E, m)}): nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
 
 
-PANO = '`manha.py casaco larga=prata`, `manha.py casaco larga=PEÇA` (uma que ele veste) ou `manha.py casaco nao` (é visto).'
+PANO = '`manha.py casaco larga=prata`, `manha.py casaco larga=PEÇA` (uma que ele veste) ou `manha.py casaco nao` (veem quem foi).'
 def _pano(p): import unica_gente; m = unica_gente._u(p, 'casaco'); return m if isinstance(m, dict) and isinstance(m.get('onde'), str) else None
 
 

@@ -742,7 +742,20 @@ def so10(n):
         if not ks or len(ms) != 1: continue
         k = ks[0]; m = re.search(r'para descer à masmorra daqui, (\d+) dias', contrato.para_descer(E, pid)); d = int(m[1]) if m else 0; pede = lambda F: recusa(contrato.confere, F, pid, [k], 2 * MS._longe(F, ms[0]) + M.BLOCOS_DIA, desce=True)
         F, G = copy.deepcopy(E), copy.deepcopy(E); quieto(contrato.contrata, F, pid, k, d or 1); quieto(contrato.contrata, G, pid, k, max(1, d - 1)); r = pede(G) or ''; ok.append(d > 1 and m[0] in '\n'.join(contrato.ver(E, pid)) and pede(F) is None and f'dias=1`' in r and 'menos blocos' not in r)
+        ok[-1] = ok[-1] and f'dias={d}`' in (pede(copy.deepcopy(E)) or '')      # e a quem não tem contrato, os dias que a descida pede (antes, `dias=1`, e a tela seguinte recusava)
     R[f'os dias de contrato que a descida pede se dizem antes da prata ({len(ok)} vilas), e a recusa não oferece o que não há'] = len(ok) > 2 and all(ok)
+    # procurar e passar não contam quantas coisas há: a mesma linha, sem número, com nada, com uma ou com três escondidas, e a passagem também
+    def olha(n, f):
+        E = cena(escondido=False); E['gente']['eu']['marca']['masmorra'].update(encontro=None, fase='anda'); s = E['lugares']['cripta_3']; s['bichos'] = {}; mod = next(a for k in E['lugares'] if k.startswith('cripta') for a in (PMA.vila(1)['lugares'][k].get('armadilhas') or [])); s['armadilhas'] = [dict(mod, cat=7, achada=None, feita=None, onde='chão') for _ in range(n)]
+        with dado(1): return f(E)
+    def anda(E): L = []; MS._de_passagem(E, 'eu', desc(E), 'cripta_3', 'chão', L); return L
+    pr = [[x for x in olha(n, lambda E: quieto(MS.procurar, E, 'eu'))['texto'].splitlines() if 'olagem oculta' in x] for n in (0, 1, 3)]; pa = [olha(n, anda) for n in (0, 1, 3)]
+    R[f'procurar diz uma rolagem oculta, haja nada, uma ou três coisas ({[len(x) for x in pr]}), e quem passa sem ver nada não lê linha nenhuma ({[len(x) for x in pa]})'] = pr[0] == pr[1] == pr[2] and len(pr[0]) == 1 and '#' not in pr[0][0] and pa == [[], [], []]
+    # ninguém se rende ao morto que anda (era sair da cripta de graça, a qualquer hora); à gente, sim
+    import bichos, provas_unicas_luta as PL
+    def rende(B): S = luta.nova([PL.pessoa('Eu', 'espada') | dict(controla=True)], B, quieto=True); return recusa(luta.ordem, S, 'Eu: render')
+    a, b = rende(bichos.bando('esqueleto', n=2)), rende([PL.pessoa('Outro', 'espada')])
+    R['a ordem de render-se: o esqueleto não faz prisioneiro, a gente faz'] = 'ninguém se rende a quem não tem vida' in (a or '') and b is None
     # a palavra que o comando não conhece recusa; a que é quase certa vale
     nao = lambda *a, **op: 'não entendi' in (recusa(sombra.palavras, 'masmorra', list(a), op) or '')
     R['a palavra torta recusa (e `escondida` vale)'] = nao('ir', 'x', 'escondda') and nao('sair', blocos='9') and nao('procurar', '-3') and nao('atacar', 'colado') and nao('esperar', '2') and sombra.palavras('masmorra', ['ir', 'x', 'Escondida'], {}) == ['ir', 'x', 'escondido'] and sombra.palavras('masmorra', ['descer', 'cripta'], {'com': 'a', 'luz': 'tocha', 'quem': 'eu'}) == ['descer', 'cripta'] and sombra.palavras('masmorra', ['luta', 'Maro: atacar', 'x'], {}) == ['luta', 'Maro: atacar', 'x']
@@ -839,6 +852,6 @@ def provas(n=120, so=()):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; res = provas(next((int(x) for x in a if x.isdigit()), 120), [x.lower() for x in a if not x.isdigit()])      # (`provas_sombra.py 120 so3 so5`: só essas)
+    a = sys.argv[1:]; res = provas(next((int(x) for x in a if x.isdigit()), 120), [y for x in a if not x.isdigit() for y in x.lower().removeprefix('so=').split(',')])      # (`provas_sombra.py 120 so3 so5`: só essas)
     for nome, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nome}: {deu}", flush=True)
     print(f'\n{sum(p for _, _, p in res)} de {len(res)} provas passam.'); sys.exit(0 if all(p for _, _, p in res) else 1)
