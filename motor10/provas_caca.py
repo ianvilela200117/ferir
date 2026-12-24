@@ -795,13 +795,19 @@ def _a_coleta(n):
         estado.grava(E); Z = razao(eventos(d)); f1 = foto(E); p = E['gente'][pid]; tr = p.get('treino', {}).get('coleta', 0); fecha_prata = prata(E) == p0
         mal = [x for x in fecha(Z, f0, f1) if 'metal:1: o ermo' not in x]                                          # (o veio que a prova zerou à mão não entra na conta do ermo)
         estado.aplica(E, 'gera', [['lugar', 'mata', 'coleta.metal:0', 'poe', 30]], onde='mata', texto='a mina rareia'); c_ralo = caca.coleta_contra(E, 'mata', 'metal:0')
+        acabou = None                                                                                              # (o jogador de ofício) saiu a última com bloco sobrando: a saída para e pergunta, sem gastar o resto no vazio
+        for _ in range(12):
+            estado.aplica(E, 'gera', [['lugar', 'mata', 'coleta.metal:1', 'poe', 1]], onde='mata', texto='resta uma'); R = quieto(caca.coletar, E, pid, 'metal:1', 'mata', blocos=3)
+            if 'Tirou 1 de' in R['texto']: s = caca.saida(E['gente'][pid]); acabou = not s or not s['restam'] or ('PAROU: não há mais' in R['texto'] and 'esgotou' not in R['texto'])
+            tinha = bool(caca.saida(E['gente'][pid]) and caca.saida(E['gente'][pid])['restam']); encerra(E, pid, R); noite(E, pid)
+            if acabou is False or acabou and tinha: break
         justo = all(tirou <= passou * rende and (tirou == passou * rende or havia < passou * rende) for passou, tirou, havia in por_bloco)        # cada bloco que passa rende o da tabela, e só isso (menos, só se o veio não tinha); o que falha, nada
-        certo = (not mal and ferro > 0 and justo and Z['tirado'].get('metal:0', 0) == E['gente'][pid]['carga'].get('metal:0', 0) and veio == 0 and esgotou and r1 and r2 and r3 and bool(leigo) and subiu and bool(raro)
+        certo = (not mal and ferro > 0 and justo and Z['tirado'].get('metal:0', 0) == E['gente'][pid]['carga'].get('metal:0', 0) and veio == 0 and esgotou and acabou and tinha and r1 and r2 and r3 and bool(leigo) and subiu and bool(raro)
                  and c_ralo > c_cheio and c1 > c_cheio and tr >= K.COLETA_BLOCOS[2] and not estado.valida(E) and fecha_prata)
     return ('A COLETA: um teste por bloco (Força ou Percepção, mais a maestria de coleta) contra a fartura da matéria; o bloco que passa rende o da tabela e só isso, o que falha não rende nada; a matéria pede mão (a Incomum, Iniciante; a Rara, Treinado); '
             'o que se tira sai do `coleta` do ermo e entra na carga no mesmo evento; rareando, fica mais difícil; o que acabou, acabou',
             f"um mineiro de nível 30 na serra, {saidas} saídas: Leigo, tirou {ferro} de minério Comum em {b12} blocos; em cada saída, o que entrou na carga foi {rende} por bloco que passou, nunca mais (e menos só quando o veio acabou): {sn(justo)}; "
-            f"Leigo, o minério Incomum: {'recusado (pede mão de Iniciante)' if leigo else 'ACEITO'}; aos {K.COLETA_BLOCOS[2]} blocos chegou a Iniciante: {sn(subiu)}; Iniciante, o veio de 3 de minério Incomum foi até {veio} e depois \"esgotou\": {sn(esgotou)}; "
+            f"Leigo, o minério Incomum: {'recusado (pede mão de Iniciante)' if leigo else 'ACEITO'}; aos {K.COLETA_BLOCOS[2]} blocos chegou a Iniciante: {sn(subiu)}; Iniciante, o veio de 3 de minério Incomum foi até {veio} e depois \"esgotou\": {sn(esgotou)}; saiu a última com bloco sobrando, a saída para e pergunta: {sn(bool(acabou and tinha))}; "
             f"Iniciante, o minério Raro: {'recusado (pede mão de Treinado)' if raro else 'ACEITO'}; o número: {c_cheio} com a mina cheia, {c_ralo} com um quinto dela, {c1} no veio Incomum; erva que a serra não dá: {'recusado' if r1 else 'ACEITO'}; "
             f"\"comida\": {'recusado' if r2 else 'ACEITO'}; tirar do ermo o que não há: {'recusado' if r3 else 'ACEITO'}; {tr} blocos de treino de coleta; a conta {'fecha' if not mal else 'NÃO FECHA: ' + mal[0]}; a prata do mundo {'fecha' if fecha_prata else 'NÃO FECHA'}", bool(certo))
 

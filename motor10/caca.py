@@ -605,6 +605,7 @@ def _bloco_coleta(E, pid, L):
     if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo)):
         esp = _sorteia(unica_oficio.quem_vem(E, pid, {e: n * K.indole(e)[0] for e, n in B.items()}), rs)
         if esp: return _encontro(E, pid, dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro), L + ([f'O corpo: {pq}.'] if pq else []))
+    if q > 0 and s['restam'] > 0 and int(coleta_de(E, ermo).get(bem, 0)) <= 0: return _pausa(E, pid, f"não há mais {_bem(bem)} aqui" + (f' ({pq})' if pq else ''), L)      # (o jogador de ofício) saiu a última: os blocos que sobram não se gastam no vazio sem ele querer
     if pq and s['restam'] > 0: return _pausa(E, pid, pq, L)
     return None
 
