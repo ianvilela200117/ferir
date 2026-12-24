@@ -1043,6 +1043,7 @@ Do Épico para cima não há matéria: há núcleo (7.3), e núcleo não se nego
 É a mesma prata que paga o salário de quem trabalha no lugar (5.4), e nada a repõe: o lugar não produz prata. De onde entra prata nova é assunto da etapa 3.
 
 8.7 **A mão de comércio** (`maestria.comércio`) decide quanto a loja paga a quem vende. Sobe por **dias de negócio**: o dia em que a pessoa fecha pelo menos um negócio de 10 de prata ou mais conta um (um por dia). As únicas de preço e o mercador com classe entram na mesma parte, o maior dos motivos, dentro do teto (33.16).
+- **O que o balcão conta** (a etapa do Dia 310): quem é Iniciante em comércio lê, no mercado, que bens dali pagam hoje a compra se levados a um lugar a até 8 blocos de estrada, na conta dos primeiros 10 (`CONTA_*`). A linha diz o bem, o lugar e os blocos, sem o preço de lá (o preço é da única Preço do Outro Lado). Quase sempre ela diz que nada paga: os mercadores do mundo levam o que falta antes (21.6). A rota abre quando uma estrada fecha, uma seca ou uma horda mexe no que há, e dura poucos dias.
 
 | Grau | A loja paga pelos bens | A loja paga pelas peças | Dias de negócio | E um feito |
 | --- | --- | --- | --- | --- |

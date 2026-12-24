@@ -727,6 +727,30 @@ def _mais_diz(E, pid):
     p = E['gente'][pid]; return ''.join(f"; {q}: {_pct(abs(x))} {'a mais' if x > 0 else 'a menos'}" for q, x in (('o seu Carisma', TA.venda(atributos.le(E, p, 'Carisma'))), ('os seus nós', arvore.mod(p, 'venda'))) if x)
 
 
+def leva_e_traz(E, pid):
+    """(o jogador de ofício) O QUE O BALCÃO CONTA a quem tem mão de comércio (Iniciante): [(ganho, bem, lugar, blocos)] dos bens que hoje, comprados aqui e vendidos num lugar a até C.CONTA_ATE blocos de estrada, pagam
+    a compra e sobram. Sem isto, o mercador saía com a bolsa cheia e às cegas: de cada vila só se via o preço dela. A mesa diz o bem e o lugar, sem o número (o número é do Preço do Outro Lado, a única)"""
+    import unica_gente
+    p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; out = []
+    if (p.get('maestria') or {}).get('comércio', 0) < C.CONTA_MAO or not tem_mercado(E, lid): return []
+    for d, o in unica_gente._perto(E, lid):
+        if o == lid or d > C.CONTA_ATE or not tem_mercado(E, o): continue
+        for b in C.bens():
+            n = min(C.CONTA_LOTE, int(l['estoque'].get(b, 0)))
+            if n < 1 or b not in E['lugares'][o]['estoque'] or preco(E, o, b) < C.CONTA_VALE * preco(E, lid, b): continue
+            g = paga(E, pid, b, n, o, vista=True) - custa(E, lid, b, n, pid)
+            if g > 0: out.append((g, b, o, d))
+    return sorted(out, key=lambda x: (-x[0], x[3], x[1]))
+
+
+def _balcao_conta(E, pid):
+    if (E['gente'][pid].get('maestria') or {}).get('comércio', 0) < C.CONTA_MAO: return []
+    v = []; ja = set()
+    for g, b, o, d in leva_e_traz(E, pid):                  # um lugar por bem (o que mais paga)
+        if b not in ja: ja.add(b); v.append(f"{nome_bem(b)} a {E['lugares'][o]['nome']} ({estado.tantos(d, 'bloco')})")
+    return ['', '**O que o balcão conta** (a sua mão em comércio): ' + (f"hoje paga a compra levar {' · '.join(v[:4])}, os primeiros {C.CONTA_LOTE} (depois o preço de lá cede)." if v else f'hoje nada daqui, levado a um lugar a até {C.CONTA_ATE} blocos, paga a compra.')]
+
+
 def ver(E, pid):
     """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga"""
     p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; pop = povo(E, lid)
@@ -744,6 +768,7 @@ def ver(E, pid):
     if tem or so: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem + so]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid)
+    L += _balcao_conta(E, pid)                              # (o jogador de ofício) para onde levar o quê
     L += __import__('bancada').na_loja(E, pid, lid, [b for b in mg if b not in so])     # (a bancada inteira) as poções de sempre e as novas numa linha só por categoria (eram uma tabela de 14 linhas)
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')

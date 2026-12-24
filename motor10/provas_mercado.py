@@ -725,6 +725,26 @@ def _rara_nao_e_mina(n):
             + '; o paciente: ' + ' · '.join(f"{T.MAESTRIAS.get(k, k)} {vz(v[0] / dias, 1)} por dia, {len(v[1])} peças" for k, v in P_.items()) + f"; três de metal: {tres}, a espada Rara: {loja}; duas de cada matéria compradas na capital por {gasto} vendem-se na cidade por {g}; a prata {'fecha' if all(v[2] for v in R.values()) else 'NÃO FECHA'}", bool(ok))
 
 
+def _o_balcao_conta(n):
+    """(o jogador de ofício) O QUE O BALCÃO CONTA: quem tem mão de comércio lê para onde levar o quê, e a viagem que a linha diz paga mesmo a compra; quem não tem, não lê; com os preços iguais, a linha diz que nada paga"""
+    import gera, unica_gente
+    E = gera.mundo(5)[0]; F = []; feitas = 0
+    pid, lid, o = next((k, p['lugar'], o) for k, p in E['gente'].items() if p.get('papel') == 'mercador' and p['estado'] == 'vivo' and mercado.tem_mercado(E, p['lugar']) for d, o in unica_gente._perto(E, p['lugar']) if d <= C.CONTA_ATE and mercado.tem_mercado(E, o))
+    E['gente'][pid]['maestria']['comércio'] = 2; E['lugares'][lid]['estoque'].update({b: mercado.alvo(E, lid, b) for b in ('sal', 'pano')}); E['lugares'][o]['estoque'].update(sal=0, pano=0)
+    linha = '\n'.join(mercado.ver(E, pid)); v = mercado.leva_e_traz(E, pid)
+    if not any(x[1] == 'sal' and x[2] == o for x in v) or f"a {E['lugares'][o]['nome']}" not in linha: F.append('o sal que falta ao lado não aparece na linha')
+    for g, b, onde, d in v[:6]:
+        G = copy.deepcopy(E); G['gente'][pid]['moedas'] = 500; q = prata(G); mercado.comprar(G, pid, b, C.CONTA_LOTE); G['gente'][pid]['lugar'] = onde; mercado.vender(G, pid, b, C.CONTA_LOTE); feitas += 1      # o dom escondido pode render mais que o dito; menos, nunca
+        if G['gente'][pid]['moedas'] - 500 < g or g <= 0 or prata(G) != q: F.append(f"{b} a {onde}: dizia ganho de {g}, deu {G['gente'][pid]['moedas'] - 500}")
+    E['gente'][pid]['maestria']['comércio'] = 0; leigo = '\n'.join(mercado.ver(E, pid))
+    if 'O que o balcão conta' in leigo: F.append('o Leigo lê a linha')
+    E['gente'][pid]['maestria']['comércio'] = 2
+    for l in E['lugares']:
+        if mercado.tem_mercado(E, l): E['lugares'][l]['estoque'].update({b: mercado.alvo(E, l, b) for b in C.bens() if b in E['lugares'][l]['estoque'] and C.consumo(b)})
+    if 'hoje nada daqui' not in '\n'.join(mercado.ver(E, pid)): F.append(f'com tudo no alvo, a linha promete viagem: {mercado.leva_e_traz(E, pid)[:2]}')
+    return ('O QUE O BALCÃO CONTA: quem tem mão de comércio lê para onde levar o quê; a viagem que a linha diz paga a compra; o Leigo não a lê; com os preços iguais, ela diz que nada paga', f"{feitas} viagens feitas, a prata fecha" + (': ' + '; '.join(F) if F else ''), not F and feitas > 0)
+
+
 def provas(n=300):
     out = []; A = {}
     def roda(nome, f):
@@ -735,7 +755,7 @@ def provas(n=300):
     for nome, f in (('IDA E VOLTA', lambda: _ida_e_volta(n)), ('A FICHA NO TETO', lambda: _a_ficha_no_teto(n)), ('A PRATA FECHA', lambda: _duzentos(n)), ('A FAIXA E O CAIXA', lambda: _faixa_e_caixa(n)), ('O ANO', lambda: _o_ano(A)), ('O DIARISTA VIVE', lambda: _o_diarista(A)),
                     ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('O BALCÃO', lambda: _o_balcao(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
                     ('AS RECUSAS', lambda: _recusas(n)), ('A MESA', lambda: _a_mesa(n)), ('O MESMO MUNDO', lambda: _mesmo_mundo(A)),
-                    ('A FEIRA RARA', lambda: _a_feira_rara(n)), ('A MÃO BOA NUMA LOJA NOVA', lambda: _mao_boa_nao_e_mina(n)), ('A FEIRA RARA NÃO É MINA', lambda: _rara_nao_e_mina(n))):
+                    ('A FEIRA RARA', lambda: _a_feira_rara(n)), ('O QUE O BALCÃO CONTA', lambda: _o_balcao_conta(n)), ('A MÃO BOA NUMA LOJA NOVA', lambda: _mao_boa_nao_e_mina(n)), ('A FEIRA RARA NÃO É MINA', lambda: _rara_nao_e_mina(n))):
         roda(nome, f)
     return out
 
