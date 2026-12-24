@@ -1,0 +1,149 @@
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 316, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 3 de prata · céu: limpo, venta à tarde
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 3 de prata)
+Dia 316, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 3 de prata · céu: limpo, venta à tarde
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 316, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 7) · fôlego máximo −2 · 9 de prata · céu: vento forte, acalma à noite
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 316, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 9 de prata · céu: vento forte, acalma à noite
+
+$ mercado.py comprar metal 1
+Ferroem compra 1 de metal Comum por 4 de prata em Várzea Brava. O preço do dia: 3,14 → 3,16.
+Dia 316, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 5 de prata · céu: vento forte, acalma à noite
+
+$ oficio.py forjar arma malho Comum
+Obra o0063 aberta: malho Comum. Entraram 4 de metal Comum, 1 de madeira Comum.
+Ferroem trabalha 1 bloco na obra o0063, malho Comum: 1 de 1
+A PEÇA ESTÁ RUBRA: a obra o0063, malho Comum. Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#2 Ferroem, forjar malho Comum: quatro partes, um dado em cada
+  MATÉRIA   15 +18 = 33: boa
+  PROCESSO  17 +26 = 43: boa
+  TÉCNICA   10 +23 = 33: firme
+  ACASO     6 +10 = 16: fraca
+  TOTAL     33 + 43 + 33 + 16 = 125
+  as CDs: Comum 80 (o teto: Comum)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0063`): Comum, com 2 efeitos.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0063 parte=tecnica` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0063 parte=processo` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0063`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 316, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 5 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py fecha o0063
+#2 Ferroem, forjar malho Comum: quatro partes, um dado em cada
+  MATÉRIA   15 +18 = 33: boa
+  PROCESSO  17 +26 = 43: boa
+  TÉCNICA   10 +23 = 33: firme
+  ACASO     6 +10 = 16: fraca
+  TOTAL     33 + 43 + 33 + 16 = 125
+  as CDs: Comum 80 (o teto: Comum, a porta do degrau) · os efeitos das suas ferramentas: afinada +1
+Ferroem forja malho Comum: soma 125, a peça sai Comum; a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher. Entrou no Livro de Itens: i1157. 2 efeitos por escolher: `oficio.py efeito i1157` mostra o que cabe
++10 de experiência (60 de 100)
+Dia 316, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 5 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py efeito i1150
+machado Comum não é de Ferroem: escolhe os efeitos quem tem a peça
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 317, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 2) · 5 de prata · céu: neblina, abre de manhã
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 5 de prata)
+Dia 317, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 2) · 5 de prata · céu: neblina, abre de manhã
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 317, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 6) · fôlego máximo −2 · 11 de prata · céu: limpo, venta amanhã de manhã
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 317, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1 · 11 de prata · céu: limpo, venta de manhã
+
+$ ato.py treinar 1 malho
+Ferroem treina 1 bloco com malho
+Dia 317, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 7) · fôlego máximo −2 · 11 de prata · céu: limpo, venta de manhã
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 318, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 1) · 11 de prata · céu: limpo, venta de manhã
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 11 de prata)
+Dia 318, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 1) · 11 de prata · céu: limpo, venta de manhã
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 318, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 5) · fôlego máximo −1 · 17 de prata · céu: vento forte, acalma à noite
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 318, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 17 de prata · céu: vento forte, acalma à noite
+
+$ ato.py treinar 1 malho
+Ferroem treina 1 bloco com malho
+Dia 318, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 17 de prata · céu: limpo
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 319, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 17 de prata · céu: limpo, chove amanhã na alvorada
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 17 de prata)
+Dia 319, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 17 de prata · céu: limpo, chove amanhã na alvorada
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 319, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 23 de prata · céu: limpo, chove na alvorada
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 319, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 23 de prata · céu: limpo, chove na alvorada
+
+$ ato.py treinar 1 malho
+Ferroem treina 1 bloco com malho
+Dia 319, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 23 de prata · céu: limpo, chove na alvorada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 320, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 23 de prata · céu: chuva, para à noite e deixa lama
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 23 de prata)
+Dia 320, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 23 de prata · céu: chuva, para à noite e deixa lama
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 320, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 29 de prata · céu: chuva, para à noite e deixa lama
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 320, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 29 de prata · céu: chuva, para à noite e deixa lama
+
+$ ato.py treinar 1 malho
+Ferroem treina 1 bloco com malho
+Dia 320, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 29 de prata · céu: limpo, o chão em lama, seca na alvorada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 321, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 29 de prata · céu: limpo, a neblina desce amanhã na alvorada
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 29 de prata)
+Dia 321, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 29 de prata · céu: limpo, a neblina desce amanhã na alvorada
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 321, tarde (12h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 321, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 35 de prata · céu: limpo, a neblina desce na alvorada
+

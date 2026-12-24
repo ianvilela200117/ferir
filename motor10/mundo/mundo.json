@@ -4014,9 +4014,9 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 117,
-  "noticia": 280,
-  "caixa": 2
+  "missao": 123,
+  "noticia": 287,
+  "caixa": 4
  },
  "frentes": {
   "f01": {
@@ -4475,7 +4475,7 @@
    "dono": "covil:souto_das_aguas",
    "onde": "coval_do_vento",
    "meta": "crescer até tomar a terra",
-   "passo": 5,
+   "passo": 6,
    "forca": 5,
    "passos": [
     "o bando da toca cresce",
@@ -4485,9 +4485,9 @@
     "a estrada fecha: a horda está nela",
     "o lugar cai: a horda o toma"
    ],
-   "fim": null,
+   "fim": "desfecho",
    "desde": 204,
-   "ult": 309,
+   "ult": 316,
    "alvo_missao": "limpar",
    "alvo": "goblin",
    "cat": 1,
@@ -4554,35 +4554,6 @@
   }
  },
  "missoes": {
-  "m0097": {
-   "de": "orlando",
-   "onde": "varzea_brava",
-   "tipo": "entrega",
-   "alvo": "comida",
-   "n": 1,
-   "paga": 10,
-   "prazo": 257,
-   "frente": "f09",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 239,
-   "cat": 0,
-   "nome_alvo": "a seca de Pedra Verde"
-  },
-  "m0098": {
-   "de": "orlando",
-   "onde": "varzea_brava",
-   "tipo": "limpar",
-   "alvo": "toca_do_sal",
-   "n": 1,
-   "paga": 360,
-   "prazo": 256,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 246,
-   "cat": 1
-  },
   "m0099": {
    "de": "rosa",
    "onde": "varzea_da_nevoa",
@@ -4696,7 +4667,7 @@
    "paga": 120,
    "prazo": 315,
    "frente": "f03",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 288,
    "cat": 0,
@@ -4726,7 +4697,7 @@
    "paga": 10,
    "prazo": 320,
    "frente": "f09",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 295,
    "cat": 0,
@@ -4773,7 +4744,7 @@
    "onde": "castro_do_sal",
    "prazo": 318,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4795,7 +4766,7 @@
    "onde": "ermida_verde",
    "prazo": 318,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4836,7 +4807,7 @@
    "onde": "pedra_verde",
    "prazo": 318,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4858,7 +4829,7 @@
    "onde": "ponte_da_cruz",
    "prazo": 320,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4880,7 +4851,7 @@
    "onde": "ribeira_da_nevoa",
    "prazo": 320,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 310,
    "perto": true,
@@ -4913,162 +4884,119 @@
    "ermo": "charneca_dos_sinos",
    "porque": "é para o berço de quem ainda vai nascer",
    "colhe": true
+  },
+  "m0118": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "limpar",
+   "alvo": "goblin",
+   "n": 1,
+   "paga": 360,
+   "prazo": 323,
+   "frente": "f17",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 316,
+   "cat": 1,
+   "nome_alvo": "a horda da toca do Souto das Águas"
+  },
+  "m0119": {
+   "onde": "castro_do_sal",
+   "prazo": 331,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 319,
+   "perto": true,
+   "para": "eu_3",
+   "de": "rosarado",
+   "com": "perina",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um par de botas de criança",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "Perina guardou para quando houvesse quem as calçasse"
+  },
+  "m0120": {
+   "onde": "ermida_verde",
+   "prazo": 330,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 319,
+   "perto": true,
+   "para": "eu_3",
+   "de": "bilita",
+   "com": "bernardo",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "a chave de um baú",
+   "n": 1,
+   "paga": 10,
+   "cat": 0,
+   "porque": "o baú está lá, e a chave ficou com Bernardo"
+  },
+  "m0121": {
+   "onde": "pedra_verde",
+   "prazo": 331,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 319,
+   "perto": true,
+   "para": "eu_3",
+   "de": "perina",
+   "com": "benedita",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "meia colcha",
+   "n": 1,
+   "paga": 9,
+   "cat": 0,
+   "porque": "Benedita fez esta metade, e a outra está lá"
+  },
+  "m0122": {
+   "onde": "ponte_da_cruz",
+   "prazo": 332,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 321,
+   "perto": true,
+   "para": "eu_3",
+   "de": "sebastiao",
+   "com": "loueu",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um pote de mel",
+   "n": 1,
+   "paga": 8,
+   "cat": 0,
+   "porque": "é promessa de Loueu, e promessa velha azeda"
+  },
+  "m0123": {
+   "onde": "ribeira_da_nevoa",
+   "prazo": 335,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 321,
+   "perto": true,
+   "para": "eu_3",
+   "de": "olga",
+   "tipo": "entrega",
+   "alvo": "erva:0",
+   "n": 2,
+   "paga": 10,
+   "cat": 0,
+   "ermo": "brejo_do_ferro",
+   "porque": "há febre na rua de baixo, e o pote está vazio",
+   "colhe": true
   }
  },
  "noticias": {
-  "n00210": {
-   "dia": 225,
-   "onde": "souto_negro",
-   "texto": "Vicente conta da história: no ano 1211, drastum, dos anões, achou o veio de ferro que fez a riqueza de Souto Negro: todo o reino sabe o nome.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "souto_negro": [
-     225,
-     0
-    ],
-    "pedra_velha": [
-     226,
-     1
-    ],
-    "varzea_brava": [
-     226,
-     1
-    ],
-    "ponte_da_cruz": [
-     226,
-     1
-    ],
-    "castro_do_sal": [
-     227,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     227,
-     2
-    ],
-    "pedra_verde": [
-     227,
-     2
-    ],
-    "ermida_verde": [
-     227,
-     2
-    ],
-    "castro_branco": [
-     228,
-     3
-    ],
-    "castro_real": [
-     228,
-     3
-    ],
-    "ribeira_do_lobo": [
-     228,
-     3
-    ],
-    "varzea_da_nevoa": [
-     229,
-     4
-    ],
-    "coval_do_vento": [
-     229,
-     4
-    ],
-    "pinhal_do_ferro": [
-     229,
-     4
-    ],
-    "vale_do_corvo": [
-     230,
-     5
-    ],
-    "penha_das_rosas": [
-     230,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00211": {
-   "dia": 225,
-   "onde": "penha_das_rosas",
-   "texto": "A estrada fecha: a horda está nela em Penha das Rosas",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f02"
-   ],
-   "chegou": {
-    "penha_das_rosas": [
-     225,
-     0
-    ],
-    "varzea_da_nevoa": [
-     226,
-     1
-    ],
-    "coval_do_vento": [
-     227,
-     2
-    ],
-    "vale_do_corvo": [
-     227,
-     2
-    ],
-    "castro_real": [
-     227,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     228,
-     3
-    ],
-    "castro_branco": [
-     228,
-     3
-    ],
-    "pedra_velha": [
-     229,
-     4
-    ],
-    "castro_do_sal": [
-     229,
-     4
-    ],
-    "souto_negro": [
-     230,
-     5
-    ],
-    "varzea_brava": [
-     230,
-     5
-    ],
-    "pedra_verde": [
-     230,
-     5
-    ],
-    "ponte_da_cruz": [
-     231,
-     6
-    ],
-    "ribeira_do_lobo": [
-     231,
-     6
-    ],
-    "ermida_verde": [
-     232,
-     7
-    ],
-    "pinhal_do_ferro": [
-     232,
-     7
-    ]
-   },
-   "janela": false
-  },
   "n00212": {
    "dia": 232,
    "onde": "pedra_verde",
@@ -9628,6 +9556,14 @@
     "ribeira_do_lobo": [
      315,
      6
+    ],
+    "ermida_verde": [
+     316,
+     7
+    ],
+    "pinhal_do_ferro": [
+     316,
+     7
     ]
    },
    "janela": false
@@ -9772,6 +9708,14 @@
     "coval_do_vento": [
      315,
      6
+    ],
+    "vale_do_corvo": [
+     316,
+     7
+    ],
+    "penha_das_rosas": [
+     316,
+     7
     ]
    },
    "janela": false
@@ -9993,6 +9937,14 @@
     "ribeira_do_lobo": [
      315,
      6
+    ],
+    "ermida_verde": [
+     316,
+     7
+    ],
+    "pinhal_do_ferro": [
+     316,
+     7
     ]
    },
    "janela": false
@@ -10227,10 +10179,414 @@
     ]
    },
    "janela": false
+  },
+  "n00281": {
+   "dia": 316,
+   "onde": "pedra_velha",
+   "texto": "Erado conta da história: no ano 604, morre Tomásia (de uma flecha na estrada); Amaro assume a casa dos Falaroz.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "pedra_velha": [
+     316,
+     0
+    ],
+    "souto_negro": [
+     317,
+     1
+    ],
+    "castro_do_sal": [
+     317,
+     1
+    ],
+    "varzea_brava": [
+     317,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     317,
+     1
+    ],
+    "ponte_da_cruz": [
+     318,
+     2
+    ],
+    "pedra_verde": [
+     318,
+     2
+    ],
+    "castro_branco": [
+     318,
+     2
+    ],
+    "castro_real": [
+     318,
+     2
+    ],
+    "ermida_verde": [
+     319,
+     3
+    ],
+    "ribeira_do_lobo": [
+     319,
+     3
+    ],
+    "varzea_da_nevoa": [
+     319,
+     3
+    ],
+    "coval_do_vento": [
+     319,
+     3
+    ],
+    "pinhal_do_ferro": [
+     320,
+     4
+    ],
+    "vale_do_corvo": [
+     320,
+     4
+    ],
+    "penha_das_rosas": [
+     320,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00282": {
+   "dia": 316,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 515, morre Martim (à traição, por um parente); Sara assume a casa dos Falaroz.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     316,
+     0
+    ],
+    "ponte_da_cruz": [
+     317,
+     1
+    ],
+    "pedra_velha": [
+     317,
+     1
+    ],
+    "souto_negro": [
+     317,
+     1
+    ],
+    "pedra_verde": [
+     317,
+     1
+    ],
+    "ermida_verde": [
+     318,
+     2
+    ],
+    "castro_do_sal": [
+     318,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     318,
+     2
+    ],
+    "ribeira_do_lobo": [
+     318,
+     2
+    ],
+    "castro_branco": [
+     319,
+     3
+    ],
+    "castro_real": [
+     319,
+     3
+    ],
+    "pinhal_do_ferro": [
+     319,
+     3
+    ],
+    "varzea_da_nevoa": [
+     320,
+     4
+    ],
+    "coval_do_vento": [
+     320,
+     4
+    ],
+    "vale_do_corvo": [
+     321,
+     5
+    ],
+    "penha_das_rosas": [
+     321,
+     5
+    ]
+   },
+   "janela": false
+  },
+  "n00283": {
+   "dia": 316,
+   "onde": "ponte_da_cruz",
+   "texto": "Gilelina conta da história: no ano 905, Cecília acha o Arnês do Juramento na Toca do Sal.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     316,
+     0
+    ],
+    "ermida_verde": [
+     317,
+     1
+    ],
+    "pedra_verde": [
+     317,
+     1
+    ],
+    "varzea_brava": [
+     317,
+     1
+    ],
+    "souto_negro": [
+     317,
+     1
+    ],
+    "ribeira_do_lobo": [
+     318,
+     2
+    ],
+    "castro_do_sal": [
+     318,
+     2
+    ],
+    "pedra_velha": [
+     318,
+     2
+    ],
+    "pinhal_do_ferro": [
+     319,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     319,
+     3
+    ],
+    "castro_branco": [
+     320,
+     4
+    ],
+    "castro_real": [
+     320,
+     4
+    ],
+    "varzea_da_nevoa": [
+     321,
+     5
+    ],
+    "coval_do_vento": [
+     321,
+     5
+    ]
+   },
+   "janela": false
+  },
+  "n00284": {
+   "dia": 316,
+   "onde": "coval_do_vento",
+   "texto": "A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta.",
+   "peso": 3,
+   "tags": [
+    "janela"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     316,
+     0
+    ],
+    "varzea_da_nevoa": [
+     316,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     316,
+     0
+    ],
+    "castro_real": [
+     316,
+     0
+    ],
+    "castro_do_sal": [
+     316,
+     0
+    ],
+    "pedra_verde": [
+     316,
+     0
+    ],
+    "pedra_velha": [
+     316,
+     0
+    ],
+    "varzea_brava": [
+     316,
+     0
+    ],
+    "castro_branco": [
+     316,
+     0
+    ],
+    "ponte_da_cruz": [
+     316,
+     0
+    ],
+    "pinhal_do_ferro": [
+     316,
+     0
+    ],
+    "coval_do_vento": [
+     316,
+     0
+    ],
+    "souto_negro": [
+     316,
+     0
+    ],
+    "ribeira_do_lobo": [
+     316,
+     0
+    ],
+    "ermida_verde": [
+     316,
+     0
+    ],
+    "penha_das_rosas": [
+     316,
+     0
+    ]
+   },
+   "janela": true
+  },
+  "n00286": {
+   "dia": 316,
+   "onde": "varzea_brava",
+   "texto": "Irania não pagou, e Onofre já não vende fiado a ninguém",
+   "peso": 1,
+   "tags": [
+    "porta"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     316,
+     0
+    ],
+    "ponte_da_cruz": [
+     317,
+     1
+    ],
+    "pedra_velha": [
+     317,
+     1
+    ],
+    "souto_negro": [
+     317,
+     1
+    ],
+    "pedra_verde": [
+     317,
+     1
+    ],
+    "ermida_verde": [
+     318,
+     2
+    ],
+    "castro_do_sal": [
+     318,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     318,
+     2
+    ],
+    "ribeira_do_lobo": [
+     318,
+     2
+    ],
+    "castro_branco": [
+     319,
+     3
+    ],
+    "castro_real": [
+     319,
+     3
+    ],
+    "pinhal_do_ferro": [
+     319,
+     3
+    ],
+    "varzea_da_nevoa": [
+     320,
+     4
+    ],
+    "coval_do_vento": [
+     320,
+     4
+    ],
+    "vale_do_corvo": [
+     321,
+     5
+    ],
+    "penha_das_rosas": [
+     321,
+     5
+    ]
+   },
+   "janela": false
+  },
+  "n00287": {
+   "dia": 320,
+   "onde": "ribeira_da_nevoa",
+   "texto": "Brites matou a sós um javali no Brejo do Ferro, com a besta de Ferord na mão",
+   "peso": 1,
+   "tags": [
+    "rival"
+   ],
+   "chegou": {
+    "ribeira_da_nevoa": [
+     320,
+     0
+    ],
+    "pedra_velha": [
+     321,
+     1
+    ],
+    "castro_branco": [
+     321,
+     1
+    ],
+    "castro_real": [
+     321,
+     1
+    ],
+    "castro_do_sal": [
+     321,
+     1
+    ]
+   },
+   "janela": false
   }
  },
  "ranking": {
-  "semana": 45,
+  "semana": 46,
   "lista": [
    [
     "drastum",
@@ -10319,6 +10675,10 @@
   },
   {
    "dia": 260,
+   "texto": "A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta."
+  },
+  {
+   "dia": 316,
    "texto": "A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta."
   }
  ],
@@ -10562,7 +10922,58 @@
   },
   "boato": {
    "eu": "eu_3",
-   "dia": 290
+   "dia": 318,
+   "k": "maos_puxam",
+   "onde": "varzea_brava",
+   "ditos": {
+    "maos_puxam": 318
+   }
+  },
+  "lamina": {
+   "i0807": {
+    "dia": 316,
+    "onde": "ribeira_da_nevoa",
+    "como": "comprada",
+    "quem": "veseleu",
+    "contra": [
+     "lobo",
+     1
+    ],
+    "antes": 0.069,
+    "depois": 0.278,
+    "perdeu": {
+     "dia": 321,
+     "onde": "charneca_dos_sinos",
+     "quem": "veseleu",
+     "txt": "foi a sós atrás de um lobo na Charneca dos Sinos e voltou ferido"
+    }
+   },
+   "i0786": {
+    "dia": 316,
+    "onde": "varzea_brava",
+    "como": "comprada",
+    "quem": "brites",
+    "contra": [
+     "lobo",
+     1
+    ],
+    "antes": 0.207,
+    "depois": 0.357,
+    "n": 1,
+    "feitos": [
+     {
+      "dia": 320,
+      "onde": "brejo_do_ferro",
+      "quem": "brites",
+      "txt": "matou a sós um javali no Brejo do Ferro",
+      "que": "fera"
+     }
+    ]
+   }
+  },
+  "lamina_conta": {
+   "fera_brites": 320,
+   "fera_veseleu": 321
   }
  },
  "feitos": {
@@ -10583,10 +10994,10 @@
   "feridas": {
    "valores": {
     "veseleu": 1,
+    "dora": 1,
     "taskar": 1,
     "ernesto": 1,
-    "drastum": 1,
-    "eu_2": 1
+    "drastum": 1
    },
    "lider": "veseleu",
    "desde": 183
@@ -10600,8 +11011,7 @@
     "ernesto": 4,
     "aerion": 4,
     "drastum": 9,
-    "nynena": 8,
-    "eu_2": 5
+    "nynena": 8
    },
    "lider": "drastum",
    "desde": 274
@@ -10669,6 +11079,193 @@
    "padrao": "c",
    "motivo": "dá para fazer até o Dia 322; no Dia 313, na conversa: `porta.py faz`, Empatia, 38% (com `calma` no fim, 50%) · pelo medo: `porta.py faz aperta`, Força, 74% (com `calma` no fim, 84%)",
    "desde": 313,
+   "fim": "c"
+  },
+  "cx0003": {
+   "de": "afonso",
+   "pede": "um elmo de malha, Comum ou melhor: uma proteção para Hugo, que sai pela estrada; o recado veio de Pedra Verde, e a entrega é lá",
+   "prazo": 324,
+   "opcoes": {
+    "a": "aceita, por 5 de prata: entrega até o Dia 338",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 338",
+    "c": "diz não"
+   },
+   "efeitos": {
+    "a": [
+     [
+      "pessoa",
+      "eu_3",
+      "marca.encomendas",
+      "poe",
+      {
+       "L": [
+        {
+         "id": "h319",
+         "mod": "filho",
+         "de": "afonso",
+         "lugar": "pedra_verde",
+         "pede": {
+          "tipo": "armadura",
+          "material": "malha",
+          "cobre": [
+           "cabeça"
+          ],
+          "cat": 0
+         },
+         "prata": 5,
+         "ate": 338,
+         "fase": "aberta",
+         "alvo": "hugo"
+        }
+       ],
+       "prox": 315,
+       "quem": [
+        "afonso"
+       ]
+      }
+     ]
+    ],
+    "b": [
+     [
+      "pessoa",
+      "eu_3",
+      "marca.encomendas",
+      "poe",
+      {
+       "L": [
+        {
+         "id": "h319",
+         "mod": "filho",
+         "de": "afonso",
+         "lugar": "pedra_verde",
+         "pede": {
+          "tipo": "armadura",
+          "material": "malha",
+          "cobre": [
+           "cabeça"
+          ],
+          "cat": 0
+         },
+         "prata": 0,
+         "ate": 338,
+         "fase": "aberta",
+         "alvo": "hugo",
+         "fiado": true
+        }
+       ],
+       "prox": 315,
+       "quem": [
+        "afonso"
+       ]
+      }
+     ]
+    ],
+    "c": [
+     [
+      "pessoa",
+      "eu_3",
+      "marca.encomendas",
+      "poe",
+      {
+       "L": [
+        {
+         "id": "h319",
+         "mod": "filho",
+         "de": "afonso",
+         "lugar": "pedra_verde",
+         "pede": {
+          "tipo": "armadura",
+          "material": "malha",
+          "cobre": [
+           "cabeça"
+          ],
+          "cat": 0
+         },
+         "prata": 5,
+         "ate": 338,
+         "fase": "sem",
+         "alvo": "hugo",
+         "depois": 332
+        }
+       ],
+       "prox": 315,
+       "quem": [
+        "afonso"
+       ]
+      }
+     ]
+    ]
+   },
+   "padrao": "c",
+   "motivo": "O filho que vai. Hugo sai com quem for, com peça ou sem peça; Afonso não dorme",
+   "desde": 319,
+   "fim": null
+  },
+  "cx0004": {
+   "de": "martim",
+   "pede": "um duelo a primeiro sangue em Várzea Brava, diante de todos: acaba na metade do PV, e ninguém morre",
+   "prazo": 330,
+   "opcoes": {
+    "a": "aceito, por 5 de prata de cada lado",
+    "b": "recuso (ele lembra)"
+   },
+   "efeitos": {
+    "a": [
+     [
+      "pessoa",
+      "eu_3",
+      "marca.duelo_marcado",
+      "poe",
+      {
+       "com": "martim",
+       "de": "ele",
+       "lugar": "varzea_brava",
+       "ate": 337,
+       "aposta": {
+        "t": "prata",
+        "n": 5
+       }
+      }
+     ]
+    ],
+    "b": [
+     [
+      "pessoa",
+      "martim",
+      "memoria",
+      "junta",
+      {
+       "dia": 320,
+       "de": "eu_3",
+       "o_que": "recusou o duelo diante de todos",
+       "peso": -1
+      }
+     ],
+     [
+      "pessoa",
+      "martim",
+      "afeto.eu_3",
+      "soma",
+      {
+       "a": -4,
+       "r": 8
+      }
+     ],
+     [
+      "pessoa",
+      "martim",
+      "marca.duelo_casa",
+      "poe",
+      {
+       "casa": "castro_do_sal",
+       "volta": 321
+      }
+     ]
+    ]
+   },
+   "padrao": "b",
+   "motivo": "nível 12, luta de feitiço; dizem que luta limpo; a sua chance, medida: 40%",
+   "desde": 320,
    "fim": null
   }
  }

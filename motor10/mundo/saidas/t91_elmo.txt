@@ -1,0 +1,16 @@
+Obra o0062 aberta: Elmo de Ferroem (Comum). Entraram 1 de metal Comum.
+Ferroem trabalha 1 bloco na obra o0062, Elmo de Ferroem (Comum): 1 de 1. PAROU: Ferroem está no limite das forças
+A PEÇA ESTÁ RUBRA: a obra o0062, Elmo de Ferroem (Comum). Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#1 Ferroem, forjar Elmo de Ferroem (Comum): quatro partes, um dado em cada
+  MATÉRIA   10 +18 = 28: firme
+  PROCESSO  4 +26 = 30: fraca
+  TÉCNICA   19 +21 = 40: boa
+  ACASO     5 +10 = 15: fraca
+  TOTAL     28 + 30 + 40 + 15 = 113
+  as CDs: Comum 80 (o teto: Comum)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0062`): Comum, com 2 efeitos.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0062 parte=tecnica` (a Última Martelada): Comum 100%, 1,3 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0062 parte=processo` (a Última Martelada): Comum 100%, 1,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0062`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 315, noite (20h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 3 de prata · céu: limpo, venta à tarde

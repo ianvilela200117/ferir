@@ -1,41 +1,57 @@
 {
- "n": 91,
+ "n": 92,
  "aberto": {
-  "dia": 315,
+  "dia": 321,
   "bloco": 4
  },
- "evento0": 24940,
+ "evento0": 25527,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0002] Onofre pede que você cobre Irania: deve 42 de prata, e ri de quem pede (prazo: Dia 316; calar vale \"dizer não\")",
+   "texto": "[cx0004] Martim pede um duelo a primeiro sangue em Várzea Brava, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 330; calar vale \"recuso (ele lembra)\")",
    "opcoes": {
-    "a": "aceitar, por 10 de prata (no Dia 313, 38% na conversa, 74% pelo medo)",
-    "b": "aceitar sem cobrar: Onofre não esquece",
-    "c": "dizer não"
+    "a": "aceito, por 5 de prata de cada lado",
+    "b": "recuso (ele lembra)"
    },
-   "caixa": "cx0002"
+   "caixa": "cx0004"
   },
   {
    "n": 2,
-   "texto": "O martelo está rubro na bigorna: os quatro dados deram 136 (Incomum pede 120), e ele nasce Incomum com 1 efeito. Como fecha?",
+   "texto": "[cx0003] Afonso pede um elmo de malha, Comum ou melhor: uma proteção para Hugo, que sai pela estrada; o recado veio de Pedra Verde, e a entrega é lá (prazo: Dia 324; calar vale \"diz não\")",
    "opcoes": {
-    "a": "fechar com o Poupa-Ferro: a obra que leva 3 ou mais de metal gasta 1 a menos",
-    "b": "fechar com o Prumo: as próximas peças saem um pouco mais vezes com efeito",
-    "c": "fechar com a Afinada: +1 na soma de toda obra, além do que o martelo já soma",
-    "d": "a Última Martelada antes de fechar: segue Incomum, mas em média fica com 0,6 efeito em vez de 1, e custa 2 de cansaço"
-   }
+    "a": "aceita, por 5 de prata: entrega até o Dia 338",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 338",
+    "c": "diz não"
+   },
+   "caixa": "cx0003"
   },
   {
    "n": 3,
-   "texto": "E depois do martelo? (você tem 3 de prata, 4 de metal Comum e 2 de madeira Comum)",
+   "texto": "O elmo saiu com 2 efeitos por escolher. Quais?",
    "opcoes": {
-    "a": "bancada e prata: forjar o malho Comum para vender (100%, uns 19 de prata) e uns dias de jornal (6 de prata por dia)",
-    "b": "a estrada: Ermida Verde, atrás do que restou do mestre Urka: 4 blocos, por Ponte da Cruz, com assalto às vezes, sozinho e quase sem prata",
-    "c": "a corça da Felícia na Charneca dos Sinos: 8 de prata, prazo Dia 322; contra uma, de dia, você a derruba em 91 de 100 e morre em 2",
-    "d": "primeiro a bancada por uns 6 dias, juntar prata e um elmo, e só então a estrada para Ermida Verde"
+    "a": "Temível e Robusta: quem começa a luta contra você testa a coragem, e você ganha 1 de fôlego máximo e +3 contra ser derrubado (os dois que mais ajudam na sua conta de hoje)",
+    "b": "Temível e Devolve: o teste de coragem, e 10% do dano que você leva de perto volta em quem bateu",
+    "c": "Couraça e Robusta: 5% menos dano dos golpes, e o fôlego e a firmeza a mais"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "O malho novo também saiu com 2 efeitos; o seu de casa não tem nenhum. A loja paga 19 de prata por um deles. O que faz?",
+   "opcoes": {
+    "a": "fica com o novo, com Gume (+10% de dano) e Caçadora contra gente (mais 10% contra salteadores), e vende o velho",
+    "b": "fica com o novo, com Gume e Segundo Golpe (um golpe de graça por luta, serve contra tudo), e vende o velho",
+    "c": "vende o novo e fica com o Malho de Ferroem, que você trouxe de casa"
+   }
+  },
+  {
+   "n": 5,
+   "texto": "Pontos parados antes da estrada: 2 livres e 2 do malho; resta 1 vaga de habilidade",
+   "opcoes": {
+    "a": "o Empurrão (2 pontos, ocupa a vaga: o golpe que fere joga o inimigo 2 casas para trás e bate mais forte) e a Batida Firme (1 ponto: +1 de acerto); sobra 1",
+    "b": "a Guarda de Bigorna (1 ponto, ocupa a vaga: +2 de Defesa, −1 de acerto, quando você quiser) e a Batida Firme (1 ponto); sobram 2",
+    "c": "só a Batida Firme (1 ponto) e guarda a vaga"
    }
   }
  ],

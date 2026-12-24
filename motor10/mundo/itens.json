@@ -1,5 +1,5 @@
 {
- "seq": 1147,
+ "seq": 1157,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -7558,7 +7558,7 @@
    "onde": null,
    "familia": "arco",
    "id": "i0419",
-   "uso": "arma"
+   "uso": null
   },
   "i0420": {
    "tipo": "arma",
@@ -10227,7 +10227,7 @@
    "onde": null,
    "familia": "arco",
    "id": "i0560",
-   "uso": "arma"
+   "uso": null
   },
   "i0561": {
    "tipo": "armadura",
@@ -15396,17 +15396,19 @@
    "sob_medida": null,
    "historia": [
     "Dia 94: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 98: Ferord vendeu à loja de Várzea Brava, por 108 de prata"
+    "Dia 98: Ferord vendeu à loja de Várzea Brava, por 108 de prata",
+    "Dia 316: Brites comprou em Várzea Brava, por 240 de prata",
+    "Dia 320: Brites matou a sós um javali no Brejo do Ferro"
    ],
-   "dono": null,
-   "onde": "varzea_brava",
+   "dono": "brites",
+   "onde": null,
    "familia": "besta",
    "feito_por": "eu",
    "dia": 94,
    "teto_efeitos": 4,
    "efeitos_livres": 1,
    "id": "i0786",
-   "uso": null
+   "uso": "arma"
   },
   "i0787": {
    "tipo": "arma",
@@ -15825,17 +15827,18 @@
    "sob_medida": null,
    "historia": [
     "Dia 106: Ferord forjou em Ribeira da Névoa (a soma: 77; a obra era de matéria Incomum); faltaram 3 para a Rara (80): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher",
-    "Dia 107: Ferord vendeu à loja de Ribeira da Névoa, por 51 de prata"
+    "Dia 107: Ferord vendeu à loja de Ribeira da Névoa, por 51 de prata",
+    "Dia 316: Veseleu comprou em Ribeira da Névoa, por 180 de prata"
    ],
-   "dono": null,
-   "onde": "ribeira_da_nevoa",
+   "dono": "veseleu",
+   "onde": null,
    "familia": "arco",
    "feito_por": "eu",
    "dia": 106,
    "teto_efeitos": 4,
    "efeitos_livres": 3,
    "id": "i0807",
-   "uso": null
+   "uso": "arma"
   },
   "i0808": {
    "tipo": "armadura",
@@ -18282,7 +18285,7 @@
    "onde": null,
    "familia": "machado",
    "id": "i0918",
-   "uso": "arma"
+   "uso": null
   },
   "i0919": {
    "tipo": "armadura",
@@ -19615,7 +19618,7 @@
    "dia": 229,
    "teto_efeitos": 4,
    "id": "i0976",
-   "uso": null
+   "uso": "arma"
   },
   "i0977": {
    "tipo": "arma",
@@ -20904,7 +20907,7 @@
    "dia": 272,
    "teto_efeitos": 2,
    "id": "i1029",
-   "uso": null
+   "uso": "veste"
   },
   "i1030": {
    "tipo": "armadura",
@@ -23235,111 +23238,277 @@
    ],
    "id": "i1147",
    "uso": "veste"
-  }
- },
- "oseq": 61,
- "obras": {
-  "o0061": {
-   "quem": "eu_3",
-   "lugar": "varzea_brava",
-   "tipo": "forjar",
+  },
+  "i1148": {
+   "tipo": "ferramenta",
    "oficio": "forja",
-   "peca": {
-    "tipo": "ferramenta",
-    "cat": 1,
-    "nome": "martelo de forja Incomum",
-    "oficio": "forja",
-    "forma": "martelo"
-   },
+   "forma": "martelo",
    "cat": 1,
-   "blocos": 3,
-   "pede": 3,
-   "materia": {
+   "nome": "martelo de forja Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "afinada"
+    }
+   ],
+   "historia": [
+    "Dia 315: Ferroem forjou em Várzea Brava (a soma: 136; a obra era de matéria Incomum); a Incomum é o teto desta obra (a régua para em 2): faltaram 24 para a Rara (160) (com o prumo 1, contam 23): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher, e 1 cheio (o número da categoria de cima num efeito de número, com a têmpera)",
+    "Dia 315: Ferroem deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (1 cheio se perde: não há mais efeito de número onde cair)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "feito_por": "eu_3",
+   "dia": 315,
+   "teto_efeitos": 4,
+   "obra_levou": {
     "metal:1": 2,
     "madeira:1": 1
    },
-   "nucleo": null,
-   "quarto": "acaso",
-   "id": "o0061",
+   "id": "i1148",
+   "uso": null
+  },
+  "i1149": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Elmo de Ferroem",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 315: Ferroem forjou em Várzea Brava (a soma: 113; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 7 para a Incomum (120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_3",
    "dia": 315,
-   "dados": {
-    "n": 1,
-    "dia": 315,
-    "bloco": 4,
-    "quem": "eu_3",
-    "o_que": "forjar martelo de forja Incomum",
-    "atributo": "obra",
-    "dados": [
-     [
-      12
-     ],
-     [
-      13
-     ],
-     [
-      13
-     ],
-     [
-      5
-     ]
-    ],
-    "bonus": 0,
-    "pena": 0,
-    "mais": 93,
-    "total": 136,
-    "contra": 120,
-    "passou": true,
-    "oculto": false,
-    "partes": [
-     {
-      "parte": "materia",
-      "nome": "MATÉRIA",
-      "dado": [
-       12
-      ],
-      "mais": 38,
-      "soma": 50
-     },
-     {
-      "parte": "processo",
-      "nome": "PROCESSO",
-      "dado": [
-       13
-      ],
-      "mais": 26,
-      "soma": 39
-     },
-     {
-      "parte": "tecnica",
-      "nome": "TÉCNICA",
-      "dado": [
-       13
-      ],
-      "mais": 19,
-      "soma": 32
-     },
-     {
-      "parte": "acaso",
-      "nome": "ACASO",
-      "dado": [
-       5
-      ],
-      "mais": 10,
-      "soma": 15
-     }
-    ]
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "obra_levou": {
+    "metal:0": 1
    },
-   "rubra": {
-    "teto": 1,
-    "fc": null,
-    "fx": {
-     "prumo": 1,
-     "tempera": 0,
-     "remendo": 0,
-     "de": {}
+   "id": "i1149",
+   "uso": "veste"
+  },
+  "i1150": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
     },
-    "em": 1888
-   }
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 316: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 316: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1150",
+   "uso": null
+  },
+  "i1151": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 316: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 316: Tomé deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1151",
+   "uso": null
+  },
+  "i1152": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1152",
+   "uso": null
+  },
+  "i1153": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 316: Jorarado deu à peça o efeito: Gume: dano a mais: +10% (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 316: Jorarado deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1153",
+   "uso": null
+  },
+  "i1154": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1154",
+   "uso": null
+  },
+  "i1155": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1155",
+   "uso": null
+  },
+  "i1156": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 316: Eulália deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 316: Eulália deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1156",
+   "uso": null
+  },
+  "i1157": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "malho Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 316: Ferroem forjou em Várzea Brava (a soma: 125; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 120): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "malho",
+   "feito_por": "eu_3",
+   "dia": 316,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "obra_levou": {
+    "metal:0": 4,
+    "madeira:0": 1
+   },
+   "id": "i1157",
+   "uso": null
   }
- }
+ },
+ "oseq": 63,
+ "obras": {}
 }
