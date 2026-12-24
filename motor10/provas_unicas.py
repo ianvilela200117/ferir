@@ -414,7 +414,7 @@ DOM_GENTE = ('cura', 'fala', 'preço', 'manha', 'estudo', 'magia')
 def _mundo_gente(s=1):
     """o mundo gerado e o personagem nele, uma vez por prova; cada caso leva a sua cópia"""
     import gera, cria
-    if s not in _GENTE: E, _ = quieto(gera.mundo, s); quieto(cria.nasce, E, 'humano', 0, 'fio', 'Tino'); _GENTE[s] = E
+    if s not in _GENTE: E, _ = quieto(gera.mundo, s); quieto(cria.nasce, E, 'humano', 0, 'fio', 'Tino da Prova'); _GENTE[s] = E
     E = copy.deepcopy(_GENTE[s]); E['mundo']['cronica'] = CRONICA_GENTE; return E
 
 
