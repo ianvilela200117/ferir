@@ -1,10 +1,10 @@
 {
- "n": 102,
+ "n": 103,
  "aberto": {
-  "dia": 338,
+  "dia": 340,
   "bloco": 4
  },
- "evento0": 27335,
+ "evento0": 27479,
  "dados": [],
  "lutas": [],
  "perguntas": [
@@ -20,10 +20,10 @@
   },
   {
    "n": 2,
-   "texto": "De Ermida Verde, para onde? (12 de prata; Dia 338, entardecer)",
+   "texto": "O malho Raro (4 de metal Raro e 1 de madeira Rara): por onde começa? Inês, de Castro Branco, a 2 dias de estrada, tira o metal por 36 de prata ao dia, perto de 1 por dia; a madeira custa perto de 120 em Ribeira da Névoa; tudo, uns 265 de prata (14 hoje)",
    "opcoes": {
-    "a": "volta a Várzea Brava, 4 blocos: oficina para o malho Incomum (faltam uns 52 de prata) e as lições de amparo com Constança, 3 de prata o bloco",
-    "b": "antes, colhe 5 de madeira para Magrok, por 15 de prata: uns 7 blocos no Bosque do Urso, 99% de achar por bloco, 3% por bloco de aparecer bicho (há lobo, urso e pantera)"
+    "a": "primeiro a mão da forja: 48 blocos até Treinado, 3 por dia na oficina (2 pagos), uns 16 dias, juntando prata; a chance de sair Raro vai de 51% para 74%",
+    "b": "primeiro um elmo Raro: pede só 1 de metal Raro (uns 36 a 72 de prata), 51% de sair Raro; saindo, abre o escrito de Urka; o malho Raro fica para depois"
    }
   }
  ],

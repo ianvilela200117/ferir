@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 150,
-  "noticia": 317,
+  "missao": 151,
+  "noticia": 318,
   "caixa": 6
  },
  "frentes": {
@@ -5428,7 +5428,7 @@
    "paga": 15,
    "prazo": 351,
    "frente": null,
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "nynena",
    "desde": 337,
    "cat": 0,
@@ -5452,6 +5452,25 @@
    "ermo": "charneca_dos_sinos",
    "porque": "é para um chá que não pode esperar",
    "colhe": true
+  },
+  "m0151": {
+   "onde": "pedra_velha",
+   "prazo": 351,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 339,
+   "perto": true,
+   "para": "eu_3",
+   "de": "eloi",
+   "com": "nora",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um sino sem badalo",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "Nora tem o sino, e o badalo ficou lá"
   }
  },
  "noticias": {
@@ -11338,6 +11357,26 @@
     "varzea_da_nevoa": [
      338,
      1
+    ],
+    "coval_do_vento": [
+     339,
+     2
+    ],
+    "penha_das_rosas": [
+     339,
+     2
+    ],
+    "castro_real": [
+     339,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     340,
+     3
+    ],
+    "castro_branco": [
+     340,
+     3
     ]
    },
    "janela": false
@@ -11370,6 +11409,34 @@
     "coval_do_vento": [
      338,
      1
+    ],
+    "pedra_velha": [
+     339,
+     2
+    ],
+    "castro_do_sal": [
+     339,
+     2
+    ],
+    "vale_do_corvo": [
+     339,
+     2
+    ],
+    "penha_das_rosas": [
+     339,
+     2
+    ],
+    "souto_negro": [
+     340,
+     3
+    ],
+    "varzea_brava": [
+     340,
+     3
+    ],
+    "pedra_verde": [
+     340,
+     3
     ]
    },
    "janela": false
@@ -11398,6 +11465,46 @@
     "pedra_verde": [
      338,
      1
+    ],
+    "souto_negro": [
+     339,
+     2
+    ],
+    "varzea_brava": [
+     339,
+     2
+    ],
+    "castro_branco": [
+     339,
+     2
+    ],
+    "castro_real": [
+     339,
+     2
+    ],
+    "ponte_da_cruz": [
+     339,
+     2
+    ],
+    "ribeira_do_lobo": [
+     339,
+     2
+    ],
+    "varzea_da_nevoa": [
+     340,
+     3
+    ],
+    "coval_do_vento": [
+     340,
+     3
+    ],
+    "ermida_verde": [
+     340,
+     3
+    ],
+    "pinhal_do_ferro": [
+     340,
+     3
     ]
    },
    "janela": false
@@ -11430,6 +11537,34 @@
     "pedra_verde": [
      338,
      1
+    ],
+    "ermida_verde": [
+     339,
+     2
+    ],
+    "castro_do_sal": [
+     339,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     339,
+     2
+    ],
+    "ribeira_do_lobo": [
+     339,
+     2
+    ],
+    "castro_branco": [
+     340,
+     3
+    ],
+    "castro_real": [
+     340,
+     3
+    ],
+    "pinhal_do_ferro": [
+     340,
+     3
     ]
    },
    "janela": false
@@ -11450,6 +11585,22 @@
     "ribeira_do_lobo": [
      338,
      1
+    ],
+    "pedra_verde": [
+     339,
+     2
+    ],
+    "ponte_da_cruz": [
+     340,
+     3
+    ],
+    "varzea_brava": [
+     340,
+     3
+    ],
+    "castro_do_sal": [
+     340,
+     3
     ]
    },
    "janela": false
@@ -11551,6 +11702,34 @@
     "pedra_verde": [
      338,
      1
+    ],
+    "ponte_da_cruz": [
+     339,
+     2
+    ],
+    "varzea_brava": [
+     339,
+     2
+    ],
+    "castro_do_sal": [
+     339,
+     2
+    ],
+    "ermida_verde": [
+     340,
+     3
+    ],
+    "souto_negro": [
+     340,
+     3
+    ],
+    "pedra_velha": [
+     340,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     340,
+     3
     ]
    },
    "janela": false
@@ -11568,6 +11747,22 @@
     "ermida_verde": [
      338,
      0
+    ],
+    "ponte_da_cruz": [
+     339,
+     1
+    ],
+    "pedra_verde": [
+     340,
+     2
+    ],
+    "varzea_brava": [
+     340,
+     2
+    ],
+    "souto_negro": [
+     340,
+     2
     ]
    },
    "janela": false
@@ -11584,6 +11779,54 @@
     "ermida_verde": [
      338,
      0
+    ],
+    "ponte_da_cruz": [
+     339,
+     1
+    ],
+    "pedra_verde": [
+     340,
+     2
+    ],
+    "varzea_brava": [
+     340,
+     2
+    ],
+    "souto_negro": [
+     340,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00318": {
+   "dia": 339,
+   "onde": "ponte_da_cruz",
+   "texto": "Nynena cumpriu a missão de Ponte da Cruz: matar 3 javalis nas Capoeiras de Ponte da Cruz",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     339,
+     0
+    ],
+    "ermida_verde": [
+     340,
+     1
+    ],
+    "pedra_verde": [
+     340,
+     1
+    ],
+    "varzea_brava": [
+     340,
+     1
+    ],
+    "souto_negro": [
+     340,
+     1
     ]
    },
    "janela": false

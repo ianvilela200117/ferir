@@ -1,24 +1,26 @@
-# RETOMAR · depois do turno 101
+# RETOMAR · depois do turno 102
 
-**Agora:** Dia 338, entardecer (16h) · inverno · Ferroem em Ermida Verde · PV 161/161 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1 · 12 de prata
+**Agora:** Dia 340, entardecer (16h) · inverno · Ferroem em Várzea Brava · PV 161/161 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 14 de prata
 
-**O que houve no turno 101:** Ferroem foi a Ermida Verde por Ponte da Cruz e achou o que restou de Urka: o Martelo do Lobo está com Nynena, em Várzea da Névoa, e só quem forja uma peça Rara lê o que o mestre deixou escrito; treinou 2 blocos de malho. Falta cumprir: o amparo com Constança e o malho Incomum (2 de metal e 1 de madeira).
+**O que houve no turno 102:** Ferroem voltou a Várzea Brava, serviu na oficina (forja 102 de 150) e começou o amparo com Constança (1 de 5 blocos); um estranho anda perguntando onde ele dorme. O jogador quer: contratar quem tire a matéria do malho Raro e subir a mão da forja até Treinado. Falta cumprir: o amparo (4 blocos) e o malho Incomum (2 de metal e 1 de madeira; depois se vende).
 
-**Respondido:** As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15) → vai já a Ermida Verde (Urka); treina o malho por lá; o amparo com Constança, na volta
+**Respondido:** De Ermida Verde, para onde? (12 de prata; Dia 338, entardecer) → volta a Várzea Brava, 4 blocos: oficina para o malho Incomum (faltam uns 52 de prata) e as lições de amparo com Constança, 3 de prata o bloco
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 337, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem come da própria carga · Ferroem paga a cama · Ferroem dorme (na cama)
-- Dia 337, alvorada: Ferroem sai de Várzea Brava pela estrada de Várzea Brava a Ponte da Cruz
-- Dia 337, tarde: Ferroem chega a Ponte da Cruz
-- Dia 337, tarde: Ferroem sai de Ponte da Cruz pela estrada de Ponte da Cruz a Ermida Verde
-- Dia 337, noite: Ferroem chega a Ermida Verde
-- Dia 338, a rotina: Ferroem dorme (na cama)
-- Dia 338, alvorada: Ferroem procura o que o sangue deixou em Ermida Verde
-- Dia 338, manhã a tarde: Ferroem treina com malho (× 2)
+- Dia 338, a rotina: Ferroem come em Ermida Verde · Ferroem dorme (na cama)
+- Dia 338, noite: Ferroem treina com malho
+- Dia 339, a rotina: Ferroem descansa · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama)
+- Dia 339, alvorada: Ferroem sai de Ermida Verde pela estrada de Ponte da Cruz a Ermida Verde
+- Dia 339, tarde: Ferroem chega a Ponte da Cruz
+- Dia 339, tarde: Ferroem sai de Ponte da Cruz pela estrada de Várzea Brava a Ponte da Cruz
+- Dia 339, noite: Ferroem chega a Várzea Brava
+- Dia 340, a rotina: Ferroem dorme (na cama)
+- Dia 340, alvorada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 2)
+- Dia 340, tarde: Ferroem estuda amparo com Constança
 
 ## PERGUNTAS ABERTAS
 1. [cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale "dizer não")  **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não
-2. De Ermida Verde, para onde? (12 de prata; Dia 338, entardecer)  **a)** volta a Várzea Brava, 4 blocos: oficina para o malho Incomum (faltam uns 52 de prata) e as lições de amparo com Constança, 3 de prata o bloco · **b)** antes, colhe 5 de madeira para Magrok, por 15 de prata: uns 7 blocos no Bosque do Urso, 99% de achar por bloco, 3% por bloco de aparecer bicho (há lobo, urso e pantera)
+2. O malho Raro (4 de metal Raro e 1 de madeira Rara): por onde começa? Inês, de Castro Branco, a 2 dias de estrada, tira o metal por 36 de prata ao dia, perto de 1 por dia; a madeira custa perto de 120 em Ribeira da Névoa; tudo, uns 265 de prata (14 hoje)  **a)** primeiro a mão da forja: 48 blocos até Treinado, 3 por dia na oficina (2 pagos), uns 16 dias, juntando prata; a chance de sair Raro vai de 51% para 74% · **b)** primeiro um elmo Raro: pede só 1 de metal Raro (uns 36 a 72 de prata), 51% de sair Raro; saindo, abre o escrito de Urka; o malho Raro fica para depois
 
 ## SÓ O MESTRE
-- o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: As tardes livres até o malho ficar pronto: o que Ferroem faz? (14 de prata, 2 dos 4 metais comprados; faltam uns 50 de prata: uns 9 dias de oficina, ou uns 6 mais a viagem se levar Jorelada por 15)  a) treina o malho, de graça (44 blocos hoje; Treinado aos 150) · b) estuda amparo com Constança, 3 de prata o bloco (atrasa o malho) · c) descansa
+- nada oculto neste turno.

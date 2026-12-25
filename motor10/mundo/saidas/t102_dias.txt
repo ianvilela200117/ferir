@@ -1,0 +1,52 @@
+$ turno.py responde 2a
+2a: De Ermida Verde, para onde? (12 de prata; Dia 338, entardecer) → volta a Várzea Brava, 4 blocos: oficina para o malho Incomum (faltam uns 52 de prata) e as lições de amparo com Constança, 3 de prata o bloco
+Ficam abertas: 1.
+
+$ ato.py comer
+Ferroem come (fome 0; 11 de prata)
+Dia 338, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1 · 11 de prata · céu: limpo
+
+$ ato.py dormir 1
+Ferroem dorme 1 bloco na cama (a cama já estava paga)
+Dia 338, noite (20h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 2) · 11 de prata · céu: limpo
+
+$ ato.py treinar 1 malho
+Ferroem treina 1 bloco com malho
+Dia 339, madrugada (0h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 4) · fôlego máximo −1 · 11 de prata · céu: limpo
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 339, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 3) · fôlego máximo −1 · 11 de prata · céu: limpo, a neblina desce amanhã na alvorada
+
+$ caixa.py ver
+- cx0006 · Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só · prazo: Dia 340 (amanhã) · **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não · calar: c · (dá para fazer até o Dia 345)
+
+$ viagem.py ir ponte_da_cruz
+Ferroem chegou a Ponte da Cruz (Dia 339, tarde (12h) · inverno · céu: limpo, a neblina desce na alvorada).
+
+$ viagem.py ir varzea_brava
+No caminho: Ferroem está com sono.
+Ferroem chegou a Várzea Brava (Dia 339, noite (20h) · inverno · céu: limpo, venta de manhã).
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 11 de prata)
+Dia 339, noite (20h) · inverno · PV 161/161 · sem fome (fome 0) · com sono (sono 6) · com forças (cansaço 7) · pena −2 em todo teste · fôlego máximo −2 · 11 de prata · céu: limpo, venta de manhã
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 340, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 11 de prata · céu: limpo, venta de manhã
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 340, tarde (12h) · inverno · PV 161/161 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 5) · fôlego máximo −1 · 17 de prata · céu: vento forte, acalma à noite
+
+$ caixa.py ver
+- cx0006 · Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só · prazo: Dia 340 (HOJE) · **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não · calar: c · (dá para fazer até o Dia 345)
+
+$ magia_mundo.py estudar amparo com=constanca blocos=1
+Ferroem estuda amparo 1 bloco (pagou 3 de prata): 1 de 5 blocos.
+Dia 340, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 14 de prata · céu: vento forte, acalma à noite
+
+$ caixa.py ver
+- cx0006 · Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só · prazo: Dia 340 (HOJE) · **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Jorelada não esquece · **c)** dizer não · calar: c · (dá para fazer até o Dia 345)
+
