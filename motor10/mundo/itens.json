@@ -1,5 +1,5 @@
 {
- "seq": 1273,
+ "seq": 1281,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -9991,7 +9991,7 @@
    "onde": null,
    "familia": "espada",
    "id": "i0546",
-   "uso": "arma"
+   "uso": null
   },
   "i0547": {
    "tipo": "armadura",
@@ -26476,10 +26476,11 @@
    "historia": [
     "Dia 411: Ferroem forjou em Vale do Corvo (a soma: 182; a obra era de matéria Rara); a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 411: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
-    "Dia 411: Ferroem vendeu à loja de Vale do Corvo, por 419 de prata"
+    "Dia 411: Ferroem vendeu à loja de Vale do Corvo, por 419 de prata",
+    "Dia 421: Braggok comprou em Vale do Corvo, por 1080 de prata"
    ],
-   "dono": null,
-   "onde": "vale_do_corvo",
+   "dono": "braggok",
+   "onde": null,
    "familia": "maça",
    "feito_por": "eu_3",
    "dia": 411,
@@ -26489,7 +26490,7 @@
     "metal:2": 2
    },
    "id": "i1266",
-   "uso": null
+   "uso": "arma"
   },
   "i1267": {
    "tipo": "armadura",
@@ -26678,8 +26679,217 @@
    "feito_por": "valora",
    "id": "i1273",
    "uso": null
+  },
+  "i1274": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "maça Rara",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 419: Ferroem forjou em Vale do Corvo (a soma: 165; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 39 para a Épica (204) (com o prumo 1, contam 38): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 422: Ferroem vendeu à loja de Várzea da Névoa, por 419 de prata"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "feito_por": "eu_3",
+   "dia": 419,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:1": 2
+   },
+   "id": "i1274",
+   "uso": null
+  },
+  "i1275": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 421: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 421: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1275",
+   "uso": null
+  },
+  "i1276": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1276",
+   "uso": null
+  },
+  "i1277": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1277",
+   "uso": null
+  },
+  "i1278": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "certeira",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 421: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)",
+    "Dia 421: o fogo deu à peça o efeito: Certeira: acerto: +2 (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1278",
+   "uso": null
+  },
+  "i1279": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1279",
+   "uso": null
+  },
+  "i1280": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "cacadora",
+     "contra": "bicho"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 421: o fogo deu à peça o efeito: Gume: dano a mais: +10% (no sorteio)",
+    "Dia 421: o fogo deu à peça o efeito: Caçadora: dano a mais contra o bicho: +10% (soma com o Gume) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1280",
+   "uso": null
+  },
+  "i1281": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "maça Rara",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 421: Ferroem forjou em Vale do Corvo (a soma: 176; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 28 para a Épica (204) (com o prumo 2, contam 25): 1 da faixa, 0 dos 20, 1 a menos pelo dado que abriu em 1 = 0: nenhum efeito",
+    "Dia 424: Ferroem vendeu à loja de Ribeira da Névoa, por 471 de prata"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "maça",
+   "feito_por": "eu_3",
+   "dia": 421,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:1": 2
+   },
+   "id": "i1281",
+   "uso": null
   }
  },
- "oseq": 79,
+ "oseq": 81,
  "obras": {}
 }

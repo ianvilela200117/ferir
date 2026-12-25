@@ -1,0 +1,42 @@
+**Várzea da Névoa** · 1.350 de povo · a loja tem 3.839 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 3% a menos
+
+| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
+| --- | --- | --- | --- | --- | --- |
+| comida | 30.734 | 1,62 (× 1,62) | 10 por 18 | 9 por 10 | 1 |
+| lenha | 8.822 | 1,07 (× 1,07) | 10 por 12 | 6 por 10 |  |
+| carvão | 836 | 1,97 (× 0,98) | 10 por 22 | 11 por 10 |  |
+| sal | 841 | 2,94 (× 0,98) | 10 por 33 | 17 por 10 |  |
+| pano | 421 | 4,90 (× 0,98) | 1 por 6 | 2 por 1 |  |
+| remédio | 256 | 7,12 (× 0,89) | 1 por 8 | 4 por 1 |  |
+| ferramenta | 209 | 11,81 (× 0,98) | 1 por 14 | 6 por 1 |  |
+| metal Comum | 379 | 3,10 (× 1,03) | 10 por 35 | 17 por 10 | 8 |
+| couro Comum | 447 | 1,90 (× 0,95) | 10 por 22 | 11 por 10 | 7 |
+| osso Comum | 210 | 0,98 (× 0,98) | 10 por 11 | 5 por 10 |  |
+| madeira Comum | 837 | 1,97 (× 0,98) | 10 por 22 | 11 por 10 | 1 |
+| erva Comum | 419 | 1,97 (× 0,98) | 10 por 22 | 11 por 10 |  |
+| metal Incomum | 67 | 18,07 (× 1,00) | 1 por 20 | 10 por 1 |  |
+| couro Incomum | 65 | 12,23 (× 1,02) | 1 por 14 | 7 por 1 |  |
+| osso Incomum | 32 | 6,16 (× 1,03) | 1 por 7 | 3 por 1 |  |
+| madeira Incomum | 139 | 11,83 (× 0,99) | 1 por 14 | 6 por 1 |  |
+| erva Incomum | 73 | 11,54 (× 0,96) | 1 por 13 | 6 por 1 |  |
+| água benta | 15 | 3,49 (× 1,16) | 10 por 49 | 17 por 10 |  |
+| tocha | 420 | 0,98 (× 0,98) | 10 por 11 | 5 por 10 |  |
+
+**A feira rara** (pouca; cada uma encarece a seguinte, e volta em semanas): metal Raro 4, a 213 (paga 99; você leva 2) · couro Raro 7, a 105 (paga 51) · osso Raro 5, a 45 (paga 21) · madeira Rara 3, a 238 (paga 106) · erva Rara 3, a 169 (paga 75)
+
+**As poções, os óleos, os frascos e as pedras** (quantos há, o preço de um, e o que a loja paga): **Comum:** poção de cura 25, a 7 (3); antídoto 11, a 6 (2); frasco de fogo 3, a 9 (3); pedra de bênção 3, a 8 (3); pedra de escudo 8, a 6 (2); pedra de medo 7, a 5 (2); pedra de prender 4, a 7 (2); pedra de seta 3, a 11 (4); poção de Mana 12, a 6 (2); poção de cinza 3, a 7 (2); poção de coruja, frasco de visgo 4, a 6 (2); poção de fôlego 4, a 8 (3); poção de guarda, de fúria 1, a 10 (2); poção de quebra-maldição 6, a 6 (2); poção de sapo, frasco de ácido, de fumo 2, a 9 (3); poção de vigília 5, a 7 (2); óleo de brasa 6, a 5 (2); óleo de fera 7, a 6 (2) · **Incomum:** poção de cinza 5, a 19 (8); e mais 19 acima da sua bolsa, de 23 a 83. A conta de qualquer um: `mercado.py preco fogo:0 3`
+
+**A prateleira** (o preço de tabela, menos o desgaste):
+- novas, a 8 de prata cada (Comum): i0082 elmo de couro · i0084 elmo de malha
+- novas, a 10 de prata cada (Comum): i0075, i0757, i0765 adaga (e mais 6) · i0095, i0096 amuleto · i0108, i0109 gazua
+- novas, a 30 de prata cada (Comum): i0076, i0706, i0736 espada (e mais 8) · i0077, i0695, i0724 maça (e mais 8) · i0078, i0664, i0672 machado (e mais 7) · i0079, i0950, i0997 lança (e mais 4) · i0080 arco · i0081, i0665, i0673 armadura de couro (e mais 58) · i0083 armadura de malha · i0085 escudo · i0097 varinha · i0098 símbolo · i0099 Cartilha do arcano · i0101 talismã · i0105 Breviário da fé · i0106 Folhas do verde · e mais 2 feitios
+- novas, a 50 de prata cada (Comum): i0100 cajado
+- novas, a 45 de prata cada (Incomum): i0094 elmo de malha
+- novas, a 60 de prata cada (Incomum): i0102 amuleto · i0110 gazua
+- novas, a 180 de prata cada (Incomum): i0086 espada · i0087 lança · i0088 armadura de couro · i0089 escudo · i0090 machado · i0091 arco · i0093 armadura de malha · i0103 varinha · i0104 símbolo · i0107 Tratado do fogo
+- novas, a 300 de prata cada (Incomum): i0092 montante
+
+**O balcão** (a loja comprando peça sua: 40% do valor, 20% a menos por igual que ela já tem): livre, paga o preço inteiro pela primeira; cada peça vendida tira 30% da seguinte, seja qual for (a obra nova, de autor vivo, pesa mais: a Incomum por 2, a Rara por 4; a achada ou tomada, por 1), e um lugar se desocupa a cada 8 dias.
+**As suas peças** (o que a loja paga hoje por uma; a que está em uso não se vende sem guardar): i1147 Couro de Ferroem (Comum, 5/10) EM USO: 0 · i1149 Elmo de Ferroem (Comum, 10/10): 1 · i1157 malho Comum (10/10): 19 · i1167 elmo de malha Comum (10/10): 1 · i1169 elmo de malha Incomum (20/20) EM USO: 11 · i1206 malho Raro (26/30) EM USO: 642 · i1274 maça Rara (30/30): 419 · i1281 maça Rara (30/30): 419
+
+Negociar não gasta bloco (`python3 mercado.py ...`): `comprar BEM N` · `vender BEM N|tudo` · `vender tudo` (a cesta: um troco só) · `comprar ITEM` · `vender ITEM` · `preco BEM N` (só olha)

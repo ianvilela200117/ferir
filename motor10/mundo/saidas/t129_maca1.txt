@@ -1,0 +1,12 @@
+Ferroem trabalha 1 bloco na obra o0080, maça Incomum: 7 de 7
+#1 Ferroem, forjar maça Incomum: quatro partes, um dado em cada
+  MATÉRIA   10 (e 1: o capricho fica com o melhor) +42 = 52: firme
+  PROCESSO  13 +30 = 43: firme
+  TÉCNICA   14 +33 = 47: boa
+  PACIÊNCIA 3 +20 = 23: fraca
+  TOTAL     52 + 43 + 47 + 23 = 165
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 1 (da classe)
+Ferroem forja maça Rara: soma 165, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 39 para a Épica (204) (com o prumo 1, contam 38): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete. Entrou no Livro de Itens: i1274
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha; a Têmpera Certa: 1 cheio (só no teto); se a obra se perder, um quarto da matéria volta)
++20 de experiência (30 de 100)
+Dia 419, tarde (12h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 26 de prata · céu: limpo, venta amanhã de manhã
