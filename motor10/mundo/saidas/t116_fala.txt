@@ -1,0 +1,5 @@
+O PEDIDO (grande, jeito manso): 2d20 + 2d6+1d3 +8 de Vontade, −3 de Carisma, +3 da opinião de Danano, contra 35 (25 + 6 por degrau + 2 da Vontade de Danano, −4 do jeito manso)
+  a chance: passa 65% (bem 40%, com um preço 25%) · não 35% · nunca ofende (manso)
+#1 Ferroem, pede a Danano: acreditar que as lembranças de Ferord e de Fenrir acordaram em Ferroem na Noite da Maré (grande, manso): 9 e 9, 2d6+1d3 (3+2+2), +8 de Vontade = 33 contra 35: FALHA
+  não ganha.
+Dia 378, alvorada (4h) · primavera · PV 162/162 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 43 de prata · céu: neblina, abre de manhã

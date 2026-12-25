@@ -1,5 +1,5 @@
 {
- "seq": 1223,
+ "seq": 1231,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -13562,7 +13562,8 @@
     "Dia 157: Ferord deu o martelo de forja a Filipa, para a forja da casa",
     "Dia 183: ficou com o corpo de Filipa em Castro Branco",
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
-    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (de Ferord; Berareu disse que é de Ferroem)"
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (de Ferord; Berareu disse que é de Ferroem)",
+    "Dia 378: Ferroem fica com ele, para se lembrar das vezes que morreu com ele"
    ],
    "dono": "eu_3",
    "onde": null,
@@ -20513,9 +20514,10 @@
     "Dia 259: Fenrir forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80) (com o prumo 4, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; REFORÇADA: era martelo de forja Comum (i0928, Comum)",
     "Dia 261: Fenrir deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2)",
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
-    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))",
+    "Dia 378: Ferroem o devolveu a Danano, em Castro Real"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 259,
@@ -25323,6 +25325,214 @@
     "pernas"
    ],
    "id": "i1223",
+   "uso": null
+  },
+  "i1224": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 379: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 379: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1224",
+   "uso": null
+  },
+  "i1225": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "perfura",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 379: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 379: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,8 (nunca abaixo de um terço) (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1225",
+   "uso": null
+  },
+  "i1226": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1226",
+   "uso": null
+  },
+  "i1227": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1227",
+   "uso": null
+  },
+  "i1228": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 379: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 379: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1228",
+   "uso": null
+  },
+  "i1229": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1229",
+   "uso": null
+  },
+  "i1230": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 379: o fogo deu à peça o efeito: Gume: dano a mais: +10% (no sorteio)",
+    "Dia 379: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1230",
+   "uso": null
+  },
+  "i1231": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 379: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1231",
    "uso": null
   }
  },

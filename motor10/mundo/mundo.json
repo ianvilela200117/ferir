@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 189,
-  "noticia": 367,
+  "missao": 192,
+  "noticia": 369,
   "caixa": 13
  },
  "frentes": {
@@ -4614,50 +4614,6 @@
     0.02
    ]
   },
-  "m0111": {
-   "onde": "castro_do_sal",
-   "prazo": 318,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 310,
-   "perto": true,
-   "para": "eu_3",
-   "de": "ofelia",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "ermo": "rossio_de_castro_do_sal",
-   "porque": "há casa sem carne desde a lua nova",
-   "briga": [
-    0.91,
-    0.02
-   ]
-  },
-  "m0112": {
-   "onde": "ermida_verde",
-   "prazo": 318,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 310,
-   "perto": true,
-   "para": "eu_3",
-   "de": "nelo",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "ermo": "bosque_do_urso",
-   "porque": "a cerca da horta não segura mais nada",
-   "briga": [
-    0.91,
-    0.02
-   ]
-  },
   "m0113": {
    "onde": "pedra_velha",
    "prazo": 321,
@@ -4676,28 +4632,6 @@
    "ermo": "charneca_dos_sinos",
    "porque": "a ponte do riacho perdeu duas tábuas",
    "colhe": true
-  },
-  "m0114": {
-   "onde": "pedra_verde",
-   "prazo": 318,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 310,
-   "perto": true,
-   "para": "eu_3",
-   "de": "benedita",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 2,
-   "paga": 16,
-   "cat": 0,
-   "ermo": "devesa_de_pedra_verde",
-   "porque": "a couve da viúva já foi toda",
-   "briga": [
-    0.91,
-    0.02
-   ]
   },
   "m0115": {
    "onde": "ponte_da_cruz",
@@ -5621,7 +5555,7 @@
    "paga": 64,
    "prazo": 378,
    "frente": "f18",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 351,
    "cat": 1,
@@ -6087,389 +6021,65 @@
     "bem": "metal:0",
     "n": 12
    }
+  },
+  "m0190": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "matar",
+   "alvo": "valada",
+   "n": 1,
+   "paga": 360,
+   "prazo": 394,
+   "frente": "f15",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 379,
+   "cat": 2,
+   "nome_alvo": "a guerra dos Astolan"
+  },
+  "m0191": {
+   "onde": "penha_das_rosas",
+   "prazo": 387,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 379,
+   "perto": true,
+   "para": "eu_3",
+   "de": "mauro",
+   "tipo": "entrega",
+   "alvo": "madeira:0",
+   "n": 6,
+   "paga": 18,
+   "cat": 0,
+   "ermo": "souto_das_aguas",
+   "porque": "é para o berço de quem ainda vai nascer",
+   "colhe": true
+  },
+  "m0192": {
+   "onde": "vale_do_corvo",
+   "prazo": 391,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 379,
+   "perto": true,
+   "para": "eu_3",
+   "de": "leandro",
+   "tipo": "caça",
+   "alvo": "corça",
+   "n": 2,
+   "paga": 16,
+   "cat": 0,
+   "ermo": "matagal_de_vale_do_corvo",
+   "porque": "há casa sem carne desde a lua nova",
+   "briga": [
+    1.0,
+    0.0
+   ]
   }
  },
  "noticias": {
-  "n00261": {
-   "dia": 288,
-   "onde": "vale_do_corvo",
-   "texto": "Josefa conta da história: no ano 1035, joaquim acha a Maça da Maré na Toca do Touro.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     288,
-     0
-    ],
-    "varzea_da_nevoa": [
-     289,
-     1
-    ],
-    "coval_do_vento": [
-     290,
-     2
-    ],
-    "penha_das_rosas": [
-     290,
-     2
-    ],
-    "castro_real": [
-     290,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     291,
-     3
-    ],
-    "castro_branco": [
-     291,
-     3
-    ],
-    "pedra_velha": [
-     292,
-     4
-    ],
-    "castro_do_sal": [
-     292,
-     4
-    ],
-    "souto_negro": [
-     293,
-     5
-    ],
-    "varzea_brava": [
-     293,
-     5
-    ],
-    "pedra_verde": [
-     293,
-     5
-    ],
-    "ponte_da_cruz": [
-     294,
-     6
-    ],
-    "ribeira_do_lobo": [
-     294,
-     6
-    ],
-    "ermida_verde": [
-     295,
-     7
-    ],
-    "pinhal_do_ferro": [
-     295,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00262": {
-   "dia": 288,
-   "onde": "pedra_verde",
-   "texto": "Celinia conta da história: no ano 830, duldia acha o Bordão da Serra na Toca do Sal.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_verde": [
-     288,
-     0
-    ],
-    "ponte_da_cruz": [
-     289,
-     1
-    ],
-    "ribeira_do_lobo": [
-     289,
-     1
-    ],
-    "varzea_brava": [
-     289,
-     1
-    ],
-    "castro_do_sal": [
-     289,
-     1
-    ],
-    "ermida_verde": [
-     290,
-     2
-    ],
-    "souto_negro": [
-     290,
-     2
-    ],
-    "pinhal_do_ferro": [
-     290,
-     2
-    ],
-    "pedra_velha": [
-     290,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     290,
-     2
-    ],
-    "castro_branco": [
-     291,
-     3
-    ],
-    "castro_real": [
-     291,
-     3
-    ],
-    "varzea_da_nevoa": [
-     292,
-     4
-    ],
-    "coval_do_vento": [
-     292,
-     4
-    ],
-    "vale_do_corvo": [
-     293,
-     5
-    ],
-    "penha_das_rosas": [
-     293,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00263": {
-   "dia": 288,
-   "onde": "castro_branco",
-   "texto": "Selelina conta da história: no ano 1062, fiddana, dos gnomos, curou a peste em Castro do Sal com o que sabia do mato.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_branco": [
-     288,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     289,
-     1
-    ],
-    "castro_real": [
-     289,
-     1
-    ],
-    "pedra_velha": [
-     290,
-     2
-    ],
-    "castro_do_sal": [
-     290,
-     2
-    ],
-    "varzea_da_nevoa": [
-     290,
-     2
-    ],
-    "coval_do_vento": [
-     290,
-     2
-    ],
-    "souto_negro": [
-     291,
-     3
-    ],
-    "varzea_brava": [
-     291,
-     3
-    ],
-    "pedra_verde": [
-     291,
-     3
-    ],
-    "vale_do_corvo": [
-     291,
-     3
-    ],
-    "penha_das_rosas": [
-     291,
-     3
-    ],
-    "ponte_da_cruz": [
-     292,
-     4
-    ],
-    "ribeira_do_lobo": [
-     292,
-     4
-    ],
-    "ermida_verde": [
-     293,
-     5
-    ],
-    "pinhal_do_ferro": [
-     293,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00264": {
-   "dia": 288,
-   "onde": "ponte_da_cruz",
-   "texto": "Gilelina conta da história: no ano 889, morre Berelina (de uma flecha na estrada); Herareu assume a casa dos Orirena.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "ponte_da_cruz": [
-     288,
-     0
-    ],
-    "ermida_verde": [
-     289,
-     1
-    ],
-    "pedra_verde": [
-     289,
-     1
-    ],
-    "varzea_brava": [
-     289,
-     1
-    ],
-    "souto_negro": [
-     289,
-     1
-    ],
-    "ribeira_do_lobo": [
-     290,
-     2
-    ],
-    "castro_do_sal": [
-     290,
-     2
-    ],
-    "pedra_velha": [
-     290,
-     2
-    ],
-    "pinhal_do_ferro": [
-     291,
-     3
-    ],
-    "ribeira_da_nevoa": [
-     291,
-     3
-    ],
-    "castro_branco": [
-     292,
-     4
-    ],
-    "castro_real": [
-     292,
-     4
-    ],
-    "varzea_da_nevoa": [
-     293,
-     5
-    ],
-    "coval_do_vento": [
-     293,
-     5
-    ],
-    "vale_do_corvo": [
-     294,
-     6
-    ],
-    "penha_das_rosas": [
-     294,
-     6
-    ]
-   },
-   "janela": false
-  },
-  "n00265": {
-   "dia": 288,
-   "onde": "coval_do_vento",
-   "texto": "Lino conta da história: no ano 869, cai o Reino de Ribeira Brava: a coroa se parte, as casas se matam pelo que sobra.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     288,
-     0
-    ],
-    "varzea_da_nevoa": [
-     289,
-     1
-    ],
-    "castro_real": [
-     289,
-     1
-    ],
-    "vale_do_corvo": [
-     290,
-     2
-    ],
-    "penha_das_rosas": [
-     290,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     290,
-     2
-    ],
-    "castro_branco": [
-     290,
-     2
-    ],
-    "pedra_velha": [
-     291,
-     3
-    ],
-    "castro_do_sal": [
-     291,
-     3
-    ],
-    "souto_negro": [
-     292,
-     4
-    ],
-    "varzea_brava": [
-     292,
-     4
-    ],
-    "pedra_verde": [
-     292,
-     4
-    ],
-    "ponte_da_cruz": [
-     293,
-     5
-    ],
-    "ribeira_do_lobo": [
-     293,
-     5
-    ],
-    "ermida_verde": [
-     294,
-     6
-    ],
-    "pinhal_do_ferro": [
-     294,
-     6
-    ]
-   },
-   "janela": false
-  },
   "n00266": {
    "dia": 292,
    "onde": "castro_branco",
@@ -13685,6 +13295,14 @@
     "penha_das_rosas": [
      378,
      3
+    ],
+    "ponte_da_cruz": [
+     379,
+     4
+    ],
+    "ribeira_do_lobo": [
+     379,
+     4
     ]
    },
    "janela": false
@@ -13737,6 +13355,22 @@
     "pedra_verde": [
      378,
      2
+    ],
+    "ponte_da_cruz": [
+     379,
+     3
+    ],
+    "vale_do_corvo": [
+     379,
+     3
+    ],
+    "penha_das_rosas": [
+     379,
+     3
+    ],
+    "ribeira_do_lobo": [
+     379,
+     3
     ]
    },
    "janela": false
@@ -13789,6 +13423,22 @@
     "pedra_verde": [
      378,
      2
+    ],
+    "ponte_da_cruz": [
+     379,
+     3
+    ],
+    "vale_do_corvo": [
+     379,
+     3
+    ],
+    "penha_das_rosas": [
+     379,
+     3
+    ],
+    "ribeira_do_lobo": [
+     379,
+     3
     ]
    },
    "janela": false
@@ -13822,6 +13472,26 @@
     "castro_do_sal": [
      378,
      1
+    ],
+    "souto_negro": [
+     379,
+     2
+    ],
+    "varzea_brava": [
+     379,
+     2
+    ],
+    "varzea_da_nevoa": [
+     379,
+     2
+    ],
+    "coval_do_vento": [
+     379,
+     2
+    ],
+    "pedra_verde": [
+     379,
+     2
     ]
    },
    "janela": false
@@ -13842,6 +13512,18 @@
     "varzea_da_nevoa": [
      378,
      1
+    ],
+    "coval_do_vento": [
+     379,
+     2
+    ],
+    "vale_do_corvo": [
+     379,
+     2
+    ],
+    "castro_real": [
+     379,
+     2
     ]
    },
    "janela": false
@@ -13874,13 +13556,65 @@
     "castro_do_sal": [
      378,
      1
+    ],
+    "souto_negro": [
+     379,
+     2
+    ],
+    "varzea_brava": [
+     379,
+     2
+    ],
+    "varzea_da_nevoa": [
+     379,
+     2
+    ],
+    "coval_do_vento": [
+     379,
+     2
+    ],
+    "pedra_verde": [
+     379,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00368": {
+   "dia": 379,
+   "onde": "coval_do_vento",
+   "texto": "Lino conta da história: no ano 596, morre Urias (de febre); Rute assume a casa dos Terigar.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "coval_do_vento": [
+     379,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00369": {
+   "dia": 379,
+   "onde": "souto_negro",
+   "texto": "Vicente conta da história: no ano 978, morre Gilana (num duelo); Osorado assume a casa dos Astolan.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "souto_negro": [
+     379,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 54,
+  "semana": 55,
   "lista": [
    [
     "nynena",
@@ -14532,6 +14266,7 @@
    "valores": {
     "branca": 1,
     "jorelada": 1,
+    "noemia": 1,
     "mendo": 1,
     "jonas": 3,
     "braggok": 3,
@@ -14544,7 +14279,7 @@
     "aerion": 4,
     "mushag": 3,
     "nynena": 13,
-    "eu_3": 9
+    "eu_3": 10
    },
    "lider": "nynena",
    "desde": 365
@@ -14564,7 +14299,9 @@
    "desde": 183
   },
   "caca": {
-   "valores": {},
+   "valores": {
+    "eu_3": 1
+   },
    "lider": "eu",
    "desde": 183
   }
