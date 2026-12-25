@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 158,
-  "noticia": 325,
+  "missao": 159,
+  "noticia": 326,
   "caixa": 7
  },
  "frentes": {
@@ -5182,7 +5182,7 @@
    "paga": 265,
    "prazo": 346,
    "frente": "f18",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 330,
    "cat": 1,
@@ -5558,6 +5558,25 @@
     0.91,
     0.01
    ]
+  },
+  "m0159": {
+   "onde": "castro_branco",
+   "prazo": 357,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 347,
+   "perto": true,
+   "para": "eu_3",
+   "de": "eloi",
+   "com": "gilo",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um par de botas de criança",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "Gilo guardou para quando houvesse quem as calçasse"
   }
  },
  "noticias": {
@@ -11844,6 +11863,14 @@
     "castro_branco": [
      346,
      3
+    ],
+    "pedra_velha": [
+     347,
+     4
+    ],
+    "castro_do_sal": [
+     347,
+     4
     ]
    },
    "janela": false
@@ -11876,6 +11903,14 @@
     "castro_real": [
      346,
      2
+    ],
+    "ribeira_da_nevoa": [
+     347,
+     3
+    ],
+    "castro_branco": [
+     347,
+     3
     ]
    },
    "janela": false
@@ -11928,6 +11963,14 @@
     "ribeira_da_nevoa": [
      346,
      2
+    ],
+    "castro_branco": [
+     347,
+     3
+    ],
+    "castro_real": [
+     347,
+     3
     ]
    },
    "janela": false
@@ -11952,6 +11995,18 @@
     "pedra_verde": [
      346,
      2
+    ],
+    "ponte_da_cruz": [
+     347,
+     3
+    ],
+    "varzea_brava": [
+     347,
+     3
+    ],
+    "castro_do_sal": [
+     347,
+     3
     ]
    },
    "janela": false
@@ -11993,6 +12048,30 @@
     "castro_branco": [
      346,
      2
+    ],
+    "pedra_velha": [
+     347,
+     3
+    ],
+    "castro_do_sal": [
+     347,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00326": {
+   "dia": 347,
+   "onde": "castro_do_sal",
+   "texto": "Celão matou a sós um javali no Rossio de Castro do Sal, com a besta de Ferord na mão",
+   "peso": 1,
+   "tags": [
+    "rival"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     347,
+     0
     ]
    },
    "janela": false
@@ -12490,7 +12569,17 @@
      1
     ],
     "antes": 0.194,
-    "depois": 0.338
+    "depois": 0.338,
+    "n": 1,
+    "feitos": [
+     {
+      "dia": 347,
+      "onde": "rossio_de_castro_do_sal",
+      "quem": "celao",
+      "txt": "matou a sós um javali no Rossio de Castro do Sal",
+      "que": "fera"
+     }
+    ]
    }
   },
   "lamina_conta": {
@@ -12499,7 +12588,8 @@
    "senhor_orlando": 323,
    "senhor_gilela": 323,
    "fera_borvin": 334,
-   "fera_salvador": 342
+   "fera_salvador": 342,
+   "fera_celao": 347
   },
   "regra/efeito_sorteado": 323
  },
@@ -12964,7 +13054,7 @@
    "padrao": "c",
    "motivo": "O nome do morto. Ferord morreu, e Berareu não quer que o nome suma",
    "desde": 343,
-   "fim": null
+   "fim": "b"
   }
  }
 }

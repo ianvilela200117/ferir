@@ -1155,15 +1155,15 @@
     "peso": -1
    },
    {
-    "dia": 256,
-    "de": "eu",
-    "o_que": "Dia 256: Fenrir aceitou o meu preço para eu olhar a obra dele (o Martelo de Forja de Fenrir): um favor, que eu cobro quando quiser; disse a ele que Ferord morreu me devendo uma mão na bigorna",
-    "peso": 0
-   },
-   {
     "dia": 310,
     "de": "simao",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo conservar",
+    "peso": 1
+   },
+   {
+    "dia": 346,
+    "de": "eu_3",
+    "o_que": "Dia 346: Ferroem mandou recado de Várzea Brava: assume a dívida de Ferord comigo, a mão na minha bigorna, sem paga, e vem pagar o favor",
     "peso": 1
    }
   ],
@@ -3289,7 +3289,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 10,
+  "moedas": 9,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3460,7 +3460,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 10,
+  "moedas": 9,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3621,7 +3621,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 19,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3983,7 +3983,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 36,
+  "moedas": 22,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4115,7 +4115,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 38,
+  "moedas": 23,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4240,7 +4240,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 19,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4376,7 +4376,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 20,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4532,7 +4532,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 20,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4650,7 +4650,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 19,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4769,7 +4769,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 18,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4931,7 +4931,7 @@
   "treino": {
    "arcano": 454
   },
-  "moedas": 10,
+  "moedas": 9,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5081,7 +5081,7 @@
    "manha": 274,
    "adaga": 40
   },
-  "moedas": 12,
+  "moedas": 10,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11138,7 +11138,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 117,
+  "moedas": 63,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11358,7 +11358,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 43,
+  "moedas": 26,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11569,7 +11569,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 42,
+  "moedas": 25,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11778,7 +11778,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 18,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11955,7 +11955,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 21,
+  "moedas": 15,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12168,7 +12168,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 21,
+  "moedas": 15,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12290,7 +12290,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 60,
+  "moedas": 34,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12412,7 +12412,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 12,
+  "moedas": 10,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12885,6 +12885,18 @@
     "de": "filipa",
     "o_que": "a morte de Filipa",
     "peso": 3
+   },
+   {
+    "dia": 347,
+    "de": "eu_3",
+    "o_que": "fez a peça de que eu precisava, e não quis prata",
+    "peso": 3
+   },
+   {
+    "dia": 347,
+    "de": "eu_3",
+    "o_que": "Dia 347: Ferroem falou de Ferord à minha porta, pediu perdão pela morte dele e de Filipa, e prometeu que a família de Ferord e a de Fenrir podem contar com ele; eu disse que o martelo de forja de Ferord, se ele o achar, é dele",
+    "peso": 1
    }
   ],
   "afeto": {
@@ -12892,6 +12904,11 @@
     "a": 0,
     "r": 0,
     "da": 1
+   },
+   "eu_3": {
+    "a": 18,
+    "r": 0,
+    "da": 347
    }
   }
  },
@@ -20144,7 +20161,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 584,
+  "moedas": 585,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20161,10 +20178,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 347
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa"
    ],
@@ -22712,7 +22726,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 905,
+  "moedas": 924,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22728,10 +22742,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 347
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -25221,7 +25232,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 351,
+  "moedas": 373,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25237,10 +25248,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 347
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -25621,7 +25629,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 187,
+  "moedas": 211,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25637,10 +25645,11 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 347
-   }
+   "plano": null,
+   "xp_dia": [
+    347,
+    10
+   ]
   },
   "carga": {},
   "talento": {
@@ -25650,7 +25659,7 @@
   },
   "idade": 18,
   "sobre": "aventureiro novato, anda sozinho",
-  "fama": 0,
+  "fama": 1,
   "papel": "aventureiro",
   "rival": true,
   "feiticos": [
@@ -25699,7 +25708,8 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "experiencia": 10
  },
  "eu_2": {
   "nome": "Fenrir",
@@ -26926,7 +26936,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27044,7 +27054,7 @@
    "alquimia": 160,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28134,7 +28144,7 @@
    "cura": 40,
    "verde": 40
   },
-  "moedas": 16,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29954,7 +29964,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 79,
+  "moedas": 102,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29970,10 +29980,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 347
-   },
+   "plano": null,
    "duelo_casa": null
   },
   "carga": {},
@@ -30172,7 +30179,7 @@
    "fé": 40,
    "maça": 40
   },
-  "moedas": 46,
+  "moedas": 52,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30189,10 +30196,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 347
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -30255,7 +30259,7 @@
  },
  "eu_3": {
   "nome": "Ferroem",
-  "lugar": "varzea_brava",
+  "lugar": "pedra_velha",
   "grau_oficio": "aprendiz",
   "nivel": 8,
   "atributos": {
@@ -30263,7 +30267,7 @@
    "Agilidade": 30,
    "Vigor": 80,
    "Vontade": 65,
-   "Percepção": 48,
+   "Percepção": 49,
    "Afinidade": 60,
    "Inteligência": 60,
    "Sabedoria": 55,
@@ -30277,17 +30281,17 @@
    "malho": 2
   },
   "treino": {
-   "forja": 111,
+   "forja": 115,
    "malho": 48,
-   "comércio": 9,
+   "comércio": 10,
    "coleta": 2,
    "fé": 10
   },
-  "moedas": 22,
+  "moedas": 12,
   "corpo": {
-   "fome": 1,
-   "sono": 0,
-   "cansaco": 3
+   "fome": 3,
+   "sono": 5,
+   "cansaco": 7
   },
   "pv": 162,
   "feridas": [],
@@ -30360,13 +30364,13 @@
     "par"
    ],
    "vistos": {
-    "obras": 7,
+    "obras": 8,
     "vendas": 2,
     "viagens": 10,
     "colheitas": 1,
     "bencaos": 1
    },
-   "vistos_ev": 28068,
+   "vistos_ev": 28150,
    "encomendas": {
     "L": [
      {
@@ -30379,10 +30383,15 @@
        "familia": "espada",
        "cat": 0
       },
-      "prata": 21,
-      "ate": 348,
-      "fase": "pedida",
-      "alvo": "eu"
+      "prata": 0,
+      "ate": 362,
+      "fase": "entregue",
+      "alvo": "eu",
+      "fiado": true,
+      "cat": 0,
+      "item": "i1194",
+      "bem": null,
+      "depois": 351
      }
     ],
     "prox": 342,
@@ -30422,16 +30431,21 @@
     }
    },
    "cama": {
-    "ate": 2075,
+    "ate": 2081,
     "onde": "varzea_brava"
    },
-   "pesados_dia": 345,
-   "pesados": 3,
-   "jornada_dia": 345,
+   "pesados_dia": 347,
+   "pesados": 1,
+   "jornada_dia": 346,
    "jornada": 2,
-   "negocio_dia": 341,
+   "negocio_dia": 346,
    "tempera_certa": 324,
-   "malho": null,
+   "malho": {
+    "obra": "o0068",
+    "dia": 346,
+    "calor": 1,
+    "ate": 2072
+   },
    "xp_dia": [
     341,
     30
@@ -30440,7 +30454,7 @@
     "pecas": 1
    },
    "viagem": null,
-   "ermo_dia": 342,
+   "ermo_dia": 347,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_castro_do_sal_pedra_verde",
@@ -30459,7 +30473,7 @@
     "souto_negro"
    ],
    "postos": {
-    "Percepção": 1,
+    "Percepção": 2,
     "Inteligência": 1
    },
    "unicas": {
@@ -30473,14 +30487,7 @@
    },
    "caca": null,
    "feito_coleta": 0,
-   "estudo": {},
-   "par": [
-    [
-     "Vigor",
-     "Percepção",
-     "Sabedoria"
-    ]
-   ]
+   "estudo": {}
   },
   "carga": {
    "madeira:0": 1,
@@ -30512,7 +30519,8 @@
    "forja_tempera",
    "peso_batida",
    "peso_bigorna",
-   "forja_malho"
+   "forja_malho",
+   "forja_dura"
   ],
   "habilidades": {
    "tranco": {
@@ -30575,26 +30583,25 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 71,
-   "Vigor": 101,
-   "Percepção": 8,
-   "Carisma": 9,
-   "Astúcia": 9,
-   "Agilidade": 7,
-   "Sabedoria": 40,
-   "Sorte": 7,
+   "Força": 75,
+   "Vigor": 108,
+   "Percepção": 16,
+   "Carisma": 10,
+   "Astúcia": 10,
+   "Agilidade": 8,
+   "Sabedoria": 44,
+   "Sorte": 8,
    "Inteligência": 20,
    "Vontade": 9,
    "Empatia": 10
   },
   "experiencia": 20,
-  "fama": 9,
+  "fama": 10,
   "tradicao": "fé",
   "voto": {
    "qual": "lâmina",
    "santuario": "varzea_brava",
    "dia": 329
-  },
-  "pontos": 1
+  }
  }
 }

@@ -1,5 +1,5 @@
 {
- "seq": 1193,
+ "seq": 1194,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -15378,7 +15378,8 @@
    "historia": [
     "Dia 93: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 97: Ferord vendeu à loja de Souto Negro, por 108 de prata",
-    "Dia 344: Celão comprou em Souto Negro, por 240 de prata"
+    "Dia 344: Celão comprou em Souto Negro, por 240 de prata",
+    "Dia 347: Celão matou a sós um javali no Rossio de Castro do Sal"
    ],
    "dono": "celao",
    "onde": null,
@@ -24495,8 +24496,39 @@
    "feito_por": "eulalia",
    "id": "i1193",
    "uso": null
+  },
+  "i1194": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "arrancada"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 346: Ferroem forjou em Várzea Brava (a soma: 106; a obra era de matéria Comum); a peça saiu tosca; a Comum é o teto desta obra (a régua para em 2): faltaram 14 para a Incomum (120): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; dois dados abrindo em 1: a peça Comum sai tosca (a faixa fica)",
+    "Dia 346: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)",
+    "Dia 347: Ferroem entregou a encomenda em Pedra Velha: o nome do morto"
+   ],
+   "dono": "berareu",
+   "onde": null,
+   "familia": "espada",
+   "feito_por": "eu_3",
+   "dia": 346,
+   "teto_efeitos": 2,
+   "obra_levou": {
+    "metal:0": 3
+   },
+   "id": "i1194",
+   "uso": null
   }
  },
- "oseq": 67,
+ "oseq": 68,
  "obras": {}
 }

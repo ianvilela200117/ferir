@@ -1,46 +1,36 @@
-# RETOMAR · depois do turno 103
+# RETOMAR · depois do turno 104
 
-**Agora:** Dia 346, alvorada (4h) · inverno · Ferroem em Várzea Brava · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 22 de prata
+**Agora:** Dia 347, noite (20h) · inverno · Ferroem em Pedra Velha · PV 162/162 · sem fome (fome 3) · sem sono (sono 5) · com forças (cansaço 7) · fôlego máximo −2 · 12 de prata
 
-**O que houve no turno 103:** Ferroem levou Jorelada a Souto Negro, subiu ao nível 8, aprendeu o amparo e chegou a 111 de 150 na mão da forja; Berareu, parente de Ferord, pede uma espada com o nome do morto. O alvo é o MARTELO DE FORJA Raro (não o malho): 2 de metal Raro e 1 de madeira Rara, uns 200 de prata; primeiro, a oficina até Treinado (a resposta 2a segue valendo). O malho Incomum (faltam 2 de metal) é para vender.
+**O que houve no turno 104:** Ferroem pôs o ponto em Percepção e tomou a Liga Dura; forjou de graça a espada de Berareu (saiu tosca, com Arrancada; consertada antes da entrega) e a entregou em Pedra Velha com o que tinha a dizer de Ferord. Mandou recado a Simão: assume a dívida de Ferord. O martelo de forja de Ferord ficou com o corpo de Fenrir no Brejo do Ferro. O alvo segue o martelo de forja Raro; a mão da forja está em 114 de 150.
 
-**Respondido:** [cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale "dizer não") → aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · O malho Raro (4 de metal Raro e 1 de madeira Rara): por onde começa? Inês, de Castro Branco, a 2 dias de estrada, tira o metal por 36 de prata ao dia, perto de 1 por dia; a madeira custa perto de 120 em Ribeira da Névoa; tudo, uns 265 de prata (14 hoje) → primeiro a mão da forja: 48 blocos até Treinado, 3 por dia na oficina (2 pagos), uns 16 dias, juntando prata; a chance de sair Raro vai de 51% para 74%
+**Respondido:** [cx0007] Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (prazo: Dia 348; calar vale "diz não") → faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362 · Nível 8: 1 ponto → Percepção (47 para 48): aos 50, +1 na MATÉRIA da forja; e ajuda a achar gente, erva e rastro · 2 pontos de build na árvore da forja (a escolha é para a vida) → a Liga Dura: +2 na soma de toda obra; a chance do martelo Raro vai de 51% para uns 57%
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 340, entardecer: o pedido cx0006 (Jorelada): aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes)
-- Dia 340, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama)
-- Dia 340, entardecer: Ferroem treina com malho
-- Dia 341, madrugada: ninguém o desafiou nesta semana
-- Dia 341, a rotina: Ferroem dorme (na cama) · Ferroem come em Souto Negro · Ferroem descansa · Ferroem dorme (no chão)
-- Dia 341, alvorada: Ferroem sai de Várzea Brava pela estrada de Várzea Brava a Souto Negro, com Jorelada
-- Dia 341, entardecer: Ferroem e Jorelada chegam a Souto Negro
-- Dia 341, entardecer: Ferroem levou Jorelada até Souto Negro, sem faltar um pedaço
-- Dia 341, entardecer: Ferroem compra 1 de madeira Incomum por 12 de prata em Souto Negro
-- Dia 342, a rotina: Ferroem dorme (no chão) · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama)
-- Dia 342, alvorada: Ferroem sai de Souto Negro pela estrada de Várzea Brava a Souto Negro
-- Dia 342, entardecer: aparece 1 corça (você viu primeiro) na estrada de Várzea Brava a Souto Negro
-- Dia 342, entardecer: Ferroem deixa passar 1 corça na estrada de Várzea Brava a Souto Negro
-- Dia 342, entardecer: Ferroem chega a Várzea Brava
-- Dia 342, entardecer: Ferroem estuda amparo com Constança
-- Dia 343, madrugada: a missão m0140 venceu no quadro, sem ninguém
-- Dia 343, madrugada: pedido na caixa (cx0007): Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (até o Dia 348)
-- Dia 343, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar
-- Dia 343, alvorada a tarde: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 343, entardecer: Ferroem estuda amparo com Constança
-- Dia 344, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar
-- Dia 344, alvorada a tarde: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 344, entardecer: Ferroem estuda amparo com Constança
-- Dia 345, madrugada: a carroça da feira traz de volta Jorelada
-- Dia 345, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar
-- Dia 345, alvorada a tarde: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 345, entardecer: Ferroem estuda amparo com Constança
-- Dia 345, noite: Ferroem aprende amparo
-- Dia 346, a rotina: Ferroem dorme (na cama)
+- Dia 346, alvorada: o pedido cx0007 (Berareu: uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá): faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362
+- Dia 346, alvorada: Ferroem põe um ponto de subida em Percepção
+- Dia 346, alvorada: Ferroem toma a Liga Dura
+- Dia 346, alvorada: Ferroem compra 3 de metal Comum por 12 de prata em Várzea Brava
+- Dia 346, alvorada: Ferroem abre a obra: espada Comum; entram 3 de metal Comum
+- Dia 346, alvorada: Ferroem trabalha na obra: espada Comum
+- Dia 346, manhã: o Malho Quente de Ferroem: calor 1
+- Dia 346, manhã: Ferroem: os quatro dados da obra o0068 caíram, e a peça ainda está rubra
+- Dia 346, manhã a tarde: Ferroem serve na bancada da oficina (aprendiz) (× 2)
+- Dia 346, entardecer: Ferroem forja espada Comum: soma 106, a peça sai Comum (tosca); a Comum é o teto desta obra (a régua para em 2): faltaram 14 para a Incomum (120): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; dois dados abrindo em 1: a peça Comum sai tosca (a faixa fica)
+- Dia 346, entardecer: o fogo dá a espada Comum, de Ferroem, o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)
+- Dia 346, entardecer: Ferroem manda recado a Simão, em Vale do Corvo: assume a dívida de Ferord (o favor da Mão de Reparo: uma mão na bigorna dele, sem paga)
+- Dia 346, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2) · Ferroem tem cama na casa de Eulália, sem pagar
+- Dia 347, a rotina: Ferroem descansa
+- Dia 347, alvorada: Ferroem sai de Várzea Brava pela estrada de Pedra Velha a Várzea Brava
+- Dia 347, entardecer: Ferroem chega a Pedra Velha
+- Dia 347, entardecer: Ferroem compra 1 de metal Comum por 4 de prata em Pedra Velha
+- Dia 347, entardecer: Ferroem conserta espada Comum
+- Dia 347, noite: Ferroem entrega espada Comum a Berareu: O nome do morto
+- Dia 347, noite: Ferroem fala a Berareu de Ferord e de Filipa, promete estar pelas famílias de Ferord e de Fenrir, e pergunta pelo martelo
 
 ## PERGUNTAS ABERTAS
-1. [cx0007] Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (prazo: Dia 348; calar vale "diz não")  **a)** aceita, por 21 de prata: entrega até o Dia 362 · **b)** faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362 · **c)** diz não
-2. Nível 8: 1 ponto  **a)** Percepção (47 para 48): aos 50, +1 na MATÉRIA da forja; e ajuda a achar gente, erva e rastro · **b)** Vigor (80 para 81): vida · **c)** Sabedoria (55 para 56): aos 60, +1 no PROCESSO da forja
-3. 2 pontos de build na árvore da forja (a escolha é para a vida)  **a)** a Liga Dura: +2 na soma de toda obra; a chance do martelo Raro vai de 51% para uns 57% · **b)** a Liga Leve: +2 de prumo: as peças saem com mais efeitos · **c)** guarda os pontos
+1. O martelo de forja de Ferord está com o corpo de Fenrir, no Brejo do Ferro, a 1 bloco de Ribeira da Névoa. Vai buscar? (12 de prata; sozinho, contra 5 ratazanas, vence 13 em 100 e morre em 52; com uma escolta boa, vence 98 e morre em 2)  **a)** vai agora: leva o sino de Nora a Eloi, em Ribeira (12 de prata, 3 blocos), contrata escolta lá, perto de 24 por dia, e entra no Brejo · **b)** depois: volta a Várzea Brava, à oficina, até Treinado (faltam 36 blocos)
+2. Quando pagar o favor de Simão: uma mão na bigorna dele, em Vale do Corvo, sem paga?  **a)** depois do martelo: de Ribeira a Vale do Corvo são 5 blocos de estrada · **b)** agora: de Pedra Velha são 4 blocos, e o martelo de Ferord espera · **c)** só quando tiver a matéria Rara: paga o favor e forja o martelo Raro na grande forja, na mesma viagem
 
 ## SÓ O MESTRE
-- Dia 343, madrugada: a vez de bater foi da encomenda (segredo do Mestre) (evento #27712, do Mestre: fora dos fatos)
+- nada oculto neste turno.

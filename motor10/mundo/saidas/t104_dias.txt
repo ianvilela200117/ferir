@@ -1,0 +1,107 @@
+$ turno.py responde 1b.2a.3a
+1b: [cx0007] Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (prazo: Dia 348; calar vale "diz não") → faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362
+2a: Nível 8: 1 ponto → Percepção (47 para 48): aos 50, +1 na MATÉRIA da forja; e ajuda a achar gente, erva e rastro
+3a: 2 pontos de build na árvore da forja (a escolha é para a vida) → a Liga Dura: +2 na soma de toda obra; a chance do martelo Raro vai de 51% para uns 57%
+Para cumprir o pedido: `python3 caixa.py responde cx0007 b`.
+
+$ caixa.py responde cx0007 b
+cx0007: faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362. Feito.
+
+$ nivel.py poe Percepção
+Ferroem põe o ponto em Percepção: 49.
+Dia 346, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 22 de prata · céu: limpo, chove de manhã
+
+$ arvore.py poe forja_dura
+Ferroem toma a Liga Dura: +2 de soma da obra (a peça sai mais vezes na categoria de cima).
+BUILD: 0 pontos livres; vagas 4 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme, a Guarda de Bigorna, o Malho Quente, a Liga Dura
+
+$ mercado.py comprar metal:0 3
+Ferroem compra 3 de metal Comum por 12 de prata em Várzea Brava. O preço do dia: 3,40 → 3,46.
+Dia 346, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 10 de prata · céu: limpo, chove de manhã
+
+$ oficio.py forjar arma espada Comum
+Obra o0068 aberta: espada Comum. Entraram 3 de metal Comum.
+Ferroem trabalha 1 bloco na obra o0068, espada Comum: 1 de 1
+A PEÇA ESTÁ RUBRA: a obra o0068, espada Comum. Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#1 Ferroem, forjar espada Comum: quatro partes, um dado em cada
+  MATÉRIA   1 +19 = 20: falhou feio
+  PROCESSO  1 +26 = 27: falhou feio
+  TÉCNICA   4 +28 = 32: fraca
+  ACASO     17 +10 = 27: boa
+  TOTAL     20 + 27 + 32 + 27 = 106
+  as CDs: Comum 80 (o teto: Comum)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0068`): Comum, com 1 efeito.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0068 parte=tecnica` (a Última Martelada): Comum 95% · perde-se 5%, 1,7 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0068 parte=processo` (a Última Martelada): Comum 100%, 1,0 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0068`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 346, manhã (8h) · inverno · PV 162/162 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 5) · fôlego máximo −1 · 10 de prata · céu: chuva, para ao entardecer e deixa lama
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata. PAROU: Ferroem está no limite das forças
+Dia 346, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 16 de prata · céu: limpo, o chão em lama, seca de madrugada
+
+$ caixa.py ver
+a caixa está vazia.
+
+$ oficio.py fecha o0068
+#1 Ferroem, forjar espada Comum: quatro partes, um dado em cada
+  MATÉRIA   1 +19 = 20: falhou feio
+  PROCESSO  1 +26 = 27: falhou feio
+  TÉCNICA   4 +28 = 32: fraca
+  ACASO     17 +10 = 27: boa
+  TOTAL     20 + 27 + 32 + 27 = 106
+  as CDs: Comum 80 (o teto: Comum, a porta do degrau) · os efeitos das suas ferramentas: afinada +1, remendo 8 por bloco
+Ferroem forja espada Comum: soma 106, a peça sai Comum (tosca); a Comum é o teto desta obra (a régua para em 2): faltaram 14 para a Incomum (120): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; dois dados abrindo em 1: a peça Comum sai tosca (a faixa fica). Entrou no Livro de Itens: i1194. No sorteio, o fogo deu: Arrancada: uma ação a mais na primeira rodada
+Dia 346, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 16 de prata · céu: limpo, o chão em lama, seca de madrugada
+
+$ estado.py mestre [["pessoa","simao","memoria","junta",{"dia":346,"de":"eu_3","o_que":"Dia 346: Ferroem mandou recado de Várzea Brava: assume a dívida de Ferord comigo, a mão na minha bigorna, sem paga, e vem pagar o favor","peso":1}]] Ferroem manda recado a Simão, em Vale do Corvo: assume a dívida de Ferord (o favor da Mão de Reparo: uma mão na bigorna dele, sem paga)
+evento #28086 (mestre): Ferroem manda recado a Simão, em Vale do Corvo: assume a dívida de Ferord (o favor da Mão de Reparo: uma mão na bigorna dele, sem paga) · 1 efeito
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 16 de prata)
+Dia 346, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 3) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 16 de prata · céu: limpo, o chão em lama, seca de madrugada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 347, madrugada (0h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 16 de prata · céu: limpo, a neblina desce na alvorada
+
+$ caixa.py ver
+a caixa está vazia.
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 347, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 2) · 16 de prata · céu: neblina, abre de manhã
+
+$ viagem.py ir pedra_velha
+Ferroem chegou a Pedra Velha (Dia 347, entardecer (16h) · inverno · céu: limpo, venta na alvorada).
+
+$ oficio.py consertar i1194
+consertar 5 pontos de espada Comum gasta 1 de metal Comum; Ferroem carrega 0
+
+$ mercado.py comprar metal:0 1
+Ferroem compra 1 de metal Comum por 4 de prata em Pedra Velha. O preço do dia: 2,96 → 2,97.
+Dia 347, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 12 de prata · céu: limpo, venta na alvorada
+
+$ oficio.py consertar i1194
+Ferroem conserta espada Comum: 5 pontos em 1 bloco, com 1 de metal Comum (o remendo: 8 por bloco). Durabilidade 10/10.
+Dia 347, noite (20h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 5) · com forças (cansaço 7) · fôlego máximo −2 · 12 de prata · céu: limpo, venta na alvorada
+
+$ oficio.py entrega i1194
+Entregue: espada Comum, a Berareu, de graça: fica devendo a você. O que essa obra vai fazer no mundo, os dias dizem.
+Dia 347, noite (20h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 5) · com forças (cansaço 7) · fôlego máximo −2 · 12 de prata · céu: limpo, venta na alvorada
+
+$ gente.py ver berareu
+Berareu [berareu] · lavrador · em Pedra Velha · nível 14, 18 anos
+  casa: os Dorneles
+  laços: Filipa (irmão/irmã), Ferord (parente)
+  sobre você: gosta de você (+3) — fez a peça de que eu precisava, e não quis prata
+  SÓ O MESTRE, a memória: Dia 1, Ferord: é do meu sangue (+2) · Dia 97, Drastum: ouviu falar de Drastum, Mata-Serpe (+2) · Dia 152, Drastum: ouviu falar de Drastum, o Campeão do Rei (+2) · Dia 165, Ferord: ouviu falar de Ferord, o do Fogo Guardado (+2) · Dia 176, Nynena: ouviu falar de Nynena, Mata-Moninho (+2) · Dia 184, Ferord: a morte de Ferord (+3) · Dia 184, Filipa: a morte de Filipa (+3) · Dia 347, Ferroem: fez a peça de que eu precisava, e não quis prata (+3)
+  SÓ O MESTRE, o afeto: 18, o rancor: 0 (conhecido; a lealdade 18)
+
+$ caixa.py ver
+a caixa está vazia.
+
+$ estado.py mestre [["pessoa","berareu","memoria","junta",{"dia":347,"de":"eu_3","o_que":"Dia 347: Ferroem falou de Ferord à minha porta, pediu perdão pela morte dele e de Filipa, e prometeu que a família de Ferord e a de Fenrir podem contar com ele; eu disse que o martelo de forja de Ferord, se ele o achar, é dele","peso":1}]] Ferroem fala a Berareu de Ferord e de Filipa, promete estar pelas famílias de Ferord e de Fenrir, e pergunta pelo martelo
+evento #28167 (mestre): Ferroem fala a Berareu de Ferord e de Filipa, promete estar pelas famílias de Ferord e de Fenrir, e pergunta pelo martelo · 1 efeito
+

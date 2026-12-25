@@ -1,39 +1,28 @@
 {
- "n": 104,
+ "n": 105,
  "aberto": {
-  "dia": 346,
-  "bloco": 1
+  "dia": 347,
+  "bloco": 5
  },
- "evento0": 28073,
+ "evento0": 28167,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0007] Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (prazo: Dia 348; calar vale \"diz não\")",
+   "texto": "O martelo de forja de Ferord está com o corpo de Fenrir, no Brejo do Ferro, a 1 bloco de Ribeira da Névoa. Vai buscar? (12 de prata; sozinho, contra 5 ratazanas, vence 13 em 100 e morre em 52; com uma escolta boa, vence 98 e morre em 2)",
    "opcoes": {
-    "a": "aceita, por 21 de prata: entrega até o Dia 362",
-    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362",
-    "c": "diz não"
-   },
-   "caixa": "cx0007"
-  },
-  {
-   "n": 2,
-   "texto": "Nível 8: 1 ponto",
-   "opcoes": {
-    "a": "Percepção (47 para 48): aos 50, +1 na MATÉRIA da forja; e ajuda a achar gente, erva e rastro",
-    "b": "Vigor (80 para 81): vida",
-    "c": "Sabedoria (55 para 56): aos 60, +1 no PROCESSO da forja"
+    "a": "vai agora: leva o sino de Nora a Eloi, em Ribeira (12 de prata, 3 blocos), contrata escolta lá, perto de 24 por dia, e entra no Brejo",
+    "b": "depois: volta a Várzea Brava, à oficina, até Treinado (faltam 36 blocos)"
    }
   },
   {
-   "n": 3,
-   "texto": "2 pontos de build na árvore da forja (a escolha é para a vida)",
+   "n": 2,
+   "texto": "Quando pagar o favor de Simão: uma mão na bigorna dele, em Vale do Corvo, sem paga?",
    "opcoes": {
-    "a": "a Liga Dura: +2 na soma de toda obra; a chance do martelo Raro vai de 51% para uns 57%",
-    "b": "a Liga Leve: +2 de prumo: as peças saem com mais efeitos",
-    "c": "guarda os pontos"
+    "a": "depois do martelo: de Ribeira a Vale do Corvo são 5 blocos de estrada",
+    "b": "agora: de Pedra Velha são 4 blocos, e o martelo de Ferord espera",
+    "c": "só quando tiver a matéria Rara: paga o favor e forja o martelo Raro na grande forja, na mesma viagem"
    }
   }
  ],
