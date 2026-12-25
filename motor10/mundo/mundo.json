@@ -4013,10 +4013,10 @@
   }
  },
  "seq": {
-  "frente": 19,
-  "missao": 195,
-  "noticia": 374,
-  "caixa": 15
+  "frente": 20,
+  "missao": 197,
+  "noticia": 376,
+  "caixa": 16
  },
  "frentes": {
   "f01": {
@@ -4559,6 +4559,32 @@
    "cat": 2,
    "barra": "dono",
    "fio": "eu_3"
+  },
+  "f20": {
+   "nome": "a fome de Pedra Verde",
+   "publico": "o celeiro está no fim em Pedra Verde",
+   "tipo": "falta",
+   "molde": "fome",
+   "dono": "lugar:pedra_verde",
+   "onde": "pedra_verde",
+   "meta": "esvaziar o celeiro",
+   "passo": 0,
+   "forca": 3,
+   "passos": [
+    "o celeiro está no fim",
+    "o povo come a semente",
+    "a primeira morte de fome",
+    "o povo foge pela estrada",
+    "os famintos viram salteadores",
+    "o lugar se esvazia"
+   ],
+   "fim": null,
+   "desde": 393,
+   "ult": null,
+   "alvo_missao": "entrega",
+   "alvo": "comida",
+   "cat": 0,
+   "barra": "farto"
   }
  },
  "missoes": {
@@ -4577,84 +4603,6 @@
    "cat": 2,
    "nome_alvo": "a guerra dos Astolan"
   },
-  "m0119": {
-   "onde": "castro_do_sal",
-   "prazo": 331,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 319,
-   "perto": true,
-   "para": "eu_3",
-   "de": "rosarado",
-   "com": "perina",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "um par de botas de criança",
-   "n": 1,
-   "paga": 12,
-   "cat": 0,
-   "porque": "Perina guardou para quando houvesse quem as calçasse"
-  },
-  "m0120": {
-   "onde": "ermida_verde",
-   "prazo": 330,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 319,
-   "perto": true,
-   "para": "eu_3",
-   "de": "bilita",
-   "com": "bernardo",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "a chave de um baú",
-   "n": 1,
-   "paga": 10,
-   "cat": 0,
-   "porque": "o baú está lá, e a chave ficou com Bernardo"
-  },
-  "m0121": {
-   "onde": "pedra_verde",
-   "prazo": 331,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "eu_3",
-   "desde": 319,
-   "perto": true,
-   "para": "eu_3",
-   "de": "perina",
-   "com": "benedita",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "meia colcha",
-   "n": 1,
-   "paga": 9,
-   "cat": 0,
-   "porque": "Benedita fez esta metade, e a outra está lá",
-   "ev0": 25887
-  },
-  "m0122": {
-   "onde": "ponte_da_cruz",
-   "prazo": 332,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "eu_3",
-   "desde": 321,
-   "perto": true,
-   "para": "eu_3",
-   "de": "sebastiao",
-   "com": "loueu",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "um pote de mel",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "porque": "é promessa de Loueu, e promessa velha azeda",
-   "ev0": 25638
-  },
   "m0123": {
    "onde": "ribeira_da_nevoa",
    "prazo": 335,
@@ -4672,64 +4620,6 @@
    "cat": 0,
    "ermo": "brejo_do_ferro",
    "porque": "há febre na rua de baixo, e o pote está vazio",
-   "colhe": true
-  },
-  "m0124": {
-   "onde": "pedra_velha",
-   "prazo": 330,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "eu_3",
-   "desde": 322,
-   "perto": true,
-   "para": "eu_3",
-   "de": "sebastiao",
-   "com": "felix",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "o livro de contas",
-   "n": 1,
-   "paga": 12,
-   "cat": 0,
-   "porque": "ficou na mesa de Félix, e lá ninguém fecha a conta",
-   "ev0": 26042
-  },
-  "m0125": {
-   "onde": "souto_negro",
-   "prazo": 332,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 322,
-   "perto": true,
-   "para": "eu_3",
-   "de": "dalva",
-   "com": "vicente",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "um anel de noivado",
-   "n": 1,
-   "paga": 12,
-   "cat": 0,
-   "porque": "Vicente diz que já não é de ninguém daqui"
-  },
-  "m0126": {
-   "onde": "ribeira_do_lobo",
-   "prazo": 330,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 322,
-   "perto": true,
-   "para": "eu_3",
-   "de": "olimpia",
-   "tipo": "entrega",
-   "alvo": "madeira:0",
-   "n": 4,
-   "paga": 12,
-   "cat": 0,
-   "ermo": "penhascos_das_aguas",
-   "porque": "a ponte do riacho perdeu duas tábuas",
    "colhe": true
   },
   "m0127": {
@@ -4816,50 +4706,6 @@
    "ermo": "grutas_do_vento",
    "porque": "é para um cadeado que não pode ceder",
    "colhe": true
-  },
-  "m0132": {
-   "onde": "pedra_verde",
-   "prazo": 334,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 323,
-   "perto": true,
-   "para": "eu_3",
-   "de": "celinia",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "ermo": "devesa_de_pedra_verde",
-   "porque": "a casca do pomar novo amanheceu roída",
-   "briga": [
-    0.72,
-    0.01
-   ]
-  },
-  "m0133": {
-   "onde": "ponte_da_cruz",
-   "prazo": 333,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 324,
-   "perto": true,
-   "para": "eu_3",
-   "de": "loueu",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "ermo": "capoeiras_de_ponte_da_cruz",
-   "porque": "a horta amanhece comida",
-   "briga": [
-    0.72,
-    0.01
-   ]
   },
   "m0134": {
    "onde": "pedra_velha",
@@ -5868,7 +5714,7 @@
    "onde": "varzea_da_nevoa",
    "prazo": 391,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 377,
    "perto": true,
@@ -5900,7 +5746,7 @@
    "paga": 360,
    "prazo": 394,
    "frente": "f15",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 379,
    "cat": 2,
@@ -5929,7 +5775,7 @@
    "onde": "vale_do_corvo",
    "prazo": 391,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 379,
    "perto": true,
@@ -5991,161 +5837,57 @@
    "desde": 386,
    "cat": 0,
    "nome_alvo": "a seca de Pedra Verde"
+  },
+  "m0196": {
+   "onde": "vale_do_corvo",
+   "prazo": 404,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 392,
+   "perto": true,
+   "para": "eu_3",
+   "de": "tisso",
+   "tipo": "caça",
+   "alvo": "javali",
+   "n": 1,
+   "paga": 14,
+   "cat": 0,
+   "ermo": "matagal_de_vale_do_corvo",
+   "porque": "abriu a cova dos nabos",
+   "briga": [
+    1.0,
+    0.0
+   ]
+  },
+  "m0197": {
+   "onde": "varzea_da_nevoa",
+   "prazo": 406,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 392,
+   "perto": true,
+   "para": "eu_3",
+   "de": "prisca",
+   "tipo": "caça",
+   "alvo": "javali",
+   "n": 1,
+   "paga": 0,
+   "cat": 0,
+   "ermo": "souto_das_aguas",
+   "porque": "o cão que foi atrás voltou aberto",
+   "briga": [
+    1.0,
+    0.0
+   ],
+   "troca": {
+    "k": "casa",
+    "dias": 4
+   }
   }
  },
  "noticias": {
-  "n00270": {
-   "dia": 302,
-   "onde": "castro_do_sal",
-   "texto": "Ofélia conta da história: no ano 874, acaba a guerra da Ponte de 869: vencem os Terigar.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_do_sal": [
-     302,
-     0
-    ],
-    "pedra_velha": [
-     303,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     303,
-     1
-    ],
-    "pedra_verde": [
-     303,
-     1
-    ],
-    "souto_negro": [
-     304,
-     2
-    ],
-    "varzea_brava": [
-     304,
-     2
-    ],
-    "castro_branco": [
-     304,
-     2
-    ],
-    "castro_real": [
-     304,
-     2
-    ],
-    "ponte_da_cruz": [
-     304,
-     2
-    ],
-    "ribeira_do_lobo": [
-     304,
-     2
-    ],
-    "varzea_da_nevoa": [
-     305,
-     3
-    ],
-    "coval_do_vento": [
-     305,
-     3
-    ],
-    "ermida_verde": [
-     305,
-     3
-    ],
-    "pinhal_do_ferro": [
-     305,
-     3
-    ],
-    "vale_do_corvo": [
-     306,
-     4
-    ],
-    "penha_das_rosas": [
-     306,
-     4
-    ]
-   },
-   "janela": false
-  },
-  "n00271": {
-   "dia": 302,
-   "onde": "pedra_velha",
-   "texto": "Erado conta da história: no ano 874, acaba a guerra da Ponte de 869: vencem os Terigar.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_velha": [
-     302,
-     0
-    ],
-    "souto_negro": [
-     303,
-     1
-    ],
-    "castro_do_sal": [
-     303,
-     1
-    ],
-    "varzea_brava": [
-     303,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     303,
-     1
-    ],
-    "ponte_da_cruz": [
-     304,
-     2
-    ],
-    "pedra_verde": [
-     304,
-     2
-    ],
-    "castro_branco": [
-     304,
-     2
-    ],
-    "castro_real": [
-     304,
-     2
-    ],
-    "ermida_verde": [
-     305,
-     3
-    ],
-    "ribeira_do_lobo": [
-     305,
-     3
-    ],
-    "varzea_da_nevoa": [
-     305,
-     3
-    ],
-    "coval_do_vento": [
-     305,
-     3
-    ],
-    "pinhal_do_ferro": [
-     306,
-     4
-    ],
-    "vale_do_corvo": [
-     306,
-     4
-    ],
-    "penha_das_rosas": [
-     306,
-     4
-    ]
-   },
-   "janela": false
-  },
   "n00272": {
    "dia": 309,
    "onde": "vale_do_corvo",
@@ -13679,6 +13421,14 @@
     "ribeira_do_lobo": [
      390,
      6
+    ],
+    "ermida_verde": [
+     391,
+     7
+    ],
+    "pinhal_do_ferro": [
+     391,
+     7
     ]
    },
    "janela": false
@@ -13747,6 +13497,14 @@
     "ribeira_do_lobo": [
      390,
      4
+    ],
+    "ermida_verde": [
+     391,
+     5
+    ],
+    "pinhal_do_ferro": [
+     391,
+     5
     ]
    },
    "janela": false
@@ -13815,13 +13573,81 @@
     "ribeira_do_lobo": [
      390,
      4
+    ],
+    "ermida_verde": [
+     391,
+     5
+    ],
+    "pinhal_do_ferro": [
+     391,
+     5
+    ]
+   },
+   "janela": false
+  },
+  "n00375": {
+   "dia": 393,
+   "onde": "castro_branco",
+   "texto": "Selelina conta da história: no ano 1124, começa a guerra do Trigo: os Astasal contra os Astolan; Penha das Rosas é saqueada.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_branco": [
+     393,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     394,
+     1
+    ],
+    "castro_real": [
+     394,
+     1
+    ],
+    "pedra_velha": [
+     395,
+     2
+    ],
+    "castro_do_sal": [
+     395,
+     2
+    ],
+    "varzea_da_nevoa": [
+     395,
+     2
+    ],
+    "coval_do_vento": [
+     395,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00376": {
+   "dia": 394,
+   "onde": "vale_do_corvo",
+   "texto": "Úrsula matou Sancho em Vale do Corvo (Sancho foi com o que tinha)",
+   "peso": 3,
+   "tags": [
+    "encomenda"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     394,
+     0
+    ],
+    "varzea_da_nevoa": [
+     395,
+     1
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 56,
+  "semana": 57,
   "lista": [
    [
     "nynena",
@@ -14434,7 +14260,13 @@
       "txt": "matou a sós um javali no Souto das Águas",
       "que": "fera"
      }
-    ]
+    ],
+    "perdeu": {
+     "dia": 391,
+     "onde": "souto_das_aguas",
+     "quem": "mendo",
+     "txt": "foi a sós atrás de um javali no Souto das Águas e voltou ferido"
+    }
    },
    "i1217": {
     "dia": 386,
@@ -14447,6 +14279,19 @@
     ],
     "antes": 0.275,
     "depois": 0.63
+   },
+   "i1242": {
+    "dia": 390,
+    "onde": "vale_do_corvo",
+    "como": "dada",
+    "de": "eu_3",
+    "quem": "ursula",
+    "contra": [
+     "lobo",
+     1
+    ],
+    "antes": 0.437,
+    "depois": 0.814
    }
   },
   "lamina_conta": {
@@ -14459,7 +14304,7 @@
    "fera_celao": 347,
    "fera_dora": 377,
    "fera_gilino": 384,
-   "fera_mendo": 363
+   "fera_mendo": 391
   },
   "regra/efeito_sorteado": 323
  },
@@ -15447,6 +15292,25 @@
    "motivo": "A lâmina da conta velha. \"tentou me roubar e a guarda pegou\": é o que Sancho conta de Úrsula, e cansou de esperar pela guarda",
    "desde": 386,
    "fim": "c"
+  },
+  "cx0016": {
+   "de": "herorino",
+   "pede": "ajuda para achar Pedro, da mesma casa: saiu para o Matagal de Vale do Corvo e não voltou",
+   "prazo": 398,
+   "opcoes": {
+    "a": "aceitar, por 15 de prata (no Dia 395, 59%)",
+    "b": "aceitar sem cobrar: Herorino não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 401; no Dia 395, `porta.py faz`, Percepção, 59% (com `calma` no fim, 72%); cada dia que passa fica mais difícil",
+   "desde": 395,
+   "fim": null
   }
  }
 }

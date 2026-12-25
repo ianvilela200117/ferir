@@ -1,36 +1,47 @@
-# RETOMAR · depois do turno 119
+# RETOMAR · depois do turno 120
 
-**Agora:** Dia 390, noite (20h) · primavera · Ferroem em Vale do Corvo · PV 162/162 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 7) · fôlego máximo −2 · 130 de prata
+**Agora:** Dia 395, entardecer (16h) · primavera · Ferroem em Vale do Corvo · PV 162/162 · sem fome (fome 3) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 115 de prata
 
-**O que houve no turno 119:** Ferroem fechou o martelo Raro (poupa-ferro e sinete), pôs 1 ponto em Força (73) e disse não a Sancho. Avisou Úrsula do perigo e forjou para ela uma adaga: os dados somam 162, Rara sem efeito, e a peça está rubra. Passou no exame do Temperador diante de Simão, que oferece a classe. Comprou a madeira Rara da tenaz. Tem 130 de prata.
+**O que houve no turno 120:** Ferroem deu a Última Martelada na adaga (169, Rara sem efeito) e a entregou a Úrsula no Dia 390. É agora o Temperador. No Dia 394 Úrsula matou Sancho, que foi atrás dela. No Dia 395 a tenaz Rara ficou pronta (195: mão de medida e recobro). Herorino pede ajuda: Pedro, o filho de 5 anos, sumiu no Matagal. Tem 115 de prata.
 
-**Respondido:** O martelo está em brasa: 194, Raro com 2 efeitos (o sorteio diz quais). Fecha assim? → fecha assim · [cx0015] Sancho pede uma espada, Comum ou melhor: uma peça para acertar contas com Úrsula (prazo: Dia 391; calar vale "diz não") → diz não · Úrsula é dos Neiva, a casa de Fenrir. Você avisa que Sancho procura quem lhe faça uma espada? → sim, avisa Úrsula · Nível 11: 1 ponto → Força (72) · Simão tem a mão de Mestre. Mostra a ele o malho Raro, no exame do Temperador? (a peça serve; custa um bloco e o salário de um bloco dele; abre a oferta da classe, e aceitar é outra escolha) → sim
+**Respondido:** A adaga de Úrsula está em brasa: 162, Rara sem efeito. Como fecha? → Última Martelada na técnica: segue Rara com certeza, 0,2 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo novo · Simão reconheceu a mão de Ferroem: aceita ser o Temperador (Incomum) no lugar do Malhador? → aceita, depois de fechar a adaga: ganha A Brasa na Cinza (guarda um dado de 18 ou mais para outra obra), A Paciência, O Ler a Peça e +1 de prumo; fora da própria oficina o prumo vale 0 e A Paciência não acende
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 389, manhã: Ferroem forja martelo de forja Raro: soma 194, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 10 para a Épica (204): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher
-- Dia 389, manhã: o fogo dá a martelo de forja Raro, de Ferroem, o efeito: poupa-ferro: a obra gasta 1 de metal a menos, se o metal é a matéria principal da peça e ela leva 3 ou mais dele (o ferro: a madeira e o couro não; não cabe na ferramenta de couro) (no sorteio)
-- Dia 389, manhã: o fogo dá a martelo de forja Raro, de Ferroem, o efeito: sinete: a peça nasce com o sinete de quem a forjou: a janela diz, e a notícia de um feito com ela (a arma em uso) leva o nome dele (no sorteio)
-- Dia 389, manhã: o pedido cx0015 (Sancho: uma espada, Comum ou melhor: uma peça para acertar contas com Úrsula): diz não
-- Dia 389, manhã: Ferroem põe um ponto de subida em Força
-- Dia 389, manhã: o exame de o Temperador diante de Simão
-- Dia 389, tarde: o exame de o Temperador diante de Simão: passou
-- Dia 389, tarde: o mundo reconhece
-- Dia 389, tarde: Úrsula lembra: Dia 389: Ferroem avisou que Sancho procura quem lhe faça uma espada para acertar contas, que disse não a Sancho, e que vai forjar uma adaga para Úrsula se proteger
-- Dia 389, tarde: Ferroem compra 1 de metal Incomum por 21 de prata em Vale do Corvo
-- Dia 389, tarde: Ferroem compra 1 de madeira Rara por 148 de prata em Vale do Corvo
-- Dia 389, tarde: Ferroem abre a obra: adaga Incomum; entram 1 de metal Incomum (a paciência no lugar do acaso: metade a mais dos blocos)
-- Dia 389, tarde a entardecer: Ferroem trabalha na obra: adaga Incomum (× 2)
-- Dia 389, noite: o Malho Quente de Ferroem: calor 2
-- Dia 389, a rotina: Ferroem come em Vale do Corvo · Ferroem paga a cama · Ferroem dorme (na cama)
-- Dia 390, madrugada: ninguém o desafiou nesta semana
-- Dia 390, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo
-- Dia 390, manhã a entardecer: Ferroem trabalha na obra: adaga Incomum (× 3)
-- Dia 390, noite: o Malho Quente de Ferroem: calor 3
-- Dia 390, noite: Ferroem: os quatro dados da obra o0076 caíram, e a peça ainda está rubra
+- Dia 390, noite: Ferroem bate mais uma vez na peça rubra
+- Dia 390, noite: Ferroem forja adaga Rara: soma 169, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 35 para a Épica (204) (com o prumo 1, contam 34): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete
+- Dia 390, noite: Ferroem dá adaga Rara a Úrsula
+- Dia 390, noite: Ferroem aceita: o Temperador (Incomum)
+- Dia 390, a rotina: Ferroem come da própria carga · Ferroem paga a cama · Ferroem dorme (na cama)
+- Dia 391, a rotina: Ferroem dorme (na cama) (× 3) · Ferroem come em Vale do Corvo (× 2) · Ferroem paga a cama
+- Dia 391, manhã: Ferroem abre a obra: tenaz Rara; entram 1 de metal Raro, 1 de madeira Rara (a paciência no lugar do acaso: metade a mais dos blocos)
+- Dia 391, manhã a entardecer: Ferroem trabalha na obra: tenaz Rara (× 3)
+- Dia 391, noite: o Malho Quente de Ferroem: calor 3
+- Dia 392, madrugada: a missão m0192 venceu no quadro, sem ninguém
+- Dia 392, a rotina: Ferroem dorme (na cama) (× 3) · Ferroem come em Vale do Corvo · Ferroem paga a cama
+- Dia 392, manhã a entardecer: Ferroem trabalha na obra: tenaz Rara (× 3)
+- Dia 392, noite: o Malho Quente de Ferroem: calor 3
+- Dia 393, a rotina: Ferroem dorme (na cama) (× 3) · Ferroem come em Vale do Corvo · Ferroem paga a cama
+- Dia 393, manhã a entardecer: Ferroem trabalha na obra: tenaz Rara (× 3)
+- Dia 393, noite: o Malho Quente de Ferroem: calor 3
+- Dia 394, madrugada: Úrsula matou Sancho em Vale do Corvo (Sancho foi com o que tinha)
+- Dia 394, a rotina: Ferroem dorme (na cama) (× 3) · Ferroem come em Vale do Corvo · Ferroem paga a cama
+- Dia 394, manhã a entardecer: Ferroem trabalha na obra: tenaz Rara (× 3)
+- Dia 394, noite: o Malho Quente de Ferroem: calor 3
+- Dia 395, madrugada: a missão m0190 venceu no quadro, sem ninguém
+- Dia 395, madrugada: pedido na caixa (cx0016): Herorino pede ajuda para achar Pedro, da mesma casa: saiu para o Matagal de Vale do Corvo e não voltou (até o Dia 398)
+- Dia 395, a rotina: Ferroem dorme (na cama) (× 2)
+- Dia 395, manhã a tarde: Ferroem trabalha na obra: tenaz Rara (× 2)
+- Dia 395, entardecer: o Malho Quente de Ferroem: calor 2
+- Dia 395, entardecer: Ferroem forja tenaz Rara: soma 195, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 9 para a Épica (204) (com o prumo 2, contam 6): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete
+- Dia 395, entardecer: o fogo dá a tenaz Rara, de Ferroem, o efeito: mão de medida: o ajuste sob medida leva metade dos blocos e soma +2 no teste (no sorteio)
+- Dia 395, entardecer: o fogo dá a tenaz Rara, de Ferroem, o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre) (no sorteio)
 
 ## PERGUNTAS ABERTAS
-1. A adaga de Úrsula está em brasa: 162, Rara sem efeito. Como fecha?  **a)** fecha assim: Rara, sem efeito · **b)** Última Martelada na técnica: segue Rara com certeza, 0,2 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo novo · **c)** Última Martelada no processo: 70% Rara, 30% Incomum, 1,2 efeito em média; o mesmo custo
-2. Simão reconheceu a mão de Ferroem: aceita ser o Temperador (Incomum) no lugar do Malhador?  **a)** aceita, depois de fechar a adaga: ganha A Brasa na Cinza (guarda um dado de 18 ou mais para outra obra), A Paciência, O Ler a Peça e +1 de prumo; fora da própria oficina o prumo vale 0 e A Paciência não acende · **b)** agora não: fica Malhador, e a oferta volta em 28 dias
+1. [cx0016] Herorino pede ajuda para achar Pedro, da mesma casa: saiu para o Matagal de Vale do Corvo e não voltou (prazo: Dia 398; calar vale "dizer não")  **a)** aceitar, por 15 de prata (no Dia 395, 59%) · **b)** aceitar sem cobrar: Herorino não esquece · **c)** dizer não
+2. Se for buscar Pedro no Matagal, como vai? (de tarde, sob chuva)  **a)** já e depressa: 2 blocos, 59% · **b)** com calma, olhando o chão: 3 blocos, 72%
+3. Depois de Pedro, para onde?  **a)** Castro Real, falar com Danano: a estrada aberta sai por Várzea da Névoa (4 blocos até lá) · **b)** as Capoeiras de Ponte da Cruz, o pedido de Simão (25 de prata, até o Dia 410) · **c)** fica uns dias na bancada de Simão, a jornal: 12 de prata por dia
+4. O motor não cobra a fraqueza do Temperador (na forja de Simão o prumo devia valer 0, e valeu 2; na tenaz não mudou nada). Conserto o motor?  **a)** sim, vale a regra escrita: fora da própria oficina, prumo 0 e sem A Paciência · **b)** não, a fraqueza sai da classe
 
 ## SÓ O MESTRE
-- ORDEM: fechar a adaga como o jogador disser, dá-la a Úrsula NA HORA (o desfecho da lâmina da conta velha cai no Dia 394), aceitar ou recusar a classe, e só então a tenaz Rara (já mandada; a matéria está comprada: 1 metal Raro e 1 madeira Rara; paciência, 14 blocos). A aceitação da classe vem DEPOIS de fechar a adaga, porque a Última Martelada é do Malhador. Úrsula confia (+4). Nenhuma oficina própria de Ferroem achada no save. No turno 118 o Mestre fechou as duas espadas de Simão sem perguntar da Última Martelada (devia ter perguntado). Danano espera em Castro Real.
+- Úrsula matou Sancho no Dia 394, com a adaga de Ferroem na mão: ele foi atrás dela com o que tinha. Úrsula faria tudo por Ferroem (+8) e deve isto a ele: pode cobrar-se ou aparecer. Sancho era quem tratava ferida em Vale do Corvo. A brasa na cinza não guarda o dado da PACIÊNCIA (regra do motor): para guardar brasa, a obra precisa de 18+ em matéria, processo, técnica ou acaso. Fora da própria oficina o prumo do Temperador deveria valer 0.
+- Dia 391, madrugada: o caminho do Temperador começa a andar (segredo do Mestre) (evento #32279, do Mestre: fora dos fatos)
