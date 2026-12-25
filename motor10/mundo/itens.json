@@ -1,5 +1,5 @@
 {
- "seq": 1267,
+ "seq": 1273,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -26524,6 +26524,159 @@
     "metal:1": 1
    },
    "id": "i1267",
+   "uso": null
+  },
+  "i1268": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1268",
+   "uso": null
+  },
+  "i1269": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1269",
+   "uso": null
+  },
+  "i1270": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 414: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)",
+    "Dia 414: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1270",
+   "uso": null
+  },
+  "i1271": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1271",
+   "uso": null
+  },
+  "i1272": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 414: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)",
+    "Dia 414: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1272",
+   "uso": null
+  },
+  "i1273": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 414: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)",
+    "Dia 414: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1273",
    "uso": null
   }
  },

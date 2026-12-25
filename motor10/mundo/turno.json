@@ -1,36 +1,37 @@
 {
- "n": 128,
+ "n": 129,
  "aberto": {
-  "dia": 412,
-  "bloco": 2
+  "dia": 417,
+  "bloco": 4
  },
- "evento0": 34281,
+ "evento0": 34786,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Onde vai ser a oficina? Nenhum ermo dá muito metal Raro: os dois que têm são veios pequenos, que levam meses para voltar. (tem 428 de prata; custa 300 e 18 blocos)",
+   "texto": "[cx0019] Danano pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o metal some das lojas) (prazo: Dia 419; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "Vale do Corvo: forja maças com 2 de metal Incomum (perto de 41 de prata): perto de 80% saem Raras, em 7 blocos, sem gastar metal Raro; e a feira tem um pouco do Raro",
-    "b": "Ribeira do Lobo, a 4 dias: Olímpia tira metal Raro nos Penhascos (35% por bloco, só 2 blocos por dia, porque ficam longe), até o veio secar; a forja de lá é mais fraca"
-   }
+    "a": "aceitar, por ensino (4 blocos de forja com Simão) (4 blocos de estrada tranquila)",
+    "b": "aceitar sem cobrar: Danano não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0019"
   },
   {
    "n": 2,
-   "texto": "Nível 12: um ponto para pôr",
+   "texto": "A oficina está de pé. O que forja primeiro? (111 de prata; o balcão daqui paga 80 por uma maça Rara, e os de Várzea da Névoa e de Ribeira da Névoa pagam 419 cada)",
    "opcoes": {
-    "a": "Força: 73 para 74 (com 75 a forja sobe 1)",
-    "b": "Percepção: 52 para 53 (com 55 a forja sobe 1)",
-    "c": "Vigor: 80 para 81 (com 85 a forja sobe 1)"
+    "a": "duas maças de metal Incomum (82 de prata, 14 blocos, perto de 4 dias; 84% de cada uma sair Rara) e a estrada: vende uma em Várzea da Névoa e a outra em Ribeira da Névoa, onde Inácio espera até o Dia 434",
+    "b": "uma maça com os 2 de metal Raro e o 19 guardado (9 blocos; 95% Rara mesmo sem o 19), e a mesma estrada"
    }
   },
   {
    "n": 3,
-   "texto": "A picareta, o serrote e a foice nascem com efeitos sorteados, mas esses efeitos são de forja e não ajudam a coletar. Falta a regra. O que vale?",
+   "texto": "Os efeitos das ferramentas de coleta, no sorteio (proposta do Mestre). Aprova?",
    "opcoes": {
-    "a": "fica assim: só o +1, +3 ou +5 conta",
-    "b": "o Mestre propõe uma lista curta de efeitos de coleta para você aprovar"
+    "a": "aprova os seis: Cabo Leve (o bloco de coleta cansa 1, não 2) · Passo Manso (a chance de bicho cai um quarto) · Olho do Veio, Incomum em diante (o veio meio vazio atrapalha metade) · Mão que Aprende, Incomum em diante (cada 2 blocos de coleta contam 3 para a mão) · Segunda Batida, Épica em diante (uma vez por dia, refaz o teste que falhou) · Veio Farto, Épica em diante (uma vez por dia, quem passa por 10 ou mais tira 1 a mais)",
+    "b": "muda alguma coisa (diga o quê)"
    }
   }
  ],
