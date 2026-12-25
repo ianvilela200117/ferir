@@ -1,5 +1,5 @@
 {
- "seq": 1194,
+ "seq": 1200,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -7230,7 +7230,7 @@
    "onde": null,
    "familia": "adaga",
    "id": "i0403",
-   "uso": "arma"
+   "uso": null
   },
   "i0404": {
    "tipo": "armadura",
@@ -10108,8 +10108,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "borvin",
+   "historia": [
+    "Dia 350: ficou com o corpo de Borvin em Várzea da Névoa"
+   ],
+   "dono": "kaggul",
    "onde": null,
    "familia": "adaga",
    "id": "i0554",
@@ -10125,8 +10127,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "borvin",
+   "historia": [
+    "Dia 350: ficou com o corpo de Borvin em Várzea da Névoa"
+   ],
+   "dono": "kaggul",
    "onde": null,
    "material": "couro",
    "cobre": [
@@ -10135,7 +10139,7 @@
     "pernas"
    ],
    "id": "i0555",
-   "uso": "veste"
+   "uso": null
   },
   "i0556": {
    "tipo": "gazua",
@@ -10146,8 +10150,10 @@
    ],
    "efeitos": [],
    "cat": 0,
-   "historia": [],
-   "dono": "borvin",
+   "historia": [
+    "Dia 350: ficou com o corpo de Borvin em Várzea da Névoa"
+   ],
+   "dono": "kaggul",
    "onde": null,
    "id": "i0556",
    "uso": null
@@ -15405,7 +15411,8 @@
     "Dia 94: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 98: Ferord vendeu à loja de Várzea Brava, por 108 de prata",
     "Dia 316: Brites comprou em Várzea Brava, por 240 de prata",
-    "Dia 320: Brites matou a sós um javali no Brejo do Ferro"
+    "Dia 320: Brites matou a sós um javali no Brejo do Ferro",
+    "Dia 348: Brites matou a sós um javali no Brejo do Ferro"
    ],
    "dono": "brites",
    "onde": null,
@@ -16856,16 +16863,17 @@
     "Dia 152: Ferord forjou em Ribeira da Névoa (a soma: 73; a obra era de matéria Incomum); faltaram 7 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
     "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +15%",
     "Dia 157: Ferord deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça",
-    "Dia 157: Ferord vendeu à loja de Castro Branco, por 64 de prata"
+    "Dia 157: Ferord vendeu à loja de Castro Branco, por 64 de prata",
+    "Dia 351: Justa comprou em Castro Branco, por 180 de prata"
    ],
-   "dono": null,
-   "onde": "castro_branco",
+   "dono": "justa",
+   "onde": null,
    "familia": "machado",
    "feito_por": "eu",
    "dia": 152,
    "teto_efeitos": 4,
    "id": "i0859",
-   "uso": null
+   "uso": "arma"
   },
   "i0860": {
    "tipo": "ferramenta",
@@ -17673,16 +17681,17 @@
     "Dia 168: Ferord forjou em Ribeira da Névoa (a soma: 60; a obra era de matéria Incomum); faltaram 20 para a Rara (80) (com o prumo 5, contam 15): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 171: Ferord vendeu à loja de Castro Real, por 133 de prata",
     "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +15% (o jeito do gume (dano, crítico, sangue))",
-    "Dia 330: Borvin comprou em Castro Real, por 300 de prata"
+    "Dia 330: Borvin comprou em Castro Real, por 300 de prata",
+    "Dia 350: ficou com o corpo de Borvin em Várzea da Névoa"
    ],
-   "dono": "borvin",
+   "dono": "kaggul",
    "onde": null,
    "familia": "montante",
    "feito_por": "eu",
    "dia": 168,
    "teto_efeitos": 4,
    "id": "i0892",
-   "uso": "arma"
+   "uso": null
   },
   "i0893": {
    "tipo": "arma",
@@ -24526,6 +24535,149 @@
     "metal:0": 3
    },
    "id": "i1194",
+   "uso": null
+  },
+  "i1195": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 351: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)",
+    "Dia 351: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1195",
+   "uso": null
+  },
+  "i1196": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1196",
+   "uso": null
+  },
+  "i1197": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "perfura"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 351: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (no sorteio)",
+    "Dia 351: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1197",
+   "uso": null
+  },
+  "i1198": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1198",
+   "uso": null
+  },
+  "i1199": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1199",
+   "uso": null
+  },
+  "i1200": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1200",
    "uso": null
   }
  },

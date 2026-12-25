@@ -1,36 +1,40 @@
-# RETOMAR · depois do turno 104
+# RETOMAR · depois do turno 105
 
-**Agora:** Dia 347, noite (20h) · inverno · Ferroem em Pedra Velha · PV 162/162 · sem fome (fome 3) · sem sono (sono 5) · com forças (cansaço 7) · fôlego máximo −2 · 12 de prata
+**Agora:** Dia 353, madrugada (0h) · inverno · Ferroem em Várzea Brava · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 4) · fôlego máximo −1 · 34 de prata
 
-**O que houve no turno 104:** Ferroem pôs o ponto em Percepção e tomou a Liga Dura; forjou de graça a espada de Berareu (saiu tosca, com Arrancada; consertada antes da entrega) e a entregou em Pedra Velha com o que tinha a dizer de Ferord. Mandou recado a Simão: assume a dívida de Ferord. O martelo de forja de Ferord ficou com o corpo de Fenrir no Brejo do Ferro. O alvo segue o martelo de forja Raro; a mão da forja está em 114 de 150.
+**O que houve no turno 105:** Ferroem mandou recado por Tânia à família de Fenrir (Branca e Danano, em Castro Real): pediu perdão pelas mortes e por tê-los deixado na mão, e disse que a casa pode contar com ele; a resposta ainda não veio. Voltou a Várzea Brava e fez 4 dias de bancada: a mão da forja está em 127 de 150 (faltam 23, uns 8 dias). Berareu pôs a espada à vista, com o nome de Ferord. O favor de Simão e o martelo de Ferord ficam para depois do Treinado e da matéria Rara.
 
-**Respondido:** [cx0007] Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (prazo: Dia 348; calar vale "diz não") → faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362 · Nível 8: 1 ponto → Percepção (47 para 48): aos 50, +1 na MATÉRIA da forja; e ajuda a achar gente, erva e rastro · 2 pontos de build na árvore da forja (a escolha é para a vida) → a Liga Dura: +2 na soma de toda obra; a chance do martelo Raro vai de 51% para uns 57%
+**Respondido:** O martelo de forja de Ferord está com o corpo de Fenrir, no Brejo do Ferro, a 1 bloco de Ribeira da Névoa. Vai buscar? (12 de prata; sozinho, contra 5 ratazanas, vence 13 em 100 e morre em 52; com uma escolta boa, vence 98 e morre em 2) → depois: volta a Várzea Brava, à oficina, até Treinado (faltam 36 blocos) · Quando pagar o favor de Simão: uma mão na bigorna dele, em Vale do Corvo, sem paga? → só quando tiver a matéria Rara: paga o favor e forja o martelo Raro na grande forja, na mesma viagem
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 346, alvorada: o pedido cx0007 (Berareu: uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá): faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362
-- Dia 346, alvorada: Ferroem põe um ponto de subida em Percepção
-- Dia 346, alvorada: Ferroem toma a Liga Dura
-- Dia 346, alvorada: Ferroem compra 3 de metal Comum por 12 de prata em Várzea Brava
-- Dia 346, alvorada: Ferroem abre a obra: espada Comum; entram 3 de metal Comum
-- Dia 346, alvorada: Ferroem trabalha na obra: espada Comum
-- Dia 346, manhã: o Malho Quente de Ferroem: calor 1
-- Dia 346, manhã: Ferroem: os quatro dados da obra o0068 caíram, e a peça ainda está rubra
-- Dia 346, manhã a tarde: Ferroem serve na bancada da oficina (aprendiz) (× 2)
-- Dia 346, entardecer: Ferroem forja espada Comum: soma 106, a peça sai Comum (tosca); a Comum é o teto desta obra (a régua para em 2): faltaram 14 para a Incomum (120): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; dois dados abrindo em 1: a peça Comum sai tosca (a faixa fica)
-- Dia 346, entardecer: o fogo dá a espada Comum, de Ferroem, o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)
-- Dia 346, entardecer: Ferroem manda recado a Simão, em Vale do Corvo: assume a dívida de Ferord (o favor da Mão de Reparo: uma mão na bigorna dele, sem paga)
-- Dia 346, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2) · Ferroem tem cama na casa de Eulália, sem pagar
-- Dia 347, a rotina: Ferroem descansa
-- Dia 347, alvorada: Ferroem sai de Várzea Brava pela estrada de Pedra Velha a Várzea Brava
-- Dia 347, entardecer: Ferroem chega a Pedra Velha
-- Dia 347, entardecer: Ferroem compra 1 de metal Comum por 4 de prata em Pedra Velha
-- Dia 347, entardecer: Ferroem conserta espada Comum
-- Dia 347, noite: Ferroem entrega espada Comum a Berareu: O nome do morto
-- Dia 347, noite: Ferroem fala a Berareu de Ferord e de Filipa, promete estar pelas famílias de Ferord e de Fenrir, e pergunta pelo martelo
+- Dia 347, noite: Ferroem manda recado por Tânia a Branca e Danano, em Castro Real: o perdão pelas mortes e pelo abandono, e a promessa de Ferroem à casa de Fenrir
+- Dia 347, a rotina: Ferroem paga a cama · Ferroem dorme (na cama)
+- Dia 348, madrugada: pedido na caixa (cx0008): Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (até o Dia 358)
+- Dia 348, a rotina: Ferroem come da própria carga · Ferroem descansa · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 348, alvorada: Ferroem sai de Pedra Velha pela estrada de Pedra Velha a Várzea Brava
+- Dia 348, entardecer: Ferroem chega a Várzea Brava
+- Dia 349, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 349, tarde: Ferroem treina com malho
+- Dia 349, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 350, madrugada: a missão m0150 venceu no quadro, sem ninguém
+- Dia 350, madrugada: Borvin, aventureiro, a Companhia do Lobo Cinzento, morreu em Várzea da Névoa (caçando para viver)
+- Dia 350, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 350, tarde: Ferroem treina com malho
+- Dia 350, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 351, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 351, tarde: Ferroem treina com malho
+- Dia 351, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 352, madrugada: pedido na caixa (cx0009): Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (até o Dia 355)
+- Dia 352, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 352, tarde: Ferroem treina com malho
+- Dia 352, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 353, madrugada: pedido na caixa (cx0010): Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (até o Dia 363)
 
 ## PERGUNTAS ABERTAS
-1. O martelo de forja de Ferord está com o corpo de Fenrir, no Brejo do Ferro, a 1 bloco de Ribeira da Névoa. Vai buscar? (12 de prata; sozinho, contra 5 ratazanas, vence 13 em 100 e morre em 52; com uma escolta boa, vence 98 e morre em 2)  **a)** vai agora: leva o sino de Nora a Eloi, em Ribeira (12 de prata, 3 blocos), contrata escolta lá, perto de 24 por dia, e entra no Brejo · **b)** depois: volta a Várzea Brava, à oficina, até Treinado (faltam 36 blocos)
-2. Quando pagar o favor de Simão: uma mão na bigorna dele, em Vale do Corvo, sem paga?  **a)** depois do martelo: de Ribeira a Vale do Corvo são 5 blocos de estrada · **b)** agora: de Pedra Velha são 4 blocos, e o martelo de Ferord espera · **c)** só quando tiver a matéria Rara: paga o favor e forja o martelo Raro na grande forja, na mesma viagem
+1. [cx0009] Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (prazo: Dia 355; calar vale "dizer não")  **a)** aceitar, por 20 de prata (contra uma, de dia, só atacando e indo atrás do sangue, você a derruba em 91 de 100 e morre em 1) · **b)** aceitar sem cobrar: Orlando não esquece · **c)** dizer não
+2. [cx0010] Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (prazo: Dia 363; calar vale "recuso (o elo fecha por 91 dias, e Tomé leva a fama)")  **a)** aceito: aqui, até o Dia 373 (vencida, é o feito que a Firmada pede) · **b)** recuso (o elo fecha por 91 dias, e Tomé leva a fama)
+3. [cx0008] Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 358; calar vale "recuso (custa 1 de fama, foi diante de todos, e ela lembra)")  **a)** aceito, só pela fama · **b)** recuso (custa 1 de fama, foi diante de todos, e ela lembra)
 
 ## SÓ O MESTRE
-- nada oculto neste turno.
+- (à mesa) UM PEDIDO DE CONFIANÇA. Eulália confia em você e pede: guardar um segredo que lhe confia e trazê-lo de volta na hora certa (até o Dia 440; paga 25 de prata)
+- O recado a Branca e Danano (Castro Real) saiu de Pedra Velha no Dia 348, por Tânia; a resposta ainda não chegou: pode chegar do Dia 355 em diante. A letra 'b' da prova de Tomé: com a mão de Treinado (faltam 23 blocos, uns 8 dias) a chance vai de 39% para 47%; a prova pode esperar até o Dia 373.

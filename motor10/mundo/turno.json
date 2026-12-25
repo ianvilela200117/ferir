@@ -1,29 +1,40 @@
 {
- "n": 105,
+ "n": 106,
  "aberto": {
-  "dia": 347,
-  "bloco": 5
+  "dia": 353,
+  "bloco": 0
  },
- "evento0": 28167,
+ "evento0": 28752,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O martelo de forja de Ferord está com o corpo de Fenrir, no Brejo do Ferro, a 1 bloco de Ribeira da Névoa. Vai buscar? (12 de prata; sozinho, contra 5 ratazanas, vence 13 em 100 e morre em 52; com uma escolta boa, vence 98 e morre em 2)",
+   "texto": "[cx0009] Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (prazo: Dia 355; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "vai agora: leva o sino de Nora a Eloi, em Ribeira (12 de prata, 3 blocos), contrata escolta lá, perto de 24 por dia, e entra no Brejo",
-    "b": "depois: volta a Várzea Brava, à oficina, até Treinado (faltam 36 blocos)"
-   }
+    "a": "aceitar, por 20 de prata (contra uma, de dia, só atacando e indo atrás do sangue, você a derruba em 91 de 100 e morre em 1)",
+    "b": "aceitar sem cobrar: Orlando não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0009"
   },
   {
    "n": 2,
-   "texto": "Quando pagar o favor de Simão: uma mão na bigorna dele, em Vale do Corvo, sem paga?",
+   "texto": "[cx0010] Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (prazo: Dia 363; calar vale \"recuso (o elo fecha por 91 dias, e Tomé leva a fama)\")",
    "opcoes": {
-    "a": "depois do martelo: de Ribeira a Vale do Corvo são 5 blocos de estrada",
-    "b": "agora: de Pedra Velha são 4 blocos, e o martelo de Ferord espera",
-    "c": "só quando tiver a matéria Rara: paga o favor e forja o martelo Raro na grande forja, na mesma viagem"
-   }
+    "a": "aceito: aqui, até o Dia 373 (vencida, é o feito que a Firmada pede)",
+    "b": "recuso (o elo fecha por 91 dias, e Tomé leva a fama)"
+   },
+   "caixa": "cx0010"
+  },
+  {
+   "n": 3,
+   "texto": "[cx0008] Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 358; calar vale \"recuso (custa 1 de fama, foi diante de todos, e ela lembra)\")",
+   "opcoes": {
+    "a": "aceito, só pela fama",
+    "b": "recuso (custa 1 de fama, foi diante de todos, e ela lembra)"
+   },
+   "caixa": "cx0008"
   }
  ],
  "respondidas": [],
