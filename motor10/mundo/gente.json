@@ -32281,8 +32281,8 @@
    },
    "fala_cena": {
     "lugar": "castro_real",
-    "dia": 378,
-    "dureza": 3,
+    "dia": 398,
+    "dureza": 2,
     "usos": {},
     "dadas": {}
    },
@@ -32392,13 +32392,13 @@
    "Força": 192,
    "Vigor": 269,
    "Percepção": 59,
-   "Carisma": 18,
+   "Carisma": 20,
    "Astúcia": 17,
    "Agilidade": 3,
    "Sabedoria": 16,
    "Sorte": 12,
    "Inteligência": 20,
-   "Vontade": 32,
+   "Vontade": 34,
    "Empatia": 10
   },
   "experiencia": 80,

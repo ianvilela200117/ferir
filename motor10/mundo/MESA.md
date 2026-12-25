@@ -1,4 +1,4 @@
-# MESA · turno 122 · Dia 398, tarde (12h) · primavera · céu: limpo
+# MESA · turno 123 · Dia 398, tarde (12h) · primavera · céu: limpo
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -144,8 +144,9 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 394: A lâmina da conta velha
 - Em mão alheia (24). Aqui: Serafina, com a Espada da Guarda de Castro Real (da mão de Fenrir) e o elmo de malha de Fenrir; Danano, com a armadura de malha de Fenrir, o elmo de malha de Fenrir e o martelo de Fenrir (e mais 2); Boskul, com o elmo de malha de Fenrir. Com mais 15 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. Danano está na forja de Castro Real. O que você pede a ele?  **a)** que acredite: as lembranças de Ferord e de Fenrir acordaram em você (pedido grande, manso: 73%; da outra vez ele disse não) · **b)** que venha com você como ajudante de forja (pedido grande, manso: 73%) · **c)** nada: só conta de Úrsula e Sancho e fica um pouco com ele
-2. O Temperador só rende na oficina própria, e não há regra de como ter uma. Escrevo essa regra?  **a)** sim: o Mestre propõe o preço e o tempo, e mostra antes de valer · **b)** agora não
+1. Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+2. Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+3. A regra da oficina própria: tomar uma forja parada custa 100 de prata, 6 blocos de trabalho e a licença do lugar; manter, 5 de prata por semana. Vale assim?  **a)** vale assim · **b)** vale, e quero começar já pela forja parada de Castro Real · **c)** mude (diga o quê)
 
 ## SÓ O MESTRE
 - a contagem nas Hortas Velhas de Castro Real: corça 12/12 · javali 4/4 · ratazana 16/18 · acaso 1% por bloco
