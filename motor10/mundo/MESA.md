@@ -1,4 +1,4 @@
-# MESA · turno 123 · Dia 398, tarde (12h) · primavera · céu: limpo
+# MESA · turno 124 · Dia 398, tarde (12h) · primavera · céu: limpo
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -65,11 +65,11 @@ Negociar não gasta bloco (`mercado.py ...`): `comprar BEM N` · `vender BEM N` 
 ## A oficina
 **Castro Real:** forja de vila (+1) · conserta, pago, até o Raro
 Mão: forja Treinado (216 blocos de bancada; Mestre aos 375 e uma obra Épica)
-Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: não há · fogo: até o Incomum · bigorna: até o Incomum
+Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: até o Comum · fogo: até o Incomum · bigorna: até o Incomum
 Ferramentas (somam na Lei do Valor): martelo de forja: i1241 martelo de forja Raro, +5 · tenaz: i1251 tenaz Rara, +5 · poder: a matéria só se perde 8 abaixo da CD do Comum (a peça sai Comum, tosca)
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2)
 Matéria na carga: 1 de madeira Comum, 6 de couro Comum, 8 de metal Comum
-Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: MATÉRIA +22 · PROCESSO +28 · TÉCNICA +33 · ACASO +12
+Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: MATÉRIA +22 · PROCESSO +28 · TÉCNICA +33 · ACASO +14
 - consertar Couro de Ferroem (i1147, 7/10): você, 1 bloco e 1 de couro Comum; pago, 2 de prata e 1 bloco de espera
 - consertar malho Raro (i1206, 27/30): você, 1 bloco e 1 de metal Raro (o remendo: 8 por bloco); pago, 108 de prata e 1 bloco de espera
 Outras ordens: `oficio.py forjar arma espada Comum` · `consertar ITEM` (ou `consertar ITEM pago`) · `ajustar ITEM` (grau 2) · `jornal N`, 6 de prata por bloco (hoje: 0 de 2)
@@ -110,7 +110,7 @@ De outros povos, aqui (anões: Gruskek; meio-orcs: Boskul).
 
 **O que a gente daqui lembra de você:**
 - Branca: confia em você (+5) — ouviu falar de Ferroem, o Sangue de Urka; Dia 377: Ferroem trouxe a Castro Real a prata e as peças de Fenrir, e contou onde ele ficou, coberto de pedras; Dia 347: Ferroem mandou recado de Pedra Velha por Tânia: pede perdão, em nome de Fenrir, pelas mortes que ele trouxe à casa, por ter morrido e deixado os seus na mão; e que a casa pode contar com ele
-- Danano: confia em você (+5) — ouviu falar de Ferroem, o Sangue de Urka; Dia 377: Ferroem trouxe a Castro Real a prata e as peças de Fenrir, e contou onde ele ficou, coberto de pedras; Dia 379: Ferroem mandou por Serafina uma carta com o que só Fenrir sabia: o fole de que Danano reclamava sem largar, as 2 de prata por dia de bancada, e a escada dos Vericor, onde Fernão morreu
+- Danano: confia em você (+6) — ouviu falar de Ferroem, o Sangue de Urka; Dia 377: Ferroem trouxe a Castro Real a prata e as peças de Fenrir, e contou onde ele ficou, coberto de pedras; Dia 398: Ferroem prometeu ensinar-me o ofício a sério, e eu vou com ele
 - Rute, Guiomar, Genoveva e mais 7: gostam de você (+2) — ouviram falar de Ferroem, o Sangue de Urka
 - Serafina e Boskul: gostam de você (+3) — ouviram falar de Ferroem, o Sangue de Urka; Dia 378: Ferroem veio visitá-la(o) no portão, da parte de Fenrir
 
@@ -144,13 +144,11 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 394: A lâmina da conta velha
 - Em mão alheia (24). Aqui: Serafina, com a Espada da Guarda de Castro Real (da mão de Fenrir) e o elmo de malha de Fenrir; Danano, com a armadura de malha de Fenrir, o elmo de malha de Fenrir e o martelo de Fenrir (e mais 2); Boskul, com o elmo de malha de Fenrir. Com mais 15 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. Danano acredita em você, com um preço. Qual?  **a)** um favor: levar Danano até as pedras onde Fenrir ficou, no Brejo do Ferro · **b)** um prazo: ele quer 7 dias para contar à mãe, Branca, antes de dizer em voz alta · **c)** prata: 20, para uma pedra com o nome de Fenrir em Castro Real · **d)** desisto do pedido
-2. Danano vem como ajudante de forja, com um preço. Qual? (hoje ele só ajuda em obra Comum: +2)  **a)** um favor: ensinar o ofício a ele, a sério · **b)** um prazo: ele vem daqui a 7 dias, depois de arrumar a casa · **c)** prata: 2 por dia juntos, o mesmo que Fenrir pagava · **d)** desisto do pedido
-3. A regra da oficina própria: tomar uma forja parada custa 100 de prata, 6 blocos de trabalho e a licença do lugar; manter, 5 de prata por semana. Vale assim?  **a)** vale assim · **b)** vale, e quero começar já pela forja parada de Castro Real · **c)** mude (diga o quê)
+1. Onde vai ser a oficina?  **a)** Ribeira da Névoa: metal a 1 bloco (Grutas do Vento), feira rara, forja +2 e loja de cidade; já tem ferreiro, então é erguer: 300 de prata e 18 blocos · **b)** Castro Real: a forja parada, 100 de prata e 6 blocos; sem metal por perto e loja pobre
+2. E agora, com Danano, para onde?  **a)** Castro Branco: contratar Inês (36 de prata por dia) e tirar metal Raro nas Grutas, depois Ribeira da Névoa; a estrada é perigosa · **b)** direto a Ribeira da Névoa, a jornal na forja de lá até juntar prata (12 por dia)
+3. A regra do vendedor: um mercador leva até 4 peças a outra vila, vende na loja de lá e fica com um quinto; o risco da estrada é seu. Vale?  **a)** vale · **b)** mude (diga o quê) · **c)** não quero vendedor
 
 ## SÓ O MESTRE
-- nota: o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido
-- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido
 - a contagem nas Hortas Velhas de Castro Real: corça 12/12 · javali 4/4 · ratazana 16/18 · acaso 1% por bloco
 - os dons de quem está aqui (os talentos: `talento.py mestre aqui`): Danano: Dom em cura (escondido)
 - talento e dom de Ferroem: Negado em haste, Jeitoso em couro, Prodígio em pacto · inclinação do jogador: forja

@@ -1,46 +1,39 @@
 {
- "n": 123,
+ "n": 124,
  "aberto": {
   "dia": 398,
   "bloco": 3
  },
- "evento0": 32942,
+ "evento0": 32944,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Danano acredita em você, com um preço. Qual?",
+   "texto": "Onde vai ser a oficina?",
    "opcoes": {
-    "a": "um favor: levar Danano até as pedras onde Fenrir ficou, no Brejo do Ferro",
-    "b": "um prazo: ele quer 7 dias para contar à mãe, Branca, antes de dizer em voz alta",
-    "c": "prata: 20, para uma pedra com o nome de Fenrir em Castro Real",
-    "d": "desisto do pedido"
+    "a": "Ribeira da Névoa: metal a 1 bloco (Grutas do Vento), feira rara, forja +2 e loja de cidade; já tem ferreiro, então é erguer: 300 de prata e 18 blocos",
+    "b": "Castro Real: a forja parada, 100 de prata e 6 blocos; sem metal por perto e loja pobre"
    }
   },
   {
    "n": 2,
-   "texto": "Danano vem como ajudante de forja, com um preço. Qual? (hoje ele só ajuda em obra Comum: +2)",
+   "texto": "E agora, com Danano, para onde?",
    "opcoes": {
-    "a": "um favor: ensinar o ofício a ele, a sério",
-    "b": "um prazo: ele vem daqui a 7 dias, depois de arrumar a casa",
-    "c": "prata: 2 por dia juntos, o mesmo que Fenrir pagava",
-    "d": "desisto do pedido"
+    "a": "Castro Branco: contratar Inês (36 de prata por dia) e tirar metal Raro nas Grutas, depois Ribeira da Névoa; a estrada é perigosa",
+    "b": "direto a Ribeira da Névoa, a jornal na forja de lá até juntar prata (12 por dia)"
    }
   },
   {
    "n": 3,
-   "texto": "A regra da oficina própria: tomar uma forja parada custa 100 de prata, 6 blocos de trabalho e a licença do lugar; manter, 5 de prata por semana. Vale assim?",
+   "texto": "A regra do vendedor: um mercador leva até 4 peças a outra vila, vende na loja de lá e fica com um quinto; o risco da estrada é seu. Vale?",
    "opcoes": {
-    "a": "vale assim",
-    "b": "vale, e quero começar já pela forja parada de Castro Real",
-    "c": "mude (diga o quê)"
+    "a": "vale",
+    "b": "mude (diga o quê)",
+    "c": "não quero vendedor"
    }
   }
  ],
  "respondidas": [],
- "notas": [
-  "o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido",
-  "o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido"
- ]
+ "notas": []
 }

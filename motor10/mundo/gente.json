@@ -8725,12 +8725,6 @@
     "peso": 3
    },
    {
-    "dia": 310,
-    "de": "danano",
-    "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
-    "peso": 1
-   },
-   {
     "dia": 311,
     "de": "eu_2",
     "o_que": "a morte de Fenrir",
@@ -8765,6 +8759,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 398,
+    "de": "eu_3",
+    "o_que": "Dia 398: Ferroem prometeu ensinar-me o ofício a sério, e eu vou com ele",
+    "peso": 1
    }
   ],
   "afeto": {
@@ -8774,9 +8774,9 @@
     "da": 212
    },
    "eu_3": {
-    "a": 14,
-    "r": 6,
-    "da": 379
+    "a": 20,
+    "r": 4,
+    "da": 398
    }
   },
   "feiticos": [
@@ -32286,7 +32286,8 @@
     "usos": {},
     "dadas": {}
    },
-   "ofertas": {}
+   "ofertas": {},
+   "prep_ajudante": 0
   },
   "carga": {
    "madeira:0": 1,
