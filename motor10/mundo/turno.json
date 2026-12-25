@@ -1,56 +1,44 @@
 {
- "n": 131,
+ "n": 132,
  "aberto": {
-  "dia": 428,
-  "bloco": 5
+  "dia": 432,
+  "bloco": 2
  },
- "evento0": 35983,
+ "evento0": 36294,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0020] Zeno pede que você traga de volta a faca de um morto: está com Estela, que diz que não está (prazo: Dia 428; calar vale \"dizer não\")",
+   "texto": "O ponto do nível 13 não pode ir para Força (ela já levou 4 dos 7, e a regra só deixa metade). Vai para onde?",
    "opcoes": {
-    "a": "aceitar, por 11 de prata (no Dia 425, 40% às escondidas, 79% pela porta da frente)",
-    "b": "aceitar sem cobrar: Zeno não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0020"
+    "a": "Percepção (53 → 54; com 55, +1 na bancada)",
+    "b": "Vigor (80 → 81)"
+   }
   },
   {
    "n": 2,
-   "texto": "[cx0021] Taskar pede uma espada de categoria Raro ou melhor, em 42 dias, por 972 de prata (prazo: Dia 435; calar vale \"diz não, sem ofender\")",
+   "texto": "Taskar está em Vale do Corvo, com prata de sobra. A espada leva 2 de metal Raro: 565 de prata, e você tem 9. Pede adiantamento?",
    "opcoes": {
-    "a": "aceita a encomenda",
-    "b": "diz não, sem ofender"
-   },
-   "caixa": "cx0021"
+    "a": "manso, falando do ofício: 88% (69% limpo; 19% ele cede com um preço), e não ofende",
+    "b": "não pede: junta a prata trabalhando, a encomenda vai até o Dia 470"
+   }
   },
   {
    "n": 3,
-   "texto": "O ponto do nível 13 vai para onde?",
+   "texto": "Do que os agentes trouxeram, o que eu desenho primeiro? (só o desenho, para você aprovar antes de programar)",
    "opcoes": {
-    "a": "Força (74 → 75: +1 na bancada e no golpe)",
-    "b": "Vigor (80 → 81)",
-    "c": "Percepção (53 → 54)"
+    "a": "materiais com característica, com o Ferir de modelo, e o núcleo com o poder do monstro",
+    "b": "habilidades ativas e passivas",
+    "c": "efeitos das peças, no nível dos de coleta"
    }
   },
   {
    "n": 4,
-   "texto": "Sobraram 8 de prata. Para onde agora?",
+   "texto": "Hoje ninguém forja Mítica: a forja para na Lendária. Com o núcleo só na Mítica, ele ficaria sem uso. Como fica?",
    "opcoes": {
-    "a": "volta a Vale do Corvo (3 dias), para a oficina própria: lá o prumo novo vale, e dá para pedir a Taskar um adiantamento pela espada",
-    "b": "vai a Castro do Sal (3 blocos) ver o Rossio para Baltasar, que paga 25 de prata",
-    "c": "fica em Ribeira: leva 1 comida a Madalena (10 de prata) e serve na forja de Inácio (perto de 12 de prata por dia)"
-   }
-  },
-  {
-   "n": 5,
-   "texto": "Matéria acima da Rara: hoje não existe metal Épico; a peça Épica, Única ou Lendária leva matéria Rara e um núcleo, que só sai de chefe morto. Muda?",
-   "opcoes": {
-    "a": "fica assim: cada peça grande pede uma caçada",
-    "b": "cria matéria Épica, Única e Lendária no mundo, em lugar mais perigoso e com mão maior; o núcleo continua"
+    "a": "abre a forja Mítica, que exige núcleo; nas de baixo o núcleo é opcional e, posto, dá o poder do monstro",
+    "b": "a Mítica segue só achada; o núcleo vira opcional em qualquer peça"
    }
   }
  ],

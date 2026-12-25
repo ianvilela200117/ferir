@@ -152,6 +152,7 @@
 
 - **Dia 371** — Drastum, a Lenda, morreu no poço da escada (descendo da Mina da Névoa).
 - **Dia 379** — Ferroem é do sangue do mestre Urka: agora o chamam de o Sangue de Urka.
+- **Dia 426** — Nynena matou Selina: agora o chamam de Mata-Selina.
 - **Dia 426** — Fim de «o cartel de Selina»: quem estava por trás caiu.
 
 ## As guerras

@@ -3488,7 +3488,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 32,
+  "moedas": 20,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3566,12 +3566,25 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 432,
+    "de": "eu_3",
+    "o_que": "cumpriu a missão que eu paguei (levar uma carta lacrada a Petronila)",
+    "peso": 3
    }
   ],
   "feiticos": [
    "aquietar",
    "vigiar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 18,
+    "r": 0,
+    "da": 432
+   }
+  }
  },
  "rosa": {
   "nome": "Rosa",
@@ -4592,6 +4605,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 432,
+    "de": "eu_3",
+    "o_que": "entregou o que eu lhe confiei (uma carta lacrada)",
+    "peso": 1
    }
   ],
   "classe": {
@@ -4608,6 +4627,13 @@
    "ps": [
     "mao_correia"
    ]
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 6,
+    "r": 0,
+    "da": 432
+   }
   }
  },
  "teodoro": {
@@ -5819,6 +5845,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5946,6 +5978,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -6099,6 +6137,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -6205,6 +6249,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -6343,6 +6393,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6468,6 +6524,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -6669,6 +6731,12 @@
     "de": "eu_3",
     "o_que": "mostrou-me o trabalho do Temperador, e servia",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6789,6 +6857,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -6904,6 +6978,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -7030,6 +7110,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -7187,6 +7273,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -7342,6 +7434,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "classe": {
@@ -7451,6 +7549,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -7593,6 +7697,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -7790,6 +7900,24 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 428,
+    "de": "eu_3",
+    "o_que": "disse não quando eu bati à porta",
+    "peso": -1
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "estela",
+    "o_que": "ficou com a faca de um morto",
+    "peso": -2
    }
   ],
   "voto": {
@@ -7808,6 +7936,12 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 0,
+    "r": 8
+   }
   }
  },
  "rosarado": {
@@ -7895,6 +8029,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -8055,6 +8195,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -8330,6 +8476,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "classe": {
@@ -8466,6 +8618,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -8686,7 +8844,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9062,7 +9220,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 17,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9215,7 +9373,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10003,7 +10161,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10198,6 +10356,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -10226,7 +10390,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 18,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10588,6 +10752,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -10758,6 +10928,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -10926,6 +11102,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -11048,6 +11230,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -11179,6 +11367,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -11273,6 +11467,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -11457,6 +11657,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -11568,6 +11774,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -11693,6 +11905,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -11830,6 +12048,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -11945,6 +12169,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -12041,6 +12271,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -12184,6 +12420,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -12304,7 +12546,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 26,
+  "moedas": 17,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12395,6 +12637,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -12497,6 +12745,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ]
  },
@@ -12527,7 +12781,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 12,
+  "moedas": 10,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12590,6 +12844,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -12742,7 +13002,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 18,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12885,6 +13145,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -12931,7 +13197,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 11,
+  "moedas": 10,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13003,6 +13269,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -13116,6 +13388,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -13156,7 +13434,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 11,
+  "moedas": 10,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13223,6 +13501,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -13374,6 +13658,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -13479,6 +13769,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -13575,6 +13871,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -13905,12 +14207,6 @@
     "peso": 3
    },
    {
-    "dia": 347,
-    "de": "eu_3",
-    "o_que": "Dia 347: Ferroem falou de Ferord à minha porta, pediu perdão pela morte dele e de Filipa, e prometeu que a família de Ferord e a de Fenrir podem contar com ele; eu disse que o martelo de forja de Ferord, se ele o achar, é dele",
-    "peso": 1
-   },
-   {
     "dia": 351,
     "de": "eu_3",
     "o_que": "deu nome de novo a Ferord",
@@ -13927,6 +14223,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "afeto": {
@@ -14043,6 +14345,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -14198,6 +14506,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "afeto": {
@@ -14299,6 +14613,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -14458,6 +14778,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -14608,6 +14934,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -14768,6 +15100,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -14880,6 +15218,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "afeto": {
@@ -15028,6 +15372,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -15146,6 +15496,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -15301,6 +15657,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -15453,6 +15815,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -15603,6 +15971,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -15791,6 +16165,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -15912,6 +16292,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -16082,6 +16468,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -16184,6 +16576,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -16276,6 +16674,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -16370,6 +16774,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -16476,6 +16886,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -16573,12 +16989,6 @@
     "peso": 3
    },
    {
-    "dia": 110,
-    "de": "drastum",
-    "o_que": "tomou a minha missão e largou",
-    "peso": -2
-   },
-   {
     "dia": 116,
     "de": "jorarino",
     "o_que": "cumpriu a missão que eu paguei (matar 3 aranha-de-tocas nas Grutas do Vento)",
@@ -16630,6 +17040,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -16827,6 +17243,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -16970,6 +17392,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -17059,6 +17487,12 @@
     "dia": 384,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -17212,6 +17646,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -17318,6 +17758,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -17415,6 +17861,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -17450,7 +17902,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 54,
+  "moedas": 53,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17638,7 +18090,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 73,
+  "moedas": 72,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17808,7 +18260,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 308,
+  "moedas": 297,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18028,7 +18480,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 105,
+  "moedas": 103,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18832,6 +19284,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -18931,6 +19389,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -19076,6 +19540,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -19349,6 +19819,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -19452,6 +19928,12 @@
     "dia": 384,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -19575,6 +20057,12 @@
     "dia": 384,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -19703,6 +20191,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -19813,6 +20307,12 @@
     "dia": 384,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -21163,7 +21663,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 21,
+  "moedas": 38,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21180,10 +21680,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -21192,7 +21689,7 @@
   },
   "idade": 20,
   "sobre": "aventureiro, anda sozinho",
-  "fama": 5,
+  "fama": 6,
   "papel": "aventureiro",
   "rival": true,
   "memoria": [
@@ -21382,6 +21879,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -21858,7 +22361,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1162,
+  "moedas": 1188,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21874,10 +22377,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -22013,7 +22513,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 26,
+  "moedas": 34,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22029,10 +22529,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "cena": 2226,
    "andou": [
     "estrada_castro_real_castro_branco",
@@ -22150,7 +22647,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 712,
+  "moedas": 728,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22166,10 +22663,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22270,7 +22764,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1125,
+  "moedas": 1146,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22286,10 +22780,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
@@ -22709,6 +23200,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -22771,7 +23268,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 341,
+  "moedas": 361,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22787,10 +23284,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -23059,7 +23553,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 664,
+  "moedas": 673,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23075,10 +23569,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -23128,6 +23619,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -23189,7 +23686,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 724,
+  "moedas": 746,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23205,10 +23702,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -23404,6 +23898,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -24181,7 +24681,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 63,
+  "moedas": 73,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24197,10 +24697,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {
    "metal:0": 399
@@ -24468,7 +24965,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 1152,
+  "moedas": 1177,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24484,10 +24981,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -24622,7 +25116,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 798,
+  "moedas": 816,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24638,10 +25132,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -24785,7 +25276,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 705,
+  "moedas": 733,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24801,10 +25292,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -25454,6 +25942,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "voto": {
@@ -25499,7 +25993,7 @@
   "treino": {
    "machado": 500
   },
-  "moedas": 811,
+  "moedas": 822,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25515,10 +26009,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -25793,6 +26284,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ],
   "voto": {
@@ -25838,7 +26335,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 1360,
+  "moedas": 1378,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25854,10 +26351,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
@@ -26538,7 +27032,7 @@
   "treino": {
    "martelo": 1500
   },
-  "moedas": 604,
+  "moedas": 627,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26554,10 +27048,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "cena": 336,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -27079,7 +27570,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 557,
+  "moedas": 566,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27095,10 +27586,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -27149,6 +27637,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -27203,7 +27697,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 387,
+  "moedas": 406,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27219,10 +27713,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   },
+   "plano": null,
    "cena": 2520
   },
   "carga": {},
@@ -27250,6 +27741,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ],
@@ -27308,7 +27805,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 482,
+  "moedas": 498,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27324,10 +27821,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "cena": 2100,
    "xp_dia": [
     412,
@@ -27518,7 +28012,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 371,
+  "moedas": 382,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27534,10 +28028,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "xp_dia": [
     347,
     10
@@ -27576,6 +28067,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "classe": {
@@ -27923,7 +28420,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 154,
+  "moedas": 155,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27939,10 +28436,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 432
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -28031,7 +28525,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 150,
+  "moedas": 151,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28047,10 +28541,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -28134,7 +28625,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 160,
+  "moedas": 161,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28150,10 +28641,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -29659,6 +30147,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -29765,6 +30259,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ]
@@ -29881,6 +30381,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -29976,6 +30482,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ]
@@ -30078,6 +30590,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -30108,7 +30626,7 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30295,6 +30813,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ]
  },
@@ -30325,7 +30849,7 @@
    "cura": 40,
    "verde": 40
   },
-  "moedas": 10,
+  "moedas": 9,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30404,6 +30928,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ]
@@ -30512,6 +31042,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ]
  },
@@ -30618,6 +31154,12 @@
     "dia": 383,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 431,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ],
@@ -30738,6 +31280,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -30838,6 +31386,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ]
  },
@@ -30868,7 +31422,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 61,
+  "moedas": 60,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31054,6 +31608,12 @@
     "dia": 384,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 1
+   },
+   {
+    "dia": 432,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
    }
   ]
@@ -31925,6 +32485,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -32027,6 +32593,12 @@
     "dia": 381,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
    }
   ]
@@ -32167,6 +32739,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -32266,6 +32844,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -32294,7 +32878,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 255,
+  "moedas": 266,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -32310,10 +32894,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   },
+   "plano": null,
    "duelo_casa": null
   },
   "carga": {},
@@ -32376,6 +32957,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 430,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
    }
   ],
   "afeto": {
@@ -32494,6 +33081,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 429,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
    }
   ]
  },
@@ -32524,7 +33117,7 @@
    "fé": 40,
    "maça": 40
   },
-  "moedas": 70,
+  "moedas": 71,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -32541,10 +33134,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 431
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -32621,7 +33211,7 @@
  },
  "eu_3": {
   "nome": "Ferroem",
-  "lugar": "ribeira_da_nevoa",
+  "lugar": "vale_do_corvo",
   "grau_oficio": "aprendiz",
   "nivel": 13,
   "atributos": {
@@ -32651,11 +33241,11 @@
    "fé": 15,
    "caça": 1
   },
-  "moedas": 8,
+  "moedas": 9,
   "corpo": {
    "fome": 1,
-   "sono": 5,
-   "cansaco": 10
+   "sono": 0,
+   "cansaco": 0
   },
   "pv": 163,
   "feridas": [
@@ -32701,22 +33291,7 @@
     "prox": 433,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": {
-     "id": "b425",
-     "xid": "cx0020",
-     "mod": "volta",
-     "onde": "ribeira_da_nevoa",
-     "desde": 425,
-     "ate": 433,
-     "fase": "pedida",
-     "ev0": 35573,
-     "de": "zeno",
-     "alvo": "estela",
-     "objeto": "a faca de um morto",
-     "contra": 25,
-     "paga": 11,
-     "troca": null
-    },
+    "L": null,
     "ult": 425,
     "quem": [
      "orlando",
@@ -32738,11 +33313,11 @@
     ],
     "mortos": [],
     "fim": [
-     "Dia 375: Ferroem guardou a casa de Louania, e o que veio de noite não voltou",
      "Dia 382: Jorano não pagou, e Lucinda já não vende fiado a ninguém",
      "Dia 395: Ferroem achou Pedro no Matagal de Vale do Corvo, com vida",
      "Dia 405: um javali voltou à casa de Rute",
-     "Dia 422: Ferroem levou Danano até Várzea da Névoa, sem faltar um pedaço"
+     "Dia 422: Ferroem levou Danano até Várzea da Névoa, sem faltar um pedaço",
+     "Dia 429: Zeno e Estela já não se falam: a faca de um morto ficou onde estava"
     ],
     "pagos": [
      {
@@ -32773,16 +33348,16 @@
     "encanto"
    ],
    "vistos": {
-    "obras": 22,
+    "obras": 23,
     "vendas": 10,
-    "viagens": 35,
+    "viagens": 40,
     "colheitas": 5,
     "bencaos": 2,
     "servicos": 14,
     "saidas_ermo": 1,
     "lutas": 4
    },
-   "vistos_ev": 35959,
+   "vistos_ev": 36286,
    "encomendas": {
     "L": [],
     "prox": 445,
@@ -32830,8 +33405,8 @@
     }
    },
    "cama": {
-    "ate": 2569,
-    "onde": "ribeira_da_nevoa"
+    "ate": 2592,
+    "onde": "vale_do_corvo"
    },
    "pesados_dia": 428,
    "pesados": 4,
@@ -32841,8 +33416,8 @@
    "tempera_certa": 428,
    "malho": null,
    "xp_dia": [
-    428,
-    20
+    432,
+    10
    ],
    "desperta": {
     "pecas": 6,
@@ -32851,7 +33426,7 @@
     "escuro": 2
    },
    "viagem": null,
-   "ermo_dia": 423,
+   "ermo_dia": 431,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_castro_do_sal_pedra_verde",
@@ -33032,11 +33607,28 @@
      "Vigor",
      "Percepção"
     ]
-   ]
+   ],
+   "u_obra": {
+    "L": [
+     {
+      "id": "e1",
+      "lugar": "vale_do_corvo",
+      "de": "taskar",
+      "tipo": "arma",
+      "familia": "espada",
+      "cat": 2,
+      "cobre": null,
+      "prata": 972,
+      "ate": 470,
+      "falha": -2,
+      "fama": 0
+     }
+    ]
+   }
   },
   "carga": {
    "madeira:0": 1,
-   "comida": 2,
+   "comida": 1,
    "couro:0": 7,
    "metal:0": 8
   },
@@ -33136,18 +33728,18 @@
   ],
   "treino_at": {
    "Força": 248,
-   "Vigor": 363,
-   "Percepção": 25,
+   "Vigor": 375,
+   "Percepção": 37,
    "Carisma": 24,
    "Astúcia": 21,
    "Agilidade": 9,
-   "Sabedoria": 63,
+   "Sabedoria": 75,
    "Sorte": 15,
    "Inteligência": 20,
    "Vontade": 41,
    "Empatia": 10
   },
-  "experiencia": 15,
+  "experiencia": 25,
   "fama": 19,
   "tradicao": "fé",
   "voto": {
