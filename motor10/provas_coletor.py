@@ -13,6 +13,7 @@ def recusa(f):
 
 def cena(E0, k='ines', lid='castro_branco'):
     E = copy.deepcopy(E0); eu = estado.eu(E); p = E['gente'][eu]
+    for i in [i for i, it in E['itens']['itens'].items() if it.get('forma') in O.FERRAMENTA_COLETA]: E['itens']['itens'].pop(i)      # a cena nasce sem ferramenta de coleta (Ferroem tem uma desde o Dia 428)
     p['lugar'] = lid; p['moedas'] = 5000; p.setdefault('marca', {})['oficina_propria'] = lid; p['marca'].pop('viagem', None); p['marca'].pop('caca', None)
     q = E['gente'][k]; q['lugar'] = lid; q['feridas'] = []; q['pv'] = estado.pv_max(q); q.setdefault('marca', {}).pop('contrato', None)
     E['lugares']['grutas_do_vento']['coleta']['metal:2'] = 6
