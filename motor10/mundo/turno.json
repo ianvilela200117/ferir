@@ -1,5 +1,5 @@
 {
- "n": 132,
+ "n": 133,
  "aberto": {
   "dia": 432,
   "bloco": 2
@@ -22,23 +22,6 @@
    "opcoes": {
     "a": "manso, falando do ofício: 88% (69% limpo; 19% ele cede com um preço), e não ofende",
     "b": "não pede: junta a prata trabalhando, a encomenda vai até o Dia 470"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "Do que os agentes trouxeram, o que eu desenho primeiro? (só o desenho, para você aprovar antes de programar)",
-   "opcoes": {
-    "a": "materiais com característica, com o Ferir de modelo, e o núcleo com o poder do monstro",
-    "b": "habilidades ativas e passivas",
-    "c": "efeitos das peças, no nível dos de coleta"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "Hoje ninguém forja Mítica: a forja para na Lendária. Com o núcleo só na Mítica, ele ficaria sem uso. Como fica?",
-   "opcoes": {
-    "a": "abre a forja Mítica, que exige núcleo; nas de baixo o núcleo é opcional e, posto, dá o poder do monstro",
-    "b": "a Mítica segue só achada; o núcleo vira opcional em qualquer peça"
    }
   }
  ],

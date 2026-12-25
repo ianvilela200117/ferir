@@ -1,4 +1,4 @@
-# MESA · turno 132 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
+# MESA · turno 133 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -157,8 +157,6 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninin
 ## Perguntas abertas
 1. O ponto do nível 13 não pode ir para Força (ela já levou 4 dos 7, e a regra só deixa metade). Vai para onde?  **a)** Percepção (53 → 54; com 55, +1 na bancada) · **b)** Vigor (80 → 81)
 2. Taskar está em Vale do Corvo, com prata de sobra. A espada leva 2 de metal Raro: 565 de prata, e você tem 9. Pede adiantamento?  **a)** manso, falando do ofício: 88% (69% limpo; 19% ele cede com um preço), e não ofende · **b)** não pede: junta a prata trabalhando, a encomenda vai até o Dia 470
-3. Do que os agentes trouxeram, o que eu desenho primeiro? (só o desenho, para você aprovar antes de programar)  **a)** materiais com característica, com o Ferir de modelo, e o núcleo com o poder do monstro · **b)** habilidades ativas e passivas · **c)** efeitos das peças, no nível dos de coleta
-4. Hoje ninguém forja Mítica: a forja para na Lendária. Com o núcleo só na Mítica, ele ficaria sem uso. Como fica?  **a)** abre a forja Mítica, que exige núcleo; nas de baixo o núcleo é opcional e, posto, dá o poder do monstro · **b)** a Mítica segue só achada; o núcleo vira opcional em qualquer peça
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
