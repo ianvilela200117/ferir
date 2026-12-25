@@ -808,9 +808,9 @@ def molde(tipo, cat, nome=None, familia=None, material=None, cobre=None, forma=N
     if talhe not in O.TALHES + ('gente',): sys.exit(f'talhe desconhecido: "{talhe}" (a armadura é de gente, ou miúda: talhe=miúdo)')
     if talhe == 'miúdo' and tipo != 'armadura': sys.exit('só a armadura se forja para o corpo miúdo (a arma, o escudo e a gazua servem em todo corpo)')
     if tipo == 'ferramenta':                                # (a etapa dos efeitos, parte 1) a ferramenta do ofício: o jogo de forja ou o jogo de couro
-        if oficio in ('martelo', 'tenaz'): forma, of = oficio, 'forja'
+        if oficio in ('martelo', 'tenaz') or oficio in O.FERRAMENTA_COLETA: forma, of = oficio, 'forja'
         elif oficio in O.FERRAMENTA_OFICIOS: forma, of = 'jogo', oficio
-        else: sys.exit(f'a ferramenta: forjar ferramenta martelo|tenaz CATEGORIA (o martelo de forja, a tenaz) ou ferramenta forja|couro CATEGORIA (o jogo, os dois de uma vez) (veio "{oficio}")')
+        else: sys.exit(f'a ferramenta: forjar ferramenta martelo|tenaz CATEGORIA (o martelo de forja, a tenaz) ou ferramenta forja|couro CATEGORIA (o jogo, os dois de uma vez), ou ferramenta picareta|serrote|foice CATEGORIA (a de coleta) (veio "{oficio}")')
         it = item('ferramenta', c, nome, oficio=of, forma=forma); return dict(tipo='ferramenta', cat=c, nome=it['nome'], oficio=of, forma=forma)
     it = item(tipo, c, nome, **({'forma': forma} if tipo == 'foco' else {} if tipo in ('amuleto', 'gazua') else dict(familia=familia, material=material, cobre=cobre, talhe=None if talhe == 'gente' else talhe)))        # confere o material e as partes, e dá o nome padrão
     d = dict(tipo=tipo, cat=c, nome=it['nome'])
@@ -1162,7 +1162,7 @@ def _remata_valor(E, o, fecha=False):
     if ref:                                                  # (o turno 77) O REFORÇO: a peça sobe se a soma a passa; se não, fica como estava e a matéria se gasta
         velho = L.get(ref)
         if it is not None and velho is not None and velho.get('dono') == pid and it['cat'] > velho['cat']:
-            vpad = molde('ferramenta', velho['cat'], oficio=velho.get('forma') if velho.get('forma') in ('martelo', 'tenaz') else velho.get('oficio'))['nome'] if velho['tipo'] == 'ferramenta' else None
+            vpad = molde('ferramenta', velho['cat'], oficio=velho.get('forma') if velho.get('forma') in ('martelo', 'tenaz') + tuple(O.FERRAMENTA_COLETA) else velho.get('oficio'))['nome'] if velho['tipo'] == 'ferramenta' else None
             if velho['nome'] != vpad: it['nome'] = velho['nome']
             it['efeitos'] = [dict(e) for e in velho.get('efeitos') or []] + [e for e in it['efeitos'] if e.get('chave') not in {x.get('chave') for x in velho.get('efeitos') or []}]
             if velho['tipo'] != 'ferramenta': import bancada; ef += bancada.cresceu(E, pid, velho, it)      # (a bancada inteira) a peça de luta que cresce: o sob medida, os encantos, o laço

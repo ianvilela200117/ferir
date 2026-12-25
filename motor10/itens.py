@@ -277,11 +277,11 @@ def _ferramenta(c, nome, efeitos, sob, familia, material, cobre, mais):
     import tabelas_oficio as O
     if sob or familia or material or cobre: sys.exit('a ferramenta não leva sob medida, família, material nem cobertura: só o ofício (oficio=forja ou couro), a categoria e o nome')
     of = mais.pop('oficio', None); forma = mais.pop('forma', None) or 'jogo'
-    if forma in ('martelo', 'tenaz'): of = of or 'forja'
+    if forma in ('martelo', 'tenaz') or forma in O.FERRAMENTA_COLETA: of = of or 'forja'
     if of not in O.FERRAMENTA_OFICIOS: sys.exit(f'a ferramenta é de um ofício: oficio={" ou ".join(O.FERRAMENTA_OFICIOS)} (veio "{of}")')
     if forma not in O.FERRAMENTA_FORMAS or (forma != 'jogo' and of != 'forja'): sys.exit(f'a ferramenta da forja é o martelo de forja, a tenaz ou o jogo (os dois); a do couro, o jogo (veio "{forma}" de {of})')
     k = O.chave_ferramenta(forma, of)
-    it = dict(tipo='ferramenta', oficio=of, forma=forma, cat=c, nome=nome or f'{O.NOME_FERRAMENTA[k]} {(FEM if forma == "tenaz" else CATS)[c]}', dur=[DUR[c], DUR[c]], efeitos=list(efeitos or []), historia=[], dono=None, onde=None)
+    it = dict(tipo='ferramenta', oficio=of, forma=forma, cat=c, nome=nome or f'{O.NOME_FERRAMENTA[k]} {(FEM if forma in ("tenaz", "picareta", "foice") else CATS)[c]}', dur=[DUR[c], DUR[c]], efeitos=list(efeitos or []), historia=[], dono=None, onde=None)
     for e in it['efeitos']:
         if e['chave'] not in EFEITOS: sys.exit(f'efeito desconhecido: "{e["chave"]}" (os que há: {", ".join(EFEITOS)})')
         if 'ferramenta' not in EFEITOS[e['chave']][1]: sys.exit(f'o efeito "{e["chave"]}" não vale em ferramenta (vale em: {", ".join(EFEITOS[e["chave"]][1])})')
@@ -386,7 +386,8 @@ def janela(it):
     elif it['tipo'] == 'ferramenta':                        # (a parte 2, fase 1a) a ferramenta do ofício: o que soma na Lei do Valor, e em que lugar
         import tabelas_oficio as O
         forma = it.get('forma') or 'jogo'; v = O.VALOR_MARTELO[min(c, len(O.VALOR_MARTELO) - 1)]
-        L.append(f"Ferramenta de {it.get('oficio', 'forja')}: " + ('o martelo de forja' if forma == 'martelo' else 'a tenaz' if forma == 'tenaz' else 'o jogo (vale no lugar do martelo e no da tenaz)')
+        if forma in O.FERRAMENTA_COLETA: L.append(f"Ferramenta de coleta: soma +{O.VALOR_COLETA[min(c, len(O.VALOR_COLETA) - 1)]} no teste de quem a leva, ao tirar {O.FERRAMENTA_COLETA[forma]} · teto de efeitos: {it['teto_efeitos'] if isinstance(it.get('teto_efeitos'), int) else O.efeitos_max(c)}")
+        else: L.append(f"Ferramenta de {it.get('oficio', 'forja')}: " + ('o martelo de forja' if forma == 'martelo' else 'a tenaz' if forma == 'tenaz' else 'o jogo (vale no lugar do martelo e no da tenaz)')
                  + f"; soma +{v} na Lei do Valor" + (' em cada lugar' if forma == 'jogo' else '') + f" · teto de efeitos: {it['teto_efeitos'] if isinstance(it.get('teto_efeitos'), int) else O.efeitos_max(c)}")
     else:
         L.append(f"Defesa: +{T.ESCUDO_BASE + BON[c]:g}")

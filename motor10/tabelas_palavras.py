@@ -17,7 +17,7 @@ PALAVRAS = {
                 descansar=(1, (), (), 'descansar N'), esperar=(1, (), (), 'esperar N'), vestir=(2, ('mesmo',), (), 'vestir ITEM [arma|arma2|escudo]'), tirar=(1, (), (), 'tirar ITEM')),
     'caca': dict(_z('ver', 'sangue', 'deixar', 'segue', 'volta'), sair=(TEXTO, (), ('alvo', 'blocos', 'com'), 'sair [ERMO] [alvo=BICHO] [blocos=N] [com=ID,ID]'), atacar=(0, (), ('inicio', 'vantagem'), 'atacar [inicio=longe|perto|colado]'),
                  coletar=(TEXTO, (), ('blocos', 'com', 'tira'), 'coletar MATÉRIA [ERMO] [blocos=N] [com=ID,ID] [tira=ID]'), fugir=(0, ('quebra',), (), 'fugir [quebra]'), conta=(1, (), (), 'conta [LUGAR]'), **_CONTRATA),
-    'contrato': dict(_z('ver'), **_CONTRATA),
+    'contrato': dict(_z('ver', 'pega'), coletor=(2, ('conta',), ('ermo',), 'coletor ID MATÉRIA [ermo=ERMO] [conta]'), **_CONTRATA),
     'mercado': dict(_z('ver'), preco=(2, (), (), 'preco BEM [N]'), comprar=(2, (), (), 'comprar BEM N (ou o id de uma peça)'), vender=(2, ('quebra',), (), 'vender BEM N|tudo (ou o id de uma peça)')),
     'oficio': dict(_z('ver'), pede=(TEXTO, (), _OBRA, 'pede PEÇA CATEGORIA [EFEITO]'), forjar=(TEXTO, (), _OBRA, 'forjar PEÇA CATEGORIA [EFEITO] [blocos=N] [nucleo=ID]'), **{'continua': (1, ('vigilia',), ('blocos', 'junto'), 'continua [OBRA] [blocos=N] [junto=ID]')},
                    larga=(1, (), (), 'larga OBRA'), consertar=(1, ('pago', 'pedra'), ('pontos', 'junto'), 'consertar ITEM [pago] [pontos=N]'), ajustar=(1, (), ('para', 'blocos'), 'ajustar ITEM [para=ID]'),

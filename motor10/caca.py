@@ -214,6 +214,14 @@ def coleta_pede(p, bem):
     return pede if mao(p, 'coleta') < pede else None
 
 
+def ferramenta_coleta(E, p, bem):
+    """(o jogador, Dia 402; REGRAS 38.8) o que a ferramenta de coleta desta matéria soma no teste de quem a leva: a melhor inteira da mão dele (a picareta, o serrote, a foice), ou 0"""
+    import tabelas_oficio as O
+    nome = M.le_materia(bem)[0]
+    cs = [it['cat'] for it in E['itens']['itens'].values() if it.get('forma') in O.FERRAMENTA_COLETA and it.get('tipo') == 'ferramenta' and O.FERRAMENTA_COLETA[it['forma']] == nome and it['dur'][0] > 0 and E['gente'].get(it.get('dono')) is p]
+    return O.VALOR_COLETA[min(max(cs), len(O.VALOR_COLETA) - 1)] if cs else 0
+
+
 def coleta_conta(E, pid, lid, bem, inteiro=False):
     """a conta exata de UM bloco de coleta desta matéria, para esta pessoa, hoje: (a chance de o teste passar, as unidades que o bloco rende em média).
     Quem não tem a mão que a matéria pede não tira: (0, 0). `inteiro`: com o corpo descansado (a conta do coletor que ainda não saiu de casa)."""
@@ -221,7 +229,7 @@ def coleta_conta(E, pid, lid, bem, inteiro=False):
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
     a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + (0 if inteiro else corpo.pena(p, estado.agora(E)))
-    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem)      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
+    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem)      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
     D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
     return (sum(w * chance(contra - soma - d) for d, w in D.items()),
             sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items()))
@@ -233,7 +241,7 @@ def _soma(E, p, qual, bem=None):
     import arvore, dons, tabelas_dons as TD, povos, unica_oficio
     povo = getattr(povos, 'mod', lambda *a, **k: 0); s = corpo.pena(p, estado.agora(E))
     if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro') + unica_oficio.rastro(E, p) + __import__('catalogo').faro(E, p)      # (a equipe, catálogo) o Faro de Trilha
-    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem) + unica_oficio.tira(E, p, bem)
+    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem) + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem)
     return s + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga') + __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) o título: −2 onde o nome já chegou
 
 
@@ -584,7 +592,7 @@ def _bloco_coleta(E, pid, L):
     if pq and ato_caiu(pq, p): return _pausa(E, pid, pq, L) if s['restam'] > 0 else L.append(f'PAROU: {pq}.')        # caiu no sono no meio do bloco: não tirou nada
     contra = coleta_contra(E, ermo, bem); ha = int(coleta_de(E, ermo).get(bem, 0)); t = E['gente'][tq]
     import unica_oficio
-    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha') + unica_oficio.tira(E, t, bem), quem=tq, **talento.kw(t, 'coleta')); m = r['total'] - contra
+    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha') + unica_oficio.tira(E, t, bem) + ferramenta_coleta(E, t, bem), quem=tq, **talento.kw(t, 'coleta')); m = r['total'] - contra
     _dom_mostra(E, tq, r, ermo); L.append(teste.diz(E, r))
     q = coleta_rende(bem, m, ha); ux = []; ul = []; q += unica_oficio.rendeu(E, pid, tq, bem, q, ha, ux, ul)      # (a parte 10) a unidade a mais da classe, e o que as únicas ditas ao sair fazem (no mesmo evento)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte

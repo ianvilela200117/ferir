@@ -118,10 +118,14 @@ PECAS_FERRAMENTA = ('ferramenta',)
 FERRAMENTA_OFICIOS = ('forja', 'couro')
 # A LEI DO VALOR separa o MARTELO DE FORJA e a TENAZ (cada um soma: VALOR_MARTELO, VALOR_TENAZ); o JOGO (o par de uma vez) vale pelos dois. A chave da matéria: a forma
 # (martelo, tenaz) ou o ofício do jogo (forja, couro).
-MATERIA_FERRAMENTA = dict(martelo={'metal': 2, 'madeira': 1}, tenaz={'metal': 1, 'madeira': 1}, forja={'metal': 3, 'madeira': 2}, couro={'metal': 1, 'couro': 1})
-NOME_FERRAMENTA = dict(martelo='martelo de forja', tenaz='tenaz', forja='jogo de forja', couro='jogo de couro')
-FERRAMENTA_FORMAS = ('martelo', 'tenaz', 'jogo')        # o jogo de forja e o de couro (da parte 1) valem pelo martelo e pela tenaz juntos
-def chave_ferramenta(forma, oficio): return forma if forma in ('martelo', 'tenaz') else oficio
+MATERIA_FERRAMENTA = dict(martelo={'metal': 2, 'madeira': 1}, tenaz={'metal': 1, 'madeira': 1}, forja={'metal': 3, 'madeira': 2}, couro={'metal': 1, 'couro': 1},
+                          picareta={'metal': 2, 'madeira': 1}, serrote={'metal': 2, 'madeira': 1}, foice={'metal': 2, 'madeira': 1})      # (o Dia 402) as de coleta: a mesma matéria do martelo de forja
+NOME_FERRAMENTA = dict(martelo='martelo de forja', tenaz='tenaz', forja='jogo de forja', couro='jogo de couro', picareta='picareta', serrote='serrote', foice='foice')
+# (o jogador, Dia 402; REGRAS 38.8) A FERRAMENTA DE COLETA: forja-se como o martelo de forja, e soma no teste da coleta de quem a leva (caca.ferramenta_coleta), só na matéria dela
+FERRAMENTA_COLETA = dict(picareta='metal', serrote='madeira', foice='erva')
+VALOR_COLETA = [1, 3, 5]                    # Comum, Incomum, Rara (da Épica para cima a regra ainda não foi dita: segue o da Rara)
+FERRAMENTA_FORMAS = ('martelo', 'tenaz', 'jogo') + tuple(FERRAMENTA_COLETA)        # o jogo de forja e o de couro (da parte 1) valem pelo martelo e pela tenaz juntos
+def chave_ferramenta(forma, oficio): return forma if forma in ('martelo', 'tenaz') or forma in FERRAMENTA_COLETA else oficio
 def bonus_ferramenta(t, k):
     """o bônus de uma ferramenta de categoria t numa obra de categoria k: 1 + t (Comum +1 ... Lendária +6) na obra da categoria dela ou abaixo; na obra uma acima, +1; acima disso, nada"""
     return 1 + t if t >= k else 1 if t == k - 1 else 0

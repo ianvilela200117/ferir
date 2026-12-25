@@ -20,6 +20,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 contrato.py ver                                       quem se contrata aqui, o que sabe e quanto pede; quem está a seu soldo
   python3 contrato.py contrata ID [dias=N]                      paga a diária e contrata (é o mesmo que `caca.py contrata ID dias=N`)
   python3 contrato.py contrata ID [dias=N] jeito=firme [conta]  pede um preço melhor (a fala): com `conta`, mostra a chance; sem ela, rola o que foi mostrado, e contrata se ganhou
+  python3 contrato.py coletor ID MATÉRIA [ermo=ERMO] [conta]    O COLETOR DA OFICINA (38.8): a semana adiantada; vai sozinho todo dia ao ermo vizinho da sua oficina. `conta`: o preço e a chance, sem pagar
+  python3 contrato.py pega                                      junta à carga o que o coletor deixou na oficina (sozinho, se você está lá quando o dia vira)
   python3 contrato.py favor ID [dias=N] "por quê"               SÓ O MESTRE: a cena decidiu que ele vai sem soldo (o contrato fica escrito, de graça)
 """
 import math, sys
@@ -162,6 +164,7 @@ def _sem_prata(p, q, preco, n):
 def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     """contrata um coletor ou uma escolta do lugar por `dias` dias, pela diária que ele pede a esta pessoa. Com `jeito`, o pedido de preço melhor pelo teste de fala (fala.py; dois
     passos: `so_conta` mostra a chance; sem ela, rola): ganhou bem, a diária desce um passo; ganhou por pouco, meio passo; e o contrato se assina na hora. Não ganhou, nada se assina."""
+    if da_oficina(E, k): sys.exit(f"{E['gente'][k]['nome']} já trabalha para a sua oficina: mais uma semana é `contrato.py coletor {k} MATÉRIA`")
     p, q, n = _confere(E, eu, k, dias); gr = de_graca(E, eu, k)
     if gr: sys.exit(f"{q['nome']} {gr}: vai sem soldo (`com={k}`" + (f", `tira={k}`)" if _mao(q, 'coleta') >= 2 else ')'))
     dia = pede(E, eu, k); surdo = ((p.get('marca') or {}).get('surdo') or {}).get(k) == E['relogio']['dia']
@@ -191,6 +194,106 @@ def favor(E, eu, k, dias, porque):
     _, _, n = _confere(E, eu, k, dias); return _assina(E, eu, k, n, 0, tipo='mestre', porque=porque)
 
 
+# ---------- O COLETOR DA OFICINA (o jogador, Dia 402; REGRAS 38.8) ----------
+def da_oficina(E, k):
+    """o trabalho do coletor da oficina, escrito no contrato dele: {lid, ermo, bem, restam (os dias)}, ou None"""
+    o = (contrato(E, k) or {}).get('oficina'); return o if isinstance(o, dict) and o.get('restam', 0) > 0 else None
+
+
+def _blocos_dia(E, ermo):
+    """os blocos de coleta que cabem no dia de quem vai e volta (os mesmos de contrato.ida: 4 no ermo a 1 bloco, 2 no que fica a 2)"""
+    import caca
+    return max(0, min(K.COLETA_MAX, M.BLOCOS_DIA - 2 * caca.longe(E, ermo)))
+
+
+def coletor(E, eu, k, bem, ermo=None, so_conta=False):
+    """contrata um coletor com nome por uma semana para a oficina própria: a diária de sempre, adiantada; ele vai sozinho, todo dia, ao ermo vizinho, na matéria dita"""
+    import caca
+    p, q, n = _confere(E, eu, k, M.SEMANA); lid = (p.get('marca') or {}).get('oficina_propria')
+    if not lid: sys.exit(f"o coletor trabalha para a oficina própria, e {p['nome']} ainda não tem uma")
+    if lid != p['lugar']: sys.exit(f"o coletor se contrata na oficina: a sua é {estado.em(E, lid)}")
+    if (contrato(E, k) or {}).get('volta'): sys.exit(f"{q['nome']} já está de volta para casa")
+    o = da_oficina(E, k)
+    if vivo(E, k, eu) and 'oficina' not in vivo(E, k, eu): sys.exit(f"{q['nome']} já está a seu soldo: a semana da oficina começa quando esse contrato acabar")
+    nome, cat = M.le_materia(bem)
+    if nome not in K.COLETA or cat is None or cat > M.MATERIA_ATE: sys.exit(f'não se coleta "{bem}" (coleta-se: {", ".join(x + ":0" for x in K.COLETA)}; o número é a categoria, de 0 a {M.MATERIA_ATE})')
+    dao = [e for e in caca.ermos(E, lid) if bem in caca.coleta_teto(E, e)]
+    if ermo and ermo not in dao or not dao: sys.exit(f"{'esse ermo' if ermo else 'nenhum ermo vizinho'} {estado.de(E, lid)} não dá {estado.nome_bem(bem)}")
+    dao = [ermo] if ermo else dao
+    if K.coleta_mao(cat) > _mao(q, 'coleta'): sys.exit(f"{q['nome']} não tem mão para tirar {estado.nome_bem(bem)}: pede {T.MAESTRIAS[K.coleta_mao(cat)]} em coleta")
+    e = max(dao, key=lambda x: _blocos_dia(E, x) * caca.coleta_conta(E, k, x, bem, inteiro=True)[1]); b = _blocos_dia(E, e)
+    if not b: sys.exit(f"{E['lugares'][e]['nome']} fica longe demais para ir e voltar no mesmo dia")
+    dia = pede(E, eu, k)
+    if dia is None: sys.exit(f"{q['nome']} não vai: {_porque_nao(E, eu, k)}")
+    ch = caca.coleta_conta(E, k, e, bem, inteiro=True)[0]
+    diz = f"{estado.tantos(b, 'bloco')} por dia {estado.em(E, e)}, {ch:.0%} por bloco hoje ({K.fartura_materia(caca.coleta_de(E, e).get(bem, 0), caca.coleta_teto(E, e)[bem])}); o bicho aparece em {caca.acaso(E, e):.0%} dos blocos"
+    if so_conta: return f"{q['nome']}, uma semana em {estado.nome_bem(bem)}: {dia * n} de prata, adiantada ({dia} por dia). {diz[:1].upper() + diz[1:]}."
+    _sem_prata(p, q, dia * n, n); _assina(E, eu, k, n, dia * n)
+    c = contrato(E, k); w = dict(lid=lid, ermo=e, bem=bem, restam=(o['restam'] if o else 0) + n)
+    estado.aplica(E, 'servico', [['pessoa', k, 'marca.contrato', 'poe', dict(c, oficina=w)]], onde=lid, quem=[eu, k], texto=f"{q['nome']} vai tirar {estado.nome_bem(bem)} para a oficina de {p['nome']}, {estado.em(E, e)}")
+    return f"{q['nome']} trabalha para a sua oficina por {_dias(w['restam'])} ({dia * n} de prata, adiantada): {diz}. O que tirar fica na oficina."
+
+
+def _dia_do_coletor(E, k):
+    """um dia do coletor da oficina, na virada: um dado por bloco (a conta de sempre), o que sai, sai do ermo; e o risco do ermo a cada bloco (caca.acaso). O bicho que aparece acaba o dia dele:
+    ele foge, como em caca.fugir (o bicho vem ou não atrás; a Agilidade no dado); alcançado, a luta sai pela conta do motor (rivais.chance_contra), e quem a perde morre ou volta ferido pelos números de quem anda sozinho no mundo (tabelas_regiao.RIVAL)"""
+    o = da_oficina(E, k)
+    if not o: return
+    import caca, teste, talento, rivais, arvore, povos, unica_oficio, tabelas_regiao as R, noticias, gente
+    c = contrato(E, k); q = E['gente'][k]; eu = c['de']; ermo, bem = o['ermo'], o['bem']; nb = estado.nome_bem(bem); cat = M.le_materia(bem)[1]
+    dono = E['gente'][eu]; fim = dict(c, oficina=dict(o, restam=o['restam'] - 1)); marca = ['pessoa', k, 'marca.contrato', 'poe', fim]
+    if q['estado'] != 'vivo': return
+    def parado(porque): estado.aplica(E, 'servico', [marca], onde=q['lugar'], quem=[k], texto=f"{q['nome']} não saiu para a coleta: {porque}")
+    if dono['estado'] != 'vivo' or (dono.get('marca') or {}).get('oficina_propria') != o['lid'] or q['lugar'] != o['lid'] or estado.fora(E, k): return parado('a oficina não está à espera')
+    estado.em_cena(E, k); q = E['gente'][k]
+    if q['feridas'] or q['pv'] < estado.pv_max(q) * M.INTEIRO_PV: return parado('a ferida ainda não fechou')
+    tab = K.COLETA[M.le_materia(bem)[0]]; tirou = feitos = 0; bicho = None; rs = estado.sorte(E, f'coletor|{k}')
+    for _ in range(_blocos_dia(E, ermo)):
+        ha = int(caca.coleta_de(E, ermo).get(bem, 0)) - tirou
+        if ha <= 0: break
+        feitos += 1; contra = caca.coleta_base(cat) + round(K.COLETA_FALTA * caca.falta(ha, caca.coleta_teto(E, ermo)[bem]))
+        r = teste.rola(E, f"tirar {nb} {estado.em(E, ermo)}, para a oficina", tab['atributo'], contra, mais=_mao(q, 'coleta') + arvore.mod(q, 'coleta') + povos.mod(q, 'coleta', bem=bem) + talento.dom_visto(q, 'coleta') + caca._vicio(q, 'mao_acha')
+                       + unica_oficio.tira(E, q, bem) + caca.ferramenta_coleta(E, q, bem), quem=k, **talento.kw(q, 'coleta'))
+        tirou += caca.coleta_rende(bem, r['total'] - contra, ha)
+        if rs.random() < caca.acaso(E, ermo):
+            esp = caca._sorteia({e: n * K.indole(e)[0] for e, n in caca.bichos_de(E, ermo).items()}, rs)
+            if esp: bicho = (esp, max(1, caca._quantos(E, ermo, esp, f'coletor|{k}|bando'))); break
+    ef = [marca] + ([['pessoa', k, 'treino.coleta', 'soma', feitos]] if feitos else [])
+    if tirou:
+        ef += [['lugar', ermo, 'coleta.' + bem, 'soma', -tirou], _guarda(E, eu, bem, tirou)]
+        if (q.get('marca') or {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', k, 'marca.feito_coleta', 'poe', cat])
+    estado.aplica(E, 'coletar', ef, onde=ermo, quem=[k], texto=f"{q['nome']} tira {tirou} de {nb} {estado.em(E, ermo)}, para a oficina de {dono['nome']}" if tirou else
+                  f"{q['nome']} volta de mãos vazias {estado.de(E, ermo)}" + ('' if feitos else f": não há mais {nb} ali"))
+    if bicho:
+        esp, n = bicho; B = rivais._bando(esp, n, estado.sorte(E, f'coletor|{k}|luta')); ch = rivais.chance_contra(E, [k], B); quem = f"{n} {caca._nome(esp, n)}" if n > 1 else caca._nome(esp)
+        if rs.random() >= min(1.0, K.indole(esp)[1] + K.INVESTE_FUGA): fugiu = 'e não vieram atrás' if n > 1 else 'e não veio atrás'      # (caca.fugir) ele não é caçador: larga tudo e volta; o bicho vem atrás pela índole dele...
+        else:                                               # ... e aí é a Agilidade contra a dele, no dado; quem falha é alcançado, e luta
+            r = teste.rola(E, f"fugir de {quem}", 'Agilidade', caca.fuga_contra(esp), mais=povos.mod(q, 'fuga'), quem=k); fugiu = 'e escapou na corrida' if r['passou'] else ''
+        if fugiu: estado.aplica(E, 'servico', [['pessoa', k, 'marca.contrato', 'poe', contrato(E, k)]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, {fugiu}")
+        elif rs.random() < ch: estado.aplica(E, 'rival', [['lugar', ermo, f'bichos.{esp}', 'soma', -n]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, e venceu")
+        elif rs.random() < R.RIVAL['morre'] * (1 - ch):
+            t = f"{q['nome']} morreu {estado.em(E, ermo)}, a serviço da oficina de {dono['nome']}: deu com {quem}"; ef = [['pessoa', k, 'lugar', 'poe', ermo], ['pessoa', k, 'estado', 'poe', 'morto']]
+            estado.aplica(E, 'rival', ef + noticias.nova(E, ermo, t, 2, ('morte',), ja=ef), onde=ermo, quem=[k], texto=t); return      # (a família: o luto do contrato, na mesma virada)
+        elif rs.random() < R.RIVAL['fere']:
+            estado.aplica(E, 'rival', [['pessoa', k, 'pv', 'soma', -int(q['pv'] * rs.uniform(0.3, 0.7))], ['ferida', k, 'abre', rs.choice(T.PARTES), rs.random() < 0.3]], onde=o['lid'], quem=[k], texto=f"{q['nome']} volta ferid{'a' if gente._dela(q) else 'o'} {estado.de(E, ermo)}: deu com {quem}")
+        else: estado.aplica(E, 'rival', [['pessoa', k, 'marca.contrato', 'poe', contrato(E, k)]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, e escapou")
+    caca.sobe(E, k, 'coleta')
+
+
+def _guarda(E, eu, bem, n):
+    """o efeito que põe (ou tira) a matéria no canto da oficina (marca.oficina_guarda)"""
+    g = dict((E['gente'][eu].get('marca') or {}).get('oficina_guarda') or {}); g[bem] = g.get(bem, 0) + n; return ['pessoa', eu, 'marca.oficina_guarda', 'poe', g]
+
+
+def _entrega(E, eu=None):
+    """o que está na oficina vai para a carga do dono, se ele está lá. Devolve o texto, ou ''"""
+    eu = eu or estado.eu(E); p = E['gente'].get(eu) or {}; m = p.get('marca') or {}; g = {b: n for b, n in (m.get('oficina_guarda') or {}).items() if n > 0}
+    if not g or p.get('estado') != 'vivo' or p['lugar'] != m.get('oficina_propria') or estado.fora(E, eu): return ''
+    t = f"{p['nome']} recolhe na oficina " + ', '.join(f"{n} de {estado.nome_bem(b)}" for b, n in g.items())
+    estado.aplica(E, 'servico', [['pessoa', eu, 'carga.' + b, 'soma', n] for b, n in g.items()] + [['pessoa', eu, 'marca.oficina_guarda', 'poe', None]], onde=p['lugar'], quem=[eu], texto=t)
+    return t + '.'
+
+
 # ---------- quem vai junto (a caça, a coleta, a descida) ----------
 def para_descer(E, eu):
     """quantos dias de contrato pede a descida à masmorra daqui (a ida, um dia lá embaixo e a volta), dito antes da prata: quem pagava um dia só ouvia a recusa na hora de descer"""
@@ -205,6 +308,7 @@ def confere(E, pid, com, blocos, tira=None, desce=False):
     p = E['gente'][pid]
     for c in com:
         q = E['gente'][c]; v = vivo(E, c, pid)
+        if da_oficina(E, c): sys.exit(f"{q['nome']} trabalha para a sua oficina até o {_quando(v['ate']) if v else 'fim da semana'}: não vai com você ao ermo")
         if v and v['ate'] - estado.agora(E) < blocos and not de_graca(E, pid, c):
             sys.exit(f"o contrato de {q['nome']} acaba no {_quando(v['ate'])}, antes da volta ({estado.tantos(blocos, 'bloco', 'blocos')} fora{', contando um dia lá embaixo' if desce else ''}): renove antes (`caca.py contrata {c} dias={math.ceil((blocos - v['ate'] + estado.agora(E)) / M.BLOCOS_DIA)}`)" + ('' if desce else ' ou saia por menos blocos'))
         if v or not (p.get('jogador') and mundo_novo(E) or c == tira) or de_graca(E, pid, c): continue
@@ -225,6 +329,8 @@ def virada(E):
     """o contrato vencido sai da pessoa (nunca no meio do mato: só depois da volta); quem ficou longe de casa volta pela estrada, e chega no dia que o caminho pede; e quem morreu a soldo
     deixa a memória na família dele"""
     import gente
+    for k in list(E['gente']): _dia_do_coletor(E, k)
+    _entrega(E)
     hoje = E['relogio']['dia']
     for k in list(E['gente']):
         c = contrato(E, k); q = E['gente'][k]
@@ -325,9 +431,15 @@ def _onde_diz(E, eu, k):
     a, b = E['gente'][k]['lugar'], E['gente'][eu]['lugar']; return f" · leva-se com `com={k}`" if a == b else f" · ficou {estado.em(E, a)}"
 
 
+def _oficina_diz(E, k):
+    o = da_oficina(E, k); return f" · tira {estado.nome_bem(o['bem'])} para a oficina, {estado.em(E, o['ermo'])}: {'falta' if o['restam'] == 1 else 'faltam'} {_dias(o['restam'])}" if o else ''
+
+
 def _linhas(E, eu, teto=None):
     """as linhas do contrato: com `teto` (a MESA), uma linha só com os primeiros; sem ele (`contrato.py ver`), uma por pessoa"""
-    L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])}){_onde_diz(E, eu, k)}" for k in _a_soldo(E, eu)]
+    L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])})" + (_oficina_diz(E, k) or _onde_diz(E, eu, k)) for k in _a_soldo(E, eu)]
+    g = (E['gente'][eu].get('marca') or {}).get('oficina_guarda')
+    if g: L.append(f"**Na sua oficina, à espera:** {', '.join(f'{n} de {estado.nome_bem(b)}' for b, n in g.items())} (lá, `contrato.py pega`)")
     ks = lista(E, eu)
     if ks and teto: L.append('**Quem se contrata aqui** (`caca.py contrata ID dias=N`' + para_descer(E, eu) + (f'; todos os {len(ks)}: `contrato.py ver`' if len(ks) > teto else '') + '): ' + ' · '.join(_curta(E, eu, k) for k in ks[:teto]))
     elif ks:
@@ -401,6 +513,10 @@ def efeitos_entrada_materia(E):
 # ---------- a linha de comando ----------
 def comando(E, eu, pos, op):
     """`contrata ID` e `favor ID` (de contrato.py e de caca.py): devolve o texto"""
+    if pos[0] == 'pega': return _entrega(E, eu) or 'Não há nada a recolher: ou a oficina está vazia, ou você não está nela.'
+    if pos[0] == 'coletor':
+        if len(pos) < 3: sys.exit('diga quem e o quê: `contrato.py coletor ID metal:2 [conta]`')
+        return coletor(E, eu, pos[1], pos[2], op.get('ermo'), 'conta' in pos[3:])
     if len(pos) < 2: sys.exit(f'diga quem: `{pos[0]} ID dias=1` (`contrato.py ver` diz quem se contrata aqui, e por quanto)')
     if pos[0] == 'favor': return favor(E, eu, pos[1], op.get('dias', 1), ' '.join(pos[2:]))
     return contrata(E, eu, pos[1], op.get('dias', 1), op.get('jeito'), 'conta' in pos[2:])
@@ -409,7 +525,7 @@ def comando(E, eu, pos, op):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x and ' ' not in x.split('=', 1)[0]); pos = [x for x in a if not ('=' in x and ' ' not in x.split('=', 1)[0])]
-    if not pos or pos[0] not in ('ver', 'contrata', 'favor'): print(__doc__); return
+    if not pos or pos[0] not in ('ver', 'contrata', 'favor', 'coletor', 'pega'): print(__doc__); return
     pos = __import__('sombra').palavras('contrato', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); eu = op.get('quem') or estado.eu(E)
     if eu not in E['gente']: sys.exit(estado.falta_pessoa(eu))

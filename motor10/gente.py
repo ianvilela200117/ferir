@@ -216,6 +216,7 @@ def _ermo_perto(E, lid, quer=None):
 
 def _q_caca(E, pid, p, rs):
     import caca, mercado
+    if __import__('contrato').da_oficina(E, pid): return      # (REGRAS 38.8) nesta semana ele tira para a oficina de quem o pagou
     lid = p['lugar']; e = _ermo_perto(E, lid, ('corça', 'javali', 'ratazana'))
     if not e: return
     b = caca.bichos_de(E, e); esp = max((x for x in ('corça', 'javali', 'ratazana') if b.get(x, 0) > 0), key=lambda x: b[x])
@@ -227,6 +228,7 @@ def _q_caca(E, pid, p, rs):
 
 def _q_tira(E, pid, p, rs):
     import mercado
+    if __import__('contrato').da_oficina(E, pid): return      # (REGRAS 38.8) nesta semana ele tira para a oficina de quem o pagou
     lid = p['lugar']; bem = {'lenhador': 'madeira:0', 'mineiro': 'metal:0', 'pescador': 'comida', 'lavrador': 'comida'}.get(p['papel'], 'comida'); n = 3
     _ap(E, pid, [['estoque', lid, bem, 'soma', n]] + _paga(E, lid, pid, int(n * mercado.preco(E, lid, bem) * 0.6)), f"{p['nome']} tira {n} de {estado.nome_bem(bem)} e vende no lugar")
 
