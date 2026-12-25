@@ -10,7 +10,7 @@ DU6  MATAR NUM DUELO: não dá fama, e a casa do morto não esquece.
 DU7  O INIMIGO QUE NASCE: da cena, da caça e da masmorra, só gente e goblin; no máximo 3 vivos e um a cada 75 dias; sai da conta de onde veio.
 DU8  A VOLTA DELE: vence de 35 a 50% das vezes, no nível 5, no 12 e no 25; a lição e o medo valem o que dizem.
 DU9  NA SUA MÃO: solto, entregue ou morto, cada letra faz o que diz; quem jura vem junto; a mesa fica sabendo.
-DU10 O ANO DO ROBÔ: de 2 a 5 inimigos com nome, nunca mais de 3 vivos; um desafio a cada 2 a 4 semanas; a Firmada da Comum entre os Dias 90 e 200; a prata do mundo igual.
+DU10 O ANO DO ROBÔ: de 2 a 5 inimigos com nome, nunca mais de 3 vivos; no máximo um desafio a cada 2 semanas (Dia 360: só com motivo, e pode não vir nenhum); a Firmada da Comum entre os Dias 90 e 200; a prata do mundo igual.
 DU11 A MISSÃO SERVE A TODA CLASSE: as 975 do catálogo (com N abaixo de 200, uma em cada sete) têm mestre e rival, e o texto do elo se escreve.
 DU12 OS TRÊS ELOS: vencer, perder, recusar, deixar passar, perder duas vezes, a gente que morre, a classe que muda, a segunda classe.
 DU13 A CHANCE DITA É A DO DADO: no ofício e no duelo, e dentro da faixa do elo.
@@ -484,7 +484,7 @@ def du10(n):
     meio = n < 100; anos = [ano(s, 182 if meio else 364) for s in range(1 if n < 200 else 2)]; R = {}; f = 0.5 if meio else 1.0
     for a in anos:
         s = a['s']; g = len(a['nascem']); d = a['desafios']; espera = (d[-1] - d[0]) / (len(d) - 1) if len(d) > 2 else 0
-        R[f'{s}: de 2 a 5 inimigos com nome num ano ({g})'] = 2 * f <= g <= 5; R[f'{s}: nunca mais de 3 vivos'] = a['maxv'] <= X.VIVOS; R[f'{s}: um desafio a cada 2 a 4 semanas ({espera:.0f} dias)'] = 14 <= espera <= 31; R[f'{s}: dois desafios nunca em menos de 14 dias'] = all(y - x >= X.DESCANSO for x, y in zip(d, d[1:]))
+        R[f'{s}: de 2 a 5 inimigos com nome num ano ({g})'] = 2 * f <= g <= 5; R[f'{s}: nunca mais de 3 vivos'] = a['maxv'] <= X.VIVOS; R[f'{s}: só vem quem tem motivo, e nunca mais de um a cada 2 semanas ({espera:.0f} dias)'] = len(d) < 2 or espera >= X.DESCANSO; R[f'{s}: dois desafios nunca em menos de 14 dias'] = all(y - x >= X.DESCANSO for x, y in zip(d, d[1:]))
         R[f'{s}: a prata do mundo é a mesma'] = a['prata'] == 0; R[f'{s}: o estado chega inteiro ao fim'] = not a['valida']; R[f'{s}: nenhum comando do robô foi recusado'] = not a['erros']
     fs = [a['firmada'] for a in anos if a['firmada']]
     if fs: m = statistics.median(fs); R[f'a Firmada da Comum entre os Dias 90 e 200 ({m:.0f})'] = 90 <= m <= 200
