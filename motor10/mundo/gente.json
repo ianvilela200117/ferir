@@ -14711,6 +14711,12 @@
     "de": "terelao",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender e limpar",
     "peso": 1
+   },
+   {
+    "dia": 360,
+    "de": "eu_3",
+    "o_que": "disse não quando eu bati à porta",
+    "peso": -1
    }
   ],
   "classe": {
@@ -14727,7 +14733,13 @@
   "feiticos": [
    "acender",
    "limpar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 0,
+    "r": 8
+   }
+  }
  },
  "irania": {
   "nome": "Irania",
@@ -30408,7 +30420,7 @@
      "onde": "varzea_brava",
      "desde": 358,
      "ate": 366,
-     "fase": "pedida",
+     "fase": "sem",
      "ev0": 29261,
      "de": "terelao",
      "destino": "pedra_verde",
@@ -30416,7 +30428,8 @@
      "motivo": "vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só",
      "volta": 3,
      "paga": 15,
-     "troca": null
+     "troca": null,
+     "depois": 362
     },
     "ult": 358,
     "quem": [

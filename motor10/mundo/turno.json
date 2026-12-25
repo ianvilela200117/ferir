@@ -1,46 +1,36 @@
 {
- "n": 107,
+ "n": 108,
  "aberto": {
   "dia": 360,
   "bloco": 2
  },
- "evento0": 29386,
+ "evento0": 29387,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0011] Terelão pede companhia na estrada até Pedra Verde: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 361; calar vale \"dizer não\")",
+   "texto": "O PLANO, a ordem: o martelo Raro na forja de Simão só fica pronto e volta para cá perto do Dia 375, e a prova de Tomé vence no Dia 373. O que vem antes?",
    "opcoes": {
-    "a": "aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes)",
-    "b": "aceitar sem cobrar: Terelão não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0011"
+    "a": "forja aqui, agora, um malho para vender (4 de metal Incomum: faltam 46 de prata; 68% de sair Raro, que se vende por 698 numa cidade; Incomum, 116); perto do Dia 363 enfrenta Tomé levando o malho (63% se Raro, 55% se não); depois a viagem, com o malho para pagar a escolta e o coletor",
+    "b": "enfrenta Tomé amanhã, descansado (55%), e sai logo com 82 de prata",
+    "c": "sai já e perde a prova (o elo fecha por 91 dias, e Tomé leva a fama)"
+   }
   },
   {
    "n": 2,
-   "texto": "A mão é de Treinado. Forja já o martelo de forja Raro, com os 2 de metal e a madeira Incomuns que você leva?",
+   "texto": "A escolta para o Brejo do Ferro, contratada em Ribeira da Névoa (contra 5 ratazanas)",
    "opcoes": {
-    "a": "agora, com paciência e capricho na matéria: Rara 68%, 7 blocos (uns 3 dias), perde 0%; se não sair Rara, sai Incomum",
-    "b": "espera a matéria Rara e a grande forja de Simão: aqui a conta com ela dá 97%, mas o metal custa perto de 270 cada (são 2) e a madeira perto de 120; você tem 82 de prata"
+    "a": "dois, Terinada e Inácio: 72 por dia; vence quase sempre, e você morre em 2 de 100",
+    "b": "só Terinada: 36 por dia; vence 93%, e você morre em 7 de 100"
    }
   },
   {
    "n": 3,
-   "texto": "Quando faz a prova contra Tomé (até o Dia 373; um dado só)?",
+   "texto": "Os 2 de metal Raro",
    "opcoes": {
-    "a": "depois do martelo: se ele sair Raro, a chance vai a 63%; se não, fica em 55%",
-    "b": "amanhã cedo, descansado: 55%"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "REGRA DO JOGO: os desafios de duelo chegam sem motivo (o motor sorteia alguém de força parecida a cada 2 ou 3 semanas). Muda?",
-   "opcoes": {
-    "a": "só desafia quem tem motivo: rixa, inveja da sua fama, rival de ofício ou de classe, desafeto; e o pedido diz o porquê",
-    "b": "fica como está",
-    "c": "desliga: ninguém desafia, só você, se quiser"
+    "a": "contrata Inês (coletora) e Noémia (arqueira) em Castro Branco: 72 por dia as duas, 2 a 3 dias nas Grutas do Vento",
+    "b": "compra na feira rara de Vale do Corvo: perto de 480 os dois, sem risco e uns 4 dias mais cedo"
    }
   }
  ],

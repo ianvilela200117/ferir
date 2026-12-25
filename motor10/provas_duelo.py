@@ -229,14 +229,20 @@ def _pedido(E): xs = caixa.abertos(E); return xs[-1] if xs else (None, None)
 
 
 def du3(n):
-    R = {}; k = max(3, n // 60); vistos = []; E0, pid = mundo(); _para(E0, pid); mestre(E0, ['pessoa', pid, 'fama', 'soma', 5])
+    R = {}; k = max(3, n // 60); vistos = []; E0, pid = mundo(); _para(E0, pid); mestre(E0, ['pessoa', pid, 'fama', 'soma', 500])      # (Dia 360) com nome no mundo: a inveja é motivo
     for s in range(k):
         E = copy.deepcopy(E0); _dado(E, s); xid = quieto(duelo.chega, E, pid)
         if not xid: continue
         x = E['caixa'][xid] if isinstance(E.get('caixa'), dict) and xid in E['caixa'] else dict(caixa.abertos(E))[xid]; q = E['gente'][x['de']]; vistos.append((E, xid, x, duelo.chance(E, pid, x['de'], True, n=X.ENSAIOS_DITOS)))
         R[f"{s}: da família não é"] = not gente._familia(E, pid, x['de']); R[f"{s}: a mão dele vai dita"] = duelo.diz_mao(E, x['de']) in x['motivo']; R[f"{s}: a chance dita é a medida"] = duelo.diz_chance(vistos[-1][3]) in x['motivo']
+        R[f"{s}: a carta diz por que veio"] = any(z in x['motivo'] for z in ('veio por rixa', 'veio por rivalidade', 'veio por inveja'))
         R[f"{s}: veio até aqui"] = q['lugar'] == E['gente'][pid]['lugar']; R[f"{s}: estado inteiro"] = not estado.valida(E)
     ch = [c for *_, c in vistos]; R['chega quem é de força parecida'] = len(ch) >= k * 0.6 and all(X.BANDA[0] <= c <= X.BANDA[1] for c in ch)      # (a conferência: a faixa é a do número DITO; o ensaio de 40 só aponta)
+    # (Dia 360, o jogador: "porque esse povo fica propondo duelo do nada?") sem motivo ninguém vem; a rixa é motivo, um "não" só não é, e o amigo não vem por inveja
+    W = copy.deepcopy(E0); W['gente'][pid]['fama'] = 0; W['gente'][pid].pop('classe', None); W['gente'][pid].pop('classe2', None); R['sem motivo, ninguém desafia'] = not duelo._candidatos(W, pid) and quieto(duelo.chega, W, pid) is None
+    z = next(q for q in sorted(W['gente']) if W['gente'][q].get('rival') and W['gente'][q]['estado'] == 'vivo' and duelo.duela(W, q)); W['gente'][z]['lugar'] = W['gente'][pid]['lugar']; mestre(W, *gente.lembra(W, z, pid, 'fechou a porta', -1)); R['um não só não é rixa'] = duelo.motivo(W, pid, z) is None
+    mestre(W, *gente.lembra(W, z, pid, 'partiu a minha lâmina', -3)); R['a rixa é motivo, e diz qual'] = duelo.motivo(W, pid, z) == 'por rixa: partiu a minha lâmina'
+    W = copy.deepcopy(E0); W['gente'][pid].pop('classe', None); W['gente'][pid].pop('classe2', None); W['gente'][z]['lugar'] = W['gente'][pid]['lugar']; R['a fama maior é motivo, e só de perto'] = 'inveja' in (duelo.motivo(W, pid, z) or '') and duelo.motivo(W, pid, z, X.INVEJA_LONGE + 1) is None; mestre(W, *gente.lembra(W, z, pid, 'me salvou', X.AMIGO)); R['o amigo não vem por inveja'] = duelo.motivo(W, pid, z) is None
     mao = sum(duelo.solto(E0, f'x{i}') for i in range(3000)) / 3000; R['1 em 10 não segura a mão'] = abs(mao - X.MAO_SOLTA) < 0.02
     if vistos:                                              # recusar, calar, aceitar e faltar; quem veio de fora volta
         E1, xid, x, _ = vistos[0]; nao = x['padrao']; de = x['de']

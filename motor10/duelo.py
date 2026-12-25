@@ -4,7 +4,7 @@
 POR QUE EXISTE: sem ele, quem quer mostrar a técnica nova tem de matar alguém. O duelo é a luta curta, com nome do outro lado e preço dito antes: dá marca às técnicas, experiência e fama como uma luta pequena, e nunca o
 feito grande (a dureza para em 2; na missão da classe, em 3). Quem assiste aprende o jeito de quem venceu, e 1 em cada 10 não segura a mão quando o sangue esquenta: a fama dele avisa antes, e a luta para e pergunta.
 
-  O DESAFIO CHEGA pela caixa (`caixa.py`): alguém do lugar, ou um rival de até duas estradas de distância, de força parecida (a chance é MEDIDA em duelos de ensaio, com dado à parte): a) aceito · b) aceito e aposto a arma contra a técnica dele · c) recuso
+  O DESAFIO CHEGA pela caixa (`caixa.py`): alguém com MOTIVO (a rixa, a mesma classe, a inveja da fama: `motivo`), do lugar ou de até duas estradas de distância, de força parecida (a chance é MEDIDA em duelos de ensaio, com dado à parte): a) aceito · b) aceito e aposto a arma contra a técnica dele · c) recuso
   python3 ato.py duelo                              quem aceita um duelo aqui: a arma, o que dizem dele, a sua chance; e o duelo já marcado
   python3 ato.py duelo NOME                         abre o duelo marcado com ele; ou, uma vez a cada 28 dias em cada lugar, VOCÊ desafia (sem aposta: só pela fama)
   python3 ato.py duelo NOME aposta=40               ... por 40 de prata de cada lado
@@ -323,8 +323,19 @@ def _prata_justa(E, pid, k):
 
 
 # ==================== O DESAFIO QUE CHEGA ====================
+def motivo(E, pid, k, saltos=0):
+    """(o jogador, Dia 360: "porque esse povo fica propondo duelo do nada?") por que k desafiaria o personagem, numa frase, ou None: sem motivo, ninguém desafia. Na ordem: a rixa, a mesma classe, a inveja da fama"""
+    import gente
+    p, q = E['gente'][pid], E['gente'][k]; v, _ = gente.opiniao(E, k, pid); c = lambda x: {(x.get(y) or {}).get('chave') for y in ('classe', 'classe2') if isinstance(x.get(y), dict)} - {None}
+    if v <= X.RIXA: return f"por rixa: {next((m['o_que'] for m in sorted((m for m in q.get('memoria') or [] if m.get('de') == pid and m['peso'] < 0), key=lambda m: (m['peso'], -m['dia']))), 'quer mal a você')}"
+    if v < X.AMIGO and c(p) & c(q): return 'por rivalidade: a classe é a mesma, e quer saber quem é o melhor'
+    f = p.get('fama') or 0
+    if v < X.AMIGO and q.get('rival') and saltos <= X.INVEJA_LONGE and f >= X.INVEJA_FAMA and f > (q.get('fama') or 0): return 'por inveja: vive do nome que faz, e o seu corre mais que o dele'.replace('dele', 'dela' if gente._dela(q) else 'dele')
+    return None
+
+
 def _candidatos(E, pid):
-    """quem pode vir desafiar: os que vivem de arma no lugar, e os que andam (o rival, o caçador, o ladino) até LONGE estradas, em casa e sem plano; [(saltos, id)]"""
+    """quem pode vir desafiar: os que vivem de arma no lugar, e os que andam (o rival, o caçador, o ladino) até LONGE estradas, em casa, sem plano e COM MOTIVO; [(saltos, id)]"""
     import regiao
     lid = E['gente'][pid]['lugar']; sal = regiao.saltos(E, lid); ja = _m(E, pid).get('quem') or []; out = []
     for k in sorted(E['gente']):
@@ -332,6 +343,7 @@ def _candidatos(E, pid):
         if k == pid or k in ja or not isinstance(q, dict) or q.get('estado') != 'vivo' or (q.get('marca') or {}).get('duelo_casa') or sal.get(q.get('lugar'), 99) > X.LONGE or not duela(E, k) or not _em_casa(E, k) or _do_personagem(E, pid, k): continue
         s = sal[q['lugar']]
         if s and (q.get('papel') not in X.ANDAM or (q.get('marca') or {}).get('contrato')): continue
+        if _m(E, pid).get('seguidas', 0) < X.SEGUIDAS and not motivo(E, pid, k, s): continue      # (três vitórias seguidas já são motivo para o mais forte vir)
         out.append((s, k))
     return out
 
@@ -358,7 +370,7 @@ def chega(E, pid, com=None):
             if faixa[0] <= c <= faixa[1]: achados.append((c, k))
             if len(achados) >= X.ESCOLHE: break
     if not achados: return None
-    c, k = r.choice(achados); q = E['gente'][k]; n = _prata_justa(E, pid, k); tec = tecnica_de(E, pid, k); arma = _penhor(E, pid); ate = hoje + X.RESPOSTA + X.ESPERA; seg = 0 if forte else m.get('seguidas', 0)
+    c, k = r.choice(achados); q = E['gente'][k]; mot = None if forte else motivo(E, pid, k, __import__('regiao').saltos(E, lid).get(q['lugar'], 99)); n = _prata_justa(E, pid, k); tec = tecnica_de(E, pid, k); arma = _penhor(E, pid); ate = hoje + X.RESPOSTA + X.ESPERA; seg = 0 if forte else m.get('seguidas', 0)
     base = dict(m, prox=hoje + (X.CADA if _nome_corre(E, pid) else X.DESCANSO), quem=((m.get('quem') or []) + [k])[-X.NAO_REPETE:], seguidas=seg)
     ab = dict(com=k, de='ele', lugar=lid, ate=ate); prata = dict(t='prata', n=n) if n else dict(t='nada')
     op = {'a': f"aceito, {'por ' + str(n) + ' de prata de cada lado' if n else 'só pela fama'}"}; ef = {'a': [_marca(pid, dict(ab, aposta=prata))]}
@@ -370,7 +382,7 @@ def chega(E, pid, com=None):
     w = _arma_na_mao(E, k); traz = f"traz {w['nome']}" if w else 'luta de feitiço'
     ferido = bool(p.get('feridas')) or (p.get('pv') or 0) < 0.9 * estado.pv_max(p); como = f" com os dois inteiros, e {diz_chance(chance(E, pid, k, n=X.ENSAIOS_DITOS))} com o corpo como estava no Dia {hoje}" if ferido else ''      # (a junção) a conta do convite é a dos dois descansados: quem está ferido lê também a de hoje. (o jogador de ofício) com o dia: a carta fica dez dias aberta, e "como você está hoje" envelhecia
     return caixa.nova(E, k, f"um duelo a primeiro sangue {estado.em(E, lid)}, diante de todos: acaba na metade do PV, e ninguém morre", hoje + X.RESPOSTA, op, ef, nao, mais=mais,
-                      motivo=f"nível {q['nivel']}, {traz}; {diz_mao(E, k)}; a sua chance, medida{diz_melhor(E, pid)}: {diz_chance(c)}{como}" + ('; veio porque você venceu os três últimos' if forte else ''))
+                      motivo=f"nível {q['nivel']}, {traz}; {'veio ' + mot + '; ' if mot else ''}{diz_mao(E, k)}; a sua chance, medida{diz_melhor(E, pid)}: {diz_chance(c)}{como}" + ('; veio porque você venceu os três últimos' if forte else ''))
 
 
 def _vai_para_casa(E):

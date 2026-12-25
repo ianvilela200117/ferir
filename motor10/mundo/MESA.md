@@ -1,4 +1,4 @@
-# MESA · turno 107 · Dia 360, manhã (8h) · inverno · céu: neblina, abre à tarde
+# MESA · turno 108 · Dia 360, manhã (8h) · inverno · céu: neblina, abre à tarde
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -37,7 +37,7 @@ Improviso (`magia_mundo.py improviso`): mexe em corpo, medo, palavra e mortos, e
 
 ## Aqui
 **Várzea Brava** · comida no lugar: 18.648 · há cama
-Quem está aqui: Tomé, ferreiro (Malhador), Orlando, senhor (Guarda-Linha; a Linha no Chão), Dalva (da casa dos Terigar; Esgrimeiro), Eulália, ferreira (Malhador; a Última Martelada), Jorelada, taverneira (Feirante; Olha a Freguesia), Sebastião, guarda (Piqueiro; a Cancela), Terelão, caçador (Mateiro), Irania, curandeira (Raizeiro; Come do Chão), Onofre, mercador (Pregoeiro; Quem Dá Mais), Felícia, anciã, Veseleu, aventureiro (Flecheiro), Kazzu, aventureiro (Esgrimeiro), Norado, aventureiro (Conjurador; lança de fogo, seta), Raul, aventureiro (Gatuno), Constança, benzedeira (Benzedor; cura, amparo; o Mal em Mim)
+Quem está aqui: Tomé, ferreiro (Malhador), Orlando, senhor (Guarda-Linha; a Linha no Chão), Dalva (da casa dos Terigar; Esgrimeiro), Eulália, ferreira (Malhador; a Última Martelada), Jorelada, taverneira (Feirante; Olha a Freguesia), Sebastião, guarda (Piqueiro; a Cancela), Terelão, caçador (Mateiro; o Vento na Cara), Irania, curandeira (Raizeiro; Come do Chão), Onofre, mercador (Pregoeiro; Quem Dá Mais), Felícia, anciã, Veseleu, aventureiro (Flecheiro), Kazzu, aventureiro (Esgrimeiro), Norado, aventureiro (Conjurador; lança de fogo, seta), Raul, aventureiro (Gatuno), Constança, benzedeira (Benzedor; cura, amparo; o Mal em Mim)
 Perto daqui: a Toca do Sal, a 3 blocos. O que se sabe e como descer: `masmorra.py ver`.
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
@@ -77,7 +77,7 @@ Outras ordens: `oficio.py forjar arma espada Comum` · `consertar ITEM` (ou `con
 
 Os bichos daqui, pelo grau (`bichos.py ameaca ESPECIE` diz o que se sabe): corça F · lobisomem C
 
-**Quem se contrata aqui** (`caca.py contrata ID dias=N`; para descer à masmorra daqui, 2 dias; todos os 5: `contrato.py ver`): Terelão [`terelao`], nível 19, caça Treinado, arco Treinado, 24 por dia · Irania [`irania`], nível 21, coleta Iniciante (tira até a Incomum), 12 por dia
+**Quem se contrata aqui** (`caca.py contrata ID dias=N`; para descer à masmorra daqui, 2 dias; todos os 5: `contrato.py ver`): Terelão [`terelao`], nível 19, caça Treinado, arco Treinado, 48 por dia · Irania [`irania`], nível 21, coleta Iniciante (tira até a Incomum), 12 por dia
 Quem tira a Rara, aqui não há: o mais perto é Olímpia [`olimpia`], mineira, em Ribeira do Lobo (2 dias de estrada; metal Raro: 35% por bloco nos Penhascos das Águas, a 2 blocos).
 
 ## A magia daqui
@@ -104,7 +104,7 @@ De outros povos, aqui (meio-orcs: Kazzu).
 - para Pedra Verde: 3 blocos; de assalto às vezes
 
 **O que a gente daqui lembra de você:**
-- Orlando e Onofre: desconfiam de você (-1) — disse não quando eu bati à porta
+- Orlando, Terelão e Onofre: desconfiam de você (-1) — disse não quando eu bati à porta
 - Eulália (pai/mãe): confia em você (+4); abraça você — é do meu sangue
 - Jorelada: confia em você (+6) — andou a estrada comigo; cumpriu a missão que eu paguei (colher no mato 4 de madeira Comum para Jorelada)
 - Sebastião: confia em você (+6) — cumpriu a missão que eu paguei (levar um pote de mel a Sebastião); cumpriu a missão que eu paguei (levar o livro de contas a Sebastião)
@@ -123,9 +123,6 @@ De outros povos, aqui (meio-orcs: Kazzu).
 - f15 · os recrutadores levam os moços em Vale do Corvo
 - f06 · o mercador compra todo o metal que acha em Vale do Corvo
 
-**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):
-- cx0011 · Terelão: é a pergunta 1, abaixo · prazo: Dia 361 (amanhã) · calar: c · (dá para fazer até o Dia 366)
-
 **Notícias que chegaram aqui** (as mais novas):
 - Dia 360 (de Castro do Sal): Ofélia conta da história: no ano 556, o mestre Ninkel forja o Martelo do Rei Velho (Épica).
 - Dia 359 (de Vale do Corvo): dizem que Gilino matou a sós um javali no Matagal de Vale do Corvo, com a besta de Ferord na mão
@@ -143,10 +140,9 @@ De outros povos, aqui (meio-orcs: Kazzu).
 - Em mão alheia (11). Aqui: Veseleu (1 feito), com o arco de Ferord; Sebastião, com a alabarda de Ferord. Com mais 9 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. [cx0011] Terelão pede companhia na estrada até Pedra Verde: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 361; calar vale "dizer não")  **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Terelão não esquece · **c)** dizer não
-2. A mão é de Treinado. Forja já o martelo de forja Raro, com os 2 de metal e a madeira Incomuns que você leva?  **a)** agora, com paciência e capricho na matéria: Rara 68%, 7 blocos (uns 3 dias), perde 0%; se não sair Rara, sai Incomum · **b)** espera a matéria Rara e a grande forja de Simão: aqui a conta com ela dá 97%, mas o metal custa perto de 270 cada (são 2) e a madeira perto de 120; você tem 82 de prata
-3. Quando faz a prova contra Tomé (até o Dia 373; um dado só)?  **a)** depois do martelo: se ele sair Raro, a chance vai a 63%; se não, fica em 55% · **b)** amanhã cedo, descansado: 55%
-4. REGRA DO JOGO: os desafios de duelo chegam sem motivo (o motor sorteia alguém de força parecida a cada 2 ou 3 semanas). Muda?  **a)** só desafia quem tem motivo: rixa, inveja da sua fama, rival de ofício ou de classe, desafeto; e o pedido diz o porquê · **b)** fica como está · **c)** desliga: ninguém desafia, só você, se quiser
+1. O PLANO, a ordem: o martelo Raro na forja de Simão só fica pronto e volta para cá perto do Dia 375, e a prova de Tomé vence no Dia 373. O que vem antes?  **a)** forja aqui, agora, um malho para vender (4 de metal Incomum: faltam 46 de prata; 68% de sair Raro, que se vende por 698 numa cidade; Incomum, 116); perto do Dia 363 enfrenta Tomé levando o malho (63% se Raro, 55% se não); depois a viagem, com o malho para pagar a escolta e o coletor · **b)** enfrenta Tomé amanhã, descansado (55%), e sai logo com 82 de prata · **c)** sai já e perde a prova (o elo fecha por 91 dias, e Tomé leva a fama)
+2. A escolta para o Brejo do Ferro, contratada em Ribeira da Névoa (contra 5 ratazanas)  **a)** dois, Terinada e Inácio: 72 por dia; vence quase sempre, e você morre em 2 de 100 · **b)** só Terinada: 36 por dia; vence 93%, e você morre em 7 de 100
+3. Os 2 de metal Raro  **a)** contrata Inês (coletora) e Noémia (arqueira) em Castro Branco: 72 por dia as duas, 2 a 3 dias nas Grutas do Vento · **b)** compra na feira rara de Vale do Corvo: perto de 480 os dois, sem risco e uns 4 dias mais cedo
 
 ## SÓ O MESTRE
 - a contagem na Charneca dos Sinos: corça 53/80 · lobo 0/12 · lobisomem 1/1 · acaso 0% por bloco
@@ -165,7 +161,7 @@ De outros povos, aqui (meio-orcs: Kazzu).
 - a conta do dom desperto do personagem: pecas 1, graus 1
 - classes: pedidos selados perto de abrir: Herarina (2: entrega), Irania (3: visita), Nororado (3: visita), Perina (3: recado)
 - o fio: o mestre Urka · erro aprendiz · o inimigo Vesanado (1/1), relógio 0/6 · a próxima chave: feito
-- a porta: a companhia na estrada, de Terelão, fase pedida
+- a porta: a companhia na estrada, de Terelão, fase sem, acaba sem ele no Dia 362
 - duelo: o mundo volta a olhar no Dia 362
 - céu (neblina): vale em toda luta ao ar livre daqui; a luta debaixo de teto (taverna, casa, templo) leva `"teto": true` no cenário
 - o estado está inteiro.
