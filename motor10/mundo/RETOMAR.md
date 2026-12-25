@@ -1,53 +1,33 @@
-# RETOMAR · depois do turno 126
+# RETOMAR · depois do turno 127
 
-**Agora:** Dia 411, alvorada (4h) · primavera · Ferroem em Vale do Corvo · PV 162/162 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 7) · fôlego máximo −2 · 3 de prata
+**Agora:** Dia 412, manhã (8h) · primavera · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 8) · fôlego máximo −2 · 428 de prata
 
-**O que houve no turno 126:** Ferroem disse não a Rute, encheu a Mana no santuário e foi com Danano a Vale do Corvo. Na forja de Simão bateu cinco dias a maça Rara com 2 de metal Raro: está rubra, Rara com 2 efeitos, à espera da ordem dele. Nara pede um elmo para Daninina. Sobraram 2 de metal Raro e 3 de prata.
+**O que houve no turno 127:** Ferroem guardou o 19 na Brasa na Cinza, fechou a maça Rara (Desforra) e vendeu por 419. Subiu ao nível 12. Forjou o elmo Incomum de Daninina e entregou a Nara por 31. Tem 428 de prata e 2 de metal Raro. O coletor da oficina e a ferramenta de coleta entraram no programa.
 
-**Respondido:** [cx0017] Rute pede que você mate um javali nas Hortas Velhas de Castro Real: quebrou a cerca, e não larga o milho (prazo: Dia 407; calar vale "dizer não") → dizer não · Como juntar os 300 de prata da oficina em Vale do Corvo? (tem 8 de prata e 4 de metal Raro) → forja uma maça com 2 de metal Raro: 99% de sair Rara, 14 blocos, e nada a vender antes · Na oficina de Vale do Corvo, o mato ao lado só dá madeira e erva; Inês mora longe, em Castro Branco. E as ferramentas de coleta? → deixa para depois: primeiro armas para vender e subir a mão
+**Respondido:** [cx0018] Nara pede um elmo de malha, Incomum ou melhor: uma proteção para Daninina, que sai pela estrada (prazo: Dia 415; calar vale "diz não") → aceita, por 31 de prata: entrega até o Dia 429 · A maça está rubra na bigorna: se fechar agora, sai Rara, com 2 efeitos no sorteio; a loja de Vale do Corvo paga perto de 419 por ela hoje. O que faz? → a e c: guarda o 19 na Brasa na Cinza, depois fecha a peça e vende na loja · A sua mensagem cortou em "quero montar oficina perto de". Perto de onde? (erguer custa 300 de prata e 18 blocos em qualquer povoado) → quer saber qual é melhor: ir para onde possa coletar muito metal Raro, ou Vale do Corvo; quer metal Raro para forjar muito
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 404, alvorada: o pedido cx0017 (Rute): dizer não
-- Dia 404, alvorada: Ferroem reza
-- Dia 404, manhã: Ferroem sai de Castro Real pela estrada de Várzea da Névoa a Castro Real, com Danano
-- Dia 404, noite: Ferroem anda na estrada de Várzea da Névoa a Castro Real (3 de 4 blocos)
-- Dia 405, madrugada: a missão m0196 venceu no quadro, sem ninguém
-- Dia 405, madrugada: Ferroem anda na estrada de Várzea da Névoa a Castro Real (4 de 4 blocos)
-- Dia 405, madrugada: Ferroem e Danano chegam a Várzea da Névoa
-- Dia 405, a rotina: Ferroem come em Várzea da Névoa (× 2) · Ferroem paga a cama · Ferroem dorme (na cama) (× 2)
-- Dia 405, manhã: Ferroem sai de Várzea da Névoa pela estrada de Vale do Corvo a Várzea da Névoa, com Danano
-- Dia 406, madrugada: Ferroem anda na estrada de Vale do Corvo a Várzea da Névoa (4 de 4 blocos)
-- Dia 406, madrugada: Ferroem e Danano chegam a Vale do Corvo
-- Dia 406, a rotina: Ferroem come da própria carga · Ferroem paga a cama · Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo
-- Dia 406, manhã a tarde: Ferroem serve na bancada da oficina (oficial) (× 2)
-- Dia 406, entardecer: Ferroem abre a obra: maça Rara; entram 2 de metal Raro (o poupa-ferro poupou 1 de metal) (a paciência no lugar do acaso: metade a mais dos blocos)
-- Dia 406, entardecer a noite: Ferroem trabalha na obra: maça Rara (× 2)
-- Dia 407, madrugada: ninguém o desafiou nesta semana
-- Dia 407, madrugada: o Malho Quente de Ferroem: calor 2
-- Dia 407, a rotina: Ferroem come em Vale do Corvo (× 2) · Ferroem paga a cama · Ferroem dorme (na cama) (× 3)
-- Dia 407, tarde a noite: Ferroem trabalha na obra: maça Rara (× 3)
-- Dia 408, madrugada: o Malho Quente de Ferroem: calor 3
-- Dia 408, a rotina: Ferroem come em Vale do Corvo (× 2) · Ferroem paga a cama · Ferroem dorme (na cama) (× 3)
-- Dia 408, tarde a noite: Ferroem trabalha na obra: maça Rara (× 3)
-- Dia 409, madrugada: o Malho Quente de Ferroem: calor 3
-- Dia 409, a rotina: Ferroem come em Vale do Corvo (× 2) · Ferroem paga a cama · Ferroem dorme (na cama) (× 3)
-- Dia 409, tarde a noite: Ferroem trabalha na obra: maça Rara (× 3)
-- Dia 410, madrugada: pedido na caixa (cx0018): Nara pede um elmo de malha, Incomum ou melhor: uma proteção para Daninina, que sai pela estrada (até o Dia 415)
-- Dia 410, madrugada: o Malho Quente de Ferroem: calor 3
-- Dia 410, madrugada: Ferroem serve na bancada da oficina (oficial)
-- Dia 410, a rotina: Ferroem come em Vale do Corvo (× 2) · Ferroem paga a cama · Ferroem dorme (na cama) (× 3)
-- Dia 410, entardecer a noite: Ferroem trabalha na obra: maça Rara (× 2)
-- Dia 411, madrugada: a missão m0194 venceu no quadro, sem ninguém
-- Dia 411, madrugada: a classe na virada
-- Dia 411, madrugada: Ferroem trabalha na obra: maça Rara
-- Dia 411, alvorada: o Malho Quente de Ferroem: calor 3
-- Dia 411, alvorada: Ferroem: os quatro dados da obra o0078 caíram, e a peça ainda está rubra
+- Dia 411, alvorada: o pedido cx0018 (Nara: um elmo de malha, Incomum ou melhor: uma proteção para Daninina, que sai pela estrada): aceita, por 31 de prata: entrega até o Dia 429
+- Dia 411, alvorada: Ferroem cobre a brasa de cinza
+- Dia 411, manhã: Ferroem forja maça Rara: soma 182, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; leva o seu sinete
+- Dia 411, manhã: o fogo dá a maça Rara, de Ferroem, o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)
+- Dia 411, manhã: Ferroem vende maça Rara (30/30) por 419 de prata em Vale do Corvo
+- Dia 411, a rotina: Ferroem come em Vale do Corvo (× 2) · Ferroem paga a cama · Ferroem dorme (na cama) (× 3)
+- Dia 411, noite: Ferroem compra 1 de metal Incomum por 21 de prata em Vale do Corvo
+- Dia 411, noite: Ferroem abre a obra: Elmo de Daninina (Incomum); entram 1 de metal Incomum
+- Dia 411, noite: Ferroem trabalha na obra: Elmo de Daninina (Incomum)
+- Dia 412, madrugada: a missão m0193 venceu no quadro, sem ninguém
+- Dia 412, madrugada a alvorada: Ferroem trabalha na obra: Elmo de Daninina (Incomum) (× 2)
+- Dia 412, manhã: o Malho Quente de Ferroem: calor 3
+- Dia 412, manhã: Ferroem forja Elmo de Daninina: soma 140, a peça sai Incomum; faltaram 20 para a Rara (160): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; leva o seu sinete
+- Dia 412, manhã: o fogo dá a Elmo de Daninina, de Ferroem, o efeito: Leve: pede 20 a menos de atributo (no sorteio)
+- Dia 412, manhã: Ferroem entrega Elmo de Daninina a Nara: O filho que vai
 
 ## PERGUNTAS ABERTAS
-1. [cx0018] Nara pede um elmo de malha, Incomum ou melhor: uma proteção para Daninina, que sai pela estrada (prazo: Dia 415; calar vale "diz não")  **a)** aceita, por 31 de prata: entrega até o Dia 429 · **b)** faz de graça, e a pessoa fica devendo a você: entrega até o Dia 429 · **c)** diz não
-2. A maça está rubra na bigorna: se fechar agora, sai Rara, com 2 efeitos no sorteio; a loja de Vale do Corvo paga perto de 419 por ela hoje. O que faz?  **a)** fecha a peça e vende na loja, para pagar a oficina · **b)** fecha a peça, vê os efeitos e só então decide se vende · **c)** a Brasa na Cinza: guarda o dado 19 por 14 dias, para outra obra (lá vale 16); esta sai Rara, com 1 efeito em média, e custa mais 1 bloco
-3. A sua mensagem cortou em "quero montar oficina perto de". Perto de onde? (erguer custa 300 de prata e 18 blocos em qualquer povoado)  **a)** Vale do Corvo: forja +3 ao lado, a loja mais rica e metal Raro à venda (271 cada); no mato, só madeira e erva · **b)** Castro Branco: perto de Inês e das Grutas do Vento; não há forja lá, e o metal Raro das Grutas acabou por agora · **c)** Ribeira do Lobo: perto dos Penhascos das Águas, que têm metal Raro, e da mineira Olímpia; a 4 dias daqui
+1. Onde vai ser a oficina? Nenhum ermo dá muito metal Raro: os dois que têm são veios pequenos, que levam meses para voltar. (tem 428 de prata; custa 300 e 18 blocos)  **a)** Vale do Corvo: forja maças com 2 de metal Incomum (perto de 41 de prata): perto de 80% saem Raras, em 7 blocos, sem gastar metal Raro; e a feira tem um pouco do Raro · **b)** Ribeira do Lobo, a 4 dias: Olímpia tira metal Raro nos Penhascos (35% por bloco, só 2 blocos por dia, porque ficam longe), até o veio secar; a forja de lá é mais fraca
+2. Nível 12: um ponto para pôr  **a)** Força: 73 para 74 (com 75 a forja sobe 1) · **b)** Percepção: 52 para 53 (com 55 a forja sobe 1) · **c)** Vigor: 80 para 81 (com 85 a forja sobe 1)
+3. A picareta, o serrote e a foice nascem com efeitos sorteados, mas esses efeitos são de forja e não ajudam a coletar. Falta a regra. O que vale?  **a)** fica assim: só o +1, +3 ou +5 conta · **b)** o Mestre propõe uma lista curta de efeitos de coleta para você aprovar
 
 ## SÓ O MESTRE
-- Turno 126: a obra o0078 está RUBRA (dados guardados 72+49+37+35=193; Rara com 2 efeitos; fechar: oficio.py fecha o0078). O jogador escreveu '3a, eu quero montar oficina perto de' e a mensagem cortou: a oficina NÃO foi erguida, esperar a pergunta 3. Antes ele tinha dito Vale do Corvo. Coletor e ferramenta de coleta seguem fora do motor (ele escolheu deixar para depois). O aviso de LUTA ABERTA do Dia 402 era velho: aquela luta fechou. Vesanado está em Vale do Corvo no Dia 411.
-- Dia 410, madrugada: a vez de bater foi da encomenda (segredo do Mestre) (evento #34117, do Mestre: fora dos fatos)
+- Turno 127: a brasa na cinza guarda o 19 (vale 16) até perto do Dia 425. O coletor e a ferramenta de coleta estão no motor (REGRAS 38.8). A oficina ainda NÃO foi erguida: espera a pergunta 1. O ponto do nível 12 espera a pergunta 2.
+- o Mestre consertou a pergunta 4 antes da resposta do jogador; a redação de antes: Onde vai ser a oficina? Nenhum ermo dá muito metal Raro: os dois que têm são veios pequenos, que levam meses para voltar. (tem 428 de prata; custa 300 e 18 blocos)  a) Vale do Corvo: forja maças com 2 de metal Incomum (perto de 41 de prata): 79% saem Raras, em 7 blocos, sem gastar metal Raro; e a feira tem um pouco do Raro · b) Ribeira do Lobo, a 4 dias: Olímpia tira metal Raro nos Penhascos (35% por bloco, só 2 blocos por dia, porque ficam longe), até o veio secar; a forja de lá é mais fraca

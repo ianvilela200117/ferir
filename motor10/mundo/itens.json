@@ -1,5 +1,5 @@
 {
- "seq": 1265,
+ "seq": 1267,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -17969,7 +17969,8 @@
     "Dia 171: Castro Real deu à peça o efeito: Certeira: acerto: +2 (o jeito do gume (dano, crítico, sangue))",
     "Dia 344: Gilino comprou em Castro Real, por 240 de prata",
     "Dia 354: Gilino matou a sós um javali no Matagal de Vale do Corvo",
-    "Dia 384: Gilino matou a sós um javali no Matagal de Vale do Corvo"
+    "Dia 384: Gilino matou a sós um javali no Matagal de Vale do Corvo",
+    "Dia 412: Gilino matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "gilino",
    "onde": null,
@@ -26457,127 +26458,75 @@
    "feito_por": "eulalia",
    "id": "i1265",
    "uso": null
-  }
- },
- "oseq": 78,
- "obras": {
-  "o0078": {
-   "quem": "eu_3",
-   "lugar": "vale_do_corvo",
-   "tipo": "forjar",
-   "oficio": "forja",
-   "peca": {
-    "tipo": "arma",
-    "cat": 2,
-    "nome": "maça Rara",
-    "familia": "maça"
-   },
+  },
+  "i1266": {
+   "tipo": "arma",
    "cat": 2,
-   "blocos": 14,
-   "pede": 14,
-   "materia": {
+   "nome": "maça Rara",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 411: Ferroem forjou em Vale do Corvo (a soma: 182; a obra era de matéria Rara); a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 411: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 411: Ferroem vendeu à loja de Vale do Corvo, por 419 de prata"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "feito_por": "eu_3",
+   "dia": 411,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
     "metal:2": 2
    },
-   "nucleo": null,
-   "quarto": "paciencia",
-   "id": "o0078",
-   "dia": 406,
-   "dados": {
-    "n": 1,
-    "dia": 411,
-    "bloco": 1,
-    "quem": "eu_3",
-    "o_que": "forjar maça Rara",
-    "atributo": "obra",
-    "dados": [
-     [
-      10
-     ],
-     [
-      19
-     ],
-     [
-      4
-     ],
-     [
-      15
-     ]
-    ],
-    "bonus": 0,
-    "pena": 0,
-    "mais": 145,
-    "total": 193,
-    "contra": 160,
-    "passou": true,
-    "oculto": false,
-    "partes": [
-     {
-      "parte": "materia",
-      "nome": "MATÉRIA",
-      "dado": [
-       10
-      ],
-      "mais": 62,
-      "soma": 72
-     },
-     {
-      "parte": "processo",
-      "nome": "PROCESSO",
-      "dado": [
-       19
-      ],
-      "mais": 30,
-      "soma": 49
-     },
-     {
-      "parte": "tecnica",
-      "nome": "TÉCNICA",
-      "dado": [
-       4
-      ],
-      "mais": 33,
-      "soma": 37
-     },
-     {
-      "parte": "paciencia",
-      "nome": "PACIÊNCIA",
-      "dado": [
-       15
-      ],
-      "mais": 20,
-      "soma": 35,
-      "seco": true
-     }
-    ]
+   "id": "i1266",
+   "uso": null
+  },
+  "i1267": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "Elmo de Daninina",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 412: Ferroem forjou em Vale do Corvo (a soma: 140; a obra era de matéria Incomum); faltaram 20 para a Rara (160): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 412: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)",
+    "Dia 412: Ferroem entregou a encomenda em Vale do Corvo: o filho que vai"
+   ],
+   "dono": "daninina",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_3",
+   "dia": 412,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:1": 1
    },
-   "rubra": {
-    "teto": 2,
-    "fc": 2,
-    "fx": {
-     "prumo": 0,
-     "tempera": 0,
-     "remendo": 0,
-     "de": {
-      "poupa_ferro": [
-       "i1241"
-      ],
-      "sinete": [
-       "i1241"
-      ],
-      "mao_de_medida": [
-       "i1251"
-      ],
-      "recobro": [
-       "i1251"
-      ]
-     },
-     "poupa_ferro": true,
-     "sinete": true,
-     "mao_de_medida": true,
-     "recobro": true
-    },
-    "em": 2461
-   }
+   "id": "i1267",
+   "uso": null
   }
- }
+ },
+ "oseq": 79,
+ "obras": {}
 }

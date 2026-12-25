@@ -1,39 +1,36 @@
 {
- "n": 127,
+ "n": 128,
  "aberto": {
-  "dia": 411,
-  "bloco": 1
+  "dia": 412,
+  "bloco": 2
  },
- "evento0": 34191,
+ "evento0": 34281,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0018] Nara pede um elmo de malha, Incomum ou melhor: uma proteção para Daninina, que sai pela estrada (prazo: Dia 415; calar vale \"diz não\")",
+   "texto": "Onde vai ser a oficina? Nenhum ermo dá muito metal Raro: os dois que têm são veios pequenos, que levam meses para voltar. (tem 428 de prata; custa 300 e 18 blocos)",
    "opcoes": {
-    "a": "aceita, por 31 de prata: entrega até o Dia 429",
-    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 429",
-    "c": "diz não"
-   },
-   "caixa": "cx0018"
+    "a": "Vale do Corvo: forja maças com 2 de metal Incomum (perto de 41 de prata): perto de 80% saem Raras, em 7 blocos, sem gastar metal Raro; e a feira tem um pouco do Raro",
+    "b": "Ribeira do Lobo, a 4 dias: Olímpia tira metal Raro nos Penhascos (35% por bloco, só 2 blocos por dia, porque ficam longe), até o veio secar; a forja de lá é mais fraca"
+   }
   },
   {
    "n": 2,
-   "texto": "A maça está rubra na bigorna: se fechar agora, sai Rara, com 2 efeitos no sorteio; a loja de Vale do Corvo paga perto de 419 por ela hoje. O que faz?",
+   "texto": "Nível 12: um ponto para pôr",
    "opcoes": {
-    "a": "fecha a peça e vende na loja, para pagar a oficina",
-    "b": "fecha a peça, vê os efeitos e só então decide se vende",
-    "c": "a Brasa na Cinza: guarda o dado 19 por 14 dias, para outra obra (lá vale 16); esta sai Rara, com 1 efeito em média, e custa mais 1 bloco"
+    "a": "Força: 73 para 74 (com 75 a forja sobe 1)",
+    "b": "Percepção: 52 para 53 (com 55 a forja sobe 1)",
+    "c": "Vigor: 80 para 81 (com 85 a forja sobe 1)"
    }
   },
   {
    "n": 3,
-   "texto": "A sua mensagem cortou em \"quero montar oficina perto de\". Perto de onde? (erguer custa 300 de prata e 18 blocos em qualquer povoado)",
+   "texto": "A picareta, o serrote e a foice nascem com efeitos sorteados, mas esses efeitos são de forja e não ajudam a coletar. Falta a regra. O que vale?",
    "opcoes": {
-    "a": "Vale do Corvo: forja +3 ao lado, a loja mais rica e metal Raro à venda (271 cada); no mato, só madeira e erva",
-    "b": "Castro Branco: perto de Inês e das Grutas do Vento; não há forja lá, e o metal Raro das Grutas acabou por agora",
-    "c": "Ribeira do Lobo: perto dos Penhascos das Águas, que têm metal Raro, e da mineira Olímpia; a 4 dias daqui"
+    "a": "fica assim: só o +1, +3 ou +5 conta",
+    "b": "o Mestre propõe uma lista curta de efeitos de coleta para você aprovar"
    }
   }
  ],

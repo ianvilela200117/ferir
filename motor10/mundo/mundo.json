@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 20,
   "missao": 211,
-  "noticia": 390,
+  "noticia": 391,
   "caixa": 18
  },
  "frentes": {
@@ -4632,40 +4632,6 @@
    "desde": 337,
    "cat": 2,
    "nome_alvo": "a guerra dos Astolan"
-  },
-  "m0149": {
-   "de": "oselino",
-   "onde": "ponte_da_cruz",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 3,
-   "paga": 15,
-   "prazo": 351,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "nynena",
-   "desde": 337,
-   "cat": 0,
-   "ermo": "capoeiras_de_ponte_da_cruz"
-  },
-  "m0151": {
-   "onde": "pedra_velha",
-   "prazo": 351,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 339,
-   "perto": true,
-   "para": "eu_3",
-   "de": "eloi",
-   "com": "nora",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "um sino sem badalo",
-   "n": 1,
-   "paga": 12,
-   "cat": 0,
-   "porque": "Nora tem o sino, e o badalo ficou lá"
   },
   "m0152": {
    "onde": "castro_do_sal",
@@ -5444,7 +5410,7 @@
    "paga": 120,
    "prazo": 411,
    "frente": "f03",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 386,
    "cat": 0,
@@ -13074,6 +13040,18 @@
     "castro_do_sal": [
      411,
      4
+    ],
+    "souto_negro": [
+     412,
+     5
+    ],
+    "varzea_brava": [
+     412,
+     5
+    ],
+    "pedra_verde": [
+     412,
+     5
     ]
    },
    "janela": false
@@ -13142,6 +13120,14 @@
     "ribeira_do_lobo": [
      411,
      4
+    ],
+    "ermida_verde": [
+     412,
+     5
+    ],
+    "pinhal_do_ferro": [
+     412,
+     5
     ]
    },
    "janela": false
@@ -13210,6 +13196,14 @@
     "pinhal_do_ferro": [
      411,
      4
+    ],
+    "vale_do_corvo": [
+     412,
+     5
+    ],
+    "penha_das_rosas": [
+     412,
+     5
     ]
    },
    "janela": false
@@ -13271,6 +13265,14 @@
     "pedra_verde": [
      411,
      4
+    ],
+    "ponte_da_cruz": [
+     412,
+     5
+    ],
+    "ribeira_do_lobo": [
+     412,
+     5
     ]
    },
    "janela": false
@@ -13312,6 +13314,14 @@
     "castro_branco": [
      411,
      3
+    ],
+    "pedra_velha": [
+     412,
+     4
+    ],
+    "castro_do_sal": [
+     412,
+     4
     ]
    },
    "janela": false
@@ -13352,6 +13362,14 @@
     "castro_branco": [
      411,
      3
+    ],
+    "pedra_velha": [
+     412,
+     4
+    ],
+    "castro_do_sal": [
+     412,
+     4
     ]
    },
    "janela": false
@@ -13393,6 +13411,42 @@
     "coval_do_vento": [
      411,
      2
+    ],
+    "souto_negro": [
+     412,
+     3
+    ],
+    "varzea_brava": [
+     412,
+     3
+    ],
+    "pedra_verde": [
+     412,
+     3
+    ],
+    "vale_do_corvo": [
+     412,
+     3
+    ],
+    "penha_das_rosas": [
+     412,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00391": {
+   "dia": 412,
+   "onde": "vale_do_corvo",
+   "texto": "Gilino matou a sós um javali no Matagal de Vale do Corvo, com a besta de Ferord na mão",
+   "peso": 1,
+   "tags": [
+    "rival"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     412,
+     0
     ]
    },
    "janela": false
@@ -13878,7 +13932,7 @@
     "antes": 0.473,
     "depois": 0.629,
     "perdeu": {
-     "dia": 349,
+     "dia": 412,
      "onde": "souto_das_aguas",
      "quem": "dora",
      "txt": "foi a sós atrás de um lobo no Souto das Águas e voltou ferida"
@@ -13959,7 +14013,7 @@
     ],
     "antes": 0.204,
     "depois": 0.351,
-    "n": 2,
+    "n": 3,
     "feitos": [
      {
       "dia": 354,
@@ -13970,6 +14024,13 @@
      },
      {
       "dia": 384,
+      "onde": "matagal_de_vale_do_corvo",
+      "quem": "gilino",
+      "txt": "matou a sós um javali no Matagal de Vale do Corvo",
+      "que": "fera"
+     },
+     {
+      "dia": 412,
       "onde": "matagal_de_vale_do_corvo",
       "quem": "gilino",
       "txt": "matou a sós um javali no Matagal de Vale do Corvo",
@@ -14079,8 +14140,8 @@
    "fera_borvin": 334,
    "fera_salvador": 405,
    "fera_celao": 347,
-   "fera_dora": 377,
-   "fera_gilino": 384,
+   "fera_dora": 412,
+   "fera_gilino": 412,
    "fera_mendo": 391
   },
   "regra/efeito_sorteado": 323
@@ -15262,7 +15323,7 @@
    "padrao": "c",
    "motivo": "O filho que vai. Daninina sai com quem for, com peça ou sem peça; Nara não dorme",
    "desde": 410,
-   "fim": null
+   "fim": "a"
   }
  }
 }
