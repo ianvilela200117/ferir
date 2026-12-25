@@ -1,36 +1,47 @@
 {
- "n": 108,
+ "n": 109,
  "aberto": {
-  "dia": 360,
-  "bloco": 2
+  "dia": 365,
+  "bloco": 5
  },
- "evento0": 29387,
+ "evento0": 29932,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O PLANO, a ordem: o martelo Raro na forja de Simão só fica pronto e volta para cá perto do Dia 375, e a prova de Tomé vence no Dia 373. O que vem antes?",
+   "texto": "O malho Raro: vende, como no plano? (na luta o golpe dele vale nove vezes o do malho Comum; vendido, paga 698, e se perde o +1 em Vontade da primeira obra Rara)",
    "opcoes": {
-    "a": "forja aqui, agora, um malho para vender (4 de metal Incomum: faltam 46 de prata; 68% de sair Raro, que se vende por 698 numa cidade; Incomum, 116); perto do Dia 363 enfrenta Tomé levando o malho (63% se Raro, 55% se não); depois a viagem, com o malho para pagar a escolta e o coletor",
-    "b": "enfrenta Tomé amanhã, descansado (55%), e sai logo com 82 de prata",
-    "c": "sai já e perde a prova (o elo fecha por 91 dias, e Tomé leva a fama)"
+    "a": "guarda o malho, e forja aqui uma espada para pagar a viagem: 63 de matéria, 7 blocos (uns 3 dias), 74% de sair Rara, que se vende por 419; Incomum, 55 na loja, ou serve à encomenda de Baltasar",
+    "b": "vende o malho agora, por 698, e segue já para Castro Branco"
    }
   },
   {
    "n": 2,
-   "texto": "A escolta para o Brejo do Ferro, contratada em Ribeira da Névoa (contra 5 ratazanas)",
+   "texto": "O que era de Fenrir (as peças e 66 de prata) está com você, e é de Branca e Danano",
    "opcoes": {
-    "a": "dois, Terinada e Inácio: 72 por dia; vence quase sempre, e você morre em 2 de 100",
-    "b": "só Terinada: 36 por dia; vence 93%, e você morre em 7 de 100"
+    "a": "guarda tudo e leva a eles, em Castro Real (4 blocos), depois do martelo Raro; e usa a prata emprestada até lá",
+    "b": "guarda tudo e não toca na prata: junta a da matéria no jornal, 12 por dia",
+    "c": "vai já a Castro Real entregar"
    }
   },
   {
    "n": 3,
-   "texto": "Os 2 de metal Raro",
+   "texto": "[cx0012] Baltasar pede uma espada, Incomum ou melhor: uma peça para acertar contas com Justa; o recado veio de Ribeira da Névoa, e a entrega é lá (prazo: Dia 369; calar vale \"diz não\")",
    "opcoes": {
-    "a": "contrata Inês (coletora) e Noémia (arqueira) em Castro Branco: 72 por dia as duas, 2 a 3 dias nas Grutas do Vento",
-    "b": "compra na feira rara de Vale do Corvo: perto de 480 os dois, sem risco e uns 4 dias mais cedo"
+    "a": "aceita, por 126 de prata: entrega até o Dia 383",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 383",
+    "c": "diz não"
+   },
+   "caixa": "cx0012"
+  },
+  {
+   "n": 4,
+   "texto": "Nível 9: 1 ponto",
+   "opcoes": {
+    "a": "Força (70)",
+    "b": "Vigor (80)",
+    "c": "Percepção (50)"
    }
   }
  ],

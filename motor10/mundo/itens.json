@@ -1,5 +1,5 @@
 {
- "seq": 1205,
+ "seq": 1215,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -13525,16 +13525,15 @@
     "Dia 34: Ferord forjou em Pedra Velha (a soma: 62; a obra era de matéria Incomum)",
     "Dia 157: Ferord deu o martelo de forja a Filipa, para a forja da casa",
     "Dia 183: ficou com o corpo de Filipa em Castro Branco",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (de Ferord; Berareu disse que é de Ferroem)"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "feito_por": "eu",
    "dia": 34,
    "id": "i0691",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0692": {
    "tipo": "arma",
@@ -16833,7 +16832,8 @@
     "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +15%",
     "Dia 157: Ferord deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas",
     "Dia 157: Ferord vendeu à loja de Castro Branco, por 106 de prata",
-    "Dia 358: Mendo comprou em Castro Branco, por 240 de prata"
+    "Dia 358: Mendo comprou em Castro Branco, por 240 de prata",
+    "Dia 363: Mendo matou a sós um javali no Souto das Águas"
    ],
    "dono": "mendo",
    "onde": null,
@@ -16897,17 +16897,16 @@
     "Dia 153: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
     "Dia 157: Ferord deu a tenaz a Filipa, para a forja da casa",
     "Dia 183: ficou com o corpo de Filipa em Castro Branco",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Ferord)"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "feito_por": "eu",
    "dia": 153,
    "teto_efeitos": 4,
    "id": "i0860",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0861": {
    "tipo": "ferramenta",
@@ -18459,15 +18458,14 @@
    "sob_medida": null,
    "historia": [
     "Dia 183: da casa dos Neiva",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "familia": "martelo",
    "id": "i0926",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0927": {
    "tipo": "armadura",
@@ -18481,10 +18479,11 @@
    "sob_medida": null,
    "historia": [
     "Dia 183: da casa dos Neiva",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "material": "couro",
    "cobre": [
     "tronco",
@@ -18492,9 +18491,7 @@
     "pernas"
    ],
    "id": "i0927",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0929": {
    "tipo": "ferramenta",
@@ -18518,17 +18515,16 @@
     "Dia 184: Fenrir forjou em Castro Real (a soma: 76; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum",
     "Dia 190: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)",
     "Dia 190: Fenrir deu à peça o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "feito_por": "eu_2",
    "dia": 184,
    "teto_efeitos": 2,
    "id": "i0929",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0930": {
    "tipo": "armadura",
@@ -18890,10 +18886,11 @@
    "sob_medida": null,
    "historia": [
     "Dia 197: Fenrir forjou em Castro Real (a soma: 37; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 18 para a Incomum (55): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "cabeça"
@@ -18902,9 +18899,7 @@
    "dia": 197,
    "teto_efeitos": 2,
    "id": "i0945",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0946": {
    "tipo": "armadura",
@@ -18927,10 +18922,11 @@
     "Dia 197: Fenrir forjou em Castro Real (a soma: 47; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 8 para a Incomum (55): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
     "Dia 204: Fenrir deu à peça o efeito: Leve: pede 20 a menos de atributo",
     "Dia 204: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "tronco",
@@ -18941,9 +18937,7 @@
    "dia": 197,
    "teto_efeitos": 2,
    "id": "i0946",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0947": {
    "tipo": "arma",
@@ -19874,17 +19868,16 @@
    "efeitos": [],
    "historia": [
     "Dia 237: Fenrir forjou em Castro Real (a soma: 56; a obra era de matéria Incomum); faltaram 24 para a Rara (80) (com o prumo 2, contam 22): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "feito_por": "eu_2",
    "dia": 237,
    "teto_efeitos": 4,
    "id": "i0986",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i0987": {
    "tipo": "arma",
@@ -20436,17 +20429,16 @@
    "historia": [
     "Dia 255: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Incomum); faltaram 13 para a Rara (80) (com o prumo 2, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 256: Fenrir deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "feito_por": "eu_2",
    "dia": 255,
    "teto_efeitos": 4,
    "id": "i1010",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i1011": {
    "tipo": "ferramenta",
@@ -20475,17 +20467,16 @@
     "Dia 184: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)",
     "Dia 259: Fenrir forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80) (com o prumo 4, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; REFORÇADA: era martelo de forja Comum (i0928, Comum)",
     "Dia 261: Fenrir deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2)",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "feito_por": "eu_2",
    "dia": 259,
    "teto_efeitos": 4,
    "id": "i1011",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i1012": {
    "tipo": "armadura",
@@ -20845,18 +20836,17 @@
     "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
     "Dia 279: Fenrir deu à peça o efeito: Gume: dano a mais: +15%",
     "Dia 279: Fenrir deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "familia": "martelo",
    "feito_por": "eu_2",
    "dia": 269,
    "teto_efeitos": 4,
    "id": "i1027",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i1028": {
    "tipo": "armadura",
@@ -21174,10 +21164,11 @@
    "historia": [
     "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 279: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 10%",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "cabeça"
@@ -21186,9 +21177,7 @@
    "dia": 274,
    "teto_efeitos": 4,
    "id": "i1041",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i1042": {
    "tipo": "armadura",
@@ -21202,10 +21191,11 @@
    "sob_medida": null,
    "historia": [
     "Dia 278: Fenrir forjou em Vale do Corvo (a soma: 56; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 24 para a Rara (80) (com o prumo 4, contam 20): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro"
+    "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": null,
-   "onde": "brejo_do_ferro",
+   "dono": "eu_3",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "tronco",
@@ -21216,9 +21206,7 @@
    "dia": 278,
    "teto_efeitos": 4,
    "id": "i1042",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu_2"
+   "uso": null
   },
   "i1043": {
    "tipo": "arma",
@@ -23544,7 +23532,7 @@
     "madeira:0": 1
    },
    "id": "i1157",
-   "uso": "arma"
+   "uso": null
   },
   "i1158": {
    "tipo": "armadura",
@@ -24803,8 +24791,267 @@
    "feito_por": "herarina",
    "id": "i1205",
    "uso": null
+  },
+  "i1206": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "malho Raro",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 363: Ferroem forjou em Várzea Brava (a soma: 182; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 363: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 2 (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "malho",
+   "feito_por": "eu_3",
+   "dia": 363,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 4,
+    "madeira:1": 1
+   },
+   "id": "i1206",
+   "uso": "arma"
+  },
+  "i1207": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "perfura",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 365: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)",
+    "Dia 365: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,8 (nunca abaixo de um terço) (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1207",
+   "uso": null
+  },
+  "i1208": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira",
+     "cheio": true
+    },
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 365: o fogo deu à peça o efeito: Certeira: acerto: +2 (cheio: o número da categoria de cima) (no sorteio)",
+    "Dia 365: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1208",
+   "uso": null
+  },
+  "i1209": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1209",
+   "uso": null
+  },
+  "i1210": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 365: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1210",
+   "uso": null
+  },
+  "i1211": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1211",
+   "uso": null
+  },
+  "i1212": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 365: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)",
+    "Dia 365: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1212",
+   "uso": null
+  },
+  "i1213": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1213",
+   "uso": null
+  },
+  "i1214": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1214",
+   "uso": null
+  },
+  "i1215": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "sangria"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 365: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)",
+    "Dia 365: o fogo deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1215",
+   "uso": null
   }
  },
- "oseq": 68,
+ "oseq": 69,
  "obras": {}
 }
