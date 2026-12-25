@@ -10,21 +10,21 @@
  "perguntas": [
   {
    "n": 1,
-   "texto": "Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?",
+   "texto": "Danano acredita em você, com um preço. Qual?",
    "opcoes": {
-    "a": "um favor (ele cobra depois)",
-    "b": "um prazo (fica para outro dia)",
-    "c": "prata (o que ele pedir, dentro do justo)",
+    "a": "um favor: levar Danano até as pedras onde Fenrir ficou, no Brejo do Ferro",
+    "b": "um prazo: ele quer 7 dias para contar à mãe, Branca, antes de dizer em voz alta",
+    "c": "prata: 20, para uma pedra com o nome de Fenrir em Castro Real",
     "d": "desisto do pedido"
    }
   },
   {
    "n": 2,
-   "texto": "Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?",
+   "texto": "Danano vem como ajudante de forja, com um preço. Qual? (hoje ele só ajuda em obra Comum: +2)",
    "opcoes": {
-    "a": "um favor (ele cobra depois)",
-    "b": "um prazo (fica para outro dia)",
-    "c": "prata (o que ele pedir, dentro do justo)",
+    "a": "um favor: ensinar o ofício a ele, a sério",
+    "b": "um prazo: ele vem daqui a 7 dias, depois de arrumar a casa",
+    "c": "prata: 2 por dia juntos, o mesmo que Fenrir pagava",
     "d": "desisto do pedido"
    }
   },
@@ -39,5 +39,8 @@
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [
+  "o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido",
+  "o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido"
+ ]
 }

@@ -11,8 +11,8 @@
 - Dia 398, tarde: Ferroem pede a Danano: que venha com Ferroem como ajudante de forja (grande, manso): ganha com um preço
 
 ## PERGUNTAS ABERTAS
-1. Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
-2. Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+1. Danano acredita em você, com um preço. Qual?  **a)** um favor: levar Danano até as pedras onde Fenrir ficou, no Brejo do Ferro · **b)** um prazo: ele quer 7 dias para contar à mãe, Branca, antes de dizer em voz alta · **c)** prata: 20, para uma pedra com o nome de Fenrir em Castro Real · **d)** desisto do pedido
+2. Danano vem como ajudante de forja, com um preço. Qual? (hoje ele só ajuda em obra Comum: +2)  **a)** um favor: ensinar o ofício a ele, a sério · **b)** um prazo: ele vem daqui a 7 dias, depois de arrumar a casa · **c)** prata: 2 por dia juntos, o mesmo que Fenrir pagava · **d)** desisto do pedido
 3. A regra da oficina própria: tomar uma forja parada custa 100 de prata, 6 blocos de trabalho e a licença do lugar; manter, 5 de prata por semana. Vale assim?  **a)** vale assim · **b)** vale, e quero começar já pela forja parada de Castro Real · **c)** mude (diga o quê)
 
 ## SÓ O MESTRE

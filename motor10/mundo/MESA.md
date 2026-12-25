@@ -144,11 +144,13 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 394: A lâmina da conta velha
 - Em mão alheia (24). Aqui: Serafina, com a Espada da Guarda de Castro Real (da mão de Fenrir) e o elmo de malha de Fenrir; Danano, com a armadura de malha de Fenrir, o elmo de malha de Fenrir e o martelo de Fenrir (e mais 2); Boskul, com o elmo de malha de Fenrir. Com mais 15 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
-2. Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+1. Danano acredita em você, com um preço. Qual?  **a)** um favor: levar Danano até as pedras onde Fenrir ficou, no Brejo do Ferro · **b)** um prazo: ele quer 7 dias para contar à mãe, Branca, antes de dizer em voz alta · **c)** prata: 20, para uma pedra com o nome de Fenrir em Castro Real · **d)** desisto do pedido
+2. Danano vem como ajudante de forja, com um preço. Qual? (hoje ele só ajuda em obra Comum: +2)  **a)** um favor: ensinar o ofício a ele, a sério · **b)** um prazo: ele vem daqui a 7 dias, depois de arrumar a casa · **c)** prata: 2 por dia juntos, o mesmo que Fenrir pagava · **d)** desisto do pedido
 3. A regra da oficina própria: tomar uma forja parada custa 100 de prata, 6 blocos de trabalho e a licença do lugar; manter, 5 de prata por semana. Vale assim?  **a)** vale assim · **b)** vale, e quero começar já pela forja parada de Castro Real · **c)** mude (diga o quê)
 
 ## SÓ O MESTRE
+- nota: o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que acredite que as lembranças de Ferord e de Fenrir acordaram em Ferroem), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido
+- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: Danano aceita o pedido (que venha com Ferroem como ajudante de forja), com um preço: qual?  a) um favor (ele cobra depois) · b) um prazo (fica para outro dia) · c) prata (o que ele pedir, dentro do justo) · d) desisto do pedido
 - a contagem nas Hortas Velhas de Castro Real: corça 12/12 · javali 4/4 · ratazana 16/18 · acaso 1% por bloco
 - os dons de quem está aqui (os talentos: `talento.py mestre aqui`): Danano: Dom em cura (escondido)
 - talento e dom de Ferroem: Negado em haste, Jeitoso em couro, Prodígio em pacto · inclinação do jogador: forja
