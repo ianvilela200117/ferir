@@ -632,7 +632,9 @@ def valor(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, 
     if pb: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + pb)); c['dons']['diz'] = list(c['dons']['diz'] or []) + [f'a sua receita: +{pb} de prumo']
     import arvore; pr, sobra = arvore.prumo(p, oficio, c['fx']['prumo'], O.PRUMO_MAX)      # (a build: nenhum nó morto) o prumo dos nós; o que passa do teto vira cheio
     if pr != c['fx']['prumo'] or sobra: c['fx'] = dict(c['fx'], prumo=pr, tempera=c['fx'].get('tempera', 0) + sobra); c['arvore_cheio'] = sobra
-    return unica_oficio.valor(E, pid, oficio, c)            # (a etapa 310, a parte 10) as únicas: o prumo das passivas da classe, e o das ditas nesta obra
+    c = unica_oficio.valor(E, pid, oficio, c)               # (a etapa 310, a parte 10) as únicas: o prumo das passivas da classe, e o das ditas nesta obra
+    if unica_oficio.fora_da_propria(E, pid, lid): c['fx'] = dict(c['fx'], prumo=0); c['dons']['oculto'] = 0; c['sem_prumo'] = True      # (o Dia 395) a fraqueza do Temperador: só a faixa, o total nunca muda
+    return c
 
 
 def cheios_da_ferramenta(cat, degrau=False):
@@ -1309,6 +1311,7 @@ def _diz_fx_obra(E, pid, of, c, fx):
         P.append(f"prumo {fx['prumo']}" + (f" ({'; '.join(dono)})" if dono else ''))
     if (fx.get('tempera') or 0) != (so.get('tempera') or 0): P.append(f"têmpera {fx['tempera']}")
     P += [nome for k, nome in (('lastro', 'lastro'), ('fagulha', 'fagulha')) if fx.get(k) and not so.get(k)]
+    if c.get('sem_prumo'): P = [x for x in P if not x.startswith('prumo')] + ['prumo 0 (o Temperador está fora da própria oficina)']
     return ' · '.join(x for x in (ferr, 'nesta obra valeu: ' + ', '.join(P) if P else '') if x)
 
 

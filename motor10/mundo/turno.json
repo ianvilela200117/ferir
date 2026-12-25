@@ -1,46 +1,28 @@
 {
- "n": 121,
+ "n": 122,
  "aberto": {
-  "dia": 395,
-  "bloco": 4
+  "dia": 398,
+  "bloco": 3
  },
- "evento0": 32709,
+ "evento0": 32940,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0016] Herorino pede ajuda para achar Pedro, da mesma casa: saiu para o Matagal de Vale do Corvo e não voltou (prazo: Dia 398; calar vale \"dizer não\")",
+   "texto": "Danano está na forja de Castro Real. O que você pede a ele?",
    "opcoes": {
-    "a": "aceitar, por 15 de prata (no Dia 395, 59%)",
-    "b": "aceitar sem cobrar: Herorino não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0016"
+    "a": "que acredite: as lembranças de Ferord e de Fenrir acordaram em você (pedido grande, manso: 73%; da outra vez ele disse não)",
+    "b": "que venha com você como ajudante de forja (pedido grande, manso: 73%)",
+    "c": "nada: só conta de Úrsula e Sancho e fica um pouco com ele"
+   }
   },
   {
    "n": 2,
-   "texto": "Se for buscar Pedro no Matagal, como vai? (de tarde, sob chuva)",
+   "texto": "O Temperador só rende na oficina própria, e não há regra de como ter uma. Escrevo essa regra?",
    "opcoes": {
-    "a": "já e depressa: 2 blocos, 59%",
-    "b": "com calma, olhando o chão: 3 blocos, 72%"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "Depois de Pedro, para onde?",
-   "opcoes": {
-    "a": "Castro Real, falar com Danano: a estrada aberta sai por Várzea da Névoa (4 blocos até lá)",
-    "b": "as Capoeiras de Ponte da Cruz, o pedido de Simão (25 de prata, até o Dia 410)",
-    "c": "fica uns dias na bancada de Simão, a jornal: 12 de prata por dia"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "O motor não cobra a fraqueza do Temperador (na forja de Simão o prumo devia valer 0, e valeu 2; na tenaz não mudou nada). Conserto o motor?",
-   "opcoes": {
-    "a": "sim, vale a regra escrita: fora da própria oficina, prumo 0 e sem A Paciência",
-    "b": "não, a fraqueza sai da classe"
+    "a": "sim: o Mestre propõe o preço e o tempo, e mostra antes de valer",
+    "b": "agora não"
    }
   }
  ],

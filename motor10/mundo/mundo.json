@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 20,
-  "missao": 197,
-  "noticia": 376,
+  "missao": 202,
+  "noticia": 377,
   "caixa": 16
  },
  "frentes": {
@@ -4588,40 +4588,6 @@
   }
  },
  "missoes": {
-  "m0109": {
-   "de": "gilela",
-   "onde": "vale_do_corvo",
-   "tipo": "matar",
-   "alvo": "valada",
-   "n": 1,
-   "paga": 493,
-   "prazo": 335,
-   "frente": "f15",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 309,
-   "cat": 2,
-   "nome_alvo": "a guerra dos Astolan"
-  },
-  "m0123": {
-   "onde": "ribeira_da_nevoa",
-   "prazo": 335,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 321,
-   "perto": true,
-   "para": "eu_3",
-   "de": "olga",
-   "tipo": "entrega",
-   "alvo": "erva:0",
-   "n": 2,
-   "paga": 10,
-   "cat": 0,
-   "ermo": "brejo_do_ferro",
-   "porque": "há febre na rua de baixo, e o pote está vazio",
-   "colhe": true
-  },
   "m0127": {
    "de": "gilela",
    "onde": "vale_do_corvo",
@@ -4667,89 +4633,6 @@
    "desde": 323,
    "cat": 0,
    "ermo": "baldios_de_pinhal_do_ferro"
-  },
-  "m0130": {
-   "onde": "varzea_brava",
-   "prazo": 335,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "eu_3",
-   "desde": 323,
-   "perto": true,
-   "para": "eu_3",
-   "de": "jorelada",
-   "tipo": "entrega",
-   "alvo": "madeira:0",
-   "n": 4,
-   "paga": 12,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos",
-   "porque": "o telhado não aguenta outra chuva",
-   "colhe": true,
-   "ev0": 26121
-  },
-  "m0131": {
-   "onde": "castro_branco",
-   "prazo": 335,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 323,
-   "perto": true,
-   "para": "eu_3",
-   "de": "ines",
-   "tipo": "entrega",
-   "alvo": "metal:0",
-   "n": 2,
-   "paga": 14,
-   "cat": 0,
-   "ermo": "grutas_do_vento",
-   "porque": "é para um cadeado que não pode ceder",
-   "colhe": true
-  },
-  "m0134": {
-   "onde": "pedra_velha",
-   "prazo": 337,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 326,
-   "perto": true,
-   "para": "eu_3",
-   "de": "berareu",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos",
-   "porque": "a semente some do chão antes de brotar",
-   "briga": [
-    0.72,
-    0.01
-   ]
-  },
-  "m0135": {
-   "onde": "varzea_brava",
-   "prazo": 337,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 327,
-   "perto": true,
-   "para": "eu_3",
-   "de": "orlando",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 1,
-   "paga": 8,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos",
-   "porque": "o trigo verde está deitado, e não foi o vento",
-   "briga": [
-    0.72,
-    0.01
-   ]
   },
   "m0136": {
    "de": "gilela",
@@ -5607,7 +5490,7 @@
    "paga": 75,
    "prazo": 397,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 372,
    "cat": 1
@@ -5832,7 +5715,7 @@
    "paga": 10,
    "prazo": 397,
    "frente": "f09",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 386,
    "cat": 0,
@@ -5885,6 +5768,104 @@
     "k": "casa",
     "dias": 4
    }
+  },
+  "m0198": {
+   "onde": "castro_real",
+   "prazo": 408,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 397,
+   "perto": true,
+   "para": "eu_3",
+   "de": "droggash",
+   "com": "marta",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um par de botas de criança",
+   "n": 1,
+   "paga": 16,
+   "cat": 0,
+   "porque": "Marta guardou para quando houvesse quem as calçasse"
+  },
+  "m0199": {
+   "onde": "coval_do_vento",
+   "prazo": 406,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 397,
+   "perto": true,
+   "para": "eu_3",
+   "de": "ferorada",
+   "tipo": "caça",
+   "alvo": "surucucu",
+   "n": 1,
+   "paga": 36,
+   "cat": 1,
+   "ermo": "souto_das_aguas",
+   "porque": "mordeu gente na lavoura",
+   "briga": [
+    0.935,
+    0.05
+   ]
+  },
+  "m0200": {
+   "onde": "penha_das_rosas",
+   "prazo": 405,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 397,
+   "perto": true,
+   "para": "eu_3",
+   "de": "noreu",
+   "tipo": "entrega",
+   "alvo": "erva:0",
+   "n": 2,
+   "paga": 10,
+   "cat": 0,
+   "ermo": "souto_das_aguas",
+   "porque": "é para um chá que não pode esperar",
+   "colhe": true
+  },
+  "m0201": {
+   "onde": "castro_branco",
+   "prazo": 410,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 398,
+   "perto": true,
+   "para": "eu_3",
+   "de": "ines",
+   "tipo": "entrega",
+   "alvo": "metal:0",
+   "n": 3,
+   "paga": 21,
+   "cat": 0,
+   "ermo": "grutas_do_vento",
+   "porque": "é para um cadeado que não pode ceder",
+   "colhe": true
+  },
+  "m0202": {
+   "onde": "ribeira_da_nevoa",
+   "prazo": 407,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 398,
+   "perto": true,
+   "para": "eu_3",
+   "de": "berareu",
+   "com": "estela",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "a chave de um baú",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "o baú está lá, e a chave ficou com Estela"
   }
  },
  "noticias": {
@@ -13621,6 +13602,42 @@
     "coval_do_vento": [
      395,
      2
+    ],
+    "souto_negro": [
+     396,
+     3
+    ],
+    "varzea_brava": [
+     396,
+     3
+    ],
+    "pedra_verde": [
+     396,
+     3
+    ],
+    "vale_do_corvo": [
+     396,
+     3
+    ],
+    "penha_das_rosas": [
+     396,
+     3
+    ],
+    "ponte_da_cruz": [
+     397,
+     4
+    ],
+    "ribeira_do_lobo": [
+     397,
+     4
+    ],
+    "ermida_verde": [
+     398,
+     5
+    ],
+    "pinhal_do_ferro": [
+     398,
+     5
     ]
    },
    "janela": false
@@ -13641,6 +13658,74 @@
     "varzea_da_nevoa": [
      395,
      1
+    ],
+    "coval_do_vento": [
+     396,
+     2
+    ],
+    "penha_das_rosas": [
+     396,
+     2
+    ],
+    "castro_real": [
+     396,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     397,
+     3
+    ],
+    "castro_branco": [
+     397,
+     3
+    ],
+    "pedra_velha": [
+     398,
+     4
+    ],
+    "castro_do_sal": [
+     398,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00377": {
+   "dia": 395,
+   "onde": "vale_do_corvo",
+   "texto": "Ferroem achou Pedro no Matagal de Vale do Corvo, com vida",
+   "peso": 1,
+   "tags": [
+    "porta"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     395,
+     0
+    ],
+    "varzea_da_nevoa": [
+     396,
+     1
+    ],
+    "coval_do_vento": [
+     397,
+     2
+    ],
+    "penha_das_rosas": [
+     397,
+     2
+    ],
+    "castro_real": [
+     397,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     398,
+     3
+    ],
+    "castro_branco": [
+     398,
+     3
     ]
    },
    "janela": false
@@ -15310,7 +15395,7 @@
    "padrao": "c",
    "motivo": "dá para fazer até o Dia 401; no Dia 395, `porta.py faz`, Percepção, 59% (com `calma` no fim, 72%); cada dia que passa fica mais difícil",
    "desde": 395,
-   "fim": null
+   "fim": "a"
   }
  }
 }

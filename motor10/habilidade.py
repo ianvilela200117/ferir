@@ -1761,7 +1761,7 @@ def trabalho(E, pid, oficio='forja', lid=None):
         if cal:
             pr = cal // H.MALHO_PRUMO; out['calor'] = cal; out['usou'].append(('malho_quente', cal))
             if pr: out['prumo'] += pr; partes.append(f"o Malho Quente, calor {cal}: prumo {pr}")
-    if 'paciencia' in hb:
+    if 'paciencia' in hb and not __import__('unica_oficio').fora_da_propria(E, pid, lid):
         gp = grau_de(hb['paciencia']); pr = H.num('paciencia', 'prumo', gp)
         if H.num('paciencia', 'passiva', gp) or m.get('paciencia') == dia:
             out['usou'].append(('paciencia', 1))
@@ -1819,7 +1819,7 @@ def esquenta(E, pid, oid, calor0, feitos):
 
 def paciencia_hoje(E, pid):
     r = _reg(E, pid, 'paciencia')
-    return bool(r) and (bool(H.num('paciencia', 'passiva', grau_de(r))) or (E['gente'][pid].get('marca') or {}).get('paciencia') == E['relogio']['dia'])
+    return bool(r) and not __import__('unica_oficio').fora_da_propria(E, pid) and (bool(H.num('paciencia', 'passiva', grau_de(r))) or (E['gente'][pid].get('marca') or {}).get('paciencia') == E['relogio']['dia'])
 
 
 def alivio(E, pid, oficio, lid=None):
@@ -1842,6 +1842,7 @@ def de_dia(E, pid, k):
     p = E['gente'][pid]; k = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}"'); r = _reg(E, pid, k)
     if not r: sys.exit(f"{p['nome']} não tem {nome(k)}")
     if k not in ('paciencia', 'tempera_certa'): sys.exit(f"{Nome(k)} não se acende assim (as de dia de trabalho: a Paciência, a Têmpera Certa)")
+    if k == 'paciencia' and __import__('unica_oficio').fora_da_propria(E, pid): sys.exit('A Paciência não acende aqui: o Temperador está fora da própria oficina. Nada mudou.')
     if (p.get('marca') or {}).get(k) == E['relogio']['dia']: sys.exit(f"{Nome(k)} já está acesa hoje")
     if k == 'tempera_certa' and r.get('usada') == E['relogio']['dia']: sys.exit('a Têmpera Certa já foi usada numa obra hoje')
     estado.aplica(E, 'habilidade', [['pessoa', pid, f'marca.{k}', 'poe', E['relogio']['dia']]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} acende {nome(k)} (vale hoje)")

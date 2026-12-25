@@ -170,6 +170,16 @@ def valor(E, pid, oficio, c):
     return c
 
 
+def fora_da_propria(E, pid, lid=None):
+    """(o Dia 395, a resposta 4a do jogador) A FRAQUEZA DO TEMPERADOR: fora da própria oficina, o prumo de todas as fontes vale 0 e A Paciência não acende. A oficina própria é o lugar
+    escrito em marca.oficina_propria. Só para o personagem: o ferreiro do mundo trabalha na oficina dele"""
+    p = _p(E, pid)
+    if not p.get('jogador'): return False
+    import classe
+    if not any('o prumo de todas as fontes vale 0' in str((classe.ficha_de(E, p[c]['chave']) or {}).get('fraqueza', '')) for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and p[c].get('chave') and not p[c].get('apagada')): return False
+    return (p.get('marca') or {}).get('oficina_propria') != (lid or p['lugar'])
+
+
 def soma(E, pid, oficio, cat): return 0                       # o que soma no TESTE DE PASSAR (o ajuste, o encanto, a leva: oficio.conta); o das ditas numa gravação ou numa leva entra por ela (soma_dita)
 
 
