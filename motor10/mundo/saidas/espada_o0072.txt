@@ -1,0 +1,16 @@
+Obra o0072 aberta: espada Incomum. Entraram 3 de metal Incomum.
+Ferroem trabalha 3 blocos na obra o0072, espada Incomum: 3 de 3
+A PEÇA ESTÁ RUBRA: a obra o0072, espada Incomum. Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#2 Ferroem, forjar espada Incomum: quatro partes, um dado em cada
+  MATÉRIA   10 +42 = 52: firme
+  PROCESSO  15 +29 = 44: boa
+  TÉCNICA   5 +30 = 35: fraca
+  ACASO     13 +12 = 25: firme
+  TOTAL     52 + 44 + 35 + 25 = 156
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0072`): Incomum, com 4 efeitos.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0072 parte=tecnica` (a Última Martelada): Rara 60% · Incomum 40%, 1,6 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+  `python3 oficio.py martelada o0072 parte=processo` (a Última Martelada): Rara 10% · Incomum 90%, 2,6 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0072`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 369, tarde (12h) · primavera · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 8) · fôlego máximo −2 · 287 de prata · céu: calor forte, refresca à noite

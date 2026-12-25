@@ -1,0 +1,12 @@
+Ferroem bate mais uma vez na peça rubra: PROCESSO 14 → 8, 43 → 37.
+#2 Ferroem, forjar espada Incomum: quatro partes, um dado em cada
+  MATÉRIA   2 +42 = 44: fraca
+  PROCESSO  8 +29 = 37: firme (bateu de novo: 14 e 8)
+  TÉCNICA   20+19 +28 = 67: BRILHOU
+  ACASO     17 +12 = 29: boa
+  TOTAL     44 + 37 + 67 + 29 = 177
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: prumo 1, fagulha, afinada +1, remendo 8 por bloco · nesta obra valeu: prumo 2 (1 das ferramentas; o resto das habilidades)
+Ferroem forja espada Rara: soma 177, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 27 para a Épica (204) (com o prumo 2, contam 24): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher. Entrou no Livro de Itens: i1217. No sorteio, o fogo deu: Aparadora: quem tem o golpe aparado pelo dono perde 1 de fôlego e Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta
+(as habilidades: o Malho Quente, calor 3: prumo 1)
++40 de experiência (90 de 100)
+Dia 368, tarde (12h) · primavera · PV 162/162 · sem fome (fome 2) · sem sono (sono 3) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 356 de prata · céu: limpo, esquenta amanhã à tarde

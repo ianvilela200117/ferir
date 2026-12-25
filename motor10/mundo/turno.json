@@ -1,28 +1,28 @@
 {
- "n": 111,
+ "n": 112,
  "aberto": {
-  "dia": 368,
+  "dia": 369,
   "bloco": 3
  },
- "evento0": 30126,
+ "evento0": 30196,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A segunda espada está em brasa: 183, Rara com 2 efeitos (o sorteio diz quais quando ela fechar). Fecha assim?",
+   "texto": "A espada de Baltasar está em brasa: 156, Incomum com 4 efeitos (faltaram 4 para a Rara). Fecha assim?",
    "opcoes": {
-    "a": "fecha assim",
-    "b": "dá a Última Martelada no processo: segue Rara, com 1,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja",
-    "c": "dá a Última Martelada na técnica: 2,4 efeitos em média, mas 75% de cair para Incomum; o mesmo preço"
+    "a": "fecha assim, entrega a Baltasar por 126, compra a madeira Rara (131) e segue para Castro Branco (3 blocos)",
+    "b": "dá a Última Martelada na técnica: 60% de sair Rara, 1,6 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja; Baltasar paga os mesmos 126; depois a madeira e a estrada"
    }
   },
   {
    "n": 2,
-   "texto": "A espada saiu melhor do que Baltasar pediu. Quem fica com ela?",
+   "texto": "Fechada a espada, você chega ao nível 10 (90 de 100, e cada obra destas deu 40). Onde vai o ponto?",
    "opcoes": {
-    "a": "você a guarda para vender em Vale do Corvo, na ida a Simão (uns 335 hoje; aqui a loja paga só uns 100), e forja outra para Baltasar (66 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126); depois a madeira Rara e Castro Branco",
-    "b": "entrega esta a Baltasar, por 126, compra a madeira Rara (131) e segue já para Castro Branco"
+    "a": "Força (71): faltam 4 para o próximo degrau, o 75",
+    "b": "Vigor (80): faltam 5",
+    "c": "Percepção (50): faltam 5"
    }
   }
  ],

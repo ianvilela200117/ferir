@@ -4562,21 +4562,6 @@
   }
  },
  "missoes": {
-  "m0105": {
-   "de": "madalena",
-   "onde": "ribeira_da_nevoa",
-   "tipo": "limpar",
-   "alvo": "goblin",
-   "n": 1,
-   "paga": 65,
-   "prazo": 308,
-   "frente": "f17",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 281,
-   "cat": 1,
-   "nome_alvo": "a horda da toca do Souto das Águas"
-  },
   "m0106": {
    "de": "gilela",
    "onde": "vale_do_corvo",
@@ -5751,7 +5736,7 @@
    "onde": "ermida_verde",
    "prazo": 368,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 358,
    "perto": true,
@@ -12966,6 +12951,14 @@
     "pedra_verde": [
      368,
      5
+    ],
+    "ponte_da_cruz": [
+     369,
+     6
+    ],
+    "ribeira_do_lobo": [
+     369,
+     6
     ]
    },
    "janela": false
@@ -13102,6 +13095,14 @@
     "pinhal_do_ferro": [
      368,
      3
+    ],
+    "varzea_da_nevoa": [
+     369,
+     4
+    ],
+    "coval_do_vento": [
+     369,
+     4
     ]
    },
    "janela": false
@@ -13138,6 +13139,22 @@
     "castro_do_sal": [
      368,
      3
+    ],
+    "ermida_verde": [
+     369,
+     4
+    ],
+    "souto_negro": [
+     369,
+     4
+    ],
+    "pedra_velha": [
+     369,
+     4
+    ],
+    "ribeira_da_nevoa": [
+     369,
+     4
     ]
    },
    "janela": false
@@ -13187,6 +13204,18 @@
     "castro_do_sal": [
      368,
      3
+    ],
+    "souto_negro": [
+     369,
+     4
+    ],
+    "varzea_brava": [
+     369,
+     4
+    ],
+    "pedra_verde": [
+     369,
+     4
     ]
    },
    "janela": false
@@ -13215,6 +13244,30 @@
     "pedra_verde": [
      368,
      1
+    ],
+    "souto_negro": [
+     369,
+     2
+    ],
+    "varzea_brava": [
+     369,
+     2
+    ],
+    "castro_branco": [
+     369,
+     2
+    ],
+    "castro_real": [
+     369,
+     2
+    ],
+    "ponte_da_cruz": [
+     369,
+     2
+    ],
+    "ribeira_do_lobo": [
+     369,
+     2
     ]
    },
    "janela": false

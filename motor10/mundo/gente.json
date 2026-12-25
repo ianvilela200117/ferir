@@ -21508,7 +21508,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 552,
+  "moedas": 562,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21524,10 +21524,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 369
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22308,7 +22305,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 1090,
+  "moedas": 1112,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22324,10 +22321,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 369
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -25352,7 +25346,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 397,
+  "moedas": 421,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25368,10 +25362,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 369
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -25677,10 +25668,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 369
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -30405,18 +30393,18 @@
    "malho": 2
   },
   "treino": {
-   "forja": 169,
+   "forja": 172,
    "malho": 59,
-   "comércio": 13,
+   "comércio": 14,
    "coleta": 2,
    "fé": 10,
    "caça": 1
   },
-  "moedas": 356,
+  "moedas": 287,
   "corpo": {
-   "fome": 2,
+   "fome": 3,
    "sono": 3,
-   "cansaco": 9
+   "cansaco": 8
   },
   "pv": 162,
   "feridas": [],
@@ -30496,7 +30484,7 @@
     "encanto"
    ],
    "vistos": {
-    "obras": 10,
+    "obras": 11,
     "vendas": 4,
     "viagens": 14,
     "colheitas": 1,
@@ -30504,7 +30492,7 @@
     "servicos": 1,
     "saidas_ermo": 1
    },
-   "vistos_ev": 30116,
+   "vistos_ev": 30187,
    "encomendas": {
     "L": [
      {
@@ -30537,7 +30525,7 @@
     "ult": "berareu"
    },
    "duelo": {
-    "prox": 369,
+    "prox": 376,
     "quem": [
      "martim",
      "aurora"
@@ -30568,23 +30556,23 @@
     "partido": -2
    },
    "cama": {
-    "ate": 2206,
+    "ate": 2212,
     "onde": "ribeira_da_nevoa"
    },
-   "pesados_dia": 368,
+   "pesados_dia": 369,
    "pesados": 3,
    "jornada_dia": 364,
    "jornada": 1,
-   "negocio_dia": 367,
+   "negocio_dia": 369,
    "tempera_certa": 324,
    "malho": {
-    "obra": "o0071",
-    "dia": 368,
+    "obra": "o0072",
+    "dia": 369,
     "calor": 3,
-    "ate": 2205
+    "ate": 2211
    },
    "xp_dia": [
-    367,
+    368,
     40
    ],
    "desperta": {
@@ -30618,8 +30606,8 @@
     "Força": 1
    },
    "unicas": {
-    "ultima_martelada@o0070": [
-     367,
+    "ultima_martelada@o0071": [
+     368,
      1
     ]
    },
@@ -30783,19 +30771,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 141,
-   "Vigor": 184,
-   "Percepção": 30,
-   "Carisma": 13,
-   "Astúcia": 13,
-   "Agilidade": 12,
-   "Sabedoria": 59,
-   "Sorte": 9,
+   "Força": 144,
+   "Vigor": 187,
+   "Percepção": 34,
+   "Carisma": 14,
+   "Astúcia": 14,
+   "Agilidade": 13,
+   "Sabedoria": 60,
+   "Sorte": 10,
    "Inteligência": 20,
    "Vontade": 22,
    "Empatia": 10
   },
-  "experiencia": 50,
+  "experiencia": 90,
   "fama": 11,
   "tradicao": "fé",
   "voto": {
