@@ -1,38 +1,39 @@
 {
- "n": 126,
+ "n": 127,
  "aberto": {
-  "dia": 404,
+  "dia": 411,
   "bloco": 1
  },
- "evento0": 33532,
+ "evento0": 34191,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0017] Rute pede que você mate um javali nas Hortas Velhas de Castro Real: quebrou a cerca, e não larga o milho (prazo: Dia 407; calar vale \"dizer não\")",
+   "texto": "[cx0018] Nara pede um elmo de malha, Incomum ou melhor: uma proteção para Daninina, que sai pela estrada (prazo: Dia 415; calar vale \"diz não\")",
    "opcoes": {
-    "a": "aceitar, por 6 de metal Comum (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1)",
-    "b": "aceitar sem cobrar: Rute não esquece",
-    "c": "dizer não"
+    "a": "aceita, por 31 de prata: entrega até o Dia 429",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 429",
+    "c": "diz não"
    },
-   "caixa": "cx0017"
+   "caixa": "cx0018"
   },
   {
    "n": 2,
-   "texto": "Como juntar os 300 de prata da oficina em Vale do Corvo? (tem 8 de prata e 4 de metal Raro)",
+   "texto": "A maça está rubra na bigorna: se fechar agora, sai Rara, com 2 efeitos no sorteio; a loja de Vale do Corvo paga perto de 419 por ela hoje. O que faz?",
    "opcoes": {
-    "a": "vende 1 de metal Raro (perto de 129), compra metal Incomum e forja maças: 74% de sair Rara, 5 blocos cada, e a loja paga perto de 420 pela primeira",
-    "b": "forja uma maça com 2 de metal Raro: 99% de sair Rara, 14 blocos, e nada a vender antes"
+    "a": "fecha a peça e vende na loja, para pagar a oficina",
+    "b": "fecha a peça, vê os efeitos e só então decide se vende",
+    "c": "a Brasa na Cinza: guarda o dado 19 por 14 dias, para outra obra (lá vale 16); esta sai Rara, com 1 efeito em média, e custa mais 1 bloco"
    }
   },
   {
    "n": 3,
-   "texto": "Na oficina de Vale do Corvo, o mato ao lado só dá madeira e erva; Inês mora longe, em Castro Branco. E as ferramentas de coleta?",
+   "texto": "A sua mensagem cortou em \"quero montar oficina perto de\". Perto de onde? (erguer custa 300 de prata e 18 blocos em qualquer povoado)",
    "opcoes": {
-    "a": "deixa para depois: primeiro armas para vender e subir a mão",
-    "b": "faz primeiro um serrote, para um coletor tirar madeira",
-    "c": "faz uma picareta para Inês e manda a ela em Castro Branco"
+    "a": "Vale do Corvo: forja +3 ao lado, a loja mais rica e metal Raro à venda (271 cada); no mato, só madeira e erva",
+    "b": "Castro Branco: perto de Inês e das Grutas do Vento; não há forja lá, e o metal Raro das Grutas acabou por agora",
+    "c": "Ribeira do Lobo: perto dos Penhascos das Águas, que têm metal Raro, e da mineira Olímpia; a 4 dias daqui"
    }
   }
  ],

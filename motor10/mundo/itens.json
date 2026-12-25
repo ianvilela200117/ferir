@@ -1,5 +1,5 @@
 {
- "seq": 1256,
+ "seq": 1265,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -15131,7 +15131,8 @@
     "Dia 88: Ferord vendeu à loja de Castro do Sal, por 120 de prata",
     "Dia 337: Salvador comprou em Castro do Sal, por 300 de prata",
     "Dia 342: Salvador matou a sós um javali no Brejo do Ferro",
-    "Dia 377: Salvador matou a sós um javali no Brejo do Ferro"
+    "Dia 377: Salvador matou a sós um javali no Brejo do Ferro",
+    "Dia 405: Salvador matou a sós um javali no Brejo do Ferro"
    ],
    "dono": "salvador",
    "onde": null,
@@ -26215,8 +26216,368 @@
    ],
    "id": "i1256",
    "uso": null
+  },
+  "i1257": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "sangria"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 407: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)",
+    "Dia 407: o fogo deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1257",
+   "uso": null
+  },
+  "i1258": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1258",
+   "uso": null
+  },
+  "i1259": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "desforra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 407: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)",
+    "Dia 407: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1259",
+   "uso": null
+  },
+  "i1260": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1260",
+   "uso": null
+  },
+  "i1261": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 407: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 407: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1261",
+   "uso": null
+  },
+  "i1262": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1262",
+   "uso": null
+  },
+  "i1263": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 407: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)",
+    "Dia 407: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1263",
+   "uso": null
+  },
+  "i1264": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "desforra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 407: o fogo deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (no sorteio)",
+    "Dia 407: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1264",
+   "uso": null
+  },
+  "i1265": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "vampira",
+     "cheio": true
+    },
+    {
+     "chave": "perfura"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 407: o fogo deu à peça o efeito: Vampira: cura 25% do dano que faz (no teto da cura do dia) (cheio: o número da categoria de cima) (no sorteio)",
+    "Dia 407: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1265",
+   "uso": null
   }
  },
- "oseq": 77,
- "obras": {}
+ "oseq": 78,
+ "obras": {
+  "o0078": {
+   "quem": "eu_3",
+   "lugar": "vale_do_corvo",
+   "tipo": "forjar",
+   "oficio": "forja",
+   "peca": {
+    "tipo": "arma",
+    "cat": 2,
+    "nome": "maça Rara",
+    "familia": "maça"
+   },
+   "cat": 2,
+   "blocos": 14,
+   "pede": 14,
+   "materia": {
+    "metal:2": 2
+   },
+   "nucleo": null,
+   "quarto": "paciencia",
+   "id": "o0078",
+   "dia": 406,
+   "dados": {
+    "n": 1,
+    "dia": 411,
+    "bloco": 1,
+    "quem": "eu_3",
+    "o_que": "forjar maça Rara",
+    "atributo": "obra",
+    "dados": [
+     [
+      10
+     ],
+     [
+      19
+     ],
+     [
+      4
+     ],
+     [
+      15
+     ]
+    ],
+    "bonus": 0,
+    "pena": 0,
+    "mais": 145,
+    "total": 193,
+    "contra": 160,
+    "passou": true,
+    "oculto": false,
+    "partes": [
+     {
+      "parte": "materia",
+      "nome": "MATÉRIA",
+      "dado": [
+       10
+      ],
+      "mais": 62,
+      "soma": 72
+     },
+     {
+      "parte": "processo",
+      "nome": "PROCESSO",
+      "dado": [
+       19
+      ],
+      "mais": 30,
+      "soma": 49
+     },
+     {
+      "parte": "tecnica",
+      "nome": "TÉCNICA",
+      "dado": [
+       4
+      ],
+      "mais": 33,
+      "soma": 37
+     },
+     {
+      "parte": "paciencia",
+      "nome": "PACIÊNCIA",
+      "dado": [
+       15
+      ],
+      "mais": 20,
+      "soma": 35,
+      "seco": true
+     }
+    ]
+   },
+   "rubra": {
+    "teto": 2,
+    "fc": 2,
+    "fx": {
+     "prumo": 0,
+     "tempera": 0,
+     "remendo": 0,
+     "de": {
+      "poupa_ferro": [
+       "i1241"
+      ],
+      "sinete": [
+       "i1241"
+      ],
+      "mao_de_medida": [
+       "i1251"
+      ],
+      "recobro": [
+       "i1251"
+      ]
+     },
+     "poupa_ferro": true,
+     "sinete": true,
+     "mao_de_medida": true,
+     "recobro": true
+    },
+    "em": 2461
+   }
+  }
+ }
 }
