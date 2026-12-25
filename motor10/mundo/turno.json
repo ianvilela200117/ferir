@@ -1,34 +1,35 @@
 {
- "n": 115,
+ "n": 116,
  "aberto": {
-  "dia": 375,
-  "bloco": 2
+  "dia": 378,
+  "bloco": 1
  },
- "evento0": 30794,
+ "evento0": 31024,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Você tem os 2 metais Raros e a madeira Rara (e 1 metal Raro a mais). Onde forja o martelo?",
+   "texto": "Contar a Danano e Branca que você é a reencarnação de Fenrir e Ferord: o save não diz isso em lugar nenhum. É verdade, na sua história?",
    "opcoes": {
-    "a": "na forja de Simão, em Vale do Corvo, por Castro Real e Várzea da Névoa (12 blocos de estrada): no caminho entrega à família de Fenrir o que é dela; lá paga o favor, vende a espada Rara (uns 335) e forja (de 92% a 99% de sair Rara)",
-    "b": "em Ribeira da Névoa, a 3 blocos: forja já (de 90% a 99% de sair Rara), e Simão e a família de Fenrir ficam para depois"
+    "a": "é verdade: na noite em que Fenrir morreu (Dia 310, a Noite da Maré), as lembranças dos dois acordaram em Ferroem; conta agora, com jeito manso (65% de Danano acreditar, 35% de não; ninguém se ofende)",
+    "b": "é verdade, mas ainda não conta: guarda para outra hora",
+    "c": "não é verdade: Ferroem diz isso mesmo assim, para dar consolo (a mesma chance)"
    }
   },
   {
    "n": 2,
-   "texto": "Você está com 104 de 162 de vida e o braço ferido (−2 no acerto). Quando sai?",
+   "texto": "Falta entregar o melhor martelo de forja, que Fenrir fez e você usa. O que faz?",
    "opcoes": {
-    "a": "descansa primeiro, um dia ou pouco mais, até a vida encher",
-    "b": "sai agora"
+    "a": "entrega também, e forja com o seu (a chance da Rara fica igual, 98% com paciência; perde de 0,1 a 0,2 efeito em média)",
+    "b": "pede emprestado até o martelo Raro ficar pronto, e devolve depois"
    }
   },
   {
    "n": 3,
-   "texto": "A estrada para Castro Real é perigosa (4 blocos). Com quem você vai? (só vale para a 1a)",
+   "texto": "A estrada para Várzea da Névoa (4 blocos, de assalto às vezes), com o braço ainda ferido (−2 no acerto): vai com quem?",
    "opcoes": {
-    "a": "com Noémia, a arqueira, por 1 dia: 36 de prata (sobram 121)",
+    "a": "com Serafina, arqueira daqui, por 1 dia: 24 de prata (sobram 19)",
     "b": "sozinho"
    }
   }

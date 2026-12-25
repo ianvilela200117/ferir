@@ -7097,7 +7097,7 @@
    "onde": null,
    "familia": "adaga",
    "id": "i0395",
-   "uso": "arma"
+   "uso": null
   },
   "i0396": {
    "tipo": "foco",
@@ -7235,12 +7235,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "justa",
-   "onde": null,
+   "historia": [
+    "Dia 376: ficou com o corpo de Justa em Ribeira da Névoa"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
    "familia": "adaga",
    "id": "i0403",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "justa"
   },
   "i0404": {
    "tipo": "armadura",
@@ -7252,9 +7256,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "justa",
-   "onde": null,
+   "historia": [
+    "Dia 376: ficou com o corpo de Justa em Ribeira da Névoa"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -7262,7 +7268,9 @@
     "pernas"
    ],
    "id": "i0404",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "justa"
   },
   "i0405": {
    "tipo": "gazua",
@@ -7273,11 +7281,15 @@
    ],
    "efeitos": [],
    "cat": 1,
-   "historia": [],
-   "dono": "justa",
-   "onde": null,
+   "historia": [
+    "Dia 376: ficou com o corpo de Justa em Ribeira da Névoa"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
    "id": "i0405",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "justa"
   },
   "i0406": {
    "tipo": "arma",
@@ -14554,7 +14566,8 @@
    "historia": [
     "Dia 70: Ferord forjou em Vale do Corvo (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
     "Dia 70: Ferord vendeu à loja de Vale do Corvo, por 76 de prata",
-    "Dia 330: Dora comprou em Vale do Corvo, por 240 de prata"
+    "Dia 330: Dora comprou em Vale do Corvo, por 240 de prata",
+    "Dia 377: Dora matou a sós um lobo no Souto das Águas"
    ],
    "dono": "dora",
    "onde": null,
@@ -15100,7 +15113,8 @@
     "Dia 85: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
     "Dia 88: Ferord vendeu à loja de Castro do Sal, por 120 de prata",
     "Dia 337: Salvador comprou em Castro do Sal, por 300 de prata",
-    "Dia 342: Salvador matou a sós um javali no Brejo do Ferro"
+    "Dia 342: Salvador matou a sós um javali no Brejo do Ferro",
+    "Dia 377: Salvador matou a sós um javali no Brejo do Ferro"
    ],
    "dono": "salvador",
    "onde": null,
@@ -15438,7 +15452,8 @@
     "Dia 98: Ferord vendeu à loja de Várzea Brava, por 108 de prata",
     "Dia 316: Brites comprou em Várzea Brava, por 240 de prata",
     "Dia 320: Brites matou a sós um javali no Brejo do Ferro",
-    "Dia 348: Brites matou a sós um javali no Brejo do Ferro"
+    "Dia 348: Brites matou a sós um javali no Brejo do Ferro",
+    "Dia 376: Brites matou a sós um javali no Brejo do Ferro"
    ],
    "dono": "brites",
    "onde": null,
@@ -16893,16 +16908,19 @@
     "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +15%",
     "Dia 157: Ferord deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça",
     "Dia 157: Ferord vendeu à loja de Castro Branco, por 64 de prata",
-    "Dia 351: Justa comprou em Castro Branco, por 180 de prata"
+    "Dia 351: Justa comprou em Castro Branco, por 180 de prata",
+    "Dia 376: ficou com o corpo de Justa em Ribeira da Névoa"
    ],
-   "dono": "justa",
-   "onde": null,
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
    "familia": "machado",
    "feito_por": "eu",
    "dia": 152,
    "teto_efeitos": 4,
    "id": "i0859",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "justa"
   },
   "i0860": {
    "tipo": "ferramenta",
@@ -18488,7 +18506,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "familia": "martelo",
    "id": "i0926",
@@ -18509,7 +18527,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "material": "couro",
    "cobre": [
@@ -18545,7 +18563,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 184,
@@ -18916,7 +18934,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -18952,7 +18970,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -19898,7 +19916,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 237,
@@ -20459,7 +20477,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 255,
@@ -20866,7 +20884,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "familia": "martelo",
    "feito_por": "eu_2",
@@ -21194,7 +21212,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -21221,7 +21239,7 @@
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
     "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
    ],
-   "dono": "eu_3",
+   "dono": "danano",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -25185,7 +25203,7 @@
     "metal:1": 3
    },
    "id": "i1218",
-   "uso": null
+   "uso": "arma"
   },
   "i1219": {
    "tipo": "arma",
