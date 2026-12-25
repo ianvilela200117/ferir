@@ -32288,7 +32288,7 @@
     ],
     "dia": 401,
     "desde": 2404,
-    "fase": "encontro",
+    "fase": "luta",
     "encontro": {
      "especie": "ratazana",
      "n": 5,
@@ -32296,10 +32296,13 @@
      "margem": 0,
      "escuro": true,
      "investe": false,
-     "persegue": true
+     "persegue": true,
+     "inicio": "perto",
+     "vantagens": [],
+     "surpresa": null
     },
-    "luta": null,
-    "lutas": 0,
+    "luta": "lutas/caca_eu_3_d402b0_1_luta.json",
+    "lutas": 1,
     "parou": null,
     "sangue": null,
     "tira": "ines",

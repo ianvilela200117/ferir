@@ -6,26 +6,46 @@
  },
  "evento0": 33361,
  "dados": [],
- "lutas": [],
+ "lutas": [
+  {
+   "arq": "lutas/caca_eu_3_d402b0_1_luta.json",
+   "fim": null
+  }
+ ],
  "perguntas": [
+  {
+   "n": 3,
+   "texto": "A luta com as 5 ratazanas: Ferroem está com 88 de 162 e sangra. O que faz?",
+   "opcoes": {
+    "a": "Giro do Malho a cada rodada, e Inês ata a ferida: vencem 92%, você morre em 6,5%",
+    "b": "ataca com tudo, e Inês ata a ferida: vencem 92%, você morre em 7%",
+    "c": "recua: vencem 14%, você morre em 16,5%, e Inês quase sempre cai"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "Onde vai ser a oficina, sabendo que os ermos esgotam?",
+   "opcoes": {
+    "a": "Vale do Corvo: muito metal à venda, forja +3 já pronta e a loja mais rica; 300 de prata e 18 blocos",
+    "b": "Ribeira da Névoa, como antes: as Grutas ao lado, forja +2"
+   }
+  }
+ ],
+ "respondidas": [
   {
    "n": 1,
    "texto": "5 ratazanas nas Grutas, no escuro: vocês vencem 98 em 100, você morre em 3, e alguém dos seus em 5. O que faz?",
-   "opcoes": {
-    "a": "ataca: malho na frente, Inês atrás (o Giro do Malho pega mais de uma)",
-    "b": "foge: 15% de escapar; se alcançam, você perde o primeiro turno",
-    "c": "fica quieto: elas podem investir, e a luta é a mesma"
-   }
+   "cod": "a",
+   "opcao": "ataca: malho na frente, Inês atrás (o Giro do Malho pega mais de uma)"
   },
   {
    "n": 2,
    "texto": "Inês por semana na oficina (252 de prata por 7 dias, vai sozinha) e as ferramentas de coleta (Comum +1, Incomum +3, Rara +5 no teste). As duas regras valem?",
-   "opcoes": {
-    "a": "valem",
-    "b": "mude (diga o quê)"
-   }
+   "cod": "a",
+   "opcao": "valem"
   }
  ],
- "respondidas": [],
- "notas": []
+ "notas": [
+  "LUTA ABERTA no meio (Dia 402, 0h): mundo/lutas/caca_eu_3_d402b0_1_luta.json, rodada 1; siga com caca.py luta \"Ferroem: ORDEM\" \"Inês: ORDEM\". O turno 125 não fechou por causa dela: as perguntas de agora estão no turno.json e na MESA, não no RETOMAR."
+ ]
 }

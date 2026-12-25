@@ -1,6 +1,8 @@
 # MESA · turno 125 · Dia 402, madrugada (0h) · primavera
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
+**LUTA ABERTA.** Há uma luta aberta (lutas/caca_eu_3_d402b0_1_luta.json): enquanto ela não acabar, nada mais anda no mundo. Para seguir a luta: `caca.py luta "Nome: ordem"`. Se o arquivo se perdeu ou a cena mudou, o Mestre a solta: `caca.py larga "por quê"`.
+
 ## Você
 **Ferroem**, nível 11 · PV 162/162 · 12 de prata · FORA, nas Grutas do Vento (saiu de Castro Branco)
 Corpo: sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 5) · fôlego máximo −1
@@ -40,7 +42,7 @@ Improviso (`magia_mundo.py improviso`): mexe em corpo, medo, palavra e mortos, e
 **Ferroem está fora, nas Grutas do Vento.** Enquanto a saída estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em "A caça e a coleta".
 
 ## A caça e a coleta
-- **SAÍDA ABERTA:** tirando metal Raro nas Grutas do Vento (quem tira é Inês) desde o Dia 401; restam 3 blocos; À FRENTE: 5 ratazanas: `caca.py atacar`, `deixar` ou `fugir` (a ameaça e o que a posição dá: `caca.py ver`)
+- **SAÍDA ABERTA:** tirando metal Raro nas Grutas do Vento (quem tira é Inês) desde o Dia 401; restam 3 blocos; EM LUTA com 5 ratazanas: `caca.py luta "Ferroem: atacar"`
 - Vai junto: Inês (PV 149/149 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 3) · fôlego máximo −1)
 - **as Grutas do Vento** (caverna, interior), a 1 bloco [`grutas_do_vento`] · caça: ratazana (há fartura), urso (há pouco, e sempre foi assim), aranha-de-toca (é raro ver), trasgo (há pouco, e sempre foi assim) · tira-se: metal Comum (há fartura; você: 100% por bloco), metal Incomum (há fartura; pede mão de Iniciante), metal Raro (é raro ver; pede mão de Treinado)
 - A sua mão: caça Leigo, coleta Leigo (a conta do rastro e da coleta: `caca.py ver`) · `caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` · `caca.py coletar BEM [ERMO] [blocos=N]`
@@ -58,10 +60,14 @@ Hoje: 0 poções bebidas de 2 sem enjoar · cura recebida 0 de 81 (o teto do dia
 **As peças que crescem com você** (a luta fácil não conta): malho Raro (i1206), nova na mão: 1 de 5 pontos para o grau 1 · Couro de Ferroem (i1147), nova na mão: 1 de 5 pontos para o grau 1
 
 ## Perguntas abertas
-1. 5 ratazanas nas Grutas, no escuro: vocês vencem 98 em 100, você morre em 3, e alguém dos seus em 5. O que faz?  **a)** ataca: malho na frente, Inês atrás (o Giro do Malho pega mais de uma) · **b)** foge: 15% de escapar; se alcançam, você perde o primeiro turno · **c)** fica quieto: elas podem investir, e a luta é a mesma
-2. Inês por semana na oficina (252 de prata por 7 dias, vai sozinha) e as ferramentas de coleta (Comum +1, Incomum +3, Rara +5 no teste). As duas regras valem?  **a)** valem · **b)** mude (diga o quê)
+3. A luta com as 5 ratazanas: Ferroem está com 88 de 162 e sangra. O que faz?  **a)** Giro do Malho a cada rodada, e Inês ata a ferida: vencem 92%, você morre em 6,5% · **b)** ataca com tudo, e Inês ata a ferida: vencem 92%, você morre em 7% · **c)** recua: vencem 14%, você morre em 16,5%, e Inês quase sempre cai
+4. Onde vai ser a oficina, sabendo que os ermos esgotam?  **a)** Vale do Corvo: muito metal à venda, forja +3 já pronta e a loja mais rica; 300 de prata e 18 blocos · **b)** Ribeira da Névoa, como antes: as Grutas ao lado, forja +2
+
+**Respondido neste turno (cumprir antes de fechar):** 5 ratazanas nas Grutas, no escuro: vocês vencem 98 em 100, você morre em 3, e alguém dos seus em 5. O que faz? → a) ataca: malho na frente, Inês atrás (o Giro do Malho pega mais de uma) · Inês por semana na oficina → a) valem
 
 ## SÓ O MESTRE
+- nota: LUTA ABERTA no meio (Dia 402, 0h): mundo/lutas/caca_eu_3_d402b0_1_luta.json, rodada 1; siga com caca.py luta "Ferroem: ORDEM" "Inês: ORDEM". O turno 125 não fechou por causa dela: as perguntas de agora estão no turno.json e na MESA, não no RETOMAR.
+- LUTA ABERTA: lutas/caca_eu_3_d402b0_1_luta.json (`ato.py luta roda lutas/caca_eu_3_d402b0_1_luta.json "Nome: ordem"`)
 - a contagem nas Grutas do Vento: ratazana 79/90 · urso 2/3 · aranha-de-toca 1/6 · trasgo 2/2 · acaso 2% por bloco
 - junto do corpo de Louado nas Grutas do Vento (não muda de mão sozinho: quem fica com o quê entra por evento): 450 de prata
 - talento e dom de Ferroem: Negado em haste, Jeitoso em couro, Prodígio em pacto · inclinação do jogador: forja
