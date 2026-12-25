@@ -1,0 +1,12 @@
+Ferroem bate mais uma vez na peça rubra: PROCESSO 2 → 13, 31 → 42.
+#1 Ferroem, forjar espada Incomum: quatro partes, um dado em cada
+  MATÉRIA   17 +42 = 59: boa
+  PROCESSO  13 +29 = 42: firme (bateu de novo: 2 e 13)
+  TÉCNICA   18 (e 2: o capricho fica com o melhor) +30 = 48: boa
+  PACIÊNCIA 13 +20 = 33: firme
+  TOTAL     59 + 42 + 48 + 33 = 182
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: prumo 1, fagulha, afinada +1, remendo 8 por bloco · nesta obra valeu: prumo 2 (1 das ferramentas; o resto das habilidades)
+Ferroem forja espada Rara: soma 182, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204) (com o prumo 2, contam 19): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i1216. No sorteio, o fogo deu: Caçadora: dano a mais contra o morto (quem não tem vida): +20% (soma com o Gume)
+(as habilidades: o Malho Quente, calor 2: prumo 1)
++40 de experiência (50 de 100)
+Dia 367, entardecer (16h) · primavera · PV 162/162 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 8) · fôlego máximo −2 · 5 de prata · céu: limpo

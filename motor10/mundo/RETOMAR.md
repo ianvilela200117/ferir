@@ -1,32 +1,26 @@
-# RETOMAR · depois do turno 109
+# RETOMAR · depois do turno 110
 
-**Agora:** Dia 367, entardecer (16h) · primavera · Ferroem em Ribeira da Névoa · PV 162/162 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 6) · fôlego máximo −2 · 5 de prata
+**Agora:** Dia 368, tarde (12h) · primavera · Ferroem em Ribeira da Névoa · PV 162/162 · sem fome (fome 2) · sem sono (sono 3) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 356 de prata
 
-**O que houve no turno 109:** Ferroem pôs o ponto do nível 9 em Força (71), aceitou a espada de Baltasar (126 de prata, até o Dia 383) e forjou em Ribeira da Névoa uma espada de matéria Incomum: os quatro dados somam 171, Rara. A peça está rubra, à espera de fechar (a Última Martelada ainda cabe). Dos 66 de prata de Fenrir sobram 5; ele deve repor o resto quando vender.
+**O que houve no turno 110:** Ferroem deu a Última Martelada: a espada saiu Rara, com o efeito Caçadora (+20% contra os mortos), e foi vendida à loja de Ribeira da Névoa por 419 de prata. Forjou a segunda espada, a de Baltasar: os quatro dados somam 183, Rara com 2 efeitos, e a peça está rubra, à espera de fechar. Tem 356 de prata, 66 deles devidos à família de Fenrir.
 
-**Respondido:** O malho Raro: vende, como no plano? (na luta o golpe dele vale nove vezes o do malho Comum; vendido, paga 698, e se perde o +1 em Vontade da primeira obra Rara) → guarda o malho, e forja aqui uma espada para pagar a viagem: 63 de matéria, 7 blocos (uns 3 dias), 74% de sair Rara, que se vende por 419; Incomum, 55 na loja, ou serve à encomenda de Baltasar · O que era de Fenrir (as peças e 66 de prata) está com você, e é de Branca e Danano → guarda tudo e leva a eles, em Castro Real (4 blocos), depois do martelo Raro; e usa a prata emprestada até lá · [cx0012] Baltasar pede uma espada, Incomum ou melhor: uma peça para acertar contas com Justa; o recado veio de Ribeira da Névoa, e a entrega é lá (prazo: Dia 369; calar vale "diz não") → aceita, por 126 de prata: entrega até o Dia 383 · Nível 9: 1 ponto → Força (70)
+**Respondido:** A espada está em brasa, com os quatro dados na mesa: 171. Fecha assim, Rara e sem efeito? → dá a Última Martelada no processo: segue Rara, com 0,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja; depois vende · Vendida a espada, o que vem primeiro? → forja já a espada de Baltasar (63 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126), e só depois compra a madeira Rara (131) e segue para Castro Branco
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 365, noite: o pedido cx0012 (Baltasar: uma espada, Incomum ou melhor: uma peça para acertar contas com Justa; o recado veio de Ribeira da Névoa, e a entrega é lá): aceita, por 126 de prata: entrega até o Dia 383
-- Dia 365, noite: Ferroem põe um ponto de subida em Força
-- Dia 365, noite: Ferroem compra 3 de metal Incomum por 63 de prata em Ribeira da Névoa
-- Dia 365, noite: Ferroem abre a obra: espada Incomum; entram 3 de metal Incomum (a paciência no lugar do acaso e capricho na técnica: metade a mais dos blocos, cada uma)
-- Dia 365, noite: Ferroem trabalha na obra: espada Incomum
-- Dia 366, madrugada a alvorada: Ferroem trabalha na obra: espada Incomum (× 2)
-- Dia 366, manhã: o Malho Quente de Ferroem: calor 3
-- Dia 366, a rotina: Ferroem come em Ribeira da Névoa · Ferroem paga a cama · Ferroem dorme (na cama) (× 3)
-- Dia 366, noite: Ferroem trabalha na obra: espada Incomum
-- Dia 367, madrugada: Terinada cumpriu o contrato
-- Dia 367, madrugada: Ferroem trabalha na obra: espada Incomum
-- Dia 367, alvorada: o Malho Quente de Ferroem: calor 2
-- Dia 367, a rotina: Ferroem dorme (na cama) · Ferroem come em Ribeira da Névoa
-- Dia 367, manhã a tarde: Ferroem trabalha na obra: espada Incomum (× 2)
-- Dia 367, entardecer: o Malho Quente de Ferroem: calor 2
-- Dia 367, entardecer: Ferroem: os quatro dados da obra o0070 caíram, e a peça ainda está rubra
+- Dia 367, entardecer: Ferroem bate mais uma vez na peça rubra
+- Dia 367, entardecer: Ferroem forja espada Rara: soma 182, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204) (com o prumo 2, contam 19): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher
+- Dia 367, entardecer: o fogo dá a espada Rara, de Ferroem, o efeito: Caçadora: dano a mais contra o morto (quem não tem vida): +20% (soma com o Gume) (no sorteio)
+- Dia 367, entardecer: Ferroem vende espada Rara (30/30) por 419 de prata em Ribeira da Névoa
+- Dia 367, entardecer: Ferroem compra 3 de metal Incomum por 65 de prata em Ribeira da Névoa
+- Dia 367, a rotina: Ferroem come em Ribeira da Névoa · Ferroem paga a cama · Ferroem dorme (na cama) (× 2)
+- Dia 368, madrugada: Ferroem abre a obra: espada Incomum; entram 3 de metal Incomum
+- Dia 368, madrugada a manhã: Ferroem trabalha na obra: espada Incomum (× 3)
+- Dia 368, tarde: o Malho Quente de Ferroem: calor 3
+- Dia 368, tarde: Ferroem: os quatro dados da obra o0071 caíram, e a peça ainda está rubra
 
 ## PERGUNTAS ABERTAS
-1. A espada está em brasa, com os quatro dados na mesa: 171. Fecha assim, Rara e sem efeito?  **a)** fecha assim e vende na loja, por uns 419 (o efeito não muda o que a loja paga) · **b)** dá a Última Martelada no processo: segue Rara, com 0,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja; depois vende
-2. Vendida a espada, o que vem primeiro?  **a)** forja já a espada de Baltasar (63 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126), e só depois compra a madeira Rara (131) e segue para Castro Branco · **b)** compra a madeira Rara (131) e segue já para Castro Branco (3 blocos de estrada); a espada de Baltasar fica para a volta, até o Dia 383
+1. A segunda espada está em brasa: 183, Rara com 2 efeitos (o sorteio diz quais quando ela fechar). Fecha assim?  **a)** fecha assim · **b)** dá a Última Martelada no processo: segue Rara, com 1,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja · **c)** dá a Última Martelada na técnica: 2,4 efeitos em média, mas 75% de cair para Incomum; o mesmo preço
+2. A espada saiu melhor do que Baltasar pediu. Quem fica com ela?  **a)** você a guarda para vender em Vale do Corvo, na ida a Simão (uns 335 hoje; aqui a loja paga só uns 100), e forja outra para Baltasar (66 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126); depois a madeira Rara e Castro Branco · **b)** entrega esta a Baltasar, por 126, compra a madeira Rara (131) e segue já para Castro Branco
 
 ## SÓ O MESTRE
-- Ferroem gastou a bolsa na matéria e na cama: dos 66 de prata de Fenrir (de Branca e Danano, em Castro Real) sobram 5; ele deve repor 66 com a venda da espada. Inês tira metal Raro a 28% por bloco nas Grutas do Vento (Baltasar, 10%). Simão, em Vale do Corvo, tem a mão de Mestre: o malho Raro com efeito, mostrado a ele, serve de obra-mestra para a pista do Temperador. O caso de Baltasar com Justa (ele diz que ela tentou roubá-lo, no Dia 218) segue: é ela quem leva a lâmina da conta velha.
+- A bolsa voltou a cobrir os 66 de prata de Fenrir (de Branca e Danano). A primeira espada Rara (i1216, Caçadora contra mortos) foi vendida à loja de Ribeira: pode voltar à história na mão de quem a comprar. A loja de Castro Branco só tem uns 250 de prata. O resto da nota de antes vale: Inês 28% por bloco, Simão e a obra-mestra, Baltasar contra Justa.

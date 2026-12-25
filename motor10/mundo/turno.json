@@ -1,27 +1,28 @@
 {
- "n": 110,
+ "n": 111,
  "aberto": {
-  "dia": 367,
-  "bloco": 4
+  "dia": 368,
+  "bloco": 3
  },
- "evento0": 30055,
+ "evento0": 30126,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A espada está em brasa, com os quatro dados na mesa: 171. Fecha assim, Rara e sem efeito?",
+   "texto": "A segunda espada está em brasa: 183, Rara com 2 efeitos (o sorteio diz quais quando ela fechar). Fecha assim?",
    "opcoes": {
-    "a": "fecha assim e vende na loja, por uns 419 (o efeito não muda o que a loja paga)",
-    "b": "dá a Última Martelada no processo: segue Rara, com 0,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja; depois vende"
+    "a": "fecha assim",
+    "b": "dá a Última Martelada no processo: segue Rara, com 1,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja",
+    "c": "dá a Última Martelada na técnica: 2,4 efeitos em média, mas 75% de cair para Incomum; o mesmo preço"
    }
   },
   {
    "n": 2,
-   "texto": "Vendida a espada, o que vem primeiro?",
+   "texto": "A espada saiu melhor do que Baltasar pediu. Quem fica com ela?",
    "opcoes": {
-    "a": "forja já a espada de Baltasar (63 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126), e só depois compra a madeira Rara (131) e segue para Castro Branco",
-    "b": "compra a madeira Rara (131) e segue já para Castro Branco (3 blocos de estrada); a espada de Baltasar fica para a volta, até o Dia 383"
+    "a": "você a guarda para vender em Vale do Corvo, na ida a Simão (uns 335 hoje; aqui a loja paga só uns 100), e forja outra para Baltasar (66 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126); depois a madeira Rara e Castro Branco",
+    "b": "entrega esta a Baltasar, por 126, compra a madeira Rara (131) e segue já para Castro Branco"
    }
   }
  ],

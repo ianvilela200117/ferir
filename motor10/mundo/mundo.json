@@ -4014,7 +4014,7 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 181,
+  "missao": 182,
   "noticia": 356,
   "caixa": 12
  },
@@ -5770,7 +5770,7 @@
    "onde": "souto_negro",
    "prazo": 367,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 359,
    "perto": true,
@@ -5959,6 +5959,25 @@
    "paga": 12,
    "cat": 0,
    "porque": "Félix escreveu, e não quer que passe pela taverna"
+  },
+  "m0182": {
+   "onde": "souto_negro",
+   "prazo": 376,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 368,
+   "perto": true,
+   "para": "eu_3",
+   "de": "paulina",
+   "tipo": "entrega",
+   "alvo": "erva:0",
+   "n": 3,
+   "paga": 15,
+   "cat": 0,
+   "ermo": "charneca_dos_sinos",
+   "porque": "é para um chá que não pode esperar",
+   "colhe": true
   }
  },
  "noticias": {
@@ -12935,6 +12954,18 @@
     "castro_do_sal": [
      367,
      4
+    ],
+    "souto_negro": [
+     368,
+     5
+    ],
+    "varzea_brava": [
+     368,
+     5
+    ],
+    "pedra_verde": [
+     368,
+     5
     ]
    },
    "janela": false
@@ -13003,6 +13034,14 @@
     "coval_do_vento": [
      367,
      4
+    ],
+    "vale_do_corvo": [
+     368,
+     5
+    ],
+    "penha_das_rosas": [
+     368,
+     5
     ]
    },
    "janela": false
@@ -13051,6 +13090,18 @@
     "ribeira_do_lobo": [
      367,
      2
+    ],
+    "castro_branco": [
+     368,
+     3
+    ],
+    "castro_real": [
+     368,
+     3
+    ],
+    "pinhal_do_ferro": [
+     368,
+     3
     ]
    },
    "janela": false
@@ -13075,6 +13126,18 @@
     "pedra_verde": [
      367,
      2
+    ],
+    "ponte_da_cruz": [
+     368,
+     3
+    ],
+    "varzea_brava": [
+     368,
+     3
+    ],
+    "castro_do_sal": [
+     368,
+     3
     ]
    },
    "janela": false
@@ -13116,6 +13179,14 @@
     "castro_branco": [
      367,
      2
+    ],
+    "pedra_velha": [
+     368,
+     3
+    ],
+    "castro_do_sal": [
+     368,
+     3
     ]
    },
    "janela": false
@@ -13132,6 +13203,18 @@
     "castro_do_sal": [
      367,
      0
+    ],
+    "pedra_velha": [
+     368,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     368,
+     1
+    ],
+    "pedra_verde": [
+     368,
+     1
     ]
    },
    "janela": false

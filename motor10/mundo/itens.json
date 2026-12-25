@@ -1,5 +1,5 @@
 {
- "seq": 1215,
+ "seq": 1216,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -20447,7 +20447,7 @@
    "cat": 1,
    "nome": "martelo de forja Incomum",
    "dur": [
-    20,
+    16,
     20
    ],
    "efeitos": [
@@ -25050,11 +25050,43 @@
    "feito_por": "eulalia",
    "id": "i1215",
    "uso": null
+  },
+  "i1216": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "espada Rara",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [
+    {
+     "chave": "cacadora",
+     "contra": "morto"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 367: Ferroem forjou em Ribeira da Névoa (a soma: 182; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204) (com o prumo 2, contam 19): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 367: o fogo deu à peça o efeito: Caçadora: dano a mais contra o morto (quem não tem vida): +20% (soma com o Gume) (no sorteio)",
+    "Dia 367: Ferroem vendeu à loja de Ribeira da Névoa, por 419 de prata"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "espada",
+   "feito_por": "eu_3",
+   "dia": 367,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 3
+   },
+   "id": "i1216",
+   "uso": null
   }
  },
- "oseq": 70,
+ "oseq": 71,
  "obras": {
-  "o0070": {
+  "o0071": {
    "quem": "eu_3",
    "lugar": "ribeira_da_nevoa",
    "tipo": "forjar",
@@ -25066,41 +25098,41 @@
     "familia": "espada"
    },
    "cat": 1,
-   "blocos": 7,
-   "pede": 7,
+   "blocos": 3,
+   "pede": 3,
    "materia": {
     "metal:1": 3
    },
    "nucleo": null,
-   "quarto": "paciencia",
-   "capricho": "tecnica",
-   "id": "o0070",
-   "dia": 365,
+   "quarto": "acaso",
+   "id": "o0071",
+   "dia": 368,
    "dados": {
-    "n": 1,
-    "dia": 367,
-    "bloco": 4,
+    "n": 2,
+    "dia": 368,
+    "bloco": 3,
     "quem": "eu_3",
     "o_que": "forjar espada Incomum",
     "atributo": "obra",
     "dados": [
      [
-      17
-     ],
-     [
       2
      ],
      [
-      18
+      14
      ],
      [
-      13
+      20,
+      19
+     ],
+     [
+      17
      ]
     ],
     "bonus": 0,
-    "pena": 0,
-    "mais": 121,
-    "total": 171,
+    "pena": -2,
+    "mais": 111,
+    "total": 183,
     "contra": 120,
     "passou": true,
     "oculto": false,
@@ -25109,41 +25141,38 @@
       "parte": "materia",
       "nome": "MATÉRIA",
       "dado": [
-       17
+       2
       ],
       "mais": 42,
-      "soma": 59
+      "soma": 44
      },
      {
       "parte": "processo",
       "nome": "PROCESSO",
       "dado": [
-       2
+       14
       ],
       "mais": 29,
-      "soma": 31
+      "soma": 43
      },
      {
       "parte": "tecnica",
       "nome": "TÉCNICA",
       "dado": [
-       18
+       20,
+       19
       ],
-      "mais": 30,
-      "soma": 48,
-      "outro": [
-       2
-      ]
+      "mais": 28,
+      "soma": 67
      },
      {
-      "parte": "paciencia",
-      "nome": "PACIÊNCIA",
+      "parte": "acaso",
+      "nome": "ACASO",
       "dado": [
-       13
+       17
       ],
-      "mais": 20,
-      "soma": 33,
-      "seco": true
+      "mais": 12,
+      "soma": 29
      }
     ]
    },
@@ -25171,7 +25200,7 @@
      "afinada": true,
      "fagulha": true
     },
-    "em": 2200
+    "em": 2205
    }
   }
  }
