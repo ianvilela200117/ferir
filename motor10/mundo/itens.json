@@ -1,5 +1,5 @@
 {
- "seq": 1251,
+ "seq": 1256,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -15143,7 +15143,8 @@
    "historia": [
     "Dia 86: Ferord forjou em Vale do Corvo (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 89: Ferord vendeu à loja de Pedra Velha, por 120 de prata",
-    "Dia 323: Sebastião comprou em Pedra Velha, por 300 de prata (pagou Orlando)"
+    "Dia 323: Sebastião comprou em Pedra Velha, por 300 de prata (pagou Orlando)",
+    "Dia 400: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava"
    ],
    "dono": "sebastiao",
    "onde": null,
@@ -26081,6 +26082,126 @@
     "madeira:2": 1
    },
    "id": "i1251",
+   "uso": null
+  },
+  "i1252": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "vampira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 400: o fogo deu à peça o efeito: Vampira: cura 15% do dano que faz (no teto da cura do dia) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1252",
+   "uso": null
+  },
+  "i1253": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1253",
+   "uso": null
+  },
+  "i1254": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "vampira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 400: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 400: o fogo deu à peça o efeito: Vampira: cura 15% do dano que faz (no teto da cura do dia) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1254",
+   "uso": null
+  },
+  "i1255": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1255",
+   "uso": null
+  },
+  "i1256": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1256",
    "uso": null
   }
  },

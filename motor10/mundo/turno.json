@@ -1,36 +1,28 @@
 {
- "n": 124,
+ "n": 125,
  "aberto": {
-  "dia": 398,
-  "bloco": 3
+  "dia": 402,
+  "bloco": 0
  },
- "evento0": 32944,
+ "evento0": 33361,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Onde vai ser a oficina?",
+   "texto": "5 ratazanas nas Grutas, no escuro: vocês vencem 98 em 100, você morre em 3, e alguém dos seus em 5. O que faz?",
    "opcoes": {
-    "a": "Ribeira da Névoa: metal a 1 bloco (Grutas do Vento), feira rara, forja +2 e loja de cidade; já tem ferreiro, então é erguer: 300 de prata e 18 blocos",
-    "b": "Castro Real: a forja parada, 100 de prata e 6 blocos; sem metal por perto e loja pobre"
+    "a": "ataca: malho na frente, Inês atrás (o Giro do Malho pega mais de uma)",
+    "b": "foge: 15% de escapar; se alcançam, você perde o primeiro turno",
+    "c": "fica quieto: elas podem investir, e a luta é a mesma"
    }
   },
   {
    "n": 2,
-   "texto": "E agora, com Danano, para onde?",
+   "texto": "Inês por semana na oficina (252 de prata por 7 dias, vai sozinha) e as ferramentas de coleta (Comum +1, Incomum +3, Rara +5 no teste). As duas regras valem?",
    "opcoes": {
-    "a": "Castro Branco: contratar Inês (36 de prata por dia) e tirar metal Raro nas Grutas, depois Ribeira da Névoa; a estrada é perigosa",
-    "b": "direto a Ribeira da Névoa, a jornal na forja de lá até juntar prata (12 por dia)"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "A regra do vendedor: um mercador leva até 4 peças a outra vila, vende na loja de lá e fica com um quinto; o risco da estrada é seu. Vale?",
-   "opcoes": {
-    "a": "vale",
-    "b": "mude (diga o quê)",
-    "c": "não quero vendedor"
+    "a": "valem",
+    "b": "mude (diga o quê)"
    }
   }
  ],
