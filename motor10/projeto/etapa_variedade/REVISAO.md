@@ -24,7 +24,8 @@ Treze agentes só leram os arquivos. Nada foi programado. As notas são opinião
 | Magia | 7 | 5 |
 | Luta | 7 | 6 |
 | Classes | 8 | 5 |
-| Habilidades | ver a seção | ver a seção |
+| Habilidades ativas | 8 | 7 |
+| Habilidades passivas | 4 | 3 |
 
 ## Materiais
 - **Hoje:** 6 matérias (metal, couro, osso, madeira, erva, peçonha) em 3 categorias, até a Rara. Só muda o preço e o quanto somam na forja.
@@ -78,3 +79,10 @@ Treze agentes só leram os arquivos. Nada foi programado. As notas são opinião
 ## Cenas e gente
 - **Hoje:** 6 tipos de missão, 12 pedidos à porta, 7 encomendas com história, 17 frentes.
 - **Raso:** Constança e Eulália fazem o mesmo pedido, com as mesmas palavras. A pessoa não tem segredo, medo nem jeito de falar guardados. As notícias se repetem.
+
+## Habilidades
+- **Ativas (você liga):** 68 no catálogo comum (25 habilidades, 24 Artes, 19 técnicas), mais 9 gestos de arma. As classes têm perto de 250 únicas ativas.
+- **Passivas (rendem sozinhas):** 24 no catálogo, e 10 delas só aumentam um número. As classes têm 71 únicas passivas.
+- **Melhor:** a técnica muda de jeito quando sobe de grau, e duas podem virar uma só (a trança).
+- **Raso:** as 43 Artes e técnicas são todas golpes. Couro não tem habilidade própria no catálogo; alquimia, encanto e coleta têm uma cada. Passiva gasta a mesma vaga de um golpe, e são 4 vagas até o nível 24. Na árvore, 200 pontos possíveis são só "+N".
+- **Falta:** passiva que traga prata, matéria, treino ou fama sem pedir um ato (o agente não achou nenhuma); mais ativas de ofício, estrada e conversa; vaga separada para passiva.
