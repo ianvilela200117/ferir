@@ -1,0 +1,14 @@
+Ferroem trabalha 1 bloco na obra o0075, martelo de forja Raro: 19 de 19
+A PEÇA ESTÁ RUBRA: a obra o0075, martelo de forja Raro. Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#3 Ferroem, forjar martelo de forja Raro: quatro partes, um dado em cada
+  MATÉRIA   7 +62 = 69: fraca
+  PROCESSO  10 +30 = 40: firme
+  TÉCNICA   18 (e 8: o capricho fica com o melhor) +30 = 48: boa
+  PACIÊNCIA 17 +20 = 37: boa
+  TOTAL     69 + 40 + 48 + 37 = 194
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0075`): Rara, com 2 efeitos.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0075 parte=processo` (a Última Martelada): Rara 100%, 1,7 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0075`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 389, manhã (8h) · primavera · PV 162/162 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 2) · 313 de prata · céu: limpo, chove amanhã de manhã

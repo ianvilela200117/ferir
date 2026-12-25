@@ -1,5 +1,5 @@
 {
- "seq": 1231,
+ "seq": 1240,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10760,7 +10760,7 @@
    "onde": null,
    "familia": "arco",
    "id": "i0586",
-   "uso": "arma"
+   "uso": null
   },
   "i0587": {
    "tipo": "armadura",
@@ -17950,7 +17950,8 @@
     "Dia 171: Castro Real deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (o jeito do gume (dano, crítico, sangue))",
     "Dia 171: Castro Real deu à peça o efeito: Certeira: acerto: +2 (o jeito do gume (dano, crítico, sangue))",
     "Dia 344: Gilino comprou em Castro Real, por 240 de prata",
-    "Dia 354: Gilino matou a sós um javali no Matagal de Vale do Corvo"
+    "Dia 354: Gilino matou a sós um javali no Matagal de Vale do Corvo",
+    "Dia 384: Gilino matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "gilino",
    "onde": null,
@@ -25151,10 +25152,11 @@
     "Dia 368: Ferroem forjou em Ribeira da Névoa (a soma: 177; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 27 para a Épica (204) (com o prumo 2, contam 24): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
     "Dia 368: o fogo deu à peça o efeito: Aparadora: quem tem o golpe aparado pelo dono perde 1 de fôlego (no sorteio)",
     "Dia 368: o fogo deu à peça o efeito: Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta (no sorteio)",
-    "Dia 380: Ferroem vendeu à loja de Vale do Corvo, por 335 de prata"
+    "Dia 380: Ferroem vendeu à loja de Vale do Corvo, por 335 de prata",
+    "Dia 386: Lourenço comprou em Vale do Corvo, por 1080 de prata"
    ],
-   "dono": null,
-   "onde": "vale_do_corvo",
+   "dono": "lourenco",
+   "onde": null,
    "familia": "espada",
    "feito_por": "eu_3",
    "dia": 368,
@@ -25163,7 +25165,7 @@
     "metal:1": 3
    },
    "id": "i1217",
-   "uso": null
+   "uso": "arma"
   },
   "i1218": {
    "tipo": "arma",
@@ -25535,8 +25537,368 @@
    "feito_por": "valora",
    "id": "i1231",
    "uso": null
+  },
+  "i1232": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "espada Rara",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 381: Ferroem forjou em Vale do Corvo (a soma: 164; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 40 para a Épica (204) (com o prumo 1, contam 39): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 382: Ferroem a deu a Simão, em paga do favor de Ferord"
+   ],
+   "dono": "simao",
+   "onde": null,
+   "familia": "espada",
+   "feito_por": "eu_3",
+   "dia": 381,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 3
+   },
+   "id": "i1232",
+   "uso": null
+  },
+  "i1233": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "espada Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "perfura"
+    },
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 382: Ferroem forjou em Vale do Corvo (a soma: 148; a obra era de matéria Incomum); faltaram 12 para a Rara (160) (com o prumo 1, contam 11): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 382: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,8 (nunca abaixo de um terço) (no sorteio)",
+    "Dia 382: o fogo deu à peça o efeito: Gume: dano a mais: +15% (no sorteio)",
+    "Dia 382: Ferroem a deu a Simão, em paga do favor de Fenrir"
+   ],
+   "dono": "simao",
+   "onde": null,
+   "familia": "espada",
+   "feito_por": "eu_3",
+   "dia": 382,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 3
+   },
+   "id": "i1233",
+   "uso": null
+  },
+  "i1234": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira",
+     "cheio": true
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 386: o fogo deu à peça o efeito: Certeira: acerto: +2 (cheio: o número da categoria de cima) (no sorteio)",
+    "Dia 386: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1234",
+   "uso": null
+  },
+  "i1235": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1235",
+   "uso": null
+  },
+  "i1236": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 386: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 386: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1236",
+   "uso": null
+  },
+  "i1237": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1237",
+   "uso": null
+  },
+  "i1238": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 386: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 386: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1238",
+   "uso": null
+  },
+  "i1239": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1239",
+   "uso": null
+  },
+  "i1240": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "sangria"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 386: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 386: o fogo deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1240",
+   "uso": null
   }
  },
- "oseq": 72,
- "obras": {}
+ "oseq": 75,
+ "obras": {
+  "o0075": {
+   "quem": "eu_3",
+   "lugar": "vale_do_corvo",
+   "tipo": "forjar",
+   "oficio": "forja",
+   "peca": {
+    "tipo": "ferramenta",
+    "cat": 2,
+    "nome": "martelo de forja Raro",
+    "oficio": "forja",
+    "forma": "martelo"
+   },
+   "cat": 2,
+   "blocos": 19,
+   "pede": 19,
+   "materia": {
+    "metal:2": 2,
+    "madeira:2": 1
+   },
+   "nucleo": null,
+   "quarto": "paciencia",
+   "capricho": "tecnica",
+   "id": "o0075",
+   "dia": 383,
+   "dados": {
+    "n": 3,
+    "dia": 389,
+    "bloco": 2,
+    "quem": "eu_3",
+    "o_que": "forjar martelo de forja Raro",
+    "atributo": "obra",
+    "dados": [
+     [
+      7
+     ],
+     [
+      10
+     ],
+     [
+      18
+     ],
+     [
+      17
+     ]
+    ],
+    "bonus": 0,
+    "pena": 0,
+    "mais": 142,
+    "total": 194,
+    "contra": 160,
+    "passou": true,
+    "oculto": false,
+    "partes": [
+     {
+      "parte": "materia",
+      "nome": "MATÉRIA",
+      "dado": [
+       7
+      ],
+      "mais": 62,
+      "soma": 69
+     },
+     {
+      "parte": "processo",
+      "nome": "PROCESSO",
+      "dado": [
+       10
+      ],
+      "mais": 30,
+      "soma": 40
+     },
+     {
+      "parte": "tecnica",
+      "nome": "TÉCNICA",
+      "dado": [
+       18
+      ],
+      "mais": 30,
+      "soma": 48,
+      "outro": [
+       8
+      ]
+     },
+     {
+      "parte": "paciencia",
+      "nome": "PACIÊNCIA",
+      "dado": [
+       17
+      ],
+      "mais": 20,
+      "soma": 37,
+      "seco": true
+     }
+    ]
+   },
+   "rubra": {
+    "teto": 2,
+    "fc": 1,
+    "fx": {
+     "prumo": 0,
+     "tempera": 0,
+     "remendo": 8,
+     "de": {
+      "afinada": [
+       "i1148"
+      ],
+      "remendo": [
+       "i1168"
+      ]
+     },
+     "afinada": true
+    },
+    "em": 2330
+   }
+  }
+ }
 }

@@ -1,46 +1,54 @@
 {
- "n": 118,
+ "n": 119,
  "aberto": {
-  "dia": 380,
-  "bloco": 5
+  "dia": 389,
+  "bloco": 2
  },
- "evento0": 31341,
+ "evento0": 32123,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0014] Lucinda pede que você cobre Jorano: deve 10 de prata, e ri de quem pede (prazo: Dia 383; calar vale \"dizer não\")",
+   "texto": "O martelo está em brasa: 194, Raro com 2 efeitos (o sorteio diz quais). Fecha assim?",
    "opcoes": {
-    "a": "aceitar, por 3 de prata (no Dia 380, 34% na conversa, 71% pelo medo)",
-    "b": "aceitar sem cobrar: Lucinda não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0014"
-  },
-  {
-   "n": 2,
-   "texto": "O favor a Simão. Ferord ficou devendo um (a Mão de Reparo), e Fenrir ficou devendo outro (Simão olhou o martelo dele, no Dia 256). O preço que Simão pede por cada um: uma espada Incomum, com a matéria dele, 3 blocos. Quais você paga?",
-   "opcoes": {
-    "a": "os dois, antes do martelo (6 blocos, uns 2 dias)",
-    "b": "só o de Ferord, que você já assumiu (3 blocos)"
+    "a": "fecha assim",
+    "b": "dá a Última Martelada no processo: segue Raro, com 1,7 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja"
    }
   },
   {
-   "n": 3,
-   "texto": "Como forja o martelo Raro?",
+   "n": 2,
+   "texto": "[cx0015] Sancho pede uma espada, Comum ou melhor: uma peça para acertar contas com Úrsula (prazo: Dia 391; calar vale \"diz não\")",
    "opcoes": {
-    "a": "com paciência: 98% de sair Raro, 1,2 efeito em média, 14 blocos (uns 5 dias)",
-    "b": "com paciência e capricho: 99%, 1,4 efeito em média, 19 blocos (uns 7 dias)",
-    "c": "o mais rápido: 92%, 1,1 efeito em média, 9 blocos (uns 3 dias)"
+    "a": "aceita, por 21 de prata: entrega até o Dia 405",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 405",
+    "c": "diz não"
+   },
+   "caixa": "cx0015"
+  },
+  {
+   "n": 3,
+   "texto": "Úrsula é dos Neiva, a casa de Fenrir. Você avisa que Sancho procura quem lhe faça uma espada?",
+   "opcoes": {
+    "a": "sim, avisa Úrsula",
+    "b": "não se mete"
    }
   },
   {
    "n": 4,
-   "texto": "Sobra 1 metal Raro. Faz também uma tenaz Rara, para somar mais em toda obra?",
+   "texto": "Nível 11: 1 ponto",
    "opcoes": {
-    "a": "sim, depois do martelo: compra 1 madeira Rara (148 de prata); 98% de sair Rara, 14 blocos",
-    "b": "não: guarda o metal e a prata"
+    "a": "Força (72)",
+    "b": "Vigor (80)",
+    "c": "Percepção (50)"
+   }
+  },
+  {
+   "n": 5,
+   "texto": "Simão tem a mão de Mestre. Mostra a ele o malho Raro, no exame do Temperador? (a peça serve; custa um bloco e o salário de um bloco dele; abre a oferta da classe, e aceitar é outra escolha)",
+   "opcoes": {
+    "a": "sim",
+    "b": "agora não"
    }
   }
  ],
