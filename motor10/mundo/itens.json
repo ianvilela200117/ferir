@@ -1,5 +1,5 @@
 {
- "seq": 1200,
+ "seq": 1205,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -9873,7 +9873,7 @@
    "onde": null,
    "familia": "adaga",
    "id": "i0541",
-   "uso": "arma"
+   "uso": null
   },
   "i0542": {
    "tipo": "armadura",
@@ -15842,7 +15842,8 @@
    "historia": [
     "Dia 106: Ferord forjou em Ribeira da Névoa (a soma: 77; a obra era de matéria Incomum); faltaram 3 para a Rara (80): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher",
     "Dia 107: Ferord vendeu à loja de Ribeira da Névoa, por 51 de prata",
-    "Dia 316: Veseleu comprou em Ribeira da Névoa, por 180 de prata"
+    "Dia 316: Veseleu comprou em Ribeira da Névoa, por 180 de prata",
+    "Dia 357: Veseleu matou a sós um lobo na Charneca dos Sinos"
    ],
    "dono": "veseleu",
    "onde": null,
@@ -16831,16 +16832,17 @@
     "Dia 151: Ferord forjou em Ribeira da Névoa (a soma: 74; a obra era de matéria Incomum); faltaram 6 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
     "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +15%",
     "Dia 157: Ferord deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas",
-    "Dia 157: Ferord vendeu à loja de Castro Branco, por 106 de prata"
+    "Dia 157: Ferord vendeu à loja de Castro Branco, por 106 de prata",
+    "Dia 358: Mendo comprou em Castro Branco, por 240 de prata"
    ],
-   "dono": null,
-   "onde": "castro_branco",
+   "dono": "mendo",
+   "onde": null,
    "familia": "besta",
    "feito_por": "eu",
    "dia": 151,
    "teto_efeitos": 4,
    "id": "i0858",
-   "uso": null
+   "uso": "arma"
   },
   "i0859": {
    "tipo": "arma",
@@ -17902,7 +17904,8 @@
     "Dia 171: Castro Real deu à peça o efeito: Crítico: o crítico é 20/7 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))",
     "Dia 171: Castro Real deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (o jeito do gume (dano, crítico, sangue))",
     "Dia 171: Castro Real deu à peça o efeito: Certeira: acerto: +2 (o jeito do gume (dano, crítico, sangue))",
-    "Dia 344: Gilino comprou em Castro Real, por 240 de prata"
+    "Dia 344: Gilino comprou em Castro Real, por 240 de prata",
+    "Dia 354: Gilino matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "gilino",
    "onde": null,
@@ -24678,6 +24681,127 @@
    "teto_efeitos": 2,
    "feito_por": "eulalia",
    "id": "i1200",
+   "uso": null
+  },
+  "i1201": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1201",
+   "uso": null
+  },
+  "i1202": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "critico",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 358: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)",
+    "Dia 358: o fogo deu à peça o efeito: Crítico: o crítico é 20/7 (a face alta / o mínimo do outro dado) (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1202",
+   "uso": null
+  },
+  "i1203": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1203",
+   "uso": null
+  },
+  "i1204": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1204",
+   "uso": null
+  },
+  "i1205": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 358: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1205",
    "uso": null
   }
  },

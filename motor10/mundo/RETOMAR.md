@@ -1,40 +1,47 @@
-# RETOMAR · depois do turno 105
+# RETOMAR · depois do turno 106
 
-**Agora:** Dia 353, madrugada (0h) · inverno · Ferroem em Várzea Brava · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 4) · fôlego máximo −1 · 34 de prata
+**Agora:** Dia 360, manhã (8h) · inverno · Ferroem em Várzea Brava · PV 162/162 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 8) · fôlego máximo −2 · 82 de prata
 
-**O que houve no turno 105:** Ferroem mandou recado por Tânia à família de Fenrir (Branca e Danano, em Castro Real): pediu perdão pelas mortes e por tê-los deixado na mão, e disse que a casa pode contar com ele; a resposta ainda não veio. Voltou a Várzea Brava e fez 4 dias de bancada: a mão da forja está em 127 de 150 (faltam 23, uns 8 dias). Berareu pôs a espada à vista, com o nome de Ferord. O favor de Simão e o martelo de Ferord ficam para depois do Treinado e da matéria Rara.
+**O que houve no turno 106:** Ferroem disse não a Orlando e a Aurora (−1 de fama) e aceitou a prova de Tomé (até o Dia 373). Oito dias de bancada: chegou a TREINADO na forja (150 blocos), e o jornal agora paga 6 de prata por bloco. Branca e Danano responderam ao recado: não culpam Fenrir, e a porta de Castro Real está aberta. O jogador perguntou por que os duelos vêm do nada: a pergunta 4 é a mudança da regra (REGRAS 46.1).
 
-**Respondido:** O martelo de forja de Ferord está com o corpo de Fenrir, no Brejo do Ferro, a 1 bloco de Ribeira da Névoa. Vai buscar? (12 de prata; sozinho, contra 5 ratazanas, vence 13 em 100 e morre em 52; com uma escolta boa, vence 98 e morre em 2) → depois: volta a Várzea Brava, à oficina, até Treinado (faltam 36 blocos) · Quando pagar o favor de Simão: uma mão na bigorna dele, em Vale do Corvo, sem paga? → só quando tiver a matéria Rara: paga o favor e forja o martelo Raro na grande forja, na mesma viagem
+**Respondido:** [cx0009] Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (prazo: Dia 355; calar vale "dizer não") → dizer não · [cx0010] Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (prazo: Dia 363; calar vale "recuso (o elo fecha por 91 dias, e Tomé leva a fama)") → aceito: aqui, até o Dia 373 (vencida, é o feito que a Firmada pede) · [cx0008] Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 358; calar vale "recuso (custa 1 de fama, foi diante de todos, e ela lembra)") → recuso (custa 1 de fama, foi diante de todos, e ela lembra)
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 347, noite: Ferroem manda recado por Tânia a Branca e Danano, em Castro Real: o perdão pelas mortes e pelo abandono, e a promessa de Ferroem à casa de Fenrir
-- Dia 347, a rotina: Ferroem paga a cama · Ferroem dorme (na cama)
-- Dia 348, madrugada: pedido na caixa (cx0008): Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (até o Dia 358)
-- Dia 348, a rotina: Ferroem come da própria carga · Ferroem descansa · Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
-- Dia 348, alvorada: Ferroem sai de Pedra Velha pela estrada de Pedra Velha a Várzea Brava
-- Dia 348, entardecer: Ferroem chega a Várzea Brava
-- Dia 349, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 349, tarde: Ferroem treina com malho
-- Dia 349, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
-- Dia 350, madrugada: a missão m0150 venceu no quadro, sem ninguém
-- Dia 350, madrugada: Borvin, aventureiro, a Companhia do Lobo Cinzento, morreu em Várzea da Névoa (caçando para viver)
-- Dia 350, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 350, tarde: Ferroem treina com malho
-- Dia 350, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
-- Dia 351, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 351, tarde: Ferroem treina com malho
-- Dia 351, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
-- Dia 352, madrugada: pedido na caixa (cx0009): Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (até o Dia 355)
-- Dia 352, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
-- Dia 352, tarde: Ferroem treina com malho
-- Dia 352, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
-- Dia 353, madrugada: pedido na caixa (cx0010): Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (até o Dia 363)
+- Dia 353, madrugada: o pedido cx0009 (Orlando): dizer não
+- Dia 353, madrugada: o pedido cx0010 (Tomé: a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2): aceito: aqui, até o Dia 373 (vencida, é o feito que a Firmada pede)
+- Dia 353, madrugada: o pedido cx0008 (Aurora: um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre): recuso (custa 1 de fama, foi diante de todos, e ela lembra)
+- Dia 353, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 353, tarde: Ferroem treina com malho
+- Dia 353, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 354, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 354, tarde: Ferroem treina com malho
+- Dia 354, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 355, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 355, tarde: Ferroem treina com malho
+- Dia 355, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 356, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 356, tarde: Ferroem treina com malho
+- Dia 356, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 357, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 357, tarde: Ferroem treina com malho
+- Dia 357, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 358, madrugada: pedido na caixa (cx0011): Terelão pede companhia na estrada até Pedra Verde: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (até o Dia 361)
+- Dia 358, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 358, tarde: Ferroem treina com malho
+- Dia 358, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 359, madrugada a manhã: Ferroem serve na bancada da oficina (aprendiz) (× 3)
+- Dia 359, tarde: Ferroem treina com malho
+- Dia 359, a rotina: Ferroem come na casa de Eulália, sem pagar · Ferroem tem cama na casa de Eulália, sem pagar · Ferroem dorme (na cama) (× 2)
+- Dia 360, madrugada: a missão m0161 venceu no quadro, sem ninguém
+- Dia 360, madrugada a alvorada: Ferroem serve na bancada da oficina (aprendiz) (× 2)
+- Dia 360, manhã: Ferroem chega a Treinado em forja
+- Dia 360, manhã: Chega a Várzea Brava a resposta de Branca e Danano: não culpam Fenrir, e a porta de Castro Real está aberta a Ferroem
 
 ## PERGUNTAS ABERTAS
-1. [cx0009] Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (prazo: Dia 355; calar vale "dizer não")  **a)** aceitar, por 20 de prata (contra uma, de dia, só atacando e indo atrás do sangue, você a derruba em 91 de 100 e morre em 1) · **b)** aceitar sem cobrar: Orlando não esquece · **c)** dizer não
-2. [cx0010] Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (prazo: Dia 363; calar vale "recuso (o elo fecha por 91 dias, e Tomé leva a fama)")  **a)** aceito: aqui, até o Dia 373 (vencida, é o feito que a Firmada pede) · **b)** recuso (o elo fecha por 91 dias, e Tomé leva a fama)
-3. [cx0008] Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 358; calar vale "recuso (custa 1 de fama, foi diante de todos, e ela lembra)")  **a)** aceito, só pela fama · **b)** recuso (custa 1 de fama, foi diante de todos, e ela lembra)
+1. [cx0011] Terelão pede companhia na estrada até Pedra Verde: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 361; calar vale "dizer não")  **a)** aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes) · **b)** aceitar sem cobrar: Terelão não esquece · **c)** dizer não
+2. A mão é de Treinado. Forja já o martelo de forja Raro, com os 2 de metal e a madeira Incomuns que você leva?  **a)** agora, com paciência e capricho na matéria: Rara 68%, 7 blocos (uns 3 dias), perde 0%; se não sair Rara, sai Incomum · **b)** espera a matéria Rara e a grande forja de Simão: aqui a conta com ela dá 97%, mas o metal custa perto de 270 cada (são 2) e a madeira perto de 120; você tem 82 de prata
+3. Quando faz a prova contra Tomé (até o Dia 373; um dado só)?  **a)** depois do martelo: se ele sair Raro, a chance vai a 63%; se não, fica em 55% · **b)** amanhã cedo, descansado: 55%
+4. REGRA DO JOGO: os desafios de duelo chegam sem motivo (o motor sorteia alguém de força parecida a cada 2 ou 3 semanas). Muda?  **a)** só desafia quem tem motivo: rixa, inveja da sua fama, rival de ofício ou de classe, desafeto; e o pedido diz o porquê · **b)** fica como está · **c)** desliga: ninguém desafia, só você, se quiser
 
 ## SÓ O MESTRE
-- (à mesa) UM PEDIDO DE CONFIANÇA. Eulália confia em você e pede: guardar um segredo que lhe confia e trazê-lo de volta na hora certa (até o Dia 440; paga 25 de prata)
-- O recado a Branca e Danano (Castro Real) saiu de Pedra Velha no Dia 348, por Tânia; a resposta ainda não chegou: pode chegar do Dia 355 em diante. A letra 'b' da prova de Tomé: com a mão de Treinado (faltam 23 blocos, uns 8 dias) a chance vai de 39% para 47%; a prova pode esperar até o Dia 373.
+- o Mestre consertou a pergunta 6 antes da resposta do jogador; a redação de antes: Quando faz a prova contra Tomé (até o Dia 373; um dado só)?  a) depois do martelo: com uma peça Rara feita por você, a chance sobe; sem ela, fica em 55% · b) amanhã cedo, descansado: 55%

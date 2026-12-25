@@ -1,40 +1,47 @@
 {
- "n": 106,
+ "n": 107,
  "aberto": {
-  "dia": 353,
-  "bloco": 0
+  "dia": 360,
+  "bloco": 2
  },
- "evento0": 28752,
+ "evento0": 29386,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0009] Orlando pede que você mate 2 corças na Charneca dos Sinos: a horta amanhece comida (prazo: Dia 355; calar vale \"dizer não\")",
+   "texto": "[cx0011] Terelão pede companhia na estrada até Pedra Verde: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 361; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "aceitar, por 20 de prata (contra uma, de dia, só atacando e indo atrás do sangue, você a derruba em 91 de 100 e morre em 1)",
-    "b": "aceitar sem cobrar: Orlando não esquece",
+    "a": "aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes)",
+    "b": "aceitar sem cobrar: Terelão não esquece",
     "c": "dizer não"
    },
-   "caixa": "cx0009"
+   "caixa": "cx0011"
   },
   {
    "n": 2,
-   "texto": "[cx0010] Tomé pede a prova do caminho do Malhador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; Tomé dá partido de 2 (prazo: Dia 363; calar vale \"recuso (o elo fecha por 91 dias, e Tomé leva a fama)\")",
+   "texto": "A mão é de Treinado. Forja já o martelo de forja Raro, com os 2 de metal e a madeira Incomuns que você leva?",
    "opcoes": {
-    "a": "aceito: aqui, até o Dia 373 (vencida, é o feito que a Firmada pede)",
-    "b": "recuso (o elo fecha por 91 dias, e Tomé leva a fama)"
-   },
-   "caixa": "cx0010"
+    "a": "agora, com paciência e capricho na matéria: Rara 68%, 7 blocos (uns 3 dias), perde 0%; se não sair Rara, sai Incomum",
+    "b": "espera a matéria Rara e a grande forja de Simão: aqui a conta com ela dá 97%, mas o metal custa perto de 270 cada (são 2) e a madeira perto de 120; você tem 82 de prata"
+   }
   },
   {
    "n": 3,
-   "texto": "[cx0008] Aurora pede um duelo a primeiro sangue em Pedra Velha, diante de todos: acaba na metade do PV, e ninguém morre (prazo: Dia 358; calar vale \"recuso (custa 1 de fama, foi diante de todos, e ela lembra)\")",
+   "texto": "Quando faz a prova contra Tomé (até o Dia 373; um dado só)?",
    "opcoes": {
-    "a": "aceito, só pela fama",
-    "b": "recuso (custa 1 de fama, foi diante de todos, e ela lembra)"
-   },
-   "caixa": "cx0008"
+    "a": "depois do martelo: se ele sair Raro, a chance vai a 63%; se não, fica em 55%",
+    "b": "amanhã cedo, descansado: 55%"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "REGRA DO JOGO: os desafios de duelo chegam sem motivo (o motor sorteia alguém de força parecida a cada 2 ou 3 semanas). Muda?",
+   "opcoes": {
+    "a": "só desafia quem tem motivo: rixa, inveja da sua fama, rival de ofício ou de classe, desafeto; e o pedido diz o porquê",
+    "b": "fica como está",
+    "c": "desliga: ninguém desafia, só você, se quiser"
+   }
   }
  ],
  "respondidas": [],
