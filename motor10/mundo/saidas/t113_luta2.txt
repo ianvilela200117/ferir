@@ -1,0 +1,26 @@
+— RODADA 1 —
+  Ferroem avança (2 casas)
+  Ferroem faz o Giro do Malho (1 de fôlego): ratazana 1, ratazana 2, ratazana 3
+  Ferroem golpeia ratazana 1 (o Giro do Malho): 23,5 contra 30,5, erra
+  Ferroem golpeia ratazana 2 (o Giro do Malho): 36,5 contra 30,5, patas da frente: 543 (0/42)
+    ☠ ratazana 2 MORRE
+  Ferroem golpeia ratazana 3 (o Giro do Malho): 35,5 contra 30,5, patas de trás: 135 (0/42)
+    ☠ ratazana 3 MORRE
+    ratazana 1 FOGE (o golpe terrível: 7 contra 24)
+  Ferroem golpeia ratazana 1 (pelas costas): 41,5 contra 30,5, tronco: 90 (0/42)
+    ☠ ratazana 1 MORRE
+
+RODADA 1 · chuva
+A CASA:
+  Ferroem                de pé    PV  162/162  fôlego 11/15 casa   2 · Mana 12/12 · vai fazer o Giro do Malho (sempre) · única: o Rebite, FUNDO (`fazer rebite`)
+O OUTRO LADO:
+  ratazana 1             MORREU   PV    0/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 2             MORREU   PV    0/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             MORREU   PV    0/42   fôlego  9/9  casa   3 · bicho pequeno
+
+FIM: a casa fica com o campo, em 1 rodada · morreram: ratazana 1, ratazana 2, ratazana 3
+A LUTA VOLTOU AO ESTADO:
+  Ferroem: PV 162
+  sem experiência: era pouco para o nível 10 (conta o inimigo que tem dois terços dele para cima)
+Despojo: 3 de comida, 3 de couro Comum.
+`viagem.py segue` continua o caminho.

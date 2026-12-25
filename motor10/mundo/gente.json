@@ -30348,7 +30348,7 @@
  },
  "eu_3": {
   "nome": "Ferroem",
-  "lugar": "ribeira_da_nevoa",
+  "lugar": "castro_branco",
   "grau_oficio": "aprendiz",
   "nivel": 10,
   "atributos": {
@@ -30381,7 +30381,7 @@
   "corpo": {
    "fome": 2,
    "sono": 4,
-   "cansaco": 3
+   "cansaco": 5
   },
   "pv": 162,
   "feridas": [],
@@ -30463,13 +30463,14 @@
    "vistos": {
     "obras": 12,
     "vendas": 5,
-    "viagens": 14,
+    "viagens": 15,
     "colheitas": 1,
     "bencaos": 1,
     "servicos": 1,
-    "saidas_ermo": 1
+    "saidas_ermo": 1,
+    "lutas": 1
    },
-   "vistos_ev": 30274,
+   "vistos_ev": 30286,
    "encomendas": {
     "L": [
      {
@@ -30548,32 +30549,15 @@
    "tempera_certa": 324,
    "malho": null,
    "xp_dia": [
-    369,
-    20
+    370,
+    10
    ],
    "desperta": {
     "pecas": 2,
     "graus": 1,
     "obra3": 1
    },
-   "viagem": {
-    "estrada": "estrada_ribeira_da_nevoa_castro_branco",
-    "sai": "ribeira_da_nevoa",
-    "para": "castro_branco",
-    "feitos": 3,
-    "longe": 3,
-    "com": [],
-    "fase": "encontro",
-    "desde": 2215,
-    "encontro": {
-     "tipo": "bicho",
-     "especie": "ratazana",
-     "n": 3,
-     "viu": "nós",
-     "ermo": "grutas_do_vento",
-     "escuro": false
-    }
-   },
+   "viagem": null,
    "ermo_dia": 370,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -30581,11 +30565,13 @@
     "estrada_pedra_velha_varzea_brava",
     "estrada_pedra_verde_ponte_da_cruz",
     "estrada_ponte_da_cruz_ermida_verde",
+    "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_pedra_velha",
     "estrada_varzea_brava_ponte_da_cruz",
     "estrada_varzea_brava_souto_negro"
    ],
    "conheceu": [
+    "castro_branco",
     "castro_do_sal",
     "ermida_verde",
     "pedra_velha",
@@ -30672,13 +30658,22 @@
     ],
     "primas": 0,
     "total": 1
+   },
+   "luta_dia": 370,
+   "classe_feito": {
+    "chave": "malhador",
+    "dureza": 1,
+    "noticia": false,
+    "dia": 370,
+    "o_que": "a luta vencida"
    }
   },
   "carga": {
    "madeira:0": 1,
    "cura:0": 2,
    "madeira:2": 1,
-   "comida": 10
+   "comida": 13,
+   "couro:0": 3
   },
   "jogador": true,
   "povo": "anão",
@@ -30717,7 +30712,7 @@
    },
    "giro_malho": {
     "grau": 1,
-    "marcas": 10,
+    "marcas": 11,
     "origem": "mestre",
     "desde": 310,
     "dia_grau": null,
@@ -30767,8 +30762,8 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 144,
-   "Vigor": 190,
+   "Força": 145,
+   "Vigor": 191,
    "Percepção": 37,
    "Carisma": 14,
    "Astúcia": 14,
@@ -30776,10 +30771,10 @@
    "Sabedoria": 63,
    "Sorte": 10,
    "Inteligência": 20,
-   "Vontade": 22,
+   "Vontade": 23,
    "Empatia": 10
   },
-  "experiencia": 10,
+  "experiencia": 20,
   "fama": 12,
   "tradicao": "fé",
   "voto": {

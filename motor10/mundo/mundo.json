@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 19,
   "missao": 182,
-  "noticia": 356,
+  "noticia": 357,
   "caixa": 12
  },
  "frentes": {
@@ -13316,6 +13316,22 @@
     "pinhal_do_ferro": [
      370,
      3
+    ]
+   },
+   "janela": false
+  },
+  "n00357": {
+   "dia": 370,
+   "onde": "ribeira_da_nevoa",
+   "texto": "Ferroem venceu bichos na estrada de Ribeira da Névoa a Castro Branco",
+   "peso": 1,
+   "tags": [
+    "estrada"
+   ],
+   "chegou": {
+    "ribeira_da_nevoa": [
+     370,
+     0
     ]
    },
    "janela": false
