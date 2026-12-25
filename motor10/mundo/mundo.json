@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 182,
-  "noticia": 358,
+  "missao": 186,
+  "noticia": 362,
   "caixa": 13
  },
  "frentes": {
@@ -5777,7 +5777,7 @@
    "onde": "varzea_brava",
    "prazo": 374,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 360,
    "perto": true,
@@ -5815,7 +5815,7 @@
    "onde": "castro_branco",
    "prazo": 371,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 363,
    "perto": true,
@@ -5834,7 +5834,7 @@
    "onde": "ribeira_da_nevoa",
    "prazo": 374,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 364,
    "perto": true,
@@ -5856,7 +5856,7 @@
    "onde": "castro_real",
    "prazo": 374,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 364,
    "perto": true,
@@ -5963,237 +5963,83 @@
    "ermo": "charneca_dos_sinos",
    "porque": "é para um chá que não pode esperar",
    "colhe": true
+  },
+  "m0183": {
+   "de": "orlando",
+   "onde": "varzea_brava",
+   "tipo": "limpar",
+   "alvo": "toca_do_sal",
+   "n": 1,
+   "paga": 75,
+   "prazo": 397,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 372,
+   "cat": 1
+  },
+  "m0184": {
+   "onde": "castro_branco",
+   "prazo": 383,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 372,
+   "perto": true,
+   "para": "eu_3",
+   "de": "droggash",
+   "com": "irene",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "um sino sem badalo",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "Irene tem o sino, e o badalo ficou lá"
+  },
+  "m0185": {
+   "onde": "castro_real",
+   "prazo": 387,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 375,
+   "perto": true,
+   "para": "eu_3",
+   "de": "castro_real",
+   "tipo": "entrega",
+   "alvo": "erva:0",
+   "n": 2,
+   "paga": 10,
+   "cat": 0,
+   "ermo": "hortas_velhas_de_castro_real",
+   "porque": "há febre na rua de baixo, e o pote está vazio",
+   "colhe": true
+  },
+  "m0186": {
+   "onde": "ribeira_da_nevoa",
+   "prazo": 383,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 375,
+   "perto": true,
+   "para": "eu_3",
+   "de": "rosarado",
+   "tipo": "caça",
+   "alvo": "javali",
+   "n": 1,
+   "paga": 14,
+   "cat": 0,
+   "ermo": "brejo_do_ferro",
+   "porque": "revira a roça",
+   "briga": [
+    1.0,
+    0.0
+   ]
   }
  },
  "noticias": {
-  "n00258": {
-   "dia": 281,
-   "onde": "vale_do_corvo",
-   "texto": "Isabel conta da história: no ano 857, morre Vicente (de uma flecha na estrada); Beatriz assume a casa dos Astolan.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     281,
-     0
-    ],
-    "varzea_da_nevoa": [
-     282,
-     1
-    ],
-    "coval_do_vento": [
-     283,
-     2
-    ],
-    "penha_das_rosas": [
-     283,
-     2
-    ],
-    "castro_real": [
-     283,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     284,
-     3
-    ],
-    "castro_branco": [
-     284,
-     3
-    ],
-    "pedra_velha": [
-     285,
-     4
-    ],
-    "castro_do_sal": [
-     285,
-     4
-    ],
-    "souto_negro": [
-     286,
-     5
-    ],
-    "varzea_brava": [
-     286,
-     5
-    ],
-    "pedra_verde": [
-     286,
-     5
-    ],
-    "ponte_da_cruz": [
-     287,
-     6
-    ],
-    "ribeira_do_lobo": [
-     287,
-     6
-    ],
-    "ermida_verde": [
-     288,
-     7
-    ],
-    "pinhal_do_ferro": [
-     288,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00259": {
-   "dia": 281,
-   "onde": "pedra_verde",
-   "texto": "Celinia conta da história: no ano 888, o inverno da fome em Coval do Vento: o povo come a semente.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_verde": [
-     281,
-     0
-    ],
-    "ponte_da_cruz": [
-     282,
-     1
-    ],
-    "ribeira_do_lobo": [
-     282,
-     1
-    ],
-    "varzea_brava": [
-     282,
-     1
-    ],
-    "castro_do_sal": [
-     282,
-     1
-    ],
-    "ermida_verde": [
-     283,
-     2
-    ],
-    "souto_negro": [
-     283,
-     2
-    ],
-    "pinhal_do_ferro": [
-     283,
-     2
-    ],
-    "pedra_velha": [
-     283,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     283,
-     2
-    ],
-    "castro_branco": [
-     284,
-     3
-    ],
-    "castro_real": [
-     284,
-     3
-    ],
-    "varzea_da_nevoa": [
-     285,
-     4
-    ],
-    "coval_do_vento": [
-     285,
-     4
-    ],
-    "vale_do_corvo": [
-     286,
-     5
-    ],
-    "penha_das_rosas": [
-     286,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00260": {
-   "dia": 281,
-   "onde": "ponte_da_cruz",
-   "texto": "Gilelina conta da história: no ano 644, morre Dimas (de peste); Gilão assume a casa dos Valedel.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "ponte_da_cruz": [
-     281,
-     0
-    ],
-    "ermida_verde": [
-     282,
-     1
-    ],
-    "pedra_verde": [
-     282,
-     1
-    ],
-    "varzea_brava": [
-     282,
-     1
-    ],
-    "souto_negro": [
-     282,
-     1
-    ],
-    "ribeira_do_lobo": [
-     283,
-     2
-    ],
-    "castro_do_sal": [
-     283,
-     2
-    ],
-    "pedra_velha": [
-     283,
-     2
-    ],
-    "pinhal_do_ferro": [
-     284,
-     3
-    ],
-    "ribeira_da_nevoa": [
-     284,
-     3
-    ],
-    "castro_branco": [
-     285,
-     4
-    ],
-    "castro_real": [
-     285,
-     4
-    ],
-    "varzea_da_nevoa": [
-     286,
-     5
-    ],
-    "coval_do_vento": [
-     286,
-     5
-    ],
-    "vale_do_corvo": [
-     287,
-     6
-    ],
-    "penha_das_rosas": [
-     287,
-     6
-    ]
-   },
-   "janela": false
-  },
   "n00261": {
    "dia": 288,
    "onde": "vale_do_corvo",
@@ -13187,6 +13033,14 @@
     "coval_do_vento": [
      371,
      6
+    ],
+    "vale_do_corvo": [
+     372,
+     7
+    ],
+    "penha_das_rosas": [
+     372,
+     7
     ]
    },
    "janela": false
@@ -13372,6 +13226,50 @@
     "castro_do_sal": [
      371,
      1
+    ],
+    "souto_negro": [
+     372,
+     2
+    ],
+    "varzea_brava": [
+     372,
+     2
+    ],
+    "varzea_da_nevoa": [
+     372,
+     2
+    ],
+    "coval_do_vento": [
+     372,
+     2
+    ],
+    "pedra_verde": [
+     372,
+     2
+    ],
+    "ponte_da_cruz": [
+     373,
+     3
+    ],
+    "vale_do_corvo": [
+     373,
+     3
+    ],
+    "penha_das_rosas": [
+     373,
+     3
+    ],
+    "ribeira_do_lobo": [
+     373,
+     3
+    ],
+    "ermida_verde": [
+     374,
+     4
+    ],
+    "pinhal_do_ferro": [
+     374,
+     4
     ]
    },
    "janela": false
@@ -13452,18 +13350,210 @@
     ]
    },
    "janela": true
+  },
+  "n00359": {
+   "dia": 372,
+   "onde": "castro_real",
+   "texto": "Boskul conta da história: no ano 803, morre Celora (num desabamento); Sílvia assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_real": [
+     372,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     373,
+     1
+    ],
+    "castro_branco": [
+     373,
+     1
+    ],
+    "varzea_da_nevoa": [
+     373,
+     1
+    ],
+    "coval_do_vento": [
+     373,
+     1
+    ],
+    "pedra_velha": [
+     374,
+     2
+    ],
+    "castro_do_sal": [
+     374,
+     2
+    ],
+    "vale_do_corvo": [
+     374,
+     2
+    ],
+    "penha_das_rosas": [
+     374,
+     2
+    ],
+    "souto_negro": [
+     375,
+     3
+    ],
+    "varzea_brava": [
+     375,
+     3
+    ],
+    "pedra_verde": [
+     375,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00360": {
+   "dia": 372,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 706, morre Ermelinda (num duelo); Tomé assume a casa dos Valedel.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     372,
+     0
+    ],
+    "ponte_da_cruz": [
+     373,
+     1
+    ],
+    "pedra_velha": [
+     373,
+     1
+    ],
+    "souto_negro": [
+     373,
+     1
+    ],
+    "pedra_verde": [
+     373,
+     1
+    ],
+    "ermida_verde": [
+     374,
+     2
+    ],
+    "castro_do_sal": [
+     374,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     374,
+     2
+    ],
+    "ribeira_do_lobo": [
+     374,
+     2
+    ],
+    "castro_branco": [
+     375,
+     3
+    ],
+    "castro_real": [
+     375,
+     3
+    ],
+    "pinhal_do_ferro": [
+     375,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00361": {
+   "dia": 372,
+   "onde": "castro_branco",
+   "texto": "Selelina conta da história: no ano 961, morre Hilda (num duelo); Alino assume a casa dos Astasal.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_branco": [
+     372,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     373,
+     1
+    ],
+    "castro_real": [
+     373,
+     1
+    ],
+    "pedra_velha": [
+     374,
+     2
+    ],
+    "castro_do_sal": [
+     374,
+     2
+    ],
+    "varzea_da_nevoa": [
+     374,
+     2
+    ],
+    "coval_do_vento": [
+     374,
+     2
+    ],
+    "souto_negro": [
+     375,
+     3
+    ],
+    "varzea_brava": [
+     375,
+     3
+    ],
+    "pedra_verde": [
+     375,
+     3
+    ],
+    "vale_do_corvo": [
+     375,
+     3
+    ],
+    "penha_das_rosas": [
+     375,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00362": {
+   "dia": 375,
+   "onde": "castro_branco",
+   "texto": "Ferroem guardou a casa de Louania, e o que veio de noite não voltou",
+   "peso": 1,
+   "tags": [
+    "porta"
+   ],
+   "chegou": {
+    "castro_branco": [
+     375,
+     0
+    ]
+   },
+   "janela": false
   }
  },
  "ranking": {
-  "semana": 53,
+  "semana": 54,
   "lista": [
    [
-    "drastum",
-    388
-   ],
-   [
     "nynena",
-    345
+    346
    ],
    [
     "ernesto",
@@ -13496,10 +13586,14 @@
    [
     "raul",
     43
+   ],
+   [
+    "vesanado",
+    43
    ]
   ],
-  "lider": "drastum",
-  "trocas": 0
+  "lider": "nynena",
+  "trocas": 1
  },
  "janela": [
   {
@@ -13802,12 +13896,13 @@
   },
   "boato": {
    "eu": "eu_3",
-   "dia": 346,
-   "k": "nome_praca",
-   "onde": "varzea_brava",
+   "dia": 375,
+   "k": "ferro_nao_matou",
+   "onde": "castro_branco",
    "ditos": {
     "maos_puxam": 318,
-    "nome_praca": 346
+    "nome_praca": 346,
+    "ferro_nao_matou": 375
    }
   },
   "lamina": {
@@ -14066,8 +14161,7 @@
     "veseleu": 1,
     "dora": 1,
     "taskar": 1,
-    "ernesto": 1,
-    "drastum": 1
+    "ernesto": 1
    },
    "lider": "veseleu",
    "desde": 183
@@ -14087,23 +14181,22 @@
     "ernesto": 4,
     "aerion": 4,
     "mushag": 3,
-    "drastum": 9,
     "nynena": 13,
-    "eu_3": 8
+    "eu_3": 9
    },
    "lider": "nynena",
    "desde": 365
   },
   "ranking": {
    "valores": {
-    "drastum": 10,
-    "nynena": 9,
-    "ernesto": 8,
-    "aerion": 7,
-    "aemine": 6,
-    "mushag": 5,
-    "lesoril": 4,
-    "tarvok": 3
+    "nynena": 10,
+    "ernesto": 9,
+    "aerion": 8,
+    "aemine": 7,
+    "mushag": 6,
+    "lesoril": 5,
+    "tarvok": 4,
+    "norado": 3
    },
    "lider": "drastum",
    "desde": 183
@@ -14866,7 +14959,7 @@
    "padrao": "c",
    "motivo": "dá para fazer até o Dia 378",
    "desde": 371,
-   "fim": null
+   "fim": "a"
   }
  }
 }

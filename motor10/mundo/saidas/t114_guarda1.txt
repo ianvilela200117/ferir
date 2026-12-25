@@ -1,0 +1,23 @@
+Passa a noite, e 3 ratazanas entram no quintal de Louania. A LUTA ABRE.
+RODADA 0 · tempo limpo
+A CASA:
+  Ferroem                de pé    PV  162/162  fôlego 16/16 casa   0 · Mana 12/12 · única: o Rebite, FUNDO (`fazer rebite`)
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+AVISOS: o céu: o chão vira lama da 2ª rodada em diante
+PAROU PORQUE: a luta vai começar
+O QUE ELES VÃO FAZER (se nada mudar): ratazana 1, 2 e 3 vêm e batem em Ferroem
+(tira e leva: a média de uma rodada, a sua vez e a deles, sem o que eles ainda não mostraram)
+ORDENS DE AGORA, Ferroem (escreva `Ferroem: ORDEM`; sem ordem nova, ataca; a Arte sai uma vez, e com `sempre` no fim segue):
+  `fazer giro do malho` Giro do Malho: tira uns 85, leva uns 35; um a menos: 10 em 10 · bate em até 3 colados, e empurra quem ele fere (longe: ele chega e faz) · 3 de fôlego, dá para 5
+  `fazer guarda fechada` Guarda Fechada: tira uns 30, leva uns 40; um a menos: 6 em 10; deixa um aberto: 7 em 10 · +5 na Defesa; quem errar de perto se abre (Hora Certa); dura um turno e dá 1 de fôlego · as ações do turno
+  `atacar ratazana 1 agressiva` com tudo: tira uns 80, leva uns 40; um a menos: 9 em 10 · acerta mais, defende menos (até trocar)
+  `atacar ratazana 1`: tira uns 70, leva uns 40; um a menos: 9 em 10 · vai até ele e bate
+  `fazer pancada no elmo em ratazana 1` Pancada no Elmo: a mesma conta de cima · fere menos, e vai deixando tonto até ele perder o turno (longe: ele chega e faz) · 3 de fôlego, dá para 5
+  `fazer tranco em ratazana 1` Tranco de Luta: a mesma conta de cima · o golpe que acerta tira o turno do inimigo · resta 1 nesta luta
+  `atacar ratazana 1 bigorna` Guarda de Bigorna: tira uns 65, leva uns 40; um a menos: 9 em 10 · a postura firme: mais Defesa, menos acerto · dura até outra postura
+  `segurar`: tira uns 60, leva uns 40; um a menos: 8 em 10 · fica onde está e bate em quem chegar
+  também: `fazer rebite em ratazana 1` · `recuar` · `fugir` (15%) · `fugir largando a carga` (32%)
+Siga com `ato.py luta roda lutas/porta_eu_3_d375b0_luta.json "Ferroem: atacar"`.

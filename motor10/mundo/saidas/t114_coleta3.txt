@@ -1,0 +1,13 @@
+Ferroem sai para tirar metal Raro nas Grutas do Vento, com Inês (quem tira é Inês): 1 bloco de ida, 4 de coleta, 1 de volta.
+#6 Inês, tirar metal Raro nas Grutas do Vento: 17 e 15, 3d6 (2+6+3), +9 de Força, +5 = 57 contra 53: PASSA
+  Inês tirou 1 de metal Raro: fica com Ferroem.
+#7 Inês, tirar metal Raro nas Grutas do Vento: 18 e 1, 3d6 (3+5+2), +9 de Força, +5 = 43 contra 55: FALHA
+  Não rendeu nada.
+#8 Inês, tirar metal Raro nas Grutas do Vento: 2 e 9, 3d6 (6+3+6), +9 de Força, +5 = 40 contra 55: FALHA
+  Não rendeu nada.
+#9 Inês, tirar metal Raro nas Grutas do Vento: 14 e 20+3, 3d6 (6+5+6), +9 de Força, +5 = 68 contra 55: PASSA
+  Inês tirou 1 de metal Raro: fica com Ferroem.
+Ferroem volta (1 bloco) e chega em Castro Branco. Carrega: 1 de madeira Comum, 2 de poção de cura Comum, 1 de madeira Rara, 10 de comida, 3 de couro Comum, 3 de metal Raro.
+No caminho: Ferroem está com sono.
+A Marcha Longa de Inês: o caminho pesou menos (−2 de cansaço em Inês e Ferroem)
+Dia 374, alvorada (4h) · primavera · PV 162/162 · sem fome (fome 3) · com sono (sono 6) · com forças (cansaço 8) · pena −2 em todo teste · fôlego máximo −2 · 157 de prata · céu: limpo, chove de manhã

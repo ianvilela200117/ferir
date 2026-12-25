@@ -1,0 +1,37 @@
+  Ferroem faz o Giro do Malho (1 de fôlego): ratazana 1
+  Ferroem golpeia ratazana 1 (o Giro do Malho): 21,5 contra 30,5, erra
+  Ferroem golpeia ratazana 1: 30,5 contra 30,5, tronco: 744 (0/42)
+    ☠ ratazana 1 MORRE
+  ratazana 2 avança (2 casas)
+  ratazana 2 golpeia Ferroem: 13,5 contra 32,5, erra
+  ratazana 2 golpeia Ferroem: 24,5 contra 32,5, aparado
+  ratazana 3 avança (2 casas)
+  ratazana 3 golpeia Ferroem: 31,5 contra 29,5, pernas: 6 (94/162)
+  ratazana 3 golpeia Ferroem: 43,5 contra 29,5, tronco: 6 (88/162)
+  o chão pisado vira lama: daqui em diante cada ação de andar leva 1 casa
+— RODADA 2 —
+  ratazana 3 golpeia Ferroem: 29,5 contra 35,5, aparado
+  ratazana 3 golpeia Ferroem: 20,5 contra 35,5, erra
+  Ferroem faz o Giro do Malho (1 de fôlego): ratazana 2, ratazana 3
+  Ferroem golpeia ratazana 2 (o Giro do Malho): 46,5 contra 30,5, patas da frente: 317 (0/42)
+    ☠ ratazana 2 MORRE
+    ratazana 3 FOGE (metade dos seus caiu: 25 contra 26)
+  Ferroem golpeia ratazana 3 (pelas costas): 37,5 contra 30,5, tronco: 181 (0/42)
+    ☠ ratazana 3 MORRE
+
+RODADA 2 · lama
+A CASA:
+  Ferroem                de pé    PV   88/162  fôlego  9/16 casa   0 · feridas: braços · Mana 12/12 · vai fazer o Giro do Malho (sempre) · única: o Rebite, FUNDO (`fazer rebite`)
+O OUTRO LADO:
+  ratazana 1             MORREU   PV    0/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 2             MORREU   PV    0/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 3             MORREU   PV    0/42   fôlego  4/9  casa   1 · bicho pequeno
+
+FIM: a casa fica com o campo, em 2 rodadas · morreram: ratazana 1, ratazana 2, ratazana 3 · feridas: Ferroem (braços)
+A LUTA VOLTOU AO ESTADO:
+  Ferroem: PV 88, 1 ferida nova
+  sem experiência: era pouco para o nível 10 (conta o inimigo que tem dois terços dele para cima)
+  Ferroem guardou a casa de Louania, e o que veio de noite não voltou.
+  De Louania: 8 de metal Comum, fama +1, +10 de experiência (30 de 100).
+  A carcaça é sua: 3 de comida, 3 de couro Comum.
+Dia 375, madrugada (0h) · primavera · PV 88/162 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 157 de prata · céu: limpo, o chão em lama, seca de manhã

@@ -1,0 +1,13 @@
+Ferroem sai para tirar metal Raro nas Grutas do Vento, com Inês (quem tira é Inês): 1 bloco de ida, 4 de coleta, 1 de volta.
+#1 Inês, tirar metal Raro nas Grutas do Vento: 12 e 5, 3d6 (6+6+4), +9 de Força, +5 = 47 contra 52: FALHA
+  Não rendeu nada.
+#2 Inês, tirar metal Raro nas Grutas do Vento: 16 e 16, 3d6 (4+4+1), +9 de Força, +5 = 55 contra 52: PASSA
+  Inês tirou 1 de metal Raro: fica com Ferroem.
+#3 Inês, tirar metal Raro nas Grutas do Vento: 5 e 1, 3d6 (2+5+6), +9 de Força, +5 = 33 contra 53: FALHA
+  Não rendeu nada.
+APARECEM, E VIRAM VOCÊ: 6 ratazanas. Está ESCURO: a luta terá −4 no golpe (−2 para quem vê no escuro) e −8 no tiro (também para quem vê no escuro).
+RATAZANA · grau F (Comum): presa: sozinha quase nunca derruba um homem armado, mas o golpe de sorte abre ferida · pequena (difícil de acertar: +2 na Defesa; 2 batem nela de perto na mesma rodada; cabem dois numa vaga de corredor) · são 6. O corpo: dente de categoria Comum; pelo Comum, que vale como couro. Traços: Matilha: o golpe que fere um alvo em que outro da matilha já bateu nesta rodada o derruba; com outro da matilha de pé, +4 na coragem. Por ser pequena, não derruba nem agarra gente: só quem é do tamanho dela. EM BANDO, o grau F é o de uma só: 6 juntas valem grau D para quem está sozinho (perigo de morte para um homem armado, mesmo com peças Incomuns). Até 4 batem em você de perto na mesma rodada, e cada um que já bateu tira 3 da sua Defesa para o próximo (até −9); num corredor de um, só 2 chegam de cada vez. Sabe-se: sozinha não é nada; em bando perdem o medo, e cabem duas onde cabe um homem. Ferida, testa a coragem (−2) e pode fugir; encurralada, luta até o fim. A sua arma (Raro) no pelo dela (Comum): o golpe vale nove vezes. O golpe dela (Comum) na sua armadura (Comum): passa inteiro.
+A CONTA, com o corpo de agora e só atacando: de cada 100 lutas como esta, vocês vencem 94 e você morre em 5 (alguém dos seus, em 10).
+ESCOLHA: `caca.py atacar` (a luta começa perto; ninguém é surpreendido) · `caca.py deixar` (fica onde está: eles podem investir, e aí a luta é a mesma) · `caca.py fugir` (larga a caçada; se eles vierem atrás, a sua Agilidade, 2d20 + −3, contra 29, 15% de escapar: se eles alcançarem você, a luta começa colado e você perde o primeiro turno)
+A Marcha Longa de Inês: o caminho pesou menos (−1 de cansaço em Inês e Ferroem)
+Dia 372, madrugada (0h) · primavera · PV 162/162 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 157 de prata

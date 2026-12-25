@@ -1,0 +1,24 @@
+— RODADA 1 —
+  ratazana 1 avança (2 casas)
+  ratazana 1 golpeia Ferroem: 33,5 contra 35,5, aparado
+  ratazana 1 golpeia Ferroem: 38,5 contra 35,5, CRÍTICO, braços: 62 (100/162)
+    FERIDA em Ferroem, braços: −2 no acerto
+
+RODADA 1 · tempo limpo
+A CASA:
+  Ferroem                de pé    PV  100/162  fôlego 16/16 casa   0 · feridas: braços · Mana 12/12 · vai fazer o Giro do Malho (sempre) · única: o Rebite, FUNDO (`fazer rebite`)
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+PAROU PORQUE: Ferroem levou uma ferida (braços)
+O QUE ELES VÃO FAZER (se nada mudar): ratazana 1 bate em Ferroem · ratazana 2 e 3 vêm e batem em Ferroem
+ORDENS DE AGORA, Ferroem (escreva `Ferroem: ORDEM`; sem ordem nova, segue `fazer giro do malho sempre`; o feitiço e a Arte saem uma vez, e com `sempre` no fim seguem):
+  `atacar ratazana 1 agressiva` com tudo: tira uns 55, leva uns 25; um a menos: 10 em 10; você cai: 1 em 10 · acerta mais, defende menos (até trocar)
+  `beber cura` Poção de cura Comum: devolve uns 25, tira uns 35, leva uns 35; um a menos: 9 em 10 · devolve vida · 1 ação, tem 2
+  `fazer guarda fechada` Guarda Fechada: tira uns 25, leva uns 20; um a menos: 6 em 10; deixa um aberto: 9 em 10 · +5 na Defesa; quem errar de perto se abre... · as ações do turno
+  `fazer giro do malho` Giro do Malho: tira uns 45, leva uns 20; um a menos: 9 em 10; você morre: 1 em 10 · bate em até 3 colados, e empurra quem ele fere · 3 de fôlego, dá para 5
+  `fazer pancada no elmo em ratazana 1` Pancada no Elmo: a mesma conta de cima · fere menos, e vai deixando tonto até ele perder... · 3 de fôlego, dá para 5
+  `lancar cura` Cura: devolve uns 25, tira uns 35, leva uns 35; um a menos: 8 em 10; você morre: 1 em 10 · devolve vida, colado · 3 de Mana, dá para 4
+  também: `atacar ratazana 1 bigorna` · `atacar ratazana 1` · `fazer tranco em ratazana 1` · `fazer rebite em ratazana 1` · `recuar` · `fugir` (9%) · `fugir largando a carga` (20%)
+Dia 375, madrugada (0h) · primavera · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

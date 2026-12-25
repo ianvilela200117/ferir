@@ -1,0 +1,26 @@
+A LUTA ABRE: Ferroem contra 6 ratazanas, começando perto.
+RODADA 0 · escuro
+A CASA:
+  Ferroem                de pé    PV  162/162  fôlego 14/14 casa   0 · Mana 12/12 · única: o Rebite, FUNDO (`fazer rebite`)
+  Inês                   de pé    PV  149/149  fôlego 11/11 casa   0
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 4             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 5             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 6             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+PAROU PORQUE: a luta vai começar
+O QUE ELES VÃO FAZER (se nada mudar): ratazana 1 e 2 vêm e batem em um de vocês · ratazana 3, 4, 5 e 6 vêm e batem em Ferroem
+(tira e leva: a média de uma rodada, a sua vez e a deles, sem o que eles ainda não mostraram)
+ORDENS DE AGORA, Ferroem (escreva `Ferroem: ORDEM`; sem ordem nova, ataca; a Arte sai uma vez, e com `sempre` no fim segue):
+  `fazer giro do malho` Giro do Malho: tira uns 85, leva uns 30, os seus levam uns 35; um a menos: 9 em 10 · bate em até 3 colados, e empurra quem ele fere · 3 de fôlego, dá para 4
+  `fazer guarda fechada` Guarda Fechada: tira uns 35, leva uns 40, os seus levam uns 45; um a menos: 6 em 10; deixa um aberto: 6 em 10; você morre: 1 em 10 · +5 na Defesa; quem errar de perto se abre... · as ações do turno
+  `atacar ratazana 1 agressiva` com tudo: tira uns 85, leva uns 40, os seus levam uns 35; um a menos: 9 em 10 · acerta mais, defende menos (até trocar)
+  `segurar`: tira uns 65, leva uns 35, os seus levam uns 30; um a menos: 8 em 10 · fica onde está e bate em quem chegar
+  `atacar ratazana 1`: tira uns 70, leva uns 35, os seus levam uns 40; um a menos: 8 em 10 · vai até ele e bate
+  `atacar ratazana 1 bigorna` Guarda de Bigorna: a mesma conta de cima · a postura firme: mais Defesa, menos acerto · dura até outra postura
+  também: `fazer pancada no elmo em ratazana 1` · `fazer tranco em ratazana 1` · `fazer rebite em ratazana 1` · `recuar` · `fugir` (15%) · `fugir largando a carga` (32%)
+  os outros: `grupo: atacar` · `grupo: segurar` · `grupo: recuar`
+Siga com `caca.py luta "Ferroem: atacar"` (ou `ato.py luta roda lutas/caca_eu_3_d372b0_1_luta.json "Ferroem: ORDEM"`); acabada a luta, `caca.py segue` ou `caca.py volta`.
+Dia 372, madrugada (0h) · primavera · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

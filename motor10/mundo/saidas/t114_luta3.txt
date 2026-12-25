@@ -1,0 +1,35 @@
+  ratazana 1 avança (2 casas)
+  ratazana 1 golpeia Ferroem e erra as 2: 14,5 · 11,5 contra 29,5
+  ratazana 6 avança (2 casas)
+  ratazana 6 golpeia Ferroem e erra as 2: 9,5 · 3,5 contra 26,5
+  Ferroem faz o Giro do Malho (1 de fôlego): ratazana 3, ratazana 1, ratazana 6
+  Ferroem golpeia ratazana 3 (o Giro do Malho): 40,5 contra 23,5, patas de trás: 226 (0/42)
+    ☠ ratazana 3 MORRE
+    ratazana 1 FOGE (metade dos seus caiu: 19 contra 26)
+  Ferroem golpeia ratazana 1 (pelas costas): 22,5 contra 30,5, erra
+    ratazana 6 FOGE (metade dos seus caiu: 1 contra 26)
+  Inês golpeia ratazana 6 (pelas costas): 26,25 contra 30,5, erra
+
+RODADA 1 · escuro
+A CASA:
+  Ferroem                de pé    PV  162/162  fôlego 11/14 casa   0 · Mana 12/12 · vai fazer o Giro do Malho (sempre) · única: o Rebite, FUNDO (`fazer rebite`)
+  Inês                   de pé    PV  149/149  fôlego  6/11 casa   0
+O OUTRO LADO:
+  ratazana 1             fugiu    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 2             fugiu    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             MORREU   PV    0/42   fôlego  0/9  casa   1 · feridas: tronco (grave) · bicho pequeno
+  ratazana 4             fugiu    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 5             fugiu    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 6             fugiu    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+
+FIM: a casa fica com o campo, em 1 rodada · morreram: ratazana 3 · fugiram: ratazana 1, ratazana 2, ratazana 4, ratazana 5, ratazana 6 · feridas: ratazana 3 (tronco, grave)
+A LUTA VOLTOU AO ESTADO:
+  Ferroem: PV 162
+  Inês: PV 149
+  sem experiência: era pouco para o nível 10 (conta o inimigo que tem dois terços dele para cima)
+
+A ratazana morreu: sai da contagem nas Grutas do Vento.
+5 ratazanas fugiram: seguem no ermo.
+DESPOJO, em partes iguais entre quem lutou até o fim: Ferroem: 1 de comida · Inês: 1 de couro Comum.
+Resta 1 bloco de coleta: `caca.py segue` ou `caca.py volta`.
+Dia 372, madrugada (0h) · primavera · PV 162/162 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 157 de prata

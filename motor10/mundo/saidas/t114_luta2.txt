@@ -1,0 +1,34 @@
+— RODADA 1 —
+  ratazana 3 avança (2 casas)
+  ratazana 3 golpeia Ferroem e erra as 2: 22,5 · 10,5 contra 35,5
+  ratazana 5 avança (2 casas)
+  ratazana 5 golpeia Ferroem: 28,5 contra 32,5, aparado
+  ratazana 5 golpeia Ferroem: 22,5 contra 32,5, erra
+  Inês golpeia ratazana 3 (a Veia da Pedra, seguida): 19,25 contra 30,5, erra
+  Inês golpeia ratazana 3: 33,25 contra 30,5, tronco: 24 (18/42)
+    FERIDA GRAVE em ratazana 3, tronco: perde o fôlego · sangra 4 por 5 rodadas
+    ratazana 2 FOGE (o golpe terrível: 22 contra 24)
+    ratazana 4 FOGE (o golpe terrível: 14 contra 24)
+    ratazana 5 FOGE (o golpe terrível: 15 contra 24)
+  Ferroem golpeia ratazana 5 (pelas costas): 15,5 contra 30,5, erra
+
+RODADA 1 · escuro
+A CASA:
+  Ferroem                de pé    PV  162/162  fôlego 14/14 casa   0 · Mana 12/12 · vai fazer o Giro do Malho (sempre) · única: o Rebite, FUNDO (`fazer rebite`)
+  Inês                   de pé    PV  149/149  fôlego  6/11 casa   0
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 2             fugiu    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             de pé    PV   18/42   fôlego  0/9  casa   1 · feridas: tronco (grave) · sangrando (4 por rodada) · bicho pequeno
+  ratazana 4             fugiu    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 5             fugiu    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 6             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+PAROU PORQUE: ratazana 3 está sem fôlego: a guarda está ABERTA até respirar
+O QUE ELES VÃO FAZER: ratazana 1 e 6 vêm e batem em Ferroem
+ORDENS DE AGORA, Ferroem (sem ordem nova, segue `fazer giro do malho sempre`):
+  `fazer giro do malho`: tira uns 60, leva uns 25; um a menos: 10 em 10
+  `fazer guarda fechada`: tira uns 30, leva uns 25; um a menos: 7 em 10; deixa um aberto: 4 em 10
+  `fazer hora certa em ratazana 3`: tira uns 60, leva uns 25; um a menos: 10 em 10
+  `atacar ratazana 3 agressiva` com tudo: a mesma conta de cima
+  também: `fazer pancada no elmo em ratazana 3` · `fazer rebite em ratazana 3` · `atacar ratazana 3 bigorna` · `atacar ratazana 3` · `fazer tranco em ratazana 3` · `recuar` · `fugir` (9%) · `fugir largando a carga` (20%)
+Dia 372, madrugada (0h) · primavera · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta
