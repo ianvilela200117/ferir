@@ -1058,7 +1058,7 @@
    "forja": 375,
    "martelo": 40
   },
-  "moedas": 1220,
+  "moedas": 1230,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2923,6 +2923,12 @@
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
+   },
+   {
+    "dia": 389,
+    "de": "eu_3",
+    "o_que": "Dia 389: Ferroem avisou que Sancho procura quem lhe faça uma espada para acertar contas, que disse não a Sancho, e que vai forjar uma adaga para Úrsula se proteger",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2939,7 +2945,14 @@
   "feiticos": [
    "conservar",
    "achar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 12,
+    "r": 0,
+    "da": 389
+   }
+  }
  },
  "isabel": {
   "nome": "Isabel",
@@ -21182,10 +21195,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -21827,7 +21837,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1023,
+  "moedas": 1043,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21843,10 +21853,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
@@ -22855,7 +22862,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 572,
+  "moedas": 582,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22871,10 +22878,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -23416,7 +23420,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 75,
+  "moedas": 90,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23432,10 +23436,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -23588,10 +23589,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -24804,7 +24802,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 1250,
+  "moedas": 1265,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24820,10 +24818,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -24998,10 +24993,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -27586,10 +27578,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -31736,7 +31725,7 @@
    "pacto": 40,
    "adaga": 40
   },
-  "moedas": 184,
+  "moedas": 198,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31753,10 +31742,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -31865,10 +31851,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 390
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -31943,7 +31926,7 @@
   "grau_oficio": "aprendiz",
   "nivel": 11,
   "atributos": {
-   "Força": 72,
+   "Força": 73,
    "Agilidade": 31,
    "Vigor": 80,
    "Vontade": 66,
@@ -31961,18 +31944,18 @@
    "malho": 2
   },
   "treino": {
-   "forja": 197,
+   "forja": 202,
    "malho": 59,
-   "comércio": 15,
+   "comércio": 16,
    "coleta": 2,
    "fé": 12,
    "caça": 1
   },
-  "moedas": 313,
+  "moedas": 130,
   "corpo": {
    "fome": 1,
-   "sono": 1,
-   "cansaco": 2
+   "sono": 3,
+   "cansaco": 7
   },
   "pv": 162,
   "feridas": [
@@ -32068,7 +32051,7 @@
     "encanto"
    ],
    "vistos": {
-    "obras": 14,
+    "obras": 15,
     "vendas": 6,
     "viagens": 19,
     "colheitas": 3,
@@ -32077,7 +32060,7 @@
     "saidas_ermo": 1,
     "lutas": 3
    },
-   "vistos_ev": 32115,
+   "vistos_ev": 32198,
    "encomendas": {
     "L": [
      {
@@ -32091,9 +32074,10 @@
        "cat": 0
       },
       "prata": 21,
-      "ate": 391,
-      "fase": "pedida",
-      "alvo": "ursula"
+      "ate": 405,
+      "fase": "sem",
+      "alvo": "ursula",
+      "depois": 394
      }
     ],
     "prox": 386,
@@ -32112,7 +32096,7 @@
     "ult": "baltasar"
    },
    "duelo": {
-    "prox": 390,
+    "prox": 397,
     "quem": [
      "martim",
      "aurora"
@@ -32143,24 +32127,24 @@
     "partido": -2
    },
    "cama": {
-    "ate": 2333,
+    "ate": 2339,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 389,
-   "pesados": 1,
+   "pesados_dia": 390,
+   "pesados": 3,
    "jornada_dia": 364,
    "jornada": 1,
-   "negocio_dia": 380,
+   "negocio_dia": 389,
    "tempera_certa": 324,
    "malho": {
-    "obra": "o0075",
-    "dia": 389,
-    "calor": 1,
-    "ate": 2330
+    "obra": "o0076",
+    "dia": 390,
+    "calor": 3,
+    "ate": 2339
    },
    "xp_dia": [
-    382,
-    10
+    389,
+    20
    ],
    "desperta": {
     "pecas": 3,
@@ -32200,7 +32184,7 @@
    "postos": {
     "Percepção": 2,
     "Inteligência": 1,
-    "Força": 2
+    "Força": 3
    },
    "unicas": {
     "ultima_martelada@o0071": [
@@ -32331,13 +32315,14 @@
     "usos": {},
     "dadas": {}
    },
-   "par": [
-    [
-     "Força",
-     "Vigor",
-     "Percepção"
-    ]
-   ]
+   "ofertas": {
+    "temperador": {
+     "exame": true,
+     "dia": 389,
+     "pronta": true,
+     "segunda": false
+    }
+   }
   },
   "carga": {
    "madeira:0": 1,
@@ -32345,7 +32330,8 @@
    "comida": 5,
    "couro:0": 6,
    "metal:2": 1,
-   "metal:0": 8
+   "metal:0": 8,
+   "madeira:2": 1
   },
   "jogador": true,
   "povo": "anão",
@@ -32434,19 +32420,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 173,
-   "Vigor": 242,
-   "Percepção": 29,
-   "Carisma": 16,
-   "Astúcia": 15,
-   "Agilidade": 1,
-   "Sabedoria": 6,
+   "Força": 178,
+   "Vigor": 247,
+   "Percepção": 35,
+   "Carisma": 17,
+   "Astúcia": 16,
+   "Agilidade": 2,
+   "Sabedoria": 7,
    "Sorte": 12,
    "Inteligência": 20,
-   "Vontade": 30,
+   "Vontade": 31,
    "Empatia": 10
   },
-  "experiencia": 10,
+  "experiencia": 30,
   "fama": 14,
   "tradicao": "fé",
   "voto": {
@@ -32474,7 +32460,6 @@
     "tipo": "fio",
     "onde": "varzea_da_nevoa"
    }
-  ],
-  "pontos": 1
+  ]
  }
 }

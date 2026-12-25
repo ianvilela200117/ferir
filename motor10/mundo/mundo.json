@@ -13671,6 +13671,14 @@
     "pedra_verde": [
      389,
      5
+    ],
+    "ponte_da_cruz": [
+     390,
+     6
+    ],
+    "ribeira_do_lobo": [
+     390,
+     6
     ]
    },
    "janela": false
@@ -13731,6 +13739,14 @@
     "pedra_verde": [
      389,
      3
+    ],
+    "ponte_da_cruz": [
+     390,
+     4
+    ],
+    "ribeira_do_lobo": [
+     390,
+     4
     ]
    },
    "janela": false
@@ -13791,6 +13807,14 @@
     "penha_das_rosas": [
      389,
      3
+    ],
+    "ponte_da_cruz": [
+     390,
+     4
+    ],
+    "ribeira_do_lobo": [
+     390,
+     4
     ]
    },
    "janela": false
@@ -15422,7 +15446,7 @@
    "padrao": "c",
    "motivo": "A lâmina da conta velha. \"tentou me roubar e a guarda pegou\": é o que Sancho conta de Úrsula, e cansou de esperar pela guarda",
    "desde": 386,
-   "fim": null
+   "fim": "c"
   }
  }
 }

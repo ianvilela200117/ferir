@@ -1,54 +1,28 @@
 {
- "n": 119,
+ "n": 120,
  "aberto": {
-  "dia": 389,
-  "bloco": 2
+  "dia": 390,
+  "bloco": 5
  },
- "evento0": 32123,
+ "evento0": 32208,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O martelo está em brasa: 194, Raro com 2 efeitos (o sorteio diz quais). Fecha assim?",
+   "texto": "A adaga de Úrsula está em brasa: 162, Rara sem efeito. Como fecha?",
    "opcoes": {
-    "a": "fecha assim",
-    "b": "dá a Última Martelada no processo: segue Raro, com 1,7 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja"
+    "a": "fecha assim: Rara, sem efeito",
+    "b": "Última Martelada na técnica: segue Rara com certeza, 0,2 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo novo",
+    "c": "Última Martelada no processo: 70% Rara, 30% Incomum, 1,2 efeito em média; o mesmo custo"
    }
   },
   {
    "n": 2,
-   "texto": "[cx0015] Sancho pede uma espada, Comum ou melhor: uma peça para acertar contas com Úrsula (prazo: Dia 391; calar vale \"diz não\")",
+   "texto": "Simão reconheceu a mão de Ferroem: aceita ser o Temperador (Incomum) no lugar do Malhador?",
    "opcoes": {
-    "a": "aceita, por 21 de prata: entrega até o Dia 405",
-    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 405",
-    "c": "diz não"
-   },
-   "caixa": "cx0015"
-  },
-  {
-   "n": 3,
-   "texto": "Úrsula é dos Neiva, a casa de Fenrir. Você avisa que Sancho procura quem lhe faça uma espada?",
-   "opcoes": {
-    "a": "sim, avisa Úrsula",
-    "b": "não se mete"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "Nível 11: 1 ponto",
-   "opcoes": {
-    "a": "Força (72)",
-    "b": "Vigor (80)",
-    "c": "Percepção (50)"
-   }
-  },
-  {
-   "n": 5,
-   "texto": "Simão tem a mão de Mestre. Mostra a ele o malho Raro, no exame do Temperador? (a peça serve; custa um bloco e o salário de um bloco dele; abre a oferta da classe, e aceitar é outra escolha)",
-   "opcoes": {
-    "a": "sim",
-    "b": "agora não"
+    "a": "aceita, depois de fechar a adaga: ganha A Brasa na Cinza (guarda um dado de 18 ou mais para outra obra), A Paciência, O Ler a Peça e +1 de prumo; fora da própria oficina o prumo vale 0 e A Paciência não acende",
+    "b": "agora não: fica Malhador, e a oferta volta em 28 dias"
    }
   }
  ],
