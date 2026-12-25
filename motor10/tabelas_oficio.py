@@ -123,7 +123,7 @@ MATERIA_FERRAMENTA = dict(martelo={'metal': 2, 'madeira': 1}, tenaz={'metal': 1,
 NOME_FERRAMENTA = dict(martelo='martelo de forja', tenaz='tenaz', forja='jogo de forja', couro='jogo de couro', picareta='picareta', serrote='serrote', foice='foice')
 # (o jogador, Dia 402; REGRAS 38.8) A FERRAMENTA DE COLETA: forja-se como o martelo de forja, e soma no teste da coleta de quem a leva (caca.ferramenta_coleta), só na matéria dela
 FERRAMENTA_COLETA = dict(picareta='metal', serrote='madeira', foice='erva')
-VALOR_COLETA = [1, 3, 5]                    # Comum, Incomum, Rara (da Épica para cima a regra ainda não foi dita: segue o da Rara)
+VALOR_COLETA = [1, 3, 5, 7, 9, 11, 13]     # da Comum à Mítica (as quatro de cima: o jogador, Dia 424, "2a"); a Primordial segue a Mítica
 FERRAMENTA_FORMAS = ('martelo', 'tenaz', 'jogo') + tuple(FERRAMENTA_COLETA)        # o jogo de forja e o de couro (da parte 1) valem pelo martelo e pela tenaz juntos
 def chave_ferramenta(forma, oficio): return forma if forma in ('martelo', 'tenaz') or forma in FERRAMENTA_COLETA else oficio
 def bonus_ferramenta(t, k):
@@ -217,22 +217,24 @@ FERRAMENTA_EFEITOS = {
 # (o jogador, Dia 417: "3a, porém falta efeitos para rara, única, lendária e mítica"; REGRAS 38.10) OS EFEITOS DA FERRAMENTA DE COLETA (a picareta, o serrote, a foice): só eles saem no
 # sorteio dela, e só nela. A PORTA é a categoria escrita aqui (dois por degrau), e não a força. Nenhum tem número que cresce (o cheio se perde ao nascer). O que cada um faz: coleta_fx.py.
 COLETA_EFEITOS = {
-    'cabo_leve':       ('fraco', 0, None, 'o bloco de coleta cansa 1, não 2 (só quem leva a ferramenta)', 'fôlego'),
-    'passo_manso':     ('fraco', 0, None, 'na coleta, a chance de aparecer bicho cai um quarto', 'risco'),
-    'olho_do_veio':    ('normal', 1, None, 'o veio meio vazio atrapalha metade do que atrapalharia', 'até +4 no teste'),
-    'mao_que_aprende': ('normal', 1, None, 'cada 2 blocos de coleta contam 3 para a mão', 'treino'),
-    'insistencia':     ('normal', 2, None, 'o bloco que falha dá +3 no teste do bloco seguinte do mesmo dia', 'matéria'),
-    'pe_na_trilha':    ('normal', 2, None, '+3 para fugir do bicho que aparece na coleta', 'risco'),
-    'segunda_batida':  ('forte', 3, None, 'uma vez por dia, o teste de coleta que falhou se refaz', 'matéria'),
-    'veio_farto':      ('forte', 3, None, 'uma vez por dia, o bloco que passa por 10 ou mais tira 1 a mais', 'matéria'),
-    'braco_de_pedra':  ('forte', 4, None, 'o cansaço, a fome e o sono não tiram nada do teste de coleta', 'até +4 no teste'),
-    'veio_irmao':      ('forte', 4, None, 'uma vez por dia, o bloco que passa traz também 1 da mesma matéria, da categoria de baixo (se o ermo a tem)', 'matéria'),
-    'terra_calma':     ('apelão', 5, None, 'nos dois primeiros blocos de coleta do dia não aparece bicho', 'risco'),
-    'veio_vivo':       ('apelão', 5, None, 'uma vez por dia, o que o bloco tira não faz falta ao veio', 'matéria'),
-    'golpe_certo':     ('apelão', 6, None, 'o primeiro bloco de coleta do dia passa sempre', 'matéria'),
-    'sangue_da_terra': ('apelão', 6, None, 'uma vez por dia, 1 unidade do que se tira sai da categoria de cima (até a Rara)', 'matéria'),
+    'cabo_leve':       ('fraco', 0, None, 'o bloco de coleta não cansa (só quem leva a ferramenta)', 'fôlego'),
+    'passo_manso':     ('fraco', 0, None, 'na coleta, a chance de aparecer bicho cai pela metade', 'risco'),
+    'olho_do_veio':    ('normal', 1, None, 'o veio meio vazio não atrapalha nada', 'até +8 no teste'),
+    'mao_que_aprende': ('normal', 1, None, 'cada bloco de coleta conta 2 para a mão', 'treino'),
+    'insistencia':     ('normal', 2, None, 'cada bloco que falha dá +5 no seguinte do mesmo dia, e soma até passar', 'matéria'),
+    'pe_na_trilha':    ('normal', 2, None, '+8 para fugir do bicho que aparece na coleta', 'risco'),
+    'segunda_batida':  ('forte', 3, None, 'todo teste de coleta que falha se refaz uma vez', 'matéria'),
+    'veio_farto':      ('forte', 3, None, 'todo bloco que passa rende o dobro (até o que o ermo tem)', 'matéria'),
+    'braco_de_pedra':  ('forte', 4, None, 'o cansaço, a fome e o sono não tiram nada do teste de coleta, e ele leva +5', 'teste'),
+    'veio_irmao':      ('forte', 4, None, 'todo bloco que passa traz também 3 da mesma matéria, da categoria de baixo, sem gastar o ermo', 'matéria'),
+    'terra_calma':     ('apelão', 5, None, 'na coleta nunca aparece bicho, e o bloco que passa rende 5 vezes, sem gastar o veio', 'risco e matéria'),
+    'veio_vivo':       ('apelão', 5, None, 'o bloco que passa rende 10 vezes, sem gastar o veio', 'matéria'),
+    'golpe_certo':     ('apelão', 6, None, 'todo bloco de coleta passa, e rende 30 vezes, sem gastar o veio', 'matéria'),
+    'sangue_da_terra': ('apelão', 6, None, 'o bloco que passa rende 30 vezes, sem gastar o veio, e sai tudo da categoria de cima (até a Rara)', 'matéria'),
 }
-COLETA_FX = dict(olho_do_veio=0.5, passo_manso=0.75, insistencia=3, pe_na_trilha=3, veio_farto=10, terra_calma=2)      # os números deles
+COLETA_FX = dict(passo_manso=0.5, mao_que_aprende=2, insistencia=5, pe_na_trilha=8, braco_de_pedra=5, veio_irmao=3)      # os números deles (o jogador, Dia 424: "os efeitos têm que ser mais apelões")
+COLETA_VEZES = dict(veio_farto=2, terra_calma=5, veio_vivo=10, golpe_certo=30, sangue_da_terra=30)      # quantas vezes o de sempre o bloco que passa rende
+COLETA_VIVO = ('terra_calma', 'veio_vivo', 'golpe_certo', 'sangue_da_terra')      # os que não gastam o veio (basta 1 nele)
 FERRAMENTA_EFEITOS.update(COLETA_EFEITOS)
 def cabe_efeito(k, cat, forma=None, emprestado=False):
     """o efeito cabe nesta ferramenta? O de coleta, só na de coleta, pela categoria dele (com o degrau emprestado, uma acima); o de forja, só nas outras, pela força"""

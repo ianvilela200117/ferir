@@ -256,7 +256,7 @@ def _dia_do_coletor(E, k):
         b = coleta_fx.abre(E, q, bem, E['relogio']['dia'], coleta_fx.caderno(b) if b else None); aprende += coleta_fx.treino(b)
         R_, m = coleta_fx.bate(b, lambda: teste.rola(E, f"tirar {nb} {estado.em(E, ermo)}, para a oficina", tab['atributo'], contra, mais=_mao(q, 'coleta') + arvore.mod(q, 'coleta') + povos.mod(q, 'coleta', bem=bem) + talento.dom_visto(q, 'coleta') + caca._vicio(q, 'mao_acha')
                        + unica_oficio.tira(E, q, bem) + caca.ferramenta_coleta(E, q, bem) + coleta_fx.corpo_leve(E, q, bem) + coleta_fx.soma(b), quem=k, **talento.kw(q, 'coleta')))
-        g = coleta_fx.rende(b, bem, m, caca.coleta_rende(bem, m, ha), ha, tem_de)
+        g = coleta_fx.rende(b, bem, caca.coleta_rende(bem, m, ha), ha)
         for d, x in ((ganho, g['carga']), (sai, g['ermo'])):
             for y, n in x.items(): d[y] = d.get(y, 0) + n
         if rs.random() < coleta_fx.acaso(b, caca.acaso(E, ermo)):

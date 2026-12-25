@@ -150,7 +150,9 @@
 
 ### Este ano, 1218 (o que o reino inteiro soube)
 
-- **Dia 260** — A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta.
+- **Dia 371** — Drastum, a Lenda, morreu no poço da escada (descendo da Mina da Névoa).
+- **Dia 379** — Ferroem é do sangue do mestre Urka: agora o chamam de o Sangue de Urka.
+- **Dia 426** — Fim de «o cartel de Selina»: quem estava por trás caiu.
 
 ## As guerras
 
@@ -236,8 +238,8 @@
 ### As lendas vivas
 
 - **Nynena** (elfo): curou a peste em Vale do Corvo com o que sabia do mato (ano 1195). Todo o reino sabe o nome.
-- **Drastum** (anão): achou o veio de ferro que fez a riqueza de Souto Negro (ano 1211). Todo o reino sabe o nome.
 - ~~Taskin~~ (anão): curou a peste em Várzea da Névoa com o que sabia do mato (ano 1206). Morreu neste ano.
+- ~~Drastum~~ (anão): achou o veio de ferro que fez a riqueza de Souto Negro (ano 1211). Morreu no poço da escada, no Dia 371 deste ano.
 
 ## As pestes e as fomes
 
@@ -273,7 +275,7 @@
 | Souto Negro | aldeia | Drastum achou o veio de ferro que fez a riqueza de Souto Negro (1211) |
 | Ermida Verde | posto | a fome de 997 |
 | Penha das Rosas | posto | saqueada em 1124; a peste de 740; Pilela morreu aqui (1119); Mapi morreu aqui (1105) |
-| Ribeira do Lobo | posto | a peste de 1166; Tarnin morreu aqui (649) |
+| Ribeira do Lobo | posto | a peste de 1166; Tarnin morreu aqui (649); Drastum morreu aqui (1218) |
 | A Charneca dos Sinos | ermo de campo | nada que se conte |
 | A Devesa de Pedra Verde | ermo de floresta | nada que se conte |
 | As Capoeiras de Ponte da Cruz | ermo de floresta | nada que se conte |

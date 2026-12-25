@@ -1,41 +1,59 @@
 {
- "n": 130,
+ "n": 131,
  "aberto": {
-  "dia": 424,
-  "bloco": 2
+  "dia": 428,
+  "bloco": 5
  },
- "evento0": 35496,
+ "evento0": 35983,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Com 891 de prata e a armadura Comum gasta (proteção 0,7 no corpo), o que forja agora?",
+   "texto": "[cx0020] Zeno pede que você traga de volta a faca de um morto: está com Estela, que diz que não está (prazo: Dia 428; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "uma malha Rara para vestir, aqui na forja de Inácio (proteção 9 no corpo): compra 1 de metal Raro (202 de prata) e usa os 2 que tem; 9 blocos, perto de 3 dias, 94% de sair Rara",
-    "b": "uma picareta Rara, já com os efeitos novos de coleta: usa os 2 de metal Raro e compra 1 de madeira Rara (172 de prata); 9 blocos, 94%; serve para um coletor, porque a sua mão ainda não tira o metal Raro",
-    "c": "guarda tudo e volta para a oficina de Vale do Corvo (3 dias de estrada)"
-   }
+    "a": "aceitar, por 11 de prata (no Dia 425, 40% às escondidas, 79% pela porta da frente)",
+    "b": "aceitar sem cobrar: Zeno não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0020"
   },
   {
    "n": 2,
-   "texto": "A ferramenta de coleta Épica ou maior: quanto soma no teste? (a regra só diz Comum +1, Incomum +3, Rara +5)",
+   "texto": "[cx0021] Taskar pede uma espada de categoria Raro ou melhor, em 42 dias, por 972 de prata (prazo: Dia 435; calar vale \"diz não, sem ofender\")",
    "opcoes": {
-    "a": "segue de 2 em 2: Épica +7, Única +9, Lendária +11, Mítica +13",
-    "b": "fica em +5: da Épica para cima, só os efeitos melhoram"
-   }
+    "a": "aceita a encomenda",
+    "b": "diz não, sem ofender"
+   },
+   "caixa": "cx0021"
   },
   {
    "n": 3,
-   "texto": "Há 4 pontos livres na árvore. Gasto?",
+   "texto": "O ponto do nível 13 vai para onde?",
    "opcoes": {
-    "a": "3 deles no Prumo da Têmpera (Forja): as peças saem com mais efeitos na sua oficina",
-    "b": "guarda para o grau de Mestre"
+    "a": "Força (74 → 75: +1 na bancada e no golpe)",
+    "b": "Vigor (80 → 81)",
+    "c": "Percepção (53 → 54)"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "Sobraram 8 de prata. Para onde agora?",
+   "opcoes": {
+    "a": "volta a Vale do Corvo (3 dias), para a oficina própria: lá o prumo novo vale, e dá para pedir a Taskar um adiantamento pela espada",
+    "b": "vai a Castro do Sal (3 blocos) ver o Rossio para Baltasar, que paga 25 de prata",
+    "c": "fica em Ribeira: leva 1 comida a Madalena (10 de prata) e serve na forja de Inácio (perto de 12 de prata por dia)"
+   }
+  },
+  {
+   "n": 5,
+   "texto": "Matéria acima da Rara: hoje não existe metal Épico; a peça Épica, Única ou Lendária leva matéria Rara e um núcleo, que só sai de chefe morto. Muda?",
+   "opcoes": {
+    "a": "fica assim: cada peça grande pede uma caçada",
+    "b": "cria matéria Épica, Única e Lendária no mundo, em lugar mais perigoso e com mão maior; o núcleo continua"
    }
   }
  ],
  "respondidas": [],
- "notas": [
-  "o Mestre consertou a pergunta 1 antes da resposta do jogador; a redação de antes: Com 891 de prata e a armadura Comum gasta (proteção 0,7 no corpo), o que forja agora?  a) uma malha Rara para vestir, aqui na forja de Inácio: compra 1 de metal Raro (202 de prata) e usa os 2 que tem; 9 blocos, perto de 3 dias, 94% de sair Rara · b) uma picareta Rara, já com os efeitos novos de coleta: usa os 2 de metal Raro e compra 1 de madeira Rara (172 de prata); 9 blocos, 94%; serve para um coletor, porque a sua mão ainda não tira o metal Raro · c) guarda tudo e volta para a oficina de Vale do Corvo (perto de 2 dias de estrada)"
- ]
+ "notas": []
 }

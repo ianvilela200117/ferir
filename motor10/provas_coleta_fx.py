@@ -49,40 +49,50 @@ def main(n=150):
     prova('efeito da Lendária na Rara, recusa', recusa(lambda: estado.aplica(E, 'mestre', [['item', 'nasce', dict(itens.item('ferramenta', 2, forma='picareta', dono=eu), efeitos=[{'chave': 'veio_vivo'}])]], texto='x')))
     # cada um, na saída de verdade
     E, eu, k = com(E0, None); a = sai(E, eu); prova('sem ferramenta, nada muda: nenhuma marca, um dado por bloco', a['marca'] is None and a['treino'] == len(a['dados']) and all(a['ermo'].get(b) == q for b, q in a['carga'].items()))
+    c = []
+    for i in range(7): E, eu, k = com(E0, ['cabo_leve'], i); c.append(caca.ferramenta_coleta(E, E['gente'][eu], 'metal:2'))
+    prova('a ferramenta soma +1, +3, +5, +7, +9, +11 e +13', c == [1, 3, 5, 7, 9, 11, 13], str(c))
     cans = []
     for fx in ([], ['cabo_leve']): E, eu, k = com(E0, fx, 0, 'metal:0'); sai(E, eu, 'metal:0', 2); cans.append(E['gente'][eu]['corpo']['cansaco'])
-    prova('Cabo Leve: 2 blocos cansam 2 a menos', cans[0] - cans[1] == 2, str(cans))
-    E, eu, k = com(E0, ['mao_que_aprende'], 1, 'metal:0'); t = sai(E, eu, 'metal:0', 4)['treino']; prova('Mão que Aprende: 4 blocos contam 6', t == 6, str(t))
-    c = [];
+    prova('Cabo Leve: os 2 blocos de coleta não cansam', cans[0] - cans[1] == 4, str(cans))
+    E, eu, k = com(E0, ['mao_que_aprende'], 1, 'metal:0'); t = sai(E, eu, 'metal:0', 4)['treino']; prova('Mão que Aprende: 4 blocos contam 8', t == 8, str(t))
+    c = []
     for fx in (['cabo_leve'], ['olho_do_veio']): E, eu, k = com(E0, fx, 1, 'metal:0', cheio=1); c.append(caca.coleta_contra(E, ERMO, 'metal:0', E['gente'][eu]))
-    prova('Olho do Veio: o veio quase vazio pesa metade', c[0] - c[1] == 4, str(c))
+    prova('Olho do Veio: o veio quase vazio não pesa nada', c[0] - c[1] == 8 and c[1] == caca.coleta_base(0), str(c))
     c = []
     for fx in ([], ['braco_de_pedra']):
         E, eu, k = com(E0, fx, 4); E['gente'][eu]['corpo']['cansaco'] = 9; E['gente'][eu]['corpo']['sono'] = 6; c.append(caca._soma(E, E['gente'][eu], 'coleta', 'metal:2'))
-    prova('Braço de Pedra: a pena do corpo some do teste', c[1] - c[0] == 2, str(c))
+    prova('Braço de Pedra: a pena do corpo some do teste, e ele leva +5', c[1] - c[0] == 2 + 5, str(c))
     E, eu, k = com(E0, ['pe_na_trilha'], 2); p = E['gente'][eu]; f0 = caca._soma(E, p, 'fuga'); p['marca']['caca'] = dict(quer='coleta', alvo='metal:2'); f1 = caca._soma(E, p, 'fuga'); p['marca']['caca'] = dict(quer='caça', alvo='lobo'); f2 = caca._soma(E, p, 'fuga')
-    prova('Pé na Trilha: +3 na fuga, só na coleta', (f1 - f0, f2 - f0) == (3, 0))
-    b = lambda fx, i: X.acaso(dict(fx=set(fx), n=i), 0.4); prova('Passo Manso tira um quarto; Terra Calma cala os 2 primeiros blocos', abs(b(['passo_manso'], 1) - 0.3) < 1e-9 and [b(['terra_calma'], i) for i in (1, 2, 3)] == [0, 0, 0.4])
-    # os de uma vez por dia e a Insistência: muitas saídas, cada uma conferida com o caderno
-    T = {}; mal = collections.Counter(); usou = collections.Counter(); tot = {}
-    for f in (None, 'insistencia', 'segunda_batida', 'veio_farto', 'veio_irmao', 'veio_vivo', 'golpe_certo', 'sangue_da_terra'):
-        bem = 'metal:1' if f in ('sangue_da_terra', 'veio_irmao', 'veio_vivo') else 'metal:2'; tot[f] = 0
-        for i in range(n):
-            E, eu, k = com(E0, [f] if f else [], 6, bem); a = sai(E, eu, bem, 4); u = (a['marca'] or {}).get('usou', []); usou[f] += f in u; D = a['dados']; tot[f] += sum(a['carga'].values())
-            if u.count(f) > 1: mal[f] += 1
-            if f == 'segunda_batida' and len(D) != 4 + (f in u) and a['ermo'].get(bem, 0) < 6: mal[f] += 1
-            if f == 'golpe_certo' and (a['carga'].get(bem, 0) < 1 or (not D[0]['passou']) != (f in u)): mal[f] += 1
-            if f == 'insistencia' and any(D[j + 1]['mais'] - D[0]['mais'] != (0 if D[j]['passou'] else 3) for j in range(len(D) - 1)): mal[f] += 1
-            if f == 'veio_farto' and (f in u) != any(r['total'] - r['contra'] >= 10 for r in D) and a['ermo'].get(bem, 0) < 6: mal[f] += 1
-            if f == 'veio_irmao' and (a['carga'].get('metal:0', 0), a['ermo'].get('metal:0', 0)) != ((1, 1) if f in u else (0, 0)): mal[f] += 1
-            if f == 'veio_vivo' and sum(a['carga'].values()) - sum(a['ermo'].values()) != 0 and f not in u: mal[f] += 1
-            if f == 'veio_vivo' and f in u and not a['carga'].get(bem, 0) > a['ermo'].get(bem, 0): mal[f] += 1
-            if f == 'sangue_da_terra' and (a['carga'].get('metal:2', 0) != (f in u) or sum(a['carga'].values()) != sum(a['ermo'].values())): mal[f] += 1
-    prova('os outros sete fazem o que dizem, no máximo uma vez por dia', not mal and all(usou[f] for f in tot if f and f != 'insistencia'), (f'erros {dict(mal)}; ' if mal else '') + f'{n} dias cada; usou em: ' + ', '.join(f'{f} {usou[f] / n:.0%}' for f in tot if f and f != 'insistencia'))
-    print('    metal Raro por dia de 4 blocos (Mítica, +5): ' + ' · '.join(f"{f or 'sem efeito'} {tot[f] / n:.2f}" for f in (None, 'insistencia', 'segunda_batida', 'veio_farto', 'golpe_certo')))
-    # o segundo dia abre de novo
-    E, eu, k = com(E0, ['golpe_certo'], 6); p = E['gente'][eu]; b1 = X.abre(E, p, 'metal:2', 10); X.bate(b1, lambda: dict(total=0, contra=9)); p['marca']['coleta_fx'] = X.caderno(b1); b2 = X.abre(E, p, 'metal:2', 10); b3 = X.abre(E, p, 'metal:2', 11)
-    prova('no dia seguinte o caderno abre limpo', b1['usou'] == ['golpe_certo'] == b2['usou'] and b2['n'] == 2 and b3['usou'] == [] and b3['n'] == 1)
+    prova('Pé na Trilha: +8 na fuga, só na coleta', (f1 - f0, f2 - f0) == (8, 0))
+    b = lambda fx: X.acaso(dict(fx=set(fx)), 0.4); prova('Passo Manso tira metade; com a Terra Calma o bicho nunca vem', (b([]), b(['passo_manso']), b(['terra_calma'])) == (0.4, 0.2, 0))
+    # os que mexem no dado e na matéria: muitas saídas, cada uma conferida bloco a bloco
+    mal = collections.Counter(); med = {}; diz = {}; V = O.COLETA_VEZES
+    for f, cat in ((None, 5), ('insistencia', 2), ('segunda_batida', 3), ('veio_farto', 3), ('veio_irmao', 4), ('terra_calma', 5), ('veio_vivo', 5), ('golpe_certo', 6), ('sangue_da_terra', 6)):
+        for bem in ('metal:2', 'metal:1') if f == 'sangue_da_terra' else ('metal:2',):
+            tot = 0
+            for i in range(n):
+                E, eu, k = com(E0, [f] if f else [], cat, bem); diz[f] = caca.coleta_conta(E, eu, ERMO, bem); a = sai(E, eu, bem, 4); D = a['dados']; C, G = a['carga'], a['ermo']; tot += C.get('metal:2', 0); passou = sum(r['passou'] for r in D); g = C.get(bem, 0)
+                if f in X.O.COLETA_VIVO:
+                    cima = 'metal:2'; ps = len(D) if f == 'golpe_certo' else passou; mal[f] += bool(G) or not ps * V[f] <= C.get(cima, 0) <= ps * (V[f] + 2) or len(D) != 4 or (bem != cima and g > 0)
+                elif f == 'segunda_batida': 
+                    blocos = j = 0
+                    while j < len(D): j += 1 if D[j]['passou'] or j + 1 >= len(D) else 2; blocos += 1      # a falha e a batida que a refaz são um bloco só
+                    mal[f] += G.get(bem, 0) < 6 and blocos != 4
+                elif f == 'insistencia':
+                    seg = 0
+                    for r in D: mal[f] += r['mais'] - D[0]['mais'] != 5 * seg; seg = 0 if r['passou'] else seg + 1
+                elif f == 'veio_farto': mal[f] += g < min(6, 2 * passou) or C != G
+                elif f == 'veio_irmao': mal[f] += C.get('metal:1', 0) != 3 * passou or 'metal:1' in G
+                else: mal[f] += C != G
+            med[(f, bem)] = tot / n
+    mal = +mal; prova('os do dado e da matéria fazem o que dizem, bloco a bloco', not mal, (f'erros {dict(mal)}; ' if mal else '') + f'{n} dias cada')
+    print('    metal Raro por dia de 4 blocos: ' + ' · '.join(f"{f or 'Lendária sem efeito'}{' (tirando Incomum)' if bem == 'metal:1' else ''} {v:.1f}" for (f, bem), v in med.items()))
+    prova('a conta dita antes do dado é a que sai (4 blocos)', all(abs(4 * diz[f][1] - med[(f, 'metal:2')]) < max(1.5, 0.25 * med[(f, 'metal:2')]) for f in ('terra_calma', 'veio_vivo', 'golpe_certo')), ', '.join(f"{f} {4 * diz[f][1]:.1f}" for f in ('terra_calma', 'veio_vivo', 'golpe_certo')))
+    prova('dois juntos somam as vezes, não multiplicam', X.vezes({'veio_farto', 'veio_vivo'}) == 11)
+    # o dia seguinte abre de novo
+    E, eu, k = com(E0, ['insistencia'], 2); p = E['gente'][eu]; b1 = X.abre(E, p, 'metal:2', 10); X.bate(b1, lambda: dict(total=0, contra=9)); p['marca']['coleta_fx'] = X.caderno(b1); b2 = X.abre(E, p, 'metal:2', 10); X.bate(b2, lambda: dict(total=0, contra=9)); p['marca']['coleta_fx'] = X.caderno(b2)
+    prova('a Insistência soma (+5, +10) e no dia seguinte abre limpa', (X.soma(b1), X.soma(b2), X.soma(X.abre(E, p, 'metal:2', 11))) == (5, 10, 0))
     # o coletor com a ferramenta: o que sai do ermo e o que chega à oficina
     mal = 0; tr = 0
     for i in range(25):
@@ -94,8 +104,8 @@ def main(n=150):
         for ev in E['_novos']:
             for ef in ev.get('efeitos', []):
                 if ev['tipo'] == 'coletar' and ef[0] == 'lugar': saiu[ef[2][7:]] -= ef[4]
-        g = (E['gente'][eu]['marca'].get('oficina_guarda') or {}); mal += dict(saiu) != g; tr += g.get('metal:2', 0)
-    prova('com o coletor, o que saiu do ermo é o que chegou à oficina', not mal and tr, f'25 semanas, picareta Lendária: {tr / 25:.1f} de metal Raro por semana')
+        g = (E['gente'][eu]['marca'].get('oficina_guarda') or {}); mal += 'metal:2' in saiu or not g.get('metal:2', 0) % 1 == 0; tr += g.get('metal:2', 0)
+    prova('com o coletor, a Lendária enche a oficina e não gasta o veio', not mal and tr / 25 > 60, f'25 semanas, picareta Lendária com a Terra Calma: {tr / 25:.1f} de metal Raro por semana')
     print(f'\n{sum(ok)} de {len(ok)}'); return all(ok)
 
 

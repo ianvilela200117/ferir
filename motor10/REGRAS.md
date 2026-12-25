@@ -4660,33 +4660,36 @@ ganha em média, nas mesmas duas medidas, de 13,7 a 14,9 de prata por dia nos 30
 38.8 **O COLETOR DA OFICINA E A FERRAMENTA DE COLETA** (o jogador, Dia 402: "2a", vale; no motor desde o Dia 412: `contrato.py`, `caca.ferramenta_coleta`; as provas: `provas_coletor.py`).
 - **O coletor** (`contrato.py coletor ID MATÉRIA [ermo=ERMO] [conta]`, `contrato.py pega`): pede a oficina própria e os dois nela. São 7 diárias de sempre (38.3), adiantadas. Todo dia que vira, ele vai sozinho ao ermo vizinho, com um dado por bloco, pela conta de sempre; o que tira sai do ermo e fica na oficina. Os blocos são os que cabem no dia: 4 no ermo a 1 bloco, 2 no que fica a 2.
 - **O risco** é o acaso do ermo a cada bloco (9.5). O bicho acaba o dia dele: ele foge pela regra da fuga (o bicho vem ou não atrás; a Agilidade no dado). Alcançado, luta pela conta do motor, e quem perde morre ou volta ferido como quem anda sozinho no mundo (`tabelas_regiao.RIVAL`). Ferido, não sai até sarar, e a semana corre. Morto, a família lembra (−3). Medido: Inês nas Grutas com o veio cheio (6), 180 semanas: 4,8 de metal Raro por semana e 7 mortes (perto de 4%).
-- **A ferramenta** (`oficio.py forjar ferramenta picareta|serrote|foice CAT`): 2 de metal e 1 de madeira, a obra do martelo de forja. Soma no teste de coleta de quem a leva, só na matéria dela (metal, madeira, erva): Comum +1, Incomum +3, Rara +5; vale a melhor inteira. Não entra na conta da forja.
+- **A ferramenta** (`oficio.py forjar ferramenta picareta|serrote|foice CAT`): 2 de metal e 1 de madeira, a obra do martelo de forja. Soma no teste de coleta de quem a leva, só na matéria dela (metal, madeira, erva): Comum +1, Incomum +3, Rara +5, Épica +7, Única +9, Lendária +11, Mítica +13 (as quatro de cima: o jogador, Dia 424, "2a"); vale a melhor inteira. Não entra na conta da forja.
 
 38.9 **A OFICINA PRÓPRIA** (o jogador, Dia 398: "vale"; no motor desde o Dia 412: `oficina_propria.py ergue [N]`). Num povoado: 300 de prata ao lugar, no começo, e 18 blocos pesados, que param quando o corpo pede e seguem depois de onde pararam. Uma por vez. Custa 5 de prata por semana, que saem sozinhas da bolsa quando o dia vira; sem prata a conta espera, e 28 dias depois de vencida a oficina se perde.
 
-38.10 **OS EFEITOS DA FERRAMENTA DE COLETA** (o jogador, Dia 417: "3a, porém falta efeitos para rara, única, lendária e mítica"; no motor: `tabelas_oficio.COLETA_EFEITOS`, `coleta_fx.py`; as provas: `provas_coleta_fx.py`). A picareta, o serrote e a foice só sorteiam estes, e nenhuma outra ferramenta os leva. Entra o efeito da categoria dela ou de baixo, com a mesma chance; quantos saem, a faixa e os dados dizem (7.3, até o teto de sempre).
+38.10 **OS EFEITOS DA FERRAMENTA DE COLETA** (o jogador, Dia 417: "3a, porém falta efeitos para rara, única, lendária e mítica"; e no Dia 424: "os efeitos têm que ser mais apelões [...] a pessoa que tiver uma lendária [...] tem que ter a força de um exército, uma mítica então"; no motor: `tabelas_oficio.COLETA_EFEITOS`, `coleta_fx.py`; as provas: `provas_coleta_fx.py`). A picareta, o serrote e a foice só sorteiam estes, e nenhuma outra ferramenta os leva. Entra o efeito da categoria dela ou de baixo, com a mesma chance; quantos saem, a faixa e os dados dizem (7.3, até o teto de sempre).
 
 | Categoria | Efeito | O que faz |
 | --- | --- | --- |
-| Comum | Cabo Leve | o bloco de coleta cansa 1, não 2 (só quem leva a ferramenta) |
-| Comum | Passo Manso | a chance de aparecer bicho cai um quarto |
-| Incomum | Olho do Veio | o veio meio vazio atrapalha metade |
-| Incomum | Mão que Aprende | cada 2 blocos contam 3 para a mão |
-| Rara | Insistência | o bloco que falha dá +3 no teste do seguinte, no mesmo dia |
-| Rara | Pé na Trilha | +3 para fugir do bicho que aparece na coleta |
-| Épica | Segunda Batida | uma vez por dia, refaz o teste que falhou |
-| Épica | Veio Farto | uma vez por dia, quem passa por 10 ou mais tira 1 a mais |
-| Única | Braço de Pedra | o cansaço, a fome e o sono não tiram nada do teste de coleta |
-| Única | Veio Irmão | uma vez por dia, o bloco que passa traz também 1 da mesma matéria, da categoria de baixo (se o ermo a tem) |
-| Lendária | Terra Calma | nos dois primeiros blocos do dia não aparece bicho |
-| Lendária | Veio Vivo | uma vez por dia, o que o bloco tira não faz falta ao veio |
-| Mítica | Golpe Certo | o primeiro bloco do dia passa sempre |
-| Mítica | Sangue da Terra | uma vez por dia, 1 unidade do que se tira sai da categoria de cima (até a Rara) |
+| Comum | Cabo Leve | o bloco de coleta não cansa (só quem leva a ferramenta) |
+| Comum | Passo Manso | na coleta, a chance de aparecer bicho cai pela metade |
+| Incomum | Olho do Veio | o veio meio vazio não atrapalha nada |
+| Incomum | Mão que Aprende | cada bloco de coleta conta 2 para a mão |
+| Rara | Insistência | cada bloco que falha dá +5 no seguinte do mesmo dia, e soma até passar |
+| Rara | Pé na Trilha | +8 para fugir do bicho que aparece na coleta |
+| Épica | Segunda Batida | todo teste de coleta que falha se refaz uma vez |
+| Épica | Veio Farto | todo bloco que passa rende o dobro (até o que o ermo tem) |
+| Única | Braço de Pedra | o cansaço, a fome e o sono não tiram nada do teste de coleta, e ele leva +5 |
+| Única | Veio Irmão | todo bloco que passa traz também 3 da mesma matéria, da categoria de baixo, sem gastar o ermo |
+| Lendária | Terra Calma | na coleta nunca aparece bicho, e o bloco que passa rende 5 vezes, sem gastar o veio |
+| Lendária | Veio Vivo | o bloco que passa rende 10 vezes, sem gastar o veio |
+| Mítica | Golpe Certo | todo bloco de coleta passa, e rende 30 vezes, sem gastar o veio |
+| Mítica | Sangue da Terra | o bloco que passa rende 30 vezes, sem gastar o veio, e sai tudo da categoria de cima (até a Rara) |
 
-- Vale a ferramenta em uso de quem tira (a melhor inteira daquela matéria), também na mão do coletor da oficina; nele o Cabo Leve e o Braço de Pedra não mudam nada, porque o contrato não conta o cansaço dele.
+- Vale a ferramenta em uso de quem tira (a melhor inteira daquela matéria), também na mão do coletor da oficina; nele o Cabo Leve não muda nada, porque o contrato não conta o cansaço dele.
+- "Rende 10 vezes" é dez vezes o que o bloco daria (1 de metal, 2 de madeira, 1 de erva). Dois que multiplicam somam as vezes a mais (o dobro com o de 10 dá 11). O que a sorte e a classe dão é por fora, e não se multiplica.
+- "Sem gastar o veio": o ermo não perde nada, e o que resta nele não limita; basta haver 1. Esgotado, não rende.
 - Os da Lendária e da Mítica são apelões de regra: um só por peça (7.14). Ninguém forja a Mítica (a forja vai até a Lendária): os dela só saem na Mítica achada, ou, um deles, na Lendária que nasce com o degrau emprestado.
-- Nenhum tem número que cresce: o cheio se perde ao nascer. A chance que a mesa diz não conta os de uma vez por dia nem a Insistência: são a mais.
-- O bônus da ferramenta Épica ou maior segue o da Rara (+5) até o jogador dizer.
+- Nenhum tem número que cresce: o cheio se perde ao nascer. A chance que a mesa diz já conta todos, menos a Insistência, que é a mais.
+- Medido (metal Raro num dia de 4 blocos, mão de Treinado, nas Grutas com o veio cheio): sem efeito 3,6 · Veio Farto 5,4 · Terra Calma 19 · Veio Vivo 38 · as Míticas 117 a 120.
+- **Na luta, o exército já era assim** (medido no Dia 424, malha, espada e escudo da mesma categoria, nível 12, sozinho em campo aberto): o conjunto Lendário vence 300 soldados de nível 10 de Comum e 100 de nível 20 de Incomum; contra 60 veteranos de nível 50 de Raro cai, depois de derrubar 35. O Mítico vence esses 60 em 8 de cada 10. É o CONJUNTO que faz o exército: só a armadura Lendária ainda vence 50 soldados Comuns; só a arma Lendária, com armadura Rara, vence 20 em 4 de cada 10.
 
 38.7 **A entrada no save.** A entrada da etapa no save é uma só: `python3 etapa310.py entrada` (o marco `mundo.oculto['entrada/310']`; a segunda vez, recusa). Ela chama a matéria (`contrato.efeitos_entrada_materia`) e depois a Maré, que tem o marco dela (`entrada/mare`). Só depois da entrada se roda o `python3 cria.py reabre` (as perguntas do personagem).
 A parte da matéria, por eventos do Mestre, abre a feira rara na capital e nas cidades e põe a mão de Treinado em coleta em dois mineiros, um lenhador e um ervateiro que já vivem no mundo. No save do Dia 310:

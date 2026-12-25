@@ -34,7 +34,7 @@ def main(n=40, desde=0):
         v.append((caca.ferramenta_coleta(F, p, 'metal:2'), caca.ferramenta_coleta(F, p, 'madeira:0'), caca.coleta_conta(F, k, 'grutas_do_vento', 'metal:2', inteiro=True)[0], oficio.ferramentas(F, k)['martelo'], F['gente'][eu]))
         so_dela = caca.ferramenta_coleta(F, F['gente'][eu], 'metal:2')
         if so_dela: v[-1] = (99,) + v[-1][1:]
-    prova('a picareta soma +1, +3, +5, só no metal e só em quem a leva', [x[0] for x in v] == [1, 3, 5] and not any(x[1] for x in v))
+    prova('a picareta soma +1, +3, +5, só no metal e só em quem a leva', [x[0] for x in v] == [1, 3, 5, 7, 9, 11, 13][:len(v)] and not any(x[1] for x in v))
     prova('a chance sobe com ela', base < v[0][2] < v[1][2] < v[2][2], ' · '.join(f'{x:.0%}' for x in [base] + [x[2] for x in v]))
     prova('ela não entra na conta da forja', all(x[3] is None or x[3][1].get('forma') != 'picareta' for x in v))
     m = [oficio.materia_de(oficio.molde('ferramenta', 1, oficio=x)) for x in ('martelo',) + tuple(O.FERRAMENTA_COLETA)]

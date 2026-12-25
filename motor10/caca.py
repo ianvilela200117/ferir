@@ -228,11 +228,11 @@ def coleta_conta(E, pid, lid, bem, inteiro=False):
     import unica_oficio
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem, p); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
-    a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + (0 if inteiro else corpo.pena(p, estado.agora(E)) + __import__('coleta_fx').corpo_leve(E, p, bem))      # (o que a ferramenta dá uma vez por dia fica fora da conta dita: é a mais)
+    a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + (0 if inteiro else corpo.pena(p, estado.agora(E)) + __import__('coleta_fx').corpo_leve(E, p, bem))
     soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem)      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
     D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
-    return (sum(w * chance(contra - soma - d) for d, w in D.items()),
-            sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items()))
+    passa, media = sum(w * chance(contra - soma - d) for d, w in D.items()), sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items())
+    return __import__('coleta_fx').conta(E, p, bem, ha, passa, media)
 
 
 def _soma(E, p, qual, bem=None):
@@ -586,7 +586,7 @@ def _bloco_coleta(E, pid, L):
     tq, t = qt; s.update(restam=s['restam'] - 1, parou=None, sangue=None)
     import coleta_fx; b = coleta_fx.abre(E, t, bem, E['relogio']['dia']); aprende = coleta_fx.treino(b)      # (o Dia 417; REGRAS 38.10) os efeitos da ferramenta de coleta de quem tira
     _, pq = ato.passa(E, pid, 1, 'coletar', esforco=K.ESFORCO['coleta'], texto=f"{t['nome']} tira {tab['nome']} {_em(E, ermo)}", com=s['com'], uso='coleta',
-                      mais=lambda i: [['pessoa', tq, 'treino.coleta', 'soma', aprende], ['pessoa', pid, 'marca.caca', 'poe', s]] + ([['pessoa', tq, 'cansaco', 'soma', -1]] if 'cabo_leve' in b['fx'] else []) + coleta_fx.marca(b, tq))
+                      mais=lambda i: [['pessoa', tq, 'treino.coleta', 'soma', aprende], ['pessoa', pid, 'marca.caca', 'poe', s]] + ([['pessoa', tq, 'cansaco', 'soma', -M.ESFORCO[K.ESFORCO['coleta']]]] if 'cabo_leve' in b['fx'] else []) + coleta_fx.marca(b, tq))
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return None
     merenda(E, s['com'], L); p = E['gente'][pid]
@@ -599,7 +599,7 @@ def _bloco_coleta(E, pid, L):
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte
     sorte = q > 0 and ha > q and atributos.achado(E, tq, f'coleta|{ermo}|{estado.agora(E)}')
     if sorte: q += 1
-    g = coleta_fx.rende(b, bem, m, q, ha, lambda x: coleta_de(E, ermo).get(x, 0)); q = g['q']; L += ['  ' + x for x in b['diz']]
+    g = coleta_fx.rende(b, bem, q, ha); q = g['q']; L += ['  ' + x for x in b['diz']]
     if b['fx']: ux = ux + coleta_fx.marca(b, tq)
     if q > 0:
         ef = [['lugar', ermo, 'coleta.' + x, 'soma', -n] for x, n in g['ermo'].items()] + [['pessoa', pid, 'carga.' + x, 'soma', n] for x, n in g['carga'].items()] + (atributos.achou(E, tq) if sorte else [])

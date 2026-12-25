@@ -1,0 +1,40 @@
+Obra o0082 aberta: armadura de malha Rara. Entraram 3 de metal Raro (o poupa-ferro poupou 1 de metal).
+Ferroem trabalha 4 blocos na obra o0082, armadura de malha Rara: 4 de 9
+Dia 425, madrugada (0h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 20 de prata · céu: limpo
+Ferroem trabalha 3 blocos na obra o0082, armadura de malha Rara: 7 de 9. PAROU: Ferroem está no limite das forças
+Dia 425, noite (20h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 3) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 17 de prata · céu: limpo, chove amanhã ao entardecer
+Ferroem trabalha 2 blocos na obra o0082, armadura de malha Rara: 9 de 9
+#1 Ferroem, forjar armadura de malha Rara: quatro partes, um dado em cada
+  MATÉRIA   9 +62 = 71: firme
+  PROCESSO  4 +29 = 33: fraca
+  TÉCNICA   8 +33 = 41: firme
+  ACASO     20+10 +12 = 42: BRILHOU
+  TOTAL     71 + 33 + 41 + 42 = 187
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 0 (o Temperador está fora da própria oficina)
+Ferroem forja armadura de malha Rara: soma 187, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 17 para a Épica (204): 1 da faixa, 2 dos 20 = 3: 3 efeitos por escolher, e 1 cheio (o número da categoria de cima num efeito de número, com a têmpera); leva o seu sinete. Entrou no Livro de Itens: i1282. No sorteio, o fogo deu: Leve: pede 20 a menos de atributo e Devolve: 30% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima) e Regenera: 3% do PV máximo volta por rodada (no teto da cura do dia)
+(as habilidades: o Malho Quente, calor 2: prumo 1; a Têmpera Certa: 1 cheio (só no teto); se a obra se perder, um quarto da matéria volta)
++20 de experiência (95 de 100)
+Dia 426, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 2) · com forças (cansaço 5) · fôlego máximo −1 · 14 de prata · céu: chuva, para de madrugada e deixa lama
+Obra o0083 aberta: picareta Rara. Entraram 2 de metal Raro, 1 de madeira Rara.
+Ferroem trabalha 1 bloco na obra o0083, picareta Rara: 1 de 9
+Dia 426, noite (20h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 7) · fôlego máximo −2 · 14 de prata · céu: chuva, para de madrugada e deixa lama
+Ferroem trabalha 4 blocos na obra o0083, picareta Rara: 5 de 9. PAROU: Ferroem está com fome
+Dia 428, madrugada (0h) · primavera · PV 163/163 · com fome (fome 4) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 11 de prata · céu: limpo
+Ferroem trabalha 1 bloco na obra o0083, picareta Rara: 6 de 9
+Dia 428, alvorada (4h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 5) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 10 de prata · céu: limpo
+Ferroem trabalha 1 bloco na obra o0083, picareta Rara: 7 de 9. PAROU: Ferroem está no limite das forças
+Dia 428, tarde (12h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 3) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 8 de prata · céu: limpo
+Ferroem trabalha 1 bloco na obra o0083, picareta Rara: 8 de 9
+Dia 428, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 8 de prata · céu: limpo
+Ferroem trabalha 1 bloco na obra o0083, picareta Rara: 9 de 9
+#2 Ferroem, forjar picareta Rara: quatro partes, um dado em cada
+  MATÉRIA   17 +62 = 79: boa
+  PROCESSO  7 +29 = 36: fraca
+  TÉCNICA   19 +31 = 50: boa
+  ACASO     6 +12 = 18: fraca
+  TOTAL     79 + 36 + 50 + 18 = 183
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 0 (o Temperador está fora da própria oficina)
+Ferroem forja picareta Rara: soma 183, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 21 para a Épica (204): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Rara; leva o seu sinete. Entrou no Livro de Itens: i1290. No sorteio, o fogo deu: Insistência: cada bloco que falha dá +5 no seguinte do mesmo dia, e soma até passar
+(as habilidades: o Malho Quente, calor 3: prumo 1; a Têmpera Certa: 1 cheio (só no teto); se a obra se perder, um quarto da matéria volta)
++20 de experiência (15 de 100); ★ SUBIU AO NÍVEL 13; por pôr: 1 ponto em Força ou Vigor ou Percepção (`nivel.py poe ATRIBUTO`)
+Dia 428, noite (20h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 5) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 8 de prata · céu: limpo
