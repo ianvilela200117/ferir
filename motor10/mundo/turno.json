@@ -1,29 +1,39 @@
 {
- "n": 103,
+ "n": 104,
  "aberto": {
-  "dia": 340,
-  "bloco": 4
+  "dia": 346,
+  "bloco": 1
  },
- "evento0": 27479,
+ "evento0": 28073,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale \"dizer não\")",
+   "texto": "[cx0007] Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá (prazo: Dia 348; calar vale \"diz não\")",
    "opcoes": {
-    "a": "aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes)",
-    "b": "aceitar sem cobrar: Jorelada não esquece",
-    "c": "dizer não"
+    "a": "aceita, por 21 de prata: entrega até o Dia 362",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362",
+    "c": "diz não"
    },
-   "caixa": "cx0006"
+   "caixa": "cx0007"
   },
   {
    "n": 2,
-   "texto": "O malho Raro (4 de metal Raro e 1 de madeira Rara): por onde começa? Inês, de Castro Branco, a 2 dias de estrada, tira o metal por 36 de prata ao dia, perto de 1 por dia; a madeira custa perto de 120 em Ribeira da Névoa; tudo, uns 265 de prata (14 hoje)",
+   "texto": "Nível 8: 1 ponto",
    "opcoes": {
-    "a": "primeiro a mão da forja: 48 blocos até Treinado, 3 por dia na oficina (2 pagos), uns 16 dias, juntando prata; a chance de sair Raro vai de 51% para 74%",
-    "b": "primeiro um elmo Raro: pede só 1 de metal Raro (uns 36 a 72 de prata), 51% de sair Raro; saindo, abre o escrito de Urka; o malho Raro fica para depois"
+    "a": "Percepção (47 para 48): aos 50, +1 na MATÉRIA da forja; e ajuda a achar gente, erva e rastro",
+    "b": "Vigor (80 para 81): vida",
+    "c": "Sabedoria (55 para 56): aos 60, +1 no PROCESSO da forja"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "2 pontos de build na árvore da forja (a escolha é para a vida)",
+   "opcoes": {
+    "a": "a Liga Dura: +2 na soma de toda obra; a chance do martelo Raro vai de 51% para uns 57%",
+    "b": "a Liga Leve: +2 de prumo: as peças saem com mais efeitos",
+    "c": "guarda os pontos"
    }
   }
  ],

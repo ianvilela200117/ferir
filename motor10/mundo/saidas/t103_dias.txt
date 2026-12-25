@@ -1,0 +1,144 @@
+$ turno.py responde 1a.2a
+1a: [cx0006] Jorelada pede companhia na estrada até Souto Negro: vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só (prazo: Dia 340; calar vale "dizer não") → aceitar, por 15 de prata (3 blocos de estrada de assalto às vezes)
+2a: O malho Raro (4 de metal Raro e 1 de madeira Rara): por onde começa? Inês, de Castro Branco, a 2 dias de estrada, tira o metal por 36 de prata ao dia, perto de 1 por dia; a madeira custa perto de 120 em Ribeira da Névoa; tudo, uns 265 de prata (14 hoje) → primeiro a mão da forja: 48 blocos até Treinado, 3 por dia na oficina (2 pagos), uns 16 dias, juntando prata; a chance de sair Raro vai de 51% para 74%
+Para cumprir o pedido: `python3 caixa.py responde cx0006 a`.
+
+$ caixa.py responde cx0006 a
+cx0006: você aceitou (15 de prata). Até o Dia 345. `viagem.py ir souto_negro com=jorelada` (3 blocos de estrada de assalto às vezes), e lá `porta.py faz`. Saia de manhã: no escuro aparece mais coisa na estrada, e a luta é pior.
+
+$ porta.py ver
+Onde você está: come e dorme sem pagar, na casa de Eulália.
+O fio: só quem forja uma peça Rara ou melhor lê o que o mestre Urka deixou escrito na obra (`fio.py ver`).
+Jorelada espera você (a companhia na estrada), até o Dia 345, por 15 de prata: `viagem.py ir souto_negro com=jorelada` (3 blocos de estrada de assalto às vezes), e lá `porta.py faz`. Saia de manhã: no escuro aparece mais coisa na estrada, e a luta é pior.
+O que ficou das outras: Dia 316: Irania não pagou, e Onofre já não vende fiado a ninguém · Dia 329: Ferroem achou Constança na Charneca dos Sinos, com vida
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 14 de prata)
+Dia 340, entardecer (16h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 14 de prata · céu: vento forte, acalma à noite
+
+$ ato.py treinar 1 malho
+Ferroem treina 1 bloco com malho
+Dia 340, noite (20h) · inverno · PV 161/161 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 14 de prata · céu: limpo, chove de manhã
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 341, alvorada (4h) · inverno · PV 161/161 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 2) · 14 de prata · céu: limpo, chove de manhã
+
+$ caixa.py ver
+a caixa está vazia.
+
+$ viagem.py ir souto_negro com=jorelada
+Ferroem e Jorelada chegaram a Souto Negro (Dia 341, entardecer (16h) · inverno · céu: chuva, para amanhã à tarde e deixa lama).
+o lugar novo: +10 de experiência (0 de 100); ★ SUBIU AO NÍVEL 8; por pôr: 1 ponto em Vigor ou Percepção ou Sabedoria (`nivel.py poe ATRIBUTO`)
+
+$ porta.py faz
+Ferroem levou Jorelada até Souto Negro, sem faltar um pedaço. Jorelada volta daqui a uns dias, com a carroça da feira.
+De Jorelada: 15 de prata, fama +1, +20 de experiência (20 de 100).
+
+$ mercado.py comprar madeira:1 1
+Ferroem compra 1 de madeira Incomum por 12 de prata em Souto Negro. O preço do dia: 10,31 → 10,64.
+Dia 341, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1 · 17 de prata · céu: chuva, para amanhã à tarde e deixa lama
+
+$ ato.py comer
+Ferroem come (fome 0; 16 de prata)
+Dia 341, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 5) · fôlego máximo −1 · 16 de prata · céu: chuva, para amanhã à tarde e deixa lama
+
+$ ato.py descansar 1
+Ferroem descansa 1 bloco
+Dia 341, noite (20h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 16 de prata · céu: chuva, para à tarde e deixa lama
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos no chão. PAROU: Ferroem acorda com o sono em dia
+Dia 342, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 16 de prata · céu: chuva, para à tarde e deixa lama
+
+$ caixa.py ver
+a caixa está vazia.
+
+$ viagem.py ir varzea_brava
+NA ESTRADA (3 de 3 blocos): aparece 1 corça (você viu primeiro).
+CORÇA · grau F (Comum): presa: sozinha quase nunca derruba um homem armado, mas o golpe de sorte abre ferida · média · está sozinha. O corpo: casco de categoria Comum; pelo Comum, que vale como couro. Sabe-se: foge ao primeiro sangue, mas até lá escoiceia. Ferida, testa a coragem (−6) e pode fugir; encurralada, luta até o fim. A conta: é Comum. Qualquer arma passa inteira no pelo dela; o golpe dela passa inteiro em armadura Comum, vale um terço na Incomum, e o triplo em parte do corpo sem armadura.
+A CONTA, com o corpo de agora e só atacando: de cada 100 lutas como esta, você vence 96 e morre em 2.
+`viagem.py segue` (é caça, não barra a estrada: some no mato) · `viagem.py atacar`. O céu da luta: limpo, o chão em lama (quem anda leva 1 casa por ação, não 2).
+
+$ viagem.py segue
+A caça ergue a cabeça e some no mato (1 corça).
+Ferroem chegou a Várzea Brava (Dia 342, entardecer (16h) · inverno · céu: limpo, o chão em lama, seca à noite).
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 16 de prata)
+Dia 342, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 16 de prata · céu: limpo, o chão em lama, seca à noite
+
+$ magia_mundo.py estudar amparo com=constanca blocos=1
+Ferroem estuda amparo 1 bloco (pagou 3 de prata): 2 de 5 blocos.
+Dia 342, noite (20h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 13 de prata · céu: limpo, a neblina desce na alvorada
+
+$ caixa.py ver
+a caixa está vazia.
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 343, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 13 de prata · céu: neblina, abre à tarde
+
+$ caixa.py ver
+- cx0007 · Berareu pede uma espada, Comum ou melhor: uma peça com o nome de Ferord; o recado veio de Pedra Velha, e a entrega é lá · prazo: Dia 348 (em 5 dias) · **a)** aceita, por 21 de prata: entrega até o Dia 362 · **b)** faz de graça, e a pessoa fica devendo a você: entrega até o Dia 362 · **c)** diz não · calar: c · (O nome do morto. Ferord morreu, e Berareu não quer que o nome suma)
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 343, tarde (12h) · inverno · PV 162/162 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 19 de prata · céu: limpo
+
+$ oficio.py jornal 1
+Ferroem serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 343, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 19 de prata · céu: limpo
+
+$ magia_mundo.py estudar amparo com=constanca blocos=1
+Ferroem estuda amparo 1 bloco (pagou 3 de prata): 3 de 5 blocos.
+Dia 343, noite (20h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 4) · com forças (cansaço 7) · fôlego máximo −2 · 16 de prata · céu: limpo
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 16 de prata)
+Dia 343, noite (20h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 7) · fôlego máximo −2 · 16 de prata · céu: limpo
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 344, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 16 de prata · céu: limpo, a neblina desce amanhã na alvorada
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 344, tarde (12h) · inverno · PV 162/162 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 5) · fôlego máximo −1 · 22 de prata · céu: limpo, a neblina desce na alvorada
+
+$ oficio.py jornal 1
+Ferroem serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 344, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 7) · fôlego máximo −2 · 22 de prata · céu: limpo, a neblina desce na alvorada
+
+$ magia_mundo.py estudar amparo com=constanca blocos=1
+Ferroem estuda amparo 1 bloco (pagou 3 de prata): 4 de 5 blocos.
+Dia 344, noite (20h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 19 de prata · céu: limpo, a neblina desce na alvorada
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 19 de prata)
+Dia 344, noite (20h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 19 de prata · céu: limpo, a neblina desce na alvorada
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 345, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 2) · 19 de prata · céu: neblina, abre à tarde
+
+$ oficio.py jornal 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata.
+Dia 345, tarde (12h) · inverno · PV 162/162 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 6) · fôlego máximo −2 · 25 de prata · céu: limpo, chove amanhã de manhã
+
+$ oficio.py jornal 1
+Ferroem serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 345, entardecer (16h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 8) · fôlego máximo −2 · 25 de prata · céu: limpo, chove de manhã
+
+$ magia_mundo.py estudar amparo com=constanca blocos=1
+Ferroem estuda amparo 1 bloco (pagou 3 de prata). APRENDEU AMPARO. PAROU: Ferroem está no limite das forças
+Dia 345, noite (20h) · inverno · PV 162/162 · sem fome (fome 3) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 22 de prata · céu: limpo, chove de manhã
+
+$ ato.py comer
+Ferroem come na casa de Eulália, sem pagar (fome 0; 22 de prata)
+Dia 345, noite (20h) · inverno · PV 162/162 · sem fome (fome 0) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 22 de prata · céu: limpo, chove de manhã
+
+$ ato.py dormir 2
+Ferroem dorme 2 blocos na cama (na casa de Eulália, sem pagar)
+Dia 346, alvorada (4h) · inverno · PV 162/162 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 3) · fôlego máximo −1 · 22 de prata · céu: limpo, chove de manhã
+

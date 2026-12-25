@@ -235,7 +235,7 @@
   "lacos": {
    "gilela": "pai"
   },
-  "fama": 48,
+  "fama": 49,
   "memoria": [
    {
     "dia": 97,
@@ -329,7 +329,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 35,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -403,6 +403,12 @@
     "de": "nuno",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 343,
+    "de": "lesoril",
+    "o_que": "cumpriu a missão que eu paguei (descobrir o que há por trás do cartel de Selina)",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -487,7 +493,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 76,
+  "moedas": 78,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1010,7 +1016,7 @@
    "forja": 375,
    "martelo": 40
   },
-  "moedas": 1354,
+  "moedas": 1366,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1347,7 +1353,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 656,
+  "moedas": 668,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1494,7 +1500,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 366,
+  "moedas": 371,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1631,7 +1637,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 457,
+  "moedas": 463,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2007,7 +2013,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 265,
+  "moedas": 269,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2137,7 +2143,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 320,
+  "moedas": 324,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2265,7 +2271,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 42,
+  "moedas": 46,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2391,7 +2397,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 53,
+  "moedas": 57,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2542,7 +2548,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 448
+   "arcano": 454
   },
   "moedas": 121,
   "corpo": {
@@ -3183,7 +3189,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 81,
+  "moedas": 83,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3615,7 +3621,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 19,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3977,7 +3983,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 24,
+  "moedas": 36,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4109,7 +4115,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 26,
+  "moedas": 38,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4234,7 +4240,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 13,
+  "moedas": 19,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4370,7 +4376,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 15,
+  "moedas": 20,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4526,7 +4532,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 16,
+  "moedas": 20,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4644,7 +4650,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 19,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4763,7 +4769,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 14,
+  "moedas": 18,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4923,7 +4929,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 448
+   "arcano": 454
   },
   "moedas": 10,
   "corpo": {
@@ -5072,7 +5078,7 @@
    "adaga": 2
   },
   "treino": {
-   "manha": 268,
+   "manha": 274,
    "adaga": 40
   },
   "moedas": 12,
@@ -5381,7 +5387,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 109,
+  "moedas": 105,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5539,7 +5545,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 91,
+  "moedas": 89,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5628,7 +5634,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 41,
+  "moedas": 40,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5873,7 +5879,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 218,
+  "moedas": 214,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6000,7 +6006,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 291,
+  "moedas": 292,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6266,7 +6272,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 543,
+  "moedas": 525,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6389,7 +6395,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 309,
+  "moedas": 301,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6526,7 +6532,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 431,
+  "moedas": 414,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6663,7 +6669,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 382,
+  "moedas": 370,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6808,7 +6814,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 303,
+  "moedas": 295,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6927,7 +6933,7 @@
    "cura": 40,
    "coleta": 80
   },
-  "moedas": 232,
+  "moedas": 227,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7062,7 +7068,7 @@
    "fé": 168,
    "maça": 40
   },
-  "moedas": 226,
+  "moedas": 221,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7222,7 +7228,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 223,
+  "moedas": 219,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7323,9 +7329,9 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 448
+   "arcano": 454
   },
-  "moedas": 133,
+  "moedas": 128,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7478,7 +7484,7 @@
    "manha": 262,
    "adaga": 40
   },
-  "moedas": 199,
+  "moedas": 230,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7617,7 +7623,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 276,
+  "moedas": 231,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8013,7 +8019,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 19,
+  "moedas": 18,
   "corpo": {
    "fome": 2,
    "sono": 4,
@@ -8168,7 +8174,7 @@
   },
   "afeto": {
    "eu_2": {
-    "a": 42,
+    "a": 40,
     "r": 0,
     "da": 292
    }
@@ -8204,9 +8210,9 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
-  "moedas": 17,
+  "moedas": 15,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8338,7 +8344,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 39,
+  "moedas": 31,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8467,7 +8473,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 20,
+  "moedas": 19,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8928,7 +8934,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 13,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9298,7 +9304,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 2,
   "corpo": {
@@ -9387,7 +9393,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 41,
+  "moedas": 25,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9519,7 +9525,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 16,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9623,7 +9629,7 @@
   ],
   "afeto": {
    "eu_2": {
-    "a": 20,
+    "a": 18,
     "r": 0,
     "da": 285
    }
@@ -9859,7 +9865,7 @@
   "lacos": {
    "nororado": "irmão"
   },
-  "fama": 48,
+  "fama": 49,
   "memoria": [
    {
     "dia": 96,
@@ -10106,7 +10112,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 268,
+  "moedas": 272,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10225,7 +10231,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 91,
+  "moedas": 92,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10591,7 +10597,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 36,
+  "moedas": 40,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10708,7 +10714,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 92,
+  "moedas": 93,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10803,7 +10809,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 336,
+  "moedas": 340,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10947,7 +10953,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 85,
+  "moedas": 86,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11476,7 +11482,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 2,
   "corpo": {
@@ -11563,7 +11569,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 38,
+  "moedas": 42,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11772,7 +11778,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 12,
+  "moedas": 18,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11949,7 +11955,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 19,
+  "moedas": 21,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12051,7 +12057,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 9,
   "corpo": {
@@ -12162,7 +12168,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 17,
+  "moedas": 21,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12284,7 +12290,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 56,
+  "moedas": 60,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12494,7 +12500,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 5,
   "corpo": {
@@ -12806,7 +12812,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 83,
+  "moedas": 84,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12916,7 +12922,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 300,
+  "moedas": 304,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13047,7 +13053,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 4,
   "corpo": {
@@ -13290,7 +13296,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 167,
+  "moedas": 171,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13471,7 +13477,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 250,
+  "moedas": 254,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13582,7 +13588,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 462,
+  "moedas": 468,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13823,7 +13829,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 149,
+  "moedas": 148,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13963,7 +13969,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 107,
+  "moedas": 103,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13997,7 +14003,7 @@
   "lacos": {
    "orlando": "pai"
   },
-  "fama": 48,
+  "fama": 49,
   "memoria": [
    {
     "dia": 96,
@@ -14090,7 +14096,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 177,
+  "moedas": 182,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14233,11 +14239,11 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 180,
+  "moedas": 169,
   "corpo": {
-   "fome": 0,
-   "sono": 0,
-   "cansaco": 0
+   "fome": 2,
+   "sono": 3,
+   "cansaco": 3
   },
   "pv": 110,
   "feridas": [],
@@ -14249,6 +14255,19 @@
    },
    "talento_novos": [
     "manha"
+   ],
+   "viagem": null,
+   "ermo_dia": 341,
+   "cena": 2043,
+   "andou": [
+    "estrada_varzea_brava_souto_negro"
+   ],
+   "conheceu": [
+    "souto_negro"
+   ],
+   "xp_dia": [
+    341,
+    10
    ]
   },
   "carga": {
@@ -14303,6 +14322,12 @@
     "de": "eu_3",
     "o_que": "cumpriu a missão que eu paguei (colher no mato 4 de madeira Comum para Jorelada)",
     "peso": 3
+   },
+   {
+    "dia": 341,
+    "de": "eu_3",
+    "o_que": "andou a estrada comigo",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -14340,11 +14365,17 @@
   },
   "afeto": {
    "eu_3": {
-    "a": 18,
+    "a": 36,
     "r": 0,
-    "da": 327
+    "da": 341
    }
-  }
+  },
+  "treino_at": {
+   "Vigor": 3,
+   "Percepção": 3,
+   "Sabedoria": 3
+  },
+  "experiencia": 10
  },
  "sebastiao": {
   "nome": "Sebastião",
@@ -14511,7 +14542,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 161,
+  "moedas": 158,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14662,7 +14693,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 152,
+  "moedas": 150,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14794,7 +14825,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 324,
+  "moedas": 305,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15013,7 +15044,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 10,
+  "moedas": 9,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15101,7 +15132,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 9,
   "corpo": {
@@ -15188,7 +15219,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 2,
   "corpo": {
@@ -15287,7 +15318,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 13,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15613,7 +15644,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 6,
   "corpo": {
@@ -15933,7 +15964,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 4,
   "corpo": {
@@ -16022,7 +16053,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 82,
+  "moedas": 83,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16297,7 +16328,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 19,
+  "moedas": 23,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16461,7 +16492,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 275,
+  "moedas": 279,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16669,7 +16700,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 86,
+  "moedas": 87,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16835,7 +16866,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 191,
+  "moedas": 193,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17136,7 +17167,7 @@
    "machado": 40,
    "coleta": 160
   },
-  "moedas": 128,
+  "moedas": 129,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17269,7 +17300,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 2,
   "corpo": {
@@ -17348,7 +17379,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 48,
+  "moedas": 46,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17447,7 +17478,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 143,
+  "moedas": 136,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17570,7 +17601,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 107,
+  "moedas": 105,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18062,7 +18093,7 @@
    "martelo": 40,
    "coleta": 160
   },
-  "moedas": 191,
+  "moedas": 195,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18184,7 +18215,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 288
+   "coleta": 294
   },
   "moedas": 8,
   "corpo": {
@@ -18663,7 +18694,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 198,
+  "moedas": 203,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19240,7 +19271,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 199,
+  "moedas": 202,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19467,7 +19498,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 536,
+  "moedas": 540,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19606,7 +19637,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 892,
+  "moedas": 918,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19625,7 +19656,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 348
    }
   },
   "carga": {},
@@ -19744,7 +19775,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": {
+    "o_que": "caca",
+    "ate": 348
+   }
   },
   "carga": {},
   "talento": {
@@ -19980,7 +20014,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 688,
+  "moedas": 716,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19998,7 +20032,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 349
    }
   },
   "carga": {},
@@ -20128,12 +20162,15 @@
     "manha"
    ],
    "plano": {
-    "o_que": "junto",
-    "de": "lesoril",
-    "ate": 343
+    "o_que": "caca",
+    "ate": 347
    },
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa"
+   ],
+   "xp_dia": [
+    343,
+    40
    ]
   },
   "carga": {},
@@ -20204,7 +20241,8 @@
   },
   "feiticos": [
    "acender"
-  ]
+  ],
+  "experiencia": 40
  },
  "jonas": {
   "nome": "Jonas",
@@ -20231,7 +20269,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 948,
+  "moedas": 966,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20249,7 +20287,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 349
    }
   },
   "carga": {},
@@ -20364,7 +20402,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 905,
+  "moedas": 926,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20382,7 +20420,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 350
    },
    "cena": 672
   },
@@ -20484,7 +20522,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 654,
+  "moedas": 669,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20502,7 +20540,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 341
+    "ate": 348
    }
   },
   "carga": {},
@@ -20608,7 +20646,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": {
+    "o_que": "caca",
+    "ate": 349
+   }
   },
   "carga": {},
   "talento": {
@@ -20736,15 +20777,8 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 48,
-  "feridas": [
-   {
-    "parte": "tronco",
-    "grave": false,
-    "dia": 334,
-    "repouso": 0
-   }
-  ],
+  "pv": 127,
+  "feridas": [],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -20755,10 +20789,10 @@
     "manha"
    ],
    "plano": {
-    "o_que": "descansa",
-    "ate": 344
+    "o_que": "caca",
+    "ate": 350
    },
-   "cena": 1998
+   "cena": 2058
   },
   "carga": {},
   "talento": {
@@ -20945,7 +20979,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 259,
+  "moedas": 269,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20963,7 +20997,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 348
    },
    "graves": 1,
    "desperta": {
@@ -21093,9 +21127,8 @@
     "manha"
    ],
    "plano": {
-    "o_que": "junto",
-    "de": "lesoril",
-    "ate": 343
+    "o_que": "caca",
+    "ate": 349
    },
    "graves": 1,
    "desperta": {
@@ -21104,6 +21137,10 @@
    "cena": 1932,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa"
+   ],
+   "xp_dia": [
+    343,
+    20
    ]
   },
   "carga": {},
@@ -21181,7 +21218,8 @@
     "olho_sentinela",
     "ps_haste_distancia"
    ]
-  }
+  },
+  "experiencia": 20
  },
  "laura": {
   "nome": "Laura",
@@ -21224,7 +21262,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null,
+   "plano": {
+    "o_que": "caca",
+    "ate": 348
+   },
    "cena": 1134
   },
   "carga": {},
@@ -21333,7 +21374,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 514,
+  "moedas": 524,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21351,7 +21392,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 350
    }
   },
   "carga": {},
@@ -21457,7 +21498,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 678,
+  "moedas": 692,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21475,7 +21516,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 350
    }
   },
   "carga": {},
@@ -21584,7 +21625,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 510,
+  "moedas": 519,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21602,7 +21643,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 350
    }
   },
   "carga": {},
@@ -21731,7 +21772,12 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null,
+   "plano": {
+    "o_que": "missao",
+    "alvo": "m0154",
+    "ate": 348,
+    "c": 0.58
+   },
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_varzea_brava",
@@ -22144,7 +22190,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": {
+    "o_que": "caca",
+    "ate": 349
+   }
   },
   "carga": {},
   "talento": {
@@ -22274,7 +22323,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 827,
+  "moedas": 848,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22292,14 +22341,16 @@
     "manha"
    ],
    "plano": {
-    "o_que": "missao",
-    "alvo": "m0147",
-    "ate": 343,
-    "c": 0.53
+    "o_que": "caca",
+    "ate": 348
    },
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
+   ],
+   "xp_dia": [
+    343,
+    10
    ]
   },
   "carga": {},
@@ -22310,11 +22361,11 @@
   "povo": "elfo",
   "idade": 319,
   "sobre": "aventureiro de ofício, a Irmandade da Estrada",
-  "fama": 37,
+  "fama": 40,
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
   "rival": true,
-  "experiencia": 20,
+  "experiencia": 30,
   "memoria": [
    {
     "dia": 98,
@@ -22398,7 +22449,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 941,
+  "moedas": 953,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22416,7 +22467,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 350
    }
   },
   "carga": {
@@ -22551,7 +22602,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": {
+    "o_que": "caca",
+    "ate": 349
+   }
   },
   "carga": {},
   "talento": {
@@ -22674,7 +22728,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null,
+   "plano": {
+    "o_que": "caca",
+    "ate": 347
+   },
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -22797,7 +22854,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 736,
+  "moedas": 763,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22815,7 +22872,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 348
    }
   },
   "carga": {},
@@ -22965,13 +23022,16 @@
     "manha"
    ],
    "plano": {
-    "o_que": "junto",
-    "de": "lesoril",
-    "ate": 343
+    "o_que": "caca",
+    "ate": 350
    },
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
+   ],
+   "xp_dia": [
+    343,
+    10
    ]
   },
   "carga": {},
@@ -23056,7 +23116,8 @@
     "recarga_muralha",
     "ps_tiro_olho"
    ]
-  }
+  },
+  "experiencia": 10
  },
  "fupo": {
   "nome": "Fupo",
@@ -23484,7 +23545,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null,
+   "plano": {
+    "o_que": "caca",
+    "ate": 348
+   },
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -23637,7 +23701,7 @@
   "treino": {
    "machado": 500
   },
-  "moedas": 763,
+  "moedas": 777,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23655,7 +23719,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 348
    }
   },
   "carga": {},
@@ -23783,7 +23847,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 957,
+  "moedas": 984,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23801,7 +23865,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 348
    },
    "cena": 630,
    "andou": [
@@ -23958,7 +24022,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 1095,
+  "moedas": 1104,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23976,7 +24040,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 341
+    "ate": 348
    }
   },
   "carga": {},
@@ -24467,7 +24531,7 @@
   "treino": {
    "martelo": 500
   },
-  "moedas": 473,
+  "moedas": 484,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24484,8 +24548,10 @@
     "manha"
    ],
    "plano": {
-    "o_que": "caca",
-    "ate": 341
+    "o_que": "missao",
+    "alvo": "m0155",
+    "ate": 349,
+    "c": 0.98
    },
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -24654,7 +24720,12 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null,
+   "plano": {
+    "o_que": "missao",
+    "alvo": "m0153",
+    "ate": 349,
+    "c": 0.99
+   },
    "cena": 336,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -25150,7 +25221,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 343,
+  "moedas": 351,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25168,7 +25239,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 347
    }
   },
   "carga": {},
@@ -25182,7 +25253,7 @@
   },
   "idade": 19,
   "sobre": "aventureiro novato, anda sozinho",
-  "fama": 0,
+  "fama": 1,
   "papel": "aventureiro",
   "rival": true,
   "memoria": [
@@ -25268,7 +25339,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 188,
+  "moedas": 198,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25286,7 +25357,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 341
+    "ate": 348
    }
   },
   "carga": {},
@@ -25366,14 +25437,21 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 448,
+  "moedas": 208,
   "corpo": {
    "fome": 0,
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 143,
-  "feridas": [],
+  "pv": 87,
+  "feridas": [
+   {
+    "parte": "pernas",
+    "grave": false,
+    "dia": 342,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -25383,9 +25461,10 @@
     "manha"
    ],
    "plano": {
-    "o_que": "caca",
-    "ate": 342
-   }
+    "o_que": "descansa",
+    "ate": 351
+   },
+   "cena": 2046
   },
   "carga": {},
   "talento": {
@@ -25469,7 +25548,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": {
+    "o_que": "caca",
+    "ate": 350
+   }
   },
   "carga": {},
   "talento": {
@@ -25539,7 +25621,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 408,
+  "moedas": 187,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25557,7 +25639,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 347
    }
   },
   "carga": {},
@@ -25933,7 +26015,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 124,
+  "moedas": 129,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25951,7 +26033,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 348
    }
   },
   "carga": {},
@@ -26029,7 +26111,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 119,
+  "moedas": 124,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26047,7 +26129,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 349
    }
   },
   "carga": {},
@@ -26134,7 +26216,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": {
+    "o_que": "caca",
+    "ate": 349
+   }
   },
   "carga": {},
   "talento": {
@@ -26209,7 +26294,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 39,
+  "moedas": 43,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26550,7 +26635,7 @@
   },
   "treino": {
    "encanto": 160,
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 76,
   "corpo": {
@@ -26659,7 +26744,7 @@
    "arcano": 2
   },
   "treino": {
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 4,
   "corpo": {
@@ -26748,7 +26833,7 @@
    "arcano": 2
   },
   "treino": {
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 5,
   "corpo": {
@@ -26841,7 +26926,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 11,
+  "moedas": 15,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26959,7 +27044,7 @@
    "alquimia": 160,
    "coleta": 40
   },
-  "moedas": 11,
+  "moedas": 15,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27053,7 +27138,7 @@
   },
   "treino": {
    "encanto": 160,
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 0,
   "corpo": {
@@ -27148,7 +27233,7 @@
    "arcano": 2
   },
   "treino": {
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 0,
   "corpo": {
@@ -27238,7 +27323,7 @@
    "arcano": 2
   },
   "treino": {
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 0,
   "corpo": {
@@ -27339,7 +27424,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 67,
+  "moedas": 69,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27467,7 +27552,7 @@
    "alquimia": 160,
    "coleta": 40
   },
-  "moedas": 73,
+  "moedas": 75,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27564,9 +27649,9 @@
   },
   "treino": {
    "encanto": 160,
-   "arcano": 64
+   "arcano": 70
   },
-  "moedas": 56,
+  "moedas": 55,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27669,7 +27754,7 @@
    "arcano": 2
   },
   "treino": {
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 9,
   "corpo": {
@@ -27757,7 +27842,7 @@
    "arcano": 2
   },
   "treino": {
-   "arcano": 64
+   "arcano": 70
   },
   "moedas": 7,
   "corpo": {
@@ -27951,7 +28036,7 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 35,
+  "moedas": 39,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28049,7 +28134,7 @@
    "cura": 40,
    "verde": 40
   },
-  "moedas": 12,
+  "moedas": 16,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28151,7 +28236,7 @@
    "cura": 40,
    "verde": 40
   },
-  "moedas": 35,
+  "moedas": 39,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28250,9 +28335,9 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 34,
+  "moedas": 49,
   "corpo": {
-   "fome": 1,
+   "fome": 0,
    "sono": 1,
    "cansaco": 1
   },
@@ -28267,9 +28352,9 @@
    "talento_novos": [
     "manha"
    ],
-   "jornada_dia": 340,
+   "jornada_dia": 345,
    "jornada": 1,
-   "cena": 2037
+   "cena": 2068
   },
   "carga": {},
   "talento": {
@@ -28457,7 +28542,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 35,
+  "moedas": 39,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28549,7 +28634,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 23,
+  "moedas": 27,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28750,7 +28835,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 27,
+  "moedas": 31,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28847,7 +28932,7 @@
    "coleta": 40,
    "verde": 40
   },
-  "moedas": 17,
+  "moedas": 20,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28942,7 +29027,7 @@
    "verde": 4
   },
   "treino": {
-   "verde": 184
+   "verde": 190
   },
   "moedas": 11,
   "corpo": {
@@ -29071,7 +29156,7 @@
    "verde": 2
   },
   "treino": {
-   "verde": 64
+   "verde": 70
   },
   "moedas": 2,
   "corpo": {
@@ -29174,7 +29259,7 @@
    "verde": 4
   },
   "treino": {
-   "verde": 184
+   "verde": 190
   },
   "moedas": 5,
   "corpo": {
@@ -29314,7 +29399,7 @@
    "verde": 2
   },
   "treino": {
-   "verde": 64
+   "verde": 70
   },
   "moedas": 4,
   "corpo": {
@@ -29420,10 +29505,10 @@
    "adaga": 2
   },
   "treino": {
-   "pacto": 184,
+   "pacto": 190,
    "adaga": 40
   },
-  "moedas": 39,
+  "moedas": 38,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29550,7 +29635,7 @@
    "pacto": 2
   },
   "treino": {
-   "pacto": 64
+   "pacto": 70
   },
   "moedas": 9,
   "corpo": {
@@ -29646,7 +29731,7 @@
    "adaga": 2
   },
   "treino": {
-   "pacto": 184,
+   "pacto": 190,
    "adaga": 40
   },
   "moedas": 0,
@@ -29776,7 +29861,7 @@
    "pacto": 2
   },
   "treino": {
-   "pacto": 64
+   "pacto": 70
   },
   "moedas": 0,
   "corpo": {
@@ -29869,7 +29954,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 61,
+  "moedas": 79,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29887,7 +29972,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 342
+    "ate": 347
    },
    "duelo_casa": null
   },
@@ -29981,7 +30066,7 @@
    "pacto": 40,
    "adaga": 40
   },
-  "moedas": 78,
+  "moedas": 88,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30000,7 +30085,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 341
+    "ate": 350
    }
   },
   "carga": {},
@@ -30087,7 +30172,7 @@
    "fé": 40,
    "maça": 40
   },
-  "moedas": 41,
+  "moedas": 46,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30106,7 +30191,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 343
+    "ate": 347
    }
   },
   "carga": {},
@@ -30172,13 +30257,13 @@
   "nome": "Ferroem",
   "lugar": "varzea_brava",
   "grau_oficio": "aprendiz",
-  "nivel": 7,
+  "nivel": 8,
   "atributos": {
    "Força": 70,
    "Agilidade": 30,
    "Vigor": 80,
    "Vontade": 65,
-   "Percepção": 47,
+   "Percepção": 48,
    "Afinidade": 60,
    "Inteligência": 60,
    "Sabedoria": 55,
@@ -30192,19 +30277,19 @@
    "malho": 2
   },
   "treino": {
-   "forja": 102,
-   "malho": 47,
-   "comércio": 8,
+   "forja": 111,
+   "malho": 48,
+   "comércio": 9,
    "coleta": 2,
-   "fé": 6
+   "fé": 10
   },
-  "moedas": 14,
+  "moedas": 22,
   "corpo": {
-   "fome": 3,
-   "sono": 3,
-   "cansaco": 6
+   "fome": 1,
+   "sono": 0,
+   "cansaco": 3
   },
-  "pv": 161,
+  "pv": 162,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -30232,26 +30317,10 @@
    ],
    "porta": {
     "desde": 310,
-    "prox": 349,
+    "prox": 352,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": {
-     "id": "b337",
-     "xid": "cx0006",
-     "mod": "acompanha",
-     "onde": "varzea_brava",
-     "desde": 337,
-     "ate": 345,
-     "fase": "pedida",
-     "ev0": 27257,
-     "de": "jorelada",
-     "destino": "souto_negro",
-     "est": "estrada_varzea_brava_souto_negro",
-     "motivo": "vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só",
-     "volta": 4,
-     "paga": 15,
-     "troca": null
-    },
+    "L": null,
     "ult": 337,
     "quem": [
      "onofre",
@@ -30266,7 +30335,8 @@
     "mortos": [],
     "fim": [
      "Dia 316: Irania não pagou, e Onofre já não vende fiado a ninguém",
-     "Dia 329: Ferroem achou Constança na Charneca dos Sinos, com vida"
+     "Dia 329: Ferroem achou Constança na Charneca dos Sinos, com vida",
+     "Dia 341: Ferroem levou Jorelada até Souto Negro, sem faltar um pedaço"
     ],
     "pagos": [
      {
@@ -30275,7 +30345,8 @@
       "de": 26121,
       "ev": 26206
      }
-    ]
+    ],
+    "voltas": []
    },
    "explicado": [
     "balcao",
@@ -30291,16 +30362,33 @@
    "vistos": {
     "obras": 7,
     "vendas": 2,
-    "viagens": 8,
+    "viagens": 10,
     "colheitas": 1,
     "bencaos": 1
    },
-   "vistos_ev": 27471,
+   "vistos_ev": 28068,
    "encomendas": {
-    "L": [],
+    "L": [
+     {
+      "id": "h343",
+      "mod": "luto",
+      "de": "berareu",
+      "lugar": "pedra_velha",
+      "pede": {
+       "tipo": "arma",
+       "familia": "espada",
+       "cat": 0
+      },
+      "prata": 21,
+      "ate": 348,
+      "fase": "pedida",
+      "alvo": "eu"
+     }
+    ],
     "prox": 342,
     "quem": [
-     "afonso"
+     "afonso",
+     "berareu"
     ],
     "fim": [
      "Dia 331: O filho que vai. Hugo, da casa de Afonso, voltou da estrada: quem levou o golpe foi a peça (Elmo de Hugo, obra de Ferroem)"
@@ -30309,7 +30397,7 @@
     "ult": "afonso"
    },
    "duelo": {
-    "prox": 341,
+    "prox": 348,
     "quem": [
      "martim"
     ],
@@ -30334,39 +30422,41 @@
     }
    },
    "cama": {
-    "ate": 2039,
+    "ate": 2075,
     "onde": "varzea_brava"
    },
-   "pesados_dia": 340,
-   "pesados": 2,
-   "jornada_dia": 340,
+   "pesados_dia": 345,
+   "pesados": 3,
+   "jornada_dia": 345,
    "jornada": 2,
-   "negocio_dia": 334,
+   "negocio_dia": 341,
    "tempera_certa": 324,
    "malho": null,
    "xp_dia": [
-    337,
-    10
+    341,
+    30
    ],
    "desperta": {
     "pecas": 1
    },
    "viagem": null,
-   "ermo_dia": 339,
+   "ermo_dia": 342,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_velha_varzea_brava",
     "estrada_pedra_verde_ponte_da_cruz",
     "estrada_ponte_da_cruz_ermida_verde",
-    "estrada_varzea_brava_ponte_da_cruz"
+    "estrada_varzea_brava_ponte_da_cruz",
+    "estrada_varzea_brava_souto_negro"
    ],
    "conheceu": [
     "castro_do_sal",
     "ermida_verde",
     "pedra_velha",
     "pedra_verde",
-    "ponte_da_cruz"
+    "ponte_da_cruz",
+    "souto_negro"
    ],
    "postos": {
     "Percepção": 1,
@@ -30379,19 +30469,25 @@
     ]
    },
    "uso": {
-    "Percepção": 1
+    "Percepção": 2
    },
    "caca": null,
    "feito_coleta": 0,
-   "estudo": {
-    "amparo": 1
-   }
+   "estudo": {},
+   "par": [
+    [
+     "Vigor",
+     "Percepção",
+     "Sabedoria"
+    ]
+   ]
   },
   "carga": {
    "madeira:0": 1,
    "cura:0": 2,
    "comida": 1,
-   "metal:1": 2
+   "metal:1": 2,
+   "madeira:1": 1
   },
   "jogador": true,
   "povo": "anão",
@@ -30475,28 +30571,30 @@
   },
   "feiticos": [
    "remendar",
-   "cura"
+   "cura",
+   "amparo"
   ],
   "treino_at": {
-   "Força": 61,
-   "Vigor": 85,
-   "Percepção": 42,
-   "Carisma": 8,
-   "Astúcia": 8,
+   "Força": 71,
+   "Vigor": 101,
+   "Percepção": 8,
+   "Carisma": 9,
+   "Astúcia": 9,
    "Agilidade": 7,
-   "Sabedoria": 34,
+   "Sabedoria": 40,
    "Sorte": 7,
-   "Inteligência": 16,
-   "Vontade": 8,
-   "Empatia": 6
+   "Inteligência": 20,
+   "Vontade": 9,
+   "Empatia": 10
   },
-  "experiencia": 90,
-  "fama": 8,
+  "experiencia": 20,
+  "fama": 9,
   "tradicao": "fé",
   "voto": {
    "qual": "lâmina",
    "santuario": "varzea_brava",
    "dia": 329
-  }
+  },
+  "pontos": 1
  }
 }

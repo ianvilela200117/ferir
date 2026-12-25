@@ -1,5 +1,5 @@
 {
- "seq": 1186,
+ "seq": 1193,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -15070,7 +15070,8 @@
    "historia": [
     "Dia 85: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
     "Dia 88: Ferord vendeu à loja de Castro do Sal, por 120 de prata",
-    "Dia 337: Salvador comprou em Castro do Sal, por 300 de prata"
+    "Dia 337: Salvador comprou em Castro do Sal, por 300 de prata",
+    "Dia 342: Salvador matou a sós um javali no Brejo do Ferro"
    ],
    "dono": "salvador",
    "onde": null,
@@ -15376,17 +15377,18 @@
    "sob_medida": null,
    "historia": [
     "Dia 93: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 97: Ferord vendeu à loja de Souto Negro, por 108 de prata"
+    "Dia 97: Ferord vendeu à loja de Souto Negro, por 108 de prata",
+    "Dia 344: Celão comprou em Souto Negro, por 240 de prata"
    ],
-   "dono": null,
-   "onde": "souto_negro",
+   "dono": "celao",
+   "onde": null,
    "familia": "besta",
    "feito_por": "eu",
    "dia": 93,
    "teto_efeitos": 4,
    "efeitos_livres": 1,
    "id": "i0785",
-   "uso": null
+   "uso": "arma"
   },
   "i0786": {
    "tipo": "arma",
@@ -17889,16 +17891,17 @@
     "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +20% (cheio: o número da categoria de cima) (o jeito do gume (dano, crítico, sangue))",
     "Dia 171: Castro Real deu à peça o efeito: Crítico: o crítico é 20/7 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))",
     "Dia 171: Castro Real deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (o jeito do gume (dano, crítico, sangue))",
-    "Dia 171: Castro Real deu à peça o efeito: Certeira: acerto: +2 (o jeito do gume (dano, crítico, sangue))"
+    "Dia 171: Castro Real deu à peça o efeito: Certeira: acerto: +2 (o jeito do gume (dano, crítico, sangue))",
+    "Dia 344: Gilino comprou em Castro Real, por 240 de prata"
    ],
-   "dono": null,
-   "onde": "castro_real",
+   "dono": "gilino",
+   "onde": null,
    "familia": "besta",
    "feito_por": "eu",
    "dia": 169,
    "teto_efeitos": 4,
    "id": "i0901",
-   "uso": null
+   "uso": "arma"
   },
   "i0902": {
    "tipo": "arma",
@@ -18329,7 +18332,7 @@
    "onde": null,
    "familia": "machado",
    "id": "i0920",
-   "uso": "arma"
+   "uso": null
   },
   "i0921": {
    "tipo": "armadura",
@@ -18407,7 +18410,7 @@
    "onde": null,
    "familia": "espada",
    "id": "i0924",
-   "uso": "arma"
+   "uso": null
   },
   "i0925": {
    "tipo": "armadura",
@@ -24308,6 +24311,189 @@
    "teto_efeitos": 2,
    "feito_por": "eulalia",
    "id": "i1186",
+   "uso": null
+  },
+  "i1187": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "sangria"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 344: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 344: o fogo deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1187",
+   "uso": null
+  },
+  "i1188": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1188",
+   "uso": null
+  },
+  "i1189": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "fio_manso"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 344: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)",
+    "Dia 344: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1189",
+   "uso": null
+  },
+  "i1190": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1190",
+   "uso": null
+  },
+  "i1191": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 344: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 344: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1191",
+   "uso": null
+  },
+  "i1192": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1192",
+   "uso": null
+  },
+  "i1193": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "cacadora",
+     "contra": "dragão"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 344: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 344: o fogo deu à peça o efeito: Caçadora: dano a mais contra o dragão: +10% (soma com o Gume) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1193",
    "uso": null
   }
  },
