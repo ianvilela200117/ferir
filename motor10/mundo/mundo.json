@@ -4015,8 +4015,8 @@
  "seq": {
   "frente": 19,
   "missao": 182,
-  "noticia": 357,
-  "caixa": 12
+  "noticia": 358,
+  "caixa": 13
  },
  "frentes": {
   "f01": {
@@ -5687,7 +5687,7 @@
    "onde": "pedra_verde",
    "prazo": 370,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 357,
    "perto": true,
@@ -13179,6 +13179,14 @@
     "castro_real": [
      370,
      5
+    ],
+    "varzea_da_nevoa": [
+     371,
+     6
+    ],
+    "coval_do_vento": [
+     371,
+     6
     ]
    },
    "janela": false
@@ -13248,6 +13256,14 @@
     "ribeira_do_lobo": [
      370,
      5
+    ],
+    "ermida_verde": [
+     371,
+     6
+    ],
+    "pinhal_do_ferro": [
+     371,
+     6
     ]
    },
    "janela": false
@@ -13316,6 +13332,14 @@
     "pinhal_do_ferro": [
      370,
      3
+    ],
+    "vale_do_corvo": [
+     371,
+     4
+    ],
+    "penha_das_rosas": [
+     371,
+     4
     ]
    },
    "janela": false
@@ -13332,9 +13356,102 @@
     "ribeira_da_nevoa": [
      370,
      0
+    ],
+    "pedra_velha": [
+     371,
+     1
+    ],
+    "castro_branco": [
+     371,
+     1
+    ],
+    "castro_real": [
+     371,
+     1
+    ],
+    "castro_do_sal": [
+     371,
+     1
     ]
    },
    "janela": false
+  },
+  "n00358": {
+   "dia": 371,
+   "onde": "ribeira_do_lobo",
+   "texto": "Drastum, a Lenda, morreu no poço da escada (descendo da Mina da Névoa)",
+   "peso": 3,
+   "tags": [
+    "morte",
+    "rival"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     371,
+     0
+    ],
+    "varzea_da_nevoa": [
+     371,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     371,
+     0
+    ],
+    "castro_real": [
+     371,
+     0
+    ],
+    "castro_do_sal": [
+     371,
+     0
+    ],
+    "pedra_verde": [
+     371,
+     0
+    ],
+    "pedra_velha": [
+     371,
+     0
+    ],
+    "varzea_brava": [
+     371,
+     0
+    ],
+    "castro_branco": [
+     371,
+     0
+    ],
+    "ponte_da_cruz": [
+     371,
+     0
+    ],
+    "pinhal_do_ferro": [
+     371,
+     0
+    ],
+    "coval_do_vento": [
+     371,
+     0
+    ],
+    "souto_negro": [
+     371,
+     0
+    ],
+    "ribeira_do_lobo": [
+     371,
+     0
+    ],
+    "ermida_verde": [
+     371,
+     0
+    ],
+    "penha_das_rosas": [
+     371,
+     0
+    ]
+   },
+   "janela": true
   }
  },
  "ranking": {
@@ -13436,6 +13553,10 @@
   {
    "dia": 337,
    "texto": "As luzes das Ruínas do Urso: o selo quebra: algo sai. Não tem volta."
+  },
+  {
+   "dia": 371,
+   "texto": "Drastum, a Lenda, morreu no poço da escada (descendo da Mina da Névoa)"
   }
  ],
  "oculto": {
@@ -13995,8 +14116,9 @@
  },
  "classes": {
   "lamina_mor": {
-   "dono": "drastum",
-   "desde": 157
+   "dono": null,
+   "desde": 371,
+   "legado": null
   }
  },
  "caixa": {
@@ -14726,6 +14848,25 @@
    "motivo": "A lâmina da conta velha. \"tentou me roubar e a guarda pegou\": é o que Baltasar conta de Justa, e cansou de esperar pela guarda",
    "desde": 364,
    "fim": "a"
+  },
+  "cx0013": {
+   "de": "louania",
+   "pede": "uma noite de guarda: 3 ratazanas das Grutas do Vento rondam a casa depois que escurece, e ninguém lá dentro dorme",
+   "prazo": 374,
+   "opcoes": {
+    "a": "aceitar, por 8 de metal Comum (de 100 noites destas, só atacando, você vence 97 e morre em 1)",
+    "b": "aceitar sem cobrar: Louania não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 378",
+   "desde": 371,
+   "fim": null
   }
  }
 }

@@ -1,20 +1,15 @@
 {
- "n": 113,
+ "n": 114,
  "aberto": {
-  "dia": 370,
-  "bloco": 4
+  "dia": 371,
+  "bloco": 2
  },
- "evento0": 30284,
+ "evento0": 30366,
  "dados": [],
- "lutas": [
-  {
-   "arq": "lutas/viagem_eu_3_d370b4_luta.json",
-   "fim": "A"
-  }
- ],
+ "lutas": [],
  "perguntas": [
   {
-   "n": 3,
+   "n": 1,
    "texto": "Quem você contrata para o metal Raro, nas Grutas do Vento? (3 dias dão umas 2 saídas: 71% de trazer os 2, 93% de trazer ao menos 1)",
    "opcoes": {
     "a": "Inês e Noémia, 3 dias, 216 de prata (sobram 49). Contra 6 ratazanas, o maior bando: vencem 99 em 100, você morre em 2",
@@ -22,37 +17,24 @@
    }
   },
   {
-   "n": 4,
+   "n": 2,
    "texto": "Se nas Grutas aparecer um trasgo ou uma aranha-de-toca? (são raros; com Inês e Noémia, vocês vencem o trasgo em 13 de 100 e duas aranhas em 38 de 100)",
    "opcoes": {
     "a": "foge ou deixa passar, sempre que der",
     "b": "luta"
    }
-  }
- ],
- "respondidas": [
-  {
-   "n": 1,
-   "texto": "Na estrada, já perto de Castro Branco, 3 ratazanas; você as viu primeiro, e elas não viram você. O que você faz?",
-   "cod": "a",
-   "opcao": "ataca de surpresa, de perto (de cada 100 lutas assim, vence 99 e morre em 1)"
   },
   {
-   "n": 2,
-   "texto": "Se a luta apertar?",
-   "cod": "a",
-   "opcao": "com menos de metade da vida, você cura-se ou foge"
+   "n": 3,
+   "texto": "[cx0013] Louania pede uma noite de guarda: 3 ratazanas das Grutas do Vento rondam a casa depois que escurece, e ninguém lá dentro dorme (prazo: Dia 374; calar vale \"dizer não\")",
+   "opcoes": {
+    "a": "aceitar, por 8 de metal Comum (de 100 noites destas, só atacando, você vence 97 e morre em 1)",
+    "b": "aceitar sem cobrar: Louania não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0013"
   }
  ],
- "notas": [
-  "Dormir até de manhã antes de contratar: o contrato conta desde que se paga. caca.py coletar metal:2 grutas_do_vento blocos=4 tira=ines com=... Só Inês: contra o trasgo, 10 em 100; contra duas aranhas, 18 em 100. A loja daqui só tem 250 de prata: não compra a espada Rara (i1217). Baltasar: o desfecho da lâmina cai no Dia 376. 66 dos 265 de prata são de Fenrir. Simão e a obra-mestra."
- ],
- "fala_vista": {
-  "pid": "eu_3",
-  "chave": "contrata|noemia|3|firme",
-  "dia": 370,
-  "bloco": 4,
-  "passa": 0.652833,
-  "bem": 0.403833
- }
+ "respondidas": [],
+ "notas": []
 }

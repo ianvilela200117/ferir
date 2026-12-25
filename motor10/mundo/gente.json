@@ -13907,7 +13907,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 133,
+  "moedas": 125,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14059,7 +14059,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 87,
+  "moedas": 82,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14186,7 +14186,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 173,
+  "moedas": 163,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14329,7 +14329,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 152,
+  "moedas": 143,
   "corpo": {
    "fome": 2,
    "sono": 3,
@@ -14632,7 +14632,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 151,
+  "moedas": 142,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14795,7 +14795,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 137,
+  "moedas": 129,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14927,7 +14927,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 252,
+  "moedas": 233,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19745,7 +19745,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 958,
+  "moedas": 987,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19762,10 +19762,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20148,10 +20145,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20682,10 +20676,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20774,7 +20765,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 975,
+  "moedas": 989,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20790,10 +20781,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
@@ -22463,10 +22451,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -22572,7 +22557,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 1014,
+  "moedas": 1041,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22588,10 +22573,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {
    "metal:0": 40
@@ -22832,7 +22814,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 980,
+  "moedas": 996,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22848,10 +22830,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -22990,10 +22969,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -23141,10 +23117,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -23649,7 +23622,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 1190,
+  "moedas": 1215,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -23665,10 +23638,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -24623,7 +24593,7 @@
  },
  "drastum": {
   "nome": "Drastum",
-  "lugar": "ribeira_do_lobo",
+  "lugar": "mina_da_nevoa_7",
   "grau_oficio": "oficial",
   "nivel": 130,
   "atributos": {
@@ -24647,7 +24617,7 @@
   "treino": {
    "martelo": 500
   },
-  "moedas": 510,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -24655,7 +24625,7 @@
   },
   "pv": 240,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "peso": 500
@@ -24696,7 +24666,7 @@
   "povo": "anão",
   "idade": 165,
   "sobre": "aventureiro de lenda, anda sozinho",
-  "fama": 353,
+  "fama": 356,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -24752,17 +24722,6 @@
     "onde": "vale_do_corvo"
    }
   ],
-  "classe": {
-   "chave": "lamina_mor",
-   "nome": "a Lâmina-Mor",
-   "rar": "Única",
-   "desde": 157,
-   "via": "medida",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
-  },
   "memoria": [
    {
     "dia": 167,
@@ -24792,7 +24751,19 @@
   "feiticos": [
    "acender",
    "vigiar"
-  ]
+  ],
+  "morte": {
+   "dia": 371,
+   "bloco": 0,
+   "onde": "mina_da_nevoa_7",
+   "prata": 750,
+   "carga": {},
+   "vestia": [
+    "i0633",
+    "i0644",
+    "i0773"
+   ]
+  }
  },
  "nynena": {
   "nome": "Nynena",
@@ -25542,7 +25513,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 266,
+  "moedas": 292,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25558,10 +25529,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "cena": 2100,
    "xp_dia": [
     354,
@@ -28428,7 +28396,7 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 55,
+  "moedas": 53,
   "corpo": {
    "fome": 0,
    "sono": 1,
@@ -30047,7 +30015,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 133,
+  "moedas": 152,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30063,10 +30031,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   },
+   "plano": null,
    "duelo_casa": null
   },
   "carga": {},
@@ -30159,7 +30124,7 @@
    "pacto": 40,
    "adaga": 40
   },
-  "moedas": 141,
+  "moedas": 153,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30176,10 +30141,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -30265,7 +30227,7 @@
    "fé": 40,
    "maça": 40
   },
-  "moedas": 61,
+  "moedas": 63,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30282,10 +30244,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 371
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -30379,9 +30338,9 @@
   },
   "moedas": 265,
   "corpo": {
-   "fome": 2,
-   "sono": 4,
-   "cansaco": 5
+   "fome": 0,
+   "sono": 0,
+   "cansaco": 0
   },
   "pv": 162,
   "feridas": [],
@@ -30411,24 +30370,49 @@
    ],
    "porta": {
     "desde": 310,
-    "prox": 371,
+    "prox": 380,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": null,
-    "ult": 358,
+    "L": {
+     "id": "b371",
+     "xid": "cx0013",
+     "mod": "vigia",
+     "onde": "castro_branco",
+     "desde": 371,
+     "ate": 378,
+     "fase": "pedida",
+     "ev0": 30362,
+     "de": "louania",
+     "er": "grutas_do_vento",
+     "esp": "ratazana",
+     "n": 3,
+     "junto": null,
+     "chance": 0.97,
+     "risco": 0.01,
+     "paga": 0,
+     "troca": {
+      "k": "materia",
+      "bem": "metal:0",
+      "n": 8,
+      "com": "mecia"
+     }
+    },
+    "ult": 371,
     "quem": [
      "onofre",
      "irania",
      "jorelada",
      "orlando",
-     "terelao"
+     "terelao",
+     "louania"
     ],
     "mods": [
      "divida",
      "perdido",
      "acompanha",
      "fera",
-     "acompanha"
+     "acompanha",
+     "vigia"
     ],
     "mortos": [],
     "fim": [
@@ -30463,14 +30447,14 @@
    "vistos": {
     "obras": 12,
     "vendas": 5,
-    "viagens": 15,
+    "viagens": 16,
     "colheitas": 1,
     "bencaos": 1,
     "servicos": 1,
     "saidas_ermo": 1,
     "lutas": 1
    },
-   "vistos_ev": 30286,
+   "vistos_ev": 30360,
    "encomendas": {
     "L": [
      {
@@ -30672,7 +30656,7 @@
    "madeira:0": 1,
    "cura:0": 2,
    "madeira:2": 1,
-   "comida": 13,
+   "comida": 11,
    "couro:0": 3
   },
   "jogador": true,

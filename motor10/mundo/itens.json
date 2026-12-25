@@ -96,11 +96,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
+   "historia": [
+    "Dia 371: tirada da Mina da Névoa por Drastum",
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
+   ],
    "dono": null,
-   "onde": "mina_da_nevoa_6",
+   "onde": "mina_da_nevoa_7",
    "id": "i0006",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0007": {
    "tipo": "escudo",
@@ -112,11 +117,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
+   "historia": [
+    "Dia 371: tirada da Mina da Névoa por Drastum",
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
+   ],
    "dono": null,
-   "onde": "mina_da_nevoa_4",
+   "onde": "mina_da_nevoa_7",
    "id": "i0007",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0008": {
    "tipo": "armadura",
@@ -11621,9 +11631,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "drastum",
-   "onde": null,
+   "historia": [
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
+   ],
+   "dono": null,
+   "onde": "mina_da_nevoa_7",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -11631,7 +11643,9 @@
     "pernas"
    ],
    "id": "i0632",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0633": {
    "tipo": "escudo",
@@ -11643,11 +11657,15 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "drastum",
-   "onde": null,
+   "historia": [
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
+   ],
+   "dono": null,
+   "onde": "mina_da_nevoa_7",
    "id": "i0633",
-   "uso": "escudo"
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0634": {
    "tipo": "armadura",
@@ -12228,10 +12246,11 @@
     "Ano 1166: Rosarino tomou em guerra",
     "Ano 1187: Valinado herdou",
     "Ano 1207: Drastum a herdou, e a tem hoje",
-    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)",
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
    ],
-   "dono": "drastum",
-   "onde": null,
+   "dono": null,
+   "onde": "mina_da_nevoa_7",
    "material": "placa",
    "cobre": [
     "tronco",
@@ -12239,7 +12258,9 @@
     "pernas"
    ],
    "id": "i0644",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0645": {
    "tipo": "foco",
@@ -12682,13 +12703,16 @@
     "Ano 1191: Orlando herdou",
     "Ano 1213: Nororado achou",
     "Ano 1213: Drastum a tomou de quem a tinha, e a tem hoje",
-    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)",
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
    ],
-   "dono": "drastum",
-   "onde": null,
+   "dono": null,
+   "onde": "mina_da_nevoa_7",
    "familia": "martelo",
    "id": "i0653",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0654": {
    "tipo": "arma",
@@ -15147,13 +15171,16 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 91: forjada na capital com um núcleo, para Drastum"
+    "Dia 91: forjada na capital com um núcleo, para Drastum",
+    "Dia 371: ficou com o corpo de Drastum no poço da escada"
    ],
-   "dono": "drastum",
-   "onde": null,
+   "dono": null,
+   "onde": "mina_da_nevoa_7",
    "familia": "martelo",
    "id": "i0773",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "drastum"
   },
   "i0774": {
    "tipo": "arma",
