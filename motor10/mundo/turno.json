@@ -1,51 +1,41 @@
 {
- "n": 125,
+ "n": 126,
  "aberto": {
-  "dia": 402,
-  "bloco": 0
+  "dia": 404,
+  "bloco": 1
  },
- "evento0": 33361,
+ "evento0": 33532,
  "dados": [],
- "lutas": [
-  {
-   "arq": "lutas/caca_eu_3_d402b0_1_luta.json",
-   "fim": null
-  }
- ],
+ "lutas": [],
  "perguntas": [
   {
-   "n": 3,
-   "texto": "A luta com as 5 ratazanas: Ferroem está com 88 de 162 e sangra. O que faz?",
-   "opcoes": {
-    "a": "Giro do Malho a cada rodada, e Inês ata a ferida: vencem 92%, você morre em 6,5%",
-    "b": "ataca com tudo, e Inês ata a ferida: vencem 92%, você morre em 7%",
-    "c": "recua: vencem 14%, você morre em 16,5%, e Inês quase sempre cai"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "Onde vai ser a oficina, sabendo que os ermos esgotam?",
-   "opcoes": {
-    "a": "Vale do Corvo: muito metal à venda, forja +3 já pronta e a loja mais rica; 300 de prata e 18 blocos",
-    "b": "Ribeira da Névoa, como antes: as Grutas ao lado, forja +2"
-   }
-  }
- ],
- "respondidas": [
-  {
    "n": 1,
-   "texto": "5 ratazanas nas Grutas, no escuro: vocês vencem 98 em 100, você morre em 3, e alguém dos seus em 5. O que faz?",
-   "cod": "a",
-   "opcao": "ataca: malho na frente, Inês atrás (o Giro do Malho pega mais de uma)"
+   "texto": "[cx0017] Rute pede que você mate um javali nas Hortas Velhas de Castro Real: quebrou a cerca, e não larga o milho (prazo: Dia 407; calar vale \"dizer não\")",
+   "opcoes": {
+    "a": "aceitar, por 6 de metal Comum (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1)",
+    "b": "aceitar sem cobrar: Rute não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0017"
   },
   {
    "n": 2,
-   "texto": "Inês por semana na oficina (252 de prata por 7 dias, vai sozinha) e as ferramentas de coleta (Comum +1, Incomum +3, Rara +5 no teste). As duas regras valem?",
-   "cod": "a",
-   "opcao": "valem"
+   "texto": "Como juntar os 300 de prata da oficina em Vale do Corvo? (tem 8 de prata e 4 de metal Raro)",
+   "opcoes": {
+    "a": "vende 1 de metal Raro (perto de 129), compra metal Incomum e forja maças: 74% de sair Rara, 5 blocos cada, e a loja paga perto de 420 pela primeira",
+    "b": "forja uma maça com 2 de metal Raro: 99% de sair Rara, 14 blocos, e nada a vender antes"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "Na oficina de Vale do Corvo, o mato ao lado só dá madeira e erva; Inês mora longe, em Castro Branco. E as ferramentas de coleta?",
+   "opcoes": {
+    "a": "deixa para depois: primeiro armas para vender e subir a mão",
+    "b": "faz primeiro um serrote, para um coletor tirar madeira",
+    "c": "faz uma picareta para Inês e manda a ela em Castro Branco"
+   }
   }
  ],
- "notas": [
-  "LUTA ABERTA no meio (Dia 402, 0h): mundo/lutas/caca_eu_3_d402b0_1_luta.json, rodada 1; siga com caca.py luta \"Ferroem: ORDEM\" \"Inês: ORDEM\". O turno 125 não fechou por causa dela: as perguntas de agora estão no turno.json e na MESA, não no RETOMAR."
- ]
+ "respondidas": [],
+ "notas": []
 }

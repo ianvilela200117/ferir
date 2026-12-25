@@ -4015,8 +4015,8 @@
  "seq": {
   "frente": 20,
   "missao": 206,
-  "noticia": 380,
-  "caixa": 16
+  "noticia": 381,
+  "caixa": 17
  },
  "frentes": {
   "f01": {
@@ -4588,21 +4588,6 @@
   }
  },
  "missoes": {
-  "m0127": {
-   "de": "gilela",
-   "onde": "vale_do_corvo",
-   "tipo": "limpar",
-   "alvo": "cripta_dos_miraves",
-   "n": 1,
-   "paga": 120,
-   "prazo": 343,
-   "frente": "f03",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 323,
-   "cat": 0,
-   "nome_alvo": "os mortos da Cripta dos Miraves"
-  },
   "m0128": {
    "de": "nororado",
    "onde": "castro_do_sal",
@@ -4693,20 +4678,6 @@
    "desde": 330,
    "cat": 0,
    "ermo": "devesa_de_pedra_verde"
-  },
-  "m0140": {
-   "de": "orlando",
-   "onde": "varzea_brava",
-   "tipo": "limpar",
-   "alvo": "toca_do_sal",
-   "n": 1,
-   "paga": 86,
-   "prazo": 342,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 330,
-   "cat": 1
   },
   "m0141": {
    "onde": "ermida_verde",
@@ -13209,6 +13180,22 @@
     "ribeira_da_nevoa": [
      402,
      2
+    ],
+    "castro_branco": [
+     403,
+     3
+    ],
+    "castro_real": [
+     403,
+     3
+    ],
+    "varzea_da_nevoa": [
+     404,
+     4
+    ],
+    "coval_do_vento": [
+     404,
+     4
     ]
    },
    "janela": false
@@ -13233,6 +13220,34 @@
     "pedra_verde": [
      402,
      2
+    ],
+    "ponte_da_cruz": [
+     403,
+     3
+    ],
+    "varzea_brava": [
+     403,
+     3
+    ],
+    "castro_do_sal": [
+     403,
+     3
+    ],
+    "ermida_verde": [
+     404,
+     4
+    ],
+    "souto_negro": [
+     404,
+     4
+    ],
+    "pedra_velha": [
+     404,
+     4
+    ],
+    "ribeira_da_nevoa": [
+     404,
+     4
     ]
    },
    "janela": false
@@ -13286,6 +13301,39 @@
     "ribeira_da_nevoa": [
      402,
      2
+    ],
+    "castro_branco": [
+     403,
+     3
+    ],
+    "castro_real": [
+     403,
+     3
+    ],
+    "varzea_da_nevoa": [
+     404,
+     4
+    ],
+    "coval_do_vento": [
+     404,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00381": {
+   "dia": 404,
+   "onde": "varzea_brava",
+   "texto": "Raul, aventureiro, morreu em Várzea Brava (caçando para viver)",
+   "peso": 2,
+   "tags": [
+    "morte",
+    "rival"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     404,
+     0
     ]
    },
    "janela": false
@@ -13641,13 +13689,14 @@
   },
   "boato": {
    "eu": "eu_3",
-   "dia": 375,
-   "k": "ferro_nao_matou",
+   "dia": 403,
+   "k": "punho_malho",
    "onde": "castro_branco",
    "ditos": {
     "maos_puxam": 318,
     "nome_praca": 346,
-    "ferro_nao_matou": 375
+    "ferro_nao_matou": 375,
+    "punho_malho": 403
    }
   },
   "lamina": {
@@ -14967,6 +15016,25 @@
    "motivo": "dá para fazer até o Dia 401; no Dia 395, `porta.py faz`, Percepção, 59% (com `calma` no fim, 72%); cada dia que passa fica mais difícil",
    "desde": 395,
    "fim": "a"
+  },
+  "cx0017": {
+   "de": "rute",
+   "pede": "que você mate um javali nas Hortas Velhas de Castro Real: quebrou a cerca, e não larga o milho",
+   "prazo": 407,
+   "opcoes": {
+    "a": "aceitar, por 6 de metal Comum (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1)",
+    "b": "aceitar sem cobrar: Rute não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 413",
+   "desde": 404,
+   "fim": null
   }
  }
 }

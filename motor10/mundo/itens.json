@@ -8833,7 +8833,7 @@
    "cat": 0,
    "nome": "Martelo de Inês",
    "dur": [
-    9,
+    8,
     10
    ],
    "efeitos": [],
@@ -10551,12 +10551,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "raul",
-   "onde": null,
+   "historia": [
+    "Dia 404: ficou com o corpo de Raul em Várzea Brava"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
    "familia": "adaga",
    "id": "i0576",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "raul"
   },
   "i0577": {
    "tipo": "armadura",
@@ -10568,9 +10572,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "raul",
-   "onde": null,
+   "historia": [
+    "Dia 404: ficou com o corpo de Raul em Várzea Brava"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -10578,7 +10584,9 @@
     "pernas"
    ],
    "id": "i0577",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "raul"
   },
   "i0578": {
    "tipo": "gazua",
@@ -10589,11 +10597,15 @@
    ],
    "efeitos": [],
    "cat": 2,
-   "historia": [],
-   "dono": "raul",
-   "onde": null,
+   "historia": [
+    "Dia 404: ficou com o corpo de Raul em Várzea Brava"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
    "id": "i0578",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "raul"
   },
   "i0579": {
    "tipo": "arma",
@@ -23283,7 +23295,7 @@
    "cat": 0,
    "nome": "Couro de Ferroem",
    "dur": [
-    7,
+    5,
     10
    ],
    "efeitos": [],
@@ -24850,7 +24862,7 @@
    "cat": 2,
    "nome": "malho Raro",
    "dur": [
-    27,
+    26,
     30
    ],
    "efeitos": [

@@ -16,8 +16,8 @@
    "agil_b": 3,
    "forca_b": 7,
    "dormem": [],
-   "pv": 88,
-   "fol": 12,
+   "pv": 64,
+   "fol": 8,
    "arma": {
     "nome": "malho Raro",
     "cat": 2,
@@ -122,7 +122,7 @@
    ],
    "tradicao": "fé",
    "mana_max": 12,
-   "mana": 6,
+   "mana": 7,
    "foco": null,
    "amuleto": null,
    "dom": {},
@@ -280,15 +280,12 @@
      false
     ]
    ],
-   "sangra": [
-    14,
-    3
-   ],
+   "sangra": null,
    "atordoado": 0,
    "chao": false,
    "preso": false,
    "abalado": false,
-   "reac": 1,
+   "reac": 0,
    "postura": "firme",
    "usou": [],
    "testou": [],
@@ -296,7 +293,7 @@
     0,
     0
    ],
-   "agressor": "ratazana 5",
+   "agressor": "ratazana 1",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
@@ -309,10 +306,18 @@
     [
      "ratazana 5",
      false
+    ],
+    [
+     "ratazana 2",
+     false
+    ],
+    [
+     "ratazana 1",
+     false
     ]
    ],
    "ini": 34,
-   "pv_visto": 88,
+   "pv_visto": 64,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
@@ -340,7 +345,9 @@
    },
    "firme_cabeca": 0,
    "perde_turno": false,
-   "perdidos": [],
+   "perdidos": [
+    false
+   ],
    "filetes": [],
    "exposto": -1,
    "amolecido": -1,
@@ -351,7 +358,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 0,
+   "turnos_n": 1,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -371,9 +378,11 @@
    "usos": {},
    "de_luta": [],
    "sem_riposta": false,
-   "hab_usos": {},
+   "hab_usos": {
+    "giro_malho": 1
+   },
    "decl": null,
-   "decl_ok": false,
+   "decl_ok": true,
    "roda_entrou": false,
    "fecho_tipo": "fundo",
    "fecho_ja": false,
@@ -398,7 +407,9 @@
    "recuos": 0,
    "vigiou_r": -1,
    "caiu_r": null,
-   "hab_feitas": [],
+   "hab_feitas": [
+    "giro_malho"
+   ],
    "unica_usos": {},
    "est": {},
    "calejo": 0,
@@ -407,16 +418,44 @@
    "com_carga": true,
    "guarda": null,
    "feriram": [
-    "ratazana 5"
+    "ratazana 5",
+    "ratazana 1"
    ],
-   "levou": 1,
+   "levou": 2,
    "uni_levou": [
-    "ratazana 5"
+    "ratazana 5",
+    "ratazana 1"
    ],
    "uni_ferido": {
-    "ratazana 5": 1
+    "ratazana 5": 1,
+    "ratazana 1": 1
    },
-   "uni": []
+   "uni": [],
+   "golpeou_t": true,
+   "uni_mana": 0,
+   "_ra": 0,
+   "_uni_ra": 0,
+   "_a_mais": true,
+   "arte_t": 1,
+   "_uni_tec": null,
+   "classe_golpes": 4,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "classe_bateu": true,
+   "_fr": "ler_peca",
+   "tecnicas": 1,
+   "uni_deu": 1,
+   "avisou_fol": false
   },
   {
    "nome": "Inês",
@@ -434,7 +473,7 @@
    "forca_b": 7,
    "dormem": [],
    "pv": 149,
-   "fol": 12,
+   "fol": 10,
    "arma": {
     "nome": "Martelo de Inês",
     "cat": 0,
@@ -603,7 +642,7 @@
    "chao": false,
    "preso": false,
    "abalado": false,
-   "reac": 1,
+   "reac": 0,
    "postura": "firme",
    "usou": [],
    "testou": [],
@@ -646,7 +685,9 @@
    },
    "firme_cabeca": 0,
    "perde_turno": false,
-   "perdidos": [],
+   "perdidos": [
+    false
+   ],
    "filetes": [],
    "exposto": -1,
    "amolecido": -1,
@@ -657,7 +698,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 0,
+   "turnos_n": 1,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -679,13 +720,13 @@
    "sem_riposta": false,
    "hab_usos": {},
    "decl": null,
-   "decl_ok": false,
+   "decl_ok": true,
    "roda_entrou": false,
    "fecho_tipo": "fundo",
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 1,
    "estanca": [
     0,
     -1
@@ -711,7 +752,29 @@
    "canaliza": null,
    "com_carga": true,
    "guarda": null,
-   "controla": true
+   "controla": true,
+   "golpeou_t": true,
+   "uni_mana": 0,
+   "_ra": 1,
+   "_uni_ra": 1,
+   "_a_mais": false,
+   "_uni_tec": null,
+   "classe_golpes": 2,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "pelas costas",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "classe_bateu": true,
+   "uni_deu": 1,
+   "avisou_fol": false
   },
   {
    "nome": "ratazana 1",
@@ -739,8 +802,8 @@
     1
    ],
    "coragem": -2,
-   "pv": 42,
-   "fol": 9,
+   "pv": -365,
+   "fol": 5,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -804,7 +867,8 @@
       "nao_quebra": true
      },
      "corpo": true,
-     "item": "p7"
+     "item": "p7",
+     "queima": false
     }
    ],
    "partes": {
@@ -863,7 +927,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 2,
    "fases": [],
    "maldicoes": [],
    "firmeza": 23.5,
@@ -892,8 +956,8 @@
    "maldito": false,
    "firmeza0": 23.5,
    "lado": "B",
-   "x": 3,
-   "estado": "pe",
+   "x": 1,
+   "estado": "morto",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -908,7 +972,7 @@
     0,
     0
    ],
-   "agressor": null,
+   "agressor": "Ferroem",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
@@ -919,7 +983,7 @@
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 0,
+   "golpes": 2,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -942,7 +1006,9 @@
    },
    "firme_cabeca": 0,
    "perde_turno": false,
-   "perdidos": [],
+   "perdidos": [
+    false
+   ],
    "filetes": [],
    "exposto": -1,
    "amolecido": -1,
@@ -953,7 +1019,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 0,
+   "turnos_n": 1,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -982,7 +1048,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 1,
    "estanca": [
     0,
     -1
@@ -1000,12 +1066,47 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 1,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "abertura": null
+   "abertura": null,
+   "golpeou_t": true,
+   "uni_mana": 0,
+   "_ra": 0,
+   "_uni_ra": 0,
+   "uni_andou": [
+    1,
+    2
+   ],
+   "chegou_r": 1,
+   "_uni_tec": null,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "uni_deu": 1,
+   "avisou_fol": false,
+   "feriram": [
+    "Ferroem"
+   ],
+   "levou": 1,
+   "uni_levou": [
+    "Ferroem"
+   ],
+   "uni_ferido": {
+    "Ferroem": 1
+   },
+   "uni": []
   },
   {
    "nome": "ratazana 2",
@@ -1033,8 +1134,8 @@
     1
    ],
    "coragem": -2,
-   "pv": 42,
-   "fol": 9,
+   "pv": -102,
+   "fol": 5,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1098,7 +1199,8 @@
       "nao_quebra": true
      },
      "corpo": true,
-     "item": "p8"
+     "item": "p8",
+     "queima": false
     }
    ],
    "partes": {
@@ -1157,7 +1259,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 0,
    "fases": [],
    "maldicoes": [],
    "firmeza": 23.5,
@@ -1186,8 +1288,8 @@
    "maldito": false,
    "firmeza0": 23.5,
    "lado": "B",
-   "x": 3,
-   "estado": "pe",
+   "x": 1,
+   "estado": "morto",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -1197,23 +1299,34 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
    ],
-   "agressor": null,
+   "agressor": "Inês",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
-   "golpeado": [],
+   "golpeado": [
+    [
+     "Ferroem",
+     false
+    ],
+    [
+     "Inês",
+     false
+    ]
+   ],
    "ini": 43,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 0,
+   "golpes": 2,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -1236,18 +1349,20 @@
    },
    "firme_cabeca": 0,
    "perde_turno": false,
-   "perdidos": [],
+   "perdidos": [
+    false
+   ],
    "filetes": [],
    "exposto": -1,
    "amolecido": -1,
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 1,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 0,
+   "turnos_n": 1,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1276,7 +1391,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 1,
    "estanca": [
     0,
     -1
@@ -1294,12 +1409,50 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 1,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "abertura": null
+   "abertura": null,
+   "golpeou_t": true,
+   "uni_mana": 0,
+   "_ra": 0,
+   "_uni_ra": 0,
+   "uni_andou": [
+    1,
+    2
+   ],
+   "chegou_r": 1,
+   "_uni_tec": null,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false,
+   "moral_r": [
+    1,
+    "golpe_terrivel"
+   ],
+   "feriram": [
+    "Inês"
+   ],
+   "levou": 1,
+   "uni_levou": [
+    "Inês"
+   ],
+   "uni_ferido": {
+    "Inês": 1
+   },
+   "uni": []
   },
   {
    "nome": "ratazana 3",
@@ -1481,7 +1634,7 @@
    "firmeza0": 23.5,
    "lado": "B",
    "x": 3,
-   "estado": "pe",
+   "estado": "fugiu",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -1491,7 +1644,9 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
@@ -1537,7 +1692,7 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 1,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
@@ -1593,7 +1748,11 @@
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "abertura": null
+   "abertura": null,
+   "moral_r": [
+    1,
+    "golpe_terrivel"
+   ]
   },
   {
    "nome": "ratazana 4",
@@ -1776,7 +1935,7 @@
    "firmeza0": 23.5,
    "lado": "B",
    "x": 1,
-   "estado": "pe",
+   "estado": "fugiu",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -1786,7 +1945,9 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
@@ -1834,7 +1995,7 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 1,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
@@ -1894,7 +2055,6 @@
    "uni_mana": 0,
    "_ra": 0,
    "_uni_ra": 0,
-   "_restam": 0,
    "uni_andou": [
     1,
     2
@@ -1914,7 +2074,11 @@
     "voto": 0
    },
    "avisou_fol": false,
-   "abertura": null
+   "abertura": null,
+   "moral_r": [
+    1,
+    "golpe_terrivel"
+   ]
   },
   {
    "nome": "ratazana 5",
@@ -2097,7 +2261,7 @@
    "firmeza0": 23.5,
    "lado": "B",
    "x": 1,
-   "estado": "pe",
+   "estado": "fugiu",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -2107,7 +2271,11 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel",
+    "metade_caiu",
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
@@ -2155,7 +2323,7 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 1,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
@@ -2216,7 +2384,6 @@
    "uni_mana": 0,
    "_ra": 0,
    "_uni_ra": 0,
-   "_restam": 0,
    "uni_andou": [
     1,
     2
@@ -2236,7 +2403,11 @@
     "voto": 0
    },
    "uni_deu": 1,
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    1,
+    "golpe_terrivel"
+   ]
   }
  ],
  "itens": {
@@ -2245,7 +2416,7 @@
    "cat": 2,
    "nome": "malho Raro",
    "dur": [
-    27,
+    26,
     30
    ],
    "efeitos": [
@@ -2295,7 +2466,7 @@
    "cat": 0,
    "nome": "Couro de Ferroem",
    "dur": [
-    6,
+    5,
     10
    ],
    "efeitos": [],
@@ -2356,7 +2527,7 @@
    "cat": 0,
    "nome": "Martelo de Inês",
    "dur": [
-    9,
+    8,
     10
    ],
    "efeitos": [],
@@ -2463,50 +2634,51 @@
   "escuro"
  ],
  "log": [
-  "— RODADA 1 —",
-  "  ratazana 4 avança (2 casas)",
-  "  ratazana 4 golpeia Ferroem: 14,5 contra 35,5, erra",
-  "  ratazana 4 golpeia Ferroem: 20,5 contra 35,5, erra",
-  "  ratazana 5 avança (2 casas)",
-  "  ratazana 5 golpeia Ferroem: 16,5 contra 32,5, erra",
-  "  ratazana 5 golpeia Ferroem: 49,5 contra 32,5, CRÍTICO, tronco: 74 (88/162)",
-  "    FERIDA em Ferroem, tronco: perde o fôlego · sangra 14 por 3 rodadas"
+  "  Inês ata Ferroem: corta o filete de 14 por rodada",
+  "  Inês golpeia ratazana 2: 65,25 contra 27,5, CRÍTICO, patas de trás: 144 (0/42)",
+  "    ☠ ratazana 2 MORRE",
+  "    ratazana 5 FOGE (o golpe terrível: 19 contra 24)",
+  "  Inês golpeia ratazana 5 (pelas costas): 13,25 contra 30,5, erra"
  ],
  "paradas": [
-  "Ferroem levou uma ferida (tronco)"
+  "o alvo de Inês (ratazana 1) não está mais de pé"
  ],
- "fim": null,
+ "fim": "A",
  "ordens": {
   "Ferroem": {
-   "acao": "atacar",
-   "alvo": "ratazana 1"
+   "acao": "fazer",
+   "hab": "giro_malho",
+   "alvo": null,
+   "antes": {
+    "acao": "atacar",
+    "alvo": null
+   },
+   "sempre": true
   },
   "Inês": {
    "acao": "atacar",
-   "alvo": "ratazana 1"
+   "alvo": null
   }
  },
  "surpresa": null,
  "quieto": false,
- "fila": [
-  "ratazana 2",
-  "ratazana 1",
-  "Ferroem",
-  "Inês",
-  "ratazana 3"
- ],
+ "fila": [],
  "comecou": true,
  "usadas": [
   "p10",
   "p3",
   "p4",
-  "p11"
+  "p11",
+  "p8",
+  "p7",
+  "p1",
+  "p5"
  ],
  "sem_dano": 0,
  "sem_parada": 0,
- "dano_r": 0.4567901234567901,
+ "dano_r": 13.723985890652557,
  "houve_parada": true,
- "fechada": 0,
+ "fechada": 1,
  "avisos": [],
  "ermo": [
   "aranha",
@@ -2528,6 +2700,11 @@
   "B": 5
  },
  "mundo": true,
- "uni_vez": "ratazana 5",
- "uni_fundo": 0
+ "uni_vez": "Inês",
+ "uni_fundo": 0,
+ "conta": {
+  "arte_giro_malho": 1,
+  "atar": 1
+ },
+ "luta_fechada": true
 }
