@@ -12959,6 +12959,14 @@
     "ribeira_do_lobo": [
      369,
      6
+    ],
+    "ermida_verde": [
+     370,
+     7
+    ],
+    "pinhal_do_ferro": [
+     370,
+     7
     ]
    },
    "janela": false
@@ -13103,6 +13111,14 @@
     "coval_do_vento": [
      369,
      4
+    ],
+    "vale_do_corvo": [
+     370,
+     5
+    ],
+    "penha_das_rosas": [
+     370,
+     5
     ]
    },
    "janela": false
@@ -13155,6 +13171,14 @@
     "ribeira_da_nevoa": [
      369,
      4
+    ],
+    "castro_branco": [
+     370,
+     5
+    ],
+    "castro_real": [
+     370,
+     5
     ]
    },
    "janela": false
@@ -13216,6 +13240,14 @@
     "pedra_verde": [
      369,
      4
+    ],
+    "ponte_da_cruz": [
+     370,
+     5
+    ],
+    "ribeira_do_lobo": [
+     370,
+     5
     ]
    },
    "janela": false
@@ -13268,6 +13300,22 @@
     "ribeira_do_lobo": [
      369,
      2
+    ],
+    "varzea_da_nevoa": [
+     370,
+     3
+    ],
+    "coval_do_vento": [
+     370,
+     3
+    ],
+    "ermida_verde": [
+     370,
+     3
+    ],
+    "pinhal_do_ferro": [
+     370,
+     3
     ]
    },
    "janela": false

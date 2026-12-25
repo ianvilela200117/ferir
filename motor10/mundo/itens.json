@@ -1,5 +1,5 @@
 {
- "seq": 1217,
+ "seq": 1218,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -25116,124 +25116,51 @@
    },
    "id": "i1217",
    "uso": null
+  },
+  "i1218": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "espada Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "vampira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 369: Ferroem forjou em Ribeira da Névoa (a soma: 156; a obra era de matéria Incomum); faltaram 4 para a Rara (160) (com o prumo 2, contam 1): no fio, 4 da faixa, 0 dos 20 = 4: 4 efeitos por escolher",
+    "Dia 369: o fogo deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (no sorteio)",
+    "Dia 369: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 369: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)",
+    "Dia 369: o fogo deu à peça o efeito: Vampira: cura 25% do dano que faz (no teto da cura do dia) (no sorteio)",
+    "Dia 369: Ferroem entregou a encomenda em Ribeira da Névoa: a lâmina da conta velha"
+   ],
+   "dono": "baltasar",
+   "onde": null,
+   "familia": "espada",
+   "feito_por": "eu_3",
+   "dia": 369,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 3
+   },
+   "id": "i1218",
+   "uso": null
   }
  },
  "oseq": 72,
- "obras": {
-  "o0072": {
-   "quem": "eu_3",
-   "lugar": "ribeira_da_nevoa",
-   "tipo": "forjar",
-   "oficio": "forja",
-   "peca": {
-    "tipo": "arma",
-    "cat": 1,
-    "nome": "espada Incomum",
-    "familia": "espada"
-   },
-   "cat": 1,
-   "blocos": 3,
-   "pede": 3,
-   "materia": {
-    "metal:1": 3
-   },
-   "nucleo": null,
-   "quarto": "acaso",
-   "id": "o0072",
-   "dia": 369,
-   "dados": {
-    "n": 2,
-    "dia": 369,
-    "bloco": 3,
-    "quem": "eu_3",
-    "o_que": "forjar espada Incomum",
-    "atributo": "obra",
-    "dados": [
-     [
-      10
-     ],
-     [
-      15
-     ],
-     [
-      5
-     ],
-     [
-      13
-     ]
-    ],
-    "bonus": 0,
-    "pena": 0,
-    "mais": 113,
-    "total": 156,
-    "contra": 120,
-    "passou": true,
-    "oculto": false,
-    "partes": [
-     {
-      "parte": "materia",
-      "nome": "MATÉRIA",
-      "dado": [
-       10
-      ],
-      "mais": 42,
-      "soma": 52
-     },
-     {
-      "parte": "processo",
-      "nome": "PROCESSO",
-      "dado": [
-       15
-      ],
-      "mais": 29,
-      "soma": 44
-     },
-     {
-      "parte": "tecnica",
-      "nome": "TÉCNICA",
-      "dado": [
-       5
-      ],
-      "mais": 30,
-      "soma": 35
-     },
-     {
-      "parte": "acaso",
-      "nome": "ACASO",
-      "dado": [
-       13
-      ],
-      "mais": 12,
-      "soma": 25
-     }
-    ]
-   },
-   "rubra": {
-    "teto": 2,
-    "fc": 1,
-    "fx": {
-     "prumo": 2,
-     "tempera": 0,
-     "remendo": 8,
-     "de": {
-      "afinada": [
-       "i1011"
-      ],
-      "fagulha": [
-       "i1011"
-      ],
-      "prumo": [
-       "i1011"
-      ],
-      "remendo": [
-       "i1168"
-      ]
-     },
-     "afinada": true,
-     "fagulha": true
-    },
-    "em": 2211
-   }
-  }
- }
+ "obras": {}
 }

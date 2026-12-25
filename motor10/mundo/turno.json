@@ -1,28 +1,27 @@
 {
- "n": 112,
+ "n": 113,
  "aberto": {
-  "dia": 369,
-  "bloco": 3
+  "dia": 370,
+  "bloco": 4
  },
- "evento0": 30196,
+ "evento0": 30284,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A espada de Baltasar está em brasa: 156, Incomum com 4 efeitos (faltaram 4 para a Rara). Fecha assim?",
+   "texto": "Na estrada, já perto de Castro Branco, 3 ratazanas; você as viu primeiro, e elas não viram você. O que você faz?",
    "opcoes": {
-    "a": "fecha assim, entrega a Baltasar por 126, compra a madeira Rara (131) e segue para Castro Branco (3 blocos)",
-    "b": "dá a Última Martelada na técnica: 60% de sair Rara, 1,6 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja; Baltasar paga os mesmos 126; depois a madeira e a estrada"
+    "a": "ataca de surpresa, de perto (de cada 100 lutas assim, vence 99 e morre em 1)",
+    "b": "dá meia-volta sem ser visto, até Ribeira da Névoa: perde o dia inteiro de estrada"
    }
   },
   {
    "n": 2,
-   "texto": "Fechada a espada, você chega ao nível 10 (90 de 100, e cada obra destas deu 40). Onde vai o ponto?",
+   "texto": "Se a luta apertar?",
    "opcoes": {
-    "a": "Força (71): faltam 4 para o próximo degrau, o 75",
-    "b": "Vigor (80): faltam 5",
-    "c": "Percepção (50): faltam 5"
+    "a": "com menos de metade da vida, você cura-se ou foge",
+    "b": "luta até o fim"
    }
   }
  ],
