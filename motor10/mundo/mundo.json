@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 19,
-  "missao": 180,
-  "noticia": 355,
+  "missao": 181,
+  "noticia": 356,
   "caixa": 12
  },
  "frentes": {
@@ -5661,7 +5661,7 @@
    "onde": "pedra_velha",
    "prazo": 365,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 352,
    "perto": true,
@@ -5913,7 +5913,7 @@
    "paga": 18,
    "prazo": 372,
    "frente": null,
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "nynena",
    "desde": 365,
    "cat": 0,
@@ -5940,6 +5940,25 @@
     1.0,
     0.0
    ]
+  },
+  "m0181": {
+   "onde": "pedra_velha",
+   "prazo": 379,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 366,
+   "perto": true,
+   "para": "eu_3",
+   "de": "henrique",
+   "com": "felix",
+   "tipo": "entrega",
+   "leva": true,
+   "alvo": "uma carta lacrada",
+   "n": 1,
+   "paga": 12,
+   "cat": 0,
+   "porque": "Félix escreveu, e não quer que passe pela taverna"
   }
  },
  "noticias": {
@@ -12784,6 +12803,14 @@
     "coval_do_vento": [
      365,
      5
+    ],
+    "vale_do_corvo": [
+     366,
+     6
+    ],
+    "penha_das_rosas": [
+     366,
+     6
     ]
    },
    "janela": false
@@ -12844,6 +12871,22 @@
     "pinhal_do_ferro": [
      365,
      3
+    ],
+    "varzea_da_nevoa": [
+     366,
+     4
+    ],
+    "coval_do_vento": [
+     366,
+     4
+    ],
+    "vale_do_corvo": [
+     367,
+     5
+    ],
+    "penha_das_rosas": [
+     367,
+     5
     ]
    },
    "janela": false
@@ -12876,6 +12919,22 @@
     "castro_real": [
      365,
      2
+    ],
+    "ribeira_da_nevoa": [
+     366,
+     3
+    ],
+    "castro_branco": [
+     366,
+     3
+    ],
+    "pedra_velha": [
+     367,
+     4
+    ],
+    "castro_do_sal": [
+     367,
+     4
     ]
    },
    "janela": false
@@ -12924,6 +12983,26 @@
     "ribeira_do_lobo": [
      365,
      2
+    ],
+    "castro_branco": [
+     366,
+     3
+    ],
+    "castro_real": [
+     366,
+     3
+    ],
+    "pinhal_do_ferro": [
+     366,
+     3
+    ],
+    "varzea_da_nevoa": [
+     367,
+     4
+    ],
+    "coval_do_vento": [
+     367,
+     4
     ]
    },
    "janela": false
@@ -12940,6 +13019,38 @@
     "varzea_brava": [
      365,
      0
+    ],
+    "ponte_da_cruz": [
+     366,
+     1
+    ],
+    "pedra_velha": [
+     366,
+     1
+    ],
+    "souto_negro": [
+     366,
+     1
+    ],
+    "pedra_verde": [
+     366,
+     1
+    ],
+    "ermida_verde": [
+     367,
+     2
+    ],
+    "castro_do_sal": [
+     367,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     367,
+     2
+    ],
+    "ribeira_do_lobo": [
+     367,
+     2
     ]
    },
    "janela": false
@@ -12956,6 +13067,14 @@
     "pinhal_do_ferro": [
      365,
      0
+    ],
+    "ribeira_do_lobo": [
+     366,
+     1
+    ],
+    "pedra_verde": [
+     367,
+     2
     ]
    },
    "janela": false
@@ -12972,6 +13091,46 @@
    "chegou": {
     "varzea_da_nevoa": [
      365,
+     0
+    ],
+    "coval_do_vento": [
+     366,
+     1
+    ],
+    "vale_do_corvo": [
+     366,
+     1
+    ],
+    "penha_das_rosas": [
+     366,
+     1
+    ],
+    "castro_real": [
+     366,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     367,
+     2
+    ],
+    "castro_branco": [
+     367,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00356": {
+   "dia": 367,
+   "onde": "castro_do_sal",
+   "texto": "Nynena cumpriu a missão de Castro do Sal: matar 3 javalis no Rossio de Castro do Sal",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     367,
      0
     ]
    },
@@ -14366,7 +14525,7 @@
    "padrao": "c",
    "motivo": "A lâmina da conta velha. \"tentou me roubar e a guarda pegou\": é o que Baltasar conta de Justa, e cansou de esperar pela guarda",
    "desde": 364,
-   "fim": null
+   "fim": "a"
   }
  }
 }

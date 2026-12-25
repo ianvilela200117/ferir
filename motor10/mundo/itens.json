@@ -25052,6 +25052,127 @@
    "uso": null
   }
  },
- "oseq": 69,
- "obras": {}
+ "oseq": 70,
+ "obras": {
+  "o0070": {
+   "quem": "eu_3",
+   "lugar": "ribeira_da_nevoa",
+   "tipo": "forjar",
+   "oficio": "forja",
+   "peca": {
+    "tipo": "arma",
+    "cat": 1,
+    "nome": "espada Incomum",
+    "familia": "espada"
+   },
+   "cat": 1,
+   "blocos": 7,
+   "pede": 7,
+   "materia": {
+    "metal:1": 3
+   },
+   "nucleo": null,
+   "quarto": "paciencia",
+   "capricho": "tecnica",
+   "id": "o0070",
+   "dia": 365,
+   "dados": {
+    "n": 1,
+    "dia": 367,
+    "bloco": 4,
+    "quem": "eu_3",
+    "o_que": "forjar espada Incomum",
+    "atributo": "obra",
+    "dados": [
+     [
+      17
+     ],
+     [
+      2
+     ],
+     [
+      18
+     ],
+     [
+      13
+     ]
+    ],
+    "bonus": 0,
+    "pena": 0,
+    "mais": 121,
+    "total": 171,
+    "contra": 120,
+    "passou": true,
+    "oculto": false,
+    "partes": [
+     {
+      "parte": "materia",
+      "nome": "MATÉRIA",
+      "dado": [
+       17
+      ],
+      "mais": 42,
+      "soma": 59
+     },
+     {
+      "parte": "processo",
+      "nome": "PROCESSO",
+      "dado": [
+       2
+      ],
+      "mais": 29,
+      "soma": 31
+     },
+     {
+      "parte": "tecnica",
+      "nome": "TÉCNICA",
+      "dado": [
+       18
+      ],
+      "mais": 30,
+      "soma": 48,
+      "outro": [
+       2
+      ]
+     },
+     {
+      "parte": "paciencia",
+      "nome": "PACIÊNCIA",
+      "dado": [
+       13
+      ],
+      "mais": 20,
+      "soma": 33,
+      "seco": true
+     }
+    ]
+   },
+   "rubra": {
+    "teto": 2,
+    "fc": 1,
+    "fx": {
+     "prumo": 2,
+     "tempera": 0,
+     "remendo": 8,
+     "de": {
+      "afinada": [
+       "i1011"
+      ],
+      "fagulha": [
+       "i1011"
+      ],
+      "prumo": [
+       "i1011"
+      ],
+      "remendo": [
+       "i1168"
+      ]
+     },
+     "afinada": true,
+     "fagulha": true
+    },
+    "em": 2200
+   }
+  }
+ }
 }

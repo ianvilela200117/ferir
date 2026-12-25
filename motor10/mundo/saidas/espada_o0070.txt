@@ -1,0 +1,14 @@
+Ferroem trabalha 2 blocos na obra o0070, espada Incomum: 7 de 7
+A PEÇA ESTÁ RUBRA: a obra o0070, espada Incomum. Os quatro dados caíram e ficam guardados nela: retomar não rola outra vez.
+#1 Ferroem, forjar espada Incomum: quatro partes, um dado em cada
+  MATÉRIA   17 +42 = 59: boa
+  PROCESSO  2 +29 = 31: fraca
+  TÉCNICA   18 (e 2: o capricho fica com o melhor) +30 = 48: boa
+  PACIÊNCIA 13 +20 = 33: firme
+  TOTAL     59 + 31 + 48 + 33 = 171
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara)
+SE FECHAR ASSIM (`python3 oficio.py fecha o0070`): Rara, sem efeito.
+O QUE ELE PODE FAZER (cada dado se mexe uma vez só; a chance é a conta exata):
+  `python3 oficio.py martelada o0070 parte=processo` (a Última Martelada): Rara 100%, 0,9 efeito em média; o preço: 2 de cansaço e 4 de durabilidade do martelo; vale o que sair, mesmo pior
+LARGAR AGORA (`python3 oficio.py larga o0070`) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria se perde com ela.
+Dia 367, entardecer (16h) · primavera · PV 162/162 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 6) · fôlego máximo −2 · 5 de prata · céu: limpo

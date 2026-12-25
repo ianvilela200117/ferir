@@ -1,47 +1,27 @@
 {
- "n": 109,
+ "n": 110,
  "aberto": {
-  "dia": 365,
-  "bloco": 5
+  "dia": 367,
+  "bloco": 4
  },
- "evento0": 29932,
+ "evento0": 30055,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O malho Raro: vende, como no plano? (na luta o golpe dele vale nove vezes o do malho Comum; vendido, paga 698, e se perde o +1 em Vontade da primeira obra Rara)",
+   "texto": "A espada está em brasa, com os quatro dados na mesa: 171. Fecha assim, Rara e sem efeito?",
    "opcoes": {
-    "a": "guarda o malho, e forja aqui uma espada para pagar a viagem: 63 de matéria, 7 blocos (uns 3 dias), 74% de sair Rara, que se vende por 419; Incomum, 55 na loja, ou serve à encomenda de Baltasar",
-    "b": "vende o malho agora, por 698, e segue já para Castro Branco"
+    "a": "fecha assim e vende na loja, por uns 419 (o efeito não muda o que a loja paga)",
+    "b": "dá a Última Martelada no processo: segue Rara, com 0,9 efeito em média; custa 2 de cansaço e 4 de durabilidade do martelo de forja; depois vende"
    }
   },
   {
    "n": 2,
-   "texto": "O que era de Fenrir (as peças e 66 de prata) está com você, e é de Branca e Danano",
+   "texto": "Vendida a espada, o que vem primeiro?",
    "opcoes": {
-    "a": "guarda tudo e leva a eles, em Castro Real (4 blocos), depois do martelo Raro; e usa a prata emprestada até lá",
-    "b": "guarda tudo e não toca na prata: junta a da matéria no jornal, 12 por dia",
-    "c": "vai já a Castro Real entregar"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "[cx0012] Baltasar pede uma espada, Incomum ou melhor: uma peça para acertar contas com Justa; o recado veio de Ribeira da Névoa, e a entrega é lá (prazo: Dia 369; calar vale \"diz não\")",
-   "opcoes": {
-    "a": "aceita, por 126 de prata: entrega até o Dia 383",
-    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 383",
-    "c": "diz não"
-   },
-   "caixa": "cx0012"
-  },
-  {
-   "n": 4,
-   "texto": "Nível 9: 1 ponto",
-   "opcoes": {
-    "a": "Força (70)",
-    "b": "Vigor (80)",
-    "c": "Percepção (50)"
+    "a": "forja já a espada de Baltasar (63 de matéria, 3 blocos, 99% de sair Incomum ou melhor; ele paga 126), e só depois compra a madeira Rara (131) e segue para Castro Branco",
+    "b": "compra a madeira Rara (131) e segue já para Castro Branco (3 blocos de estrada); a espada de Baltasar fica para a volta, até o Dia 383"
    }
   }
  ],
