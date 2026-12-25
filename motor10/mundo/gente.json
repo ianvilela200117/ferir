@@ -115,6 +115,12 @@
     "de": "lesoril",
     "o_que": "tomou a minha missão e largou",
     "peso": -2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -266,6 +272,12 @@
     "de": "hilda",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -409,6 +421,12 @@
     "de": "lesoril",
     "o_que": "cumpriu a missão que eu paguei (descobrir o que há por trás do cartel de Selina)",
     "peso": 3
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -555,6 +573,12 @@
     "de": "leandro",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo conservar e limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -753,6 +777,12 @@
     "de": "herorino",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo benzedura e vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -867,6 +897,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -954,6 +990,12 @@
     "de": "osoro",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -1095,12 +1137,6 @@
   },
   "memoria": [
    {
-    "dia": 54,
-    "de": "eu",
-    "o_que": "Ferord, ferreiro de Pedra Velha, veio à grande forja conhecer o mestre e a bigorna da capital; pediu trabalho de oficial",
-    "peso": 1
-   },
-   {
     "dia": 64,
     "de": "eu",
     "o_que": "a conversa: que diga de onde vêm os núcleos que lhe trazem (pequeno, ganhou)",
@@ -1165,6 +1201,12 @@
     "de": "eu_3",
     "o_que": "Dia 346: Ferroem mandou recado de Várzea Brava: assume a dívida de Ferord comigo, a mão na minha bigorna, sem paga, e vem pagar o favor",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "vicios": [
@@ -1308,6 +1350,12 @@
     "de": "tome",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar e limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -1459,6 +1507,12 @@
     "de": "urko",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -1591,6 +1645,12 @@
     "de": "graca",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo benzedura",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -1727,6 +1787,12 @@
     "de": "fausto",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -1855,6 +1921,12 @@
     "de": "selina",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo aquietar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -2082,6 +2154,12 @@
     "de": "tisso",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender e vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -2210,6 +2288,12 @@
     "de": "agueda",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender e conservar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -2336,6 +2420,12 @@
     "de": "sancho",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo benzedura e limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -2504,6 +2594,12 @@
     "de": "fabio",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo juízo e palavra verdadeira",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "voto": {
@@ -2657,6 +2753,12 @@
     "de": "nara",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo estilhaço e destrancar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2810,6 +2912,12 @@
     "de": "ursula",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo achar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2906,6 +3014,12 @@
     "de": "isabel",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -3002,6 +3116,12 @@
     "de": "josefa",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -3143,6 +3263,12 @@
     "de": "alba",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo conservar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -3257,6 +3383,12 @@
     "de": "petronila",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -3417,6 +3549,12 @@
     "de": "rosa",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3572,6 +3710,12 @@
     "de": "cosme",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar e limpar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -3683,6 +3827,12 @@
     "de": "hereu",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -3813,6 +3963,12 @@
     "de": "crispim",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3925,6 +4081,12 @@
     "dia": 175,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
    }
   ],
@@ -4065,6 +4227,12 @@
     "de": "jorarado",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar e limpar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "treino_at": {
@@ -4199,6 +4367,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -4328,6 +4502,12 @@
     "de": "teodoro",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -4481,6 +4661,12 @@
     "de": "garcia",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -4596,6 +4782,12 @@
     "de": "prisca",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -4715,6 +4907,12 @@
     "de": "neminho",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo benzedura e vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -4885,6 +5083,12 @@
     "de": "mafalda",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo juízo e casa benta",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "voto": {
@@ -5034,6 +5238,12 @@
     "de": "tomasia",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo desfazer e ver através e rajada",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5182,6 +5392,12 @@
     "de": "leonor",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5389,7 +5605,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 91,
+  "moedas": 89,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5547,7 +5763,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 87,
+  "moedas": 86,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5636,7 +5852,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 69,
+  "moedas": 68,
   "corpo": {
    "fome": 1,
    "sono": 3,
@@ -5891,7 +6107,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 203,
+  "moedas": 199,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6018,7 +6234,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 284,
+  "moedas": 278,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6284,7 +6500,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 461,
+  "moedas": 440,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6407,7 +6623,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 276,
+  "moedas": 270,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6544,7 +6760,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 357,
+  "moedas": 349,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6681,7 +6897,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 331,
+  "moedas": 324,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6826,7 +7042,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 271,
+  "moedas": 265,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6945,7 +7161,7 @@
    "cura": 40,
    "coleta": 80
   },
-  "moedas": 99,
+  "moedas": 97,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7099,7 +7315,7 @@
    "fé": 168,
    "maça": 40
   },
-  "moedas": 173,
+  "moedas": 169,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7259,7 +7475,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 208,
+  "moedas": 204,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7362,7 +7578,7 @@
   "treino": {
    "arcano": 484
   },
-  "moedas": 112,
+  "moedas": 110,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7654,7 +7870,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 216,
+  "moedas": 211,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8165,12 +8381,6 @@
     "peso": 3
    },
    {
-    "dia": 238,
-    "de": "eu_2",
-    "o_que": "Aceitou a forja da casa com Danano; Fenrir lhe deve um favor, que ela cobra quando quiser",
-    "peso": 1
-   },
-   {
     "dia": 287,
     "de": "eu_2",
     "o_que": "Fenrir pagou o favor: trouxe-a a Coval do Vento e ficou de guarda enquanto ela tratava os feridos da horda",
@@ -8204,6 +8414,12 @@
     "dia": 377,
     "de": "eu_3",
     "o_que": "Dia 377: Ferroem trouxe a Castro Real a prata e as peças de Fenrir, e contou onde ele ficou, coberto de pedras",
+    "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
    }
   ],
@@ -8322,12 +8538,6 @@
   },
   "memoria": [
    {
-    "dia": 98,
-    "de": "drastum",
-    "o_que": "ouviu falar de Drastum, Mata-Serpe",
-    "peso": 1
-   },
-   {
     "dia": 152,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
@@ -8358,12 +8568,6 @@
     "peso": 3
    },
    {
-    "dia": 212,
-    "de": "eu_2",
-    "o_que": "Fenrir voltou da escada dos Vericor e contou como Fernão morreu",
-    "peso": 1
-   },
-   {
     "dia": 310,
     "de": "danano",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
@@ -8392,6 +8596,18 @@
     "de": "eu_3",
     "o_que": "a conversa: acreditar que as lembranças de Ferord e de Fenrir acordaram em Ferroem na Noite da Maré (grande, não)",
     "peso": -1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "Dia 379: Ferroem mandou por Serafina uma carta com o que só Fenrir sabia: o fole de que Danano reclamava sem largar, as 2 de prata por dia de bancada, e a escada dos Vericor, onde Fernão morreu",
+    "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "afeto": {
@@ -8401,9 +8617,9 @@
     "da": 212
    },
    "eu_3": {
-    "a": 8,
-    "r": 8,
-    "da": 377
+    "a": 14,
+    "r": 6,
+    "da": 379
    }
   },
   "feiticos": [
@@ -8502,6 +8718,12 @@
     "de": "rute",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo aquietar e limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -8623,6 +8845,12 @@
     "dia": 176,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
    }
   ],
@@ -9183,6 +9411,12 @@
     "de": "eu_3",
     "o_que": "Dia 378: Ferroem veio visitá-la(o) no portão, da parte de Fenrir",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -9294,6 +9528,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -9387,6 +9627,12 @@
     "de": "eu_2",
     "o_que": "Fenrir veio ouvir dela no dia em que Rogrin foi embora",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -9623,6 +9869,12 @@
     "de": "mateus",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -9709,12 +9961,6 @@
     "peso": 2
    },
    {
-    "dia": 184,
-    "de": "eu_2",
-    "o_que": "Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança",
-    "peso": 1
-   },
-   {
     "dia": 204,
     "de": "eu_2",
     "o_que": "Fenrir veio com o pai perguntar do preço na cabeça",
@@ -9761,6 +10007,12 @@
     "de": "eu_3",
     "o_que": "Dia 378: Ferroem veio visitá-la(o) no portão, da parte de Fenrir",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "afeto": {
@@ -15524,7 +15776,7 @@
  },
  "noemia": {
   "nome": "Noémia",
-  "lugar": "castro_real",
+  "lugar": "castro_branco",
   "grau_oficio": "aprendiz",
   "nivel": 25,
   "atributos": {
@@ -15566,14 +15818,7 @@
    "talento_novos": [
     "manha"
    ],
-   "contrato": {
-    "de": "eu_3",
-    "desde": 377,
-    "ate": 2263,
-    "paga": 36,
-    "casa": "castro_branco",
-    "volta": 380
-   },
+   "contrato": null,
    "viagem": null,
    "ermo_dia": 377,
    "cena": 2260,
@@ -17137,6 +17382,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -17233,6 +17484,12 @@
     "de": "dulce",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -17529,6 +17786,12 @@
     "de": "ferorada",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -17655,6 +17918,12 @@
     "dia": 176,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
    }
   ]
@@ -19339,6 +19608,12 @@
     "de": "targo",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -19435,6 +19710,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -19512,6 +19793,12 @@
     "dia": 176,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
    }
   ],
@@ -19636,6 +19923,12 @@
     "de": "vesino",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar e achar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -19767,6 +20060,12 @@
     "de": "mauro",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -19886,6 +20185,12 @@
     "de": "zozzo",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -20000,6 +20305,12 @@
     "de": "duarte",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -20396,6 +20707,12 @@
     "de": "lenael",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -20529,6 +20846,12 @@
     "de": "mendo",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -20669,6 +20992,12 @@
     "de": "jonas",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo fio aceso e vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -20794,6 +21123,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -20908,6 +21243,12 @@
     "dia": 175,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
     "peso": 2
    }
   ],
@@ -21046,6 +21387,12 @@
     "de": "rodrigo",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo fio aceso e destrancar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -21517,6 +21864,12 @@
     "de": "dora",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -21646,6 +21999,12 @@
     "de": "laura",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -21897,6 +22256,12 @@
     "de": "kaggul",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -22610,6 +22975,12 @@
     "de": "lourenco",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -22728,6 +23099,12 @@
     "de": "lesoril",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -22873,6 +23250,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -22984,6 +23367,12 @@
     "de": "tarvok",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -23138,6 +23527,12 @@
     "de": "taskar",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -23291,6 +23686,12 @@
     "de": "roque",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo passo curto e destrancar e ver através",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -23414,6 +23815,12 @@
     "de": "flora",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -24136,6 +24543,12 @@
     "de": "aemine",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vigiar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -24472,6 +24885,12 @@
     "de": "mushag",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo remendar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -25150,6 +25569,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "Dia 379: Ferroem, a quem chamam o Sangue de Urka, veio só ver o Martelo do Lobo, e não pediu nada",
+    "peso": 1
    }
   ],
   "classe": {
@@ -25162,6 +25593,13 @@
    "voto": "nao_recua",
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 6,
+    "r": 0,
+    "da": 379
+   }
   }
  },
  "chefe_sara": {
@@ -25839,7 +26277,15 @@
     "classe": true
    }
   },
-  "experiencia": 10
+  "experiencia": 10,
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "valter": {
   "nome": "Valter",
@@ -25928,7 +26374,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "celao": {
   "nome": "Celão",
@@ -26400,6 +26854,12 @@
     "de": "jororo",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo aquietar",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -26512,7 +26972,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "irorino": {
   "nome": "Irorino",
@@ -26581,6 +27049,12 @@
     "de": "irorino",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ],
   "classe": {
@@ -26720,7 +27194,15 @@
    "ps": [
     "mao_casa"
    ]
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "grurkok": {
   "nome": "Grurkok",
@@ -26839,7 +27321,15 @@
     "cara_briga",
     "ps_peso_ombro"
    ]
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "herinada": {
   "nome": "Herinada",
@@ -26947,7 +27437,15 @@
     "dose_medida",
     "ps_alq_leva"
    ]
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "feroria": {
   "nome": "Feroria",
@@ -27058,7 +27556,15 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "violeta": {
   "nome": "Violeta",
@@ -27147,7 +27653,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "daninina": {
   "nome": "Daninina",
@@ -27236,7 +27750,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "iraria": {
   "nome": "Iraria",
@@ -27354,7 +27876,15 @@
    "ps": [
     "mao_casa"
    ]
-  }
+  },
+  "memoria": [
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "lucinda": {
   "nome": "Lucinda",
@@ -27450,7 +27980,15 @@
    "voto": null,
    "apagada": null,
    "linha": []
-  }
+  },
+  "memoria": [
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "joranina": {
   "nome": "Joranina",
@@ -27547,7 +28085,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "danada": {
   "nome": "Danada",
@@ -27637,7 +28183,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "catarina": {
   "nome": "Catarina",
@@ -27733,6 +28287,12 @@
     "de": "catarina",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo destrancar",
     "peso": 1
+   },
+   {
+    "dia": 379,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -27763,7 +28323,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 79,
+  "moedas": 78,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27891,7 +28451,7 @@
    "alquimia": 160,
    "coleta": 40
   },
-  "moedas": 85,
+  "moedas": 84,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27990,7 +28550,7 @@
    "encanto": 160,
    "arcano": 100
   },
-  "moedas": 50,
+  "moedas": 49,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28346,7 +28906,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "monda": {
   "nome": "Monda",
@@ -29346,7 +29914,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "aldo": {
   "nome": "Aldo",
@@ -29717,6 +30293,12 @@
     "de": "lauro",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo enxame",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -29822,6 +30404,12 @@
     "de": "irarado",
     "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo vinha e olho de gavião",
     "peso": 1
+   },
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
    }
   ]
  },
@@ -30595,11 +31183,19 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 380,
+    "de": "eu_3",
+    "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
+    "peso": 2
+   }
+  ]
  },
  "eu_3": {
   "nome": "Ferroem",
-  "lugar": "varzea_da_nevoa",
+  "lugar": "vale_do_corvo",
   "grau_oficio": "aprendiz",
   "nivel": 10,
   "atributos": {
@@ -30607,10 +31203,10 @@
    "Agilidade": 30,
    "Vigor": 80,
    "Vontade": 66,
-   "Percepção": 50,
+   "Percepção": 51,
    "Afinidade": 60,
    "Inteligência": 60,
-   "Sabedoria": 55,
+   "Sabedoria": 56,
    "Carisma": 39,
    "Astúcia": 45,
    "Empatia": 51,
@@ -30623,16 +31219,16 @@
   "treino": {
    "forja": 172,
    "malho": 59,
-   "comércio": 14,
+   "comércio": 15,
    "coleta": 2,
    "fé": 12,
    "caça": 1
   },
-  "moedas": 17,
+  "moedas": 348,
   "corpo": {
    "fome": 2,
-   "sono": 5,
-   "cansaco": 3
+   "sono": 4,
+   "cansaco": 4
   },
   "pv": 162,
   "feridas": [
@@ -30669,26 +31265,42 @@
    ],
    "porta": {
     "desde": 310,
-    "prox": 380,
+    "prox": 392,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": null,
-    "ult": 371,
+    "L": {
+     "id": "b380",
+     "xid": "cx0014",
+     "mod": "divida",
+     "onde": "varzea_da_nevoa",
+     "desde": 380,
+     "ate": 389,
+     "fase": "pedida",
+     "ev0": 31327,
+     "de": "lucinda",
+     "alvo": "jorano",
+     "valor": 10,
+     "contra": 34,
+     "paga": 3,
+     "troca": null
+    },
+    "ult": 380,
     "quem": [
      "onofre",
      "irania",
      "jorelada",
      "orlando",
      "terelao",
-     "louania"
+     "louania",
+     "lucinda"
     ],
     "mods": [
-     "divida",
      "perdido",
      "acompanha",
      "fera",
      "acompanha",
-     "vigia"
+     "vigia",
+     "divida"
     ],
     "mortos": [],
     "fim": [
@@ -30729,14 +31341,14 @@
    "vistos": {
     "obras": 12,
     "vendas": 5,
-    "viagens": 17,
+    "viagens": 18,
     "colheitas": 3,
     "bencaos": 1,
-    "servicos": 3,
+    "servicos": 4,
     "saidas_ermo": 1,
     "lutas": 3
    },
-   "vistos_ev": 31253,
+   "vistos_ev": 31325,
    "encomendas": {
     "L": [],
     "prox": 386,
@@ -30785,28 +31397,28 @@
     "partido": -2
    },
    "cama": {
-    "ate": 2267,
-    "onde": "castro_real"
+    "ate": 2279,
+    "onde": "varzea_da_nevoa"
    },
    "pesados_dia": 373,
    "pesados": 4,
    "jornada_dia": 364,
    "jornada": 1,
-   "negocio_dia": 369,
+   "negocio_dia": 380,
    "tempera_certa": 324,
    "malho": null,
    "xp_dia": [
-    379,
+    380,
     10
    ],
    "desperta": {
-    "pecas": 2,
+    "pecas": 3,
     "graus": 1,
     "obra3": 1,
     "escuro": 1
    },
    "viagem": null,
-   "ermo_dia": 379,
+   "ermo_dia": 380,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_castro_do_sal_pedra_verde",
@@ -30816,6 +31428,7 @@
     "estrada_ponte_da_cruz_ermida_verde",
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_pedra_velha",
+    "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_brava_ponte_da_cruz",
     "estrada_varzea_brava_souto_negro",
     "estrada_varzea_da_nevoa_castro_real"
@@ -30830,6 +31443,7 @@
     "ponte_da_cruz",
     "ribeira_da_nevoa",
     "souto_negro",
+    "vale_do_corvo",
     "varzea_da_nevoa"
    ],
    "postos": {
@@ -30844,7 +31458,8 @@
     ]
    },
    "uso": {
-    "Percepção": 3
+    "Percepção": 4,
+    "Sabedoria": 1
    },
    "caca": null,
    "feito_coleta": 0,
@@ -31048,18 +31663,18 @@
   ],
   "treino_at": {
    "Força": 148,
-   "Vigor": 213,
-   "Percepção": 56,
-   "Carisma": 15,
-   "Astúcia": 14,
+   "Vigor": 217,
+   "Percepção": 1,
+   "Carisma": 16,
+   "Astúcia": 15,
    "Agilidade": 13,
-   "Sabedoria": 84,
+   "Sabedoria": 3,
    "Sorte": 10,
    "Inteligência": 20,
    "Vontade": 29,
    "Empatia": 10
   },
-  "experiencia": 50,
+  "experiencia": 60,
   "fama": 14,
   "tradicao": "fé",
   "voto": {
@@ -31078,6 +31693,15 @@
     "peso": 1
    }
   ],
-  "mana": 6
+  "mana": 6,
+  "alcunhas": [
+   {
+    "nome": "o Sangue de Urka",
+    "boa": true,
+    "dia": 379,
+    "tipo": "fio",
+    "onde": "varzea_da_nevoa"
+   }
+  ]
  }
 }

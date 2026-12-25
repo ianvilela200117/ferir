@@ -25150,10 +25150,11 @@
    "historia": [
     "Dia 368: Ferroem forjou em Ribeira da Névoa (a soma: 177; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 27 para a Épica (204) (com o prumo 2, contam 24): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
     "Dia 368: o fogo deu à peça o efeito: Aparadora: quem tem o golpe aparado pelo dono perde 1 de fôlego (no sorteio)",
-    "Dia 368: o fogo deu à peça o efeito: Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta (no sorteio)"
+    "Dia 368: o fogo deu à peça o efeito: Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta (no sorteio)",
+    "Dia 380: Ferroem vendeu à loja de Vale do Corvo, por 335 de prata"
    ],
-   "dono": "eu_3",
-   "onde": null,
+   "dono": null,
+   "onde": "vale_do_corvo",
    "familia": "espada",
    "feito_por": "eu_3",
    "dia": 368,

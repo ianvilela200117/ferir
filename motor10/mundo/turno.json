@@ -1,35 +1,46 @@
 {
- "n": 117,
+ "n": 118,
  "aberto": {
-  "dia": 379,
-  "bloco": 4
+  "dia": 380,
+  "bloco": 5
  },
- "evento0": 31269,
+ "evento0": 31341,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A herança do fio, O Martelo do Lobo, está nesta cidade, com Nynena. Investiga?",
+   "texto": "[cx0014] Lucinda pede que você cobre Jorano: deve 10 de prata, e ri de quem pede (prazo: Dia 383; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "sim, agora: 1 bloco, 79% de achar a próxima camada; se falhar, dá para tentar de novo",
-    "b": "não: deixa para a volta"
-   }
+    "a": "aceitar, por 3 de prata (no Dia 380, 34% na conversa, 71% pelo medo)",
+    "b": "aceitar sem cobrar: Lucinda não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0014"
   },
   {
    "n": 2,
-   "texto": "Nynena, a primeira do ranking, está na cidade. Procura por ela?",
+   "texto": "O favor a Simão. Ferord ficou devendo um (a Mão de Reparo), e Fenrir ficou devendo outro (Simão olhou o martelo dele, no Dia 256). O preço que Simão pede por cada um: uma espada Incomum, com a matéria dele, 3 blocos. Quais você paga?",
    "opcoes": {
-    "a": "sim: conversa e pede para ver o martelo, sem pedir mais nada",
-    "b": "não: ainda não quer que ela saiba quem você é"
+    "a": "os dois, antes do martelo (6 blocos, uns 2 dias)",
+    "b": "só o de Ferord, que você já assumiu (3 blocos)"
    }
   },
   {
    "n": 3,
-   "texto": "Depois, a estrada para Vale do Corvo (4 blocos, tranquila):",
+   "texto": "Como forja o martelo Raro?",
    "opcoes": {
-    "a": "dorme aqui e sai de manhã cedo, sozinho",
-    "b": "fica mais um dia, para o braço melhorar"
+    "a": "com paciência: 98% de sair Raro, 1,2 efeito em média, 14 blocos (uns 5 dias)",
+    "b": "com paciência e capricho: 99%, 1,4 efeito em média, 19 blocos (uns 7 dias)",
+    "c": "o mais rápido: 92%, 1,1 efeito em média, 9 blocos (uns 3 dias)"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "Sobra 1 metal Raro. Faz também uma tenaz Rara, para somar mais em toda obra?",
+   "opcoes": {
+    "a": "sim, depois do martelo: compra 1 madeira Rara (148 de prata); 98% de sair Rara, 14 blocos",
+    "b": "não: guarda o metal e a prata"
    }
   }
  ],

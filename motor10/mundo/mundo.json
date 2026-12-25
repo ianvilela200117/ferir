@@ -4015,8 +4015,8 @@
  "seq": {
   "frente": 19,
   "missao": 192,
-  "noticia": 369,
-  "caixa": 13
+  "noticia": 370,
+  "caixa": 14
  },
  "frentes": {
   "f01": {
@@ -5525,7 +5525,7 @@
    "paga": 120,
    "prazo": 379,
    "frente": "f03",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 351,
    "cat": 0,
@@ -5849,7 +5849,7 @@
    "onde": "pedra_velha",
    "prazo": 379,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 366,
    "perto": true,
@@ -13303,6 +13303,14 @@
     "ribeira_do_lobo": [
      379,
      4
+    ],
+    "ermida_verde": [
+     380,
+     5
+    ],
+    "pinhal_do_ferro": [
+     380,
+     5
     ]
    },
    "janela": false
@@ -13371,6 +13379,14 @@
     "ribeira_do_lobo": [
      379,
      3
+    ],
+    "ermida_verde": [
+     380,
+     4
+    ],
+    "pinhal_do_ferro": [
+     380,
+     4
     ]
    },
    "janela": false
@@ -13439,6 +13455,14 @@
     "ribeira_do_lobo": [
      379,
      3
+    ],
+    "ermida_verde": [
+     380,
+     4
+    ],
+    "pinhal_do_ferro": [
+     380,
+     4
     ]
    },
    "janela": false
@@ -13492,6 +13516,22 @@
     "pedra_verde": [
      379,
      2
+    ],
+    "ponte_da_cruz": [
+     380,
+     3
+    ],
+    "vale_do_corvo": [
+     380,
+     3
+    ],
+    "penha_das_rosas": [
+     380,
+     3
+    ],
+    "ribeira_do_lobo": [
+     380,
+     3
     ]
    },
    "janela": false
@@ -13524,6 +13564,14 @@
     "castro_real": [
      379,
      2
+    ],
+    "ribeira_da_nevoa": [
+     380,
+     3
+    ],
+    "castro_branco": [
+     380,
+     3
     ]
    },
    "janela": false
@@ -13576,6 +13624,22 @@
     "pedra_verde": [
      379,
      2
+    ],
+    "ponte_da_cruz": [
+     380,
+     3
+    ],
+    "vale_do_corvo": [
+     380,
+     3
+    ],
+    "penha_das_rosas": [
+     380,
+     3
+    ],
+    "ribeira_do_lobo": [
+     380,
+     3
     ]
    },
    "janela": false
@@ -13592,6 +13656,14 @@
     "coval_do_vento": [
      379,
      0
+    ],
+    "varzea_da_nevoa": [
+     380,
+     1
+    ],
+    "castro_real": [
+     380,
+     1
     ]
    },
    "janela": false
@@ -13608,9 +13680,58 @@
     "souto_negro": [
      379,
      0
+    ],
+    "pedra_velha": [
+     380,
+     1
+    ],
+    "varzea_brava": [
+     380,
+     1
+    ],
+    "ponte_da_cruz": [
+     380,
+     1
     ]
    },
    "janela": false
+  },
+  "n00370": {
+   "dia": 379,
+   "onde": "varzea_da_nevoa",
+   "texto": "Ferroem é do sangue do mestre Urka: agora o chamam de o Sangue de Urka",
+   "peso": 2,
+   "tags": [
+    "alcunha"
+   ],
+   "chegou": {
+    "varzea_da_nevoa": [
+     379,
+     0
+    ],
+    "coval_do_vento": [
+     380,
+     1
+    ],
+    "vale_do_corvo": [
+     380,
+     1
+    ],
+    "penha_das_rosas": [
+     380,
+     1
+    ],
+    "castro_real": [
+     380,
+     1
+    ]
+   },
+   "janela": false,
+   "alcunha": {
+    "quem": "eu_3",
+    "nome": "o Sangue de Urka",
+    "boa": true
+   }
   }
  },
  "ranking": {
@@ -13949,11 +14070,12 @@
      "k": "heranca"
     }
    ],
-   "abertas": 3,
+   "abertas": 4,
    "dias": [
     310,
     338,
-    363
+    363,
+    379
    ],
    "perdido": null,
    "tomada": null,
@@ -15059,6 +15181,25 @@
    "motivo": "dá para fazer até o Dia 378",
    "desde": 371,
    "fim": "a"
+  },
+  "cx0014": {
+   "de": "lucinda",
+   "pede": "que você cobre Jorano: deve 10 de prata, e ri de quem pede",
+   "prazo": 383,
+   "opcoes": {
+    "a": "aceitar, por 3 de prata (no Dia 380, 34% na conversa, 71% pelo medo)",
+    "b": "aceitar sem cobrar: Lucinda não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 389; no Dia 380, na conversa: `porta.py faz`, Empatia, 34% (com `calma` no fim, 46%) · pelo medo: `porta.py faz aperta`, Força, 71% (com `calma` no fim, 81%)",
+   "desde": 380,
+   "fim": null
   }
  }
 }
