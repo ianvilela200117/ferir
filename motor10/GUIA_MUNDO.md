@@ -88,7 +88,7 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 ## AS CLASSES E A MISSÃO OCULTA (o jogador, Dia 157: "habilidades, classes secretas, épicas, lendárias, míticas"; REGRAS 33)
 - O mundo reconhece e OFERECE a classe quando as chaves fecham (o `reconhece` do fim do ato); o jogador aceita (`classe.py aceita CHAVE`) ou recusa. A oferta e a pista vão à mesa; a secreta, o feito torto e o selado, nunca.
 - **O Temperador fora da própria oficina (o jogador, Dia 395):** o motor agora cobra a fraqueza: na oficina dos outros o prumo de todas as fontes vale 0 (só os efeitos mudam, nunca a categoria) e A Paciência não acende. A oficina própria é o lugar em `marca.oficina_propria` do personagem.
-- **A OFICINA PRÓPRIA (o jogador, Dia 398: "vale"):** uma por vez; só devolve o prumo e A Paciência do Temperador. Tudo entra por evento do Mestre.
+- **A OFICINA PRÓPRIA (o jogador, Dia 398: "vale"):** uma por vez; só devolve o prumo e A Paciência do Temperador. Erguer do zero e a paga da semana são do programa desde o Dia 412 (`oficina_propria.py ver|ergue [N]`, REGRAS 38.9); tomar uma forja parada e melhorar entram por evento do Mestre.
   - Tomar uma forja parada (povoado com forja, +1 ou mais, e sem ferreiro com nome vivo): 100 de prata ao lugar, 6 blocos pesados e a licença do lugar (pedido médio, pela fala).
   - Erguer do zero (qualquer povoado): 300 de prata e 18 blocos pesados. Onde já há forja com ferreiro, a dele fica ao lado e vale o nível, o fogo e a bigorna do lugar (suposição do Mestre, dita ao jogador).
   - Manter: 5 de prata por semana; 28 dias sem pagar, perde. Melhorar: +2 por 400 de prata e 9 blocos; +3 por 1.200 e 27 blocos; a +4 só em cena.

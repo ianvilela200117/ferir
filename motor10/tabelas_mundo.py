@@ -143,6 +143,7 @@ MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_m
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
+MODULOS.append('oficina_propria')  # a paga da semana e a linha da mesa (REGRAS 38.9)
 MODULOS.append('catalogo')  # (a equipe, catálogo) a promessa empenhada que vence, a linha da mesa, a peça maldita que o olho de quem lê acusa antes de vestir
 MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
 MODULOS += ['nome_lamina']      # (a equipe, nome) o nome na lâmina: a peça dele que ganha dono e faz feito, o boato de glória, o título que vale, o orgulho da obra
