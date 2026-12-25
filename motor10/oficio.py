@@ -637,14 +637,14 @@ def valor(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, 
     return c
 
 
-def cheios_da_ferramenta(cat, degrau=False):
+def cheios_da_ferramenta(cat, degrau=False, forma=None):
     """quantos cheios uma FERRAMENTA desta categoria pode guardar: um por efeito de número que a porta dela abre (Comum 0; Incomum e Rara 1, o prumo; da Épica para cima 2,
     com a têmpera), e mais 1 com o degrau emprestado, se ele abre um de número (a têmpera na Incomum e na Rara; o prumo na Comum). O resto se perde ao nascer"""
-    n = len(O.numeros_que_cabem(cat))
-    return n + (1 if degrau and len(O.numeros_que_cabem(cat, True)) > n else 0)
+    n = len(O.numeros_que_cabem(cat, forma=forma))
+    return n + (1 if degrau and len(O.numeros_que_cabem(cat, True, forma)) > n else 0)
 
 
-def efeitos_de(c, molde_cat=None, ferramenta=False, molde_num=False):
+def efeitos_de(c, molde_cat=None, ferramenta=False, molde_num=False, forma=None):
     """(fase 1a) a conta exata dos efeitos desta conta da Lei do Valor (o valor() não a faz sozinho: é a conta mais pesada, e só a mesa a pede). ferramenta: a obra é de uma
     ferramenta, e os cheios de cada saída ficam nos que ela pode guardar (o resto se perde ao nascer: cheios_da_ferramenta)"""
     fx = c.get('fx') or {}; fc = -1 if c.get('ferramenta_cat') is None else c['ferramenta_cat']
@@ -653,7 +653,7 @@ def efeitos_de(c, molde_cat=None, ferramenta=False, molde_num=False):
     if ferramenta:
         corta = {}
         for k, q in d.items():
-            ch = 0 if k[0] is None else min(k[2], k[1], cheios_da_ferramenta(k[0], bool(fx.get('degrau'))))
+            ch = 0 if k[0] is None else min(k[2], k[1], cheios_da_ferramenta(k[0], bool(fx.get('degrau')), forma))
             kk = (k[0], k[1], ch) + tuple(k[3:]); corta[kk] = corta.get(kk, 0) + q
         d = corta
     c['efeitos'] = resumo_efeitos(d); return c['efeitos']
@@ -667,7 +667,7 @@ def diz_efeitos(c, peca=None):
     """os efeitos em uma linha: por obra, a peça com efeito, a colada; e a categoria de baixo colada na de cima (a Incomum de 3 ou 4). Na obra de uma FERRAMENTA, os cheios
     contados são os que ela guarda (a Comum, nenhum; a Incomum e a Rara, só o prumo)"""
     ferr = bool(peca) and peca.get('tipo') == 'ferramenta'
-    r = c.get('efeitos') if c.get('efeitos') and not ferr else efeitos_de(c, ferramenta=ferr)
+    r = c.get('efeitos') if c.get('efeitos') and not ferr else efeitos_de(c, ferramenta=ferr, forma=(peca or {}).get('forma'))
     col = {k: sum(q for e, q in v['ef'].items() if e >= 3) for k, v in r['cat'].items()}
     alto = ' · '.join(f"{FEM[k]} com 3 ou mais {_pct(col[k], 1)}" for k in sorted(col) if col[k] >= 0.0005)
     cheio = (f"{_dec(r['cheios'])} cheio guardado por obra: na ferramenta o cheio só cai no prumo e na têmpera (a Comum não guarda nenhum; a Incomum e a Rara, só o do prumo), e a sobra se perde ao nascer"
@@ -734,7 +734,7 @@ def _diz_escolhas(E, pid, cat, oficio, peca, atual, un=None, mais=0):
     """as escolhas em linhas: a chance da categoria em jogo (a da conta de agora) e, se não é ela, a da que se pediu; a de perder, os efeitos por obra e os blocos de cada uma"""
     alvo, _ = _alvo(atual); L = []; pedida = lambda c: f" · {FEM[atual['teto']]} {_pct(c['chances'].get(atual['teto'], 0))}" if alvo < atual['teto'] else ''      # (a equipe, o jogador de ofício) quem pedia a Épica só lia a chance da Rara em cada escolha
     for nome, c, b in escolhas(E, pid, cat, oficio, None, peca, un):
-        ch = sum(q for k, q in c['chances'].items() if k is not None and k >= alvo); r = efeitos_de(c, ferramenta=bool(peca) and peca.get('tipo') == 'ferramenta')
+        ch = sum(q for k, q in c['chances'].items() if k is not None and k >= alvo); r = efeitos_de(c, ferramenta=bool(peca) and peca.get('tipo') == 'ferramenta', forma=(peca or {}).get('forma'))
         L.append(f"  {nome:<50} {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''} {_pct(ch)}{pedida(c)} · {_dec(r['efeitos'], 1)} efeito por obra · perde {_pct(c['chances'].get(None, 0))} · {tantos(max(1, b + mais), 'bloco')}")
     return ('AS ESCOLHAS (ditas ao abrir a obra; o quarto dado: o ACASO é a Sorte, e o 20 dele vale dois efeitos; a PACIÊNCIA é a Vontade, e o dado dela não explode nem pesa no 1 e no 20; '
             'o CAPRICHO rola a parte duas vezes e fica a melhor):\n' + '\n'.join(L))
@@ -976,7 +976,8 @@ def _molde_ok(E, pid, peca, chave, ferramenta=True):
         if k == 'cacadora': sys.exit('a Caçadora pede contra quem (bicho, morto, povo, gente, dragão): ela se escolhe depois, com `oficio.py efeito ITEM cacadora contra=TIPO`')
         return k
     if k not in O.FERRAMENTA_EFEITOS or k in ESCOLHE_NAO: sys.exit(f'"{chave}" não é efeito de ferramenta (os que há: {", ".join(O.FERRAMENTA_EFEITOS)})')
-    if not O.cabe_forca(O.FERRAMENTA_EFEITOS[k][0], peca['cat']): sys.exit(f'o molde "{k}" é {O.FERRAMENTA_EFEITOS[k][0]}: a obra {FEM[peca["cat"]]} não abre essa porta (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
+    if (k in O.COLETA_EFEITOS or peca.get('forma') in O.FERRAMENTA_COLETA) and not O.cabe_efeito(k, peca['cat'], peca.get('forma')): sys.exit(f'o molde "{k}" {O.porque_nao_cabe(k, peca.get("forma"))}')
+    if not O.cabe_efeito(k, peca['cat'], peca.get('forma')): sys.exit(f'o molde "{k}" é {O.FERRAMENTA_EFEITOS[k][0]}: a obra {FEM[peca["cat"]]} não abre essa porta (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
     if k == 'poupa_ferro' and peca.get('oficio') == 'couro': sys.exit('o poupa-ferro poupa o metal: a ferramenta de couro não o leva (a obra do couro não tem metal)')
     return k
 
@@ -1124,7 +1125,7 @@ def _remata_valor(E, o, fecha=False):
         if (cs_['efeitos'], cs_['cheios']) != (ce['efeitos'], ce['cheios']): raro_fez = cs_
     if c['oculto']:                                          # o dom escondido FEZ a diferença se, sem ele, a peça sairia noutra categoria (ou se perderia), ou (fase 1a) com outro número de efeitos,
         xs, cs = saida(r['total'] - c['oculto'])             # ou com menos cheios (os que a peça guarda: a mesa mostra a soma sem o dom, e ela tem de bater com o que a peça leva)
-        cheios_de = lambda ce_: (lambda g: g[2] + sum(1 for e in g[0] if e.get('cheio')))(_guarda(peca['tipo'], x['cat'], ce_, km, degrau)) if x['cat'] is not None else 0
+        cheios_de = lambda ce_: (lambda g: g[2] + sum(1 for e in g[0] if e.get('cheio')))(_guarda(peca['tipo'], x['cat'], ce_, km, degrau, peca.get('forma'))) if x['cat'] is not None else 0
         r['fez'] = ((True if xs['cat'] is None else 'faixa') if xs['cat'] != x['cat'] else 'efeitos' if cs['efeitos'] != ce['efeitos']
                     else 'cheio' if cheios_de(cs) != cheios_de(ce) else False)
     sai = x['cat']; ef = []; it = None
@@ -1137,7 +1138,7 @@ def _remata_valor(E, o, fecha=False):
         como = f"Dia {dia}: {p['nome']} forjou {_em(E, lid)}" + (f', com {nuc}' if nuc else '') + f" (a soma: {teste.total_visto(r)}; a obra era de matéria {FEM[min(cat, M.MATERIA_ATE)]}" + (f" e núcleo {T.CATS[cat]}" if cat > M.MATERIA_ATE else '') + ')'
         if x['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * O.TOSCA)); como += '; a peça saiu tosca'
         it['teto_efeitos'] = ce['teto']                      # (fase 1a) o teto de efeitos, gravado ao nascer: o da categoria, mais a obra-prima no teto e o molde
-        do_molde, livres, cheios, perdidos = _guarda(peca['tipo'], sai, ce, km, degrau)     # o MOLDE DE MESTRE (fora do teto; o de número leva o primeiro cheio); os cheios que a peça guarda
+        do_molde, livres, cheios, perdidos = _guarda(peca['tipo'], sai, ce, km, degrau, peca.get('forma'))     # o MOLDE DE MESTRE (fora do teto; o de número leva o primeiro cheio); os cheios que a peça guarda
         it['efeitos'].extend(do_molde)
         import catalogo; do_talho, livres, cheios, talho_txt = catalogo.talho_nasce(o, sai, livres, cheios, ce['teto'], do_molde); it['efeitos'].extend(do_talho)      # (a equipe, catálogo) o efeito riscado do livro
         sede = _sede(o, peca, sai, livres)                   # (fase 5a, 4.6) A SEDE: a obra com rancor, arma Épica ou acima, com um efeito por escolher: a Sede toma o lugar dele, e a peça sai maldita
@@ -1254,7 +1255,7 @@ def _sede(o, peca, sai, livres):
     return dict(nome=x['nome'], cat=sai, tipo=x['tipo'], condicao=dict(tipo='contrapeca', cat=sai), anda='uso', desce=TP.SEDE['desce_dias'])
 
 
-def _guarda(tipo, sai, ce, km=None, degrau=False):
+def _guarda(tipo, sai, ce, km=None, degrau=False, forma=None):
     """o que a peça guarda ao nascer, pela conta (ce): (o efeito do molde, os efeitos por escolher, os cheios por escolher, os cheios que se perdem). O MOLDE de número leva o
     primeiro cheio. Na FERRAMENTA, o cheio sem efeito de número onde cair se perde já ao nascer (a Comum não tem nenhum; a Incomum e a Rara, só o prumo; com o degrau
     emprestado, mais um de número da força de cima)."""
@@ -1265,7 +1266,7 @@ def _guarda(tipo, sai, ce, km=None, degrau=False):
         if de_numero(km) and cheios: m['cheio'] = True; cheios -= 1
         do_molde.append(m)
     livres = ce['livres']; perdidos = max(0, cheios - livres); cheios -= perdidos       # (um cheio por efeito por escolher: a conta já os limita)
-    falsa = dict(tipo=tipo, cat=sai, efeitos=list(do_molde), efeitos_livres=livres, **({'degrau': True} if degrau else {}))
+    falsa = dict(tipo=tipo, cat=sai, forma=forma, efeitos=list(do_molde), efeitos_livres=livres, **({'degrau': True} if degrau else {}))
     if escolhe_agora(falsa): mais = max(0, cheios - cheios_possiveis(falsa)); cheios -= mais; perdidos += mais
     return do_molde, livres, cheios, perdidos
 
@@ -1607,7 +1608,7 @@ def efeitos_que_cabem(it, emprestado=False):
     if it.get('tipo') in TE.PECAS_LUTA:
         return [k for k in TE.EFEITOS if k not in tem_ja and not TE.escolhe_nao(k) and TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado) is None
                 and not (ja_apelao and TE.apelao_de_regra(k)) and not (k == 'critico' and 'critico_19' in tem_ja)]      # (o critico_19 de antes e o Crítico são um efeito só: P5)
-    return [k for k, v in O.FERRAMENTA_EFEITOS.items() if k not in tem_ja and k not in ESCOLHE_NAO and O.cabe_forca(v[0], it['cat'], emprestado)
+    return [k for k, v in O.FERRAMENTA_EFEITOS.items() if k not in tem_ja and k not in ESCOLHE_NAO and O.cabe_efeito(k, it['cat'], it.get('forma'), emprestado)
             and not (ja_apelao and O.apelao_de_regra(k)) and not (k == 'poupa_ferro' and it.get('oficio') == 'couro')]      # o poupa-ferro poupa o metal: o couro não tem
 
 
@@ -1639,7 +1640,7 @@ def receita_do_jeito(E, jt, iid, papel=None):
         return dele + numero + resto
     numero = [k for k in O.FERRAMENTA_EFEITOS if O.de_numero(k)]; estado.sorte_fixa(E, f'numero|{iid}').shuffle(numero)
     dele = [k for k in O.JEITO_FERRAMENTA[jt] if k not in numero]
-    resto = [k for k in O.FERRAMENTA_EFEITOS if k not in numero and k not in dele]; estado.sorte_fixa(E, f'efeito|{iid}').shuffle(resto)
+    resto = [k for k in O.FERRAMENTA_EFEITOS if k not in numero and k not in dele and (k in O.COLETA_EFEITOS) == (it.get('forma') in O.FERRAMENTA_COLETA)]; estado.sorte_fixa(E, f'efeito|{iid}').shuffle(resto)
     return numero + dele + resto
 
 
@@ -1873,9 +1874,10 @@ def efeito(E, pid, iid, chave=None, cheio=False, emprestado=False, perde=False, 
     if emprestado:
         if not it.get('degrau'): sys.exit(f"{it['nome']} não nasceu com o degrau emprestado (a ferramenta Lendária que o dá estava em uso quando ela foi forjada?)")
         if _tem_emprestado(it): sys.exit(f"{it['nome']} já tem um efeito do degrau emprestado: é a porta adiantada dela, uma só")
-        if O.cabe_forca(forca, it['cat']): sys.exit(f"{k} já cabe na porta da {FEM[it['cat']]}: não precisa do degrau emprestado")
+        if O.cabe_efeito(k, it['cat'], it.get('forma')): sys.exit(f"{k} já cabe na porta da {FEM[it['cat']]}: não precisa do degrau emprestado")
         if len(it.get('efeitos') or []) + n > O.DEGRAU_ATE: sys.exit(f"o degrau emprestado só entra em peça de até {O.DEGRAU_ATE} efeitos; {it['nome']} terá {len(it.get('efeitos') or []) + n}")
-    if not O.cabe_forca(forca, it['cat'], emprestado): sys.exit(f"{k} é {forca}: a porta da {FEM[it['cat']]} não abre essa força (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)")
+    if (k in O.COLETA_EFEITOS or it.get('forma') in O.FERRAMENTA_COLETA) and not O.cabe_efeito(k, it['cat'], it.get('forma'), emprestado): sys.exit(f"{k} {O.porque_nao_cabe(k, it.get('forma'))}")
+    if not O.cabe_efeito(k, it['cat'], it.get('forma'), emprestado): sys.exit(f"{k} é {forca}: a porta da {FEM[it['cat']]} não abre essa força (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)")
     if cheio and not O.de_numero(k): sys.exit(f"{k} não tem número: o cheio só vale em efeito de número (o prumo, a têmpera)")
     if cheio and not it.get('cheios_livres'): sys.exit(f"{it['nome']} não tem cheio por escolher (o cheio nasce do que passa do teto de efeitos, e da têmpera)")
     if O.apelao_de_regra(k) and any(O.apelao_de_regra(e.get('chave')) for e in it.get('efeitos') or []): sys.exit(f"{k} é apelão de regra, e {it['nome']} já leva um: um apelão de regra por peça")

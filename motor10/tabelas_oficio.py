@@ -214,11 +214,41 @@ FERRAMENTA_EFEITOS = {
     'molde':         ('apelão', 5, None, 'ao abrir a obra, diz-se um efeito (molde=CHAVE): se a peça sai na categoria da obra ou acima, nasce com ele, fora do teto; se sai abaixo, o molde se perde', '+0,58'),
     'degrau':        ('apelão', 5, None, 'um efeito da peça que ela forja pode ser da força de cima, com o número da categoria da peça (o degrau emprestado; só em peça de até 3 efeitos)', 'dentro da régua da força de cima'),
 }
+# (o jogador, Dia 417: "3a, porém falta efeitos para rara, única, lendária e mítica"; REGRAS 38.10) OS EFEITOS DA FERRAMENTA DE COLETA (a picareta, o serrote, a foice): só eles saem no
+# sorteio dela, e só nela. A PORTA é a categoria escrita aqui (dois por degrau), e não a força. Nenhum tem número que cresce (o cheio se perde ao nascer). O que cada um faz: coleta_fx.py.
+COLETA_EFEITOS = {
+    'cabo_leve':       ('fraco', 0, None, 'o bloco de coleta cansa 1, não 2 (só quem leva a ferramenta)', 'fôlego'),
+    'passo_manso':     ('fraco', 0, None, 'na coleta, a chance de aparecer bicho cai um quarto', 'risco'),
+    'olho_do_veio':    ('normal', 1, None, 'o veio meio vazio atrapalha metade do que atrapalharia', 'até +4 no teste'),
+    'mao_que_aprende': ('normal', 1, None, 'cada 2 blocos de coleta contam 3 para a mão', 'treino'),
+    'insistencia':     ('normal', 2, None, 'o bloco que falha dá +3 no teste do bloco seguinte do mesmo dia', 'matéria'),
+    'pe_na_trilha':    ('normal', 2, None, '+3 para fugir do bicho que aparece na coleta', 'risco'),
+    'segunda_batida':  ('forte', 3, None, 'uma vez por dia, o teste de coleta que falhou se refaz', 'matéria'),
+    'veio_farto':      ('forte', 3, None, 'uma vez por dia, o bloco que passa por 10 ou mais tira 1 a mais', 'matéria'),
+    'braco_de_pedra':  ('forte', 4, None, 'o cansaço, a fome e o sono não tiram nada do teste de coleta', 'até +4 no teste'),
+    'veio_irmao':      ('forte', 4, None, 'uma vez por dia, o bloco que passa traz também 1 da mesma matéria, da categoria de baixo (se o ermo a tem)', 'matéria'),
+    'terra_calma':     ('apelão', 5, None, 'nos dois primeiros blocos de coleta do dia não aparece bicho', 'risco'),
+    'veio_vivo':       ('apelão', 5, None, 'uma vez por dia, o que o bloco tira não faz falta ao veio', 'matéria'),
+    'golpe_certo':     ('apelão', 6, None, 'o primeiro bloco de coleta do dia passa sempre', 'matéria'),
+    'sangue_da_terra': ('apelão', 6, None, 'uma vez por dia, 1 unidade do que se tira sai da categoria de cima (até a Rara)', 'matéria'),
+}
+COLETA_FX = dict(olho_do_veio=0.5, passo_manso=0.75, insistencia=3, pe_na_trilha=3, veio_farto=10, terra_calma=2)      # os números deles
+FERRAMENTA_EFEITOS.update(COLETA_EFEITOS)
+def cabe_efeito(k, cat, forma=None, emprestado=False):
+    """o efeito cabe nesta ferramenta? O de coleta, só na de coleta, pela categoria dele (com o degrau emprestado, uma acima); o de forja, só nas outras, pela força"""
+    if (k in COLETA_EFEITOS) != (forma in FERRAMENTA_COLETA): return False
+    return FERRAMENTA_EFEITOS[k][1] <= max(0, cat) + (1 if emprestado else 0) if k in COLETA_EFEITOS else cabe_forca(FERRAMENTA_EFEITOS[k][0], cat, emprestado)
+def porque_nao_cabe(k, forma=None):
+    """a frase da recusa, depois do nome do efeito"""
+    if k in COLETA_EFEITOS and forma not in FERRAMENTA_COLETA: return 'é da ferramenta de coleta (a picareta, o serrote, a foice)'
+    if k not in COLETA_EFEITOS and forma in FERRAMENTA_COLETA: return 'é de forja: na ferramenta de coleta só entram os de coleta'
+    return f"pede a ferramenta {('Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária', 'Mítica')[FERRAMENTA_EFEITOS[k][1]]} ou acima"
 REMENDO_BLOCO = 8           # o conserto por bloco com o remendo (hoje, sem ele: CONSERTO_BLOCO, 5)
 MEDIDA_TESTE = 2            # a mão de medida: +2 no teste do ajuste (e metade dos blocos, para cima)
 DEGRAU_ATE = 3              # o degrau emprestado só em peça de até tantos efeitos (a porta adiantada: 4.5 do contrato)
 APELIDOS_EFEITO = {'têmpera': 'tempera', 'mão_de_medida': 'mao_de_medida', 'medida': 'mao_de_medida', 'poupa-ferro': 'poupa_ferro', 'poupaferro': 'poupa_ferro',
-                   'molde_de_mestre': 'molde', 'degrau_emprestado': 'degrau', 'brasa': 'fagulha', 'mão_de_reparo': 'remendo'}
+                   'molde_de_mestre': 'molde', 'degrau_emprestado': 'degrau', 'brasa': 'fagulha', 'mão_de_reparo': 'remendo',
+                   'mão_que_aprende': 'mao_que_aprende', 'insistência': 'insistencia', 'pé_na_trilha': 'pe_na_trilha', 'braço_de_pedra': 'braco_de_pedra', 'veio_irmão': 'veio_irmao'}
 def chave_efeito(k):
     """a chave do efeito como o jogador a escreve (com acento, espaço ou hífen): a do catálogo"""
     k = str(k).strip().lower().replace(' ', '_'); return APELIDOS_EFEITO.get(k, APELIDOS_EFEITO.get(k.replace('-', '_'), k.replace('-', '_')))
@@ -226,10 +256,10 @@ def de_numero(chave): return chave in FERRAMENTA_EFEITOS and FERRAMENTA_EFEITOS[
 def apelao_de_regra(chave):
     """o efeito é APELÃO DE REGRA (apelão e sem número: o molde de mestre e o degrau emprestado)? A peça leva um só (4.5 do contrato: um apelão de regra por peça)"""
     return chave in FERRAMENTA_EFEITOS and FERRAMENTA_EFEITOS[chave][0] == 'apelão' and FERRAMENTA_EFEITOS[chave][2] is None
-def numeros_que_cabem(cat, emprestado=False):
+def numeros_que_cabem(cat, emprestado=False, forma=None):
     """os efeitos de número (o prumo, a têmpera) cuja porta a categoria da ferramenta abre (com o degrau emprestado, a força de cima): na Comum nenhum, na Incomum e na Rara
     o prumo, da Épica para cima os dois. É onde o CHEIO pode cair numa ferramenta"""
-    return [k for k in FERRAMENTA_EFEITOS if de_numero(k) and cabe_forca(FERRAMENTA_EFEITOS[k][0], cat, emprestado)]
+    return [k for k in FERRAMENTA_EFEITOS if de_numero(k) and cabe_efeito(k, cat, forma, emprestado)]
 def valor_ferramenta(chave, cat, cheio=False):
     """o número de um efeito de ferramenta numa peça desta categoria (cheio: o da categoria de cima); None se o efeito não tem número"""
     n = FERRAMENTA_EFEITOS.get(chave, (None, None, None))[2]

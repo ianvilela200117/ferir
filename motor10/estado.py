@@ -2137,10 +2137,12 @@ def _efeito_erro(it, val, novo=False, legado=True):
         if val.get('runa') and (val.get('cheio') or val.get('emprestado')): return 'a runa de ofício grava o efeito na porta da peça: nem cheio, nem emprestado'
         if sobra: return f'o efeito de ferramenta "{k}" é {{chave, cheio?, emprestado?}} (veio também: {", ".join(sorted(sobra))}): o número nunca se guarda, sai da categoria'
         forca = TO.FERRAMENTA_EFEITOS[k][0]; emp = bool(val.get('emprestado'))
-        if not TO.cabe_forca(forca, cat, emp): return f'"{k}" é {forca}: a porta da peça {T.CATS[cat]} não abre essa força' + (' (nem com o degrau emprestado)' if emp else ' (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
+        forma = it.get('forma')
+        if not TO.cabe_efeito(k, cat, forma, emp) and (k in TO.COLETA_EFEITOS or forma in TO.FERRAMENTA_COLETA): return f'"{k}" {TO.porque_nao_cabe(k, forma)}'      # (o Dia 417) a de coleta tem os dela
+        if not TO.cabe_efeito(k, cat, forma, emp): return f'"{k}" é {forca}: a porta da peça {T.CATS[cat]} não abre essa força' + (' (nem com o degrau emprestado)' if emp else ' (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
         if emp:
             if not it.get('degrau'): return f'"{k}" emprestado pede o degrau emprestado, que a peça traz ao nascer (a ferramenta que o dá em uso na forja)'
-            if TO.cabe_forca(forca, cat): return f'"{k}" já cabe na porta da peça: não é do degrau emprestado'
+            if TO.cabe_efeito(k, cat, forma): return f'"{k}" já cabe na porta da peça: não é do degrau emprestado'
             outros = [e for e in it.get('efeitos') or [] if isinstance(e, dict) and e.get('emprestado') and e is not val]
             if outros: return 'a peça já tem um efeito do degrau emprestado: a porta adiantada é uma só'
             livres = it.get('efeitos_livres') or 0

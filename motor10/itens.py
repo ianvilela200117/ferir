@@ -59,7 +59,9 @@ def de_preco(k):
     return k == 'sede' or k in TP.LENDAS
 
 
-NOME_EFEITO = dict(mao_de_medida='mão de medida', poupa_ferro='poupa-ferro', tempera='têmpera', molde='molde de mestre', degrau='degrau emprestado')       # o nome à mesa
+NOME_EFEITO = dict(mao_de_medida='mão de medida', poupa_ferro='poupa-ferro', tempera='têmpera', molde='molde de mestre', degrau='degrau emprestado',
+                   cabo_leve='Cabo Leve', passo_manso='Passo Manso', olho_do_veio='Olho do Veio', mao_que_aprende='Mão que Aprende', insistencia='Insistência', pe_na_trilha='Pé na Trilha', segunda_batida='Segunda Batida',
+                   veio_farto='Veio Farto', braco_de_pedra='Braço de Pedra', veio_irmao='Veio Irmão', terra_calma='Terra Calma', veio_vivo='Veio Vivo', golpe_certo='Golpe Certo', sangue_da_terra='Sangue da Terra')       # o nome à mesa
 
 
 def frase_efeito(e, cat, nome=True):

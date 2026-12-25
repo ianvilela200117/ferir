@@ -247,28 +247,32 @@ def _dia_do_coletor(E, k):
     if dono['estado'] != 'vivo' or (dono.get('marca') or {}).get('oficina_propria') != o['lid'] or q['lugar'] != o['lid'] or estado.fora(E, k): return parado('a oficina não está à espera')
     estado.em_cena(E, k); q = E['gente'][k]
     if q['feridas'] or q['pv'] < estado.pv_max(q) * M.INTEIRO_PV: return parado('a ferida ainda não fechou')
-    tab = K.COLETA[M.le_materia(bem)[0]]; tirou = feitos = 0; bicho = None; rs = estado.sorte(E, f'coletor|{k}')
+    tab = K.COLETA[M.le_materia(bem)[0]]; feitos = aprende = 0; ganho, sai = {}, {}; b = None; bicho = None; rs = estado.sorte(E, f'coletor|{k}')
+    import coleta_fx; tem_de = lambda x: caca.coleta_de(E, ermo).get(x, 0) - sai.get(x, 0)      # (o Dia 417; REGRAS 38.10) os efeitos da ferramenta que ele leva
     for _ in range(_blocos_dia(E, ermo)):
-        ha = int(caca.coleta_de(E, ermo).get(bem, 0)) - tirou
+        ha = int(tem_de(bem))
         if ha <= 0: break
-        feitos += 1; contra = caca.coleta_base(cat) + round(K.COLETA_FALTA * caca.falta(ha, caca.coleta_teto(E, ermo)[bem]))
-        r = teste.rola(E, f"tirar {nb} {estado.em(E, ermo)}, para a oficina", tab['atributo'], contra, mais=_mao(q, 'coleta') + arvore.mod(q, 'coleta') + povos.mod(q, 'coleta', bem=bem) + talento.dom_visto(q, 'coleta') + caca._vicio(q, 'mao_acha')
-                       + unica_oficio.tira(E, q, bem) + caca.ferramenta_coleta(E, q, bem), quem=k, **talento.kw(q, 'coleta'))
-        tirou += caca.coleta_rende(bem, r['total'] - contra, ha)
-        if rs.random() < caca.acaso(E, ermo):
+        feitos += 1; contra = caca.coleta_base(cat) + round(coleta_fx.falta(E, q, bem) * caca.falta(ha, caca.coleta_teto(E, ermo)[bem]))
+        b = coleta_fx.abre(E, q, bem, E['relogio']['dia'], coleta_fx.caderno(b) if b else None); aprende += coleta_fx.treino(b)
+        R_, m = coleta_fx.bate(b, lambda: teste.rola(E, f"tirar {nb} {estado.em(E, ermo)}, para a oficina", tab['atributo'], contra, mais=_mao(q, 'coleta') + arvore.mod(q, 'coleta') + povos.mod(q, 'coleta', bem=bem) + talento.dom_visto(q, 'coleta') + caca._vicio(q, 'mao_acha')
+                       + unica_oficio.tira(E, q, bem) + caca.ferramenta_coleta(E, q, bem) + coleta_fx.corpo_leve(E, q, bem) + coleta_fx.soma(b), quem=k, **talento.kw(q, 'coleta')))
+        g = coleta_fx.rende(b, bem, m, caca.coleta_rende(bem, m, ha), ha, tem_de)
+        for d, x in ((ganho, g['carga']), (sai, g['ermo'])):
+            for y, n in x.items(): d[y] = d.get(y, 0) + n
+        if rs.random() < coleta_fx.acaso(b, caca.acaso(E, ermo)):
             esp = caca._sorteia({e: n * K.indole(e)[0] for e, n in caca.bichos_de(E, ermo).items()}, rs)
             if esp: bicho = (esp, max(1, caca._quantos(E, ermo, esp, f'coletor|{k}|bando'))); break
-    ef = [marca] + ([['pessoa', k, 'treino.coleta', 'soma', feitos]] if feitos else [])
-    if tirou:
-        ef += [['lugar', ermo, 'coleta.' + bem, 'soma', -tirou], _guarda(E, eu, bem, tirou)]
+    ef = [marca] + ([['pessoa', k, 'treino.coleta', 'soma', aprende]] + coleta_fx.marca(b, k) if feitos else [])
+    if ganho:
+        ef += [['lugar', ermo, 'coleta.' + x, 'soma', -n] for x, n in sai.items()] + _guarda(E, eu, ganho)
         if (q.get('marca') or {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', k, 'marca.feito_coleta', 'poe', cat])
-    estado.aplica(E, 'coletar', ef, onde=ermo, quem=[k], texto=f"{q['nome']} tira {tirou} de {nb} {estado.em(E, ermo)}, para a oficina de {dono['nome']}" if tirou else
+    estado.aplica(E, 'coletar', ef, onde=ermo, quem=[k], texto=f"{q['nome']} tira {caca._lista(ganho)} {estado.em(E, ermo)}, para a oficina de {dono['nome']}" if ganho else
                   f"{q['nome']} volta de mãos vazias {estado.de(E, ermo)}" + ('' if feitos else f": não há mais {nb} ali"))
     if bicho:
         esp, n = bicho; B = rivais._bando(esp, n, estado.sorte(E, f'coletor|{k}|luta')); ch = rivais.chance_contra(E, [k], B); quem = f"{n} {caca._nome(esp, n)}" if n > 1 else caca._nome(esp)
         if rs.random() >= min(1.0, K.indole(esp)[1] + K.INVESTE_FUGA): fugiu = 'e não vieram atrás' if n > 1 else 'e não veio atrás'      # (caca.fugir) ele não é caçador: larga tudo e volta; o bicho vem atrás pela índole dele...
         else:                                               # ... e aí é a Agilidade contra a dele, no dado; quem falha é alcançado, e luta
-            r = teste.rola(E, f"fugir de {quem}", 'Agilidade', caca.fuga_contra(esp), mais=povos.mod(q, 'fuga'), quem=k); fugiu = 'e escapou na corrida' if r['passou'] else ''
+            r = teste.rola(E, f"fugir de {quem}", 'Agilidade', caca.fuga_contra(esp), mais=povos.mod(q, 'fuga') + (coleta_fx.K_FUGA if 'pe_na_trilha' in coleta_fx.tem(E, q, bem) else 0), quem=k); fugiu = 'e escapou na corrida' if r['passou'] else ''
         if fugiu: estado.aplica(E, 'servico', [['pessoa', k, 'marca.contrato', 'poe', contrato(E, k)]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, {fugiu}")
         elif rs.random() < ch: estado.aplica(E, 'rival', [['lugar', ermo, f'bichos.{esp}', 'soma', -n]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, e venceu")
         elif rs.random() < R.RIVAL['morre'] * (1 - ch):
@@ -280,9 +284,9 @@ def _dia_do_coletor(E, k):
     caca.sobe(E, k, 'coleta')
 
 
-def _guarda(E, eu, bem, n):
+def _guarda(E, eu, ganho):
     """o efeito que põe (ou tira) a matéria no canto da oficina (marca.oficina_guarda)"""
-    g = dict((E['gente'][eu].get('marca') or {}).get('oficina_guarda') or {}); g[bem] = g.get(bem, 0) + n; return ['pessoa', eu, 'marca.oficina_guarda', 'poe', g]
+    g = dict((E['gente'][eu].get('marca') or {}).get('oficina_guarda') or {}); g.update({b: g.get(b, 0) + n for b, n in ganho.items()}); return [['pessoa', eu, 'marca.oficina_guarda', 'poe', g]]
 
 
 def _entrega(E, eu=None):
@@ -390,7 +394,7 @@ def ida(E, k, bem):
     for e in caca.ermos(E, q['lugar']):
         if bem not in caca.coleta_teto(E, e): continue
         n = min(caca.K.COLETA_MAX, M.BLOCOS_DIA - 2 * caca.longe(E, e)); c, r = caca.coleta_conta(E, k, e, bem, inteiro=True)
-        if n >= 1 and c > 0: m.append((r * n, e, n, c))
+        if n >= 1 and c > 0 and r > 0: m.append((r * n, e, n, c))
     return max(m, default=None)
 
 

@@ -4664,6 +4664,30 @@ ganha em média, nas mesmas duas medidas, de 13,7 a 14,9 de prata por dia nos 30
 
 38.9 **A OFICINA PRÓPRIA** (o jogador, Dia 398: "vale"; no motor desde o Dia 412: `oficina_propria.py ergue [N]`). Num povoado: 300 de prata ao lugar, no começo, e 18 blocos pesados, que param quando o corpo pede e seguem depois de onde pararam. Uma por vez. Custa 5 de prata por semana, que saem sozinhas da bolsa quando o dia vira; sem prata a conta espera, e 28 dias depois de vencida a oficina se perde.
 
+38.10 **OS EFEITOS DA FERRAMENTA DE COLETA** (o jogador, Dia 417: "3a, porém falta efeitos para rara, única, lendária e mítica"; no motor: `tabelas_oficio.COLETA_EFEITOS`, `coleta_fx.py`; as provas: `provas_coleta_fx.py`). A picareta, o serrote e a foice só sorteiam estes, e nenhuma outra ferramenta os leva. Entra o efeito da categoria dela ou de baixo, com a mesma chance; quantos saem, a faixa e os dados dizem (7.3, até o teto de sempre).
+
+| Categoria | Efeito | O que faz |
+| --- | --- | --- |
+| Comum | Cabo Leve | o bloco de coleta cansa 1, não 2 (só quem leva a ferramenta) |
+| Comum | Passo Manso | a chance de aparecer bicho cai um quarto |
+| Incomum | Olho do Veio | o veio meio vazio atrapalha metade |
+| Incomum | Mão que Aprende | cada 2 blocos contam 3 para a mão |
+| Rara | Insistência | o bloco que falha dá +3 no teste do seguinte, no mesmo dia |
+| Rara | Pé na Trilha | +3 para fugir do bicho que aparece na coleta |
+| Épica | Segunda Batida | uma vez por dia, refaz o teste que falhou |
+| Épica | Veio Farto | uma vez por dia, quem passa por 10 ou mais tira 1 a mais |
+| Única | Braço de Pedra | o cansaço, a fome e o sono não tiram nada do teste de coleta |
+| Única | Veio Irmão | uma vez por dia, o bloco que passa traz também 1 da mesma matéria, da categoria de baixo (se o ermo a tem) |
+| Lendária | Terra Calma | nos dois primeiros blocos do dia não aparece bicho |
+| Lendária | Veio Vivo | uma vez por dia, o que o bloco tira não faz falta ao veio |
+| Mítica | Golpe Certo | o primeiro bloco do dia passa sempre |
+| Mítica | Sangue da Terra | uma vez por dia, 1 unidade do que se tira sai da categoria de cima (até a Rara) |
+
+- Vale a ferramenta em uso de quem tira (a melhor inteira daquela matéria), também na mão do coletor da oficina; nele o Cabo Leve e o Braço de Pedra não mudam nada, porque o contrato não conta o cansaço dele.
+- Os da Lendária e da Mítica são apelões de regra: um só por peça (7.14). Ninguém forja a Mítica (a forja vai até a Lendária): os dela só saem na Mítica achada, ou, um deles, na Lendária que nasce com o degrau emprestado.
+- Nenhum tem número que cresce: o cheio se perde ao nascer. A chance que a mesa diz não conta os de uma vez por dia nem a Insistência: são a mais.
+- O bônus da ferramenta Épica ou maior segue o da Rara (+5) até o jogador dizer.
+
 38.7 **A entrada no save.** A entrada da etapa no save é uma só: `python3 etapa310.py entrada` (o marco `mundo.oculto['entrada/310']`; a segunda vez, recusa). Ela chama a matéria (`contrato.efeitos_entrada_materia`) e depois a Maré, que tem o marco dela (`entrada/mare`). Só depois da entrada se roda o `python3 cria.py reabre` (as perguntas do personagem).
 A parte da matéria, por eventos do Mestre, abre a feira rara na capital e nas cidades e põe a mão de Treinado em coleta em dois mineiros, um lenhador e um ervateiro que já vivem no mundo. No save do Dia 310:
 Vale do Corvo, Várzea da Névoa e Ribeira da Névoa; Inês (Castro Branco), Olímpia (Ribeira do Lobo), Ferorada (Coval do Vento) e Baltasar (Ribeira da Névoa). Nenhuma prata, gente ou peça nasce; o que nasce é a matéria da feira.
