@@ -1,5 +1,5 @@
 # SÓ O MESTRE · 12 · REINOS E POLÍTICA: o que os reinos, as cidades, as pontes, os lances e as pessoas escondem
-O jogador não lê isto, e o Mestre não conta. O tronco é `../SO_O_MESTRE.md`; nada aqui o muda. O que o jogador fizer vale mais do que isto. O desenho público é `12_reinos.md`. Fotografia do save: Dia 432.
+O jogador não lê isto, e o Mestre não conta. O tronco é `../SO_O_MESTRE.md`; nada aqui o muda. O que o jogador fizer vale mais do que isto. O desenho público é `12_reinos.md`. Fotografia do save: Dia 432. **No código, tudo daqui mora em `tabelas_segredo.REINOS`** (`SEGREDO`, `OCULTO`, `SEGREDO_CIDADE`, `CAMADA`, `SEGREDO_PONTE` e os números da seção 13); `reinos.py` lê dali, e a entrada copia para `mundo.oculto`. **O despertar** anda só por `nucleos.desperta_ef(E, feito, n)` (3), com a chave do feito: a lista está na 13.
 **A regra de toda virada:** três pistas de três fontes antes da verdade, e a primeira pode ser mal lida. *(proposta)* = acréscimo que o integrador confirma.
 
 ## 1. Orvália
@@ -22,7 +22,7 @@ O jogador não lê isto, e o Mestre não conta. O tronco é `../SO_O_MESTRE.md`;
 - No ano seguinte trancaram a forja, juraram nunca mais usar núcleo, e rasparam da pedra o nome errado: o do vendido.
 - **A lei do núcleo** é isso. Nenhum anão moço sabe. Os velhos cospem e dizem "é a lei".
 - **As duas metades da chave:** uma no pescoço do guarda; a outra saiu de Grundar e virou, na mão de Urka, matriz de forja. Quem mostra em Grundar o molde de uma peça do Martelo do Lobo, ou uma peça falsa do traidor, vê um velho empalidecer. É a pista 4 do fio (SO_O_MESTRE §3): só depois das três primeiras.
-- **Atrás da porta:** uma bigorna, a tenaz do irmão ainda no fogo morto, e a confissão de Hodrun cortada na parede. A bigorna aceita Mítica. Batida, a Fome da Serra ouve (`despertar` +15).
+- **Atrás da porta:** uma bigorna, a tenaz do irmão ainda no fogo morto, e a confissão de Hodrun cortada na parede. A bigorna aceita Mítica. Batida, a Fome da Serra ouve (`despertar` +15: chave `batida`; se dali nasce peça, só o `nasce/IID` da 3).
 
 | Pista | Onde | Como pode ser mal lida |
 |---|---|---|
@@ -38,8 +38,8 @@ O jogador não lê isto, e o Mestre não conta. O tronco é `../SO_O_MESTRE.md`;
 - **Dolga** é a única viva que forja com núcleo sem o núcleo mandar nela. É mestra possível para a área 4 (a Mítica): cobra ouvir o próprio nome dito alto em Grundar.
 
 ## 4. As Sete Marés: por que são seis
-- Em 1139 os sete pediram a Quitânia o dinheiro do molhe. Marulho, o mais rico, assinou como fiador de todos. Em 1141 a conta venceu. Numa noite sem lua, seis barcos sem lanterna abriram as comportas do dique de Marulho e enrolaram o sino de aviso em nácar-mudo. Morto o fiador, morta a dívida: é a lei do leste. Morreram perto de 1.300.
-- Daí as duas leis mais duras: **ninguém cobra dívida de fora** (medo) e **ninguém cala um sino** (culpa). O nácar-mudo é tirado, até hoje, dos telhados de lá.
+- Em 1139 os sete pediram a Quitânia o dinheiro do molhe. Marulho, o mais rico, assinou como fiador de todos. Em 1141 a conta venceu. Numa noite sem lua, seis barcos sem lanterna abriram as comportas do dique de Marulho e enrolaram o sino de aviso em folha de `chumbo-mudo`. Morto o fiador, morta a dívida: é a lei do leste. Morreram perto de 1.300.
+- Daí as duas leis mais duras: **ninguém cobra dívida de fora** (medo) e **ninguém cala um sino** (culpa). O melhor `chumbo-mudo` que corre nos portos é tirado, até hoje, dos telhados de lá, e quem o vende não diz de onde veio.
 - **A Mesa ainda conta 16.500 almas**, e a soma dos portos dá 15.200. A diferença é Marulho. Ninguém teve coragem de tirar do número. A sétima cadeira vota sempre com quem preside.
 - **Se Quitânia souber de um só vivo de Marulho com papel**, a dívida volta: 78 anos de juros. É guerra (os motivos `letra` e `teto` acesos no par, sem dado). Quem levaria a notícia: Gualter.
 - **O que os vivos querem** não é vingança: é que alguém toque o sino e diga os nomes, na Noite das Luzes. O jogador pode refazer aquele sino (ele aparece como "um sino rachado sem porto", 9.4 do desenho, trazido por Quinado). Tocado em público, a verdade é de todos: a Mesa se parte, os seis pedem perdão ou brigam, e Quitânia ouve. Tocado só para eles, à noite, ninguém sabe: e a Lanterna passa a dever a ele tudo o que tem.
@@ -52,7 +52,7 @@ O jogador não lê isto, e o Mestre não conta. O tronco é `../SO_O_MESTRE.md`;
 | o doente que diz o próprio porto em febre | Porto Manco | delírio |
 | "seis cascos, sem lanterna" | livro de obra de Cordame | encomenda de contrabandista |
 
-- **Sabina.** O selo Falaroz vale: Várzea da Névoa é dos Falaroz no papel mais velho. Se ela se mostra, os Orirena a chamam de falsa, os Astasal (que acabaram com a casa em 704) mandam gente, e o jogador tem um quinto nome para a coroa partida de Belogar. Ela só decide se alguém de Várzea da Névoa lhe pedir socorro pela horda. A `tábua-de-naufrágio` esconde a segunda essência **passagem**: é casco dos seis barcos, e range na direção de Marulho.
+- **Sabina.** O selo Falaroz vale: Várzea da Névoa é dos Falaroz no papel mais velho. Se ela se mostra, os Orirena a chamam de falsa, os Astasal (que acabaram com a casa em 704) mandam gente, e o jogador tem um quinto nome para a coroa partida de Belogar. Ela só decide se alguém de Várzea da Névoa lhe pedir socorro pela horda. Na Foz há umas tábuas velhas que rangem na direção de Marulho: são casco dos seis barcos. É coisa de cena, não matéria: não se vende nem se forja.
 
 ## 5. Os segredos das vinte e seis cidades e das treze pessoas
 Orvália e Quitânia vão em `mundo.oculto['fora/RID/CID']`, cada um com três pistas, na ordem; a primeira engana. Em Grundar e nas Marés as pistas são as das tabelas das seções 3 e 4. A pista só sai com ele no lugar, ou por quem veio de lá.
@@ -173,7 +173,7 @@ SEGREDO_PONTE = {
 - **Senhor de terra:** a terra dada pelos Astolan tem um cemitério que não está na escritura; a dos Orirena, um rendeiro que é filho de Gilela; a dos Terigar, a outra boca do caminho.
 - **Rival de grau 3:** quem caça o prêmio não recebe. A Casa paga em nó, e ele vira devedor. Contado a ele antes do duelo, metade abaixa a arma.
 **O despertar em Grundar** (`oculto.despertar`): 20: a cabra da neve desce cedo; Hargia conta mais bicho do que gente. · 40: o Poço do Eco repete a batida duas vezes; a peça com núcleo na caixa de chumbo bate de volta. · 60: a água de Candeia ferve num poço; o mofo morre, e o pão também. · 80: treme a serra; a Porta não fecha direito; Ulgrek desce, e não sobe.
-A caixa de chumbo do Batente guarda núcleos há séculos. Ninguém os devolve ao que resta do bicho. Quem o fizer, com um só, é a primeira pessoa em 675 anos a fazer o contrário de Hodrun (`despertar` −5, e Ulgrek fica sabendo).
+A caixa de chumbo do Batente guarda núcleos há séculos. Ninguém os devolve ao que resta do bicho. Quem o fizer, com um só, é a primeira pessoa em 675 anos a fazer o contrário de Hodrun (o despertar desce pela tabela da 3, e Ulgrek fica sabendo).
 
 ## 13. O que o programa precisa daqui (sem ir à tela)
 - `mundo.oculto['fora/r_orvalia/torres'] = {'altafonte':1,'runal':1,'vau_do_eco':0,'lume_de_baixo':1,'pomar_dos_sete':1,'barra_branca':1,'setima':0}` (1 bebe, 0 rachada). `sal_dias`: 60 sem sal (greve ou guerra com as Marés) racha uma, por `sorte_fixa`: `despertar` +8, uma Maré pequena em Belogar (até 5 pessoas ganham truque), a cidade ganha o truque dobrado de Vau do Eco. No máximo uma por ano.
@@ -182,15 +182,18 @@ A caixa de chumbo do Batente guarda núcleos há séculos. Ninguém os devolve a
 - Núcleo entregue à Torre pela lei `oferta` é afogado no poço: `despertar` +1, e na semana seguinte o bicho daquela espécie some de um ermo de Belogar.
 - Portador que o odeia: se o fio tiver inimigo vivo e a segunda camada já se abriu, 1 em 3 dos casos de `quem_o_odeia` é gente DELE. A peça que o próprio jogador forjar vai para esse homem, e a recusa também conta história.
 - `oculto['reinos/pares'][par].falso`; `oculto['reinos/lances'][n].camada` (0 ou 1, sorteada ao abrir); a `clausula` acima (lê `r_hoje.casa` no dia em que a notícia do outono sai; na regência grava `None`, e a dívida morre com festa em Belogar e pânico em Mealha); `oculto['reinos/segredo/PONTE']` = quantas pistas ele tem (0 a 3).
-- `pop` das Marés é 16500 de propósito, e a soma dos portos dá 15200: não corrigir. `segunda` da `tábua-de-naufrágio` = `'passagem'`; `onde` do `nácar-mudo` = `('marulho',)`.
-- **Se ele nunca for:** Nada disto antes de ele pisar no reino, salvo a conta das almas. Uma virada por reino por ano de jogo. Se ele nunca for: o rei perde a Prova no segundo ano, e Quitânia acha Quinado no terceiro, com a chance do dado da semana. Os dois chegam a Belogar como notícia, com o nome de quem poderia ter mudado.
+- `pop` das Marés é 16500 de propósito, e a soma dos portos dá 15200: não corrigir. `chumbo-mudo` ganha um segundo veio, no lugar `fundo` da 13, 4 placas.
+- **As chaves do despertar daqui** (`desperta_ef`): `torre/CID` 8 · `batida` 15 (se nasceu Mítica na forja funda, conta só o `nasce/IID` da 3, uma vez) · `mina_nevoa/NIVEL` 1 · `batalha/FRENTE/N` 1 · `mitica_guerra/IID` 10 · núcleo afogado, `queima/IID` 1 · núcleo devolvido da caixa do Batente, `devolve/IID` (−2, −4, −10, a tabela da 3). Sem a mão do jogador, com `mundo/` na frente.
+- **O Credor** (chefe da 3, preso até esta área entrar): solta-se em Ermida Verde 28 dias depois do quarto sinal. **Ler o Muro** com o nome dele diz a quem ele deve.
+- **Os três jeitos** (`oculto['forja_alta/jeitos']` ≥ 3, da 4): na Porta fechada, convencer Hargia desce de pedido grande para médio, e no Batente ele passa na hora. Nada na tela diz por quê.
+- **Se ele nunca for:** nada disto antes de ele pisar no reino, salvo a conta das almas; uma virada por reino por ano. O rei perde a Prova no segundo ano, e Quitânia acha Quinado no terceiro, com a chance do dado da semana. Os dois chegam a Belogar como notícia, com o nome de quem poderia ter mudado.
 
 ## 14. Como não estragar
 - Um segredo por vez; nenhum destes antes de ele pisar no lugar ou ter a primeira pista. Os que seguram o tronco (Vau do Eco, Barra Branca, Juramento) saem nesta ordem, e nunca dois no mesmo capítulo.
 - As pistas do sal: a de Barra Branca, a da greve das Marés (4) e a da Torre que pede em dobro dizem a mesma coisa por três bocas.
 - Se perguntarem no jogo por que a Maré veio, a gente do sul diz "bênção", a do norte diz "susto", e Severo não responde.
 - A notícia pública de Vau do Eco diz só "de luto".
-- Um segredo por vez, e nenhum dos de pessoa antes de três conversas com ela. As pistas marcadas [engana] e [parece maldade] vêm primeiro, sempre.
+- Nenhum segredo de pessoa antes de três conversas com ela. As pistas marcadas [engana] e [parece maldade] vêm primeiro, sempre.
 - A Cláusula é o segredo maior daqui. Não aparece antes de ele tocar na guerra dos Astolan ou numa letra da Casa; mas o prazo corre: chegado o outono, a notícia sai, saiba ele ou não.
 - Ninguém aqui é mau por gosto. Se um reino parecer vilão numa cena, a cena seguinte mostra quem lá dentro perde com isso.
 - Nada do caderno, da MESA nem do arquivo público cita esta página.

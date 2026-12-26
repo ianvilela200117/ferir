@@ -1,8 +1,8 @@
 # ÁREA 10 · CLASSES: SÓ O MESTRE
 Nada daqui vai à mesa, à MESA, a resumo, a commit nem ao `10_classes.md`. Todo nome se confere na hora de gravar: **vivo, no lugar, com a mesma classe, e livre do fio que outra área já lhe deu**. Se não, o segundo da lista; se nenhum, a cena não acontece, e a pista some com a pessoa. Nada aqui mata ninguém por decreto. O save e o que o jogador fizer valem mais.
-## 1. Para o código (o bloco `ramos` de `tabelas_segredo.py`)
+## 1. Para o código (`tabelas_segredo.RAMOS = dict(GENTE=RAMOS_GENTE, FILA=FILA, SINAIS=SINAIS_TRAICAO, PROVADOR=PROVADOR)`: os valores abaixo, sem os comentários)
 ```python
-RAMOS_GENTE = {   # grava-se só marca.ramo, com velho_de_casa=True; o degrau não muda, o ato vale como o da Firmada. O jogador os lê por `se_ve`. Quem não está aqui: ramos.do_mundo
+RAMOS_GENTE = {   # grava-se só marca.ramo; o degrau não muda, o ato vale como o da Firmada. O jogador os lê por `se_ve`. Quem não está aqui: ramos.do_mundo
  'inacio':   ('aguas',          {'agua': 'nevoa'}),               # Ribeira da Névoa: mostra as Águas
  'valora':   ('fogo_so',        {'memoria': ['peso', 'fome']}),   # Pedra Verde: mostra o Fogo Só
  'simao':    ('molde_quebrado', {}),                              # Vale do Corvo
@@ -46,7 +46,7 @@ Homem da Porta há anos; o lado grava-se com o primeiro sinal. **Quem oferece:**
 **A dobradiça:** se Ferroem a fez, a notícia diz de quem é o ferro. Dobradiça de bronze canta com o frio: feita assim, range na noite certa.
 ## 5. O que os lados tocam no tronco (cada um UMA vez, só por `nucleos.desperta_ef`)
 - **O Fogo Só que come peça com núcleo.** O que estava preso não morre: passa a morar no fogo, que ganha vontade no grau 1 (UMA vez por estação escolhe ele qual das três vozes devolve; a tela diz só "o fogo quis outra"). Chave `fogo_comeu/PID`, +1. Apagá-lo depois é soltar: −2, e uma noite em que todos ali sonham a mesma coisa. É uma das saídas boas do tronco, e ninguém a conhece.
-- **A Raspa.** Tirar o encanto ou a voz de peça com núcleo faz quem raspa carregar a vontade por 7 dias: um sonho, uma palavra. Quem pergunta, em vez de guardar, ganha a página do querer dele (3). A tela diz só "isto pesa mais que os outros".
+- **A Raspa.** Tirar o encanto ou o defeito de peça com núcleo faz quem raspa carregar a vontade por 7 dias: um sonho, uma palavra. Quem pergunta, em vez de guardar, ganha a página do querer dele (3). A tela diz só "isto pesa mais que os outros".
 - **O Calor Alheio.** A voz de NÚCLEO sai, e ele fica inteiro e mudo na peça morta: é o único jeito de tirar um núcleo sem quebrar nada. Os anões tinham isto, e por isso o juramento foi possível. Se a 15 já abriu a porta de Grundar, Kreldia reconhece o gesto.
 - **O remate do Molde Quebrado contra a peça do Lobo.** Com uma obra do mestre que tem a matriz, 8 blocos: as cópias param, e o traidor fica sem renda. A matriz continua sendo o que é. A 15 decide se é virada ou se só adianta. Se não quiser: "este molde não se deixa quebrar", e isso já é pista.
 - **A obra de neve** na Língua Branca: a peça derretida deixa água. Num barril, é a décima água (`tempo`, 1 têmpera, uma na vida). Não consta na lista; ninguém a conta; só aparece a quem guardou a poça.

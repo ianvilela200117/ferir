@@ -1,5 +1,5 @@
 # 11 · LUTA: SÓ O MESTRE (o jogador não lê; não se conta nem em resumo, nome de tarefa ou commit)
-As regras estão no `11_luta.md`; o tronco, no `../SO_O_MESTRE.md`. O programador copia só o §1 para `tabelas_cena.py`, sob o comentário "só o Mestre". O save e o que o jogador fizer valem mais: estrada sem bando no dia da entrada perde o cabo; quem morreu sai. Uma destas histórias por vez, só com pista antes.
+As regras estão no `11_luta.md`; o tronco, no `../SO_O_MESTRE.md`. O programador copia só o §1 para `tabelas_segredo.CENA`, sem comentário. O save e o que o jogador fizer valem mais: estrada sem bando no dia da entrada perde o cabo; quem morreu sai. Uma destas histórias por vez, só com pista antes.
 
 ## 1. Os literais
 ```python
@@ -8,19 +8,19 @@ CABOS_DO_SAVE = {
     boca='os da estrada de Pedra Verde pediram pão antes de pedir prata'),
  'estrada_pedra_verde_varzea_brava': dict(n='Ourico', ind='couro_velho', mo='ordem', teme='sangue', plano1='tempo', outros=['segundo'],
     boca='na estrada da Várzea Brava há dois homens que param carroça, olham a carga e deixam passar'),
- 'estrada_castro_do_sal_pedra_verde': dict(n='Zulmira', ind='segundo', mo='divida', teme='agua', plano1='trapo', outros=['pe_leve'],
+ 'estrada_castro_do_sal_pedra_verde': dict(n='Zulmira', ind='segundo', cabo='pe_leve', mo='divida', teme='agua', plano1='trapo', outros=[],
     boca='quem vem do sal paga taxa a uma mulher de luva, e ela dá recibo') }
 FIXAS_MESTRE = {   # somam-se às FIXAS públicas; `mestre=1`: o uso extra não vai a `luta.lugar`, só ao oculto. `ela`: a coisa que o bando usa ali (de='B'), na 2ª rodada
  'estrada_pedra_verde_ponte_da_cruz': dict(k='lustre', ela=1, nome='o fardo na corda', sinal='sapé amarrado alto demais para secar'),
  'charneca_dos_sinos': dict(k='sino', nome='a corda que sai do chão', mestre=1, sinal='uma corda nova num lugar sem ninguém'),
  'covil_dos_sinos_2': dict(k='sino', nome='o que pende na galeria', mestre=1, despertar=2, sinal='um eco que chega antes do passo') }
 ```
-`plano1` vale na primeira luta com plano naquela estrada; as travas continuam (o plano só da 3ª luta de gente em diante, o `trapo` só depois da 8ª: antes disso Zulmira usa `levar`). Cada cabo nasce por `talento.nasce` só quando ele o encontra; até lá são três linhas no oculto. A prata deles é a do bando. A `boca` é a notícia dos Dias 435, 442 e 449, nesta ordem, se ele está por perto; no Dia 456, um tropeiro conta de um feixe que caiu do céu, amarrado, na estrada da Ponte.
+`cabo`: ela NÃO é o cabo da luta; o cabo é o outro homem, sem nome, com essa índole. `plano1` vale na primeira luta com plano naquela estrada, sem olhar o mínimo de gente nem o nível; as travas continuam (o plano só da 3ª luta de gente em diante, o `trapo` só depois da 8ª: antes disso Zulmira usa `levar`). Cada cabo nasce por `talento.nasce` só quando ele o encontra; até lá são três linhas no oculto. A prata deles é a do bando. A `boca` é a notícia dos Dias 435, 442 e 449, nesta ordem, se ele está por perto; no Dia 456, um tropeiro conta de um feixe que caiu do céu, amarrado, na estrada da Ponte.
 
 ## 2. Os três cabos
 1. **Belmiro da Foice** (cinco, Pedra Verde a Ponte da Cruz). Não são salteadores: são lavradores da seca. O `primeira` é o filho mais velho, Quintino, de 17 anos. O `arrastado` é um que devia a Belmiro e veio por isso. Duas de comida no chão acabam com a luta, e ninguém na região sabe, porque ninguém tentou.
    - **Pistas:** a notícia do pão; as mãos têm calo de enxada, não de cabo; a foice é boa e está amolada para trigo.
-   - **O que custa saber:** o celeiro de Pedra Verde tem grão, e o senhor Valada vende para fora. Contar isso na praça alimenta gente e faz inimigo dele. Calar deixa Belmiro na estrada até o inverno. Prender os cinco à guarda é justo pela lei, e são cinco cordas para cinco homens com fome.
+   - **O que custa saber:** o celeiro de Pedra Verde está vazio porque três sacas por mês saem por papel assinado (12, 15). Contar isso na praça alimenta gente e faz inimiga a senhora, Valada. Calar deixa Belmiro na estrada até o inverno. Prender os cinco à guarda é justo pela lei, e são cinco cordas para cinco homens com fome.
    - Quintino morto: a volta `parente` é a mãe, e ela traz pão, porque é o que se leva a uma casa. Quintino poupado e na `farda`: em um ano é o melhor guarda de Ponte da Cruz.
 2. **Ourico** (dois, a Várzea Brava). Soldado velho da guerra dos Astolan que não desertou: está de serviço. Conta carroças, marca o que é ferro e o que é grão. Nunca rouba, e isso é o sinal. O `tempo` dele não é medo: atrás da curva, um terceiro homem leva o caderno embora.
    - **Quem mandou:** a verdade que ele diz, preso, é um nome de casa em Pedra Verde. Ele acredita. O nome é de um morto: quem paga usa a assinatura. (Ele não mente; está enganado. É a única vez em que "couro velho não mente" leva ao lugar errado.)
@@ -38,10 +38,10 @@ FIXAS_MESTRE = {   # somam-se às FIXAS públicas; `mestre=1`: o uso extra não 
 - Se o jogador conserta e cala, essa pessoa fica devendo. Se a guerra chega à estrada, ela o procura com o machado na mão e pergunta se ele corta com ela.
 
 ## 5. Os dois sinos
-- O `sino` da Charneca dos Sinos não se vê: há só a corda, saindo do chão. É o sino rachado enterrado da área 3 (o Sineiro, `03_SO_O_MESTRE.md`). Quem a puxa numa luta ganha o que a tabela diz contra mortos e feras; e o Sineiro, se vivo, vem ao lugar em 1 noite. Puxada **três vezes**, em qualquer tempo, quem puxou acorda com as mãos feridas na lua seguinte: entra primeiro na lista de quem vira.
+- O `sino` da Charneca dos Sinos não se vê: há só a corda, saindo do chão. É o sino rachado enterrado da área 3 (o Sineiro, `03_SO_O_MESTRE.md`). Quem a puxa numa luta ganha o que a tabela diz contra mortos e feras; e o Sineiro, se vivo, vem ao lugar em 1 noite. Puxada **três vezes**, em qualquer tempo, quem puxou acorda com as mãos feridas na lua cheia seguinte (`fila.lua(E) == 'cheia'`): entra primeiro na lista de quem vira.
 - A regra da área 3 continua (nunca a família do jogador), e o próprio jogador também NÃO vira. Fica o sinal nas mãos, e o sonho; serve de aviso e de ligação com a cura (o badalo afinado). Se quem puxou é companheiro sem laço de primeiro grau, vale por inteiro.
 - Pistas: a corda é nova num lugar sem ninguém; o pastor de Pedra Velha ouve três notas; os pássaros se calam antes do som.
-- No Covil dos Sinos, puxar o sino acorda o que dorme lá: `despertar` +2, uma vez só.
+- No Covil dos Sinos, puxar o sino acorda o que dorme lá: `nucleos.desperta_ef(E, 'sino/covil_dos_sinos_2', 2)`, que não soma duas vezes.
 
 ## 6. O que cai no vão
 - Quem cai em fundo 3 e não é buscado: 1 em 3 morre; os outros voltam em 30 a 60 dias pela tabela das voltas (8 do desenho), com cicatriz do lugar. O primeiro inimigo COM NOME que cair sempre vive.

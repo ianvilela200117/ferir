@@ -1,7 +1,7 @@
 # 14 · GENTE E RELAÇÕES: SÓ O MESTRE (o jogador não lê; não se conta nem em resumo, nem em mensagem de commit)
-Os moldes e as regras estão no `14_gente.md`. Aqui: os dois literais que o programador copia (§1), os casos do save (§2 a §5), o que liga a gente ao tronco (§6) e como narrar (§7). **O save manda:** quem morreu ou mudou antes da entrada sai da lista, e nada aqui acontece sozinho.
+Os moldes e as regras estão no `14_gente.md`. Aqui: o código que o programador copia (§1), os casos do save (§2 a §5), o que liga a gente ao tronco (§6) e como narrar (§7). **O save manda:** quem morreu ou mudou antes da entrada sai da lista, e nada aqui acontece sozinho.
 
-## 1. Os dois literais de `tabelas_alma.py` (comentário no topo: "só o Mestre")
+## 1. Para o código (o bloco `ALMA` de `tabelas_segredo.py`: `ALMA = dict(FIXAS=…, FIXAS_FORA=…, …)`, sem comentário)
 `FIXAS`: q desejo:alvo · m medo:alvo · s segredo:com · d dívida:a quem · f fala · n limite · `t` troca o texto do segredo. Passam por cima dos portões e contam para o "não repetir". Alvo `-` é "fora do mapa de hoje".
 ```python
 FIXAS = {
@@ -34,6 +34,27 @@ FIXAS = {
 }
 # o 40º segredo (junta-se a SEGREDO; mesmo formato de 9 campos): peso ×3 no ancião com menos de 50 anos
 SEGREDO_RESERVADO = "os_velhos | sangue | S | - | - | 3 | é o mais velho do lugar porque os de verdade saíram todos numa noite, e pediram que não contasse | uma lista de nomes na viga | noticia; nasce saber_morte"
+# as 13 de peso da 12 (sem o segundo dono; o segredo é o texto do 12_SO_O_MESTRE, peso 3; sem texto lá, nenhum)
+FIXAS_FORA = {
+ 'isaura_serenal': dict(q='cargo', m='multidao', d='vida', f='seco', n='pao'),
+ 'bartolo_cinzel': dict(q='nome_casa', m='sangue_meu', d='ofensa', f='maos', n='mal_feito'),
+ 'severo_luzarte': dict(q='saber_morte', m='sonho', f='pergunta', n='palavra'),
+ 'aldonca_penaforte': dict(q='nome_casa', m='cobranca', f='conta', n='joelho'),
+ 'gualter_mealheiro': dict(q='dever_nada', m='vazia', d='berco', f='cerimonia', n='de_pobre'),
+ 'ilduara_trigal': dict(q='livro', m='fome', d='semente', f='corrige', n='pao'),
+ 'hurdum': dict(q='ensinar', m='inutil', d='nome', f='seco', n='nome_dele'),
+ 'kreldia': dict(q='muralha', m='esquecer', d='semente', f='colheita', n='para_tras'),
+ 'ulgrek': dict(q='quieto', m='mortos', d='silencio', f='pela_metade', n='crianca'),
+ 'hargia': dict(q='muralha', m='vazia', d='vida', f='alto', n='para_tras'),
+ 'tiberio': dict(q='obra', m='grandes', d='nome', f='ri_no_fim', n='matar'),
+ 'sabina': dict(q='dever_nada', m='cobranca', d='vida', f='cerimonia', n='hospede'),
+ 'nessico': dict(q='de_pe', m='inutil', d='oficio', f='ri_no_fim', n='de_pobre'),
+}
+RIVAL = 'herarina'
+MANDANTE = ('fio', 'casa_mae')      # preso_na_divida e tem_um_dos_meus: o inimigo do fio, se vivo; senão a Casa-Mãe (pid None)
+DESTINO = dict(vale_do_corvo='r_quitania', castro_real='r_quitania', varzea_da_nevoa='r_orvalia', ribeira_da_nevoa='r_orvalia', castro_do_sal='r_mares', pedra_velha='r_mares')      # antes: anão, 'r_grundar'; lugar fora daqui, o reino mais perto
+PLANTA = dict(r_orvalia='altar', r_quitania='carga', r_mares='beco')      # Grundar não planta: cala a `bancada` por 28 dias. A frase plantada sai igual em toda boca
+CHAMADO = dict(acima=60, cada=91)      # um dono de `os_velhos` por vez: `lugar` = charneca_dos_sinos, evento `mestre`; vivo
 ```
 `os_velhos` só cai em papel `ancião`. `nasce saber_morte` (acrescentar a `SAI`): duas pessoas do lugar trocam o desejo por `saber_morte`. `livre` em Constança não é casamento: o texto dela é "não ser de ninguém no papel". Cecília morreu no Dia 176.
 **Idade que o gerador deixou torta:** Gilanado (12) e Justa (24), Pedro (5) e Herorino (20): criação, não parto. Justa o apanhou na estrada aos dezessete; Herorino ficou com o filho de quem o portão não abriu. Nos dois casos, dói mais.
@@ -49,13 +70,13 @@ SEGREDO_RESERVADO = "os_velhos | sangue | S | - | - | 3 | é o mais velho do lug
 
 ## 3. O que há nos dois pedidos abertos
 - **A caixinha de Constança.** Dentro está o contrato dela. O lacre é sempre morno, e chama: em noite sem lua ela vem pedir a caixinha de volta, com a voz certa e os olhos errados. Por isso avisou "nem se eu mesma pedir". Quem entrega antes da hora a perde: em 28 dias chega quem a leva. Quem abre lê o nome dela e, pela lei de Quitânia, é o dono. Destruir o papel não a solta: a dívida passa a quem o destruiu. O fim bom é um só, e longe: o papel rasgado no balcão onde foi assinado. É a primeira vez que o jogador segura uma pessoa na mão.
-- **As cartas de Eulália.** Vão para Lino, o único que sabe o que está no livro da casa. O registro diz filho; as contas não fecham: ela tem 36 anos, ele 31, e a casa dos Matos começa quatro anos DEPOIS dele. O pai dos dois era de passagem, e o compasso do martelo veio dele: é por isso que Irania reconheceu a batida de Ferroem e nunca a dela. Nada na crônica se desmente: "é do meu sangue" é verdade. Diante de uma cova, perguntada quem é a mãe dele, ela responde. Não apressar, e nunca diminuir: foi mãe. O jogador decide como a chama depois. **Precisa do sim do integrador antes de entrar em `FIXAS`:** se não, o segredo dela vira `cartas:lino`, com o mesmo pedido.
+- **As cartas de Eulália.** Vão para Lino, o único que sabe o que está no livro da casa. O registro diz filho; as contas não fecham: ela tem 36 anos, ele 31, e a casa dos Matos começa quatro anos DEPOIS dele. O pai dos dois era de passagem, e o compasso do martelo veio dele: é por isso que Irania reconheceu a batida de Ferroem e nunca a dela. Nada na crônica se desmente: "é do meu sangue" é verdade. Diante de uma cova, perguntada quem é a mãe dele, ela responde. Não apressar, e nunca diminuir: foi mãe. O jogador decide como a chama depois. **Aceito pelo integrador.** Se sair: nem laço, nem `pais`, nem memória do save se reescrevem; só a página e `e.s`.
 
 ## 4. Os três que esperaram, e a rival
 - **Danano** acredita que as lembranças do irmão, Fenrir, acordaram em Ferroem. A farpa dele não é o pedido: é que Fenrir teria ido. Sem ela, é o candidato a **irmão de escolha**; com ela, a `nao_posso_mais`: um dia pergunta uma coisa que só Fenrir saberia, e a resposta errada decide.
 - **Simão** é o candidato a mestre. A cobrança `o_recado` dele leva a Tomé. A primeira página que ensina errada, de propósito, é teste: ferreiro que não confere não serve. Diante de uma Mítica forjada em Vale do Corvo, sente medo, e não inveja.
 - **Berareu** quer só que Ferroem vá. O pedido é pretexto. A farpa mais fácil do jogo, posta ali para ensinar a regra: é a do dia 7, se ele estiver perto; senão, a de Simão.
-- **A rival: Herarina** (Castro do Sal, 16 anos). A Maré lhe deu a mão, e ela é melhor do que ele era naquela idade. (Se morta ou longe, a regra escolhe outra pessoa.) `mede`: compra por terceiro. `copia`: a cópia sai boa demais e traz, por baixo do verniz, **uma marca antiga que ela acha que é enfeite de estoque comprado**: a primeira pista do fio (tronco §3, item 1). `cai`: o vendedor do estoque cobra o que ela não assinou (item 2); levantá-la abre a pista de graça, comprar barato a bancada dá a marca e não o nome. Acusada de cópia na praça, leva a marca ao inimigo dele sem saber que é inimigo. `fim`, sócia: é ela, e não ele, quem percebe que a matriz não é de forja (item 3). O par que faz a bigorna falar é de dois ferreiros. É menina de 16 anos: rivalidade e respeito, nunca corte.
+- **A rival: Herarina** (Castro do Sal, 16 anos). A Maré lhe deu a mão, e ela é melhor do que ele era naquela idade. (Morta ou a mais de 4 estradas, a regra escolhe outra pessoa.) `mede`: compra por terceiro. `copia`: a cópia sai boa demais e traz, por baixo do verniz, **uma marca antiga que ela acha que é enfeite de estoque comprado**: a primeira pista do fio (tronco §3, item 1). `cai`: o vendedor do estoque cobra o que ela não assinou (item 2); levantá-la abre a pista de graça, comprar barato a bancada dá a marca e não o nome. Acusada de cópia na praça, leva a marca ao inimigo dele sem saber que é inimigo. `fim`, sócia: é ela, e não ele, quem percebe que a matriz não é de forja (item 3). O par que faz a bigorna falar é de dois ferreiros. É menina de 16 anos: rivalidade e respeito, nunca corte.
 
 ## 5. As dívidas que chegam em má hora, e quem manda
 - **Nara e Daninina** (a vida): Nara paga lendo para Ferroem uma peça que a guilda dela mandou não ler (é a peça alheia). Se ele aceita, a guilda planta depois uma `culpa` nele. Perdoar cedo evita isso, e perde a leitura.

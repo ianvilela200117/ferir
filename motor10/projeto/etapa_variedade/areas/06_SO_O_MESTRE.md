@@ -1,5 +1,6 @@
 # 06 · EQUIPAMENTOS · SÓ O MESTRE
 O jogador não lê. O que ele descobre, descobre em cena, com três pistas de fontes diferentes antes de cada virada. Nada aqui dá força acima do teto: muda o que as coisas querem.
+**No código** (`tabelas_segredo.py`, bloco `VESTES`): só os números das três viradas (§2), `ar_falso` (§4), as três pessoas de §5 e a lista de nomes do martelo (§7). O resto é da mesa e não vira tabela. `vestes.py` lê dali e só escreve em `oculto` e em `so_mestre`.
 
 ## 1. O que o coro é
 - **Nenhuma peça canta sozinha porque cada essência foi uma coisa inteira antes de ser partida em matérias.** Três pedaços bastam para ela se lembrar. O coro é a lembrança; o defeito em dobro é o que ela era antes de haver gente. É por isso que o defeito não se cala, e a regra sim.
@@ -12,10 +13,10 @@ O jogador não lê. O que ele descobre, descobre em cena, com três pistas de fo
 | **A pele aprende** | 91 dias seguidos com o mesmo coro, sem passar 7 noites sem ele | o sinal da essência aparece nele nu (a sombra que falta, a vela que baixa); o cachorro estranha; a frase do `AVISO` volta em sonho | por 28 dias, o defeito SIMPLES fica no corpo mesmo sem as peças; se ele ainda não tem voz (área 9), a oferta de corpo que a área 9 fizer vem dessa essência | 7 noites com a peça no baú, antes; depois, só o tempo, ou um coro da oposta por 7 dias (e brigam: dói) |
 | **O acorde** | dois coros de essências OPOSTAS a 1 casa um do outro | os dois sentem o defeito do outro por um instante; o chão, a luz ou o som falham entre eles | se são inimigos ou estranhos: os dois coros se calam, defeito junto, até se afastarem. Se há laço de verdade (afeto 70 ou mais dos dois lados): as duas regras seguem e **os dois defeitos somem** enquanto estão lado a lado | separá-los. Não se conta que laço conserta: deixa-se que ele repare |
 | **A peça que escolhe** | coro com um núcleo dentro (área 3 e 4) e o dono faz o que o bicho odiava | a peça do núcleo esquenta, pesa, chora: o `quer` do núcleo | naquela luta o coro vale para o lado que o bicho escolheria: a regra toca o dono também (o Marco o prende, a Cheia o molha). Uma vez, e só depois de dois avisos | cumprir o querer, trocar a peça, devolver o núcleo (o que se devolve, lembra) |
-`oculto['vestes/pele/PID'] = {e, desde, avisos}`; o acorde se confere em `luta.fecha_rodada`; a peça que escolhe usa `oculto['nucleo/K']`.
+`oculto['vestes/pele/PID'] = {e, desde, avisos}`; o acorde se confere em `luta.fecha_rodada`; a peça que escolhe lê `oculto['peca/IID'].vontade`, e o que ela quer é `QUER.get(nucleo_de)` ou `NUCLEOS[nucleo_de]['quer']` (3).
 
 ## 3. O que cada conjunto esconde
-- **O Morto Inteiro:** depois de 28 dias, o jogador sabe uma coisa que o morto sabia e ele não (um segredo de `oculto['alma/PID']`, contado como lembrança: "você sabe onde fica a chave"). Aos 91, uma pessoa o chama pelo nome do morto e ele responde antes de pensar. Tirar uma peça na cova dele, com o nome dito, encerra: a viúva perdoa e o segredo fica.
+- **O Morto Inteiro:** depois de 28 dias, o jogador sabe uma coisa que o morto sabia e ele não (um segredo de `alma.de(E, pid)['segredo']`, contado como lembrança: "você sabe onde fica a chave"). Aos 91, uma pessoa o chama pelo nome do morto e ele responde antes de pensar. Tirar uma peça na cova dele, com o nome dito, encerra: a viúva perdoa e o segredo fica.
 - **A Farda:** o primeiro que notar a farda falsa não entrega: cobra. Há sempre um (sorte fixa entre os presentes), e ele também não devia estar ali.
 - **De Uma Mão Só:** quem fez as três sente quando uma quebra. Vale para as do jogador: ele acorda sabendo que alguém com obra dele apanhou, não quem. Se o ferreiro das três morre, elas rachariam juntas; o que as segura é alguém ainda dizer o nome dele. É o caminho para Urka: na mão ruim da primeira virada do fio, as três peças têm **duas** mãos, e a terceira não encaixa.
 - **O Enxoval:** se um dos três que deu trair, a peça dele é a primeira a falhar. Pista para o traidor da área 14, nunca prova: a fivela que abre sozinha.
@@ -28,7 +29,7 @@ O jogador não lê. O que ele descobre, descobre em cena, com três pistas de fo
 - **Máscara de Bico:** o ar parado de um dos ermos (escolher o que ele menos visita; `oculto['vestes/ar_falso']=LID`) não é ar ruim: é gente que não quer visita e queima erva molhada. Quem entra de cara limpa e respira devagar percebe que não dói.
 - **O branco:** nas salinas das Marés, com a Máscara de Fenda e a maré baixa, veem-se telhados. É pista do sétimo porto; não dizer o que são.
 - **A serra que escuta:** a do Vento não está caindo. Quem passa em silêncio inteiro (feltro em todos) ouve que ela responde. Degrau 40 do despertar.
-- **A moda:** a primeira que nascer em Belogar depois do Dia 500 vem paga por alguém: preço da matéria sobe 20% e é Quitânia que tem o estoque. Um alfaiate da capital sabe quem pagou e tem medo da `farda`.
+- **A moda da corte:** a primeira que nascer em Belogar depois do Dia 500 vem paga por alguém: preço da matéria sobe 20% e é Quitânia que tem o estoque. Um alfaiate da capital sabe quem pagou e tem medo da `farda`.
 
 ## 5. Quem já tem coro no mundo (a entrada escolhe; não anunciar)
 Três pessoas, pelo papel, por `sorte_fixa(E,'vestes|coro|N')`, nível 25 ou mais; sem candidato, não nasce; nenhuma fala com o jogador antes do passo 7 da fila.

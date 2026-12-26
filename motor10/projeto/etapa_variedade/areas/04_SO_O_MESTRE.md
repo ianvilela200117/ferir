@@ -1,13 +1,13 @@
 # 04 · SÓ O MESTRE: a obra, a saga e o que os outros ofícios escondem
 O jogador NÃO lê, e o Mestre não conta: nem em resumo, nem em nome de tarefa, nem em commit, nem em `texto=`, `historia` ou notícia. Liga ao tronco (`../SO_O_MESTRE.md`): o núcleo não morre, **continua querendo**; os anões forjavam com ele e pararam por juramento. Aqui só há PISTA; nenhuma virada do tronco se resolve nesta área. O save prevalece sobre tudo isto, e as decisões do integrador (`00_DECISOES_SO_O_MESTRE.md`) também.
 
-## 1. Para o código (o bloco `oficios` de `tabelas_segredo.py`)
+## 1. Para o código (o dict `OFICIOS` de `tabelas_segredo.py`)
 ```python
 MITICAS_ENTRADA = {'i0655': dict(fogo='dragao', lugar='trancada', saber=None, preco=None, palavra='contra', alvo='dragão', presenca=['porta'], modo='uma', muda=False, dado=False, quem=None, d=None)}   # vai em peca/IID.mitica (o item já nasceu); se o IID não existir mais, nada
 GASTOS_ENTRADA  = {'fogo': {'dragao': 'i0655'}, 'lugar': {}}      # a trancada NÃO entra como gasta: seção 4
-DESPERTA = {      # sempre por nucleos.desperta_ef(E, feito, n), com chave por feito: o mesmo feito não soma duas vezes, venha da área que vier
+DESPERTA = {      # sempre por nucleos.desperta_ef(E, feito, n), com a chave `feito/ID` (a obra, a peça ou o chefe), separador sempre `/`: o mesmo feito não soma duas vezes, venha da área que vier
  'nega_ele_pede': 1, 'fria': 2, 'fugiu_foi_embora': -2, 'fugiu_reforjado': 1,             # a obra (seção 2)
- 'mitica_nasce': 15, 'mitica_nasce_chefe': 16, 'mitica_muda': 6, 'mitica_acorda': 9, 'mitica_solta': 4, 'presenca': 2, 'mitica_desfaz': -12,      # a saga
+ 'mitica_muda': 6, 'mitica_acorda': 15, 'mitica_solta': 4, 'mitica_desfaz': -12,      # a saga. As duas primeiras usam a chave 'nasce/IID', que só soma a diferença (6, depois mais 9). Nascer (15; de chefe, 16) é só da 3, na mesma chave; presença usada (2) é só da 2, feito 'presenca/IID/DIA': aqui não se dispara nenhum dos dois
  'caca_chefe_que_pensa': 1, 'tambor_de_dragao': 2, 'urko_ajudado': -1}                    # os outros ofícios
 ATOS_TETO = {3: 2, 4: 4, 5: 7}                     # atos contados na entrada: um a menos que a virada
 RIVAL = dict(mao=6, fora_de='povoado do eu', exclui='quem tem laço 40+ com o eu')      # o de maior mão; empate, sorte_fixa('SAGA|rival|PID')
@@ -18,8 +18,8 @@ FALHA_DA_ARCA_LEMBRA = 2                           # na 2ª falha da arca de pas
 COMPRA_BORRA = dict(cada_dias=(20, 40), preco='metade da matéria do lacre, do caixa do peçonheiro', por=('jarro', 1), muda_umbral_dias=7)
 TARDIA = (200, 201)                                # o dia: 200 + sorte_fixa % 201; se o dono morrer antes, ela sobe no dia da morte
 ```
-**O nascimento da Mítica é o mesmo feito em toda parte:** o "+15 batida na forja funda" da 12 e o `mitica_nasce` daqui são um só. A Épica forjada nas Caldeiras já soma pela 13. Teto desta área, fora da saga: 6 por ano para quem atende sempre, 12 para quem nega sempre.
-`preco=None` no Bordão é de propósito, e a tela mostra "?": é a pista. Até alguém o ler a sério, tudo nele aparece "?".
+**O nascimento da Mítica é o mesmo feito em toda parte:** o "+15 batida na forja funda" da 12 e o nascer da tabela da 3 são um só (`nasce/IID`); a chave `batida` (12 e 15) só vale quando dali não nasce peça. A `muda` soma 6 no lugar dele, e os 9 que faltam quando acorda. A Épica forjada nas Caldeiras já soma pela 13. Teto desta área, fora da saga: 6 por ano para quem atende sempre, 12 para quem nega sempre.
+`preco=None` no Bordão é de propósito, e a tela mostra "?": é a pista. Até alguém o ler a sério, tudo nele aparece "?". O `nao=('trancada',)` do Sopro vale para obra nova: a forja o recusa desde aquela noite, e a prova não o confere no Bordão.
 O fogo `dragao` está gasto. O quadro só diz isso quando a porta for aberta: "este fogo já foi dado uma vez". Sobram cinco fogos para cinco lugares; 611 e a brasa dele são o mesmo `velho`.
 
 ## 2. O que a obra esconde
@@ -27,7 +27,7 @@ O fogo `dragao` está gasto. O quadro só diz isso quando a porta for aberta: "e
 - **Atendido, o primeiro de cada espécie:** 0 no despertar, e +1 em `oculto['forja_alta/ouviu']` (até 22). **Em 5:** na próxima obra parada, à noite, a frase do bicho vem com uma palavra a mais, a mesma em todas dali em diante: "aqui". Uma vez por obra, sem comentário (pista 2). "Mãe" fica guardada para perto do Bordão ou da serra, depois do degrau 40 (como na 02). Se a 3 fixar outra palavra para a noite em que todos falam, vale a dela.
 - **`pancada_de_amanha`:** a tela diz "quase sempre"; a conta é 6 em 10. Quem acertou três seguidas ouve do mestre velho: "a marca não adivinha. Lembra." É o martelo de quem bateu antes naquele ferro; em matéria de tempo achada na serra, foi anão.
 - **O velho e o juramento** (`mao_velha`, 16): o que larga o avental em obra com núcleo jurou o que os anões juraram. Se a obra é a frio, ele resmunga e fica. O que se jurou não foi "não usar": foi "não queimar vivo". Só se o jogador notar a diferença e perguntar.
-- **O terceiro jeito** não está em livro porque o riscaram: em Grundar todo mestre tem um. O anão que vê peça `trato=meu` pergunta quem o ensinou, e não acredita. Grava-se `oculto['forja_alta/jeitos']=n`; com três, a porta de Grundar abre um degrau antes (a 12 decide o número).
+- **O terceiro jeito** não está em livro porque o riscaram: em Grundar todo mestre tem um. O anão que vê peça `trato=meu` pergunta quem o ensinou, e não acredita. Grava-se `oculto['forja_alta/jeitos']=n`; com três, a porta de Grundar abre um degrau antes (o efeito está em `12_SO_O_MESTRE.md`, seção 13).
 
 ### 2.1 O décimo terceiro apuro (`a_outra_mao`; não está na lista pública)
 Uma vez na vida, no último marco da primeira obra **Épica ou mais, com núcleo**, no lugar do que viria, se (a) ele atendeu o `ele_pede` daquela obra e (b) o fio dele passou da primeira virada do tronco.

@@ -1,5 +1,5 @@
 # 01 · MATERIAIS: SÓ O MESTRE
-O jogador não lê, e nada daqui vai em `texto=`, `historia`, notícia, nome de tarefa ou commit. O programador copia para `tabelas_materiais.py` só a seção 1. O resto é para quem narra.
+O jogador não lê, e nada daqui vai em `texto=`, `historia`, notícia, nome de tarefa ou commit. O programador copia só a seção 1, para `tabelas_segredo.MATERIAIS` (chaves `VEIOS_ENTRADA`, `SEGUNDA`, `RECEITA`, `PISTA`). O resto é para quem narra.
 
 ## 1. As tabelas para o código
 ```python
@@ -48,14 +48,14 @@ O feito que acorda a segunda é o da tabela `ACORDA`, uma regra só. Um segundo 
 - **Ouro d'alva**: folha de altar de Souto Alto. O sangue escondido é o de quem morreu diante dele no saque. **Maça da Maré** (Fuma, 604): bronze da maré com chumbo comum; saiu Épica porque Fuma não soube tratar o que tinha.
 - **A candeia da Cripta dos Miraves.** A cripta foi selada em 1112, depois da peste. Os últimos não foram enterrados: foram fechados **vivos**, doentes, pela própria gente. A luz nasce de quem morreu esperando a porta abrir; acesa sobre um deles, mostra unha gasta, não ferida. Pistas: arranhão do lado de dentro; o livro da casa que conta nove caixões e doze nomes; o ancião que muda de assunto. Contada a história em praça, o guardião se deita sozinho e a frente dos mortos (`f03`) perde a razão.
 - **A roseira.** Entre os mortos de 1124 há um que abriu o portão por dinheiro. Gravado o nome dele, a roseira aceita, e a rosa que ela dá murcha à toa: mente.
-- **O lobisomem.** O da Charneca caiu no Dia 55, pela mão de Drastum. O próximo é alguém dado por sumido em Pedra Velha ou Várzea Brava antes do Dia 1 (a área 14 escolhe entre os vivos com parente perdido; nunca parente de Ferroem). Não sabe o que é. Vivo e contado, o lírio cego o cura, uma vez, e gasta a unidade. E alguém ainda pergunta de quem era a pele que Drastum levou.
+- **O lobisomem.** O da Charneca caiu no Dia 55, pela mão de Drastum. O que anda lá hoje é o Sineiro, chefe da 3: quem ele é está em `chefe/sineiro`.quem, e ele deixa as partes dele, não esta pele. O lobisomem comum que vier depois é alguém dado por sumido em Pedra Velha ou Várzea Brava antes do Dia 1 (a área 14 escolhe entre os vivos com parente perdido; nunca parente de Ferroem). Não sabe o que é. Vivo e contado, o lírio cego o cura, uma vez, e gasta a unidade. E alguém ainda pergunta de quem era a pele que Drastum levou.
 - **O chapéu.** Um comprador paga bem demais e aparece antes da batalha, não depois: é a mão de baixo da fila dos vilões (tronco, seção 4). O texto público não o diz.
 
 ## 4. O que esta área planta do tronco (nenhuma resolve sozinha)
 - **Os vivos são o ensaio do núcleo.** Ele aprende, com um couro que fecha e uma planta que come, que matéria tem vontade. Quando o núcleo entrar, "alimentar" e "devolver" já são verbos de ferreiro. Nenhuma pista diz isso com palavras.
 - **O sal que Orvália compra acima do preço** é para as torres. Três compras seguidas, sempre pelo mesmo intermediário, é a primeira pista; a segunda é da área 12.
 - **O lírio nasce onde a magia foi bebida**: há um campo em cima de cada raiz das torres-poço. Três campos no mapa apontam as torres. A fenda que Valelado fechou não era porta de mortos: era uma torre que rachou, a primeira. Pistas: os magos o queimam com pressa demais; ele cresce em linha reta; os mortos de 721 não tinham ferida. Por isso, no trato, "de quem era a magia" tem resposta que assusta.
-- **O ouro dormido** é o ouro da primeira dívida. Quem vender 1 a Quitânia recebe do Selo uma carta que não pede nada, só agradece "em nome de quem não come". Cada unidade tirada soma 1 em `oculto['despertar']`.
+- **O ouro dormido** é o ouro da primeira dívida. Quem vender 1 a Quitânia recebe do Selo uma carta que não pede nada, só agradece "em nome de quem não come". Cada unidade tirada: `nucleos.desperta_ef(E, 'dormido/N', 1)`, N = a conta das já tiradas (tirada por outro, `mundo/` na frente).
 - **O ferro-mãe** é a rocha da forja funda. A picareta que pende se vê desde a primeira semana de estrada em Grundar. O lado `b` do trato é o que o rei do Bordão escolheu; o irmão dele ficou lá.
 - **A ossada** do gigante: ele levava para longe da serra o que restou da mãe do dragão, depois da forja do Bordão, e morreu nisso. Quem vem visitar é o neto: "ele levava uma mãe às costas". Não explica.
 - **O avô lembra de 544.** Perguntado por um anão morto naquela mata: "eles juraram parar, e já tinham jurado antes". Uma vez por estação, e a verdade do morto pode estar errada.
@@ -63,7 +63,7 @@ O feito que acorda a segunda é o da tabela `ACORDA`, uma regra só. Um segundo 
 - **O âmbar vem do sétimo porto**: a resina é do cais afundado, e o bicho é a mesma vespa em todas, do mesmo dia. Contado o que resta em cada uma, dá a data do afundamento, que não é a que os portos contam. Quando as três acabam, os sinos tocam uma vez fora da maré.
 - **As letras do bronze da maré** (lado `a`, um pedaço por obra, na ordem; páginas `lugar/bronze@1` a `@4`): 1. "...DA SEXTA E DA..." (lê-se como hora; é a conta dos portos) · 2. "...TOCA PARA OS SETE, E OS SETE RESPONDEM." · 3. "...FUNDIDO COM A PRATA QUE DEVEMOS AO LESTE." · 4. um nome de cidade que não está em mapa nenhum; dito em voz alta num porto, a taverna se cala. O lado `b` apaga o que faltava: não avisar mais que "há letra na casca".
 - **A marca de Urka**: o Martelo do Lobo foi temperado com ferro de ceifa. Numa peça de ceifa, 1 em 10 fivelas é da oficina dela, reconhecível só por quem já viu a marca (fio, virada 1; não antecipar).
-- **O cerne** não é o coração da mata: é o que a mata pôs no lugar, quando alguém tirou o primeiro. *Dado*, pede volta em sete anos. *Cortado*, o Bosque morto abre a trilha para o que dormia debaixo. `despertar`: cortado +10, dado +3, replantado −5. O avô e o cerne são um só: quem levou o avô com a promessa cumprida não precisa pedir.
+- **O cerne** não é o coração da mata: é o que a mata pôs no lugar, quando alguém tirou o primeiro. *Dado*, pede volta em sete anos. *Cortado*, o Bosque morto abre a trilha para o que dormia debaixo. `nucleos.desperta_ef`, feito `cerne/cortado` +10, `cerne/dado` +3, `cerne/replantado` −5: três feitos, três chaves, porque replantar conserta só uma parte. O avô e o cerne são um só: quem levou o avô com a promessa cumprida não precisa pedir.
 
 ## 5. Por que as receitas se perderam
 Ninguém esqueceu. Cada uma foi comprada, calada ou enterrada, quase sempre pela mesma mão.

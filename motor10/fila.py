@@ -1,33 +1,45 @@
 """fila.py — MOTOR 10, A ETAPA DA VARIEDADE: A FILA DAS NOVIDADES. Uma coisa nova por vez, para o mundo não despejar tudo no jogador (o contrato, seção 8).
 
-  fila.vez(E, area)            True se já dá para abrir uma novidade grande (7 dias desde a última, de qualquer área, e a caixa com menos de 5 pedidos)
-  fila.marca_ef(E, area, k)    o efeito que ocupa a vez: vai no MESMO evento que abre a novidade
-Quem abriu a última não abre a próxima enquanto outra área estiver esperando (`espera_ef`): a vez roda. A espera caduca em 28 dias."""
-DIAS = 7; CAIXA = 5; CADUCA = 28; CHAVE = 'variedade/ultima'
+  fila.vez(E, area, miuda=False)        True se já dá para abrir uma novidade. GRANDE: 7 dias desde a última grande e a caixa com menos de 5 pedidos. MIÚDA (boato, espécie comum,
+                                        achado): 3 dias desde a última miúda, e nunca no dia de uma grande
+  fila.marca_ef(E, area, k, miuda)      o efeito que ocupa a vez: vai no MESMO evento que abre a novidade
+  fila.espera_ef(E, area, miuda)        quem quer a vez e não pode agora chama isto todo dia: fica na espera, e quem espera há mais tempo passa na frente (some quem parou de querer)
+O que o jogador provoca não espera fila nenhuma."""
+DIAS = 7; DIAS_MIUDA = 3; CAIXA = 5; SUMIU = 7; RENOVA = 4
+CHAVE = 'variedade/ultima'; CHAVE_MIUDA = 'variedade/miuda'
 
 
-def _r(E): return (E['mundo'].get('oculto') or {}).get(CHAVE) or {}
+def _chave(miuda): return CHAVE_MIUDA if miuda else CHAVE
+def _r(E, miuda=False): return (E['mundo'].get('oculto') or {}).get(_chave(miuda)) or {}
 
 
-def vez(E, area):
-    r = _r(E); d = E['relogio']['dia']
-    if r.get('dia') is not None and d - r['dia'] < DIAS: return False
-    import caixa
-    if len(caixa.abertos(E)) >= CAIXA: return False
-    return not (r.get('area') == area and any(a != area and d - q <= CADUCA for a, q in (r.get('espera') or {}).items()))
+def _vivos(r, d):
+    """{área: dia em que entrou na espera} de quem ainda quer"""
+    return {a: x[0] for a, x in (r.get('espera') or {}).items() if d - x[1] <= SUMIU}
 
 
-def espera_ef(E, area):
-    """quem quer a vez e não pode agora: entra na espera (um efeito, ou nada se já está)"""
-    r = _r(E); L = dict(r.get('espera') or {}); d = E['relogio']['dia']
-    if area in L and d - L[area] <= CADUCA: return []
-    L[area] = d; return [['mundo', 'oculto', CHAVE, 'poe', dict(r, espera=L)]]
+def vez(E, area, miuda=False):
+    r = _r(E, miuda); d = E['relogio']['dia']
+    if r.get('dia') is not None and d - r['dia'] < (DIAS_MIUDA if miuda else DIAS): return False
+    if miuda:
+        if _r(E).get('dia') == d: return False
+    else:
+        import caixa
+        if len(caixa.abertos(E)) >= CAIXA: return False
+    L = _vivos(r, d); eu = L.pop(area, d + 1)
+    return not any(q < eu for q in L.values())
 
 
-def marca_ef(E, area, k):
-    r = _r(E); d = E['relogio']['dia']
-    L = {a: q for a, q in (r.get('espera') or {}).items() if a != area and d - q <= CADUCA}
-    return [['mundo', 'oculto', CHAVE, 'poe', dict(dia=d, area=area, k=k, espera=L)]]
+def espera_ef(E, area, miuda=False):
+    r = _r(E, miuda); d = E['relogio']['dia']; L = {a: list(x) for a, x in (r.get('espera') or {}).items() if d - x[1] <= SUMIU}
+    if area in L and d - L[area][1] < RENOVA: return []
+    L[area] = [L[area][0] if area in L else d, d]; return [['mundo', 'oculto', _chave(miuda), 'poe', dict(r, espera=L)]]
+
+
+def marca_ef(E, area, k, miuda=False):
+    r = _r(E, miuda); d = E['relogio']['dia']
+    L = {a: x for a, x in (r.get('espera') or {}).items() if a != area and d - x[1] <= SUMIU}
+    return [['mundo', 'oculto', _chave(miuda), 'poe', dict(dia=d, area=area, k=k, espera=L)]]
 
 
 def lua(dia):

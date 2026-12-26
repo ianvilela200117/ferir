@@ -1,10 +1,10 @@
 # ÁREA 16 · SÓ O MESTRE (oficina, marca, legado, economia)
-Nada daqui vai à mesa, a commit, a nome de tarefa, a relatório ou a código como comentário. O programador recebe daqui só os dois blocos da seção 1. O que já aconteceu no save vale mais: pessoa morta, mudada ou presa em outro fio sai, e a regra pública escolhe outra; nada se perde.
+Nada daqui vai à mesa, a commit, a nome de tarefa, a relatório ou a código como comentário. O programador recebe daqui os dois blocos da seção 1 e, das seções 6 e 8, só as chances: vão a `tabelas_segredo.OFICINA`, sem os comentários. O que já aconteceu no save vale mais: pessoa morta, mudada ou presa em outro fio sai, na entrada e a cada leitura, e a regra pública escolhe outra; nada se perde.
 
 ## 1. O que se preenche na entrada (Dia 432)
 ```python
 'oficina/fora' = ['herarina', 'vesanado', 'simao', 'tome', 'taskar']      # rival, inimigo do fio, mestre, o que perde a vista, o emissário: nenhum falsifica nem quebra
-'oficina/quer' = dict(imitador='eulalia', cara='devoto', segundo='valora', segundo_cara='fome', quebrador='davi', salvou=['i1267','i1158'], inocente='i1218', do_mestre='i0892')
+'oficina/quer' = dict(imitador='eulalia', cara='devoto', vestigios=('golpe','cuidado'), primeira='varzea_da_nevoa', segundo='valora', segundo_cara='fome', segundo_vestigios=('pressa','peso'), quebrador='davi', salvou=['i1267','i1158'], inocente='i1218', do_mestre='i0892')
 ```
 ```python
 'oficina/casa_fora' = ['vesanado', 'herarina', 'taskar', 'gilanado']      # nunca vêm pelo sorteio das visitas; só por fio próprio
@@ -29,7 +29,7 @@ Quem já tem linha em `alma` (14) fica com a de lá: o `sonho` daqui só enche o
 ## 3. O segundo falsário (91 dias depois do fim do primeiro, ou se Eulália não servir)
 **Valora**, 46, Pedra Verde, 17 de prata, o filho Joaquim aprendiz. `fome`: `pressa` e `peso`. Copia o Elmo de Hugo, que mora na mesma vila e o empresta para mostrar (prova `medida`). Vende pela metade a quem não podia. Uma das dela abre. `banco` é a boa saída; Joaquim vem junto e é o melhor dos dois. A caixa que ela tem é a que Eulália não conseguiu comprar: o tropeiro tinha duas, e nesta não há lobo. Quem as enche escolhe cedo demais, e acerta: entre os sinais há um que ainda não é de ninguém. É o de Joaquim, que tem 41 anos e nunca assinou nada. (A 09 §6 dá este sinal a um aprendiz de 14: se Valora for a falsária, vale Joaquim; senão, vale a 9. Um só.)
 - Se a passiva `parte` (9) pedir um falsário e Eulália já estiver em cena, é ela; se não, é Valora. Eulália nunca nasce pela `parte`: ela não revende.
-- Herarina (14) que chega a `copia` assina com o próprio nome. Não é falsária, ao contrário do que a 09 §6 dizia; a cópia dela continua sendo porta do lobo.
+- Herarina (14) que chega a `copia` assina com o próprio nome. Não é falsária; a cópia dela continua sendo porta do lobo.
 - O `rancor` não está no save de hoje: guardar para quando ele fizer por merecer (o desafeto mais velho vivo, com ferreiro pago).
 
 ## 4. O quebrador e a volta pesada
@@ -41,7 +41,7 @@ Quem já tem linha em `alma` (14) fica com a de lá: o `sonho` daqui só enche o
 - **O que o pote ensina:** é um ensaio do fim (tronco): alguém junta por muito tempo o preço de quebrar uma coisa benfeita. A saída certa é a mesma, em qualquer tamanho. Nunca dizer.
 
 ## 5. As voltas boas primeiro
-- **+10, `salvou`:** Daninina e o elmo `i1267` (D428, Vale do Corvo): ela vem com 5 de prata e a mossa do golpe. Se fora do lugar, Hugo e `i1158` (D331).
+- **+10, `salvou`:** Daninina e o elmo `i1267` (D428, Vale do Corvo): ela vem com 5 de prata e a mossa do golpe (só marca: a peça está em 20/20, e desamassar não dá durabilidade). Se fora do lugar, Hugo e `i1158` (D331).
 - **`do_mestre`:** o Montante `i0892` com Kaggul (comprou-o do morto Borvin), ou a espada `i0976` com Serafina (Castro Real), de Fenrir. A página que vem junto é uma liga que Ferord anotou pela metade: a área 1 escolhe a mais fraca que ele ainda não tem.
 - **`a_venda`:** o Machado `i0859` caiu com Justa. Quem o traz é um rapaz, e o rapaz pode ser Gilanado: só se ele já souber quem Ferroem é.
 
@@ -51,7 +51,7 @@ Quem já tem linha em `alma` (14) fica com a de lá: o `sonho` daqui só enche o
 - `nome_alheio`: se há mestre de Ferord ou Fenrir morto com fama, o morto é um deles. Se o mercador trouxer a punção "do morto", ela saiu da caixa.
 - `do_menino`: se Gilanado estiver vivo e a farpa de pé, é por ele, por outra mão, e a faca é para Baltasar. `cega` aqui salva dois. Fora dele, é para se defender em 2 de 3.
 - `terceiro_golpe`: metade das vezes o padrinho é o da própria casa do rapaz.
-- `cadafalso`: 1 em 2 inocente. A prova está com quem não foi chamado a falar: uma pessoa do lugar com `alma.segredo`.
+- `cadafalso`: 1 em 2 inocente. A prova está com quem não foi chamado a falar: uma pessoa do lugar com `alma.de(E,pid).get('segredo')`.
 - `santo`: a relíquia é de matéria de luz ou de tempo. Uma lasca dela estala sozinha com `despertar` 40 ou mais.
 - `cova`: em Grundar, o pedido é teste do Toque: quem fez `casca` tem a peça lida em voz alta diante de todos.
 - `para_quebrar`: Davi. Se ele o pedir, é porque alguém lhe disse que o preço justo é o ferreiro doer. Foi Baltasar.
@@ -80,7 +80,7 @@ O homem educado é de Quitânia (09, 12). Aqui, o testa de ferro é **Zozzo**, g
 - **Pistas:** os três vizinhos que venderam são ferreiro, ourives e cravador, nunca padeiro · o contrato fala em "a mão e a casa", nessa ordem · a cera do papel não esfria (a mesma pista única da seção 6).
 - **O papel das portas da capital (15) é outra conta:** ali Gilela penhorou ruas para segurar a cadeira. Os dois papéis têm o mesmo dono no fim, e quem puser um ao lado do outro ganha um degrau da escada da 15. Não juntar por ele.
 - **Se ele vende e obedece até o fim**, chega ao Selo por dentro, pela porta que nenhum outro fio abre. Vender não é a letra errada: é a mais longa.
-- Quem já recusou uma vez e se atrasa é procurado pelo mesmo homem no 14º dia vencido, com a semana paga na mão. **No atraso de hoje, não:** a janela medida com a mão é da gente de Selina (15), que quer carvão, e não bigornas.
+- Quem já recusou uma vez e se atrasa é procurado pelo mesmo homem no 14º dia vencido, com a semana paga na mão. **No atraso de hoje, não:** quem mediu a janela é o ajudante da 15 (§7.3), que mede a cidade inteira por causa do papel das portas.
 - **A `sucata`** traz, uma vez só e com a virada 1 ainda por dar, um pedaço de peça nova, boa, com metade de um lobo: só se nenhuma das outras portas (seção 2) se abriu.
 
 ## 10. A prata que dorme (por que ela dorme)
@@ -90,7 +90,7 @@ Invenção deste desenho sobre três fatos: o saque de Coval em 1104, o de Penha
 - **Ponte da Cruz, `pedagio`.** Só avareza: uma ponte e cem anos de moeda por roda. Oselino sabe onde está a arca e que o fundo dela está furado. A `ponte` nova, em outro lugar, acaba com a vila. É a única das três sem mistério, para que as outras duas não pareçam regra.
 
 ## 11. A pedra da bigorna
-A matéria assentada no nível 5 escuta. Com `despertar` 40 ou mais, a obra com núcleo feita sobre ela conta o dobro no contador, e a casa inteira sonha a mesma coisa por uma noite. Pedra com voz oposta à do núcleo (1, 12) cala as duas: é a melhor defesa que existe contra o que vem, e nada na tela o diz, só: "a bigorna não respondeu".
+A matéria assentada no nível 5 escuta. Com `despertar` 40 ou mais, a obra com núcleo feita sobre ela conta o dobro no contador (`nucleos.desperta_ef(E, 'nasce/IID', 2 × n)`: a mesma chave da 3, que só soma a diferença), e a casa inteira sonha a mesma coisa por uma noite. Pedra com voz oposta à do núcleo (1, 12) cala as duas: é a melhor defesa que existe contra o que vem, e nada na tela o diz, só: "a bigorna não respondeu".
 Se um dia ele levar à forja funda de Grundar a brasa que não se apagou desde o nível 2, a bigorna de lá acende com ela. Não é chave. É licença.
 
 ## 12. Os ditados e a punção dos mortos
@@ -105,4 +105,4 @@ O ditado VIVO dele aparece uma vez, do pior jeito honesto: dito por quem não o 
 
 ## 14. Regras de quem narra
 Uma coisa destas por estação. O Mestre nunca diz que o aprendiz "viu": mostra-o fazendo igual, semanas depois, com um freguês pequeno. A melhor cena da área é o dia em que o jogador se reconhece no outro e não gosta.
-**A conferir pelo integrador:** o sim da 14 para o segredo das cartas (sem ele, a seção 2 funciona igual, e o golpe se explica só por "ouviu-o bater a vida toda"); a caixa da 9 contra a das seções 2 e 3.
+**Fechado pelo integrador:** o segredo das cartas (14 §3) foi aceito, e a seção 2 vale inteira; a caixa de punções é a daqui (seções 2 e 3), e a 9 aponta para cá.
