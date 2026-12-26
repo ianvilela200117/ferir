@@ -158,6 +158,13 @@ O que um trilho precisa do outro e ainda não existe: ler com `try/import` que c
 - Comando novo em CLI: palavra errada sai com `sys.exit` limpo (a AC7 roda todo comando citado nos livros), e entra em `tabelas_palavras.py`.
 - `eventos.jsonl` e `REGRAS.md` nunca inteiros.
 
+### 7.1 Quem faz o quê (pedido do jogador, 26/12/2026)
+O modelo vai dito em CADA agente disparado, para nenhum herdar o mais caro.
+- Haiku: só achar arquivo, listar e contar.
+- Sonnet: programar o que já está planejado, escrever textos, criar provas, pesquisar e resumir; e o primeiro conserto de uma lista clara.
+- Opus: o plano de cada parte antes de programar, o problema difícil (o grave que o primeiro conserto não resolveu), julgar e dar a nota.
+- Fable: não se usa. Se o Opus errar o mesmo problema duas vezes, tenta-se outro caminho e conta-se ao jogador no resumo.
+
 ## 8. A tela do jogador
 Português simples. Só o que pode fazer agora, com custo e chance. O que não se sabe: "?" e, se houver, o sinal. Novidade aparece dentro da história: um sinal, uma pessoa, uma notícia; nunca um aviso de sistema. Uma novidade grande por vez.
 
