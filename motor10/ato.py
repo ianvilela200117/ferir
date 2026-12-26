@@ -159,7 +159,7 @@ def comer(E, pid, da_carga=False):
     if da_carga or f:
         if p.get('carga', {}).get('comida', 0) < 1: sys.exit(f"{p['nome']} não carrega comida" + (f" (e {estado.em(E, f)} não há quem sirva)" if f else ' (a refeição do lugar: `ato.py comer`)'))
         import magia_mundo; rc, gasta = magia_mundo.racao(E, pid)      # (a etapa do Dia 310) a comida conservada não se gasta nesta refeição
-        estado.aplica(E, 'comer', ([['pessoa', pid, 'carga.comida', 'soma', -rc]] if rc else gasta) + [['pessoa', pid, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} come da própria carga")
+        estado.aplica(E, 'comer', ([['pessoa', pid, 'carga.comida', 'soma', -rc]] if rc else []) + gasta + [['pessoa', pid, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} come da própria carga")      # (variedade) gasta vai também com a refeição cheia
         q = E['gente'][pid]; sobra = q.get('carga', {}).get('comida', 0)
         return f"{p['nome']} come da própria carga (fome {q['corpo']['fome']}; {'resta' if sobra == 1 else 'restam'} {sobra:g} de comida)"
     l = E['lugares'][p['lugar']]
@@ -658,6 +658,7 @@ def ultima_linha(E, pid, prata=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     if __import__('unica_gente').comando('ato'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     if __import__('duelo').comando(): sys.exit()              # (a equipe, duelo) `ato.py duelo [NOME] [aposta=...]`

@@ -701,6 +701,7 @@ def so_mestre(E):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     a = sys.argv[1:]
     if a and a[0] == 'dar':                                 # (a equipe, nome) O AFILHADO: a peça muda de mão ali, e entra em uso na hora

@@ -527,6 +527,7 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
 def racao(E, pid):
     """(a etapa do Dia 310) quanto da comida da carga uma refeição gasta: 1; nada se a comida foi conservada (o truque, até um dia). Devolve (quanto, efeitos que gastam o truque)"""
     c = (E['gente'][pid].get('marca') or {}).get('conserva')
+    if (x := __import__('ganchos').primeiro('comida.racao', E, pid)) and not (isinstance(c, int) and not isinstance(c, bool) and c >= estado.agora(E)): return x      # (variedade)
     return (0, [['pessoa', pid, 'marca.conserva', 'poe', None]]) if isinstance(c, int) and not isinstance(c, bool) and c >= estado.agora(E) else (1, [])
 
 
@@ -979,6 +980,7 @@ def so_mestre(E):
 
 
 # ---------- a linha de comando ----------
+@__import__('ganchos').na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
@@ -1033,6 +1035,7 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('magia_mundo'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

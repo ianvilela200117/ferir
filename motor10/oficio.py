@@ -810,7 +810,7 @@ def _em(E, lid): l = E['lugares'][lid]; return l.get('em', 'em ' + l['nome'])
 def _peca(x): return rotulo(x)                                                 # "Adaga da Cira (Comum)"; "espada Rara" (o nome que já diz a categoria não a repete)
 tantos = estado.tantos
 def obras_de(E, pid): return {k: o for k, o in E['itens'].get('obras', {}).items() if o.get('quem') == pid}
-def _mat(chave): n, c = M.le_materia(chave); return f"{n} {(FEM if n.endswith('a') else T.CATS)[c]}" if c is not None else chave        # "metal Raro", "madeira Rara"
+def _mat(chave): n, c = M.le_materia(chave); return estado._nome_proprio(chave) or f"{n} {(FEM if n.endswith('a') else T.CATS)[c]}" if c is not None else chave        # "metal Raro", "madeira Rara"      # (variedade)
 def _lista(d): return ', '.join(f'{n} de {_mat(k)}' for k, n in d.items())
 def _falta(d): return ('falta ' if list(d.values()) == [1] else 'faltam ') + _lista(d)      # (a equipe, o jogador de ofício) "falta 1 de metal", "faltam 2 de madeira"
 
@@ -878,6 +878,12 @@ def _nucleo(E, pid, cat, nid=None):
     sys.exit(f'uma obra {FEM[cat]} pede um núcleo {T.CATS[cat]} na mão de quem forja (item do Livro de Itens, tipo "nucleo"). Não há nenhum livre.')
 
 
+def _poupou(E, pid, peca):      # (variedade)
+    """(variedade) o poupa-ferro tira 1 desta obra? (só ele: o que uma matéria de nome, ou o martelo que fia, mudam na conta não é poupança)"""
+    mat = materia_de(peca); k = max(mat, key=lambda x: mat[x]) if mat else None; of = oficio_de(peca)
+    return bool(k and of in O.VALOR_OFICIOS and mat[k] >= 3 and M.le_materia(k)[0] == 'metal' and not peca.get('materia_de') and efeitos_em_uso(E, pid, of).get('poupa_ferro'))
+
+
 def materia_da_obra(E, pid, peca):
     """a matéria que a obra gasta: a da peça, e (fase 1a) com o POUPA-FERRO de uma ferramenta em uso, 1 de metal a menos, se o metal é a matéria principal da peça e ela leva
     3 ou mais dele (a espada com 2 de metal; o arco e a armadura de couro, não: é o ferro que ele poupa)"""
@@ -885,7 +891,7 @@ def materia_da_obra(E, pid, peca):
     if of in O.VALOR_OFICIOS and efeitos_em_uso(E, pid, of).get('poupa_ferro'):
         k = max(mat, key=lambda x: mat[x])
         if mat[k] >= 3 and M.le_materia(k)[0] == 'metal': mat[k] -= 1
-    return mat
+    return G.passa('obra.materia', mat, E, pid, peca)      # (variedade)
 
 
 def _nucleo_diz(E, pid, cat):
@@ -901,11 +907,11 @@ def _a_prata(E, pid, peca, mat, c=None):
     p = E['gente'][pid]; lid = p['lugar']; L = []; falta = {k: n - p.get('carga', {}).get(k, 0) for k, n in mat.items() if p.get('carga', {}).get(k, 0) < n}
     for k in falta: L += [x for x in [contrato.de_onde(E, pid, k)] if x]
     if not mercado.tem_mercado(E, lid) or peca['tipo'] not in mercado.LOJA_PECAS or peca['cat'] > M.PECA_LOJA_ATE: return L
-    ha = all(E['lugares'][lid]['estoque'].get(k, 0) >= n for k, n in falta.items())
+    ha = all(E['lugares'][lid]['estoque'].get(k, 0) >= n for k, n in falta.items()); cega = next((x for x in (mercado._sem_preco(E, pid, k) for k in falta) if x), None)      # (variedade) a matéria que falta e que ele não riscou não tem preço dito
     cats = [k for k, x in sorted(((k, x) for k, x in c['chances'].items() if k is not None and k <= M.PECA_LOJA_ATE and x >= 0.05), reverse=True)] if c else [peca['cat']]
     novo = lambda k: dict(dict(familia=None, material=None, forma=None, efeitos=[], sob_medida=None, historia=[], onde=None, id=None), **dict(peca, cat=k, dur=[T.DUR[k]] * 2, dono=pid, feito_por=pid))
     paga = ' · '.join(f"{FEM[k]} {mercado.paga_peca(E, pid, novo(k), lid, vista=True)}" for k in cats)
-    return L + ['A PRATA, hoje e aqui: ' + ('a matéria você já tem' if not falta else f"comprar o que falta custa {sum(mercado.custa(E, lid, k, n, pid) for k, n in falta.items())}" if ha else 'a loja não tem toda a matéria que falta') + (f'; a loja paga pela peça: {paga}' if paga else '') + ' (o que o balcão paga cai a cada venda; quem encomenda paga mais).']
+    return L + ['A PRATA, hoje e aqui: ' + ('a matéria você já tem' if not falta else f"comprar o que falta custa {sum(mercado.custa(E, lid, k, n, pid) for k, n in falta.items())}" if ha and not cega else cega or 'a loja não tem toda a matéria que falta') + (f'; a loja paga pela peça: {paga}' if paga else '') + ' (o que o balcão paga cai a cada venda; quem encomenda paga mais).']      # (variedade)
 
 
 def a_prata_leva(E, pid, mat, bem, n):
@@ -920,8 +926,8 @@ def a_prata_leva(E, pid, mat, bem, n):
 
 def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     """o que a obra pede e a conta de hoje, sem abrir nada (na forja e no couro, com o quarto e o capricho ditos: o padrão é o acaso, sem capricho)"""
-    p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca_dele(E, pid, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})      # (variedade)
-    poupa = mat != materia_de(peca); lei = of in O.VALOR_OFICIOS; q, cap = escolha_ok(quarto, capricho) if lei else _sem_escolha(of, quarto, capricho)
+    p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca_dele(E, pid, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})      # (variedade) banca_dele, e na linha de baixo o materia_de
+    poupa = _poupou(E, pid, peca); lei = of in O.VALOR_OFICIOS; q, cap = escolha_ok(quarto, capricho) if lei else _sem_escolha(of, quarto, capricho)      # (variedade)
     import unica_oficio; A = unica_oficio.abre(E, pid, peca, of, q, cap, un, None, molde) if lei else None      # (a etapa 310, a parte 10) as únicas ditas nesta obra: a conta já as leva
     if A: mat = A['muda'](mat); un = A['un']
     L = [f"{_peca(peca)} · ofício: {of} · {tantos(max(1, O.blocos_da_obra(cat, A['quarto_paga'] if A else q, cap) + (A['blocos'] if A else 0)) if lei else O.blocos(cat), 'bloco pesado', 'blocos pesados')} de bancada" + (_diz_escolha(q, cap) if lei else ''),
@@ -1064,12 +1070,14 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items() if n] + [['obra', 'abre', reg]] + (A['ef'] if A else []) + ([catalogo.talho_gasta(E, pid, ta)] if ta else [])
     if lei and p.get('classe'): __import__('unica_gente').ouvido(E, pid, reg, ef)      # (a etapa 310, a parte 10) o Ferro Me Contou: o dado que já caiu vai com a obra
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou na obra de {peca['nome']}"])
-    poupa = ' (o poupa-ferro poupou 1 de metal)' if mat != materia_de(peca) else ''; diz_molde = f'; o molde: {km}' if km else ''
+    G.avisa('obra.abre', E, pid, reg, ef)      # (variedade)
+    fiou = ''.join('. ' + x.rstrip('.') for x in ((reg.get('fiado') or {}).get('diz'), reg.pop('cobrou', None)) if x)      # (variedade) o fiado, e o que o jeito da matéria cobrou ao abrir
+    poupa = ' (o poupa-ferro poupou 1 de metal)' if (_poupou(E, pid, peca) if G.vale(E) else mat != materia_de(peca)) else ''; diz_molde = f'; o molde: {km}' if km else ''      # (variedade)
     if reforca: diz_molde += f"; o REFORÇO de {E['itens']['itens'][reforca]['nome']} ({reforca})"
-    estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre a obra: {_peca(peca)}; entram {_lista(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else '') + poupa + diz_molde + _diz_escolha(q, cap) + (A['diz'] if A else ''))
+    estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre a obra: {_peca(peca)}; entram {_lista(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else '') + poupa + diz_molde + _diz_escolha(q, cap) + (A['diz'] if A else '') + fiou)      # (variedade)
     oid = f"o{E['itens']['oseq']:04d}"
     R = continua(E, pid, oid, blocos)
-    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + '.\n' + R['texto']
+    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + fiou + '.\n' + R['texto']      # (variedade)
     return R
 
 
@@ -1103,12 +1111,13 @@ def continua(E, pid, oid=None, blocos=None, vigilia=False, junto=None):
     falta = max(0, o['pede'] - o['blocos']); n = falta if blocos is None else max(0, min(int(blocos), falta)); nome = _nome_obra(E, o)
     fa = estado.da_etapa('forja_alta') if G.vale(E) else None      # (variedade) os marcos da obra (a área 4): ate_marco(E, o, n) -> quantos blocos até a pergunta; chegou(E, pid, oid), depois dos blocos, grava a pergunta
     if hasattr(fa, 'ate_marco'): n = max(0, min(n, fa.ate_marco(E, o, n)))      # (variedade)
+    n = max(0, min(n, int(G.passa('obra.ate', n, E, pid, o))))      # (variedade)
     import habilidade
     n, por_bloco, un_txt = unica_oficio.blocos(E, pid, o, n) if o.get('un') else (n, None, '')      # (a parte 10) o que a única cobra por bloco (o frio, a bigorna do rei, a vigília, o fogo que se reacende)
     por_junto, diz_junto = unica_oficio.junto(E, pid, junto) if junto else (None, None)
     calor0 = habilidade.calor(E, pid, oid); calma = habilidade.alivio(E, pid, of, o['lugar'])      # (a parte 2, fase 2) o Malho Quente esquenta nos blocos seguidos; a Paciência tira o cansaço do bloco pesado (a equipe, catálogo: e o Brio, com alguém olhando)
     feitos, pq = ato.passa(E, pid, n, evento_de(of, o['tipo']), esforco='pesado', texto=f"{p['nome']} trabalha na obra: {nome}",
-                           mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -calma]] if calma else []) + (por_bloco(i) if por_bloco else []) + (por_junto(i) if por_junto else []), uso=('bancada', of),
+                           mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -calma]] if calma else []) + (por_bloco(i) if por_bloco else []) + (por_junto(i) if por_junto else []) + G.junta('obra.bloco', E, pid, o, i), uso=('bancada', of),      # (variedade) obra.bloco
                            para=not unica_oficio.vela_aberta(o))
     if feitos and hasattr(fa, 'chegou'): fa.chegou(E, pid, oid)      # (variedade)
     o = E['itens']['obras'][oid]; p = E['gente'][pid]
@@ -1502,7 +1511,7 @@ def larga(E, pid, oid):
     if caiu: txt += f"; os dados já tinham caído: a obra aconteceu" + (f", e o núcleo se perde com ela ({nuc['nome']})" if nuc else ', e nada volta')
     if o.get('un'): import unica_oficio; ef += unica_oficio.larga(E, o)      # (a etapa 310, a parte 10) a única de uma de cada vez se solta
     estado.aplica(E, evento_de(o.get('oficio', 'forja'), o['tipo']), ef, onde=p['lugar'], quem=[pid], texto=txt)
-    return dict(obra=o['id'], fim='largada', item=None, rolagem=None, texto=txt + '.')
+    return dict(obra=o['id'], fim='largada', item=None, rolagem=None, texto=txt + '.' + ''.join('\n' + x for x in G.junta('obra.largada', E, pid, dict(o, volta=volta))))      # (variedade)
 
 
 # ---------- consertar ----------
@@ -2157,6 +2166,7 @@ def mesa(E):
 
 
 # ---------- a linha de comando ----------
+@G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a: print(__doc__); return
@@ -2169,7 +2179,8 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     inteiro = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro, de zero para cima (veio "{op[k]}")') if k in op else None
-    def peca(i):
+    def peca(i): da = getattr(estado.da_etapa('materiais'), 'na_peca', None); x = _peca_dita(i); return da(E, pid, x, op) if da else x      # (variedade) materia=, trato=, com=...
+    def _peca_dita(i):      # (variedade)
         if pos[i:i + 1] and pos[i] in T.FAMILIAS and pos[i] not in FORJA: pos.insert(i, 'arma')      # (a equipe, o jogador de ofício) "espada Comum" é "arma espada Comum": é assim que a MESA o escreve
         if pos[i:i + 1] and pos[i] in ('elmo', *O.MATERIA_ARMADURA):      # (o jogador de ofício) e "elmo Comum", "elmo de couro Comum" e "malha Comum" são a armadura: assim a MESA e a loja os chamam
             elmo = pos[i] == 'elmo'; r = [x for x in pos[i + elmo:] if x != 'de']; mt = r.pop(0) if r and r[0] in O.MATERIA_ARMADURA else 'malha'; pos[i:] = ['armadura', mt] + r
@@ -2225,6 +2236,7 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     if __import__('encomendas').comando(): sys.exit()      # (a bancada inteira) `entrega`: a encomenda com história que ele aceitou; sem ela, a linha de baixo (a encomenda das únicas usa a mesma palavra)
     if __import__('unica_gente').comando('oficio'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente

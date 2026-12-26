@@ -32,6 +32,7 @@ import tabelas as T
 import tabelas_habilidades as H
 import estado, teste, corpo
 import ganchos as G      # (variedade)
+CAMINHO = None      # (variedade) o caminho do último pedido que se contou (conta)
 
 
 def _n(x): return f'{x:g}'.replace('.', ',')
@@ -113,6 +114,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
     un = 0
     for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_
+    global CAMINHO; CAMINHO = caminho      # (variedade) o caminho do pedido que se conta agora (a mentira, o negócio...): o módulo pendurado em fala.conta o lê em fala.CAMINHO
     for v_, t_ in G.junta('fala.conta', E, pid, ouvinte, degrau, jeito): habs.append(f"{t_} {_sinal(v_)}"); nv += v_      # (variedade)
     for v_, t_ in __import__('improviso').na_fala(E, p, caminho, hv + nv - sum(v for _, v in novos)): nv += v_; habs.append(t_)      # (a equipe, céu) o improviso preparado, no teto de +8 com tudo o que já ajuda (as habilidades, a árvore, o povo, a única); o preço, não
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
@@ -324,6 +326,7 @@ def _regateio(E, pid, alvo, passos, jeito):
     if it and it.get('dono') != pid and alvo in mercado.prateleira(E, lid) and not (gl is not None and H.num('lingua', 'prateleira', gl)):
         sys.exit('a peça da prateleira não se regateia (a loja pede o valor dela): só a Língua de Feira do Perito em diante regateia a compra da prateleira')
     if not it and (alvo == 'corda' or not estado.bem_conhecido(alvo)): sys.exit(f'regatear o quê? Um bem (comida, metal:0...) ou o id de uma peça (veio "{alvo}")')      # (variedade) a corda não tem preço de loja: não há sobre o que regatear, em mundo nenhum
+    if not it and (x := mercado._sem_preco(E, pid, alvo)): sys.exit(x + '. Nada mudou.')      # (variedade)
     mais = (H.num('lingua', 'mais', gl), f"a Língua de Feira +{H.num('lingua', 'mais', gl)}", 'lingua') if gl is not None else 0
     mais = __import__('catalogo').no_regateio(p, mais)      # (a equipe, catálogo) o Olho de Avaliador soma com a Língua de Feira, no mesmo teto
     quem = mercador(E, lid)
@@ -469,6 +472,7 @@ def da_gente(E, quem, degrau, o_que, pid=None, caminho=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('fala'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]

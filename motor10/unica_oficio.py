@@ -1111,10 +1111,10 @@ def ermo(E, pid, s, un=(), devagar=False):
 
 
 # ---------- o rastro ----------
-def _rastros(E, pid, alvo=None, escuro=False, ermo=None):
+def _rastros(E, pid, alvo=None, escuro=False, ermo=None, sangue=False):      # (variedade) sangue
     """[(o nome, quanto)]: o que as únicas somam no teste do rastro de agora. Das ativas vale a maior; o que tira (de dia, a lua; o olho no chão) tira sempre"""
     p = _p(E, pid); import tabelas_caca as K; L = []; onde = ermo or (_saida(E, pid) or {}).get('ermo') or _aqui(E, pid)
-    q = unica.mod(E, p, 'rastro', alvo=alvo)
+    q = unica.mod(E, p, 'rastro', alvo=alvo, escuro=escuro, sangue=sangue)      # (variedade) escuro e sangue
     if q: L.append(('a passiva', q))
     A = [(e['rastro'], _nome(e['de'])) for e in _curso(E, pid) if e.get('rastro') and e.get('especie') in (None, alvo) and e.get('lugar') in (None, onde)]
     pr = (p.get('marca') or {}).get('presa')
@@ -1126,7 +1126,7 @@ def _rastros(E, pid, alvo=None, escuro=False, ermo=None):
     if come and come.get('foi', 0) < _nun('onde_o_bicho_come', come)['usos']: L.append((_nome('onde_o_bicho_come'), _nun('onde_o_bicho_come', come)['rastro']))
     return L
 def _tem_curso(p): return bool(p.get('classe') or p.get('classe2') or (p.get('marca') or {}).get('em_curso'))
-def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return __import__('magia_cena').rastro(E, p) + (sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo)) if _tem_curso(p) or _de_fora(E) else 0)      # (variedade) _de_fora      # o que soma no teste do rastro
+def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return __import__('magia_cena').rastro(E, p) + (sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo, sangue)) if _tem_curso(p) or _de_fora(E) else 0)      # (variedade) _de_fora      # o que soma no teste do rastro
 def rastro_diz(E, p, escuro=False, alvo=None, **x): L = _rastros(E, _id(E, p), alvo, escuro) if _tem_curso(p) or _de_fora(E) else []; return f" ({', '.join(f'{a} {_mais(q)}' for a, q in L)})" if L else ''      # (variedade) _de_fora      # as parcelas, no nome da rolagem
 
 
@@ -1838,7 +1838,7 @@ def _espia(E, pid, n):
         import caca
         for i in range(1, min(n, s['restam']) + 1):
             F = _daqui_a(E, i); rs = _est().sorte(F, f'caca|{pid}|acaso'); B = caca.bichos_de(E, s['ermo'])
-            if rs.random() < acaso(F, pid, caca.acaso(F, s['ermo']), s['ermo']):
+            if rs.random() < acaso(F, pid, caca.acaso(F, s['ermo'], pid), s['ermo']):      # (variedade) pid
                 esp = caca._sorteia(quem_vem(F, pid, {e: q * caca.K.indole(e)[0] for e, q in B.items()}), rs)
                 if esp: q = caca._quantos(F, s['ermo'], esp, f'caca|{pid}|bando'); out.append((i, _quantos_nome(esp, q), _agora(E) + i, dict(especie=esp, n=q)))
     return out
@@ -2139,7 +2139,7 @@ def _perigo(E, pid, mais=0.0):
     if isinstance(s, dict) and not s.get('de') and s.get('fase') == 'procura':
         import caca
         rs = _est().sorte(E, f'caca|{pid}|unica|{(s.get("cavou") or [0])[0]}'); B = caca.bichos_de(E, s['ermo'])      # (a sorte desta parada não é a do bloco: cada uma tem o dado dela)
-        if rs.random() < acaso(E, pid, caca.acaso(E, s['ermo']) * (1 + mais), s['ermo']):
+        if rs.random() < acaso(E, pid, caca.acaso(E, s['ermo'], pid) * (1 + mais), s['ermo']):      # (variedade) pid
             esp = caca._sorteia(quem_vem(E, pid, {e: q * caca.K.indole(e)[0] for e, q in B.items()}), rs)
             if esp: return '\n' + caca._encontro(E, pid, dict(especie=esp, n=caca._quantos(E, s['ermo'], esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=E['relogio']['bloco'] in M.ESCUROS), [])['texto']
     elif isinstance(v, dict) and not v.get('de') and v.get('fase') == 'anda':

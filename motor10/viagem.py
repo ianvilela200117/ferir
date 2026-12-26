@@ -525,6 +525,7 @@ def mesa(E):
     return [f"**A viagem:** {ver(E, k)}"] if k else []
 
 
+@G.na_tela      # (variedade)
 def main(a=None):
     import unica_oficio
     a = sys.argv[1:] if a is None else list(a); op = dict(x.split('=', 1) for x in a if '=' in x and not x.startswith('"')); pos = [x for x in a if x not in [f'{k}={v}' for k, v in op.items()]]
@@ -556,6 +557,7 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('viagem'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

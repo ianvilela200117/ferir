@@ -134,38 +134,33 @@ def partes():
     confere(len(chefes.MATERIAL) == sum(len(C.DEIXA[k][0]) for k in K) + 1 and all(C.PARTES[p]['obra'] for k in K for p, *_ in C.DEIXA[k][0]), f'as {len(chefes.MATERIAL)} matérias de nome (com a que um deles dá curado) têm nome só delas e casa na oficina')
 
 
-# ---------- a parte vira matéria de nome (a tabela da área 1, aqui de mentira)
+# ---------- a parte vira matéria de nome, na tabela da área 1
 def materia():
-    print('CH2b a parte e a tabela dos materiais'); import types, etapa_variedade, estado, essencias as ES, oficio, tabelas_essencias as TE, provas_caca as PC, tabelas_mundo as M
-    TM = types.ModuleType('tabelas_materiais'); TM.MATERIAL = {'prova': dict(nome='prova', cat=1, essencia='sal')}; sys.modules['tabelas_materiais'] = TM; era = estado.bem_conhecido
+    print('CH2b a parte e a tabela dos materiais'); import etapa_variedade, estado, essencias as ES, oficio, tabelas_essencias as TE, provas_caca as PC, tabelas_mundo as M, tabelas_materiais as TM
+    meus = lambda: {m for m, x in TM.MATERIAL.items() if x['de'] == 'chefe'}
     try:
-        E0, _ = mundo(marco=False); G.registra(E0); a = set(TM.MATERIAL); E, eu = mundo(); G.registra(E); b = {m: x for m, x in TM.MATERIAL.items() if m != 'prova'}; pede = ('nome', 'base', 'cat', 'essencia', 'segunda', 'sinal', 'defeito', 'trato', 'vivo', 'onde', 'de', 'dono', 'lei', 'sobre', 'grupo')
-        confere(a == {'prova'} and set(b) == set(chefes.MATERIAL) and len(b) == 43, f'no mundo com o marco as {len(b)} entram pela porta do quadro (ganchos.registra); no velho, nenhuma')
-        ruim = [(m, [c for c in pede if c not in x]) for m, x in b.items() if any(c not in x for c in pede) or x['essencia'] not in TE.E or not x['sinal'] or not x['defeito'] or set(x['trato']) < {'k', 't'} or x['base'] not in ('metal', 'couro', 'osso', 'madeira', 'erva', 'peçonha') or ES.da_peca(dict(cat=x['cat'], materia_de=m)) != [(x['essencia'], ES.nivel(x['cat']), 'matéria')]]
+        E0, _ = mundo(marco=False); G.registra(E0); a = dele = set(TM.MATERIAL); outros = lambda: set(TM.MATERIAL) - meus(); E, eu = mundo(); G.registra(E); b = {m: x for m, x in TM.MATERIAL.items() if m in meus()}; pede = ('nome', 'base', 'cat', 'essencia', 'segunda', 'sinal', 'defeito', 'trato', 'vivo', 'onde', 'de', 'dono', 'lei', 'sobre', 'grupo')
+        confere(a == outros() and set(b) == set(chefes.MATERIAL) and len(b) == 43, f'no mundo com o marco as {len(b)} entram pela porta do quadro (ganchos.registra); no velho, nenhuma')
+        ruim = [(m, [c for c in pede if c not in x]) for m, x in b.items() if any(c not in x for c in pede) or x['essencia'] not in TE.E or not x['sinal'] or not x['defeito'] or set(x['trato']) != {'k', 't', 'a', 'b'} or x['base'] not in ('metal', 'couro', 'osso', 'madeira', 'erva', 'peçonha') or ES.da_peca(dict(cat=x['cat'], materia_de=m)) != [(x['essencia'], ES.nivel(x['cat']), 'matéria')]]
         confere(not ruim and len({x['sinal'] for x in b.values()}) == 43, f"cada uma na forma do contrato, com sinal só dela, e a peça feita dela fala a essência ({ruim[:2] or 'as 43'})")
         # a parte tirada serve numa obra: a presa de um deles, na bancada, pelo caminho do jogo
-        estado.bem_conhecido = lambda x: era(x) or M.le_materia(x)[0] in TM.MATERIAL
-        mat = 'canino-do-credor'; ap = lambda ef: estado.aplica(E, 'mestre', ef, texto='prova'); PC.cacador(E, eu, nivel=90, cat=3, kit='espada', mao=8); p = E['gente'][eu]; p['lugar'] = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'); p['maestria'].update(forja=8); p['atributos'] = {k: 200 for k in p['atributos']}
-        ap(chefes._guarda_ef(E, eu, mat, 3, 1)); tem = E['gente'][eu]['carga'].get(mat + ':3', 0); era_r = list(G._REG.get('obra.recusa', []))
+        mat = 'colmilho-de-coroa'; ap = lambda ef: estado.aplica(E, 'mestre', ef, texto='prova'); PC.cacador(E, eu, nivel=90, cat=3, kit='espada', mao=8); p = E['gente'][eu]; p['lugar'] = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'); p['maestria'].update(forja=8); p['atributos'] = {k: 200 for k in p['atributos']}
+        import materiais; ap(chefes._guarda_ef(E, eu, mat, 2, 1)); ap(materiais.ensina_ef(E, eu, mat, trato=True)); tem = E['gente'][eu]['carga'].get(mat + ':2', 0)
         for m in M.MATERIAS: E['gente'][eu]['carga'].update({f'{m}:{c}': 60 for c in range(3)})
-        def poe(E_, pid, o): o.setdefault('materia_de', mat)      # o que a área 1 fará: a obra diz de que matéria de nome é
-        G._REG.setdefault('obra.recusa', []).insert(0, (1, poe))
-        try:
-            n0 = E['itens']['seq']; R = _quieto(oficio.forjar, E, eu, oficio.molde('arma', 1, familia='espada'), blocos=1)
-            for _ in range(12):
-                q = E['gente'][eu]; q['corpo'].update(fome=0, sono=0, cansaco=0); oid = R.get('obra') if isinstance(R, dict) else None
-                if oid in E['itens']['obras']: R = _quieto(oficio.continua, E, eu, oid)
-            it = next((i for i in E['itens']['itens'].values() if i.get('materia_de') == mat), {})
-        finally: G._REG['obra.recusa'] = era_r
-        confere(tem == 1 and it.get('conjunto') == 'credor' and ES.da_peca(it)[:1] == [('sangue', ES.nivel(min(it.get('cat', 0), 3)), 'matéria')], f"guardada na carga como toda matéria, vira {it.get('nome', R)}: fala {ES.da_peca(it)} e conta no conjunto")
+        R = _quieto(oficio.forjar, E, eu, dict(oficio.molde('arma', 2, familia='espada'), materia_de=mat, trato='a'), blocos=1)
+        for _ in range(40):
+            q = E['gente'][eu]; q['corpo'].update(fome=0, sono=0, cansaco=0); oid = R.get('obra') if isinstance(R, dict) else None
+            if oid in E['itens']['obras']: R = _quieto(oficio.continua, E, eu, oid)
+        it = next((i for i in E['itens']['itens'].values() if i.get('materia_de') == mat), {})
+        confere(tem == 1 and it.get('conjunto') == 'coroa-rasa' and ES.da_peca(it)[:1] == [('elo', ES.nivel(min(it.get('cat', 0), 3)), 'matéria')], f"guardada na carga como toda matéria, vira {it.get('nome', R)}: fala {ES.da_peca(it)} e conta no conjunto")
         # na luta, a peça da parte não é a comum: contra o que ela quebra
         def luta_(m, esp):
             _R.seed(9); v = 0
             for _ in range(100): S = luta.nova([veste(padrao('h', 125), arma=dict(itens.item('arma', 3, familia='espada'), **({'materia_de': m} if m else {})), armadura=('malha', 3), escudo=3)], [bichos.bicho(esp)], quieto=True, var=True); luta.corre(S); v += S['fim'] == 'A'; w = S['L'][0]['arma']
             return round(100 * v / 100), w.get('ess')
         x, y = luta_(None, 'basilisco'), luta_('bico-de-trovão', 'basilisco'); confere(not x[1] and y[1] and y[0] > x[0], f'a espada do bico contra quem o raio quebra: {x[0]}% com a comum, {y[0]}% com a dela')
-        G.registra(E0); confere(set(TM.MATERIAL) == {'prova'}, 'e no mundo velho que se abre depois elas saem, sem tocar nas dos outros')
-    finally: sys.modules.pop('tabelas_materiais'); estado.bem_conhecido = era
+        G.registra(E0); confere(set(TM.MATERIAL) == dele, 'e no mundo velho que se abre depois elas saem, sem tocar nas dos outros')
+    finally: pass
 
 
 # ---------- a luta guardada, e a sem var
@@ -410,7 +405,7 @@ def corpo():
             if not ((O().get('feras/carcaca') or {}).get(k) or {}).get('partes', {}).get(p): continue
             if ((O().get('feras/carcaca') or {}).get(k) or {}).get('vem'): O()['feras/carcaca'][k].pop('vem')
             descansa(); bl = chefes._agora(E); _quieto(chefes.tirar, E, eu, p); r[k, p] = chefes._agora(E) - bl
-        g = chefes._m(E['gente'][eu], 'partes'); confere(all(r[k, p] == 1 for p in (c or {}).get('partes') or {} if (k, p) in r) and sum(q for b, q in g.items() if (chefes.MATERIAL.get(b.split(':')[0]) or {}).get('k') == k) >= tem - 1 and k not in (O().get('feras/carcaca') or {}), 'cada parte, um bloco; guardadas; e do corpo não sobra nada')
+        g = {**chefes._m(E['gente'][eu], 'partes'), **{b: q for b, q in E['gente'][eu]['carga'].items() if b.split(':')[0] in chefes.MATERIAL}}; confere(all(r[k, p] == 1 for p in (c or {}).get('partes') or {} if (k, p) in r) and sum(q for b, q in g.items() if (chefes.MATERIAL.get(b.split(':')[0]) or {}).get('k') == k) >= tem - 1 and k not in (O().get('feras/carcaca') or {}), 'cada parte, um bloco; guardadas; e do corpo não sobra nada')
     k = 'fiel'; ap(*chefes._acorda_ef(E, k), *chefes._reg_ef(E, k, preso=dict(lid=FE['CHEFE'][k]['onde'], ate=E['relogio']['dia'] + 1))); n0 = sum(i['tipo'] == 'nucleo' for i in I().values()); _quieto(chefes.rematar, E, eu, k); confere(chefes.reg(E, k)['estado'] == 'morto' and len(O()['feras/carcaca'][k]['partes']) == 3 and sum(i['tipo'] == 'nucleo' for i in I().values()) - n0 == 1, 'o que estava preso dá as três partes e um núcleo')
     # na caça, sem nome nenhum dito antes: o corpo que já andava no ermo é o dele
     import caca

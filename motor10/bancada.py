@@ -838,6 +838,7 @@ def entrada(E):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import estado
     a = sys.argv[1:]
     if a[:1] == ['entrada']: E_ = estado.carrega(); t_ = entrada(E_); estado.grava(E_); print(t_)

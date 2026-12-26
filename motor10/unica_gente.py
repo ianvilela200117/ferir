@@ -812,7 +812,7 @@ def _fiado(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
         base = mercado.preco_peca_de(E, pid, it); nome = it['nome']      # (o conserto da prata) o preço à vista DA PEÇA (o que o `comprar ITEM` cobraria dele): os 10% a mais da loja são dos bens, não das peças
         leva = [['item', coisa, 'dono', 'poe', pid], ['item', coisa, 'historia', 'junta', f"Dia {_dia(E)}: {p['nome']} levou fiado da loja {estado.de(E, lid)}"]]
     else:
-        q = mercado._quantos(n_ or 1); mercado._base(coisa); tem = l['estoque'].get(coisa, 0)
+        q = mercado._quantos(n_ or 1); mercado._base(coisa, E, pid); tem = l['estoque'].get(coisa, 0)      # (variedade)
         if tem < q: sys.exit(f"{l['nome']} só tem {mercado._m(tem)} de {mercado.nome_bem(coisa)}. Nada mudou.")
         base = mercado.custa(E, lid, coisa, q, pid); nome = f"{q} de {mercado.nome_bem(coisa)}"; leva = [['estoque', lid, coisa, 'soma', -q], ['pessoa', pid, 'carga.' + coisa, 'soma', q]] + comprou(E, pid, lid, coisa, q)
     prata = math.ceil(round(base * (1 + n['juro']), 6))
@@ -891,7 +891,7 @@ def _papel(E, pid, k, n, coisa=None, n_=None, papel=None, **x):
     p = mercado._vivo(E, pid); lid = p['lugar']; l = mercado._loja(E, lid)
     if papel not in E['lugares'] or papel == lid or not mercado.tem_mercado(E, papel): sys.exit(f'"{papel}" não é outra praça com loja. Nada mudou.')
     if not any(y == papel for _, y in _perto(E, lid)): sys.exit(f"não há estrada aberta daqui a {E['lugares'][papel]['nome']}. Nada mudou.")
-    q = mercado._quantos(n_ or 1); mercado._base(coisa)
+    q = mercado._quantos(n_ or 1); mercado._base(coisa, E, pid)      # (variedade)
     if (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f"{p['nome']} não carrega {q} de {mercado.nome_bem(coisa)}. Nada mudou.")
     prata = math.floor(round(mercado.paga(E, pid, coisa, q) * (1 + n['preco']), 6))
     if not 1 <= prata <= n['ate_prata']: sys.exit(f"o papel sairia por {prata} de prata: ele vale de 1 a {n['ate_prata']} neste degrau. Nada mudou.")
@@ -950,7 +950,7 @@ def _porta_em_porta(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
     import estado, mercado
     p = estado.presente(E, pid, 'bater de porta em porta'); lid = p['lugar']; l = E['lugares'][lid]; vazia = mercado.caixa(E, lid) < n['ate_prata']; onde = n['onde']
     if not (onde.startswith('qualquer') and _povoado(E, lid) or l.get('tipo') in ('posto', 'aldeia') or 'gaveta' in onde and vazia and _povoado(E, lid)): sys.exit(f"neste degrau vende-se de porta em porta em: {onde}. Nada mudou.")
-    q = mercado._quantos(n_ or 1); mercado._base(coisa); c = M.le_materia(coisa)[1]
+    q = mercado._quantos(n_ or 1); mercado._base(coisa, E, pid); c = M.le_materia(coisa)[1]      # (variedade)
     if (c or 0) > PORTA_COISA: sys.exit('de porta em porta vende-se coisa Comum e Incomum. Nada mudou.')
     if (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f"{p['nome']} não carrega {q} de {mercado.nome_bem(coisa)}. Nada mudou.")
     ha = sorted(_moradores(E, lid), key=lambda y: (-_p(E, y)['moedas'], y)); prata = min(n['ate_prata'], mercado.paga(E, pid, coisa, q)); falta = prata; ef = unica.gasta(E, pid, k, alvo=lid); paga = []
@@ -1962,6 +1962,7 @@ def _em_sangue(E, pid, k, n, coisa=None, n_=None, com=None, **x):
         sobre = 'a loja daqui pagaria hoje' if loja else 'a parte da loja no valor dela: aqui não há loja que a compre'
     else:
         if not estado.bem_conhecido(coisa or '') or (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f'{p["nome"]} não leva {q} de "{coisa}". Nada mudou.')
+        if (x := mercado._sem_preco(E, pid, coisa)): sys.exit(x + '. Nada mudou.')      # (variedade)
         if mercado.C.base(coisa) is None: sys.exit(f'{mercado.nome_bem(coisa)} não tem preço de loja: não há sobre o que assinar. Nada mudou.')
         if q > sangue_cabe(coisa): sys.exit(f"{b['nome']} não assina por {q} de {mercado.nome_bem(coisa)}: uma casa usa {sangue_cabe(coisa)} numa estação, e o contrato de sangue não passa disso. Nada mudou.")
         base, sobre = (mercado.paga(E, pid, coisa, q, lid), 'a loja daqui pagaria hoje') if loja else (mercado.parte_de(E, pid) * mercado.C.base(coisa) * q, 'a parte dele no preço de tabela: aqui não há loja')      # o preço do dia, unidade a unidade (a fartura conta)

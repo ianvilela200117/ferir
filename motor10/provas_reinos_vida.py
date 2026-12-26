@@ -115,13 +115,13 @@ def vi2():
 
     # a matéria própria: com a lista da área 1, se ela está aqui; sem ela, com uma de mentira, só para o repor correr
     import types
-    tem = 'tabelas_materiais' in sys.modules or os.path.exists(os.path.join(RAIZ, 'tabelas_materiais.py'))
-    if not tem: x = types.ModuleType('tabelas_materiais'); x.MATERIAL = {'flor-da-geada': dict(cat=1), 'cobre-irmão': dict(cat=2)}; sys.modules['tabelas_materiais'] = x
+    era = sys.modules.get('tabelas_materiais')      # a conta da loja, com uma Incomum e uma Rara de mentira: as duas de verdade deste reino são Épica e Única, que só se trocam
+    x = types.ModuleType('tabelas_materiais'); x.MATERIAL = {'flor-da-geada': dict(cat=1), 'cobre-irmão': dict(cat=2)}; sys.modules['tabelas_materiais'] = x
     try:
         E, pid = mundo(); chega(E, pid, VI.borda(E, 'r_orvalia')); chega(E, pid, 'portela'); dia(E); l = lambda: {k: E['lugares']['vau_do_eco']['estoque'].get(R.chave_bem(k), 0) for k in TV.PROPRIA['r_orvalia']}; a = l(); VI._repoe(E, 'vau_do_eco'); b = l(); estado.aplica(E, 'mestre', [['estoque', 'vau_do_eco', R.chave_bem('flor-da-geada'), 'soma', -2]], texto='x'); VI._repoe(E, 'vau_do_eco')
-        diz('VI2 a loja repõe até 3 da Incomum e 1 da Rara, e não junta' + ('' if tem else ' (lista de mentira: a área 1 não está nesta cópia)'), a == b == l() == {'flor-da-geada': 3, 'cobre-irmão': 1}, l())
+        diz('VI2 a loja repõe até 3 da Incomum e 1 da Rara, e não junta', a == b == l() == {'flor-da-geada': 3, 'cobre-irmão': 1}, l())
     finally:
-        if not tem: sys.modules.pop('tabelas_materiais', None)
+        sys.modules.pop('tabelas_materiais', None); era and sys.modules.update(tabelas_materiais=era)
 
 
 def _na_portela(s=5):

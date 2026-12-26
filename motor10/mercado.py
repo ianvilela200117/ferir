@@ -172,11 +172,17 @@ def _loja(E, lid):
     return l
 
 
-def _base(bem):
+def _base(bem, E=None, pid=None):      # (variedade)
     b = C.base(bem)
+    if (x := _sem_preco(E, pid, bem)): sys.exit(x + '. Nada mudou.')      # (variedade)
     if M.le_materia(bem)[0] in C.CRIME: sys.exit(f'a loja não negocia {estado.nome_bem(bem)}: é crime nas vilas (quem vende é a bruxa, de pessoa a pessoa)')
     if b is None: sys.exit(f'a loja não negocia "{bem}" (negocia: {", ".join(C.BASE)}; e a matéria com a categoria, de 0 a {M.MATERIA_ATE}: {", ".join(n + ":0" for n in C.BASE_MATERIA)})')
     return b
+
+
+def _sem_preco(E, pid, bem):
+    """(variedade) a matéria de nome que o jogador não sabe de que categoria é: a loja não lhe põe preço (materiais.sem_preco, a recusa), ou None"""
+    return estado.da_etapa('materiais').sem_preco(E, pid, bem) if E is not None and G.vale(E) else None
 
 
 def alvo(E, lid, bem):
@@ -300,7 +306,7 @@ def _quantos(n):
 
 def comprar(E, pid, bem, n):
     """a pessoa compra n unidades de um bem da loja do lugar onde está: a prata vai para o lugar, o bem sai do estoque e entra na carga"""
-    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0)
+    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); _base(bem, E, pid); n = _quantos(n); tem = l['estoque'].get(bem, 0)      # (variedade)
     if tem < n: sys.exit(f"{l['nome']} não tem {nome_bem(bem)} à venda" if tem < 1 else f"{l['nome']} só tem {_m(tem)} de {nome_bem(bem)} (pediu {_m(n)})")
     prata = custa(E, lid, bem, n, pid); antes = preco(E, lid, bem); ps = _passos(E, pid, bem)
     if ps:                                                  # (fase 2) o regateio: cada passo tira 5 pontos do que a loja cobra, nunca abaixo da base (os 10% de cima); (o conserto da prata) e nunca acima do que ele já pagava
@@ -316,7 +322,7 @@ def comprar(E, pid, bem, n):
 
 def vender(E, pid, bem, n):
     """a pessoa vende à loja n unidades de um bem que carrega (ou 'tudo'): o bem entra no estoque, a prata sai do lugar. Loja sem prata recusa."""
-    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); _base(bem); tem = p.get('carga', {}).get(bem, 0)
+    p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); _base(bem, E, pid); tem = p.get('carga', {}).get(bem, 0)      # (variedade)
     if n == 'tudo': n = int(tem) or sys.exit(f"{p['nome']} não carrega {nome_bem(bem)}")
     n = _quantos(n)
     if tem < n: sys.exit(f"{p['nome']} carrega {_m(tem)} de {nome_bem(bem)} (quis vender {_m(n)})")
@@ -331,6 +337,7 @@ def vender(E, pid, bem, n):
     dom = talento.mostra(E, pid) if not ps and prata > paga(E, pid, bem, n, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
     un = __import__('unica_gente').vendeu(E, pid, bem, prata, ef)      # (a etapa 310, a parte 10) as únicas
     txt = f"{p['nome']} vende {_m(n)} de {nome_bem(bem)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + un
+    if G.vale(E): e_, t_ = estado.da_etapa('materiais').vendeu_bem(E, pid, [bem], lid); ef += e_; txt += t_      # (variedade) a palavra dada numa troca
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt); depois = preco(E, lid, bem)
     return dict(bem=bem, n=n, prata=prata, antes=antes, depois=depois, texto=f"{txt}. O preço do dia: {_n(antes)} → {_n(depois)}" + (sobe(E, pid) or '.'))
 
@@ -339,11 +346,11 @@ def vender_cesta(E, pid, cesta=None):
     """a pessoa vende vários bens num negócio só ({bem: quanto}; sem cesta: tudo o que carrega e a loja negocia). A prata é arredondada UMA vez, na soma:
     quem junta a venda do dia perde menos no troco. Loja sem prata para a cesta inteira recusa a cesta inteira."""
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); carga = p.get('carga', {})
-    if cesta is None: cesta = {b: int(q) for b, q in carga.items() if C.base(b) is not None and q >= 1 and not C.de_usar(b) and M.le_materia(b)[0] not in C.CRIME}      # as poções, a água benta e a tocha não vão no "tudo": são de usar
+    if cesta is None: cesta = {b: int(q) for b, q in carga.items() if C.base(b) is not None and q >= 1 and not C.de_usar(b) and M.le_materia(b)[0] not in C.CRIME and not C._proprio(M.le_materia(b)[0])}      # (variedade) nem a matéria de nome · as poções, a água benta e a tocha não vão no "tudo": são de usar
     if not cesta: sys.exit(f"{p['nome']} não carrega nada que a loja negocie")
     cesta = {b: _quantos(q) for b, q in cesta.items()}
     for b, q in cesta.items():
-        _base(b)
+        _base(b, E, pid)      # (variedade)
         if carga.get(b, 0) < q: sys.exit(f"{p['nome']} carrega {_m(carga.get(b, 0))} de {nome_bem(b)} (quis vender {_m(q)})")
     soma = sum(lote(E, lid, b, q, compra=False) for b, q in cesta.items())
     pt, ca, _ = _vezes(E, pid, parte_de(E, pid), carisma(E, pid)); ca = 1 + ca      # (a etapa dos atributos) o Carisma de quem vende: até 10% a mais (com 50, nada); (o conserto da prata) dentro da folga da loja
@@ -356,6 +363,7 @@ def vender_cesta(E, pid, cesta=None):
     for b, q in cesta.items(): ef += [['pessoa', pid, 'carga.' + b, 'soma', -q], ['estoque', lid, b, 'soma', q]]
     un = __import__('unica_gente').vendeu(E, pid, cesta, prata, ef)      # (a etapa 310, a parte 10) as únicas
     txt = f"{p['nome']} vende {lista} por {_m(prata)} de prata {_em(E, lid)}" + un
+    if G.vale(E): e_, t_ = estado.da_etapa('materiais').vendeu_bem(E, pid, list(cesta), lid); ef += e_; txt += t_      # (variedade) a palavra dada numa troca
     estado.aplica(E, 'venda', ef + _treino(E, pid, prata) + dom + _vendeu(E, pid), onde=lid, quem=[pid], texto=txt)
     return dict(cesta=cesta, prata=prata, texto=txt + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + (sobe(E, pid) or '.'))
 
@@ -713,6 +721,17 @@ def _linha_rara(E, pid, lid, curta=False):
     return ['', '**A feira rara** (pouca; cada uma encarece a seguinte, e volta em semanas): ' + ' · '.join(out)] if out else []
 
 
+def _linha_de_nome(E, pid, lid, mesa=False):      # (variedade)
+    """(variedade) a matéria de nome que a loja tem, numa linha: o que a tela mostra, quanta há e quanto custa uma; "?" a quem não sabe de que categoria é. Na MESA, no máximo três, sem o sinal"""
+    A = estado.da_etapa('materiais')      # (variedade)
+    if not A or not G.vale(E): return []      # (variedade)
+    p = E['gente'][pid]; de = {}; L = estado.bens_ditos({b: int(q) for b, q in sorted(E['lugares'][lid]['estoque'].items()) if A.reg(b) and q >= 1 and not de.setdefault(estado.nome_bem(b, p), b) == ''}, p)     # (variedade) os montes que o olho não separa são um só: a mesma soma da carga
+    ja = {}      # (variedade) na MESA, sem o sinal, o que ficou com o mesmo nome e o mesmo preço também é um monte só
+    for nm, q in L: b = de[nm]; ch = (nm.split(' (')[0] if mesa else nm, '?' if _sem_preco(E, pid, b) else _m(custa(E, lid, b, 1, pid))); ja[ch] = ja.get(ch, 0) + q      # (variedade)
+    L = list(ja.items()); n = 3 if mesa else len(L); out = [f'{_m(q)} de {nm}, a {pr}' for (nm, pr), q in L[:n]]      # (variedade)
+    return ['**De nome, nesta loja**' + ('' if mesa or not any(x.endswith('a ?') for x in out) else ' (o preço, só a quem sabe de que categoria é)') + ': ' + ' · '.join(out) + (f' · e mais {len(L) - n}: `mercado.py ver`' if len(L) > n else '')] if out else []      # (variedade)
+
+
 def _tabela_curta(E, pid, lid, bens):
     """os bens na MESA do mundo novo: duas linhas em vez de uma tabela de vinte. De cada um, o que ele paga e o que a loja lhe paga; o que há no lugar só entra quando é pouco
     (a tabela, com o estoque e o preço do dia: `mercado.py ver`)"""
@@ -814,9 +833,10 @@ def ver(E, pid, mesa=False):
     elif tem or so: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem + so]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid, curta('tabela'))
+    L += _linha_de_nome(E, pid, lid, mesa)      # (variedade)
     L += _balcao_conta(E, pid)                              # (o jogador de ofício) para onde levar o quê
     L += __import__('bancada').na_loja(E, pid, lid, [b for b in mg if b not in so], curta('pocoes'))     # (a bancada inteira) as poções de sempre e as novas numa linha só por categoria (eram uma tabela de 14 linhas)
-    outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
+    outros = [f'{_m(q)} de {nm}' for nm, q in estado.bens_ditos({b: q for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME or _sem_preco(E, pid, b)})]      # (variedade)
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
     loja = prateleira(E, lid)
     if loja and curta('loja'): L += _prateleira_curta(E, pid, loja)
@@ -867,6 +887,7 @@ def diz_preco(E, pid, bem, n=1):
     """quanto custam n e quanto a loja paga por n, aqui e agora, sem negociar nada"""
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); it = E['itens']['itens'].get(str(bem))
     if it: return preco_de_peca(E, pid, bem, it)
+    if (x := _sem_preco(E, pid, bem)): return f'O preço: ? {x[:1].upper() + x[1:]}.'      # (variedade)
     b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
     if n > 10000: sys.exit(f'a conta do preço vai até 10.000 por vez (veio {_m(n)}): o preço anda a cada unidade')      # (a equipe, acertos) um número sem tamanho prendia a máquina
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(vezes_hoje(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]      # (variedade)
@@ -879,6 +900,7 @@ def diz_preco(E, pid, bem, n=1):
 
 
 # ---------- a linha de comando ----------
+@G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     a = __import__('porta').por_nome(a)                     # (a equipe, porta) o bem pelo nome, com espaço e sem crase: `comprar poção de cura Comum` é `comprar cura:0 1`
@@ -916,6 +938,7 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     if __import__('unica_gente').comando('mercado'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

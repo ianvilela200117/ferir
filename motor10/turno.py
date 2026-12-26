@@ -35,7 +35,7 @@ def _mil(n): return f'{int(n):,}'.replace(',', '.')          # 18.279
 
 
 def _carga_diz(p):
-    return ', '.join(f'{q:g} de {estado.nome_bem(b)}' for b, q in (p.get('carga') or {}).items() if q)       # a matéria e as poções com a categoria por extenso
+    return ', '.join(f'{q:g} de {b}' for b, q in estado.bens_ditos(p.get('carga')))      # (variedade) bens_ditos · a matéria e as poções com a categoria por extenso
 
 
 def _voce(E):
@@ -64,7 +64,7 @@ def _do_morto(E, pid):
     p = E['gente'][pid]; m = p.get('morte') or {}; lid = m.get('onde') if m.get('onde') in E['lugares'] else None
     if not lid: return f"O que {p['nome']} tinha caiu onde a morte veio."
     l = E['lugares'][lid]; pecas = [f"{it['nome']} ({i})" for i, it in E['itens']['itens'].items() if it.get('corpo') == pid and it.get('solto') and it.get('onde') == lid]
-    carga = ', '.join(f'{q:g} de {estado.nome_bem(b)}' for b, q in (m.get('carga') or {}).items())
+    carga = ', '.join(f'{q:g} de {b}' for b, q in estado.bens_ditos(m.get('carga')))      # (variedade)
     if 'prata' in m: partes = ([f'a carga ({carga})'] if carga else []) + ([f"a prata ({_mil(m['prata'])})"] if m.get('prata') else [])
     else: partes = ['a carga', 'a prata']                    # o save de antes desta regra não guardou quanto ele deixou
     L = [f"Com o corpo, {estado.em(E, lid)}, ficaram soltas: " + (', '.join(pecas) if pecas else 'nenhuma peça') + '.']
@@ -399,7 +399,9 @@ def fecha(E, resumo, parado=False, git=False):
     if (E.get('mundo') or {}).get('meta'): import cria; ocultas += [f'- {x}' for x in cria.so_mestre(E)]      # o save sem a entrada da etapa; o que o jogador já respondeu da criação (os códigos num turno, o nome no outro)
     L += ['', '## SÓ O MESTRE'] + (ocultas or ['- nada oculto neste turno.'])
     txt = '\n'.join(L) + '\n'; __import__('explica').aprende(E)      # (as pequenas coisas) o que a MESA deste turno explicou não volta a explicar
+    segue = f(E) if estado.G.vale(E) and (f := getattr(estado.da_etapa('materiais'), 'conta_passa', None)) else []      # (variedade) o que as peças cobraram e o que houve de novo: fica na MESA até o próximo turno fechar
     E['turno'] = dict(n=t['n'] + 1, aberto=dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco']), evento0=E['relogio']['eventos'], dados=[], lutas=[], perguntas=t['perguntas'], respondidas=[], notas=[])
+    if segue: E['turno']['conta'] = segue      # (variedade)
     estado.grava(E); open(os.path.join(estado.pasta(), 'RETOMAR.md'), 'w', encoding='utf-8').write(txt); abre(E)
     out = f"Turno {t['n']} fechado. RETOMAR.md e MESA.md gerados."
     if git:

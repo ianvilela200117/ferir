@@ -1824,8 +1824,8 @@ def material(m):
     """a parte na forma do contrato (seção 2, e a `parte de chefe` da área 1): o que a tabela dos materiais de nome espera de cada matéria"""
     import tabelas_essencias as TE
     x = MATERIAL[m]; e = TE.E[x['ess']]; s = C.SINAL_MAT[m]
-    return dict(nome=x['nome'], base='metal' if x['parte'] == 'badalo' else C.PARTES[x['parte']]['base'], cat=cat(x['k']), essencia=x['ess'], segunda=None, visto=s, sinal=s, defeito=e['defeito'], g=(), anula='a parte dada, e não tirada',
-                trato=dict(k=x['ess'], t=e['trato']), vivo=False, onde=(), janela=None, de='chefe', chefe=x['k'], dono=None, lei={}, quer='quem caça os mesmos nomes', sabe=(), nega=(), preco=C.PRECO_VEZES,
+    return dict(nome=x['nome'], base='metal' if x['parte'] == 'badalo' else C.PARTES[x['parte']]['base'], cat=cat(x['k']), essencia=x['ess'], segunda=None, visto=C.VISTO[x['parte']], sinal=s, defeito=e['defeito'], g=(), anula='a parte dada, e não tirada',
+                trato=dict(k=x['ess'], t=e['trato'], a=C.TRATO['a'], b=C.TRATO['b']), vivo=False, onde=(), janela=None, de='chefe', chefe=x['k'], dono=None, lei={}, quer='quem caça os mesmos nomes', sabe=(), nega=(), preco=C.PRECO_VEZES,
                 sobre=f"{C.PARTES[x['parte']]['diz'] if x['parte'] in C.PARTES else 'o que ele guardava'}, de quem tinha nome", grupo='parte', tira=None, so_ele=None, na_mao=None, rende='obra')
 
 

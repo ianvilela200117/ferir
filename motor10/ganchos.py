@@ -96,10 +96,15 @@ PONTOS = {
     # ---- a oficina
     'obra.recusa': ('primeiro', 'E, pid, o', 'o porquê (texto) de a obra não poder abrir ou andar, ou None; também antes do conserto (nada gasto ainda): o["tipo"] = "conserto", com quem, lugar, oficio, item (e iid), cat, pontos, pago'),
     'obra.valor': ('passa', 'c, E, pid, o', 'a conta do valor (dict de oficio.valor), antes da soma e das chances: oficio.na_parte(c, parte, nome, n) soma, c["teto"] muda o teto, c["fx_mais"] = dict(prumo=1, tempera=1), c["un_d"] = (("fixo", (("tecnica", 18),)),) põe o dado daquela parte, na tela e na rolagem'),
+    'obra.materia': ('passa', 'mat, E, pid, peca', 'a matéria que a obra gasta ({bem: quanto}), antes de se conferir a carga e de abrir: devolver outro dict (é pergunta: a tela também a faz)'),      # (variedade)
+    'obra.abre': ('avisa', 'E, pid, o, ef', 'a obra vai abrir, já aceita: mudar o["pede"] (blocos) e juntar a `ef` os efeitos do que se paga ao abrir (o ainda não tem id)'),      # (variedade)
+    'obra.ate': ('passa', 'n, E, pid, o', 'quantos blocos a obra pode andar AGORA (a hora, o céu, a espera): devolver menos, até zero; a obra fica aberta, e obra.mostra diz o que falta'),      # (variedade)
+    'obra.bloco': ('junta', 'E, pid, o, i', 'efeitos no evento de cada bloco que a obra andou (i = 0, 1, 2... desde que este trabalho começou; a obra ainda sem ele)'),      # (variedade)
     'obra.pesos': ('passa', 'pesos, E, o, it', 'o peso de cada efeito no sorteio da peça: {chave: peso}, tudo 1.0 na entrada'),
     'obra.nasce': ('avisa', 'E, pid, o, it', 'a peça `it` vai nascer: acrescentar campos (materia_de, liga, nucleo_de...)'),
     'obra.fechou': ('junta', 'E, pid, iid, o', 'linhas, com a obra já fechada e gravada; iid = a peça que saiu ou levou a obra (um aviso por elixir), ou None: a perda, a leva de doses, a pedra; o = a obra (a mesma cópia para todos), com o["fim"] (acertou, abaixo, perdeu, maldita), o["dados"] (a rolagem) , o["sai"] (a categoria que saiu, na Lei do Valor) e o["volta"] (a matéria que o recobro ou a Têmpera Certa já devolveu; quem devolve mais, soma aqui)'),
     'oficio.emprestado': ('primeiro', 'E, pid, oficio', '(id da peça, a peça só com esse efeito) da ferramenta de OUTRO que vale agora na bancada de pid, ou None'),
+    'obra.largada': ('junta', 'E, pid, o', 'linhas, com a obra largada e já fora do Livro; o["volta"] = True se nenhum bloco andou e a matéria voltou à carga'),      # (variedade)
     'obra.mostra': ('junta', 'E, pid, o', 'linhas na tela da obra'),
     'peca.mostra': ('junta', 'E, it, pid', 'linhas quando se examina uma peça'),
     'conserto': ('avisa', 'E, pid, iid, q', 'q pontos (1 ou mais) voltaram à peça iid, já gravados, pela mão ou pela prata de pid'),
@@ -117,6 +122,14 @@ PONTOS = {
     'masmorra.bloco': ('junta', 'E, pid, sid', 'linhas, depois de um bloco inteiro dentro de uma sala (com quem comanda vivo), antes do que vagueia'),
     'mar.bloco': ('primeiro', 'E, pid, destino, i, n, puxa, diz', 'o texto do que segura o barco no bloco i de n (o resto da viagem fica com o módulo, que chama reinos_leis.navega), ou None'),
     'ermo.entra': ('junta', 'E, pid, lid', 'linhas ao sair para um ermo ou descer a uma masmorra'),
+    'ermo.ida': ('passa', 'n, E, pid, lid', 'os blocos de ida a um ermo, já contada a picada (a volta não muda)'),      # (variedade)
+    'ermo.acaso': ('passa', 'x, E, pid, lid', 'a chance de aparecer, neste bloco, o bicho que ninguém procurava (o teto do motor vem depois); pid pode ser None (a conta do Mestre)'),      # (variedade)
+    'ermo.certo': ('primeiro', 'E, pid, lid, escuro', 'o encontro que este bloco de caça traz sem rastro: dict(especie, n, viu, margem, escuro), ou None'),      # (variedade)
+    'ermo.encontro': ('passa', 'enc, E, pid, L', 'o encontro do ermo antes de se gravar, já com `investe` e `persegue` (se viu == "bicho"): devolver outro dict; L = as linhas da tela'),      # (variedade)
+    'masmorra.entrada': ('passa', 'ent, E, pid, mid', 'a sala em que o grupo chega ao descer (sem a Porta que Eu Abri)'),      # (variedade)
+    'armadilha.pega': ('passa', 'pega, E, pid, sid, a, linhas', 'quem a armadilha `a` pega (ids), depois das únicas: devolver outra lista, até vazia; pid = quem comanda'),      # (variedade)
+    'sala.viu': ('passa', 'viu, E, pid, sid, atento, L', 'quem viu primeiro na sala com gente ("grupo" ou "eles"), antes da emboscada; atento < 0: dormem'),      # (variedade)
+    'comida.racao': ('primeiro', 'E, pid', '(quanto da comida da carga esta refeição gasta, [efeitos]), ou None: 1, como sempre'),      # (variedade)
     'sala.entra': ('junta', 'E, pid, sid', 'linhas quando o grupo de pid entra na sala sid (a cada entrada: "uma vez por sala" é do módulo), antes da armadilha do chão e de quem mora ali'),
     'fala.conta': ('junta', 'E, pid, ouvinte, degrau, jeito', 'pares (número, texto) na conta do pedido; o texto aparece ao jogador, e o número a conta escreve ao lado; ouvinte None é a loja'),
     'fala.recusa': ('primeiro', 'E, pid, ouvinte, caminho, jeito', 'o porquê (texto) de pid não conseguir falar por este caminho (negocio, oficio, sermao, mentira ou None), ou None; ouvinte None é a loja'),
@@ -281,6 +294,38 @@ def avisa(ponto, *a, **k):
     L = _de(ponto)
     if not L or _cala(a): return
     for _, fn in L: fn(*a, **k)
+
+
+# ---------- a tela ----------
+def limpa(txt):
+    """(variedade) a frase que vai aos olhos do jogador, sem a chave nem o nome da matéria que ele só conhece pela cara (materiais.so_a_cara)"""
+    if not isinstance(txt, str) or not ('-' in txt or ':' in txt): return txt
+    import estado; f = getattr(estado.da_etapa('materiais'), 'so_a_cara', None); return f(txt) if f else txt
+
+
+class _Tela:
+    """(variedade) a saída do comando, com cada escrita passada por `limpa`"""
+    def __init__(self, de): self._de = de
+    def write(self, t): return self._de.write(limpa(t))
+    def __getattr__(self, k): return getattr(self._de, k)
+
+
+def na_tela(main):
+    """(variedade) o `main` de um comando: tudo o que ele imprime, e a frase com que recusa, passam por uma função só (`limpa`) antes de chegar ao jogador. Quem escreve a frase continua a usar
+    estado.nome_bem; isto é a rede de baixo, para a frase velha que ecoa a chave"""
+    import functools
+    @functools.wraps(main)
+    def g(*a, **k):
+        de = sys.stdout; sys.stdout = _Tela(de)
+        try: return main(*a, **k)
+        except SystemExit as x: x.code = limpa(x.code); x.args = (x.code,); raise
+        finally: sys.stdout = de
+    return g
+
+
+def tela_inteira():
+    """(variedade) a mesma rede, para o processo inteiro: a primeira linha de quem é chamado na linha de comando (há comando que fala fora do `main`, e a recusa vai para o stderr)"""
+    if not isinstance(sys.stdout, _Tela): sys.stdout = _Tela(sys.stdout); sys.stderr = _Tela(sys.stderr)
 
 
 if __name__ == '__main__':

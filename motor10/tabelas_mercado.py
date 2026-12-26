@@ -40,12 +40,28 @@ PECAS_LADINO = ('gazua',)                                 # a loja negocia a GAZ
                                                           # A CHAVE a loja não compra nem vende (abre uma porta só)
 
 
+def _proprio(nome):      # (variedade)
+    """(variedade) o registro da matéria de nome próprio, ou None"""
+    try: import tabelas_materiais as TM_      # (variedade)
+    except ModuleNotFoundError: return None      # (variedade)
+    return TM_.MATERIAL.get(nome)      # (variedade)
+
+
+def _base_proprio(q, cat):      # (variedade)
+    """(variedade) até o Raro, a base da matéria comum vezes o `preco` dela; acima, a tabela alta (por base da matéria); o Mítico não tem preço: só se troca"""
+    import tabelas_materiais_mundo as TW      # (variedade)
+    if cat != q['cat']: return None      # (variedade)
+    if cat <= M.MATERIA_ATE: return base(M.materia(q['base'], cat)) * q['preco']      # (variedade)
+    return round(TW.PRECO_ALTO[cat] * TW.PRECO_PARTE[q['base']] * q['preco']) if cat in TW.PRECO_ALTO else None      # (variedade)
+
+
 def base(bem):
     """o preço de base de um bem ou de uma matéria ("metal:1"), ou None se a loja não sabe o que é (as poções e a peçonha até o Raro, a água benta e a tocha, também)"""
     if bem in BASE: return BASE[bem]
     if bem in BASE_MAGIA: return BASE_MAGIA[bem]
     if bem in BASE_MASMORRA: return BASE_MASMORRA[bem]
     nome, cat = M.le_materia(bem)
+    if (q := _proprio(nome)): return _base_proprio(q, cat)      # (variedade)
     if cat is None or cat > M.MATERIA_ATE: return None
     if nome in POCAO_BASE and cat <= M.POCAO_ATE: return POCAO_BASE[nome] * POCAO_VEZES ** cat
     if nome in M.PEDRAS: return PEDRA_BASE * PEDRA_VALE[max(1, T.FEITICOS[M.PEDRAS[nome]]['grau'])] * POCAO_VEZES ** cat if M.PEDRA_DE[M.PEDRAS[nome]] <= cat <= M.POCAO_ATE else None      # (a bancada inteira) a pedra de feitiço

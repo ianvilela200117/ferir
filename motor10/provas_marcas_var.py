@@ -257,7 +257,7 @@ def sorteio():
     print('       a chance de sair um efeito da essência numa arma Épica (sem fonte, matéria, matéria e núcleo): ' + ' · '.join(f"{k} {'/'.join(str(round(100 * x)) for x in v)}" for k, v in C.items()))
     w = V.pesos_de({'a': 'fogo', 'b': 'luz'}, [{'fogo': 1}] * 2); diz('com dois na lista, nenhum passa da parte igual', w is None or abs(max(w.values()) / sum(w.values()) - 0.5) < 1e-6, w)
     E, pid = mundo(); i = poe(E, 'arma', 3, dono=pid, familia='espada'); it = E['itens']['itens'][i]; diz('no mundo, a peça sem matéria sorteia como antes', G.passa('obra.pesos', {k: 1.0 for k in cabem}, E, dict(quem=pid), it) == {k: 1.0 for k in cabem})
-    m = next(iter(__import__('tabelas_materiais').MATERIAIS), None) if _ha('tabelas_materiais') else None
+    m = next(iter(__import__('tabelas_materiais').MATERIAL), None) if _ha('tabelas_materiais') else None
     if not m: it.update(nucleo_essencia='sangue', nucleo_cat=2, nucleo_de='lobo')
     w = G.passa('obra.pesos', {k: 1.0 for k in cabem}, E, dict(quem=pid), dict(it, **({'materia_de': m} if m else {}))); diz('com matéria ou núcleo, os pesos mudam', len(set(w.values())) > 1, w)
 

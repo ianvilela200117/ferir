@@ -576,6 +576,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
         if r['passou']:
             viu = 'grupo'; ouviu = not _alguem_ve(E, pid, d)
             ini = K.INICIO['aberta'] if _sala(E, sid).get('largura') is None else K.INICIO['viu']
+    viu = G.passa('sala.viu', viu, E, pid, sid, at, L)      # (variedade)
     if viu == 'eles' and (at >= 1 or any(e in K.EMBOSCA for e in n)): surp = _atencao(E, pid, d, sid, L)
     viu, surp = __import__('unica_gente').derrubou(E, pid, sid, viu, surp)      # (a etapa 310, a parte 10) a porta que caiu em cima deles
     surp = __import__('catalogo').calado_ali(E, _frente(E, pid, d), viu, surp, at, r, L)      # (a equipe, catálogo) o Passo Manso: a falha por pouco não entrega o grupo; do Mestre, a sala que não esperava ninguém
@@ -657,6 +658,7 @@ def _dispara(E, pid, sid, i, alvos, L, porque=''):
     rs = estado.sorte(E, f"masmorra|{sid}|armadilha|{i}")
     pega = _grupo(E, pid, d) if A['pega'] == 'todos' else alvos[:1] if A['pega'] == 'um' else []
     if A['pega'] == 'um': pega = __import__('unica_gente').perigo(E, pid, a, pega, linhas)      # (a etapa 310, a parte 10) a Luva sem Mão
+    pega = G.passa('armadilha.pega', pega, E, pid, sid, a, linhas)      # (variedade)
     for q in pega:
         F = ficha(estado.lutador(E, q)); qn = _pn(E, q)
         def esquiva(at, contra, q=q, qn=qn):
@@ -750,6 +752,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
     m = E['lugares'][mid]; ent = B['sala'] if B else m.get('entrada'); efp = B['ef'] if B else []      # (variedade) B
     if ent not in E['lugares']: sys.exit(f"{m['nome']} não tem entrada (o estado está torto: `estado.py valida`)")
     if porta_ is not None: import unica_oficio; ent, efp = unica_oficio.desce_pela_porta(E, pid, mid, len(g), porta_)      # (a etapa 310, a parte 10) a Porta que Eu Abri: direto à sala riscada
+    else: ent = G.passa('masmorra.entrada', ent, E, pid, mid)      # (variedade)
     estado.sem_luta(E)
     for c in g: estado.em_cena(E, c)
     cansados = [x for x in (caca.nao_inteiro(E, c) for c in com) if x]
@@ -1441,7 +1444,7 @@ def acerta(E, pid):
         if pid in ficaram: ef += dons.alcunha(E, pid, 'masmorra', mid, ja=ef, texto=f"{p['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez", lugar=E['lugares'][mid]['nome'])
     partes = {c: {} for c in ficaram}
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
-    mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
+    mat = sorted(k for k in bens if M.le_materia(k)[1] is not None and not estado._tmat(M.le_materia(k)[0]))      # (variedade) a matéria de nome não entra na Sorte
     if leva and mat and atributos.achado(E, leva, f"despojo|{sid}|{d.get('lutas', 0)}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {_pn(E, leva)}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
     if leva:
         vez = 0
@@ -1548,7 +1551,7 @@ def pegar(E, pid, o_que='tudo', quem=None):
             if n: partes[c][b] = n; ef.append(['pessoa', c, 'moedas' if b == 'prata' else f'carga.{b}', 'soma', n])
         vez = (vez + resto) % len(g)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no tesouro: 1 de matéria a mais da categoria (a prata, nunca), com a chance da Sorte de quem pega
-    mat = sorted(b for b in est if b != 'prata' and M.le_materia(b)[1] is not None); sorte_ = None
+    mat = sorted(b for b in est if b != 'prata' and M.le_materia(b)[1] is not None and not estado._tmat(M.le_materia(b)[0])); sorte_ = None      # (variedade)
     if mat and atributos.achado(E, q, f"tesouro|{sid}|{estado.agora(E)}"): sorte_ = mat[0]; partes[q][sorte_] = partes[q].get(sorte_, 0) + 1; ef += [['pessoa', q, f'carga.{sorte_}', 'soma', 1]] + atributos.achou(E, q, ef)
     bolsa = E['gente'][q]['moedas'] + partes[q].get('prata', 0); leva, deixa, paga = [], [], {}; ja = 0      # A PARTE DE QUEM VAI JUNTO NAS PEÇAS: quem fica com a peça paga a dos outros (a segunda, a terceira... já contam o balcão que as de antes vão ocupar: `ja`)
     for it in sorted(its, key=lambda it: (-parte_peca(E, it, len(g), d.get('casa')), it['id'])):
@@ -2153,6 +2156,7 @@ def _covil_dragao(E, rs, mid, nome, vizinho, f, c, nome_sala):
 
 
 # ---------- a linha de comando ----------
+@G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a: print(__doc__); return
@@ -2218,6 +2222,7 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('masmorra'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

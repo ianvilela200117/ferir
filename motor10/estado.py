@@ -174,6 +174,7 @@ def grava(E):
         sys.exit('UMA PROVA NÃO GRAVA NO MUNDO DO JOGADOR: rode-a num rascunho (MOTOR10_MUNDO). Nada foi gravado.')
     os.makedirs(p, exist_ok=True); E.setdefault('mundo', {})
     if (x := mortes(E)): E['turno'].setdefault('notas', []).extend(x)      # (variedade)
+    ditas = f(E) if G.vale(E) and (f := getattr(da_etapa('materiais'), 'na_hora', None)) else []      # (variedade) o que as peças cobraram neste ato, e o que chegou de novo: dito uma vez, com o ato já gravado
     for k in ARQS:
         if k == 'mundo' and not E['mundo'] and not os.path.exists(os.path.join(p, 'mundo.json')): continue      # o save antigo segue sem o arquivo novo enquanto o mundo estiver vazio
         tmp = os.path.join(p, k + '.json.tmp')
@@ -183,6 +184,7 @@ def grava(E):
         with open(os.path.join(p, 'eventos.jsonl'), 'a', encoding='utf-8') as f:
             for ev in E['_novos']: f.write(json.dumps(ev, ensure_ascii=False) + '\n')
         E['_novos'] = []
+    for x in ditas: print(G.limpa(x))      # (variedade)
 
 
 def novo(semente=1):
@@ -524,12 +526,28 @@ def bem_conhecido(b):
     POCOES, POCAO_ATE); a prata é à parte"""
     if b in M.BENS: return True
     n, c = M.le_materia(b)
+    if (q := _tmat(n)): return c == q['cat']      # (variedade) a matéria de nome próprio: só na categoria dela
     return c is not None and ((n in M.MATERIAS and c <= M.MATERIA_ATE) or (n in M.POCOES and c <= M.POCAO_ATE) or (n in M.PEDRAS and M.PEDRA_DE[M.PEDRAS[n]] <= c <= M.POCAO_ATE))      # (a bancada inteira) e a pedra de feitiço
+
+
+def _tmat(n):      # (variedade)
+    """(variedade) o registro da matéria de nome próprio (tabelas_materiais.MATERIAL), ou None"""
+    try: import tabelas_materiais as TM_      # (variedade)
+    except ModuleNotFoundError: return None      # (variedade)
+    return TM_.MATERIAL.get(n)      # (variedade)
+
+
+def bens_ditos(d, p=None):      # (variedade)
+    """(variedade) [(nome, quanto)] de uma conta de bens, com o que tem o MESMO nome na tela somado: duas matérias que o olho não separa são um monte só"""
+    out = {}      # (variedade)
+    for b, q in (d or {}).items():      # (variedade)
+        if q: nm = nome_bem(b, p); out[nm] = out.get(nm, 0) + q      # (variedade)
+    return list(out.items())      # (variedade)
 
 
 def bem_do_mundo(E, b):      # (variedade)
     """(variedade) o bem existe NESTE mundo: o bem_conhecido, menos o que só a etapa da variedade trouxe (a corda), no mundo que ainda não a recebeu"""
-    return bem_conhecido(b) and (b != 'corda' or G.vale(E))      # (variedade)
+    return bem_conhecido(b) and (b != 'corda' and not _tmat(M.le_materia(b)[0]) or G.vale(E))      # (variedade)
 
 
 def e_pocao(b): n, c = M.le_materia(b); return n in M.POCOES and c is not None and c <= M.POCAO_ATE       # o bem é uma poção (ou a dose de veneno)?
@@ -2504,6 +2522,7 @@ def mana_max(p, visivel=False):
     if p.get('mana_funda') is not None:                     # (fase 5b) A MANA FUNDA: o preço do grau 5 deixa a máxima à metade até o dia (a virada a tira)
         import tabelas_magia_mundo as W
         mx = int(mx * W.GRAU5['mana'])
+    if (p.get('marca') or {}).get('mat.sem_mana'): mx = 0      # (variedade) o lírio que apagou a Mana de quem o forjou: 30 dias (materiais._abre a põe, a virada da área a tira)
     return mx
 
 
@@ -2976,7 +2995,7 @@ if __name__ == '__main__':
         feridas = ', '.join(f"{f['parte']}{' (grave)' if f['grave'] else ''}, do Dia {f['dia']}" for f in p['feridas']) or 'nenhuma'
         print(f"  corpo: {corpo.diz(p)} · feridas: {feridas} · prata: {p['moedas']} · {em(E, onde(E, a[1]))}")
         if casa: print(f"  ({p['nome']} descansou em casa desde a última vez em cena: é assim que volta a agir)")
-        if p.get('carga'): print('  carga: ' + ', '.join(f'{q:g} de {nome_bem(b)}' for b, q in p['carga'].items()))
+        if p.get('carga'): print('  carga: ' + ', '.join(f'{q:g} de {b}' for b, q in bens_ditos(p['carga'])))      # (variedade)
         usos = dict(arma='na mão', arma2='de reserva', escudo='no braço', veste='no corpo', foco='na mão, para lançar', pescoco='no pescoço')      # as mesmas palavras do ato.uso_diz
         for i, it in E['itens']['itens'].items():
             if it.get('dono') == a[1]: print(f"  {i} {rotulo(it, str(it['dur'][0]) + '/' + str(it['dur'][1]))}" + (f" · em uso, {'na cabeça' if it['uso'] == 'veste' and list(it.get('cobre') or []) == ['cabeça'] else usos.get(it['uso'], it['uso'])}" if it.get('uso') else ' · na guarda'))

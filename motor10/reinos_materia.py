@@ -47,7 +47,7 @@ def _golpeou(S, a, e, w, dano, parte):
     if not d: return
     import luta
     a['linho_bebeu'] = True; n = min(a['pv'] - 1, max(1, round(PV * d * a['pvmax'])))
-    if n > 0: a['pv'] -= n; X.sofreu(S, a, LINHO); luta.diz(S, f"    o linho de {a['nome']} pede a gota dele: {n} de PV")
+    if n > 0: a['pv'] -= n; luta.diz(S, f"    o linho de {a['nome']} pede a gota dele: {n} de PV"); X.sofreu(S, a, LINHO, 'pv', n, dito=True)      # entra na conta que a tela do ato e a MESA dizem
 
 
 def virada(E):

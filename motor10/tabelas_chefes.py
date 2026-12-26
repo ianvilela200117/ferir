@@ -51,6 +51,8 @@ DEIXA = {   # K: [(parte, material, nome à mesa, essência)], inteiro
  'credor':       ([('presa','canino-do-credor','canino do Credor','sangue'), ('sangue','sangue-do-credor','sangue do Credor','sangue'), ('olho','olho-do-credor','olho do Credor','mente')], ('ponta',)),
  'fiandeira':    ([('couro','casca-cega','casca cega','silêncio'), ('tendão','seda-cega','seda cega','silêncio'), ('fole','bolsa-de-fio','bolsa de fio','espinho')], ('impacto','gelo','magia','veneno')),
 }
+VISTO = {'couro': 'pele estranha', 'osso': 'osso estranho', 'presa': 'presa estranha', 'olho': 'olho estranho', 'tendão': 'tendão estranho', 'fole': 'bolsa estranha', 'sangue': 'sangue estranho', 'badalo': 'badalo estranho'}      # como a parte se chama antes de se saber o nome (o sinal vai ao lado)
+TRATO = dict(a=('ceder ao que ela pede, sem pressa', {'custa': {'blocos': .34}, 'da': {'defeito': .5}}), b=('dobrá-la à força, enquanto dura o calor', {'custa': {'blocos': -.34}, 'da': {'defeito': 2}}))      # o jeito de trabalhar a parte de quem tinha nome (a forma da área 1): o que ela pede é a frase da essência
 SINAL_MAT = {   # o que se vê em cada parte antes de saber (contrato, seção 2: `sinal`). O defeito e o trato dela são os da essência; nenhuma é viva nem tem segundo poder
  'couro-ferrado': 'o pelo prende na fivela e não larga', 'moela-de-ferro': 'há pregos inteiros dentro, e estão lisos', 'presa-de-arado': 'terra velha na raiz, que não sai com água',
  'pena-de-ladra': 'cada pena de uma cor, e nenhuma dela', 'garra-de-ladra': 'fecha sozinha sobre o que brilha', 'olho-de-ladra': 'mostra a sala inteira num ponto só',

@@ -265,7 +265,8 @@ def A4():
     fora = sum(not 3 <= n <= 9 for n in un) / len(un); diz('A4 lugares abertos no ano: 4 a 7', all(4 <= len(x) <= 7 for x in res), [len(x) for x in res]); print('      ', res); diz('A4 Épica para cima no ano: 3 a 9 na média, e em 9 de cada 10 anos', 3 <= sum(un) / len(un) <= 9 and fora <= .10, f'média {sum(un) / len(un):.1f}; fora da faixa {fora:.1%}; com Lendária {sum(x > 0 for x in lend) / len(lend):.0%}, com Mítica {sum(x > 0 for x in mit) / len(mit):.0%} dos anos')
     # um ano de `tirar` de verdade, em oito sementes: o comando, o dado, o aviso, o teto e a conta do lugar são os do jogo
     bem = Z._bem; base = aberto(); eu = estado.eu(base); ap(base, *[['pessoa', eu, 'atributos.' + a, 'poe', 90] for a in ('Força', 'Percepção')], ['pessoa', eu, 'maestria.coleta', 'poe', 8]); conta = []; ruim = []; recusou = 0
-    if Z._mod('materiais') is None: Z._bem = lambda E, m: m if ':' in m else 'metal:1'; ap(base, *[['lugar', Z.lid(base, k), 'veios.' + m, 'poe', 3 if CAT(m) < LENDARIA else 1] for k in Z.TIRAM if k not in ('colo', 'vela', 'cratera', 'terceiro') for m in Z.T_[k]['da'] if CAT(m) >= EPICA and m not in (base['lugares'][Z.lid(base, k)].get('veios') or {})])      # sem a área 1 ninguém sabe tirar o que tem nome, e três lugares não têm veio: o veio e o que cai na carga são de mentira
+    if Z._mod('materiais') is None: Z._bem = lambda E, m: m if ':' in m else 'metal:1'
+    ap(base, *[['lugar', Z.lid(base, k), 'veios.' + m, 'poe', 3 if CAT(m) < LENDARIA else 1] for k in Z.TIRAM if k not in ('colo', 'vela', 'cratera', 'terceiro') for m in Z.T_[k]['da'] if CAT(m) >= EPICA and m not in (base['lugares'][Z.lid(base, k)].get('veios') or {})])      # sem a área 1 ninguém sabe tirar o que tem nome, e três lugares não têm veio: o veio e o que cai na carga são de mentira
     b = pickle.dumps(base, 5); 
     try:
         for sem in range(8):
@@ -442,7 +443,7 @@ print('PONTOS', len(F), len(mau), len(F) - len(set(F)))"""
 _AMB = dict(os.environ)
 def _digita(d, *a, cod=None):
     x = subprocess.run([sys.executable, *(['-c', cod] if cod else []), *a], cwd=RAIZ, env={**_AMB, 'MOTOR10_MUNDO': d, 'PYTHONPATH': os.path.join(_TMP.name, 'dado'), 'PYTHONPYCACHEPREFIX': os.path.join(_TMP.name, 'pyc'), 'PYTHONDONTWRITEBYTECODE': ''}, capture_output=True, text=True, timeout=300, preexec_fn=lambda: os.nice(8)); return (x.stdout + (('SAIU ' + x.stderr) if x.returncode else '')).strip()
-MEMORIA = """import sys, os, json
+MEMORIA = """import sys, os, io, json, contextlib
 sys.path.insert(0, os.getcwd()); import estado, ganchos, terras, ato, caca, masmorra, viagem, reinos_leis, porta, noticias, classe, gente
 ganchos.carrega(); L = json.loads(sys.argv[1])
 for i in range(0, len(L), 4):
@@ -450,7 +451,9 @@ for i in range(0, len(L), 4):
     for d, a in L[i:i + 4]:
         p = os.fork(); P.append(p)
         if not p:
-            os.environ['MOTOR10_MUNDO'] = d; E = estado.carrega(); open(d + '/tela', 'w', encoding='utf-8').write(terras.comando(E, estado.eu(E), a)[0]); estado.grava(E); os._exit(0)
+            os.environ['MOTOR10_MUNDO'] = d; E = estado.carrega(); open(d + '/tela', 'w', encoding='utf-8').write(terras.comando(E, estado.eu(E), a)[0])
+            with contextlib.redirect_stdout(io.StringIO()): estado.grava(E)      # (o que as peças e as novidades dizem ao gravar é da tela do comando, e não desta saída)
+            os._exit(0)
     [os.waitpid(p, 0) for p in P]"""      # o mesmo comando pelo módulo importado, como as outras provas o chamam (um filho limpo para cada): o caminho que o do terminal tem de repetir
 def _cadeia(x):
     """uma fila de comandos sobre um save em disco, cada um num processo novo: [(o comando, a tela, a cópia do save de antes, a de depois)]"""

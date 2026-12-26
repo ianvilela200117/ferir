@@ -3,6 +3,36 @@
 Os valores secretos da etapa da variedade, um dict por área, copiados do arquivo SO_O_MESTRE de cada desenho. Nenhum comentário que explique; nenhum texto daqui vai a evento público,
 notícia, livro ou tela sem ter sido descoberto em cena."""
 MATERIAIS = {}
+MATERIAIS.update(VEIOS_ENTRADA={
+ 'brejo_do_ferro': {'ferro-do-brejo': (12, 12), 'estanho-de-corrente': (4, 4), 'amieiro-afogado': (4, 4), 'boca-do-brejo': (2, 3)},
+ 'charneca_dos_sinos': {'ferro-sineiro': (8, 8), 'ferro-de-ceifa': (5, 5), 'carvalho-do-raio': (0, 3)}, 'souto_das_aguas': {'carvalho-do-raio': (1, 3)}, 'devesa_de_pedra_verde': {'cobre-de-raiz': (3, 3)},
+ 'bosque_do_urso': {'cobre-de-raiz': (6, 6), 'carvalho-do-raio': (0, 3), 'avô-da-mata': (3, 3), 'cerne-verde': (1, 1)},
+ 'penhascos_das_aguas': {'chumbo-manso': (8, 8), 'ferro-ouriço': (4, 4), 'aço-da-geada': (5, 5), 'chumbo-doce': (3, 3), 'ferro-da-outra-margem': (5, 5), 'flor-da-geada': (3, 3), 'osso-de-gigante': (3, 3)},
+ 'grutas_do_vento': {'ferro-do-vento': (6, 6), 'cobre-de-brasa': (3, 3), 'ferro-de-amanhã': (2, 6), 'ferro-da-outra-margem': (5, 5)}, 'rossio_de_castro_do_sal': {'barrilheira': (6, 6)},
+ 'penha_das_rosas': {'roseira-da-penha': (2, 2)}, 'toca_do_sal_12': {'prata-de-salina': (6, 6)}, 'ruinas_da_garca_9': {'ferro-de-soleira': (4, 4)}, 'ruinas_da_garca_20': {'vespeiro-azul': (1, 1)},
+ 'ruinas_da_garca_36': {'ouro-dalva': (4, 4)}, 'cripta_dos_vericor_8': {'prata-viúva': (4, 4)}, 'cripta_dos_miraves_6': {'chumbo-mudo': (4, 4)}, 'cripta_dos_miraves_3': {'candeia-de-cova': (2, 2)},
+ 'mina_da_nevoa_13': {'azougue-velho': (5, 5)}, 'ruinas_do_urso_35': {'ferro-cego': (5, 5)}, 'ruinas_do_urso_24': {'cobre-irmão': (4, 4)}, 'covil_dos_sinos_3': {'ouro-dormido': (6, 6)},
+}, RECEITA={
+ 'latão-de-pregoeiro': (('som', 'sal'), 'sal'), 'bronze-tardio': (('som', 'gelo'), 'noite'), 'ferro-gêmeo': (('sangue', 'elo'), 'a-dois'), 'ouro-de-feirante': (('sal', 'podridão'), 'sozinho'),
+ 'amieiro-de-parteira': (('água', 'vida'), 'benta'), 'osso-de-fogueira': (('fogo', 'vento'), 'carvão'), 'ferro-de-penhor': (('espinho', 'sangue'), 'sangue'), 'ferro-semente': (('vida', 'fome'), 'céu'),
+ 'aço-de-neblina': (('fogo', 'gelo'), 'carvão'), 'aço-anzol': (('passagem', 'espinho'), 'sal'), 'couro-de-defunto': (('silêncio', 'podridão'), 'noite'), 'osso-de-responso': (('vento', 'mente'), 'sozinho'),
+ 'estanho-do-dado-guardado': (('sorte', 'tempo'), 'noite'), 'aço-de-trégua': (('vazio', 'elo'), 'a-dois'),
+}, PISTA={
+ 'latão-de-pregoeiro': 'todo sino de pregoeiro é salgado, e ele diz que é contra a ferrugem', 'bronze-tardio': 'em noite de geada, o sino da charneca toca duas vezes para quem puxou uma',
+ 'ferro-gêmeo': 'uma viúva soube do marido antes da carta; a peça era de ferro de campo de batalha', 'ouro-de-feirante': 'a espada "Épica" que entortou na primeira pedra era ferrugem salgada por baixo',
+ 'amieiro-de-parteira': 'a parteira velha molhava a vara na pia do santuário', 'osso-de-fogueira': 'um acampamento queimado em que não sobrou nem o osso da janta',
+ 'ferro-de-penhor': 'o martelo do velho Guiomar aparece em três livros de contas, sempre com sangue no cabo', 'ferro-semente': 'um veio esgotado há cem anos, uma picareta nova ao lado, e o chão regado',
+ 'aço-de-neblina': 'o melhor aprendiz de Borda errou a têmpera, e não contou', 'aço-anzol': 'o arpoador que voltou contando a viagem agarrado ao bicho', 'couro-de-defunto': 'um coveiro que cochilava entre os que se levantam',
+ 'osso-de-responso': 'o frade que acertou três culpados e foi mandado calar', 'estanho-do-dado-guardado': 'todo Ninkel ruim é irmão de um Ninkel perfeito, do mesmo mês',
+ 'aço-de-trégua': 'só se faz com alguém que o odeia segurando o outro cabo',
+}, REGRAS={
+ 'telhado': {'lugar': 'vale_do_corvo', 'sai': 'metal:1', 'poe': {'chumbo-manso:1': 4, 'chumbo-doce:2': 1}}, 'pote': {'tipo': 'cidade', 'sai': 'erva:1', 'poe': {'leite-de-surucucu:1': 1}},
+ 'rejeito': {'mat': 'ouro-de-tolo', 'n': 4, 'lugares': ('castro_branco', 'ribeira_da_nevoa', 'souto_negro')},
+ 'estrela': {'mat': 'ferro-de-estrela', 'n': 4, 'dias': (120, 400), 'longe': 2, 'sinais': ('um curral inteiro não dorme há três noites', 'a runa da porta falhou sem motivo', 'um velho anão mandou cobrir a bigorna antes do anoitecer')},
+ 'geada': {'mat': 'flor-da-geada', 'janela': (638, 91)}, 'andeja': {'mat': 'erva-andeja', 'n': 1}, 'queimada': {'mat': 'pinho-da-queimada', 'dias': (60, 364), 'n': (1, 3)},
+ 'liga_rival': {'ligas': ('osso-de-fogueira', 'ferro-semente'), 'mao': 6}, 'liga_nunca': ('aço-de-trégua',), 'tregua_rancor': 30, 'mente': {'cobica': 2},
+})
+MATERIAIS.setdefault('SEGUNDA', {'ferro-do-brejo': 'fome', 'prata-de-salina': 'silêncio', 'chumbo-doce': 'tempo', 'ouro-dalva': 'sangue', 'bronze-da-maré': 'água', 'seda-surda': 'elo', 'pele-do-lobisomem': 'mente', 'osso-de-gigante': 'terra', 'pinho-da-queimada': 'vida'})
 EFEITOS = dict(
     fora=('pesa', 'abre'),
     nomes={'i0639': ('A Acha da Promessa', 'poupa'), 'i0644': ('O Arnês do Juramento', 'hospeda'), 'i0645': ('O Bordão da Viúva', 'guarda_luto'), 'i0646': ('O Escudo do Rei Velho', 'herda')},

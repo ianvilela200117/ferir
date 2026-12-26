@@ -53,12 +53,13 @@ def responde(E, xid, letra):
     if letra not in x['opcoes']: sys.exit(f'o pedido {xid} não tem a opção "{letra}" (tem: {", ".join(x["opcoes"])})')
     if __import__('porta').dela(E, xid):                   # (a equipe, porta) o pedido do fio e o de quem bate à porta
         out = __import__('porta').responde(E, xid, letra); quita(E); return out
+    if (nao := __import__('materiais_mundo').carta_recusa(E, x, letra)): sys.exit(f'{nao.rstrip(".")}. A carta continua de pé até o Dia {x["prazo"]}. Nada mudou.')      # (variedade)
     import io, contextlib
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
     except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {e}')
     d = next((f[4] for f in x['efeitos'].get(letra) or [] if isinstance(f, list) and f[2:4] == ['marca.duelo_marcado', 'poe'] and isinstance(f[4], dict)), None)      # (o jogador de magia) o duelo aceito dizia só "Feito", sem a ordem nem o prazo
-    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito." + (f" O duelo está marcado: `python3 ato.py duelo {d['com']}`, {estado.em(E, d['lugar'])}, até o Dia {d['ate']}." if d else '')
+    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito." + __import__('materiais_mundo').carta_deu(E, x, letra) + (f" O duelo está marcado: `python3 ato.py duelo {d['com']}`, {estado.em(E, d['lugar'])}, até o Dia {d['ate']}." if d else '')      # (variedade) a prata da carta
 
 
 def quita(E):
@@ -85,7 +86,7 @@ def vence(E, xid, forcado=False):
     """o prazo venceu (ou a caixa encheu): vale o que o jogador já tinha respondido (dita), e sem isso o padrão. Se a opção não cabe mais (faltou a prata, a coisa), vale só o custo do padrão na opinião."""
     x = E['mundo']['caixa'][xid]; letra = dita(E, xid)
     if __import__('porta').dela(E, xid): __import__('porta').vence(E, xid, 'a caixa encheu' if forcado else 'o prazo venceu', letra); return      # (a equipe, porta)
-    if letra:
+    if letra and not __import__('materiais_mundo').carta_recusa(E, x, letra):      # (variedade) a carta da matéria que ele já não tem
         try: _aplica_opcao(E, xid, letra, porque='o jogador já tinha respondido'); return
         except SystemExit: pass
     try: _aplica_opcao(E, xid, x['padrao'], porque='a caixa encheu: o mais velho vence' if forcado else 'o prazo venceu: vale o padrão')
@@ -158,6 +159,7 @@ def _por_vencer(E):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('caixa'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]

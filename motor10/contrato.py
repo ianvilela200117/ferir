@@ -219,6 +219,7 @@ def coletor(E, eu, k, bem, ermo=None, so_conta=False):
     o = da_oficina(E, k)
     if vivo(E, k, eu) and 'oficina' not in vivo(E, k, eu): sys.exit(f"{q['nome']} já está a seu soldo: a semana da oficina começa quando esse contrato acabar")
     nome, cat = M.le_materia(bem)
+    if G.vale(E) and __import__('materiais').reg(bem): sys.exit(f"{q['nome']} não colhe {estado.nome_bem(bem)}: matéria de nome só se tira com quem viu o sinal dela")      # (variedade)
     if nome not in K.COLETA or cat is None or cat > M.MATERIA_ATE: sys.exit(f'não se coleta "{bem}" (coleta-se: {", ".join(x + ":0" for x in K.COLETA)}; o número é a categoria, de 0 a {M.MATERIA_ATE})')
     dao = [e for e in caca.ermos(E, lid) if bem in caca.coleta_teto(E, e)]
     if ermo and ermo not in dao or not dao: sys.exit(f"{'esse ermo' if ermo else 'nenhum ermo vizinho'} {estado.de(E, lid)} não dá {estado.nome_bem(bem)}")
@@ -530,6 +531,7 @@ def comando(E, eu, pos, op):
     return contrata(E, eu, pos[1], op.get('dias', 1), op.get('jeito'), 'conta' in pos[2:])
 
 
+@G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x and ' ' not in x.split('=', 1)[0]); pos = [x for x in a if not ('=' in x and ' ' not in x.split('=', 1)[0])]
@@ -542,5 +544,6 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     main()

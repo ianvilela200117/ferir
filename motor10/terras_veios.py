@@ -223,9 +223,9 @@ def _corre(E, lid, mat, d):
 def _alvo_veio(E, pid, t):
     """'LUGAR@MATÉRIA' ou só o lugar, entre as disputas que ele pode ver: (lid, mat, d)"""
     t = (t or '').strip(); L = [(k.split('|')[0], k.split('|')[1], d) for k, d in _todos(E, 'disputa')]; a, _, b = t.partition('@')
-    L = [x for x in L if (conhece(E, pid, x[0], x[1]) or x[2]['grau'] >= 2) and (not t or a in (x[0], E['lugares'][x[0]]['nome']) and (not b or b == x[1] or b == '?' and _nome_mat(E, pid, x[0], x[1]) == '?'))]
+    L = [x for x in L if (conhece(E, pid, x[0], x[1]) or x[2]['grau'] >= 2) and (not t or a in (x[0], E['lugares'][x[0]]['nome']) and (not b or b == x[1] or b == _ch_mat(E, pid, x[0], x[1]) or b == '?' and _nome_mat(E, pid, x[0], x[1]) == '?'))]
     if not L: _nao('ninguém disputa veio nenhum, que você saiba' + (f' {_em(E, a)}' + (f' ({_nome_mat(E, pid, a, b)})' if b else '') if a in E['lugares'] else f' em "{t}"' if t else ''))
-    if len(L) > 1: _nao('de qual deles? ' + ' · '.join(f"{E['lugares'][x[0]]['nome']}, {(n := _nome_mat(E, pid, x[0], x[1]))} (`{x[0]}@{'?' if n == '?' else x[1]}`)" for x in L))
+    if len(L) > 1: _nao('de qual deles? ' + ' · '.join(f"{E['lugares'][x[0]]['nome']}, {(n := _nome_mat(E, pid, x[0], x[1]))} (`{x[0]}@{n.replace(' ', '-')}`)" for x in L))
     return L[0]
 
 
@@ -233,7 +233,8 @@ def _nome_mat(E, pid, lid, mat):
     """o nome da matéria só para quem já escreveu a página dela (ou a do veio); antes, o que se vê"""
     import caderno
     if not (conhece(E, pid, lid, mat) or caderno.sabe(_p(E, pid), 'mat/' + mat)): return '?'
-    return _materia(mat).get('nome') or mat.replace('-', ' ')
+    return Z.nome_mat(E, pid, mat).replace('-', ' ')      # viu o veio: o que se vê; o nome, só quem o sabe
+def _ch_mat(E, pid, lid, mat): return _nome_mat(E, pid, lid, mat).replace(' ', '-')      # como se digita: nunca o nome que ele não sabe
 
 
 def _disputa_diz(E, pid, lid, mat, d):
@@ -330,7 +331,7 @@ def _ataca(E, pid, lid, mat, d):
     with open(base + '_cenario.json', 'w', encoding='utf-8') as f: json.dump(dict(inicio='longe', lugar={}, tempo=['escuro'] if escuro else [], luz=not escuro, A=[dict(id=pid, controla=True)] + [dict(id=c) for c in com], B=guarda_do_acampamento(E, lid, mat, d)), f, ensure_ascii=False, indent=1)
     quadro = ato.luta_nova(E, base + '_cenario.json', base + '_luta.json')
     _ap(E, _disp_ef(lid, mat, dict(d, luta=estado.arq_guarda(base + '_luta.json'))), f'{_nm(E, pid)} ataca a paliçada', tipo='luta', onde=lid, quem=[pid] + com)
-    return f'{quadro}\nAs ordens são as de toda luta (`ato.py`). Acabada: `terras.py disputa {lid}@{mat} acerta`.'
+    return f'{quadro}\nAs ordens são as de toda luta (`ato.py`). Acabada: `terras.py disputa {lid}@{_ch_mat(E, pid, lid, mat)} acerta`.'
 
 
 def _acerta(E, pid, lid, mat, d):

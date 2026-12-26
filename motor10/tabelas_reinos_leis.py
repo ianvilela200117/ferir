@@ -139,7 +139,7 @@ FURADA = dict(sal=3, prensa=4, semana=12, derrete=.10)
 ROTAS = [('foz_da_penha', 'barra_grande', 4), ('barra_grande', 'sal_branco', 2), ('barra_grande', 'cordame', 3), ('barra_grande', 'lanterna', 5), ('cordame', 'porto_manco', 2), ('porto_manco', 'lanterna', 4), ('foz_da_penha', 'barra_branca', 6)]
 BARCO = dict(blocos=(1, 4), por=2)                # 1 furada a cada 2 blocos; ou 1 bloco pesado por dia de mar
 FEIRA = dict(onde=('lanterna', 'foz_da_penha'), blocos=(4, 5), saquinho=4, caixote=40, parte=.60, minha=.20, reconhece=60,
-             saco=[('incomum', 45), ('rara', 10), ('areia', 30), ('encrenca', 15)], caixa=[('peca', 25), ('epica', 10), ('rara', 25), ('areia', 25), ('encrenca', 15)], n=dict(incomum=2, rara=1, rara_caixa=2, epica=1))
+             saco=[('incomum', 39), ('rara', 10), ('areia', 36), ('encrenca', 15)], caixa=[('peca', 25), ('epica', 10), ('rara', 25), ('areia', 25), ('encrenca', 15)], n=dict(incomum=2, rara=1, rara_caixa=2, epica=1))
 SENTIDO = ('pesar', 'cheirar', 'bater')
 SENTIDO_DIZ = {'pesar': 'na mão', 'cheirar': 'no nariz', 'bater': 'na unha'}
 SINO = dict(metal=('metal:1', 4), blocos=9, oficina=2, furadas=20)

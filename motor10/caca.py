@@ -127,7 +127,7 @@ def merenda(E, com, L, forcada=False):
         if not q or (q.get('jogador') and not forcada) or q['estado'] != 'vivo': continue
         while E['gente'][c]['corpo']['fome'] >= M.LIMIARES['fome'][0] and (E['gente'][c].get('carga') or {}).get('comida', 0) >= 1:
             import magia_mundo; rc, gasta = magia_mundo.racao(E, c)      # (a etapa do Dia 310) a comida conservada não se gasta nesta refeição
-            estado.aplica(E, 'comer', ([['pessoa', c, 'carga.comida', 'soma', -rc]] if rc else gasta) + [['pessoa', c, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, c), quem=[c], texto=f"{q['nome']} come da própria carga"); n += 1
+            estado.aplica(E, 'comer', ([['pessoa', c, 'carga.comida', 'soma', -rc]] if rc else []) + gasta + [['pessoa', c, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, c), quem=[c], texto=f"{q['nome']} come da própria carga"); n += 1      # (variedade) gasta vai também com a refeição cheia
         if n:
             q = E['gente'][c]; sobra = (q.get('carga') or {}).get('comida', 0)
             L.append(f"{q['nome']} come da própria carga ({estado.tantos(n, 'refeição', 'refeições')}; fome {q['corpo']['fome']}; {_s(sobra, 'resta', 'restam')} {sobra:g} de comida).")
@@ -174,11 +174,11 @@ def rastro_contra(E, lid, alvo=None):
     return T.cd(K.RASTRO_BASE) + round(K.RASTRO_FALTA * falta(sum(B.values()), sum(Tt.values())))
 
 
-def acaso(E, lid):
+def acaso(E, lid, pid=None):      # (variedade) pid: de quem é o bloco (None: a conta do Mestre)
     """a chance, por bloco, de aparecer o que não se procurava: a soma de contagem × ousadia, dividida pela tabela"""
     c = sum(q * K.indole(e)[0] for e, q in bichos_de(E, lid).items()) / K.ACASO_CADA
     b = E['mundo'].get('oculto', {}).get(f'barulho/{lid}') if G.vale(E) else None      # (variedade) o barulho de agora ou do bloco passado chama
-    return min(K.ACASO_MAX, c * 2 if b is not None and 0 <= estado.agora(E) - b <= 1 else c)
+    return min(K.ACASO_MAX, G.passa('ermo.acaso', min(K.ACASO_MAX, c * 2 if b is not None and 0 <= estado.agora(E) - b <= 1 else c), E, pid, lid))      # (variedade)
 
 
 def coleta_base(cat): return T.degrau_cd(K.COLETA_PESO, cat) if T.PESO_NOVO else K.COLETA_BASE + K.COLETA_CAT * cat      # o número da categoria, com a matéria no teto
@@ -363,11 +363,12 @@ def pelo_nome(E, pid, quer, ps):
     return bem + ([er] if er else [' '.join(ws[n:])] if ws[n:] else [])
 
 
-def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=False, recanto=None, preparo=''):      # (variedade) recanto, preparo
+def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=False, recanto=None, preparo='', veio=None):      # (variedade) recanto, preparo; veio: a matéria de nome (materiais_mundo.abre_veio), já conferida
     p = _vivo(E, pid); aqui = p['lugar']
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: não abre outra")
     if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)})." + (' Feche-a antes: `caca.py volta`' if saida(p).get('fase') == 'procura' else ''))      # (a equipe, acertos) com o bicho à frente, o `volta` se recusa: a frase de antes já diz o que cabe
     if estado.fora(E, pid): estado.presente(E, pid, 'sair para o ermo')      # (a equipe, acertos) na descida ou na estrada: a frase, e não o registro cru do evento recusado
+    if quer == 'coleta' and not veio and G.vale(E) and __import__('materiais').reg(alvo or ''): sys.exit(f"{p['nome']} não viu {_bem(alvo) if __import__('materiais').sabe_que_ha(E, p, alvo.partition(':')[0]) else 'isso'} por ali: o que tem nome só se tira de onde o sinal apareceu (`materiais.py aqui` diz o que ele já viu)")      # (variedade) a recusa fala dela só pela cara
     viz = ermos(E, aqui)
     if ermo is None and len(viz) > 1 and alvo:              # (a equipe, a estrada) de dois ermos vizinhos, só um tem erva: a saída é a ele, sem perguntar
         serve = [x for x in viz if ((E['lugares'][x].get('teto') or {}).get(_especie(alvo)) if quer == 'caça' else alvo in coleta_teto(E, x))]
@@ -386,7 +387,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
         if alvo is not None: alvo = _especie(alvo)
         if not tem_caca(E, ermo): sys.exit(f"{_cap(l['nome'])} não {'têm' if l['nome'].startswith(('as ', 'os ')) else 'tem'} caça")
         if alvo is not None: aviso = _nao_vive(E, ermo, alvo)
-    else:
+    elif not veio:      # (variedade)
         nome, cat = M.le_materia(alvo or '')
         if nome not in K.COLETA or cat is None or cat > M.MATERIA_ATE: sys.exit(f'não se coleta "{alvo}" (coleta-se: {", ".join(n + ":0" for n in K.COLETA)}; o número é a categoria, de 0 a {M.MATERIA_ATE})')
         if alvo not in coleta_teto(E, ermo): sys.exit(f"{_cap(l['nome'])} não {'dão' if l['nome'].startswith(('as ', 'os ')) else 'dá'} {_bem(alvo)}" + (f" ({'dão' if l['nome'].startswith(('as ', 'os ')) else 'dá'}: {', '.join(_bem(b) for b in coleta_teto(E, ermo))})" if coleta_teto(E, ermo) else ''))
@@ -400,7 +401,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
                      + f"); a mão de {t['nome']} é de {T.MAESTRIAS.get(mao(t, 'coleta'), mao(t, 'coleta'))}" + ('' if tira else ". Quem tem mão tira por você: contrata-se (`contrato.py ver`), e vai com `tira=ID`"))
     try: n = K.PROCURA if blocos is None else int(blocos)
     except ValueError: n = 0
-    teto = K.PROCURA_MAX if quer == 'caça' else K.COLETA_MAX
+    teto = K.PROCURA_MAX if quer == 'caça' else 8 if veio else K.COLETA_MAX      # (variedade)
     if not 1 <= n <= teto: sys.exit(f'os blocos de {"procura" if quer == "caça" else "coleta"} de uma saída vão de 1 a {teto} (veio "{blocos}"). Um bloco são 4 horas.')
     com = list(dict.fromkeys(com))
     for c in com:
@@ -410,12 +411,14 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     estado.sem_luta(E)
     for c in [pid] + com: estado.em_cena(E, c)                 # quem não é o personagem volta à cena: ANTES de mais nada, o tempo que passou em casa (comeu, dormiu, sarou)
     p = E['gente'][pid]; cansados = [x for x in (nao_inteiro(E, c) for c in com) if x]
-    ida = longe(E, ermo); o_que = _o_que(alvo) if quer == 'caça' else _bem(alvo)
+    ida = longe(E, ermo); o_que = _o_que(alvo) if quer == 'caça' else _bem(alvo) if not veio else estado.nome_bem(alvo, p)      # (variedade) pelo nome que ele conhece
     s = dict(ermo=ermo, casa=aqui, quer=quer, alvo=alvo, restam=n, com=com, dia=E['relogio']['dia'], desde=estado.agora(E), fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None)
     if tira: s['tira'] = tira
     if tr: s.update({k: x for k, x in (('recanto', tr['k'] if recanto else None), ('preparo', preparo)) if x})      # (variedade)
+    if veio: s['veio'] = veio      # (variedade)
     import unica_oficio; s, un_ef, un_mais, un_L = unica_oficio.ermo(E, pid, s, un, devagar); ida += un_mais      # (a etapa 310, a parte 10) as únicas ditas ao sair: o preço vai no evento da saída
     n0 = ida - un_mais; ida = __import__('catalogo').abre_picada(E, pid, ermo, n0, com, s, un_ef, un_L) + un_mais; un_mais = ida - (n0 - s.get('picada', 0))      # (a equipe, catálogo) a Picada
+    n1 = G.passa('ermo.ida', ida, E, pid, ermo); un_mais += n1 - ida; ida = n1      # (variedade) quem anda menos na ida, e não na volta
     txt = f"{p['nome']} sai para {'caçar' if quer == 'caça' else 'tirar'} {o_que} {_em(E, ermo)}" + (f", com {_e(E['gente'][c]['nome'] for c in com)}" if com else '') + (f" (quem tira é {E['gente'][tira]['nome']})" if tira else '')
     estado.aplica(E, EVENTO[quer], [['pessoa', pid, 'marca.caca', 'poe', s]] + [['pessoa', c, 'marca.caca', 'poe', dict(de=pid, ermo=ermo)] for c in com] + un_ef, onde=ermo, quem=[pid] + com, texto=txt)
     antes = corpo.faixas(E['gente'][pid])
@@ -486,7 +489,7 @@ def _anda(E, pid, L):
         p = E['gente'][pid]; s = saida(p)
         if p['estado'] != 'vivo': return _morreu(E, pid, L)
         if s['restam'] <= 0: return volta(E, pid, L)
-        R = (_bloco_caca if s['quer'] == 'caça' else _bloco_coleta)(E, pid, L)
+        R = (_bloco_caca if s['quer'] == 'caça' else __import__('materiais_mundo').bloco_veio if s.get('veio') else _bloco_coleta)(E, pid, L)      # (variedade)
         if R: return R
         if s.get('devagar') and E['gente'][pid]['estado'] == 'vivo' and saida(E['gente'][pid]): return _pausa(E, pid, 'mais um bloco passou', L)
 
@@ -511,7 +514,7 @@ def _bloco_caca(E, pid, L):
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas do ermo
-    ce = unica_oficio.certo(E, pid, alvo, ermo, escuro, L)
+    ce = unica_oficio.certo(E, pid, alvo, ermo, escuro, L) or G.primeiro('ermo.certo', E, pid, ermo, escuro)      # (variedade)
     if ce and not _depois_do_bloco(E, pid, ermo, L): return None      # (variedade)
     if ce: return _encontro(E, pid, ce, L + ([f'O corpo: {pq}.'] if pq else []))      # (Não Há Toca) o encontro que já estava escolhido ao sair: não se rola o rastro
     fr = __import__('catalogo').faro(E, p, escuro, alvo=alvo, ermo=ermo)      # (a equipe, catálogo) o Faro de Trilha
@@ -531,7 +534,7 @@ def _bloco_caca(E, pid, L):
             else: L.append('O rastro é velho: não há nada no fim dele.')
     else:
         rs = estado.sorte(E, f'caca|{pid}|acaso')
-        if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo)):
+        if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo, pid), ermo)):      # (variedade) pid
             esp = _sorteia(unica_oficio.quem_vem(E, pid, {e: q * K.indole(e)[0] for e, q in B.items()}), rs)
             if esp: enc = dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro)
         if not enc: L.append('Nenhum rastro neste bloco.')
@@ -643,7 +646,7 @@ def _bloco_coleta(E, pid, L):
     if not _depois_do_bloco(E, pid, ermo, L): return None      # (variedade)
     if unica_oficio.depois_do_bloco(E, pid, L): return dict(fase='encontro', encontro=dict(saida(E['gente'][pid])['encontro']), texto='\n'.join(L))
     rs = estado.sorte(E, f'caca|{pid}|acaso'); B = bichos_de(E, ermo)
-    if rs.random() < coleta_fx.acaso(b, __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo))):
+    if rs.random() < coleta_fx.acaso(b, __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo, pid), ermo))):      # (variedade) pid
         esp = _sorteia(unica_oficio.quem_vem(E, pid, {e: n * K.indole(e)[0] for e, n in B.items()}), rs)
         if esp: return _encontro(E, pid, dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro), L + ([f'O corpo: {pq}.'] if pq else []))
     if q > 0 and s['restam'] > 0 and int(coleta_de(E, ermo).get(bem, 0)) <= 0: return _pausa(E, pid, f"não há mais {_bem(bem)} aqui" + (f' ({pq})' if pq else ''), L)      # (o jogador de ofício) saiu a última: os blocos que sobram não se gastam no vazio sem ele querer
@@ -706,7 +709,7 @@ def _encontro(E, pid, enc, L):
         ind = K.indole(enc['especie'])[1]
         enc['investe'] = estado.sorte(E, f"caca|{pid}|investe|{s0['restam']}|{s0['lutas']}").random() < ind
         enc['persegue'] = estado.sorte(E, f"caca|{pid}|persegue|{s0['restam']}|{s0['lutas']}").random() < min(1.0, ind + K.INVESTE_FUGA)
-    enc = unica_oficio.investe(E, pid, enc, s0['ermo']); s = dict(s0, fase='encontro', encontro=enc, parou=None, **unica_oficio.pegada(E, pid, s0, enc))
+    enc = G.passa('ermo.encontro', unica_oficio.investe(E, pid, enc, s0['ermo']), E, pid, L); s = dict(s0, fase='encontro', encontro=enc, parou=None, **unica_oficio.pegada(E, pid, s0, enc))      # (variedade) ermo.encontro
     _marca(E, pid, s, (f"{E['gente'][pid]['nome']} acha a toca {_em(E, s['ermo'])}" if enc.get('toca') else f"{_s(enc['n'], 'aparece', 'aparecem')} {_nome(enc['especie'], enc['n'])} {_em(E, s['ermo'])}") + (_s(enc['n'], ' (viu o caçador)', ' (viram o caçador)') if enc['viu'] == 'bicho' else ''))
     return dict(fase='encontro', encontro=dict(enc), texto='\n'.join(L + _le_encontro(E, pid, enc, s['restam'])))
 
@@ -848,7 +851,7 @@ def acerta(E, pid):
     corpos = [f for f in bs if f['estado'] == 'morto' or (campo and f['estado'] == 'caido') or (rendidos and f['estado'] == 'rendido')][:saem]      # (variedade) as partes nascem ANTES dos núcleos (os ids deles se contam de trás para a frente, no fim)
     mais = bichos.despojo_mais(E, [dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome'], dado=dado[i]) for i, f in enumerate(corpos)], ficaram, ermo, 'caça'); ef[:0] = mais; mais_L = bichos.despojo_diz(E, mais)      # (variedade)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
-    mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
+    mat = sorted(k for k in bens if M.le_materia(k)[1] is not None and not estado._tmat(M.le_materia(k)[0]))      # (variedade) a matéria de nome não entra na Sorte
     if leva and mat and atributos.achado(E, leva, f"despojo|{ermo}|{s['lutas']}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {E['gente'][leva]['nome']}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
     import unica_oficio; b0 = bens; bens = unica_oficio.carcaca(E, leva, esp, bens, s) if leva else bens      # (a etapa 310, a parte 10) as únicas
     if leva:
@@ -935,11 +938,14 @@ def sangue(E, pid):
     return dict(fase='procura', texto='\n'.join(L))
 
 
+HA_BICHO = 'há um bicho à sua frente: `caca.py atacar`, `caca.py deixar` ou `caca.py fugir`'      # (variedade)
+
+
 def segue(E, pid):
     """segue a procura (ou a coleta) com os blocos que restam (depois de uma luta ganha, ou de o corpo ter pedido). Sem blocos, volta."""
     p, s = _minha(E, pid)
     if s['fase'] == 'luta': R = acerta(E, pid); return R if R['fase'] != 'procura' else _anda(E, pid, [R['texto'].rsplit('\n', 1)[0]])
-    if s['fase'] == 'encontro': sys.exit('há um bicho à sua frente: `caca.py atacar`, `caca.py deixar` ou `caca.py fugir`')
+    if s['fase'] == 'encontro': sys.exit(HA_BICHO)      # (variedade) a mesma frase para quem tira a matéria de nome
     return _anda(E, pid, [])
 
 
@@ -956,6 +962,7 @@ def volta(E, pid, L=None, arrasta=False):
     if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)      # (variedade)
     if ts.get('fica'): return dict(fase='procura', texto='\n'.join(L))      # (variedade)
     p = E['gente'][pid]; s = saida(p) or s      # (variedade) quem ficou lá dentro não volta com ele
+    s = __import__('materiais_mundo').como_era(s)      # (variedade) o veio no meio da caçada: a volta é a da caçada
     n = longe(E, s['ermo']) + ts.get('mais', 0) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
     n = max(1, n - (s.get('picada') or 0))                  # (a equipe, catálogo) a Picada aberta na ida
     ato.passa(E, pid, n, EVENTO[s['quer']], esforco=K.ESFORCO['volta'], para=False, texto=f"{p['nome']} volta do ermo" + (' arrastando-se' if arrasta else ''), com=s['com'], uso='estrada',
@@ -1004,7 +1011,7 @@ def _agora(E, pid):
     p = E['gente'][pid]; s = saida(p)
     if vai_com(p): return f"foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))} {_em(E, estado.fora(E, pid) or p['lugar'])}: quem decide é quem comanda"
     if not s: return 'sem saída aberta'
-    o_que = _o_que(s['alvo']) if s['quer'] == 'caça' else _bem(s['alvo'])
+    o_que = _o_que(s['alvo']) if s['quer'] == 'caça' else _bem(s['alvo']) if not s.get('veio') else estado.nome_bem(s['alvo'], E['gente'][pid])      # (variedade)
     base = f"{'caçando' if s['quer'] == 'caça' else 'tirando'} {o_que} {_em(E, s['ermo'])}{' (quem tira é ' + E['gente'][s['tira']]['nome'] + ')' if s.get('tira') in E['gente'] else ''} desde o Dia {s['dia']}; {_s(s['restam'], 'resta', 'restam') + ' ' + _bl(s['restam']) if s['restam'] > 0 else 'não resta bloco'}"
     if s['fase'] == 'encontro': return base + f"; À FRENTE: {_nome(s['encontro']['especie'], s['encontro']['n'])}: `caca.py atacar`, `deixar` ou `fugir` (a ameaça e o que a posição dá: `caca.py ver`)"
     if s['fase'] == 'luta': return base + f"; EM LUTA com {_nome(s['encontro']['especie'], s['encontro']['n'])}: `caca.py luta \"{p['nome']}: atacar\"`"
@@ -1080,7 +1087,7 @@ def ver(E, pid, mesa=False):
     for lid in viz:
         l = E['lugares'][lid]; bi, ma = _sabe(E, lid, p, pid); n = longe(E, lid)
         L.append(f"**{l['nome']}**" + (f" ({l['habitat']}, {K.PERIGOS[l['perigo'] - 1]})" if l.get('habitat') in K.HABITATS and l.get('perigo') in (1, 2, 3) else '') + f", a {_bl(n)}{__import__('catalogo').picada_diz(E, pid, lid, n)} [`{lid}`]"
-                 + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
+                 + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else '') + (f' · você viu: {vv}' if (vv := __import__('materiais_mundo').visto_no_ermo(E, pid, lid, 2 if mesa else None)) else ''))      # (variedade) o veio que ele já viu
     tr = p.get('treino') or {}
     if mesa and __import__('explica').sabe(E, pid, 'coleta'): return L + [f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))}, coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} (a conta do rastro e da coleta: `caca.py ver`) · `caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` · `caca.py coletar BEM [ERMO] [blocos=N]`"]
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
@@ -1146,6 +1153,7 @@ def retomar(E):
 
 
 # ---------- a linha de comando ----------
+@G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a: print(__doc__); return
@@ -1168,8 +1176,9 @@ def main(a=None):
     com = [c for c in op.get('com', '').split(',') if c]; UO.DITO.clear(); UO.DITO.update(op); UO.ato_abre(E, pid)
     if un_ord: R = UO.ordem(E, pid, 'caca', pos, op); R = R if isinstance(R, dict) else dict(texto=R)
     elif pos[0] in ('sair', 'coletar'):
-        un, ps, dev = UO.ditas_ermo(E, pid, 'caça' if pos[0] == 'sair' else 'coleta', pos[1:]); ps = pelo_nome(E, pid, pos[0], ps)
-        if pos[0] == 'sair': R = sair(E, pid, ps[0] if ps else None, alvo=op.get('alvo'), blocos=op.get('blocos'), com=com, un=un, devagar=dev, recanto=op.get('recanto'), preparo=op.get('preparo', '').replace(',', ''))      # (variedade)
+        un, ps, dev = UO.ditas_ermo(E, pid, 'caça' if pos[0] == 'sair' else 'coleta', pos[1:]); v = __import__('materiais_mundo').pede_veio(E, pid, ps, op) if pos[0] == 'coletar' and G.vale(E) else None; ps = ps if v else pelo_nome(E, pid, pos[0], ps)      # (variedade)
+        if v: R = __import__('materiais_mundo').abre_veio(E, pid, *v, com=com, blocos=op.get('blocos'), op=op)      # (variedade) a matéria de nome que ele já viu
+        elif pos[0] == 'sair': R = sair(E, pid, ps[0] if ps else None, alvo=op.get('alvo'), blocos=op.get('blocos'), com=com, un=un, devagar=dev, recanto=op.get('recanto'), preparo=op.get('preparo', '').replace(',', ''))      # (variedade)
         else: R = coletar(E, pid, ps[0], ps[1] if len(ps) > 1 else None, blocos=op.get('blocos'), com=com, tira=op.get('tira'), un=un, devagar=dev, recanto=op.get('recanto'), preparo=op.get('preparo', '').replace(',', '')) if ps else sys.exit('diga o que tirar (metal:0, madeira:0, erva:0)')
     elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), vantagens=[v for v in op.get('vantagem', '').split(',') if v])
     elif pos[0] == 'luta': R = luta_roda(E, pid, pos[1:])
@@ -1186,6 +1195,7 @@ def main(a=None):
 
 
 if __name__ == '__main__':
+    __import__('ganchos').tela_inteira()      # (variedade)
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     if __import__('unica_gente').comando('caca'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

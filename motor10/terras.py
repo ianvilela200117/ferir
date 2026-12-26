@@ -707,13 +707,24 @@ def _bem(E, nome):
     import estado
     if ':' in nome: return nome
     b = f'{nome}:{_cat(nome)}'; return b if estado.bem_do_mundo(E, b) else None
+def _marca_ef(E, pid, nome, n):
+    """o que a área das matérias anota de cada unidade que chega à mão: o dia em que saiu do chão (o que apodrece conta daí) e quem já cobiça"""
+    M = _mod('materiais_mundo')
+    if not M or ':' in nome or nome not in M.TM.MATERIAL: return []
+    return [['mundo', 'oculto', f'cru/{pid}.{nome}', 'poe', [list(x) for x in (M._r(E, f'cru/{pid}') or {}).get(nome, [])] + [[_dia(E), n]]]] + M.cobica_ef(E, pid, nome, n)
+def nao_tira(E, l, nome):
+    """(materiais_mundo.pode_tirar) a coisa que só sai de dentro do lugar com regra, ou a do ano que já saiu: a recusa, ou None"""
+    if not vale(E): return None
+    if (l, nome) in segredo('RECANTO_DE'): return 'não se acha andando ali por cima: só lá de dentro'
+    return ano_diz(x) if nome in TT.CAT_DA and (x := ano_cheio(E, nome)) is not None else None
+def tirou_ef(E, nome): return ano_ef(E, nome) if vale(E) and nome in TT.CAT_DA else []
 def _tira_ef(E, pid, l, nome, n=1, veio=True):
     """(os efeitos de tirar `n` da matéria de nome deste lugar, a frase). Sem veio ou sem quem saiba tirar, nada sai"""
     import estado
     b = _bem(E, nome); V = (E['lugares'].get(l) or {}).get('veios') or {}
     if veio and ':' not in nome and V.get(nome, 0) < n: return [], 'Não há mais.'
     if not b: return [], 'Está ali, e ele não sabe tirar: ninguém lhe ensinou ainda o que aquilo é.'
-    return ([['lugar', l, 'veios.' + nome, 'soma', -n]] if veio and ':' not in nome else []) + [['pessoa', pid, 'carga.' + b, 'soma', n]] + ano_ef(E, nome), f"Fica com {n} de {estado.nome_bem(b, _p(E, pid))}."
+    return ([['lugar', l, 'veios.' + nome, 'soma', -n]] if veio and ':' not in nome else []) + [['pessoa', pid, 'carga.' + b, 'soma', n]] + _marca_ef(E, pid, nome, n) + ano_ef(E, nome), f"Fica com {n} de {estado.nome_bem(b, _p(E, pid))}."
 
 
 def _morto_ef(E, k, q, l):
@@ -1169,13 +1180,31 @@ def _bloco_la(E, pid, n, texto, fazendo=None, esforco='leve'):
     return L
 
 
+def nome_mat(E, pid, m):
+    """como esta pessoa chama a matéria: o nome, se já o sabe; senão o que se vê"""
+    import estado, itens, tabelas as TB_
+    b = _bem(E, m)
+    if not b: return m
+    n = estado.nome_bem(b, _p(E, pid)).split(' (')[0]; a, _, z = n.rpartition(' '); return a if a and z in (*TB_.CATS, *itens.FEM) else n      # sem a categoria, que ali não se pesa
+def _a_mao(E, pid, t):
+    """o que se tira por aqui: o que o lugar dá, e o que ele já viu ali"""
+    l = t['lid']; V = (E['lugares'].get(l) or {}).get('veios') or {}; da = T_[t['k']]['da']; c = getattr(parte('veios'), 'conhece', None)
+    return [y for y in dict.fromkeys([*V, *da]) if y in da or c and c(E, pid, l, y)]
+def _qual(E, pid, t, x):
+    """a matéria que as palavras dizem, pelo nome que ele conhece ou pelo que se vê"""
+    L = _a_mao(E, pid, t); M = _mod('materiais_mundo')
+    if not x: return None
+    return next((y for y in L if _raso(y) == _raso(x)), None) or (M._acha_nome(E, _p(E, pid), x, [y for y in L if y in M.TM.MATERIAL]) if M else None)
+
+
 def tirar(E, pid, t, x):
     """um bloco tirando o que o lugar dá: o número da categoria, e a conta do lugar anda (enquanto a área 1 não traz o ofício dela, é por aqui)"""
     import estado, teste
-    k = t['k']; V = (E['lugares'].get(t['lid']) or {}).get('veios') or {}; m = next((y for y in list(V) + list(T_[k]['da']) if x and _raso(y) == _raso(x)), None)
+    k = t['k']; V = (E['lugares'].get(t['lid']) or {}).get('veios') or {}; m = _qual(E, pid, t, x)
     if k == 'colo' and not _noite(E): _nao('Só há neve. O que se vem buscar aqui abre uma noite por inverno.')
     if k == 'colo': _nao('Com os outros em volta, é pela mão ou pelo grito: `terras.py faz colo gestos | gritar`.')
-    if not m: _nao(f'Diga o que tira: `terras.py faz {k} tirar MATÉRIA`.')
+    if not m: q = list(dict.fromkeys(nome_mat(E, pid, y) for y in _a_mao(E, pid, t) if V.get(y, 0) >= 1)); _nao(f'Diga o que tira: `terras.py faz {k} tirar MATÉRIA`.' + (f' À vista: {_e(q)}.' if q else ''))
+    nm = nome_mat(E, pid, m)
     if V.get(m, 0) < 1: return ['Não há disso ali, ou não há mais.']
     if k == 'cratera' and (lei := lugar(E, k).get('lei')):
         if lei[0] == 'fechada' and lei[1] != pid: _nao('A lei é fechada: quem tira, briga. `terras.py faz cratera dividir` quebra a lei, e tudo o que ela segurava.')
@@ -1184,10 +1213,10 @@ def tirar(E, pid, t, x):
     if k == 'vela' and not any('jarro' in str(i.get('nome', '')).lower() for i in _itens(E, [pid])) and not any(b.startswith('barro') and n >= 1 for b, n in (_p(E, pid).get('carga') or {}).items()): return ['Escorre entre os dedos: só fica em jarro de barro.']
     L = _bloco_la(E, pid, 1, f"{_nm(E, pid)} tira matéria {T_[k]['em']}", fazendo='trabalho', esforco='pesado')
     if not _vivo_la(E, pid): return L
-    p = _p(E, pid); mao = (p.get('maestria') or {}).get('coleta', 0); c = _cat(m); r = teste.rola(E, f'tirar {m}', 'Percepção' if m in TT.TIRA['planta'] else 'Força', TT.TIRA['contra'][min(7, c)], mais=mao, quem=pid); L.append(teste.diz(E, r))
+    p = _p(E, pid); mao = (p.get('maestria') or {}).get('coleta', 0); c = _cat(m); r = teste.rola(E, f'tirar {nm}', 'Percepção' if m in TT.TIRA['planta'] else 'Força', TT.TIRA['contra'][min(7, c)], mais=mao, quem=pid); L.append(teste.diz(E, r))
     if r['passou']:
         ef, d = _tira_ef(E, pid, t['lid'], m); L.append(d)
-        if ef: _ap(E, _tipo(E, pid), ef + (_reg_ef(E, k, levou=(lugar(E, k).get('levou') or []) + [pid]) if k == 'cratera' else []), f"{p['nome']} tira {m}", t['lid'], [pid]); L += [y for y in disputa(E, t['lid'], m) or [] if isinstance(y, str)]
+        if ef: _ap(E, _tipo(E, pid), ef + (_reg_ef(E, k, levou=(lugar(E, k).get('levou') or []) + [pid]) if k == 'cratera' else []), f"{p['nome']} tira {nm}", t['lid'], [pid]); L += [y for y in disputa(E, t['lid'], m) or [] if isinstance(y, str)]
     else: L.append('Sai lasca, e mais nada.')
     if estado.descida(E, pid): return L
     C = _cena(E, pid, _t(E, pid), picareta=any(i.get('forma') == 'picareta' for i in _itens(E, [pid]))); passo(C, 'arranca' if k == 'mata' else 'bloco'); return L + _grava(E, pid, C, f"tirou matéria {T_[k]['em']}")
@@ -2265,7 +2294,7 @@ def _npc_vai(E):
     if not Q: return
     g = s.sample(Q, min(len(Q), s.randint(1, 3))); R = ida_npc(E, g, k, 3, s.randint(0, 3), sai_no_aviso=s.random() < .7); v = _p(E, g[0])['lugar']; ef = list(R['ef']); W = E['lugares'][l].get('veios') or {}
     if R['morreu']: ef += _morto_ef(E, k, R['morreu'][0], l) + noticias.nova(E, v, f"{_e(_nm(E, q) for q in R['morreu'])} não {'voltaram' if len(R['morreu']) > 1 else 'voltou'} {de}", 2, ('morte', 'terras'), ja=ef)
-    elif not R['golpe'] and (m := next((x for x in sorted(W) if W[x] > 1 and TT.CAT_DA.get(x, 9) <= 3 and x in T_[k]['da']), None)) and s.random() < .3: ef += [['lugar', l, 'veios.' + m, 'soma', -1]] + noticias.nova(E, v, f'{_nm(E, g[0])} trouxe {m} {de}, e não diz como', 1, ('terras',), ja=ef)
+    elif not R['golpe'] and (m := next((x for x in sorted(W) if W[x] > 1 and TT.CAT_DA.get(x, 9) <= 3 and x in T_[k]['da']), None)) and s.random() < .3: ef += [['lugar', l, 'veios.' + m, 'soma', -1]] + noticias.nova(E, v, f'{_nm(E, g[0])} trouxe {nome_mat(E, __import__('estado').eu(E) or g[0], m)} {de}, e não diz como', 1, ('terras',), ja=ef)
     _ap(E, 'variedade', ef, f"{_e(_nm(E, q) for q in g)}: a ida {T_[k]['em']}", l, g)
 
 
