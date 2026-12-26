@@ -70,6 +70,11 @@ Cada área escreve só nos arquivos dela e na prova dela. Os arquivos grandes j�
 | 16 | Oficina e legado | 5 | `tabelas_oficina_viva.py oficina_viva.py provas_oficina_viva.py` | `oficina_propria.py nome_lamina.py cria.py` (só a herança) |
 O integrador: `ganchos.py tabelas_essencias.py essencias.py caderno.py etapa_variedade.py tabelas_mundo.py turno.py`, este contrato, os livros (REGRAS, GUIA, LEIA: a área entrega o texto em `projeto/etapa_variedade/regras/NN_nome.md` e ele junta).
 
+### 4.1 Dois trilhos (decisão do jogador, depois da onda 0)
+A programação anda em dois trilhos ao mesmo tempo, em vez de uma onda por vez. **Trilho A, a forja e a luta:** 1, 2, 3 → 4, 5, 6, 7 → 8, 9, 11 → 10. **Trilho B, o mundo:** 12, 14 → 13, 15 → 16.
+Dentro do trilho a ordem vale: ninguém programa sobre uma área que ainda não foi juntada. O integrador junta UMA área por vez no ramo e roda as provas antes da próxima. Nota mínima 8,5 por área; commit, push e linha no PROGRESSO a cada grupo fechado.
+O que um trilho precisa do outro e ainda não existe: ler com `try/import` que cala (como `essencias._material`), dizer no relatório, e fechar na costura final. A entrada no save continua sendo a última coisa, depois dos dois trilhos e do ensaio numa cópia.
+
 ## 5. Os pontos (`ganchos.py`)
 `python3 ganchos.py` lista os pontos, o que entra e o que sai. As leis do quadro estão no topo do arquivo. Em resumo:
 - Ponto que recebe `E` cala no mundo sem o marco. Ponto de luta só fala com `S['var']`. **Assim o save e as lutas de antes ficam idênticos sem ninguém precisar conferir marco.**
