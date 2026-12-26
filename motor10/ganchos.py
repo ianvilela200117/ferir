@@ -99,6 +99,7 @@ PONTOS = {
     'obra.pesos': ('passa', 'pesos, E, o, it', 'o peso de cada efeito no sorteio da peça: {chave: peso}, tudo 1.0 na entrada'),
     'obra.nasce': ('avisa', 'E, pid, o, it', 'a peça `it` vai nascer: acrescentar campos (materia_de, liga, nucleo_de...)'),
     'obra.fechou': ('junta', 'E, pid, iid, o', 'linhas, com a obra já fechada e gravada; iid = a peça que saiu ou levou a obra (um aviso por elixir), ou None: a perda, a leva de doses, a pedra; o = a obra (a mesma cópia para todos), com o["fim"] (acertou, abaixo, perdeu, maldita), o["dados"] (a rolagem) , o["sai"] (a categoria que saiu, na Lei do Valor) e o["volta"] (a matéria que o recobro ou a Têmpera Certa já devolveu; quem devolve mais, soma aqui)'),
+    'oficio.emprestado': ('primeiro', 'E, pid, oficio', '(id da peça, a peça só com esse efeito) da ferramenta de OUTRO que vale agora na bancada de pid, ou None'),
     'obra.mostra': ('junta', 'E, pid, o', 'linhas na tela da obra'),
     'peca.mostra': ('junta', 'E, it, pid', 'linhas quando se examina uma peça'),
     'conserto': ('avisa', 'E, pid, iid, q', 'q pontos (1 ou mais) voltaram à peça iid, já gravados, pela mão ou pela prata de pid'),
@@ -113,6 +114,7 @@ PONTOS = {
     'ermo.entra': ('junta', 'E, pid, lid', 'linhas ao sair para um ermo ou descer a uma masmorra'),
     'sala.entra': ('junta', 'E, pid, sid', 'linhas quando o grupo de pid entra na sala sid (a cada entrada: "uma vez por sala" é do módulo), antes da armadilha do chão e de quem mora ali'),
     'fala.conta': ('junta', 'E, pid, ouvinte, degrau, jeito', 'pares (número, texto) na conta do pedido; o texto aparece ao jogador, e o número a conta escreve ao lado; ouvinte None é a loja'),
+    'fala.recusa': ('primeiro', 'E, pid, ouvinte, caminho, jeito', 'o porquê (texto) de pid não conseguir falar por este caminho (negocio, oficio, sermao, mentira ou None), ou None; ouvinte None é a loja'),
     'fala.depois': ('junta', 'E, pid, ouvinte, ok, jeito', 'linhas depois do pedido rolado (pid é quem pede: pode ser a gente do mundo; ouvinte None é a loja)'),
     # ---- o corpo e a pessoa
     'teste.rolou': ('passa', 'r, E', 'o teste fora da luta, já rolado e ainda não escrito no turno: devolver outro dict é refazê-lo (nunca o da obra nem o oculto)'),      # (variedade)
@@ -135,6 +137,9 @@ PONTOS = {
     'morte': ('junta', 'E, pid', 'linhas, depois da morte de alguém com nome: com a luta fechada, o dia virado, ou ao gravar (aqui se pode aplicar evento próprio)'),
     'mapa.lugares': ('passa', 'L, E', 'os lugares que o mapa, a história pública e o feito das estradas contam (a 12 tira os de fora)'),
     'historia.secao': ('junta', 'E', 'as linhas de uma seção a mais da história pública, antes do que ele já ouviu'),
+    'prato.recusa': ('primeiro', 'E, pid, prato', 'o porquê (texto) de o prato do dia não fazer nada a pid (a refeição comum continua), ou None'),
+    'frente.anda': ('soma', 'E, fid, f', 'os passos a mais, ou a menos, que a frente fid dá nesta semana em que o dado dela passou (o de sempre é 1; com -1 ela fica onde está)'),
+    'ceu.tempo': ('passa', 'q, E, z, t', 'o tempo da terra z no bloco t (chuva, vento, neblina, calor, limpo, lama): só olha, não grava'),
     'capital': ('passa', 'lid, E', 'a capital de Belogar'),
 }
 _REG = {}; _PRONTO = None
@@ -237,6 +242,13 @@ def junta(ponto, *a, **k):
         if isinstance(n, (list, tuple)): out += list(n)
         else: out.append(n)
     return out
+
+
+def de_lado(S, f):
+    """uma cópia da luta e do mesmo lutador nela: para a tela que precisa preparar algo antes do luta.abre sem mexer na luta de verdade (olhar não muda nada)"""
+    import copy
+    i = next((i for i, x in enumerate(S['L']) if x is f), None); c = copy.deepcopy(S)
+    return c, c['L'][i] if i is not None else copy.deepcopy(f)
 
 
 def primeiro(ponto, *a, **k):

@@ -3,7 +3,14 @@
 Os valores secretos da etapa da variedade, um dict por área, copiados do arquivo SO_O_MESTRE de cada desenho. Nenhum comentário que explique; nenhum texto daqui vai a evento público,
 notícia, livro ou tela sem ter sido descoberto em cena."""
 MATERIAIS = {}
-EFEITOS = {}
+EFEITOS = dict(
+    fora=('pesa', 'abre'),
+    nomes={'i0639': ('A Acha da Promessa', 'poupa'), 'i0644': ('O Arnês do Juramento', 'hospeda'), 'i0645': ('O Bordão da Viúva', 'guarda_luto'), 'i0646': ('O Escudo do Rei Velho', 'herda')},
+    sem_decreto=('i0637', 'i0653', 'i0654'),
+    presencas={'i0655': ('O Bordão da Serra', ('porta', 'dorme_a_serra'))},
+    mais={'i0646': {'tecnica': 'brado'}},
+    conta=dict(nasce=1, presenca=2),
+    raio_onde='vale_do_corvo')
 FERAS = {}
 OFICIOS = {}
 ARMAS = {}

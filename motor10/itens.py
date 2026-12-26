@@ -149,10 +149,10 @@ def efeito_erro(it, e, novo=False, legado=True):
         if e['vidro'] is not True: return 'o vidro é True, ou não vem'
         if emp or e.get('cheio'): return f'{x["nome"]} de vidro não leva o degrau emprestado nem o cheio (a porta adiantada é uma só; o vidro já é o número de cima)'
         if TE.apelao_de_regra(k): return f'{x["nome"]} é apelão de regra: não entra de vidro (o apelão de vidro é o de força de cima numa Única: os que há no catálogo, só da Lendária)'
-        if x['tipo'] == 'regra' and TE.cabe(k, tipo, cat, it.get('familia')) is None: return f'{x["nome"]} já cabe na porta da peça: de vidro, só o de regra da força de cima'
+        if x['tipo'] == 'regra' and TE.cabe(k, tipo, cat, it.get('familia'), material=it.get('material')) is None: return f'{x["nome"]} já cabe na porta da peça: de vidro, só o de regra da força de cima'
         if any(isinstance(o, dict) and o is not e and (o.get('vidro') or o.get('emprestado') or o.get('chave') == 'sede') for o in it.get('efeitos') or []): return 'a peça já tem a porta adiantada dela (o vidro, a Sede ou o degrau emprestado): uma por peça'
         emp = x['tipo'] == 'regra'                            # o de regra de vidro: a força de cima (a mesma régua do degrau emprestado); o de número: o tipo e a peça certos
-    erro = TE.cabe(k, tipo, cat, it.get('familia'), emp)
+    erro = TE.cabe(k, tipo, cat, it.get('familia'), emp, it.get('material'))
     if erro: return erro
     if e.get('cheio') is not None and e['cheio'] is not True: return 'o cheio é True, ou não vem'
     if e.get('emprestado') is not None and e['emprestado'] is not True: return 'o emprestado é True, ou não vem'
@@ -163,7 +163,7 @@ def efeito_erro(it, e, novo=False, legado=True):
     if e.get('gasto') is not None and x.get('usos') != 'dia': return f'{x["nome"]} não tem uso do dia para gastar'
     if emp and not e.get('vidro'):
         if not it.get('degrau'): return f'{x["nome"]} emprestado pede o degrau emprestado, que a peça traz ao nascer (a ferramenta que o dá em uso na forja)'
-        if TE.cabe(k, tipo, cat, it.get('familia')) is None: return f'{x["nome"]} já cabe na porta da peça: não é do degrau emprestado'
+        if TE.cabe(k, tipo, cat, it.get('familia'), material=it.get('material')) is None: return f'{x["nome"]} já cabe na porta da peça: não é do degrau emprestado'
         if any(isinstance(o, dict) and (o.get('emprestado') or o.get('vidro') or o.get('chave') == 'sede') and o is not e for o in it.get('efeitos') or []): return 'a peça já tem a porta adiantada dela (o degrau emprestado, o vidro ou a Sede): a porta adiantada é uma só'
         livres = it.get('efeitos_livres') or 0
         if len(it.get('efeitos') or []) + (max(livres, 1) if novo else livres) > O.DEGRAU_ATE: return f'o degrau emprestado só entra em peça de até {O.DEGRAU_ATE} efeitos'

@@ -47,7 +47,7 @@ def _rng(semente, *chave):
 
 def _cabe(k, it):
     """o efeito cabe na peça pela porta da categoria dela (sem degrau, sem cheio), não é defeito, não é dos de antes, não é apelão de regra"""
-    return k in TE.EFEITOS and not TE.escolhe_nao(k) and not TE.apelao_de_regra(k) and TE.cabe(k, it['tipo'], it['cat'], it.get('familia')) is None
+    return k in TE.EFEITOS and not TE.escolhe_nao(k) and not TE.apelao_de_regra(k) and TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), material=it.get('material')) is None
 
 
 # ---------- A HISTÓRIA PELA SEMENTE (4.7): função pura ----------
@@ -59,7 +59,7 @@ def efeitos_da_semente(semente, it):
     r = _rng(semente, it['nome']); n = TO.efeitos_max(it['cat']); out = []
     primeiro = next((k for k in TP.TEMAS[t]['efeitos'] if _cabe(k, it)), None)
     if primeiro: out.append(primeiro)
-    resto = sorted(k for k in TE.EFEITOS if _cabe(k, it) and k not in out); r.shuffle(resto)
+    resto = sorted(k for k in TE.EFEITOS if _cabe(k, it) and k not in out and not TE.EFEITOS[k].get('var')); r.shuffle(resto)      # (variedade) o que a história já tem não muda
     for k in resto:
         if len(out) >= n: break
         if k == 'critico' and any(isinstance(e, dict) and e.get('chave') == 'critico_19' for e in it.get('efeitos') or []): continue

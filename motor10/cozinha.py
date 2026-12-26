@@ -6,6 +6,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_cozinha as K
 import estado
+import ganchos as G      # (variedade)
 
 
 def _gasta(carga, leva, mais=None):
@@ -55,7 +56,7 @@ def porque_nao(E, pid, prato):
     if x.get('fome') and vale(E, p, 'fome'): return f"o {x['nome']} de antes ainda segura a fome de {p['nome']}: outro não faria nada"
     if x.get('gente') and f: return 'a mesa farta se põe na vila, onde há quem chamar'
     if x.get('gente') and not _a_chamar(E, pid, x): return f"não há quem chamar à mesa agora (cada um lembra uma vez a cada {x['espera']} dias)"
-    return None
+    return G.primeiro('prato.recusa', E, pid, prato)      # (variedade)
 
 
 def come(E, pid, prato):

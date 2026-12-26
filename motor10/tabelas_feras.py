@@ -144,6 +144,7 @@ TETO = {k: d['teto'] for k, d in NOVAS.items() if d['teto']}      # a forma do t
 # com a reacoes na casa, ela é a dona e isto aqui não se lê; sem ela, o estado da quebra vale só estes números, e só por feras.py
 MANSO = {'lento': dict(defesa=-2), 'cego': dict(acerto=-6, defesa=-2), 'confuso': dict(acerto=-6), 'preso': dict(defesa=-3), 'enraizado': dict(defesa=-3), 'marcado': dict(defesa=-3), 'pesado': dict(defesa=-3, acerto=-2),
          'ancorado': {}, 'calado': {}, 'encharcado': {}}
+FICA = ('preso', 'enraizado', 'confuso')      # com a reacoes na casa: a conta do MANSO destes três dura o prazo da quebra inteiro, mesmo que o bicho se solte ou a dor o acorde (sem isto, usar o meio certo rendia menos que bater)
 NAO_PEGA = {'sem vida': ('confuso', 'faminto'), 'imaterial': ('preso', 'gelado', 'encharcado', 'pesado')}
 
 # ---------- O "MAS" DOS PREPAROS QUE TEM CONTA (o resto da coluna `mas` é cena do Mestre, e a tela a diz) ----------

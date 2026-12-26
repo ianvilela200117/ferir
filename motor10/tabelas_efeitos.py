@@ -154,11 +154,12 @@ def valor(k, cat, cheio=False, vidro=False):
     if e is None: return LEGADO[k].get('critico', True) if k in LEGADO else None
     if e['tipo'] == 'regra': return True
     return e['valores'][max(0, min(cat + (1 if cheio else 0) + (2 if vidro else 0), len(CATS) - 1))]      # (fase 5a) o de vidro: o número de duas categorias acima (tabelas_pecas.VIDRO)
-def cabe(k, tipo, cat, familia=None, emprestado=False):
+def cabe(k, tipo, cat, familia=None, emprestado=False, material=None):
     """o efeito cabe nesta peça? (o tipo, a arma certa, a porta pela força; com o degrau emprestado, a força de cima, com o número da categoria da peça). Devolve None ou a frase do porquê."""
     e = EFEITOS.get(k)
     if e is None: return f'"{k}" não é efeito de luta'
     if tipo not in e['pecas']: return f'{e["nome"]} não vale em {tipo} (vale em: {", ".join(e["pecas"])})'
+    if material and e.get('material') and material not in e['material']: return f'{e["nome"]} só vale em peça de {" ou ".join(e["material"])}'      # (variedade) sem material dito, não barra
     if tipo == 'arma' and familia in T.FAMILIAS:
         fa = T.FAMILIAS[familia]
         if e.get('familias') and familia not in e['familias']: return f'{e["nome"]} só vale na arma: {", ".join(e["familias"])}'

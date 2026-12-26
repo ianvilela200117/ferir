@@ -117,11 +117,11 @@ def _esta(S, e, est):
     return est in (e.get('fera_est') or {}) or bool((e.get('est') or {}).get(est)) or est == 'preso' and bool(e.get('preso'))
 
 
-def _poe(S, e, est, n, de):
+def _poe(S, e, est, n, de, casas=2):
     """põe o estado por n turnos dele: True se pegou"""
     if any(est in F.NAO_PEGA.get(t, ()) for t in e.get('tracos') or ()): return False
     R = _mod('reacoes')
-    if R: return bool(R.poe(S, e, est, n, de))
+    if R: return bool(R.poe(S, e, est, n, de, casas))      # casas: só o ancorado (99: quem o segura fica livre)
     m = e.setdefault('fera_est', {}); ate = e['turnos_n'] + n; ja = m.get(est); m[est] = [max(ate, ja[0] if ja else 0), ja[1] if ja else est in ('preso', 'enraizado') and not e.get('preso')]
     if m[est][1]: e['preso'] = True
     if est == 'lento' and isinstance(e.get('est'), dict) and not e['est'].get('lento'): e['est']['lento'] = 9; m[est][1] = True
@@ -166,7 +166,10 @@ def _quebra(S, a, e, efeito, dura, primeira):
     L = _L(); o, _, x = str(efeito).partition(':')
     grande = primeira and x in F.CALEJO and _mod('reacoes') and L._chefe(e)
     if o == 'cala': return F.CALA_DIZ.get(x, f'fica sem {x}') if _cala(S, e, x, dura) else None
-    if o == 'estado': return F.ESTADO_DIZ.get(x, x) if _poe(S, e, x, min(3, dura + (1 if grande else 0)), a['nome'] if a else 'feras') else None
+    if o == 'estado':
+        if not _poe(S, e, x, min(3, dura + (1 if grande else 0)), a['nome'] if a else 'feras'): return None
+        if x in F.FICA and _mod('reacoes'): e['fera']['fica'] = [x, e['turnos_n'] + min(3, dura)]      # a dor e a força soltam o corpo; o que a fraqueza abriu nele fica até o fim do prazo
+        return F.ESTADO_DIZ.get(x, x)
     if o == 'susto':
         if L.tem(e, 'sem vida'): return None
         e['medo_fontes']['feras'] = int(x); return 'se assusta'
@@ -235,6 +238,8 @@ def _rende(S, a, e, w):
 def _fixo(S, f, qual, w, alvo):
     v = 0
     if qual in ('acerto', 'defesa'):
+        fica = _d(f).get('fica')
+        if fica and fica[1] >= f['turnos_n']: v += F.MANSO[fica[0]].get(qual, 0)
         if not _mod('reacoes'): v += sum(F.MANSO.get(k, {}).get(qual, 0) for k in f.get('fera_est') or ())
         if _d(f).get('pb') == 'bebe-luz' and _vela(S, f): v += F.MANSO['cego'].get(qual, 0)
         if qual == 'defesa' and _aberto(S, f): v += F.ABERTO['defesa']
@@ -785,10 +790,12 @@ def usa(S, f, e, meio):
     if meio == 'escuro' or meio == 'tocha' and S.get('fera_noite') and not any((o.get('fera_carga') or {}).get('tocha', 0) for o in L.de_pe(S, f['lado'])):
         if 'escuro' not in S['tempo']: S['tempo'].append('escuro'); S['fera_escuro'] = True; L.diz(S, '    fica escuro, para todos')
     R = _mod('reacoes')
-    if R and R.toca(S, f, e, m['ess']): return
+    S.pop('rx_foi', None)
+    reagiu = bool(R and R.toca(S, f, e, m['ess']))
+    if reagiu and S.get('rx_foi') == [e['nome'], m['ess']]: return      # a reação gastou o elemento; a que não gasta nada soma com a quebra
     if toca(S, f, e, m['ess'], 1, meio=meio):
         if e['estado'] == 'pe' and not e['atordoado'] and _d(e).get('pb') is None and not L._chefe(e): e['atordoado'] = F.MEIO_TIRA; L.diz(S, f"    {e['nome']} recua do que lhe puseram na cara: perde {F.MEIO_TIRA} ações")
-    elif _d(e).get('pb') != 'nuvem': L.diz(S, f"    {e['nome']} não se importa" + (f" (um só não basta: {_ess_o(m['ess'])} pede mais)" if _d(e).get('q') and _d(e)['q'][0] == m['ess'] and _pede(e) > 1 and _sabe(S, _d(e)['k'], 'fraco') else ''))
+    elif not reagiu and _d(e).get('pb') != 'nuvem': L.diz(S, f"    {e['nome']} não se importa" + (f" (um só não basta: {_ess_o(m['ess'])} pede mais)" if _d(e).get('q') and _d(e)['q'][0] == m['ess'] and _pede(e) > 1 and _sabe(S, _d(e)['k'], 'fraco') else ''))
 
 
 @G.em('luta.recusa')
@@ -822,6 +829,7 @@ def _lugar(S):
 
 @G.em('luta.opcoes')
 def _opcoes(S, f):
+    if any('fera' not in x for x in S['L']): S, f = G.de_lado(S, f)      # a tela da abertura vem antes do luta.abre: só olha
     _veste(S); L = _L(); out = []; vis = L.inimigos(S, f)
     if any(_d(e).get('enterrado') for e in L.de_pe(S, L.outro(f['lado']))):
         if _bate_chao(S, f): out.append(dict(k='fera/chao', nome='bater no chão', ordem='bater chão', faz='chama para você o que está debaixo da terra, já aberto' if any(_sabe(S, _d(e)['k'], 'habito') for e in L.de_pe(S, L.outro(f['lado'])) if _d(e).get('enterrado')) else '?', preco='1 ação', pode=True, porque=''))
@@ -870,7 +878,8 @@ def aplica_preparo(S, k, inverno=False):
     elif o == 'tira':
         for e in alvo: _cala(S, e, x, int(n))
     elif o == 'pega':
-        for e in alvo: _poe(S, e, x, min(3, int(n)), 'preparo')
+        dono = L.por_nome(S, S['fera_quem']) if S.get('fera_quem') else next(iter(L.de_pe(S, L.outro(lado))), None)
+        for e in alvo: _poe(S, e, x, min(3, int(n)), dono['nome'] if x == 'ancorado' and dono else 'preparo', casas=99)      # o ancorado vale enquanto está de pé quem o segura: pede um nome de gente
     elif o == 'coragem':
         for e in alvo: e['coragem'] = e.get('coragem', 0) + int(x)
     elif o == 'lugar': S['lugar'][x] = lado if F.PREPARO_LADO.get(pagina(k), 'B') == 'B' else L.outro(lado)

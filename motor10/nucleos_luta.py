@@ -80,12 +80,12 @@ def ligado(S, f, esp):
 def cobra(f, esp): return next((n for n in f.get('nuc') or () if n['esp'] == esp and n['grau'] in (2, 3)), None)
 def _mostra(n): n['lig'] = True
 def _forca(n): return TN.FORCA[max(2, min(7, n['cat'] + TN.HUMOR[n['humor']]['cat']))]
-def _esta(e, estado):
+def _esta(S, e, estado):
     try: import reacoes
     except ModuleNotFoundError as x:
         if x.name != 'reacoes': raise
         return False
-    f = getattr(reacoes, 'esta', None); return bool(f and f(e, estado))
+    f = getattr(reacoes, 'esta', None); return bool(f and f(S, e, estado))
 
 
 def _tem_ess(w, e): return any(x[0] == e for x in (w or {}).get('ess') or [])
@@ -133,7 +133,7 @@ def _pega(S, a, e, n, fam, mais=0):
 def _apanha(S, f, e, d, que, queima=False): return _UL()._fere(S, f, e, d, que, queima)
 def _medio(S, f, e): return _UL()._medio(S, f, e)
 def _filete(S, f, e, q=None):
-    if 'água' in S['tempo'] or _esta(e, 'encharcado'): return
+    if 'água' in S['tempo'] or _esta(S, e, 'encharcado'): return
     _L()._filete(S, e, max(1, int(q if q is not None else _medio(S, f, e) * _forte(f, 'filete', 'dragão-da-serra'))), U['filete_rodadas'], 'fogo')
 
 
@@ -185,7 +185,7 @@ def _sopro(S, f, n, alvo):
     corta = .5 if _molhado(S) or _ess_do_outro(S, f, 'água') or S['lugar'].get('cobertura') == _L().outro(f['lado']) else 1
     for e in q:
         if e['estado'] != 'pe' or f['estado'] != 'pe': continue
-        d = _medio(S, f, e) * _u('sopro', n) * _forca(n) * (U['sopro_fome'] if n['grau'] in (2, 3) else 1) * (.5 if _esta(e, 'encharcado') else corta)
+        d = _medio(S, f, e) * _u('sopro', n) * _forca(n) * (U['sopro_fome'] if n['grau'] in (2, 3) else 1) * (.5 if _esta(S, e, 'encharcado') else corta)
         if ligado(S, e, 'dragão-da-serra'): _mostra(ligado(S, e, 'dragão-da-serra')); _L().diz(S, f"    o fogo não pega em {e['nome']}"); continue
         if _apanha(S, f, e, d, 'o fogo', corta == 1) and e['estado'] == 'pe' and corta == 1: _filete(S, f, e)
 
@@ -327,7 +327,7 @@ def _mansa(S, f, porque):
 def _acende_quando(S, f, n): return True if _colados(S, f) and not _molhado(S) and not f.get('nuc_acende') and not [o for o in _meu(f, _L().de_pe(S)) if _L().dist(f, o) <= 1] else None
 def _acende(S, f, n, alvo):
     if not gasta(S, f, n, 'Acende Tudo'): return
-    if _molhado(S) or _esta(f, 'encharcado') or any(_tem_ess(_L().arma_de(S, o), 'água') and _L().dist(f, o) <= 1 for o in _L().inimigos(S, f)): _L().diz(S, '    a água apaga na hora'); return
+    if _molhado(S) or _esta(S, f, 'encharcado') or any(_tem_ess(_L().arma_de(S, o), 'água') and _L().dist(f, o) <= 1 for o in _L().inimigos(S, f)): _L().diz(S, '    a água apaga na hora'); return
     f['nuc_acende'] = S['r'] + U['acende'] - 1
     for o in _L().de_pe(S):      # a primeira labareda pega quem já está colado
         if o is not f and _L().dist(f, o) <= 1 and not ligado(S, o, 'dragão-da-serra') and not _L()._no_ar(S, o): _apanha(S, f, o, _medio(S, f, o) * U['acende_estouro'], 'a labareda', True)
@@ -879,7 +879,7 @@ def alvo_de(S, f, n):
     return (min(q, key=lambda e: (L.dist(f, e), e['nome']))['nome'], None) if q else (None, pq)
 
 
-@G.em('luta.ordem')
+@G.em('luta.ordem', ordem=90)      # por último: `chamar` também é dos efeitos, das combinações e das marcas da área 2, e a recusa é de quem fala por fim
 def _ordem(S, f, txt):
     t = _raso(txt); L = _L()
     if t == 'calma':
@@ -894,7 +894,10 @@ def _ordem(S, f, txt):
     vis = [n for n in f['nuc'] if 'ativo' in n['sabe'] or n['visto']]
     n = next((n for n in f['nuc'] if n in vis and _sem_artigo(_raso(nome_ativo(n['esp']))) == c), None)
     if n is None and c in ('nucleo', ''): q = [x for x in f['nuc'] if x not in vis] or f['nuc']; n = q[0] if len(q) == 1 or c else None
-    if n is None: sys.exit(f"chamar o quê? {' · '.join('`chamar ' + (nome_ativo(x['esp']) if x in vis else 'núcleo') + '`' for x in f['nuc'])}")
+    if n is None:
+        q = ['`chamar ' + (nome_ativo(x['esp']) if x in vis else 'núcleo') + '`' for x in f['nuc']]
+        q += [t for o in G.junta('luta.opcoes', S, f) if str(o.get('ordem', '')).startswith('chamar ') and o.get('pode', True) and not str(o.get('k', '')).startswith('nucleo:') and (t := f"`{o['ordem']}`") not in q]      # o que as peças dele também atendem
+        sys.exit(f"chamar o quê? {' · '.join(q)}")
     q = nega(S, f, n)
     if q: sys.exit(f"{nome_ativo(n['esp']) if n in vis else 'o núcleo'}: {q}")
     e = None
@@ -909,6 +912,7 @@ def _ordem(S, f, txt):
 
 @G.em('luta.opcoes')
 def _opcoes(S, f):
+    if 'nuc_ok' not in S: S, f = G.de_lado(S, f)            # a tela da abertura vem antes do luta.abre: só olha
     if not prepara(S) or not f.get('nuc'): return []
     if f.get('nuc_fera'): return [dict(k='nucleo:calma', nome='voltar a si', ordem='calma', faz=f"Vontade contra {TN.CD_CALMA}: a fera larga", preco='nada', pode=True, porque='')]
     out = []

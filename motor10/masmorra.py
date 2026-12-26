@@ -1871,6 +1871,7 @@ def virada(E):
             if dia - (ch.get('ergueu') or 0) < K.MEMORIA['ergue']: continue
             for s2, quer in ch['ergue'].items():
                 if s2 not in E['lugares'] or s2 in ocupadas: continue
+                if G.vale(E) and __import__('reacoes').velado(E, s2): continue      # (variedade) os mortos que alguém velou não voltam
                 tem = bichos_de(E, s2); e = next((e for e, q in _num(quer).items() if estado.especie(e) and tem.get(e, 0) < q), None)
                 if e: ef += [['lugar', s2, f'bichos.{e}', 'soma', 1], ['lugar', s, 'chefe', 'poe', dict(ch, ergueu=dia)]]; txt.append(f"{_chefe_nome(ch['qual'])} ergue {_nome(e)} {_em(E, s2)}"); break
         niveis = json.loads(json.dumps(m.get('niveis') or [])); mudou = False

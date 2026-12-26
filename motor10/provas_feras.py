@@ -137,7 +137,7 @@ def quebra():
     if q[1].startswith('cala:') and tr in tinha:
         foi = tr not in u['tracos']; s2 = json.loads(json.dumps(S, default=str)); u2 = next(f for f in s2['L'] if f['nome'] == u['nome']); confere(foi and u2['fera']['calado'].get(tr) is not None and tr not in u2['tracos'], f'a luta salva e relida guarda o traço calado ({tr}) e o prazo')
         feras._volta_traco(S, u, tr); confere(set(u['tracos']) == set(tinha), 'e o traço volta')
-    S, h, (a, b) = monta('hidra'); feras._poe(S, h, 'encharcado', 2, 'brejo'); S['r'] = 1; confere(not feras.toca(S, a, h, 'fogo', 3) and not feras._esta(S, h, 'encharcado'), 'fogo no molhado vira névoa: nada quebra, e ele seca')
+    S, h, (a, b) = monta('hidra'); feras._poe(S, h, 'encharcado', 2, 'brejo'); S['r'] = 1; R_ = feras._mod('reacoes'); reagiu = bool(R_ and R_.toca(S, a, h, 'fogo')); confere(reagiu == bool(R_) and not feras.toca(S, a, h, 'fogo', 3) and not feras._esta(S, h, 'encharcado'), 'fogo no molhado vira névoa: nada quebra, e ele seca')
     S, r, (a, b) = monta('rói-ferro', A=[P('a', nv=30, c=1), P('b', nv=30, c=1)]); luta.corre(S); durs = [S['itens'][f['arma']['item']]['dur'][0] for f in (a, b) if f['arma'].get('item') in S['itens']]; confere(all(x >= 1 for x in durs), f'o rói-ferro come a arma e nunca a quebra sozinho (sobraram {durs})')
     S, x, (a, b) = monta('trança-de-ratos'); t = luta.situacao(S); resp = feras.efeito_diz('trança-de-ratos'); confere(resp not in t and F.NOVAS['trança-de-ratos']['h'] not in t, 'a tela da luta não conta o que ninguém sabe')
     # o preparo: quem vai à frente é o copiado, e o `mas` de cada um é regra ou é dito da cena

@@ -220,6 +220,8 @@ def efeitos_em_uso(E, pid, oficio='forja'):
     não soma (vale o maior), menos o PRUMO, que soma até PRUMO_MAX. Devolve {prumo, tempera, remendo (os de número), e cada um dos outros: True/False; de: {chave: [ids]}}"""
     fx = dict(prumo=0, tempera=0, remendo=0, de={})
     usadas = {x[0]: x[1] for x in ferramentas(E, pid, oficio).values() if x}
+    em = G.primeiro('oficio.emprestado', E, pid, oficio) if G.vale(E) else None      # (variedade) o efeito da ferramenta de outro, nesta obra: (o id da peça dele, a peça com esse efeito só)
+    if em and em[0] not in usadas: usadas[em[0]] = em[1]
     for iid, it in usadas.items():
         for e in it.get('efeitos') or []:
             k = e.get('chave') if isinstance(e, dict) else None
@@ -1008,7 +1010,7 @@ def _molde_ok(E, pid, peca, chave, ferramenta=True):
     if peca.get('tipo') in TE.PECAS_LUTA:                   # (fase 1b) o molde de uma peça de luta: um efeito do catálogo de luta, na porta da obra
         k = TE.chave(chave)
         if k not in TE.EFEITOS or TE.escolhe_nao(k): sys.exit(f'"{chave}" não é efeito de luta que se escolha (os que há: {", ".join(x for x in TE.EFEITOS if not TE.escolhe_nao(x))})')
-        x = TE.cabe(k, peca['tipo'], peca['cat'], peca.get('familia'))
+        x = TE.cabe(k, peca['tipo'], peca['cat'], peca.get('familia'), material=peca.get('material'))
         if x: sys.exit(f'o molde "{k}": {x}')
         if k == 'cacadora': sys.exit('a Caçadora pede contra quem (bicho, morto, povo, gente, dragão): ela se escolhe depois, com `oficio.py efeito ITEM cacadora contra=TIPO`')
         return k
@@ -1665,7 +1667,7 @@ def efeitos_que_cabem(it, emprestado=False):
     tem_ja = {e.get('chave') for e in it.get('efeitos') or [] if isinstance(e, dict)}
     ja_apelao = any(apelao_de_regra(k) for k in tem_ja)            # um apelão de regra por peça (o molde e o degrau não andam juntos)
     if it.get('tipo') in TE.PECAS_LUTA:
-        return [k for k in TE.EFEITOS if k not in tem_ja and not TE.escolhe_nao(k) and TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado) is None
+        return [k for k in TE.EFEITOS if k not in tem_ja and not TE.escolhe_nao(k) and TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado, it.get('material')) is None
                 and not (ja_apelao and TE.apelao_de_regra(k)) and not (k == 'critico' and 'critico_19' in tem_ja)]      # (o critico_19 de antes e o Crítico são um efeito só: P5)
     return [k for k, v in O.FERRAMENTA_EFEITOS.items() if k not in tem_ja and k not in ESCOLHE_NAO and O.cabe_efeito(k, it['cat'], it.get('forma'), emprestado)
             and not (ja_apelao and O.apelao_de_regra(k)) and not (k == 'poupa_ferro' and it.get('oficio') == 'couro')]      # o poupa-ferro poupa o metal: o couro não tem
@@ -1972,14 +1974,14 @@ def _efeito_luta(E, pid, it, iid, k, cheio, emprestado, perde, contra, vidro=Fal
     if emprestado:
         if not it.get('degrau'): sys.exit(f"{it['nome']} não nasceu com o degrau emprestado (a ferramenta Lendária que o dá estava em uso quando ela foi forjada?)")
         if _tem_emprestado(it): sys.exit(f"{it['nome']} já tem um efeito do degrau emprestado: é a porta adiantada dela, uma só")
-        if TE.cabe(k, it['tipo'], it['cat'], it.get('familia')) is None: sys.exit(f"{TE.EFEITOS[k]['nome']} já cabe na porta da {FEM[it['cat']]}: não precisa do degrau emprestado")
+        if TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), material=it.get('material')) is None: sys.exit(f"{TE.EFEITOS[k]['nome']} já cabe na porta da {FEM[it['cat']]}: não precisa do degrau emprestado")
         if len(it.get('efeitos') or []) + n > O.DEGRAU_ATE: sys.exit(f"o degrau emprestado só entra em peça de até {O.DEGRAU_ATE} efeitos; {it['nome']} terá {len(it.get('efeitos') or []) + n}")
     if vidro:                                               # (fase 5a, 4.6) A PEÇA DE VIDRO: a regra da força de cima, ou o número de duas categorias acima; some quando o dono cai numa luta
         import itens as IT
         x = IT.efeito_erro(it, dict(chave=k, vidro=True, **({'contra': contra} if k == 'cacadora' else {})), novo=True)
         if x: sys.exit(x)
         if cheio or emprestado: sys.exit('o efeito de vidro não leva cheio nem degrau emprestado (a porta adiantada é uma só)')
-    x = TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado or (vidro and not TE.de_numero(k)))
+    x = TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado or (vidro and not TE.de_numero(k)), it.get('material'))
     if x: sys.exit(x)
     if cheio and not TE.de_numero(k): sys.exit(f"{TE.EFEITOS[k]['nome']} é de regra: o cheio só vale em efeito de número")
     if cheio and not it.get('cheios_livres'): sys.exit(f"{it['nome']} não tem cheio por escolher (o cheio nasce do que passa do teto de efeitos, e da têmpera)")

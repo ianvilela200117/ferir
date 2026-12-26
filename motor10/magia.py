@@ -141,7 +141,7 @@ def penas(S, f):
     """as penas da luta na mão de quem lança: o abalo, o braço ferido, o enjoo, e a pior pena de magia (mau-olhado, veneno, maldição: não somam; a da maldição já está na pena do corpo)"""
     pm = f.get('pena_magia', 0) or 0; ol = TM.ESTADOS['olhado']['conj'] if ve(f, 'olhado') else 0; vn = TB.VENENO['acerto'] if f.get('veneno') else 0
     return (L._medo_acerto(f) + (min(0, unica_luta.fixo(S, f, 'acerto')) if f.get('uni') else 0) + sum(T.FERIDAS['braços'][1 if gr else 0] for p, gr in f['feridas'] if p == 'braços')
-            + (TM.ESTADOS['enjoo'] if ve(f, 'enjoo') else 0) + min(pm, ol, vn) - pm)
+            + (TM.ESTADOS['enjoo'] if ve(f, 'enjoo') else 0) + min(pm, ol, vn) - pm + (S.get('_vivo') or 0))      # (variedade) o feitiço vivo já sabe o caminho: a mira dele
 
 
 def conj(S, f, k, fonte=None):
@@ -506,6 +506,7 @@ def _aviso_mana(S, f):
 def _inimigo(S, f, alvo, alc):
     """o alvo hostil: o que veio (se ainda está de pé e ao alcance), senão o inimigo mais perto ao alcance"""
     e = L.por_nome(S, alvo) if alvo else None
+    if S.get('_vivo') and e is not None: return e if e['estado'] == 'pe' else None      # (variedade) o feitiço que anda sozinho morde quem está perto, do lado que for: quem o fez não muda de lado para isso
     if e is not None and e['estado'] == 'pe' and e['lado'] != f['lado'] and L.dist(f, e) <= max(alc, 1): return e
     al = [x for x in L.inimigos(S, f) if L.dist(f, x) <= max(alc, 1)]
     return min(al, key=lambda x: L.dist(f, x)) if al else None
@@ -618,7 +619,7 @@ def _refletora(S, f, e, k):
 
 def _alvos(S, f, e, sp):
     """(a segunda leva; a equipe, MAGIA) em quantos cai o que tem mais de um alvo, cada um com o seu lance: `todos`, os da casa do alvo; `linha`, cada inimigo do caminho até ele; `mais_um`, ele e o mais perto dele"""
-    ini = L.inimigos(S, f)
+    ini = L.inimigos(S, f) if not S.get('_vivo') or e is None else [o for o in L.de_pe(S, e['lado']) if o is not f]      # (variedade)
     if e is None or e not in ini: return []
     if sp.get('todos'): return _na_area([o for o in ini if o['x'] == e['x']], e['x'], e['nome'], TM.AREA_ALVOS)
     if sp.get('linha'): a, b = sorted((f['x'], e['x'])); return sorted([o for o in ini if o is not e and a <= o['x'] <= b], key=lambda o: L.dist(f, o))[:TM.AREA_ALVOS - 1] + [e]
@@ -807,7 +808,7 @@ def precisa_amparo(S, f, raio):
 def _cabe(S, f, x): return L._livre(S, f, x, False) == 'sim'      # a casa está livre para quem salta (a mesma lei de quem anda)
 
 
-def _molhado(S, e): return any(x in S['tempo'] for x in ('chuva', 'água')) and not tem(e, 'ardente')
+def _molhado(S, e): return (any(x in S['tempo'] for x in ('chuva', 'água')) or bool(S.get('var')) and L._rea('molhado', S, e)) and not tem(e, 'ardente')      # (variedade) o encharcado arma o COMBINA
 
 
 _ELA = re.compile(r'\b(molhad|cobert|pres|ceg|benzid|guardad|tont|puxad|enjoad|abert)o\b', re.I)
@@ -1227,6 +1228,7 @@ def bebe(S, f, bem, alvo=None):
         if a['estado'] == 'caido': _firma(S, a)
     elif n == 'antídoto':
         ok = bool(a.get('veneno')) and a.get('veneno_cat', 0) <= c
+        if S.get('var') and L._rea('doses_de', S, a): L._rea('limpa_doses', S, a); L.diz(S, f"  {quem}: o que dormia no sangue sai"); ok = ok or not a.get('veneno')      # (variedade) as doses que dormem
         if ok: a['veneno'] = None
         L.diz(S, f"  {quem}: " + ('o veneno sai' if ok else 'o veneno é forte demais para ele' if a.get('veneno') else 'não havia veneno'))
     elif n == 'mana':
@@ -1338,7 +1340,7 @@ def fase(S, e):
 
 def ergue(S, e, n):
     """levanta até n mortos (os mais perto dele), como "sem vida", do lado de quem os ergue. O corpo que se ergue é outro lutador: o morto segue morto."""
-    mortos = sorted([o for o in S['L'] if o['estado'] == 'morto' and not o.get('erguido') and not tem(o, 'imaterial') and o is not e], key=lambda o: L.dist(o, e))[:n]
+    mortos = sorted([o for o in S['L'] if o['estado'] == 'morto' and not o.get('erguido') and not tem(o, 'imaterial') and o is not e and not (S.get('var') and L._rea('nao_ergue', S, o))], key=lambda o: L.dist(o, e))[:n]      # (variedade) o morto velado não se levanta
     for o in mortos:
         o['erguido'] = True; f = copy.deepcopy(o)
         for k in ('id', 'controla', 'lider', 'guarda', 'gastou', 'elixires_gastos', 'venenos_gastos', 'encantos_gastos', 'maldicoes_postas', 'marcas', 'dom_fez', 'erguido', 'estavel', 'moral_r', 'avisou_fol', 'avisou_mana', 'fase'):

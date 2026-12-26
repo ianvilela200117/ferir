@@ -588,6 +588,7 @@ def _rende(S, f, e, k, cd):
     t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(e, 'Vontade') + e['vontade_b'] + e.get('coragem', 0) + L.da_mao(S, e, 'coragem') + L._fixo(S, e, 'coragem'); L.diz(S, f"    {_nm(k)}: a coragem de {e['nome']}, {t} contra {cd}: {'aguenta' if t >= cd else 'falha'}")
     if t >= cd: return False
     if e.get('controla'): e['abalado'] = True; L._para(S, e, f"{e['nome']} fraquejou ({_nm(k)})"); return True
+    if S.get('var') and G.primeiro('luta.quebra', S, e, True) == 'fica': e['abalado'] = e['acuado'] = True; return True      # (variedade) quem não tem voz abre as mãos e espera
     L._rende(S, e); return True
 
 

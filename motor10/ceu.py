@@ -25,6 +25,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_ceu as K
 import estado
+import ganchos as G      # (variedade)
 
 MARCO = 'entrada/ceu'
 
@@ -97,7 +98,8 @@ def _em(E, z, t):
     def cru(t):
         q, a, b = _dia(E, z, t // M.BLOCOS_DIA + 1); return q if q != 'limpo' and a <= t % M.BLOCOS_DIA <= b else 'limpo'
     q = cru(t)
-    return 'lama' if q == 'limpo' and any(cru(t - k) == 'chuva' for k in range(1, K.LAMA + 1)) else q
+    q = 'lama' if q == 'limpo' and any(cru(t - k) == 'chuva' for k in range(1, K.LAMA + 1)) else q      # (variedade)
+    return G.passa('ceu.tempo', q, E, z, t)      # (variedade)
 
 
 def nome(E, lid, t=None, pid=None):

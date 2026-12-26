@@ -847,7 +847,7 @@ def ef2(n):
                                                 lambda: [_g('b1', {'arma': {'medo': 20}}), _g('b2', {'arma': {'medo': 20}}), _g('b3', {'arma': {'medo': 20}})], q, 4122),
     }
     for k, x in TE.EFEITOS.items():
-        if x['tipo'] != 'regra': continue
+        if x['tipo'] != 'regra' or x.get('var'): continue      # (variedade) os novos têm a prova deles: provas_reacoes.py mede
         f = x['forca']; m = x['medida']; mede = cenas.get(k)
         if not mede: out.append((f"EF2 {x['nome'].upper()} ({f}; {m})", 'sem vitória a medir (o contrato o marca de desenho, sem cenário: a regra faz o que diz, e a peça o mostra)', True)); continue
         dentro = lambda v: TE.PISO_PONTOS[f] - TE.FOLGA <= v <= TE.FORCA_PONTOS[f] + TE.FOLGA

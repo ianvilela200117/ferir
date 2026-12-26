@@ -176,7 +176,9 @@ def rastro_contra(E, lid, alvo=None):
 
 def acaso(E, lid):
     """a chance, por bloco, de aparecer o que não se procurava: a soma de contagem × ousadia, dividida pela tabela"""
-    return min(K.ACASO_MAX, sum(q * K.indole(e)[0] for e, q in bichos_de(E, lid).items()) / K.ACASO_CADA)
+    c = sum(q * K.indole(e)[0] for e, q in bichos_de(E, lid).items()) / K.ACASO_CADA
+    b = E['mundo'].get('oculto', {}).get(f'barulho/{lid}') if G.vale(E) else None      # (variedade) o barulho de agora ou do bloco passado chama
+    return min(K.ACASO_MAX, c * 2 if b is not None and 0 <= estado.agora(E) - b <= 1 else c)
 
 
 def coleta_base(cat): return T.degrau_cd(K.COLETA_PESO, cat) if T.PESO_NOVO else K.COLETA_BASE + K.COLETA_CAT * cat      # o número da categoria, com a matéria no teto

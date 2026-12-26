@@ -1006,7 +1006,7 @@ def _volta(E, S, f, pid, ja):
 @G.em('luta.depois', 41)
 def _depois(E, S):
     """as contas da luta que o `enfrentar` abriu (nas outras, quem abriu a luta acerta): a contagem, o despojo, o corpo; e o que caiu preso"""
-    k = S.get('cv_luta'); K = S.get('cv_carcaca'); campo = S.get('fim') == 'A'; lid = S.get('cv_onde'); eu = [f['id'] for f in S['L'] if f['lado'] == 'A' and f.get('id') and f['estado'] in ('pe', 'caido') and E['gente'].get(f['id'], {}).get('estado') == 'vivo']
+    k = S.get('cv_luta'); K = S.get('cv_carcaca'); campo = S.get('fim') == 'A'; lid = S.get('cv_onde'); eu = [f['id'] for f in S['L'] if f.get('lado') == 'A' and f.get('id') and f.get('estado') in ('pe', 'caido') and E['gente'].get(f['id'], {}).get('estado') == 'vivo']
     if K:
         c = _o(E).get('feras/carcaca') or {}
         if K in c and campo: _bichos_mortos(E, S, eu, lid, [_poe('feras/carcaca', dict(c, **{K: {a: b for a, b in c[K].items() if a != 'vem'}}))]); return ['O corpo é seu outra vez.']

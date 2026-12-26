@@ -1,0 +1,7 @@
+# SÓ O MESTRE. JOGADOR: NÃO ABRA. As marcas (área 2, parte 3)
+
+- `python3 reacoes.py marcas` lista os dez nomes, os decretos e as presenças de todas as peças. Não ler à mesa.
+- Os valores estão em `tabelas_segredo.EFEITOS`: `fora` (dois nomes ocupados por peças que ainda não existem no Livro; a área 12 e a 15 trocam `'fora'` pelo id quando elas nascerem: `['mundo','oculto','singular/K','poe',IID]` e `peca/IID.sing`), `nomes` (as quatro Únicas da história), `sem_decreto` (as três Lendárias com lenda), `presencas` (a Mítica do covil; a segunda chave não está em `PRESENCAS` de propósito: não aparece em tela nenhuma, e quem a usa é a área 4 ou a 13), `mais` (a técnica que o Escudo empresta), `conta` (o que cada feito soma no contador, por `nucleos.desperta_ef`, quando a área 3 existir).
+- A Acha da Promessa já tem nome e ainda não tem a pessoa escolhida no código: quando servir em cena, `poupa` a grava (o texto da escolha antiga está em `areas/02_SO_O_MESTRE.md`, seção 3).
+- Os outros itens de `areas/02_SO_O_MESTRE.md` (a página que falta, a palavra do núcleo, quem vende página errada) são das outras partes, ou só narráveis.
+- **Ficou para depois (inteiro, fora do código):** devolver uma Única (`areas/02_SO_O_MESTRE.md`, seção 1), com o −3 no contador, a espécie que deixa de atacar e as três pistas. Pede a área 3. O comando público `devolve IID` é outra coisa: a peça de um morto que volta a quem o amou.
