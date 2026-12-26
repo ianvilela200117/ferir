@@ -16,10 +16,12 @@ As metas, escritas ANTES de rodar:
   C13 O QUE A TELA DIZ: a letra que voltou no retomar; a lei suspensa pela maré fora do que se conta de graça; o bem pelo nome; o lance que passou da hora.
   C14 O EXPULSO: a tela diz até quando sai; ficou, é procurado com aviso, uma vez; saiu, nada; um ano depois, a marca some.
   C15 O CARTAZ NO CAIS: quem chega por mar é barrado como na ponte, com a chance dita antes; escondeu-se, passa; com aviso só, passa.
-  C17 O CALOTE NÃO PRESCREVE: executado e sem pagar, quatro anos depois ele segue procurado; nem o ano nem o serviço o limpam, e quem tira o cartaz por outra porta torna a tê-lo no mês seguinte; trabalhar, ou pagar o juro do mês, conta como aparecer; pagou tudo, limpa-se. O que se executou não o protege do bando, não o faz cidadão, e não o deixa "quite"; a letra não honrada fecha também o nó.
+  C17 O CALOTE NÃO PRESCREVE: executado e sem pagar, quatro anos depois ele segue procurado; nem o ano nem o serviço o limpam, e quem tira o cartaz por outra porta torna a tê-lo no mês seguinte; abater o juro do mês, em trabalho ou em prata, conta como aparecer; pagou tudo, limpa-se. O que se executou não o protege do bando, não o faz cidadão, e não o deixa "quite"; a letra não honrada fecha também o nó.
   C18 NENHUMA DATA VENCIDA na mesa, no RETOMAR e no `no`: prazo, nó vencido, braço, oficina, resto, palavra, e o expulso que ficou; a linha sozinha que passa de 200 bytes se corta e se diz.
   C19 O PREÇO DO NÓ: servir a cada chamado, com 1000 de dívida, em média custa prata; a obra não abate mais do que vale; pagar antes do 28º dia custa um mês de juro, uma vez só; o nó executado não tem serviço pendente nem segunda recusa.
   C20 A QUEIMA: no primeiro dia do ano, em cidade de Quitânia, com nó, 1 em 30, e some a maior; fora disso, nada.
+  C21 AS PONTAS DO NÓ: o executado não se adia; aparecer custa o mesmo em prata e em trabalho (o juro do mês, somando), um bloco só não basta, e o que se trabalhou no último bloco do prazo conta; nas Marés o serviço pedido não vence, e na volta a tela diz que é hoje, e é; a letra vencida no mar não mostra dia passado; o RETOMAR diz o procurado; o `no` diz o que se paga para acertar hoje, e é isso que se paga.
+  C22 A HISTÓRIA DIZ COMO A PEÇA SAIU: a arma do homem da terra, o dever de cidadão, a palavra, a venda na medida e a de sangue deixam linha, e o ladino não as busca; sem o marco, a venda não escreve nada.
   C16 A PALAVRA "grau" não sai em tela, evento nem nota de procurado, detido, acusado, fuga, audiência e serviço.
 
 Nada é gravado no save: mundo gerado, em memória, com a pasta trocada por uma temporária (a de provas_reinos_leis, de onde vêm as ferramentas).
@@ -421,10 +423,13 @@ def c17():
     g = lambda E: VI.grau(E, pid, QUI); ruim += [('quatro anos', m(E, 'procurado'))] * (g(E) != 2); t = '\n'.join(R.voce(E)); ruim += [('a tela', t)] * ('nem o tempo nem o serviço' not in t or 'não o protege' not in t)
     la(E, 'fiado'); k = next(k for k, x in E['gente'].items() if x['estado'] == 'vivo' and x['lugar'] == 'fiado' and k != pid); E['gente'][k]['papel'] = 'capitão'; x = cmd(E, 'jura', 'quitania', 'limpa'); ruim += [('limpou-se devendo', x)] * ('SAIU' not in x or g(E) != 2)
     poe(E, 'procurado', None); la(E, L._capital(E)); _anos(E, 28); ruim += [('o cartaz não voltou', m(E, 'procurado'))] * (g(E) != 2)
-    # quem aparece, todo mês, não é procurado: a trabalhar, ou a pagar o juro
+    # quem aparece, todo mês, não é procurado: a abater o juro do mês em trabalho, ou em prata
     for como in ('trabalha', 'paga'):
         E1, _ = mundo(); poe(E1, 'nos', dict(n1=_no(300, 'braco', E1['relogio']['dia'], braco=True, calote=True, fez=E1['relogio']['dia']))); la(E1, 'fiado')
-        for _ in range(4): _anos(E1, 26); la(E1, 'fiado'); x = cmd(E1, 'no', como, 'n1', 1 if como == 'trabalha' else 45); ruim += [(como, x)] * ('SAIU' in x)
+        for _ in range(4):
+            _anos(E1, 20); la(E1, 'fiado'); d1 = E1['relogio']['dia']
+            while (x := cmd(E1, 'no', como, 'n1', 3 if como == 'trabalha' else 45)) and 'SAIU' not in x and m(E1, 'nos')['n1']['fez'] < d1: la(E1, 'fiado')
+            ruim += [(como, x)] * ('SAIU' in x)
         a = g(E1); _anos(E1, 28); ruim += [(como, a, g(E1))] * ((a, g(E1)) != (0, 2))
     estado.aplica(E, 'mestre', [['pessoa', pid, 'moedas', 'soma', 20000]], texto='x'); la(E, 'fiado'); c = Conta(E)
     for i in list(m(E, 'nos')): cmd(E, 'no', 'paga', i)
@@ -501,9 +506,51 @@ def c20():
     diz('C20 a Queima tira a maior dívida, 1 em 30, só no dia e na cidade', not ruim and 10 <= vezes <= 32, ruim[:3] or f'{vezes} em 600')
 
 
+def c21():
+    ruim = []; E0, pid = mundo(); d = 700; ag(E0, d); la(E0, 'fiado'); estado.aplica(E0, 'reino', R.aprende(E0, pid, QUI, 'nos') + R.aprende(E0, pid, QUI, 'letra'), texto='x'); ex = lambda **k: _no(300, 'braco', d, **dict(dict(braco=True, calote=True, fez=d), **k)); g = lambda E: VI.grau(E, pid, QUI); sal = L.diaria(E0, pid) // 3; n1 = lambda E: m(E, 'nos')['n1']
+    # o executado não se adia; o que ainda corre, sim
+    for k, n, vai in (('braço', ex(), 0), ('resto', _no(300, None, d, calote=True, vence=d + 28), 0), ('corre', _no(300, 'marca', d), 1)):
+        E = clona(E0); poe(E, 'nos', dict(n1=n)); b = E['gente'][pid]['moedas']; x = cmd(E, 'no', 'adia', 'n1'); ruim += [('adia', k, x)] * (('SAIU' not in x) != bool(vai) or (E['gente'][pid]['moedas'] != b) != bool(vai))
+    # a mesma medida: [(o dia, o que faz, quanto)] → procurado no 28º dia?
+    for k, atos, foi in (('um bloco por mês', [(26, 'trabalha', 1)], 1), ('em duas partes', [(5, 'paga', 15), (20, 'paga', 15)], 0), ('falta um', [(5, 'paga', 15), (20, 'paga', 14)], 1), ('prata e trabalho', [(5, 'paga', 30 - sal), (20, 'trabalha', 1)], 0)):
+        E = clona(E0); poe(E, 'nos', dict(n1=ex()))
+        for a, c_, q_ in atos: _anos(E, d + a - E['relogio']['dia']); la(E, 'fiado'); x = cmd(E, 'no', c_, 'n1', q_)
+        falta = re.search(r'se não abater mais (\d+), é procurado no Dia (\d+)', x); _anos(E, d + 28 - E['relogio']['dia']); ruim += [('aparecer', k, x, g(E))] * ((g(E) == 2) != bool(foi) or not falta or foi and int(falta[2]) != d + 28)
+    E = clona(E0); poe(E, 'nos', dict(n1=ex())); _anos(E, 5); cmd(E, 'no', 'paga', 'n1', 15); poe(E, 'nos', dict(n1=dict(n1(E), fez=d - 28))); cmd(E, 'no', 'paga', 'n1', 15); ruim += [('o mês passado não soma', n1(E))] * (n1(E)['fez'] != d - 28)
+    E = clona(E0); poe(E, 'nos', dict(n1=ex(fez=d - 27, falta=[0, sal]))); ag(E, d, M.BLOCOS_DIA - 1); a = L.deve(E, pid); x = cmd(E, 'no', 'trabalha', 'n1', 1); ruim += [('o último bloco', x, g(E), n1(E))] * (E['relogio']['dia'] != d + 1 or g(E) != 0 or n1(E)['fez'] != d or a - L.deve(E, pid) != sal)
+    # nas Marés: o serviço, a execução e a letra
+    E = clona(E0); la(E, 'foz_da_penha'); poe(E, 'nos', dict(n1=_no(600, 'marca', d - 5, serve=d + 2), n2=_no(200, 'braco', d - 120))); estado.aplica(E, 'mestre', [['mundo', 'oculto', 'letra/l1', 'poe', dict(de=pid, forma=L._forma('espada'), cat=2, q=60, tabela=1080, dia=1, volta=d - 60, ate=d - 9, fase='volta', tipo='soldado')]], texto='x'); _anos(E, 10); hoje = d + 10
+    tela = lambda: ' '.join([L.mesa(E)[0], *L.retomar(E), cmd(E, 'no').split('`no pede')[0], cmd(E, 'letra').split('`letra')[0]]); velha = lambda t: [x for x in re.findall(r'Dia (\d+)', t) if int(x) < hoje]; t = tela()
+    ruim += [('no mar', n1(E), t)] * (n1(E)['valor'] != 600 or bool(n1(E).get('negou')) or bool(velha(t)) or t.count('espera do lado de cá') < 5 or 'quando ele sair das Marés' not in t)
+    la(E, 'fiado'); t = tela(); ruim += [('na volta', t)] * (bool(velha(t)) or 'executa-se hoje, na virada' not in t or 'só até a virada de hoje' not in t or 'das Marés' in t or 'lado de cá' in t); _anos(E, 1); ruim += [('a virada da volta', m(E, 'nos'))] * (n1(E)['valor'] != 660 or n1(E).get('negou') != 1 or not m(E, 'nos')['n2'].get('braco'))
+    # o RETOMAR diz o procurado
+    E = clona(E0); poe(E, 'nos', dict(n1=ex())); poe(E, 'procurado', {QUI: dict(g=4, por='morte', desde=d - 9, premio=90)}); t = '\n'.join(R.retomar(E)); ruim += [('retomar', t)] * ('Procurado' not in t)
+    # o que se paga para acertar hoje
+    E = clona(E0); poe(E, 'nos', dict(n1=_no(100, 'marca', d))); a = cmd(E, 'no'); b = E['gente'][pid]['moedas']; E1 = clona(E); cmd(E, 'no', 'paga', 'n1'); _anos(E1, 28); c_ = cmd(E1, 'no'); ruim += [('acertar hoje', a[:300], b - E['gente'][pid]['moedas'], c_[:300])] * ('para acertar hoje: 110' not in a or b - E['gente'][pid]['moedas'] != 110 or 'acertar hoje' in c_)
+    diz('C21 as pontas do nó: adiar, aparecer, as Marés, o que se paga hoje', not ruim, ruim[:4])
+
+
+def c22():
+    import collections, lacos_var as LV, unica_gente as UG
+    ruim = []; E0, pid = mundo(); chega(E0, 'fiado'); d = E0['relogio']['dia']; vazio = collections.defaultdict(lambda: 1, preco=.1); quem = lambda E: next(k for k, x in sorted(E['gente'].items()) if k != pid and x['estado'] == 'vivo' and x['lugar'] == 'fiado')
+    def freg(E): k = quem(E); E['gente'][k].update(moedas=5000); E['gente'][k]['maestria'] = {'espada': 3}; [x.update(cat=0) for x in E['itens']['itens'].values() if x.get('dono') == k]; return k
+    portas = {'terra': lambda E, i: (la(E, next(x['lugar'] for x in E['gente'].values() if x.get('papel') == 'guarda' and x['estado'] == 'vivo')), poe(E, 'senhorio', dict(lid=E['gente'][pid]['lugar'], qual='courela', deve=d + 1, desde=1, selo=None)), cmd(E, 'terra', 'homem', i))[-1],
+              'dever': lambda E, i: (poe(E, 'cidadania', {QUI: dict(desde=1, como='x', deve=d + 1, faltas=0)}), cmd(E, 'jura', 'quitania', i))[-1],
+              'palavra': lambda E, i: (poe(E, 'palavra', dict(casa='trigal', ate=d + 9, valor=10)), cmd(E, 'palavra', i, 'assina'))[-1],
+              'medida': lambda E, i: q(UG._medida, E, pid, 'medida', vazio, peca=i, para=freg(E)), 'sangue': lambda E, i: q(UG._em_sangue, E, pid, 'sangue', vazio, coisa=i, com=freg(E))}
+    pg = UG._paga; UG._paga = lambda *a, **k: []             # o preço e o limite da única não importam aqui
+    for k, f in portas.items():
+        for marco in (1, 0) if k in ('medida', 'sangue') else (1,):
+            E = clona(E0); la(E, 'fiado'); i = peca(E, 'arma', 1); it = lambda: E['itens']['itens'][i]; antes = LV._foi_dele(E, pid, it()); h0 = list(it().get('historia') or [])
+            if not marco: E['mundo']['oculto'].pop(G.MARCO)
+            x = f(E, i); (m(E, 'u_medida') or {}).clear()        # sem a conta do freguês: só a história fala
+            ruim += [(k, marco, str(x)[:160], it().get('historia'))] * (not antes or it().get('dono') == pid or (LV._foi_dele(E, pid, it()) if marco else it().get('historia') != h0))
+    UG._paga = pg; diz('C22 a história diz como a peça saiu, e sem o marco nada se escreve', not ruim, ruim[:4])
+
+
 if __name__ == '__main__':
     pede = [x.upper() for x in _A]; pede = ['C7', 'C11'] if pede == ['LONGAS'] else [] if pede == ['TUDO'] else pede; t = time.time()
-    for n, f in (('C1', c1), ('C2', c2), ('C3', c3), ('C4', c4), ('C5', c5), ('C6', c6), ('C7', c7), ('C8', c8), ('C9', c9), ('C10', c10), ('C11', c11), ('C12', c12), ('C13', c13), ('C14', c14), ('C15', c15), ('C16', c16), ('C17', c17), ('C18', c18), ('C19', c19), ('C20', c20)):
+    for n, f in (('C1', c1), ('C2', c2), ('C3', c3), ('C4', c4), ('C5', c5), ('C6', c6), ('C7', c7), ('C8', c8), ('C9', c9), ('C10', c10), ('C11', c11), ('C12', c12), ('C13', c13), ('C14', c14), ('C15', c15), ('C16', c16), ('C17', c17), ('C18', c18), ('C19', c19), ('C20', c20), ('C21', c21), ('C22', c22)):
         if pede and n not in pede: continue
         t1 = time.process_time()
         try: f()

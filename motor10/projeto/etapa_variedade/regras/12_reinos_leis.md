@@ -124,29 +124,30 @@ Ficar no porto depois do aviso é aceitar a maré. `vez larga` solta o metal, `v
 - **O selo** (`selo ITEM`), para vender obra: um selador leva 15% e a fama da venda; quem tem fala sela a sua, com o tom do criador à vista ou com 20% a menos calado; por fora, 1,15 vez, e 20 em 100 de perder a peça e pagar o preço dela.
 
 ### Quitânia: o cordão e a letra
-- **O nó** (`no pede N penhor=P`): 84 dias, 10% a cada 28, e o primeiro mês se paga mesmo que ele acerte antes. A casa tira do cofre do reino, que nunca desce de 500. Sem palavra a mais, a tela diz tudo; `assina` faz.
+- **O nó** (`no pede N penhor=P`): 84 dias, 10% a cada 28, e o primeiro mês se paga mesmo que ele acerte antes (enquanto é assim, o `no` diz "para acertar hoje", com esse mês na conta). A casa tira do cofre do reino, que nunca desce de 500. Sem palavra a mais, a tela diz tudo; `assina` faz.
 
 | Penhor | Até onde, e o que acontece no calote |
 |---|---|
 | peça | até metade do valor de uma peça sua: continua com você, e não se vende. Levam-na pelo que uma loja paga (40% do valor), e o que faltar fica no cordão |
 | a marca | até 300: sua obra sai com o selo da casa. São 90 dias com o seu nome na obra dos outros, e isso só abate um mês de juro; o resto fica no cordão |
-| o braço | até 28 diárias da sua mão: trabalha até pagar; 28 dias sem aparecer (nem trabalhar, nem pagar ao menos o juro do mês), e é procurado, com cartaz |
+| o braço | até 28 diárias da sua mão: trabalha até pagar; 28 dias sem aparecer, e é procurado, com cartaz. Aparece quem abate no mês ao menos o juro dele, em trabalho, em prata ou nos dois somados: um bloco só, não basta. A tela diz quanto falta e até que dia; o que falta não passa de um mês para o outro |
 | a oficina | até 400: no calote, 15 de prata por semana da sua bolsa, até pagar |
 | a palavra | até 600, sem garantia: UMA obra sua, em 28 dias, que valha a dívida pelo que uma loja paga; o que faltar fica no cordão. Calou, a dívida volta inteira, com o braço, e é procurado, com cartaz |
 
-- **Pagar metade** adia 28 dias, uma vez. O nó passa adiante a quem aceite, e a quem herda.
+- **Pagar metade** adia 28 dias, uma vez, e só enquanto o nó não se executou: o que já se executou abate-se, não se adia. O nó passa adiante a quem aceite, e a quem herda.
 - **O calote.** Executa-se 28 dias depois do prazo; ou na mesma hora, na segunda vez que ele recusa (ou cala) o serviço que a casa pediu. A tela diz isso antes de assinar, e depois diz por qual dos dois foi.
   - Somam-se 20% de custas, e só então o penhor se executa. **O que o penhor não cobre fica no cordão**, sem penhor, por 28 dias; vencido, é o braço. Dívida executada não passa a outro.
   - **Não prescreve.** Enquanto sobrar dívida executada, nem o ano limpo nem o serviço ao capitão lhe limpam o nome em Quitânia; e, se o cartaz sair por outra porta (uma audiência, uma pena cumprida), volta no mês em que ele não aparecer. Paga-se em Ermida Verde, sem passar a ponte.
   - **Não o protege.** O que se executou, e a palavra por cumprir, somam na dívida que a tela mostra, mas não contam para o bando nem para ser cidadão; e quem só deve disso também não é "quite".
-  - A tela diz sempre o dia que ainda vem (o prazo, a execução, ou aquele em que será procurado), nunca um que passou.
+  - A tela diz sempre o dia que ainda vem (o prazo, a execução, ou aquele em que será procurado), nunca um que passou; vale também para o serviço pedido, a palavra e a letra que voltou. Vencido enquanto ele estava nas Marés, diz lá que espera do lado de cá, e, no dia em que ele volta, que é hoje, na virada: é a última hora de pagar.
   - **A mesa se fecha ao nome dele**: por um ano, e enquanto sobrar dívida ou palavra por cumprir, nem nó nem letra de obra. A letra que ele não honra fecha o nó também, por um ano.
   - Não pagar nunca rende mais do que pagar: a prova mede cada penhor, no pequeno e no teto, em dois ciclos.
 - **O cordão à vista**: até 99, leve; de 100, seguro; de 1000, patrimônio. O bando do leste deixa passar metade de quem é seguro e três em quatro de quem é patrimônio; de quem não deve nada, em 3 de 10 vem um homem a mais. O credor, em troca, chama para serviço: 1 em 4 a cada lua, ou metade. Chamou, abre mão do juro daquele mês; a obra Comum entregue (`no serve ID ITEM`) abate o dobro do juro, até o que ela vale na tabela. Dívida executada não tem chamado, e o que estava aberto acaba na execução.
 - **Quem mata, herda** os nós do morto, e mais 40 de prata por filho. Na luta contra gente do leste a linha do inimigo os mostra.
-- **A letra que voltou** e a palavra empenhada estão no RETOMAR, com o dia e o preço de recomprar.
+- **A letra que voltou**, a palavra empenhada e o cartaz de procurado estão no RETOMAR, com o dia (se ainda vem) e o preço de recomprar.
+- **A peça que sai pela palavra, pelo dever de cidadão ou pelo dever da terra** leva na história que ele a entregou ou deu: não é peça tirada dele.
 - **A Queima**: no primeiro dia do ano, cada cidade queima um cordão na praça. Quem está numa cidade de Quitânia nesse dia, com nó, entra no sorteio: 1 em 30, e a maior dívida some.
-- **O refúgio**: nas Marés ninguém cobra. O calote espera do lado de cá.
+- **O refúgio**: nas Marés ninguém cobra. O juro corre; o serviço pedido, a execução, o cartaz, a palavra e a letra esperam do lado de cá, e vencem na virada do dia em que ele volta.
 - **A letra de obra** (`letra escreve FORMA CATEGORIA`): uma peça que não existe, vendida hoje por 60% da tabela; nominal, por 45%, e se sabe de quem é. Até Rara, uma aberta por vez, até três depois de honrar. Volta entre 40 e 160 dias, na mão de quem a comprou: soldado, nobre, mercador, quem precisa, quem o odeia. Honra-se com a peça em 42 dias; recompra-se por 1,1 vez, se for possível; pede-se prazo de 28 dias uma vez. Recusar ou calar fecha a letra para ele, para sempre, e o empréstimo por um ano.
 
 ### As moedas

@@ -228,7 +228,7 @@ def _paga_dever(E, pid, r, lid, cid, o_que):
         it = E['itens']['itens'].get(o_que) or sys.exit(f'"{o_que}" não serve de dever: use prata, muro, ou o número de uma peça sua (ato.py pecas). Nada mudou.')
         if it.get('dono') == pid: R.livre(E, pid, o_que)
         if it.get('dono') != pid or it.get('tipo') not in ('arma', 'armadura', 'escudo', 'foco', 'ferramenta', 'amuleto') or it['cat'] < C['peca'] or it['dur'][0] <= 0: sys.exit(f"o dever pede uma peça sua, inteira, Incomum ou melhor. Nada mudou.")
-        q = _manda(E, lid); ef = [['item', o_que, 'dono', 'poe', None], ['item', o_que, 'onde', 'poe', lid]] if not q else [['item', o_que, 'dono', 'poe', q]]; t = it['nome'] + (f", que fica com {_nome(E, q)}" if q else '')
+        q = _manda(E, lid); ef = [['item', o_que, 'dono', 'poe', None], ['item', o_que, 'onde', 'poe', lid]] if not q else [['item', o_que, 'dono', 'poe', q]]; ef.append(['item', o_que, 'historia', 'junta', f"Dia {d}: {p['nome']} entregou, pelo dever de cidadão"]); t = it['nome'] + (f", que fica com {_nome(E, q)}" if q else '')
     estado.aplica(E, 'servico', ef + [_com(E, pid, 'cidadania', r, novo)], onde=lid, quem=[pid], texto=f"{p['nome']} paga o dever de cidadão {R.nome_a(E, r)}: {t}")
     return f"Dever pago {R.nome_a(E, r)}: {t}. O próximo: Dia {novo['deve']}."
 
@@ -457,7 +457,7 @@ def terra(E, pid, a):
         R.livre(E, pid, i)
         if s['deve'] - d > S['avisa']: sys.exit(f"o dever vence no Dia {s['deve']}: recebe-se nos {S['avisa']} dias antes. Nada mudou.")
         q = _guarda(E, lid) or sys.exit(f"{estado.em(E, lid)} não há quem pegue em arma. Nada mudou.")
-        estado.aplica(E, 'reino', [['item', i, 'dono', 'poe', q], ['lugar', lid, 'guarda', 'soma', 1], _poe(pid, 'senhorio', dict(s, deve=s['deve'] + S['cada']))] + gente.lembra(E, q, pid, f"me armou com {it['nome']}", 2), onde=lid, quem=[pid, q], texto=f"{p['nome']} arma {_nome(E, q)} com {it['nome']}: o dever da terra")
+        estado.aplica(E, 'reino', [['item', i, 'dono', 'poe', q], ['item', i, 'historia', 'junta', f"Dia {d}: {p['nome']} deu a {_nome(E, q)}, pelo dever da terra"], ['lugar', lid, 'guarda', 'soma', 1], _poe(pid, 'senhorio', dict(s, deve=s['deve'] + S['cada']))] + gente.lembra(E, q, pid, f"me armou com {it['nome']}", 2), onde=lid, quem=[pid, q], texto=f"{p['nome']} arma {_nome(E, q)} com {it['nome']}: o dever da terra")
         return f"{_nome(E, q)} fica com {it['nome']}, e a guarda {estado.de(E, lid)} ganha um homem. O próximo: Dia {s['deve'] + S['cada']}."
     sys.exit('não entendi. Uso: terra [compra | courela|pedreira|portagem LUGAR | colhe | homem ITEM | cobra | poupa | larga]. Nada mudou.')
 
@@ -1044,7 +1044,7 @@ MESA_LINHA = 140
 
 
 def retomar(E):
-    eu = R._eu(E); return [x for x in voce_de(E, eu) if 'Dia' in x] if eu else []
+    eu = R._eu(E); return [x for x in voce_de(E, eu) if 'Dia' in x or x.startswith('Procurado')] if eu else []
 
 
 def so_mestre(E):

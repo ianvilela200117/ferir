@@ -1788,7 +1788,7 @@ def _ao_fregues(E, pid, it, para):
     p = _p(E, pid); b = _p(E, para); F = _medidos(E, p); ja = (F.get(para) or {}).get(it['tipo'])
     if ja is not None: sys.exit(f"{b['nome']} já levou {UMA_PECA.get(it['tipo'], 'uma peça')} de {p['nome']} nesta estação (Dia {ja}): cada freguês, uma peça de cada tipo por estação (volta a comprar no Dia {ja + M.ESTACAO}). Nada mudou.")
     uso, saem = _medida_cabe(E, it, para)
-    return uso, saem, [['item', y['id'], 'uso', 'poe', None] for y in saem] + ([['item', it['id'], 'uso', 'poe', uso]] if uso else []) + [_poe(pid, 'medida', dict(F=dict(F, **{para: dict(F.get(para) or {}, **{it['tipo']: _dia(E)})})))]
+    return uso, saem, [['item', y['id'], 'uso', 'poe', None] for y in saem] + ([['item', it['id'], 'uso', 'poe', uso]] if uso else []) + [_poe(pid, 'medida', dict(F=dict(F, **{para: dict(F.get(para) or {}, **{it['tipo']: _dia(E)})})))] + ([['item', it['id'], 'historia', 'junta', f"Dia {_dia(E)}: {p['nome']} vendeu a {b['nome']}"]] if __import__('ganchos').vale(E) else [])      # (variedade) a história diz que ele a vendeu
 
 
 @unica.faz('medida_do_fregues')

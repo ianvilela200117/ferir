@@ -714,7 +714,7 @@ def _foi_dele(E, eu, it):
     for h in it.get('historia') or []:
         if any(re.search(x.replace('EU', n), h) for x in V.LARGOU_A): foi = False
         elif any(re.search(x.replace('EU', n), h) for x in V.TEVE_A): foi = True
-    na_medida = ((__import__('unica_gente')._u(_p(E, eu), 'medida') or {}).get('F') or {}).get(it.get('dono')) or {}      # a venda na medida e a do contrato de sangue não escrevem na história: ficam na conta do freguês
+    na_medida = ((__import__('unica_gente')._u(_p(E, eu), 'medida') or {}).get('F') or {}).get(it.get('dono')) or {}      # a venda na medida e a do contrato de sangue de antes da etapa não escreveram na história: ficam na conta do freguês
     return foi and it.get('tipo') not in na_medida
 
 
