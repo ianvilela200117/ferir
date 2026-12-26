@@ -26,6 +26,7 @@ def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', m
     if not tem(E) or not eu or E['gente'][eu]['estado'] != 'vivo': return None
     if de in E['gente'] and __import__('catalogo').com_medo(E, de, eu): return None      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não pede nem cobra
     ab = abertos(E)
+    if __import__('ganchos').viva(E) and any(x.get('de') == de and x.get('pede') == pede for _, x in ab): return None      # (variedade) o mesmo pedido da mesma pessoa não entra duas vezes
     while len(ab) >= M.CAIXA_MAX: vence(E, ab[0][0], forcado=True); ab = abertos(E)
     W = E['mundo']; n = ((W.get('seq') or {}).get('caixa') or 0) + 1; xid = f'cx{n:04d}'
     reg = dict(de=de, pede=pede, prazo=prazo, opcoes=dict(opcoes), efeitos={k: list(v) for k, v in efeitos.items()}, padrao=padrao, motivo=motivo, desde=E['relogio']['dia'], fim=None)

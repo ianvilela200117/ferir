@@ -654,7 +654,9 @@ def multa(E, pid):
 def cepo(E, pid):
     """`manha.py cepo`: três dias na praça, a pão e água, à vista de todos: a alcunha de Mão-Leve nasce ali e corre a estrada"""
     import ato, dons, tabelas_manha as TM
-    m = _preso(E, pid); p = E['gente'][pid]; lid = m['onde']; n = TM.FURTO['preso_dias']; ef = [_poe(pid, 'preso', None)]; pao = _pao(E, pid, lid); outra = None
+    m = _preso(E, pid); p = E['gente'][pid]; lid = m['onde']; n = TM.FURTO['preso_dias']; ef = [_poe(pid, 'preso', None)]
+    if (x := estado.da_etapa('quedas')) and (t := x.cepo(E, pid, lid)): return t      # (variedade) o terceiro cepo na mesma vila em um ano é cela
+    pao = _pao(E, pid, lid); outra = None
     ef += dons.alcunha(E, pid, 'furto', lid, ja=ef, texto=f"{p['nome']} passou {n} dias no cepo por furto, {estado.em(E, lid)}")
     estado.aplica(E, 'habilidade', ef, onde=lid, quem=[pid], texto=f"{p['nome']} vai para o cepo {estado.de(E, lid)}: {n} dias, por furto")
     def mais(i):

@@ -191,6 +191,9 @@ def fator_de(alvo_, estoque):
 
 
 def fator(E, lid, bem): return fator_de(alvo(E, lid, bem), E['lugares'][lid]['estoque'].get(bem, 0))
+def vezes_hoje(E, lid, bem):      # (variedade)
+    """quantas vezes a base o preço do dia está valendo, com tudo o que o mexe (a loja, o reino, o boato, o saque): é o que as telas mostram. A produção segue só a loja: `fator`"""
+    b = C.base(bem); return preco(E, lid, bem) / b if b and G.vale(E) else fator(E, lid, bem)
 def preco(E, lid, bem):
     """o preço do dia de UMA unidade (sem os 10% da compra nem o desconto da venda), ou None se a loja não negocia isto"""
     b = C.base(bem); return None if b is None else G.passa('materia.preco', b * fator(E, lid, bem), E, lid, bem)      # (variedade)
@@ -715,7 +718,7 @@ def _tabela_curta(E, pid, lid, bens):
     (a tabela, com o estoque e o preço do dia: `mercado.py ver`)"""
     carga = E['gente'][pid].get('carga', {}); g = {10: [], 1: []}
     for b in bens:
-        tem = E['lugares'][lid]['estoque'].get(b, 0); un = 1 if C.base(b) >= 5 else 10; x = fator(E, lid, b); k = int(tem) >= un
+        tem = E['lugares'][lid]['estoque'].get(b, 0); un = 1 if C.base(b) >= 5 else 10; x = vezes_hoje(E, lid, b); k = int(tem) >= un      # (variedade)
         diz = ([f'há {_m(int(tem))}'] if tem < 5 * un else []) + (['caro hoje'] if x >= 1.2 else ['barato hoje'] if x <= .8 else []) + ([f'você leva {_m(carga[b])}'] if carga.get(b) else [])
         g[un].append(f"{nome_bem(b)} {_m(custa(E, lid, b, un, pid)) if k else 'não há'}/{_m(paga(E, pid, b, un, vista=True))}" + (f" ({', '.join(diz)})" if diz else ''))
     return [f"**Os bens, {'de 10 em 10' if u == 10 else 'um a um'}** (o que você paga/o que a loja paga): " + ' · '.join(g[u]) for u in (10, 1) if g[u]]
@@ -742,7 +745,7 @@ def raras(E, lid): return [M.materia(n, C.FEIRA_RARA_CAT) for n in C.BASE_MATERI
 def _linha_bem(E, pid, lid, bem):
     p = E['gente'][pid]; tem = E['lugares'][lid]['estoque'].get(bem, 0); b = C.base(bem); un = 1 if b >= 5 else 10; carrega = p.get('carga', {}).get(bem, 0)
     k = min(un, int(tem)); compra = f'{k} por {_m(custa(E, lid, bem, k, pid))}' if k else 'não há'
-    q = paga(E, pid, bem, un, vista=True); return f"| {nome_bem(bem)} | {_m(tem)} | {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) | {compra} | {_m(q)} por {un} | {_m(carrega) if carrega else ''} |"
+    q = paga(E, pid, bem, un, vista=True); return f"| {nome_bem(bem)} | {_m(tem)} | {_n(preco(E, lid, bem))} (× {_n(vezes_hoje(E, lid, bem))}) | {compra} | {_m(q)} por {un} | {_m(carrega) if carrega else ''} |"      # (variedade)
 
 
 def _compra_diz(E, pid):
@@ -866,7 +869,7 @@ def diz_preco(E, pid, bem, n=1):
     if it: return preco_de_peca(E, pid, bem, it)
     b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
     if n > 10000: sys.exit(f'a conta do preço vai até 10.000 por vez (veio {_m(n)}): o preço anda a cada unidade')      # (a equipe, acertos) um número sem tamanho prendia a máquina
-    L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
+    L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(vezes_hoje(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]      # (variedade)
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
     q = paga(E, pid, bem, n, vista=True); pct = min(parte_de(E, pid, vista=True) * (1 + carisma(E, pid)), teto_venda(E, pid))      # (a equipe, acertos: com a única) (o conserto da prata) a parte de verdade: com o Carisma, e dentro da folga da loja (dizia 80% a quem ela pagava 88%)
     L.append(f"Vender {_m(n)}: a loja paga {_m(q)} de prata ({pct:.0%} do preço)" + (f"; ela tem {_m(caixa(E, lid))}" if caixa(E, lid) < q else '') + (f"; você carrega {_m(p.get('carga', {}).get(bem, 0))}" if p.get('carga', {}).get(bem, 0) < n else ''))

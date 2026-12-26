@@ -7,6 +7,7 @@ A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela. Quem toma e não cumpre
   python3 missoes.py toma MID [mesmo]     toma a missão (só no lugar do quadro dela); a que já não cabe no prazo é recusada, com a conta (com `mesmo`, vai assim)
   python3 missoes.py entrega MID          confere e cumpre: a entrega sai da carga; a caça, a limpeza, a morte e a escolta se conferem pelo que aconteceu; a paga sai da bolsa de quem pediu
   python3 missoes.py larga MID            larga a missão tomada (perde fama; quem pediu lembra)
+  python3 missoes.py fim MID LETRA        fecha a missão por um dos fins que o `tramas.py ver MID` mostra, com o preço de cada um (`entrega` é o fim a)
 Tipos: caça (matar N de uma espécie num ermo) · entrega (levar N de um bem a quem pediu) · limpar (a masmorra, até o chefe) · matar (o dono da frente, ou o chefe)
 · escolta (levar alguém até um lugar) · investigar (abrir o que a frente esconde)
 (A PARTE 2, FASE 2: a paga da missão se negocia pelo teste de fala, no pedido que o jogador declara: `fala.py missao MID` (grande: +50%, uma vez, nunca acima de 60% da bolsa
@@ -55,7 +56,7 @@ def texto(E, m):
         return f"limpar {(E['lugares'][tc[1]].get('covil') or {}).get('nome') or (TC.COVIS.get(tc[2]) or {}).get('nome') or 'a toca'} {estado.de(E, tc[1])}, até não sobrar {(estado.especie(tc[2]) or {}).get('nome', tc[2])} ali"
     if t == 'limpar': return f"limpar {E['lugares'][a]['nome'] if a in E['lugares'] else a}, até o chefe do fundo"
     if t == 'matar': return f"acabar com {m.get('nome_alvo') or a}"
-    if t == 'escolta': return f"levar {_quem(E, m['quem_vai'])} até {E['lugares'][a]['nome'] if a in E['lugares'] else a}, vivo"
+    if t == 'escolta': return f"levar {_quem(E, m['quem_vai'])} até {E['lugares'][a]['nome'] if a in E['lugares'] else a}, {'viva' if G.viva(E) and __import__('gente')._dela(E['gente'].get(m['quem_vai']) or {}) else 'vivo'}"      # (variedade)
     if t == 'investigar': return f"descobrir o que há por trás {estado.de_nome(m.get('nome_alvo') or 'do mistério')}"
     return t
 
@@ -172,16 +173,17 @@ def confere(E, mid, pid):
     return False, '?'
 
 
-def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None, diz=None):
+def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None, diz=None, var=None):      # (variedade) var: o que o fim escolhido troca na conta (a paga, a troca, a frente)
     """a missão foi cumprida: a paga sai da bolsa de quem pediu (até o que ele tem), a fama sobe, quem pediu lembra, a frente recua um passo. `grupo` (o plano do rival): a experiência
     da missão vai a cada um do grupo, vivo, no mesmo evento (a paga e a fama, a quem tomou). `diz` (o jogador de guerra): a lista onde fica a frase da experiência, para a saída da entrega"""
     import gente, noticias, nivel
-    m = todas(E)[mid]; de = m['de']; paga = int(min(m['paga'], _bolsa(E, de)))
+    if var is None and tipo_ev == 'rival' and todas(E)[mid].get('trama') and (var := __import__('tramas').do_rival(E, mid, pid, grupo)) == 0: return 0      # (variedade) o rival escolhe o fim dele
+    m = {**todas(E)[mid], **(var or {})}; de = m['de']; paga = int(min(m['paga'], _bolsa(E, de)))      # (variedade)
     fm = __import__('porta').fama(E, m, pid)                 # (a equipe, porta) a missão de perto só faz o nome de quem ainda não o tem; (fase 3) a Jura do Nome Calado: sem fama
     ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'cumprida'], ['mundo', 'missoes', mid, 'quem', 'poe', pid]] + ([['pessoa', pid, 'fama', 'soma', fm]] if fm else [])
     if paga > 0: ef += ([['pessoa', de, 'moedas', 'soma', -paga]] if de in E['gente'] else [['estoque', de, 'prata', 'soma', -paga]]) + [['pessoa', pid, 'moedas', 'soma', paga]]
     ef += __import__('porta').paga_ef(E, m, pid)            # (a equipe, porta) quem não tem prata paga em casa, matéria ou ensino
-    if m['tipo'] == 'entrega' and not m.get('leva'):       # (a equipe, porta: o que se leva à vila vizinha não é bem da carga)
+    if m['tipo'] == 'entrega' and not m.get('leva') and not m.get('sem'):       # (variedade) (a equipe, porta: o que se leva à vila vizinha não é bem da carga)
         ef += [['pessoa', pid, f"carga.{m['alvo']}", 'soma', -m['n']]] + ([['pessoa', de, f"carga.{m['alvo']}", 'soma', m['n']]] if de in E['gente'] else [['estoque', de, m['alvo'], 'soma', m['n']]])
     if de in E['gente']: ef += gente.lembra(E, de, pid, f"cumpriu a missão que eu paguei ({texto_curto(E, m)})", 3, ajudou=True)
     lev = __import__('nome_lamina').leva(E, pid) if m['tipo'] in ('caça', 'limpar', 'matar') else ''      # (a equipe, nome) a missão de sangue sai na notícia com o nome de quem forjou a peça
@@ -228,7 +230,7 @@ def toma(E, pid, mid, mesmo=False):
     if not mesmo and (x := _sem_tempo(E, m, p['lugar'])): sys.exit(x + f" Para tomar assim mesmo (quem tem com que encurtar o caminho): `missoes.py toma {mid} mesmo`.")
     estado.aplica(E, 'missao', [['mundo', 'missoes', mid, 'estado', 'poe', 'tomada'], ['mundo', 'missoes', mid, 'quem', 'poe', pid], ['mundo', 'missoes', mid, 'ev0', 'poe', E['relogio']['eventos']]],
                   onde=p['lugar'], quem=[pid], texto=f"{p['nome']} toma a missão {mid}: {texto(E, m)}")
-    return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga: {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']}{__import__('porta').como(E, m)}." + (' ' + __import__('porta').aviso(E, pid, m['alvo'], m) if m.get('briga') or m.get('leva') else '')      # (a equipe, porta) a conta da briga, antes de sair
+    return f"{p['nome']} tomou a missão {mid}: {texto(E, m)} · paga: {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']}{__import__('porta').como(E, m)}." + (' ' + __import__('porta').aviso(E, pid, m['alvo'], m) if m.get('briga') or m.get('leva') else '') + (__import__('tramas').tomou(E, pid, mid) if m.get('trama') else '')      # (variedade) (a equipe, porta) a conta da briga, antes de sair
 
 
 def longe_da_paga(E, m, p):
@@ -241,6 +243,7 @@ def entrega(E, pid, mid):
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}"')
     if m['estado'] == 'falhou' and m.get('quem') == pid: sys.exit(f"a missão {mid} já não vale: " + (f"o prazo dela era o Dia {m['prazo']}, e ela falhou" if E['relogio']['dia'] > m['prazo'] else 'você a largou'))      # (a equipe, porta) dizia só que ele não a tinha tomada
     if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'{p["nome"]} não tem a missão {mid} tomada')
+    if m.get('trama') and G.vale(E): return __import__('tramas').entrega(E, pid, mid)      # (variedade) a missão que tem história: o fim do papel é um dos fins
     ok, pq = confere(E, mid, pid)
     if not ok: sys.exit(f"a missão {mid} ainda não está cumprida: {pq}")
     if longe_da_paga(E, m, p): sys.exit(f"a missão {mid} se entrega {estado.em(E, m['onde'])}, a {_quem(E, m['de'])}" + (f': vai-se {r}' if (r := __import__('viagem').rota(E, p['lugar'], m['onde'])) else '') + '. Nada mudou.')
@@ -257,6 +260,7 @@ def larga(E, pid, mid):
     import gente
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}"')
     if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'não é missão tomada por essa pessoa')
+    if m.get('cl') == 'parar': __import__('tramas').encerra(E, mid, pid, [], f"{E['gente'][pid]['nome']} para no meio da missão {mid}, como estava combinado"); return f'Missão {mid} largada, como estava combinado: sem falta.'      # (variedade)
     ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'falhou'], ['pessoa', pid, 'fama', 'soma', R.MISSAO_FALHA[0]]] + (gente.lembra(E, m['de'], pid, 'tomou a minha missão e largou', R.MISSAO_FALHA[1]) if m['de'] in E['gente'] else []) + __import__('porta').faltou(E, m, pid)      # (a equipe, porta) quem confiou a coisa também lembra
     estado.aplica(E, 'missao', ef, onde=m['onde'], quem=[pid], texto=f"{E['gente'][pid]['nome']} larga a missão {mid}")
     return f"Missão {mid} largada: {_custa(E, m)}."
@@ -269,6 +273,7 @@ def virada(E):
     hoje = E['relogio']['dia']
     for mid, m in list(todas(E).items()):
         if m['prazo'] >= hoje or m['estado'] not in ('aberta', 'tomada'): continue
+        if m['estado'] == 'aberta' and m.get('trama') and G.vale(E) and __import__('tramas').vence(E, mid): continue      # (variedade) a coisa acontece sem ninguém
         if m['estado'] == 'aberta': estado.aplica(E, 'missao', [['mundo', 'missoes', mid, 'estado', 'poe', 'venceu']], onde=m['onde'], texto=f"a missão {mid} venceu no quadro, sem ninguém")
         else:
             q = m['quem']; ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'falhou']]
@@ -309,11 +314,14 @@ if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('missoes'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]; op = dict(x.split('=', 1) for x in a if '=' in x); a = [x for x in a if '=' not in x]
-    if not a or a[0] not in ('ver', 'toma', 'entrega', 'larga'): print(__doc__); sys.exit()
+    if not a or a[0] not in ('ver', 'toma', 'entrega', 'larga', 'fim'): print(__doc__); sys.exit()
     a = __import__('sombra').palavras('missoes', a, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if a[0] == 'ver':
         print('\n'.join(mesa(E)) or 'nada no quadro daqui, e nenhuma missão tomada.')
+    elif a[0] == 'fim':      # (variedade)
+        if len(a) != 3: sys.exit('use: `missoes.py fim MID LETRA` (`tramas.py ver MID` mostra os fins)')
+        G.carrega(); print(__import__('tramas').fim(E, pid, a[1], a[2])); estado.grava(E)
     else:
         mesmo = a[0] == 'toma' and a[2:] == ['mesmo']; a = a[:2] if mesmo else a
         if len(a) != 2: sys.exit(f'use: `missoes.py {a[0]} MID`')

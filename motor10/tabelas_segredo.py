@@ -756,3 +756,227 @@ TERRAS['ESPELHO'] = {'ferro-da-outra-margem': ('penhascos_das_aguas', 'grutas_do
 TERRAS['MUDA'] = {('meio_mapa', 0): ('sabe', 'lugar/toca_do_sal@boca-b', 1), ('crianca', 1): ('aberto', 'cratera', 0)}
 TERRAS['FRENTE'] = ('a ponte que alguém consertou', 'há febre {em}, e veio pela ponte nova', 'a febre atravessa a ponte')
 # ---------- (fim de terras_veios)
+# ---------- TRAMAS: os casos, a marca, quem paga (área 15, parte 3)
+TRAMAS['GATILHOS'] = {
+ 'ferro_que_falta': ('olha:matagal_de_vale_do_corvo', 'mostra:simao|mostra:tome|fim:come-ferro:curar', 'fala:nara|papel:guarda@vale_do_corvo'),
+ 'portas_no_papel': ('fala:fausto', 'mostra:isabel', 'mostra:hilda|fala:gilela'),
+ 'setimo_sino': ('fala:zozzo|fala:targo', 'pagina:mat/bronze-da-maré|pagina:mat/chumbo-mudo|olha:charneca_dos_sinos', 'obra:2&essencia:som@penha_das_rosas'),
+ 'agua_de_ribeira': ('olha:brejo_do_ferro', 'mostra:inacio', 'fala:erorino|fala:zeno'),
+ 'os_que_subiram': ('mostra:lino|mostra:boskul|mostra:gilelina|mostra:felicia', 'olha:charneca_dos_sinos', 'mostra:isabel|papel:sacerdote@varzea_da_nevoa'),
+ 'linha_dos_lirios': ('olha:cripta_dos_miraves|olha:varzea_da_nevoa', 'mostra:tomasia|mostra:iraria', 'fim:fiandeira|pagina:reino/r_orvalia'),
+ 'guerra_de_barriga': ('olha:pedra_verde|lugar:pedra_verde', 'fala:louao|fala:domingas', 'mostra:isabel|fala:valada'),
+ 'mesma_noite': ('fim:mao-leve|pagina:chefe/mestre-ontem@habito', 'mostra:tome|mostra:simao', 'mostra:isabel|fim:mestre-ontem:aliar'),
+ 'grito': ('olha:penhascos_das_aguas', 'fala:nynena|fala:olimpia', 'pagina:nuc/serpe|mostra:nynena'),
+ 'primeira_neve': ('estacao:inverno&olha:penhascos_das_aguas', 'mostra:taskar|mostra:tarvok|mostra:helena', 'mostra:hurdum|fim:rescaldo:curar'),
+}
+TRAMAS['TEXTOS'] = {
+ 'ferro_que_falta': dict(
+  verdade='um porco-do-mato comeu escória de uma forja onde se fundiu um núcleo às escondidas; a lasca ainda quer. A oficina é {OF}',
+  suspeitas=(('coisa','escória','o que jogaram fora de uma oficina'), ('gente','vesanado','o homem que compra o metal'), ('bicho','bando','ladrão de estrada, com carroça')),
+  p=('Sumiram as relhas, e depois as dobradiças do estábulo. O ferro novo da loja, ninguém tocou.', 'O esterco ainda está morno, e tem prego roído. Nenhuma pedra de minério: só come o que já passou por fogo.', 'O ferreiro vira a lasca na tenaz e não a devolve logo. "Isto não é escória. Isto ainda quer." Na palma, ela dá três puxões, e para.', 'Há três luas uma forja da rua de baixo acende de madrugada, sem encomenda na tábua.'),
+  s=(None,None,'tres',None), virada='A lasca, pendurada num fio, aponta. Você a segue pela rua até uma porta que conhece.',
+  sem_voce=('Batem no homem que compra metal, e não era ele. O bicho desce à praça e come a corrente do poço.', ('opina:vale_do_corvo:-1','preco:ferramenta:vale_do_corvo:1.3:60'))),
+ 'portas_no_papel': dict(
+  verdade='Gilela penhorou as portas da capital para segurar a cadeira até o outono; Fausto guarda o papel para outro. Quando a Cláusula for lida, quem tem o papel tem a rua',
+  suspeitas=(('coisa','clausula','uma dívida mais velha que as casas'), ('gente','fausto','Fausto quer ser senhorio'), ('gente','valada','os Astolan compram a cidade por dentro')),
+  p=('Um marco de pedra foi enterrado de novo, dois palmos para dentro. A terra em volta é fresca.', 'Fausto não vende a casa vazia por preço nenhum. "Não é minha. Eu só guardo a chave de quem não quer aparecer."', 'O escriba passa o dedo no lacre e tira a mão. "Está morno. Está morno desde que chegou, e chegou na primavera."', 'Hilda tem um anel que não usa. Pergunta quanto pesa uma coroa derretida, e ri antes da resposta.'),
+  s=(None,None,'lacre',None), virada='O papel não fala de casas. Fala de "quem tiver a cadeira no dia da leitura", e as portas são só a garantia.',
+  sem_voce=('No outono leem um papel na praça. Doze famílias descobrem que moram de favor.', ('opina:vale_do_corvo:-1','desce:4'))),
+ 'setimo_sino': dict(
+  verdade='seis portos afundaram o sétimo em 1141 para matar o fiador e a dívida; o sino de aviso foi embrulhado em chumbo mudo. O da Charneca toca porque foi enterrado sem ninguém dizer o nome dos mortos',
+  suspeitas=(('coisa','marulho','um porto de que ninguém fala'), ('bicho','lobisomem','um lobisomem que mexe em sino'), ('gente','targo','o capitão de Penha esconde contrabando')),
+  p=('O sino tocou duas vezes, e a terceira foi um uivo.', 'Conta os portos nos dedos, em voz alta, e para no sexto. Recomeça. "Seis. Sempre foram seis." O cordão do sal, que era do avô, tem sete nós de volta dupla, com a ponta escondida.', 'O martelo bate nisto, e não se ouve. É chapa velha: alguém a arrancou de um telhado, com prego e tudo.', 'Quando a peça canta, dois velhos no cais tiram o gorro ao mesmo tempo, e um deles diz um nome de lugar.'),
+  s=(None,'no',None,None), virada='Não é um sino perdido. É um porto. E quem o afundou preside a mesa onde se pergunta por ele.',
+  sem_voce=('Na noite das luzes, um barco sem lanterna sai para o mar com um velho dentro. Volta vazio, e o sino da Charneca passa a tocar três.', ('pista:os_que_subiram.1','acorda:2'))),
+ 'agua_de_ribeira': dict(
+  verdade='uma grade de anões, posta depois de 980, tapava a nascente ruim. A mina nova de Ribeira puxou o ferro dela para vender. A Mãe-do-Brejo bebe o veneno antes da cidade; a febre vem quando ela falta',
+  suspeitas=(('coisa','grade','alguma coisa que tiraram do fundo'), ('bicho','mae-do-brejo','a coisa do brejo estraga a água'), ('gente','erorino','o alquimista despeja o que não serve')),
+  p=('A coisa do brejo não morde de manhã. E há febre na rua de baixo.', 'De madrugada ela bebe na nascente, até ficar tonta. Onde bebeu, a água fica limpa meia hora. A água é morna.', 'O ferreiro raspa a ferrugem. "Isto é grade, e é de anão. Repare no rebite: três e um vazio. Vendi umas iguais ao quilo, no ano passado. Vieram da mina."', 'No dia em que ela não veio beber, entraram onze com febre. Está anotado. Ninguém juntou as duas colunas.'),
+  s=(None,'morna','tres',None), virada='A cidade vendeu a tampa do poço, e um bicho está bebendo no lugar dela.',
+  sem_voce=('Matam a coisa do brejo, com festa. Na semana seguinte a febre sobe a rua.', ('passo:peste:+1','opina:ribeira_da_nevoa:-1'))),
+ 'os_que_subiram': dict(
+  verdade='há uma geração, os velhos de Belogar subiram juntos à Charneca para fazer dormir o que dorme, com a cantiga da mãe dele. Restam poucos. A voz está falhando',
+  suspeitas=(('coisa','cantiga','foram cantar para alguma coisa'), ('coisa','peste','a peste levou os velhos'), ('gente','sacerdotes','o santuário os mandou embora')),
+  p=('Dois "mais velhos do lugar" que não têm quarenta anos. Perguntados, os dois mudam de assunto com a mesma frase.', 'Tem uma lista de nomes riscada na viga. Um deles é da casa de quem lhe pergunta. "Prometi que ninguém ia atrás."', 'Um círculo sem neve nem mato, e a pedra morna. Pegadas de gente descalça, em roda, muitas vezes por cima das mesmas.', 'É cantiga de ninar, diz quem a copiou. Mas não tem menino nela, e o compasso é de quem respira muito devagar.'),
+  s=(None,'cantiga','morna','cantiga'), virada='São nove, de cento e tantos. Cantam por turnos. O mais velho pergunta se você trouxe alguém.',
+  sem_voce=('Uma manhã, em quatro povoados, o mais velho não está na cama. A porta ficou aberta, e o pão, cortado.', ('some:lino:0','some:gilelina:0','acorda:-6'))),
+ 'linha_dos_lirios': dict(
+  verdade='os lírios crescem por cima da raiz de uma torre que bebe magia: a Sétima, cavada em 715, fechada em 721, embaixo da Cripta. O que sobe dela são os mortos da f03',
+  suspeitas=(('coisa','setima','alguma coisa cavada, em linha'), ('bicho','necromante','o necromante da Cripta planta-os'), ('gente','valedel','uma maldição dos enterrados ali')),
+  p=('Flor opaca num campo onde nem vaga-lume acende. Terra de cemitério, dizem.', 'Vistos do alto, os campos fazem uma linha reta, e a linha entra na Cripta. A parede do fundo tem nove caixões e doze nomes.', 'Põe a mão no chão, que está morno, e a vela dela apaga. "Isto não é maldição. Isto é sede." O sal na soleira é novo todo ano, e ninguém sabe quem põe.', 'O mesmo zumbido, no outro lado do reino, debaixo de outra coisa que alguém teceu para o tapar.'),
+  s=(None,None,'morna',None), virada='Não é uma cripta com uma fenda. É um poço, e puseram uma cripta em cima.',
+  sem_voce=('Em Várzea, uma benzedeira desmaia no meio da cura. No dia seguinte, os mortos vêm sem que ninguém os chame.', ('passo:f03:+1','acorda:4'))),
+ 'guerra_de_barriga': dict(
+  verdade='Valada já assinou: três sacas por mês, desde a seca. Quem empresta vende ferro aos dois lados. A guerra não é para ganhar a coroa: é a única coisa que a deixam comprar fiado',
+  suspeitas=(('coisa','emprestimo','alguém paga esta guerra'), ('gente','valada','ela quer o pão dos outros'), ('gente','gilela','a capital faz a vila passar fome')),
+  p=('A senhora que marcha é a da vila que não tem pão.', 'No celeiro de Pedra Verde há três sacas novas, contadas, num canto. Ninguém pode tocar. Há recruta comendo casca.', 'O mercador conta os sacos à noite, em voz baixa. "Entram três. Saem seis lanças. Ninguém compra lança aqui."', 'A assinatura é dela e a letra do resto não é. O lacre está morno, e ela não o deixa sobre a mesa: segura-o, como se fosse mão de gente.'),
+  s=(None,None,None,'lacre'), virada='As lanças do inimigo e as da capital vieram na mesma carroça.',
+  sem_voce=('A guerra chega ao último passo. Quem ganha herda o papel.', ('passo:f15:+1','desce:4'))),
+ 'mesma_noite': dict(
+  verdade='Vale da Bruma acabou na noite em que alguém fugiu pela porta do poço e não a fechou (1134; a verdade é a da 13). Mestre Ontem parou no pátio para ajudar um moço com um embrulho a carregar o cavalo; por isso não chegou à filha. O moço tem a cara de Vesanado',
+  suspeitas=(('gente','fugidos','alguém da vila fugiu, e deixou por onde entrar'), ('gente','mestre-ontem','o necromante matou a vila'), ('bicho','mortos','os mortos vieram do bosque')),
+  p=('"Ontem à noite foi igual a anteontem", disse o saqueador, e riu, e parou de rir.', 'Na noite repetida, os de fora só entram depois da terceira badalada, e o portão continua fechado.', 'O embrulho que o moço amarra na sela é pesado para o tamanho, e o nó é de volta dupla, com a ponta escondida. O ferreiro olha o desenho: "Isso é avental de forja. E esse volume é um molde."', 'Vale da Bruma devia oito anos de sal. No livro, a dívida acaba no dia em que a vila acaba.'),
+  s=(None,None,'no',None), virada='Você fica no pátio e vê passar, a um palmo, uma cara que conhece. Oitenta e cinco anos mais nova. Nem um dia mais nova.',
+  sem_voce=('A noite já não cabe na ruína. Um pastor da estrada volta para casa três vezes na mesma hora.', ('passo:f03:+1','opina:varzea_da_nevoa:-1'))),
+ 'grito': dict(
+  verdade='o par da Viúva morreu pela mão de Nynena, e o núcleo dele está na peça Rara dela. É público que Nynena a tem; ninguém somou. Ela também tem o Martelo do Lobo',
+  suspeitas=(('gente','nynena','alguém leva o par dela na mão'), ('bicho','grifo','os grifos mataram o par'), ('coisa','ninho','roubaram-lhe os ovos')),
+  p=('Grita ao pôr do sol, e fica ouvindo.', 'Há dois lugares gastos na pedra, lado a lado. Um tem musgo.', '"Ela ataca quando eu passo", diz, como quem fala do tempo. "Sempre a mim. Deve ser o cheiro."', 'Encostado à peça dela, o pôr do sol dá um puxão. A mão dela fecha sozinha. Ela nunca disse isso a ninguém.'),
+  s=(None,None,None,None), virada='A Viúva não caça ninguém. Está respondendo a uma voz que sai do cinto de uma lenda.',
+  sem_voce=('Um rival derruba a Viúva, e a taverna canta. Ao pôr do sol, a peça de Nynena ainda puxa, e ninguém responde.', ('laco:nynena:-2','passo:f13:+1'))),
+ 'primeira_neve': dict(
+  verdade='o Rescaldo, filhote, viu a noite em que se forjou o Bordão. É a única testemunha viva fora de Grundar. Curado, diz uma frase, uma vez: "a mãe não estava morta quando a puseram no fogo"',
+  suspeitas=(('coisa','testemunho','ele viu alguma coisa que os anões calam'), ('bicho','rescaldo','ele quer o ouro das forjas'), ('gente','taskar','os anões o mandaram para vigiar')),
+  p=('Nenhum ferreiro da serra quer apagar a forja.', 'Há um baú aberto ao lado dele, com prata, e ele dorme de costas para o baú. Olha a bigorna. Respira no compasso de uma cantiga.', 'O anão dobra o papel sem o ler até o fim. "Esse não se mata. Esse também não se ouve."', 'Quando se bate no ferro frio, três e um vazio, ele acorda e recua até à parede.'),
+  s=(None,'cantiga',None,'tres'), virada='Ele não tem medo do frio. Tem medo do martelo grande.',
+  sem_voce=('Caçam-no por conta de um rei. Morreu sem dizer nada, e os anões mandaram flores, que é coisa que anão não faz.', ('acorda:10','passo:f13:+1'))),
+}
+TRAMAS['RUMOS'] = {
+ 'ferro_que_falta': [
+  dict(k='baixo', tela='levar a lasca à oficina, a sós', pede='fim:come-ferro', cobra='calar: em duas semanas alguém pergunta, e qualquer resposta desgosta um lado', cedo='o dono confessa antes de você falar', faz=('laco:OF:+3','pagina:caso/lasca','indaga:guarda:OF:14'), rua='o bicho sumiu, e ninguém soube de quê', depois='o dono volta a fazê-lo em 119 dias, melhor, e lhe conta'),
+  dict(k='praca', tela='mostrar a lasca na praça', pede='', cobra='a oficina de alguém fecha 28 dias', cedo='a guarda protege o homem que compra metal, e ele fica devendo', faz=('some:OF:28','opina:vale_do_corvo:+1','farpa:OF:segredo_solto','preco:ferramenta:vale_do_corvo:1.25:28'), rua='foi o ferreiro que contou', depois='os aprendizes da oficina passam à do rival'),
+  dict(k='fica', tela='guardar a lasca', pede='fim:come-ferro', cobra='ela quer ferro: 1 de metal por semana', cedo='já sabe como a calar com sal', faz=('pagina:nuc/lasca','acorda:1','peso:metal=0:1:7:17'), rua='', depois='na próxima obra Épica dele, a lasca entra no fogo sozinha: a peça fecha com um defeito a mais e o sinal de fome')],
+ 'portas_no_papel': [
+  dict(k='rasga', tela='mudar os marcos de volta, numa noite, com os donos', pede='fala:fausto', cobra='3 noites, e o cobrador fica sabendo do seu nome', cedo='Fausto abre a gaveta', faz=('tarefa:9','opina:vale_do_corvo:+2','desce:4'), rua='amanheceu tudo no lugar, e ninguém viu', depois='Gualter aparece em 28 dias e pergunta o preço de uma dobradiça'),
+  dict(k='regencia', tela='dizer a Gilela que ela pode perder com honra', pede='fala:gilela&mostra:hilda', cobra='um voto: Valada conta contra', cedo='Hilda fala primeiro', faz=('laco:gilela:+3','laco:valada:-2','pagina:reino/r_hoje@cadeira'), rua='a senhora mandou calar os tambores', depois='abre a regência (12): a única saída limpa da dívida'),
+  dict(k='compra', tela='comprar o papel de uma rua só', pede='mostra:isabel', cobra='160 de prata, a Fausto', cedo='pela metade', faz=('prata:eu:fausto:160','laco:fausto:+2','farpa:gilela:outro_lado'), rua='há uma rua que tem dono de martelo', depois='são sete famílias que lhe devem o teto; escolher o que pedir é a conta')],
+ 'setimo_sino': [
+  dict(k='sino', tela='fundir o sino e tocá-lo em público', pede='obra:3&pagina:mat/bronze-da-maré', so_um='bronze', cobra='uma obra Épica sua, que fica no porto', cedo='o velho sineiro segura a corda', faz=('peca:3:penha_das_rosas','acorda:-3','pagina:reino/r_mares@sino'), rua='disseram mil e trezentos nomes, e amanheceu', depois='a Mesa dos portos se parte, e Quitânia ouve que há um fiador vivo'),
+  dict(k='badalo', tela='gastar o bronze no badalo da Charneca', pede='fim:sineiro', so_um='bronze', cobra='o bronze, que só dá para uma vez; e o porto continua sem nome', cedo='o homem dorme na mesma noite', faz=('opina:souto_negro:+2','acorda:-1'), rua='a Charneca calou', depois='o velho do porto deixa de o procurar, sem se zangar'),
+  dict(k='cala', tela='não contar', pede='', cobra='o segredo de um porto inteiro: em duas semanas alguém pergunta, e qualquer resposta desgosta um lado', cedo='', faz=('laco:targo:+2','indaga:zozzo:targo:14'), rua='', depois='a Lanterna passa a dever-lhe; e uma vez alguém morre por não saber')],
+ 'agua_de_ribeira': [
+  dict(k='grade', tela='refazer a grade da nascente', pede='fim:mae-do-brejo:curar', cobra='a água sobe no nível de baixo da mina: por 28 dias, o metal sai 30% mais caro em Ribeira', cedo='Inácio devolve o ferro velho', faz=('preco:metal=0:ribeira_da_nevoa:1.3:28','opina:ribeira_da_nevoa:+1'), rua='a febre parou, e a mina também', depois='o ovo choca'),
+  dict(k='mina', tela='contar à cidade o que ela vendeu', pede='mostra:inacio', cobra='alguém sai da cidade por 28 dias, e não é o culpado', cedo='as duas colunas do sacerdote calam a praça', faz=('some:erorino:28','laco:inacio:-2','opina:ribeira_da_nevoa:+2'), rua='comeram do dinheiro da tampa', depois='a cidade faz a grade ela mesma, mal; aguenta um ano'),
+  dict(k='bolsa', tela='entregar o bicho ao alquimista', pede='fim:mae-do-brejo:matar', cobra='um bicho que não tinha culpa', cedo='', faz=('prata:erorino:eu:60','passo:peste:+1'), rua='o brejo está livre', depois='a febre sobe a rua; o remédio que Erorino vende é feito dela')],
+ 'os_que_subiram': [
+  dict(k='sino', tela='pôr um sino no lugar das vozes', pede='obra:3&pagina:mat/bronze-da-maré', so_um='bronze', cobra='uma obra Épica sua, que fica lá em cima', cedo='ensinam-lhe o compasso inteiro', faz=('peca:3:charneca_dos_sinos','acorda:-10','opina:varzea_brava:+1','marca:6'), rua='voltaram três velhos, a pé, de mãos dadas', depois='três deles desceram para morrer em casa. O sino pede quem o puxe, toda noite. Alguém de Souto Negro se oferece'),
+  dict(k='gente', tela='deixar que outros subam', pede='mostra:lino', cobra='Lino e Gilelina vão, e não voltam', cedo='vai um só', faz=('some:lino:0','some:gilelina:0','acorda:-6'), rua='saíram antes do sol, com farnel', depois='Dulce fica à porta; ela não o culpa, e é pior'),
+  dict(k='chama', tela='trazê-los para baixo', pede='', cobra='o que dorme, dorme pior', cedo='', faz=('acorda:15','opina:castro_real:+1','opina:varzea_brava:+1'), rua='nove famílias puseram mais um prato', depois='a f13 anda um passo na mesma lua')],
+ 'linha_dos_lirios': [
+  dict(k='sela', tela='fechar o poço como fecharam da outra vez', pede='mostra:iraria', cobra='6 de sal, da sua carga, e alguém que fica', cedo='basta quem já está lá embaixo', faz=('gasta:sal:6','passo:f03:-3','some:iraria:0','acorda:-2'), rua='o santuário de Várzea ficou com uma cadeira vazia', depois='o sal novo dura uma vida, se alguém o trocar todo ano'),
+  dict(k='racha', tela='rachar a parede e deixar sair', pede='olha:cripta_dos_miraves', cobra='feitiço falha 1 em 6 em Várzea por 60 dias', cedo='a cidade é avisada', faz=('passo:f03:-2','acorda:8','torto:varzea_da_nevoa:60','pagina:reino/r_orvalia@torres'), rua='choveu para cima, dizem', depois='a do sul seca um pouco mais'),
+  dict(k='carta', tela='avisar quem sabe consertar', pede='pagina:reino/r_orvalia', cobra='gente de fora entra em Várzea, e Várzea não gosta', cedo='vem um só, e desarmado', faz=('passo:f03:-3','opina:varzea_da_nevoa:-1'), rua='uns de roupa clara compraram o cemitério', depois='eles não vieram fechar: vieram ligá-la, e um reino ganha motivo para entrar')],
+ 'guerra_de_barriga': [
+  dict(k='pao', tela='levar pão a Pedra Verde, sem papel', pede='lugar:pedra_verde', cobra='40 dias de comida, de algum celeiro com nome', cedo='Louão ajuda a juntar', faz=('comida:pedra_verde:40','passo:f15:-2','passo:f20:-1','laco:valada:+3'), rua='ela parou para comer', depois='o que emprestava procura outra vila'),
+  dict(k='praca', tela='ler o papel na praça de Pedra Verde', pede='mostra:isabel', cobra='Valada cai, e a vila fica 91 dias sem ninguém', cedo='Domingas lê, e ninguém bate nela', faz=('passo:f15:-3','some:valada:91','opina:pedra_verde:-1','desce:3'), rua='leram o nome de cada um que ia à guerra, e o preço', depois='um bando nasce dos recrutas sem soldo'),
+  dict(k='toma', tela='assinar no lugar dela', pede='fala:valada', cobra='a dívida passa a ser sua', cedo='uma saca a menos', faz=('passo:f15:-3','laco:valada:+3','no:gualter_mealheiro:90','desce:4'), rua='o ferreiro pagou a guerra dos outros', depois='é um nó de verdade (12, 7.2): a 7.4 cobra')],
+ 'mesma_noite': [
+  dict(k='abre', tela='abrir a porta que nunca se abriu', pede='fim:mestre-ontem:curar', cobra='a única testemunha acaba com a noite', cedo='antes de acabar, a testemunha aponta o moço', faz=('passo:f03:-1','marca:3'), rua='a ruína está vazia; ouviram uma menina rir', depois='as duas casas de Ermida Verde que descendem de quem fugiu (13) ficam sabendo que ele esteve lá'),
+  dict(k='fica', tela='deixar a noite como está, e voltar', pede='fim:mestre-ontem:aliar', cobra='uma noite por mês, e uma menina atrás da porta', cedo='', faz=('marca:3','acorda:1','peso:noite:1:28:13'), rua='', depois='ele responde a uma pergunta por estação. A primeira é sempre a errada')],
+ 'grito': [
+  dict(k='conta', tela='dizer a Nynena o que ela leva', pede='mostra:nynena', cobra='6 blocos de bancada: a peça dela, você a cala com as próprias mãos', cedo='ela já desconfiava, e agradece', faz=('tarefa:6','laco:nynena:+3','acorda:-2'), rua='a lenda subiu a serra a pé, só para ouvir o pôr do sol', depois='ela oferece o Martelo do Lobo por uma obra Épica dele, sem prata: é a porta da quinta camada do fio'),
+  dict(k='troca', tela='trocar com ela obra por martelo, e não dizer nada', pede='fala:nynena', cobra='uma obra Épica sua; e o que você calou', cedo='', faz=('peca:3:nynena:martelo','laco:nynena:+1'), rua='trocaram obra por martelo', depois='ela soma sozinha em 182 dias: farpa, de nível 165'),
+  dict(k='trompa', tela='ensinar a serra a responder', pede='fim:viuva:curar', cobra='três tardes; e a verdade fica com você', cedo='uma tarde só', faz=('tarefa:3', 'opina:ribeira_do_lobo:+1'), rua='há duas vozes na serra', depois='dura enquanto a trompa for boa: um ano')],
+ 'primeira_neve': [
+  dict(k='brasa', tela='refazer o fogo dele, com brasa de três forjas', pede='fim:rescaldo:curar', cobra='o inverno da serra: por 56 dias, a lenha sai metade mais cara em Pinhal do Ferro', cedo='Tomé dá a brasa sem perguntar', faz=('marca:5','acorda:-3','preco:lenha:pinhal_do_ferro:1.5:56'), rua='nevou, e uma chaminé da serra não apagou', depois='ele diz a frase, uma vez, e não a repete'),
+  dict(k='reis', tela='dizer aos reis onde ele dorme', pede='', cobra='a mágoa de quem é da serra, e sabe quem apontou o caminho', cedo='', faz=('acorda:10','farpa:taskar:outro_lado','opina:vale_do_corvo:+1'), rua='os reis mandaram gente à serra, atrás de um fogo que não mordia ninguém', depois='um rei lhe deve. O fim do bicho quem o escreve é a luta de lá (área 3), não este rumo. a Fome da Serra acorda 60 dias mais cedo (03)')],
+}
+TRAMAS['JUNTA'] = {
+ 'lacre':   dict(frase='O mesmo lacre morno, em duas mesas que não se conhecem. Quem o pôs é um só.', abre='degrau:4'),
+ 'no':      dict(frase='O mesmo nó, na sela de um morto e no cordão de um vivo. Alguém amarra tudo do mesmo jeito, há muito tempo.', abre='degrau:4'),
+ 'tres':    dict(frase='Três e um vazio. O rebite, a lasca, o sino, o susto do bicho. Alguma coisa bate, e tudo o que é de ferro sabe o compasso.', abre='marca:4'),
+ 'cantiga': dict(frase='A cantiga não é para menino. É para uma coisa que respira devagar.', abre='pista:os_que_subiram.4'),
+ 'morna':   dict(frase='A água do brejo, a pedra da Charneca. O chão está quente por baixo, e não é de hoje.', abre='pagina:caso/serra'),
+ 'metal':   dict(frase='Três cidades, três compradores, e o peso escrito do mesmo jeito: em sacas de sal.', abre='degrau:3'),
+}
+TRAMAS['MARCA'] = {
+ 1: dict(nome='A mão que não é a sua', porta='obra:2', pistas=(('peça','marca:primeira','A marca é a do mestre. A peça é nova. Está na cinta de um homem que bate em mulher.',None), ('gente','fala:adelaide|mostra:tome','"É a sua mão", diz quem vê, "e não é. Falta-lhe a pressa."',None), ('rua','missao:entrega@castro_do_sal|fala:herarina','O estoque veio de um vendedor que não discute preço e nunca volta à mesma feira.',None)),
+         virada='Alguém ainda assina com o nome do morto. E assina bem.', da='pagina:caso/marca', cobra='duvida:14'),
+ 2: dict(nome='O juro', porta='caso:*', pistas=(('papel','mostra:isabel|olha:vale_do_corvo','Por lua nova, da mesma casa, sai uma bolsa e não entra nada. A boca vai atada com nó de volta dupla, a ponta escondida.','no'), ('gente','fala:tarvok|fala:alba','"Ele ganha mais do que qualquer um aqui, e é o único que nunca tem prata."',None), ('rua','noticia:f19&frente:f19>1','O metal que ele compra não fica na cidade. Sai em saco de sal.','metal')),
+         virada='Ele não enriquece com o nome. Paga por ele.', da='passo:f19:-1', cobra='sabem:4:+1'),
+ 3: dict(nome='Não é molde', porta='ouve:vesanado|caso:mesma_noite', pistas=(('bicho','pagina:esp/poça-espelho|caso:mesma_noite','Um moço de avental, com um embrulho debaixo do braço. O embrulho tem dentes de um lado só, e o nó é de volta dupla, com a ponta escondida.','no'), ('gente','ouve:vesanado','"Tentei fundir nela a vida inteira. Não pega. O metal corre para um lado, como se faltasse o resto." E depois, mais baixo: "a obra era minha, sabe? A do Lobo. Ele assinou."',None), ('matéria','obra:3','O verso do Martelo, na sua própria mão de ferreiro: há duas marcas. A de baixo foi lixada com cuidado por quem teve pena.',None)),
+         virada='Os dentes não são para o metal. São para uma fechadura.', da='escolha:tomar|comprar|trocar|deixar', cobra='o outro passa a andar dobrado, até você escolher'),
+ 4: dict(nome='De quem você é filho', porta='toque:3', pistas=(('gente','lugar:batente','Ela pergunta de quem você é filho, e depois quem lhe ensinou. Espera a segunda resposta de pé.',None), ('peça','mostra:hurdum|mostra:taskar','Um velho vê o desenho do molde e fica branco. "Onde está a outra metade" não foi uma pergunta.',None), ('lugar','lugar:livro_de_pedra','Na parede, no ano do Lobo, há um nome raspado. A pedra em volta está lisa de tanto passarem a mão.',None)),
+         virada='Em Grundar o seu nome abre a boca das pessoas, e a fecha.', da='caminho:terceiro', cobra='o seu nome vai para o Livro como sangue de quem levou a chave, e não sai mais; quem forja lá fala com você'),
+ 5: dict(nome='O que está atrás da porta', porta='item:matriz&fala:ulgrek', pistas=(('gente','fala:ulgrek','"Ela chama. Eu digo que não há ninguém. Ela chama."','tres'), ('bicho','caso:primeira_neve','"A mãe não estava morta quando a puseram no fogo."',None), ('lugar','fala:kreldia|lugar:candeia','A canção de ninar fala do homem que segurava a tenaz. Não diz que ele largou.','cantiga')),
+         virada='Não há tesouro. Há uma bigorna, uma tenaz ainda no fogo morto, e uma confissão cortada na parede, à altura de quem escreve ajoelhado.', da='bigorna funda (a Mítica pode nascer aqui)', cobra='não dá para desouvir, e quem manda naquela casa não sabe que mente'),
+ 6: dict(nome='Quem ouve', porta='batida', pistas=(('lugar','lugar:ribeira_do_lobo','A serra treme no compasso da batida que você deu. Uma vez. Depois espera.','tres'), ('peça','essencia:fogo@ribeira_do_lobo','Toda peça com núcleo, naquela noite, virou-se para o mesmo lado.',None), ('gente','caso:os_que_subiram','"Ela cantava. Nós só copiamos."','cantiga')),
+         virada='O que dorme não guarda ouro. Dorme abraçado ao que sobrou da mãe.', da='saber: a f13 deixa de ser "um dragão"', cobra='acorda:15'),
+ 7: dict(nome='Devolver, matar ou forjar de novo', porta='frente:f13>3|escolha', pistas=(('peça','item:bordao','O Bordão, perto dele, fica pesado de um lado.',None), ('matéria','pagina:liga/aço-de-trégua','Duas mãos que se odeiam, no mesmo ferro. Já se fez, uma vez.',None), ('gente','ouve:vesanado|morte:vesanado','O que ele queria era um nome na peça. O dele. Só isso, e cento e setenta anos não chegaram para pedir.',None)),
+         virada='', da='FINS_MARCA', cobra=''),
+}
+TRAMAS['FINS_MARCA'] = {
+ 'devolver': dict(pede='o Bordão, levado à boca do covil e largado', da='a serra dorme de verdade (f13 barrada, acorda = 0); passagem livre nos Penhascos e em Grundar para você e os seus, para sempre', tira='o mundo perde uma Mítica; Grundar perde a vergonha e o orgulho juntos; quem tinha o Bordão é inimigo'),
+ 'matar':    dict(pede='a Fome da Serra morta (a luta mais alta do jogo)', da='o maior núcleo que há, e o seu nome na crônica', tira='nenhum bicho grande volta a pedir nada a gente: os fins curar e aliar ficam fechados por dez anos; e o núcleo quer a mãe'),
+ 'forjar':   dict(pede='o aço de trégua, a bigorna funda, e OUTRA mão na obra: Vesanado, se vive e se vocês se falaram; senão, quem odeia você', da='a peça que não manda: fincada diante dele, os dois param e ouvem. Dois nomes assinados, lado a lado', tira='o voto da lâmina: a obra não pode levar só a sua marca. A mão penhorada do outro volta por uma noite, e os anos também: ele acaba velho, de manhã, contente'),
+}
+TRAMAS['QUEM_PAGA'] = {
+ 1: dict(quem='sorte', de='aventureiro ou ladino vivo de Vale do Corvo, sem guilda ou da Mesa do Corvo Branco, nível 15 a 45, sem laço bom com o jogador; sem ninguém assim, o degrau fica vazio até aparecer', paga=6, alavanca='alma', leva='voz'),
+ 2: dict(quem=('vesanado','lesoril','iria'), frente={'vesanado':'f19','lesoril':'f14','iria':'f16'}, paga=20, leva='mesa',
+         vira={'vesanado':'tirar-lhe o juro de uma lua, ou dizer em voz alta que a obra era dele', 'lesoril':'ela não quer o que a peça prende solto: quer ver quem está lá dentro. É a mesma cara de um retrato que traz há duzentos anos', 'iria':'é Matos, como Ferroem. Eulália sabe de que ramo. A vingança é herdada, e ela está cansada dela'}),
+ 3: dict(quem='nororado', paga=60, leva='livro', faz='o metal desce em saco de sal para a Ponte do Fiado, na lua nova', cai={'expôs':'mostrar o sal de fora: Nicolau, o irmão, tem sal grosso de mar na bota', 'virou':'dizer que a veia secou, e que ele sabe; e ficar calado', 'quitou':'dois invernos de sal'}),
+ 4: dict(quem='gualter_mealheiro', paga=0, leva='?', nasce='com a área 12; até lá só se ouve falar: "um homem que sabe o dia dos anos dos meus filhos"', cai={'matou':'vem outro igual, mais novo, com a mesma frase', 'virou':'a conta mais velha do livro é dele: deve o próprio nome desde que nasceu'}),
+ 5: dict(quem='selo', paga=0, leva=None, diz='ver tronco §4: quer deixar de ser peça. Não aceita "sempre". Para se alguém escrever "quite" no cordão dele. Solto, quebra Quitânia, e a fome entra no lugar da dívida'),
+}
+TRAMAS['OFERTA'] = [
+ dict(degrau=3, obra='doze grades de janela, com o trinco do lado de fora', paga=120, cat=1, fim='são para a casa de quem não pagou: 60 dias depois, uma família do lugar dele dorme atrás delas'),
+ dict(degrau=4, obra='um fecho de livro, Raro, "que só abra para quem assinou"', paga=400, cat=2, fim='fecha o livro de 949: a cópia do juiz deixa de valer, e a regência fica um passo mais longe'),
+ dict(degrau=4, obra='uma tenaz comprida, para segurar uma coisa que não se pode tocar', paga=900, cat=3, fim='é para o que assina. Quem a fez pode, uma vez, abri-la'),
+]
+TRAMAS['PAGINAS'] = {
+ 'caso/lasca': 'A lasca de escória ainda puxa. Voltou para a oficina de onde saiu, e ninguém falou nisso.',
+ 'nuc/lasca': 'Uma lasca de escória que não ficou quieta. Quer ferro: 1 de metal por semana, e aceita sal quando não há.',
+ 'caso/serra': 'O chão está quente por baixo, em lugares que não se conhecem. Não é de hoje.',
+ 'caso/marca': 'A mão que imita a do Martelo do Lobo tem um jeito: falta-lhe a pressa. Agora você a reconhece em qualquer peça.',
+ 'reino/r_hoje@cadeira': 'A cadeira de Belogar pode passar com honra: há um jeito de perder que não é derrota.',
+ 'reino/r_mares@sino': 'Eram sete os portos. O sino disse o nome do que falta.',
+ 'reino/r_orvalia@torres': 'Debaixo da Cripta há uma torre cavada, e ela bebe magia. Há outra no sul.',
+}
+TRAMAS['ITENS'] = {'bordao': 'i0655', 'martelo': 'i0654'}
+TRAMAS['ANTES'] = {'no:gualter_mealheiro': 'valada'}
+TRAMAS['FALA_METAL'] = (('varzea_da_nevoa', ('teodoro', 'prisca')), ('ribeira_da_nevoa', ('estela', 'inacio')))
+TRAMAS['METAL'] = ('Em Várzea também houve quem comprasse todo o metal da praça, sem regatear. O peso vinha escrito em sacas de sal.', 'Em Ribeira, no ano da mina, o comprador pesou o ferro em sacas de sal, e ninguém achou estranho.',
+                   'No Vale, o metal que um homem compra sai em saco de sal, de noite.')
+TRAMAS['METAL_NOMES'] = 'Os três compradores: Lesoril, em Várzea; Iria, em Ribeira; e o homem que compra metal no Vale do Corvo.'
+TRAMAS['FONTE_MARCA'] = {'herarina': ('2.3', '3.3'), 'falsario': ('2.1', '3.3'), 'mao-leve': ('3.1', '2.1'), 'sucata': ('3.3', '2.3')}
+TRAMAS['FINS_PEDE'] = {'devolver': 'item:bordao', 'matar': 'fim:fome-da-serra:matar|dragao:covil_dos_sinos_3', 'forjar': 'pagina:liga/aço-de-trégua&batida'}
+TRAMAS['MARCA_SEM'] = {3: ('vesanado', 'f19', 'olha:vale_do_corvo')}
+TRAMAS['MARCA_PAPEIS'] = dict(inimigo='vesanado', frente='f19', serra='f13', reino='r_grundar', compra='vesanado', opcoes={'a': ('sangue:vesanado', ()), 'b': ('', ('prata:eu:vesanado:400',)), 'c': ('', ('barra:f19',)), 'd': ('', ('laco:vesanado:+3',))})
+TRAMAS['PISTA_MISSAO'] = 'quem pediu conhece alguém que viu aquilo de perto'
+TRAMAS['OFERTA_JUNTO'] = 'lacre'      # quem já juntou este detalhe lê o contrato sem escriba
+
+# ---------- TRAMAS: as missões (área 15, parte 1)
+TRAMAS['ENTRADA'] = {
+    'm0233': ('boca_de_outro', None, 'josefa', 0),
+    'm0229': ('hora_escondida', 'mora_ali', None, 0),
+    'm0228': ('ferro_que_conta', 'ouvido_na_porta', 'bilita', 0),
+    'm0231': ('fera_de_casa', None, 'lino', 0),
+}
+TRAMAS['TEXTO_PROPRIO'] = {
+    'm0233': {'diz': '"Berço, sim. Fica melhor feito em casa. Para quem? Para quem nascer."', 'rua': 'Tisso não tem mais ninguém em casa desde Moninho', 'mao': 'a medida que ele deu é de berço que caiba atrás de um balcão, e não num quarto'},
+    'm0229': {'diz': '"Seis de prata é o que há. E antes da lua cheia, se puder."', 'rua': 'o capitão mandou contar os degraus da cripta duas vezes, e não disse o número a ninguém', 'mao': 'o ar ali não sobe: desce'},
+    'm0228': {'diz': '"Já não é de ninguém daqui. Só entregue na mão dela."', 'rua': 'ninguém em Várzea Brava viu Constança noiva, e em Ponte da Cruz ninguém viu Bilita de visita', 'mao': 'por dentro do aro há um sinal gravado que não é de noivo: é número de folha, e está morno', 'v': 'não é joia, é aviso: quem o recebe sabe o que tem de queimar', 'ou': 'o número de dentro vale dinheiro para alguém, e Constança quer ver-se livre dele', 'vence': 'Constança manda o anel por outra mão, e ele chega', 'x': {'oficio': {'n': 'raspar o número de dentro'}, 'dono': {'n': 'devolver a Constança', 'coisa': 'de', 'de': 4, 'suj': 0, 'conta': None}, 'fica': {'n': 'ficar com ele, e derretê-lo', 'rende': ('metal:0', 1)}}},
+    'm0231': {'diz': '"É uma cobra como as outras. Só não a traga para dentro de casa."', 'rua': 'o remédio daquela casa sempre veio de uma cobra viva, e nunca faltou', 'mao': 'ela não arma o bote: levanta a cabeça e espera, como quem espera comida'},
+}
+TRAMAS['AGENDA'] = {
+    432: ('gente', 'tibalde'),
+    434: ('tenta', 'constanca'),
+    437: ('tenta', 'eulalia'),
+    440: ('vence', 'os dois pedidos'),
+    441: ('livre', 'reescrito'),
+    443: ('gente', 'ludovina'),
+    445: ('janela', 'oficina'),
+    446: ('caso', 'guerra_de_barriga'),
+    453: ('queda', 'mundo'),
+    486: ('caso', 'ferro_que_falta'),
+    547: ('caso', 'portas_no_papel'),
+    638: ('caso', 'primeira_neve'),
+}
+TRAMAS['AGENDA_FIXA'] = (434, 437, 440, 445)
+TRAMAS['TENTA'] = {'constanca': 'um homem educado, de luva, que não passa da soleira, oferece 20 de prata só para ver a caixa por fora', 'eulalia': 'alguém do sangue dela pergunta, preocupado de verdade, para quem ela anda escrevendo'}
+TRAMAS['JANELA'] = 'Alguém parou diante da oficina que você aluga e mediu a janela com a mão, de luva, sem entrar'
+TRAMAS['GENTE_NOVA'] = {
+    'tibalde': dict(nome='Tibalde', nivel=12, idade=44, papel='guarda', lugar='vale_do_corvo', sobre='guarda dispensado: a perna fechou torta, e a casa não paga quem não corre', marca={'sequela': {'pernas': {'d': 380, 'arrimo': None}}}),
+    'ludovina': dict(nome='Ludovina', nivel=6, idade=29, papel='lavrador', lugar='capital', sobre='presa na capital por dívida que assinou sem ler', marca={'detido': {'r': 'r_hoje', 'por': 'dívida', 'g': 1}}, dias=28),
+}
+TRAMAS['LETRA'] = dict(em=('fiador', 'carta_que_prende', 'bolsa_alheia'), chance=1 / 3, conta='tramas/g', max=3, sinal='A letra do papel fecha o g por baixo, como quem dá um nó.')
+# ---- as quedas (quedas.py)
+TRAMAS['NAO_CONTA'] = {   # a coluna "?" da COMPANHIA: (o defeito, as três pistas)
+ 'selador':  ('o selo que o pôs ali era dele mesmo, e quem encomendou paga para ele ficar preso: solto, morre em 28 dias', ('come bem demais para preso pobre', 'o carcereiro não o revista', 'pergunta sempre quem mais entrou hoje')),
+ 'desertor': ('não desertou: saiu com ordem de ver quem ajuda desertor. Dito a ele o nome de um amigo, esse amigo é preso em 14 dias', ('as botas são novas', 'dorme na hora certa da troca', 'sabe a patrulha de amanhã, não a de ontem')),
+ 'devedora': ('o irmão morreu, e ela paga a dívida de um morto para ninguém ir perguntar como. Os 20 de prata vão ao dono do papel', ('não diz o nome do irmão duas vezes igual', 'o papel é dobrado de um jeito que ninguém dobra ali', 'o lacre, na mão dela, está morno')),
+ 'barbeiro': ('cortou o senhor errado por ordem de alguém da casa; se sair, é procurado pelos dois lados, e quem o ajudou também', ('sabe o quarto por dentro', 'pergunta se o senhor ainda manca', 'não quer fiador')),
+ 'velho':    ('é um dos que subiram à Charneca dos Sinos e voltou. Pediu para ser preso: dentro da pedra ele não ouve', ('canta a mesma nota e para no mesmo lugar', 'não aceita a janela', 'onze anos preso, e o livro da cela não tem a entrada')),
+ 'calada':   ('é gente do lado de quem procura o ferreiro. O favor é real e é avaliação: ela conta o que ele fez quando não tinha nada', ('não toca na comida até você tocar', 'as mãos têm calo de martelo', 'sai um dia antes, pela porta da frente')),
+}
+TRAMAS['CAPTOR_OCULTO'] = dict(depois_de='caso:*', chance=(1, 4), por=('bando', 'culto'), sinais=('não tomam a peça das mãos', 'pedem que ele forje diante deles', 'contam as marteladas'))

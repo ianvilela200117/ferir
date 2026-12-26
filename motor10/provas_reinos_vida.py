@@ -154,9 +154,11 @@ def vi4():
     finally: R.estado_par = par
     # detido
     E, pid = mundo(); lid = E['gente'][pid]['lugar']; estado.aplica(E, 'reino', VI.procura(E, pid, 'r_hoje', 2, 'rendido') + VI.prende(E, pid, 'r_hoje', 2, 'rendido'), texto='x'); viz = __import__('regiao').estradas(E, lid)[0][1]; t = q(viagem.ir, E, pid, E['lugares'][viz]['nome']); da(E, pid, 0)
-    n = 0
+    d0 = E['relogio']['dia']; dt = VI.detido_diz(E, pid); fora_ = cmd(E, 'solta', 'foge'); q(__import__('tramas').comando, E, ['cela', 'cumpre']); n = E['relogio']['dia'] - d0      # a cela dos graus 2 e 3 é da área 15: a pena se cumpre por `tramas.py cela cumpre`
+    diz('VI4 o detido não parte, e sai limpo no dia da pena', 'na cela' in str(t) and '`tramas.py cela`' in dt and 'reinos.py solta' not in dt and str(fora_).startswith('SAIU') and not VI._guardado(E, pid) and n == __import__('tabelas_quedas').CELA_DIAS[2] and VI.grau(E, pid, 'r_hoje') == 0, (n, dt, str(t)[:80]))
+    E, pid = mundo(); estado.aplica(E, 'reino', VI.prende(E, pid, 'r_hoje', 1, 'x'), texto='x'); t = q(viagem.ir, E, pid, E['lugares'][viz]['nome']); n = 0; dt = VI.detido_diz(E, pid)
     while VI._detido(E, pid) and n < 40: dia(E); n += 1
-    diz('VI4 o detido não parte, e sai limpo no dia da pena', 'detido' in str(t) and n == TV.DETIDO['dias'][2] and VI.grau(E, pid, 'r_hoje') == 0, (n, str(t)[:80]))
+    diz('VI4 o grau 1 fica nesta parte: não parte, a linha aponta `reinos.py solta`, e sai no dia', 'detido' in str(t) and '`reinos.py solta`' in dt and n == 3, (n, dt, str(t)[:80]))
     E, pid = mundo(); estado.aplica(E, 'reino', VI.prende(E, pid, 'r_hoje', 1, 'x'), texto='x'); f = [0, 0]; E0 = clona(E); cd, mais = VI.fuga_conta(E, pid); dito = f'contra {cd}' in cmd(E, 'solta', 'foge')
     for _ in range(300): estado.aplica(E, 'reino', [VI._poe(pid, 'detido', m(E0, 'detido'))], texto='x'); cmd(E, 'solta', 'foge', 'ja'); f[0 if not VI._detido(E, pid) else 1] += 1
     diz('VI4 a fuga: a dureza dita antes, e nem certa nem impossível', dito and 5 <= f[0] / 3 <= 70, f'{f[0] / 3:.0f} em 100 contra {cd}')
@@ -178,7 +180,7 @@ def vi4():
         E['relogio']['dia'] += 28; VI._caca(E, pid)
         if m(E, 'cacador'): break
     for k, _x in caixa.abertos(E): q(caixa.responde, E, k, 'c')
-    dia(E); diz('VI4 foi com ele: o prêmio sai do cofre, e ele fica detido e limpo', bool(VI._detido(E, pid)) and R.cofre(E, 'r_quitania') < f0 and VI.grau(E, pid, 'r_quitania') == 0, (f0, R.cofre(E, 'r_quitania'))); c(); diz('VI4 a prata do prêmio fecha', not c.ruim, c.ruim[:2])
+    dia(E); diz('VI4 foi com ele: o prêmio sai do cofre, e ele fica detido e limpo', bool(VI._guardado(E, pid)) and '`tramas.py cela`' in VI.detido_diz(E, pid) and R.cofre(E, 'r_quitania') < f0 and VI.grau(E, pid, 'r_quitania') == 0, (f0, R.cofre(E, 'r_quitania'))); c(); diz('VI4 a prata do prêmio fecha', not c.ruim, c.ruim[:2])
 
     # o serviço que limpa, a acusação que se contesta, o fiador que paga
     E, pid = mundo(); da(E, pid, 300); k = next(x for x, p in E['gente'].items() if p.get('papel') == 'senhor' and p.get('estado') == 'vivo'); lid = E['gente'][k]['lugar']; E['gente'][pid]['lugar'] = lid; estado.aplica(E, 'reino', VI.procura(E, pid, 'r_hoje', 2, 'x'), texto='x'); L = []
@@ -204,7 +206,7 @@ def vi4():
             E['relogio']['dia'] += 28; VI._caca(E, pid)
             if m(E, 'cacador'): break
         for i, _x in caixa.abertos(E): q(caixa.responde, E, i, 'b')
-        mk = bool(m(E, 'duelo_marcado')); estado.aplica(E, 'reino', [VI._poe(pid, 'duelo_marcado', None), VI._poe(pid, 'duelo', dict(m(E, 'duelo') or {}, conta={res: 1}))], texto='x'); dia(E); r.append((mk, bool(VI._detido(E, pid)), VI.grau(E, pid, 'r_quitania')))
+        mk = bool(m(E, 'duelo_marcado')); estado.aplica(E, 'reino', [VI._poe(pid, 'duelo_marcado', None), VI._poe(pid, 'duelo', dict(m(E, 'duelo') or {}, conta={res: 1}))], texto='x'); dia(E); r.append((mk, bool(VI._guardado(E, pid)), VI.grau(E, pid, 'r_quitania')))
     diz('VI4 o duelo decide: venceu, segue procurado e solto; perdeu, vai preso e limpo', r == [(True, False, 3), (True, True, 0)], r)
 
 

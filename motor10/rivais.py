@@ -369,6 +369,7 @@ def _r_missao(E, pid, ids, pl):
         else: estado.aplica(E, 'rival', [['mundo', 'missoes', pl['alvo'], 'estado', 'poe', 'falhou']], texto=f"a missão {pl['alvo']} falhou: quem a tomou morreu")
         return
     if rs.random() < c:
+        if m.get('trama') and __import__('tramas').rival_antes(E, pl['alvo'], pid, ids): return      # (variedade) quem poupa o alvo não o mata antes
         if m['tipo'] == 'caça' and m.get('ermo') in E['lugares']:
             b = (E['lugares'][m['ermo']].get('bichos') or {}).get(m['alvo'], 0); q = min(b, m['n'])
             if q: estado.aplica(E, 'rival', [['lugar', m['ermo'], f"bichos.{m['alvo']}", 'soma', -q]], onde=m['ermo'], quem=ids, texto=f"{E['gente'][pid]['nome']} mata {q} {estado.especie(m['alvo']).get('plural') or m['alvo']}")

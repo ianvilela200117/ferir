@@ -1047,6 +1047,7 @@ def _missao_frase(E, q, m):
     x = E['gente'][q]; ha = m.get('alvo') in E['lugares']; a_l = __import__('masmorra')._a(E, m['alvo']) if ha else f"a {m.get('alvo')}"; em_l = estado.em(E, m['alvo']) if ha else f"em {m.get('alvo')}"
     t = {'entrega': f"levar uma encomenda {a_l}", 'visita': f"ir ver como estão as coisas {em_l}", 'caca': f"matar {m['n']} bichos do ermo que rondam",
          'recado': 'levar um recado que ninguém mais pode ouvir', 'segredo': 'guardar um segredo que lhe confia e trazê-lo de volta na hora certa', 'vinganca': 'cobrar uma ofensa antiga que lhe fizeram'}[m['tipo']]
+    t = __import__('tramas').dita(E, q, m) or t      # (variedade) a frase é a da alma de quem pede, ou a da versão do pedido
     b = max(0, x.get('moedas') or 0); pg = m['paga']         # (a equipe, o jogador de ofício) prometia 25 de prata de quem não tem uma moeda
     paga = f"paga {pg} de prata" if b >= pg else f"queria pagar {pg} de prata, e hoje tem {b}" if b else 'não tem prata para pagar: pede pela confiança'
     return f"{x['nome']} confia em você e pede: {t} (até o Dia {m['ate']}; {paga})"
@@ -1069,7 +1070,7 @@ def _missoes_abrem(E, pid, L):
             if gente.opiniao(E, q, pid)[0] < TC.MISSAO_OPINIAO: continue
             c = TC.PAPEL_CAMINHO.get(x.get('papel'))
             if not ((c and ((_armas(p)[0][0] if c == 'arma' else _mao(p, c)) >= TC.MISSAO_MAO)) or (p.get('fama') or 0) >= TC.MISSAO_FAMA): continue
-            m = _pedido(E, q, pid); m.update(dia=_dia(E), ate=_dia(E) + m['prazo'], abates0=_m(p).get('abates', 0)); ms[q] = m; mudou = True
+            m = __import__('tramas').pedido_proprio(E, q, pid, _pedido(E, q, pid), ms); m.update(dia=_dia(E), ate=_dia(E) + m['prazo'], abates0=_m(p).get('abates', 0)); ms[q] = m; mudou = True      # (variedade) nenhum pedido igual a outro aberto
             L.append('UM PEDIDO DE CONFIANÇA. ' + _missao_frase(E, q, m)); break
     if mudou: ef.append(['pessoa', pid, 'marca.missoes', 'poe', ms])
     lugar_s = TC.segredo_de(E['relogio']['semente'], lid)
@@ -1095,7 +1096,9 @@ def missao_cumpre(E, pid, q):
     ef = [['pessoa', pid, 'marca.missoes', 'poe', ms], ['mundo', 'oculto', 'missoes_fechadas', 'poe', list(((E.get('mundo') or {}).get('oculto') or {}).get('missoes_fechadas') or []) + [q]]]
     if pg: ef += [['pessoa', q, 'moedas', 'soma', -pg], ['pessoa', pid, 'moedas', 'soma', pg]]
     ef += gente.lembra(E, q, pid, 'cumpriu o pedido de confiança', 2, ajudou=True)
+    ef += __import__('tramas').fim_pedido(E, q, m, ef)      # (variedade)
     L = [f"O PEDIDO DE {x['nome'].upper()} CUMPRIDO: {pg} de prata" + (' (era o que havia na bolsa)' if pg < m['paga'] else '')]
+    if (x2 := __import__('tramas').pedido_diz(E, q, m)): L.append(x2)      # (variedade)
     c = TC.PAPEL_CAMINHO.get(x.get('papel'))
     if m.get('segredo') and c and c != 'arma':
         ef.append(['pessoa', pid, 'marca.segredos', 'poe', _segredos(p) + [f'caminho:{c}']]); L.append(f"{x['nome']} lhe conta o que só os de {c} sabem (a chave segredo de uma Épica de {c})")
@@ -1105,11 +1108,13 @@ def missao_cumpre(E, pid, q):
 
 def _missoes_vencem(E, pid):
     p = E['gente'][pid]; ms = dict(_m(p).get('missoes') or {}); ef = []; fech = list(((E.get('mundo') or {}).get('oculto') or {}).get('missoes_fechadas') or [])
-    import gente
+    import gente; mudou = False      # (variedade)
     for q, m in list(ms.items()):
         if m['ate'] < _dia(E):
-            ms.pop(q); fech.append(q); ef += gente.lembra(E, q, pid, 'deixou o pedido de confiança sem fazer', TC.MISSAO_FALHA)
-    if ef or len(ms) != len(_m(p).get('missoes') or {}):
+            if (g := __import__('tramas').guardou(E, m)): ms[q] = g; mudou = True; continue      # (variedade) o segredo guardado até o fim está feito
+            ms.pop(q); fech.append(q); ef += __import__('tramas').pedido_vencido(E, q, m, ef)      # (variedade)
+            ef += gente.lembra(E, q, pid, 'deixou o pedido de confiança sem fazer', TC.MISSAO_FALHA)
+    if ef or mudou or len(ms) != len(_m(p).get('missoes') or {}):      # (variedade)
         ef = [['pessoa', pid, 'marca.missoes', 'poe', ms], ['mundo', 'oculto', 'missoes_fechadas', 'poe', fech]] + ef
     return ef
 

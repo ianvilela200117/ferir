@@ -107,7 +107,7 @@ PONTOS = {
     'venda.recusa': ('primeiro', 'E, pid, iid, a_quem', 'o porquê (texto) de pid não passar a peça iid adiante (venda, presente, encomenda), ou None; a_quem = o id da pessoa, ou o do lugar quando é a loja'),
     # ---- viagem, lugar, fala
     'viagem.recusa': ('primeiro', 'E, pid, estrada, destino', 'o porquê de não poder partir, ou None'),
-    'viagem.bloco': ('junta', 'E, pid, v', 'linhas de um bloco de estrada sem encontro (achado, sinal)'),
+    'viagem.bloco': ('junta', 'E, pid, v', 'linhas de um bloco de estrada sem encontro (achado, sinal); quem põe v["parou"] = "por quê" para a viagem ali: `viagem.py segue` continua'),
     'viagem.segura': ('primeiro', 'E, pid, v', 'o texto do que segura a viagem aberta no meio do caminho até o personagem responder (o achado de estrada), ou None: pergunta-se antes de andar e depois de cada bloco'),
     'viagem.encontro': ('passa', 'encontro, E, pid, v', 'o encontro da estrada, já com o desafeto e tudo o que o motor põe e tira (só com encontro na mão): o dict trocado, ou False, que o tira; quem vem depois sai se `not encontro`; v["acampa"] é True na noite da estrada'),
     'queda.decide': ('primeiro', 'E, pid, v, S', 'quem comanda a viagem perdeu o campo (ou ficou nele, na luta com S["acordo"]) e está vivo; a prata já saiu, e a volta, em que ainda se morre, não começou: dict(onde, linhas), com o cativeiro já gravado (não há volta, nem a pergunta do desafeto), ou None; `ordem`: a 1 e a 15 antes, o `ultimo` da 4 no fim'),
@@ -130,6 +130,7 @@ PONTOS = {
     # ---- o mundo
     'noticia.fica': ('primeiro', 'E, n, de, para', 'verdade se a notícia NÃO passa de um lugar ao vizinho (a conversa de vila que não atravessa a fronteira), ou None'),
     'noticia.diz': ('primeiro', 'E, n, saltos', 'o texto da notícia NESTE lugar, na tela, ou None'),
+    'frente.contra': ('soma', 'E, fid, f', 'o que soma no número que a frente tem de vencer na semana para andar um passo (a de quem alguém comprou, ou perdeu o patrão, anda menos)'),
     'missao.trama': ('junta', 'E, reg', 'pares (chave, valor) para o registro da missão que nasce'),
     'missao.confere': ('primeiro', 'E, m, pid', '(cumprida, o porquê) para a missão m que não é de limpar, matar nem escoltar, antes da conta de sempre; None: a conta de sempre'),
     'rival.desce': ('soma', 'E, pid, ids, mid, n', 'o que soma na chance do grupo de fora (pid à frente) no nível n da masmorra mid, antes de ele decidir se desce; um número bem negativo faz ele voltar'),

@@ -225,6 +225,7 @@ def virada(E):
         contra = FR['contra'] + (l.get('resiste') or 0) + (l.get('guarda') or 0) // FR['resiste_guarda'] - (FR['comeco'] if f['passo'] < 2 else 0)
         if f['tipo'] == 'fio':
             import tabelas_fio as TF; contra += TF.CONTRA_MAIS  # (a etapa do peso) o fio anda mais devagar
+        contra += G.soma('frente.contra', E, fid, f)      # (variedade) quem ele comprou, ou quem perdeu o patrão, anda menos
         if t >= contra: [passo(E, fid) for _ in range(max(0, 1 + G.soma('frente.anda', E, fid, f))) if fid in ativas(E)]      # (variedade) os passos desta semana: 1, mais ou menos o que os módulos põem
     import peso
     if peso.vale(E): peso.espalha(E)                       # (a etapa do peso) a frente que se espalha (o ramo) e o mundo que não fica quieto

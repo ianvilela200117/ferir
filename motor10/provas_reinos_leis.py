@@ -363,7 +363,10 @@ def le14():
     for r, X in TL.LEI.items():
         for k, x in X.items():
             if k in ('herda', 'bolsa'): continue            # uma não é crime; a outra é do `manha.py`, que já a cobra
-            E = novo(); la(E, W[r]); peca(E, 'arma', 3); poe(E, 'furadas', 40); poe(E, 'pregos', dict(rua={'batente': [3, 1]}, tenho={}, chama=None, falso=False)); c = Conta(E); a = str(cmd(E, 'crime', k)); la(E, W[r]); b = str(cmd(E, 'crime', k)); c(k)
+            E = novo(); la(E, W[r]); peca(E, 'arma', 3); poe(E, 'furadas', 40); poe(E, 'pregos', dict(rua={'batente': [3, 1]}, tenho={}, chama=None, falso=False)); c = Conta(E); a = str(cmd(E, 'crime', k))
+            if 'viu' in ((E['gente'][estado.eu(E)]['marca'] or {}).get('detido') or {}):      # a cela dos graus 2 e 3 é da área 15: a linha aponta para lá, a tranca segura o resto, e a pena se cumpre por `tramas.py cela cumpre`
+                ve('a linha da cela ' + k, '`tramas.py cela`' in a and 'reinos.py solta' not in a and 'SAIU' in str(cmd(E, 'crime', k)), a); q(__import__('tramas').comando, E, ['cela', 'cumpre']); ve('cumpriu ' + k, not (E['gente'][estado.eu(E)]['marca'] or {}).get('detido'), k)
+            la(E, W[r]); b = str(cmd(E, 'crime', k)); c(k)
             ve('a lei ' + k, 'A LEI' in a and 'A LEI' in b and ('aviso' in a) == (k not in ('corda', 'calar_sino')) and 'aviso' not in b and not c.ruim, (a, b, c.ruim))
     diz('LE14 as vias, uma a uma', not ruim, ruim[:4] or f'{len(feito)} conferências; {pc} pedidos de cura em 78 dias de cidade')
 

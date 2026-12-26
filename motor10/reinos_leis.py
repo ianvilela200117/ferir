@@ -95,9 +95,9 @@ def _grau(E, pid, r, k, g, fugiu=False):
     if v and v.cidadao(E, pid, r) and r != BEL:             # o cidadão é julgado antes de punido
         _ap(E, 'reino', v.acusa(E, pid, r, g, k), pid, f"{_nm(E, pid)} é acusado {_em(E, r)}"); return [f"É da terra: acusado, e julgado antes de punido. A pena, se perder: {TL.GRAU_DIZ[g]}. Contesta-se em 14 dias (`reinos.py jura {r[2:]} contesta`)."]
     if v and not foge:
-        if v._detido(E, pid): return []
-        _ap(E, 'reino', v.prende(E, pid, r, g, k), pid, f"{_nm(E, pid)} é detido {_em(E, r)}"); x = _m(E, pid).get('detido') or {}
-        return [f"Fica detido" + (f", até o Dia {x['ate']}" if x.get('ate') else '') + ': por fiador, por fuga ou pela pena (`reinos.py solta`).']
+        if v._guardado(E, pid): return []      # (variedade) a cela da área 15 também
+        _ap(E, 'reino', v.prende(E, pid, r, g, k), pid, f"{_nm(E, pid)} é detido {_em(E, r)}")
+        return [t] if (t := v.detido_diz(E, pid)) else []      # (variedade) nos graus 2 e 3 a cela é de `tramas.py cela`
     pr = (_m(E, pid).get('procurado') or {}).get(r) or {}
     _ap(E, 'reino', v.procura(E, pid, r, g, k) if v else [_sub(pid, _m(E, pid), 'procurado', r, dict(pr, g=max(g, pr.get('g') or 0), por=k, desde=_dia(E)))], pid, f"{_nm(E, pid)} passa a ser procurado {_em(E, r)} ({R.pena(g)})")
     return [f'{_nm(E, pid)} passa a ser procurado {_em(E, r)}, com {R.pena(g)}: {TL.GRAU_DIZ[g]}.']
@@ -886,6 +886,7 @@ def _nos_virada(E, pid):
     import estado, caixa
     d = _dia(E); m = _m(E, pid); nos = dict(m.get('nos') or {}); no_mar = R.de(E, pid) == MAR; fx = faixa(E, pid)[1]; L = []; muda = False; eu = E['gente'][pid].get('jogador'); duas = set()
     for i, n in list(nos.items()):
+        if n.get('terra'): continue      # (variedade) a dívida de Belogar é da área 15 (quedas.py): sem juro, sem braço
         meses = d - n.get('desde', d)
         if meses == TL.NO['cada'] and n.get('mes'): nos[i] = n = dict(n, mes=None); muda = True      # este mês ele já pagou
         elif meses and meses % TL.NO['cada'] == 0 and n.get('tipo') not in ('furto', 'saida'):
@@ -897,7 +898,7 @@ def _nos_virada(E, pid):
             if n['negou'] > 1: nos[i] = n = dict(n, vence=min(n['vence'], d - TL.NO['calote'] - 1)); duas.add(i)
     if muda: _ap(E, 'reino', [_poe(pid, 'nos', nos)], pid, 'o cordão: ' + (' '.join(L) or f'o juro do mês. {_nm(E, pid)} deve {sum(devido(n) for n in nos.values())}'))
     for i, n in list(nos.items()):
-        if no_mar or i not in (_m(E, pid).get('nos') or {}): continue
+        if no_mar or i not in (_m(E, pid).get('nos') or {}) or n.get('terra'): continue      # (variedade)
         if n.get('casa'):                                    # a oficina empenhada paga por semana; sem prata ou sem oficina, resta o braço
             if d % 7 == 0:
                 q = min(devido(n), TL.NO['oficina'])
