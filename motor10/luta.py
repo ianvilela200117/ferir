@@ -264,7 +264,7 @@ def _guarda_item(S, it):
 def diz(S, txt):
     if not S['quieto']: S['log'].append(TB.contrai(txt))
 def _n(x): return f'{x:g}'.replace('.', ',').replace('-', '−')                 # 23,5 · −2,5
-def _oa(f): return 'A' if f.get('bicho') and TB.ESPECIES.get(f['bicho'], {}).get('artigo') == 'a' else 'O'       # ENCURRALADA: o gênero do BICHO, que a espécie diz. De gente a luta não sabe o gênero: as frases de gente não dependem dele
+def _oa(f): return 'A' if f.get('bicho') and (TB.ESPECIES.get(f['bicho']) or f.get('fera_nova') or {}).get('artigo') == 'a' else 'O'       # ENCURRALADA: o gênero do BICHO, que a espécie diz. De gente a luta não sabe o gênero: as frases de gente não dependem dele  (variedade)
 def _acoes(n): return f"{n} {'ação' if n == 1 else 'ações'}"
 def _parte(e, parte): return TB.PARTES_BICHO.get(parte, parte) if e.get('bicho') else parte                       # bicho não tem braços
 SUSTOS = dict(lider_caiu='o líder caiu', metade_caiu='metade dos seus caiu', golpe_terrivel='o golpe terrível', ferido_grave='por um fio', ferido='a ferida', pavor='o pavor', medo='o medo',
@@ -1226,7 +1226,8 @@ def _para(S, f, txt, so_controlado=False):
 def _passo(S, f=None):
     if f is not None and _no_ar(S, f): return T.PASSO          # quem voa não pisa na lama nem na água
     s = (f or {}).get('est') or {}
-    return min([T.PASSO] + [T.TEMPO[k]['passo'] for k in S['tempo'] if 'passo' in T.TEMPO[k]] + ([1] if s.get('lento') or s.get('untado') else []))      # (a segunda leva) o breu e o gelo nas pernas
+    p = min([T.PASSO] + [T.TEMPO[k]['passo'] for k in S['tempo'] if 'passo' in T.TEMPO[k]] + ([1] if s.get('lento') or s.get('untado') else []))      # (a segunda leva) o breu e o gelo nas pernas      # (variedade)
+    return int(G.passa('luta.passo', p, S, f)) if S.get('var') and f is not None else p      # (variedade)
 
 
 def _ordem_de(S, a):
@@ -2271,7 +2272,7 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: return _nega(S, f, pal, post, quebra, '"animar" não leva nome (o escudo conta para os seus a 2 casas)')      # (variedade)
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, fazer TÉCNICA, lancar, beber, usar, atirar, render, fugir; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, fazer TÉCNICA, lancar, beber, usar, atirar, render, fugir; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede' + ('; contra a fera: quebrar ALVO com MEIO, bater chão, velar luz' if S.get('var') else '') + ')')      # (variedade)
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])

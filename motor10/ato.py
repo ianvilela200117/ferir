@@ -85,6 +85,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         if f_uso:                                           # (a etapa dos atributos) quem faz, treina: no evento do bloco
             import atributos
             for q in [pid] + (junto if f_uso in ('estrada', 'coleta', 'caça') else []): ef += atributos.bloco(E, q, f_uso, ef, of_uso)
+        if isinstance(uso, tuple) and uso[0] == 'bancada' and G.vale(E): import nucleos; ef += nucleos.sem_sono(E, pid, dorme)      # (variedade) o núcleo do vampiro na ferramenta: um bloco da noite na bancada não dá sono
         if not ultimo: estado.aplica(E, tipo, ef + [['relogio', 1]], onde=lid, quem=[pid] + junto, texto=texto)
         else:                                               # o último bloco do dia: o bloco, e depois a virada (com o relógio)
             if ef: estado.aplica(E, tipo, ef, onde=lid, quem=[pid] + junto, texto=texto)

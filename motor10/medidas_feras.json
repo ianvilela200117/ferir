@@ -1,0 +1,898 @@
+{
+"chefes": {
+"carimbo": "83351d9cf9f93c15",
+"linhas": {
+"bolor": {
+"com": 61.1,
+"n": 1000,
+"sem": 37.5,
+"semente": 4242
+},
+"come-ferro": {
+"com": 68.1,
+"n": 1000,
+"sem": 42.5,
+"semente": 4242
+},
+"coroa-rasa": {
+"com": 70.4,
+"n": 1000,
+"sem": 32.4,
+"semente": 4242
+},
+"credor": {
+"com": 57.0,
+"n": 1000,
+"sem": 39.2,
+"semente": 4242
+},
+"fiandeira": {
+"com": 57.4,
+"n": 1000,
+"sem": 36.1,
+"semente": 4242
+},
+"fiel": {
+"com": 69.2,
+"n": 1000,
+"sem": 30.2,
+"semente": 4242
+},
+"mae-do-brejo": {
+"com": 53.7,
+"n": 1000,
+"sem": 41.4,
+"semente": 4242
+},
+"mao-leve": {
+"com": 54.4,
+"n": 1000,
+"sem": 28.0,
+"semente": 4242
+},
+"mestre-ontem": {
+"com": 70.8,
+"n": 1000,
+"sem": 41.7,
+"semente": 4242
+},
+"rescaldo": {
+"com": 57.8,
+"n": 1000,
+"sem": 41.9,
+"semente": 4242
+},
+"segura-teto": {
+"com": 63.1,
+"n": 1000,
+"sem": 38.0,
+"semente": 4242
+},
+"sineiro": {
+"com": 63.2,
+"n": 1000,
+"sem": 33.7,
+"semente": 4242
+},
+"trovao-manco": {
+"com": 57.0,
+"n": 1000,
+"sem": 42.2,
+"semente": 4242
+},
+"viuva": {
+"com": 61.7,
+"n": 1000,
+"sem": 30.2,
+"semente": 4242
+}
+}
+},
+"nucleos/3": {
+"carimbo": "b2b37a77ff58dac4",
+"linhas": {
+"basilisco": {
+"erro": 1.36,
+"erro_fome": 1.33,
+"erro_neutra": 1.36,
+"favor": 6.33,
+"fome": 4.6,
+"n": 1500,
+"neutra": 6.33,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.79
+},
+"boi-de-cerro": {
+"erro": 1.64,
+"erro_fome": 1.65,
+"erro_neutra": 0.32,
+"favor": 4.73,
+"fome": 3.53,
+"n": 1500,
+"neutra": 1.27,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.94
+},
+"bolor": {
+"erro": 1.21,
+"erro_fome": 1.21,
+"erro_neutra": 1.47,
+"favor": 3.47,
+"fome": 3.87,
+"n": 1500,
+"neutra": 3.93,
+"sem": 45.1,
+"semente": 20000,
+"usos": 0.72
+},
+"cavaleiro-da-cova": {
+"erro": 0.64,
+"erro_fome": 0.64,
+"erro_neutra": 0.0,
+"favor": 3.4,
+"fome": 3.4,
+"n": 1500,
+"neutra": 0.0,
+"sem": 52.3,
+"semente": 20000,
+"usos": 0.19
+},
+"dragão-da-serra": {
+"erro": 1.59,
+"erro_fome": 1.7,
+"erro_neutra": 1.59,
+"favor": 6.4,
+"fome": -3.47,
+"n": 1500,
+"neutra": 6.4,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.95
+},
+"dragão-das-grutas": {
+"erro": 0.89,
+"erro_fome": 0.0,
+"erro_neutra": 1.63,
+"favor": 7.0,
+"fome": 0.0,
+"n": 1500,
+"neutra": -5.33,
+"sem": 49.2,
+"semente": 20000,
+"usos": 0.0
+},
+"elemental-do-fogo": {
+"erro": 1.58,
+"erro_fome": 1.58,
+"erro_neutra": 1.58,
+"favor": 8.53,
+"fome": 8.53,
+"n": 1500,
+"neutra": 8.53,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.95
+},
+"espectro": {
+"erro": 1.03,
+"erro_fome": 1.14,
+"erro_neutra": 1.03,
+"favor": 2.93,
+"fome": -0.27,
+"n": 1500,
+"neutra": 2.93,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.51
+},
+"fiandeira": {
+"erro": 1.59,
+"erro_fome": 1.52,
+"erro_neutra": 0.0,
+"favor": 8.13,
+"fome": 2.13,
+"n": 1500,
+"neutra": 0.0,
+"sem": 26.1,
+"semente": 20000,
+"usos": 0.77
+},
+"garça-velha": {
+"erro": 0.71,
+"erro_fome": 0.74,
+"erro_neutra": 0.76,
+"favor": 4.2,
+"fome": 4.6,
+"n": 1500,
+"neutra": 7.2,
+"sem": 52.3,
+"semente": 20000,
+"usos": 0.51
+},
+"gigante": {
+"erro": 1.58,
+"erro_fome": 1.69,
+"erro_neutra": 0.0,
+"favor": 3.2,
+"fome": -2.47,
+"n": 1500,
+"neutra": 0.0,
+"sem": 39.5,
+"semente": 20000,
+"usos": 1.0
+},
+"golem-de-barro": {
+"erro": 0.65,
+"erro_fome": 0.34,
+"erro_neutra": 0.0,
+"favor": 4.87,
+"fome": 0.27,
+"n": 1500,
+"neutra": 0.0,
+"sem": 26.1,
+"semente": 20000,
+"usos": 0.07
+},
+"grifo": {
+"erro": 0.91,
+"erro_fome": 0.91,
+"erro_neutra": 1.17,
+"favor": 7.27,
+"fome": 7.0,
+"n": 1500,
+"neutra": 1.07,
+"sem": 38.9,
+"semente": 20000,
+"usos": 0.55
+},
+"harpia": {
+"erro": 1.32,
+"erro_fome": 1.3,
+"erro_neutra": 0.0,
+"favor": 4.13,
+"fome": -5.67,
+"n": 1500,
+"neutra": 0.0,
+"sem": 52.3,
+"semente": 20000,
+"usos": 0.63
+},
+"hidra": {
+"erro": 1.03,
+"erro_fome": 1.03,
+"erro_neutra": 1.03,
+"favor": 6.87,
+"fome": 7.27,
+"n": 1500,
+"neutra": 6.87,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.65
+},
+"lobisomem": {
+"erro": 0.84,
+"erro_fome": 0.84,
+"erro_neutra": 0.84,
+"favor": 3.63,
+"fome": 3.63,
+"n": 3000,
+"neutra": 3.63,
+"sem": 51.0,
+"semente": 20000,
+"usos": 0.95
+},
+"múmia": {
+"erro": 1.41,
+"erro_fome": 1.41,
+"erro_neutra": 0.0,
+"favor": 4.2,
+"fome": 4.13,
+"n": 1500,
+"neutra": 0.0,
+"sem": 45.1,
+"semente": 20000,
+"usos": 0.74
+},
+"necromante": {
+"erro": 0.8,
+"erro_fome": 0.8,
+"erro_neutra": 0.0,
+"favor": 2.53,
+"fome": 3.4,
+"n": 1500,
+"neutra": 0.0,
+"sem": 51.1,
+"semente": 20000,
+"usos": 0.36
+},
+"serpe": {
+"erro": 1.61,
+"erro_fome": 1.61,
+"erro_neutra": 1.61,
+"favor": 6.27,
+"fome": 6.33,
+"n": 1500,
+"neutra": 6.27,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.95
+},
+"serpe-do-lodo": {
+"erro": 1.13,
+"erro_fome": 1.13,
+"erro_neutra": 0.0,
+"favor": 7.6,
+"fome": 6.0,
+"n": 1500,
+"neutra": 0.0,
+"sem": 26.1,
+"semente": 20000,
+"usos": 0.46
+},
+"vampiro": {
+"erro": 0.49,
+"erro_fome": 0.55,
+"erro_neutra": 0.4,
+"favor": 2.47,
+"fome": 3.47,
+"n": 1500,
+"neutra": 1.87,
+"sem": 53.9,
+"semente": 20000,
+"usos": 0.38
+},
+"verme-do-brejo": {
+"erro": 1.61,
+"erro_fome": 1.57,
+"erro_neutra": 1.49,
+"favor": 8.0,
+"fome": 2.07,
+"n": 1500,
+"neutra": 3.67,
+"sem": 49.5,
+"semente": 20000,
+"usos": 0.98
+}
+}
+},
+"nucleos/4": {
+"carimbo": "b2b37a77ff58dac4",
+"linhas": {
+"basilisco": {
+"erro": 1.16,
+"erro_fome": 1.17,
+"erro_neutra": 1.16,
+"favor": 3.97,
+"fome": 4.33,
+"n": 3000,
+"neutra": 3.97,
+"sem": 48.5,
+"semente": 20000,
+"usos": 0.96
+},
+"boi-de-cerro": {
+"erro": 1.69,
+"erro_fome": 1.7,
+"erro_neutra": 0.63,
+"favor": 8.8,
+"fome": 7.47,
+"n": 1500,
+"neutra": 3.27,
+"sem": 48.2,
+"semente": 20000,
+"usos": 1.0
+},
+"bolor": {
+"erro": 1.19,
+"erro_fome": 1.18,
+"erro_neutra": 1.57,
+"favor": 4.07,
+"fome": 4.6,
+"n": 1500,
+"neutra": 6.4,
+"sem": 66.7,
+"semente": 20000,
+"usos": 0.89
+},
+"cavaleiro-da-cova": {
+"erro": 0.86,
+"erro_fome": 0.86,
+"erro_neutra": 0.0,
+"favor": 6.07,
+"fome": 6.07,
+"n": 1500,
+"neutra": 0.0,
+"sem": 49.3,
+"semente": 20000,
+"usos": 0.37
+},
+"dragão-da-serra": {
+"erro": 1.63,
+"erro_fome": 1.75,
+"erro_neutra": 1.63,
+"favor": 6.4,
+"fome": 9.6,
+"n": 1500,
+"neutra": 6.4,
+"sem": 48.2,
+"semente": 20000,
+"usos": 1.0
+},
+"dragão-das-grutas": {
+"erro": 1.28,
+"erro_fome": 0.0,
+"erro_neutra": 1.72,
+"favor": 6.57,
+"fome": 0.0,
+"n": 1500,
+"neutra": 2.2,
+"sem": 50.6,
+"semente": 20000,
+"usos": 0.0
+},
+"elemental-do-fogo": {
+"erro": 1.63,
+"erro_fome": 1.63,
+"erro_neutra": 1.63,
+"favor": 6.47,
+"fome": 6.47,
+"n": 1500,
+"neutra": 6.47,
+"sem": 48.2,
+"semente": 20000,
+"usos": 1.0
+},
+"espectro": {
+"erro": 1.4,
+"erro_fome": 1.45,
+"erro_neutra": 1.4,
+"favor": 7.67,
+"fome": 6.47,
+"n": 1500,
+"neutra": 7.67,
+"sem": 48.2,
+"semente": 20000,
+"usos": 0.88
+},
+"fiandeira": {
+"erro": 1.63,
+"erro_fome": 1.69,
+"erro_neutra": 0.0,
+"favor": 4.33,
+"fome": -5.73,
+"n": 1500,
+"neutra": 0.0,
+"sem": 51.5,
+"semente": 20000,
+"usos": 0.97
+},
+"garça-velha": {
+"erro": 0.91,
+"erro_fome": 0.96,
+"erro_neutra": 0.86,
+"favor": 7.4,
+"fome": 10.13,
+"n": 1500,
+"neutra": 9.27,
+"sem": 49.3,
+"semente": 20000,
+"usos": 0.53
+},
+"gigante": {
+"erro": 1.65,
+"erro_fome": 1.67,
+"erro_neutra": 0.0,
+"favor": 6.47,
+"fome": 0.67,
+"n": 1500,
+"neutra": 0.0,
+"sem": 57.7,
+"semente": 20000,
+"usos": 1.0
+},
+"golem-de-barro": {
+"erro": 0.87,
+"erro_fome": 0.24,
+"erro_neutra": 0.0,
+"favor": 10.27,
+"fome": 0.2,
+"n": 1500,
+"neutra": 0.0,
+"sem": 51.5,
+"semente": 20000,
+"usos": 0.07
+},
+"grifo": {
+"erro": 1.09,
+"erro_fome": 1.09,
+"erro_neutra": 1.15,
+"favor": 6.67,
+"fome": 7.27,
+"n": 1500,
+"neutra": 2.73,
+"sem": 52.3,
+"semente": 20000,
+"usos": 0.72
+},
+"harpia": {
+"erro": 1.52,
+"erro_fome": 1.56,
+"erro_neutra": 0.0,
+"favor": 5.53,
+"fome": 10.0,
+"n": 1500,
+"neutra": 0.0,
+"sem": 49.3,
+"semente": 20000,
+"usos": 0.88
+},
+"hidra": {
+"erro": 0.73,
+"erro_fome": 0.73,
+"erro_neutra": 0.73,
+"favor": 3.4,
+"fome": 4.27,
+"n": 3000,
+"neutra": 3.4,
+"sem": 48.5,
+"semente": 20000,
+"usos": 0.55
+},
+"lobisomem": {
+"erro": 1.14,
+"erro_fome": 1.15,
+"erro_neutra": 1.14,
+"favor": 6.17,
+"fome": 10.37,
+"n": 3000,
+"neutra": 6.17,
+"sem": 48.5,
+"semente": 20000,
+"usos": 1.0
+},
+"múmia": {
+"erro": 1.27,
+"erro_fome": 1.26,
+"erro_neutra": 0.0,
+"favor": 7.67,
+"fome": 7.33,
+"n": 1500,
+"neutra": 0.0,
+"sem": 66.7,
+"semente": 20000,
+"usos": 0.97
+},
+"necromante": {
+"erro": 0.8,
+"erro_fome": 0.83,
+"erro_neutra": 0.0,
+"favor": 7.2,
+"fome": 8.47,
+"n": 1500,
+"neutra": 0.0,
+"sem": 51.5,
+"semente": 20000,
+"usos": 0.47
+},
+"serpe": {
+"erro": 1.69,
+"erro_fome": 1.7,
+"erro_neutra": 1.69,
+"favor": 7.73,
+"fome": 10.0,
+"n": 1500,
+"neutra": 7.73,
+"sem": 48.2,
+"semente": 20000,
+"usos": 1.0
+},
+"serpe-do-lodo": {
+"erro": 1.14,
+"erro_fome": 1.14,
+"erro_neutra": 0.0,
+"favor": 6.73,
+"fome": 4.33,
+"n": 1500,
+"neutra": 0.0,
+"sem": 51.5,
+"semente": 20000,
+"usos": 0.81
+},
+"vampiro": {
+"erro": 0.74,
+"erro_fome": 0.83,
+"erro_neutra": 0.31,
+"favor": 5.4,
+"fome": 9.0,
+"n": 1500,
+"neutra": 1.47,
+"sem": 64.8,
+"semente": 20000,
+"usos": 0.77
+},
+"verme-do-brejo": {
+"erro": 1.6,
+"erro_fome": 1.72,
+"erro_neutra": 1.57,
+"favor": 5.73,
+"fome": 6.73,
+"n": 1500,
+"neutra": 3.33,
+"sem": 47.5,
+"semente": 20000,
+"usos": 1.0
+}
+}
+},
+"nucleos/5": {
+"carimbo": "b2b37a77ff58dac4",
+"linhas": {
+"basilisco": {
+"erro": 1.16,
+"erro_fome": 1.13,
+"erro_neutra": 1.16,
+"favor": 9.17,
+"fome": 11.17,
+"n": 3000,
+"neutra": 9.17,
+"sem": 49.6,
+"semente": 20000,
+"usos": 1.58
+},
+"boi-de-cerro": {
+"erro": 1.65,
+"erro_fome": 1.7,
+"erro_neutra": 0.71,
+"favor": 12.67,
+"fome": 12.2,
+"n": 1500,
+"neutra": 3.67,
+"sem": 49.9,
+"semente": 20000,
+"usos": 1.95
+},
+"bolor": {
+"erro": 1.23,
+"erro_fome": 1.23,
+"erro_neutra": 1.64,
+"favor": 4.93,
+"fome": 4.93,
+"n": 1500,
+"neutra": 13.33,
+"sem": 67.3,
+"semente": 20000,
+"usos": 1.15
+},
+"cavaleiro-da-cova": {
+"erro": 0.99,
+"erro_fome": 0.99,
+"erro_neutra": 0.0,
+"favor": 13.4,
+"fome": 13.4,
+"n": 1500,
+"neutra": 0.0,
+"sem": 49.3,
+"semente": 20000,
+"usos": 0.39
+},
+"dragão-da-serra": {
+"erro": 1.73,
+"erro_fome": 1.78,
+"erro_neutra": 1.73,
+"favor": 13.07,
+"fome": 9.53,
+"n": 1500,
+"neutra": 13.07,
+"sem": 49.9,
+"semente": 20000,
+"usos": 2.0
+},
+"dragão-das-grutas": {
+"erro": 1.47,
+"erro_fome": 0.0,
+"erro_neutra": 1.74,
+"favor": 13.27,
+"fome": 0.0,
+"n": 1500,
+"neutra": 0.73,
+"sem": 50.4,
+"semente": 20000,
+"usos": 0.0
+},
+"elemental-do-fogo": {
+"erro": 1.64,
+"erro_fome": 1.64,
+"erro_neutra": 1.64,
+"favor": 8.8,
+"fome": 8.8,
+"n": 1500,
+"neutra": 8.8,
+"sem": 49.9,
+"semente": 20000,
+"usos": 1.0
+},
+"espectro": {
+"erro": 1.43,
+"erro_fome": 1.53,
+"erro_neutra": 1.43,
+"favor": 4.93,
+"fome": 5.33,
+"n": 1500,
+"neutra": 4.93,
+"sem": 49.9,
+"semente": 20000,
+"usos": 1.77
+},
+"fiandeira": {
+"erro": 1.65,
+"erro_fome": 1.64,
+"erro_neutra": 0.0,
+"favor": 11.0,
+"fome": 9.93,
+"n": 1500,
+"neutra": 0.0,
+"sem": 50.4,
+"semente": 20000,
+"usos": 1.86
+},
+"garça-velha": {
+"erro": 0.98,
+"erro_fome": 1.0,
+"erro_neutra": 0.99,
+"favor": 11.33,
+"fome": 12.53,
+"n": 1500,
+"neutra": 12.2,
+"sem": 49.3,
+"semente": 20000,
+"usos": 0.75
+},
+"gigante": {
+"erro": 1.73,
+"erro_fome": 1.77,
+"erro_neutra": 0.0,
+"favor": 6.93,
+"fome": 4.33,
+"n": 1500,
+"neutra": 0.0,
+"sem": 54.0,
+"semente": 20000,
+"usos": 1.99
+},
+"golem-de-barro": {
+"erro": 0.85,
+"erro_fome": 0.2,
+"erro_neutra": 0.0,
+"favor": 8.87,
+"fome": 0.33,
+"n": 1500,
+"neutra": 0.0,
+"sem": 50.4,
+"semente": 20000,
+"usos": 0.05
+},
+"grifo": {
+"erro": 1.22,
+"erro_fome": 1.22,
+"erro_neutra": 1.15,
+"favor": 6.53,
+"fome": 6.87,
+"n": 1500,
+"neutra": 1.6,
+"sem": 48.9,
+"semente": 20000,
+"usos": 1.19
+},
+"harpia": {
+"erro": 1.65,
+"erro_fome": 1.64,
+"erro_neutra": 0.0,
+"favor": 5.93,
+"fome": 5.33,
+"n": 1500,
+"neutra": 0.0,
+"sem": 49.3,
+"semente": 20000,
+"usos": 1.84
+},
+"hidra": {
+"erro": 1.1,
+"erro_fome": 1.1,
+"erro_neutra": 1.1,
+"favor": 6.0,
+"fome": 6.2,
+"n": 1500,
+"neutra": 6.0,
+"sem": 49.9,
+"semente": 20000,
+"usos": 0.74
+},
+"lobisomem": {
+"erro": 1.15,
+"erro_fome": 1.14,
+"erro_neutra": 1.15,
+"favor": 6.5,
+"fome": 9.97,
+"n": 3000,
+"neutra": 6.5,
+"sem": 49.6,
+"semente": 20000,
+"usos": 1.66
+},
+"múmia": {
+"erro": 1.31,
+"erro_fome": 1.31,
+"erro_neutra": 0.0,
+"favor": 7.73,
+"fome": 7.6,
+"n": 1500,
+"neutra": 0.0,
+"sem": 67.3,
+"semente": 20000,
+"usos": 1.5
+},
+"necromante": {
+"erro": 0.85,
+"erro_fome": 0.86,
+"erro_neutra": 0.0,
+"favor": 10.93,
+"fome": 11.07,
+"n": 1500,
+"neutra": 0.0,
+"sem": 49.4,
+"semente": 20000,
+"usos": 0.66
+},
+"serpe": {
+"erro": 1.71,
+"erro_fome": 1.71,
+"erro_neutra": 1.71,
+"favor": 8.0,
+"fome": 7.6,
+"n": 1500,
+"neutra": 8.0,
+"sem": 49.9,
+"semente": 20000,
+"usos": 1.45
+},
+"serpe-do-lodo": {
+"erro": 1.27,
+"erro_fome": 1.27,
+"erro_neutra": 0.0,
+"favor": 6.6,
+"fome": 6.27,
+"n": 1500,
+"neutra": 0.0,
+"sem": 50.4,
+"semente": 20000,
+"usos": 1.44
+},
+"vampiro": {
+"erro": 0.82,
+"erro_fome": 0.86,
+"erro_neutra": 0.41,
+"favor": 8.2,
+"fome": 10.07,
+"n": 1500,
+"neutra": 1.87,
+"sem": 69.2,
+"semente": 20000,
+"usos": 1.34
+},
+"verme-do-brejo": {
+"erro": 1.7,
+"erro_fome": 1.72,
+"erro_neutra": 1.68,
+"favor": 7.6,
+"fome": 7.87,
+"n": 1500,
+"neutra": 5.2,
+"sem": 48.7,
+"semente": 20000,
+"usos": 1.87
+}
+}
+}
+}

@@ -31,7 +31,7 @@ def _tc():
     except ModuleNotFoundError: return None
     return TC
 def arisco(especie):
-    e = TB.ESPECIES.get(especie) or (getattr(_tc(), 'ESPECIES', {}) or {}).get(especie)      # o bicho, ou a criatura (etapa da magia)
+    e = TB.ESPECIES.get(especie) or (getattr(_tc(), 'ESPECIES', {}) or {}).get(especie) or _tf('ESPECIES').get(especie)      # o bicho, ou a criatura (etapa da magia)      # (variedade)
     if not e: return 0
     return RASTRO_ARISCO[min(e['cat'], len(RASTRO_ARISCO) - 1)] + (RASTRO_CHEFE if e['chefe'] else 0)
 
@@ -67,7 +67,11 @@ INDOLE = {
     'pantera': (1.0, 0.9), 'aranha': (0.6, 0.8), 'grifo': (0.8, 0.6), 'trasgo': (1.0, 0.9), 'basilisco': (0.6, 0.7), 'serpe': (1.0, 0.9), 'hidra': (0.6, 0.9), 'dragão': (1.0, 0.8),
 }
 INDOLE_PADRAO = (0.6, 0.5)  # a espécie que esta página ainda não conhece
-def indole(especie): return INDOLE.get(especie) or (getattr(_tc(), 'INDOLE', {}) or {}).get(especie) or INDOLE_PADRAO        # a das criaturas mora no tabelas_criaturas.INDOLE
+def _tf(qual='INDOLE_NOVA'):      # (variedade)
+    """(variedade) uma tabela das espécies da etapa da variedade (tabelas_feras: a índole, ou ESPECIES), ou {}"""
+    try: import tabelas_feras; return getattr(tabelas_feras, qual)
+    except ModuleNotFoundError: return {}
+def indole(especie): return INDOLE.get(especie) or (getattr(_tc(), 'INDOLE', {}) or {}).get(especie) or _tf().get(especie) or INDOLE_PADRAO        # a das criaturas mora no tabelas_criaturas.INDOLE  (variedade)
 INVESTE_FUGA = 0.2          # quem corre chama o bicho: isto a mais na chance de ele vir atrás (até 1)
 
 # ---------- fugir ----------

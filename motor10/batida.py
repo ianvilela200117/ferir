@@ -632,7 +632,7 @@ def da_luta(E, S, arq):
     if not L or L.get('fase') != 'luta' or not arq or estado.arq_guarda(arq) != L.get('luta'): return []
     import bichos
     caiu = not _vivo(E, pid)                                # morreu guardando a casa: as contas do mato fecham do mesmo jeito, e ninguém paga a um morto
-    n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}; mais = []      # (variedade) mais
+    n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B' and not f.get('fera_veio')]; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}; mais = []      # (variedade) mais
     if L.get('esp'):
         saem = min(mortos, int((E['lugares'][L['er']].get('bichos') or {}).get(L['esp'], 0))); L = dict(L, mortos=saem); ef += [['lugar', L['er'], f"bichos.{L['esp']}", 'soma', -saem]] if saem else []
         for i in range(saem if campo and not caiu else 0):

@@ -520,7 +520,7 @@ def le_encontro(E, pid):
         L.append(_quem_aparece(enc, quem)
                  + (' Ninguém viu o grupo.' if enc['viu'] == 'grupo' else ' O GRUPO É PEGO DESPREVENIDO: perde o primeiro turno.' if enc.get('surpresa') == 'A' else ' NINGUÉM OUVIU O GRUPO CHEGAR: o outro lado perde o primeiro turno.' if enc.get('surpresa') == 'B' else ' Ninguém foi pego desprevenido.')
                  + ('' if _luz_de(E, pid, d) else f' Está ESCURO: a luta terá {_escuro_diz()}.'))
-        for e, q in n.items(): L.append(bichos.ameaca(e, n=q, arma=arma, armadura=armadura))
+        for e, q in n.items(): L.append(bichos.ameaca(e, n=q, arma=arma, armadura=armadura, quem=(E, pid)))      # (variedade) quem
         if enc.get('chefe'): L.append(f"{_cap(_chefe_nome(enc['chefe']))} é quem manda aqui (o Mestre lê o que se sabe dele).")
         if enc.get('dragao') and _dragoes():
             dr = _dragao(E, enc['sala'])
@@ -1354,7 +1354,7 @@ def acerta(E, pid):
     if any(l['arq'] == d['luta'] and not l['fim'] for l in E['turno']['lutas']): ato.luta_fecha(E, S, estado.arq_abre(d['luta']))
     p = E['gente'][pid]; enc = d['encontro']; sid = enc['sala']; onde = enc.get('onde', sid); mid = d['masmorra']; campo = S['fim'] == 'A'
     chn, drn = enc.get('chefe_nome'), enc.get('dragao_nome')
-    bs = [f for f in S['L'] if f['lado'] == 'B' and f['nome'] not in (chn, drn) and ', morto que anda' not in f['nome']]
+    bs = [f for f in S['L'] if f['lado'] == 'B' and f['nome'] not in (chn, drn) and ', morto que anda' not in f['nome'] and not f.get('fera_veio')]      # (variedade)
     sai = lambda f: f['estado'] == 'morto' or (campo and f['estado'] == 'caido') or (campo and f['estado'] == 'rendido' and f.get('povo'))
     ficaram = [f['id'] for f in sorted((f for f in S['L'] if f['lado'] == 'A' and f['estado'] in FICOU and E['gente'].get(f.get('id'), {}).get('estado') == 'vivo'), key=lambda f: f['id'] != pid)] if campo else []
     leva = ficaram[0] if ficaram else None; ef = []; bens = {}; L = []; mortos = {}; corpos = []      # (variedade) corpos
@@ -1364,6 +1364,7 @@ def acerta(E, pid):
         if not esp or not sai(f) or mortos.get(esp, 0) >= cont.get(esp, 0): continue
         mortos[esp] = mortos.get(esp, 0) + 1; corpos.append(dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome']))      # (variedade)
         b, nuc = bichos.despojo(esp, estado.sorte(E, f"masmorra|{pid}|despojo|{d.get('lutas', 0)}|{i}"), cat=f.get('cat_corpo') if isinstance(f.get('cat_corpo'), int) else None)
+        corpos[-1]['dado'] = nuc is not None      # (variedade)
         if leva:
             for k2, q in b.items(): bens[k2] = bens.get(k2, 0) + q
         if nuc: ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else onde, **(_abateu(E, leva) if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado {_em(E, sid)}"])])      # (variedade) _abateu
@@ -1378,11 +1379,12 @@ def acerta(E, pid):
     if ch and chn:
         fc = next((f for f in S['L'] if f['nome'] == chn), None)
         if fc and (fc['estado'] == 'morto' or (campo and fc['estado'] in ('caido', 'rendido'))):
-            chefe_caiu = True; ef.append(['lugar', sid, 'chefe', 'poe', dict(ch, vivo=False)]); cc = _chefe_cat(ch['qual']); corpos.append(dict(especie=ch['qual'], cat=cc, nome=chn, chefe=ch['qual']))      # (variedade)
+            chefe_caiu = True; ef.append(['lugar', sid, 'chefe', 'poe', dict(ch, vivo=False)]); cc = _chefe_cat(ch['qual']); corpos.append(dict(especie=ch['qual'], cat=cc, nome=chn, chefe=ch['qual'], dado=cc >= TB.NUCLEO_DESDE))      # (variedade)
             import tabelas_criaturas as TC
             C = TC.CHEFES.get(ch['qual']); rsd = estado.sorte(E, f"masmorra|{pid}|despojo_chefe|{d.get('lutas', 0)}")
             if C is None:
                 b, nuc = bichos.despojo(ch['qual'], rsd, cat=cc)
+                corpos[-1]['dado'] = nuc is not None      # (variedade)
                 if leva:
                     for k2, q in b.items(): bens[k2] = bens.get(k2, 0) + q
                 if nuc: ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else onde, **(_abateu(E, leva) if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado {_em(E, sid)}"])])      # (variedade) _abateu

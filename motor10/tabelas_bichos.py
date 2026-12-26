@@ -107,7 +107,9 @@ def _concorda(txt):
     global _FEMEA
     if _FEMEA is None:
         import tabelas_criaturas as TC
-        _FEMEA = _re.compile(rf"\b((?:{'|'.join(k for q in (ESPECIES, TC.ESPECIES) for k, e in q.items() if e['artigo'] == 'a')})(?: \d+| alfa)? (?:está|fica|ficou|foi|é) \w*(?:ad|id|es|ont|eg|AD|ID|ES|ONT|EG))([oO])\b")
+        try: import tabelas_feras; novas = tabelas_feras.ESPECIES      # (variedade)
+        except ModuleNotFoundError: novas = {}      # (variedade)
+        _FEMEA = _re.compile(rf"\b((?:{'|'.join([k for q in (ESPECIES, TC.ESPECIES) for k, e in q.items() if e['artigo'] == 'a'] + [e['nome'] for e in novas.values() if e['artigo'] == 'a'])})(?: \d+| alfa)? (?:está|fica|ficou|foi|é) \w*(?:ad|id|es|ont|eg|AD|ID|ES|ONT|EG))([oO])\b")      # (variedade)
     return _FEMEA.sub(lambda m: m.group(1) + ('A' if m.group(2) == 'O' else 'a'), txt)
 
 # ---------- o despojo ----------

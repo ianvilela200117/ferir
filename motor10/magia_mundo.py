@@ -500,6 +500,7 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
     m_ = b.get('marca') or {}                               # (a conferência) o que não faria nada recusa antes: a cura além do teto do dia, a bênção e a seiva por cima da de agora mesmo gastavam a Mana (e a prata) à toa
     if f == 'cura' and int(estado.pv_max(b) * T.CURA_TETO) <= estado.hoje(E, b, 'curado'): sys.exit(f"a cura de hoje em {b['nome']} já chegou ao teto ({T.CURA_TETO:.0%} do PV): outra, só amanhã. Nada se gasta")
     if f == 'bênção' and isinstance(m_.get('bencao'), dict) and m_['bencao'].get('ate', -1) >= estado.agora(E) + W.BENCAO_DURA or f == 'seiva' and isinstance(m_.get('seiva'), int) and m_['seiva'] >= estado.agora(E) + M.BLOCOS_DIA: sys.exit(f"{b['nome']} já está com a {_nf(f)}, posta neste bloco: outra por cima não soma. Nada se gasta")
+    if t == 'fé' and f in ('cura', 'bênção'): pq_ = __import__('nucleos').nao_cura(E, pid, q, 'fé'); pq_ and sys.exit(pq_)      # (variedade) o núcleo com fome recusa a mão da fé
     preco = preco_servico(E, q, pid, W.SERVICO['cura' if f == 'cura' else 'bencao'], paga_)
     ef = [['ferida', pid, 'abre', 'braços', False] if sangue else ['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco)
     if p.get('tradicao') == 'pacto' and T.FEITICOS[f]['de'] == 'pacto' and T.FEITICOS[f]['grau'] in W.DIVIDA_GRAU: ef.append(['pessoa', pid, 'divida', 'soma', W.DIVIDA_GRAU[T.FEITICOS[f]['grau']]])
@@ -720,6 +721,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     for i, q in enumerate(qs):
         b = E['gente'][q]
         if not b['feridas']: sys.exit(f"{b['nome']} não tem ferida aberta")
+        pq_ = __import__('nucleos').nao_cura(E, pid, q, 'ofício'); pq_ and sys.exit(pq_)      # (variedade) o núcleo com fome não deixa que tratem quem o leva
         quer = W.TRATAR_MAO[1] if any(f['grave'] for f in b['feridas']) else W.TRATAR_MAO[0]
         if tr['grave_treinado'] and quer > W.TRATAR_MAO[0]: quer = min(quer, 4)
         if mao_trata(p) < quer: sys.exit(f"tratar {'ferida grave' if quer == W.TRATAR_MAO[1] else 'ferida'} pede mão de cura de {T.MAESTRIAS[quer]}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, 'cura')]}")

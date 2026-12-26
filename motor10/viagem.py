@@ -276,7 +276,7 @@ def _le(E, pid):
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}; {ar}; em couro) fecham o caminho e pedem "
                 f"{enc['taxa']} de prata para deixar passar{traz}.{_risco(E, pid, v, enc)}\n`viagem.py pagar` · `viagem.py atacar` (perder o campo, ou fugir no meio da luta, custa metade da sua prata) · {_fuga_conta(E, pid, v, enc)}.")
     import bichos
-    return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc, not v.get('com'))}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}{_risco(E, pid, v, enc)}\n" + ('`viagem.py segue` (é caça, não barra a estrada: some no mato) · `viagem.py atacar`.' if _presa(enc) else f"`viagem.py atacar` · {_fuga_conta(E, pid, v, enc)}.")
+    return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc, not v.get('com'))}.\n{bichos.ameaca(enc['especie'], n=enc['n'], quem=(E, pid))}{_risco(E, pid, v, enc)}\n" + ('`viagem.py segue` (é caça, não barra a estrada: some no mato) · `viagem.py atacar`.' if _presa(enc) else f"`viagem.py atacar` · {_fuga_conta(E, pid, v, enc)}.")      # (variedade) quem
 
 
 def pagar(E, pid):
@@ -386,7 +386,7 @@ def acerta(E, pid):
     import bichos, gente, noticias
     v = minha(E, pid); enc = v['encontro']; S = json.load(open(estado.arq_abre(v['luta']), encoding='utf-8')); campo = S['fim'] == 'A'; acordo = S.get('acordo')      # (variedade) acordo: a luta que acabou sem dono do campo e sem roubo (a área 11 o escreve)
     if any(l['arq'] == v['luta'] and not l['fim'] for l in E['turno']['lutas']): ato.luta_fecha(E, S, estado.arq_abre(v['luta']))
-    bs = [f for f in S['L'] if f['lado'] == 'B' or (acordo and f.get('lado0') == 'B')]; mortos = sum(1 for f in bs if f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))      # (variedade)
+    bs = [f for f in S['L'] if (f['lado'] == 'B' or (acordo and f.get('lado0') == 'B')) and not f.get('fera_veio')]; mortos = sum(1 for f in bs if f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))      # (variedade)
     ficaram = [f['id'] for f in S['L'] if f['lado'] == 'A' and not (acordo and f.get('lado0') == 'B') and f.get('id') in E['gente'] and f['estado'] in ('pe', 'caido') and E['gente'][f['id']]['estado'] == 'vivo'] if campo else []      # (variedade)
     ef = []; L = []; est = v['estrada']; l = E['lugares'][est]
     if enc.get('desafeto'): ef, L, mortos = __import__('desafeto').contas(E, pid, v, enc, S, campo, ficaram, mortos)      # (a equipe, duelo) ele não é da conta do bando

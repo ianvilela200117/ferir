@@ -679,7 +679,7 @@ def _le_encontro(E, pid, enc, restam):
         import criaturas
         s0 = saida(E['gente'][pid]); L = ['ACHOU A TOCA' + (f'. Está ESCURO: a luta terá {_escuro()}; o bando vê no escuro.' if enc.get('escuro') else '.'), criaturas.ameaca_toca(E, s0['ermo'], arma=arma, armadura=armadura)]
     else:
-        L = [('A PRESA FERIDA, no fim do sangue: ' if enc.get('feridos') else _s(n, 'APARECE: ', 'APARECEM: ') if enc['viu'] == 'caçador' else _s(n, 'APARECE, E VIU VOCÊ: ', 'APARECEM, E VIRAM VOCÊ: ')) + _nome(esp, n) + (' (PV ' + ', '.join(str(f['pv']) for f in enc['feridos']) + ')' if enc.get('feridos') else '') + (f'. Está ESCURO: a luta terá {_escuro()}.' if enc.get('escuro') else '.'), bichos.ameaca(esp, n=n, arma=arma, armadura=armadura)]
+        L = [('A PRESA FERIDA, no fim do sangue: ' if enc.get('feridos') else _s(n, 'APARECE: ', 'APARECEM: ') if enc['viu'] == 'caçador' else _s(n, 'APARECE, E VIU VOCÊ: ', 'APARECEM, E VIRAM VOCÊ: ')) + _nome(esp, n) + (' (PV ' + ', '.join(str(f['pv']) for f in enc['feridos']) + ')' if enc.get('feridos') else '') + (f'. Está ESCURO: a luta terá {_escuro()}.' if enc.get('escuro') else '.'), bichos.ameaca(esp, n=n, arma=arma, armadura=armadura, quem=(E, pid))]      # (variedade) quem
     L[0] += __import__('ceu').no_encontro(E, pid)           # (a equipe, céu) o céu do bloco em que o bicho apareceu: é nele que a luta vai ser
     c = _risco(E, pid, enc)
     if c: L.append(c)
@@ -822,7 +822,7 @@ def acerta(E, pid):
     if any(l['arq'] == s['luta'] and not l['fim'] for l in E['turno']['lutas']): ato.luta_fecha(E, S, _arq(s))       # a luta acabou no arquivo e ainda não voltou ao estado
     p = E['gente'][pid]; ermo = s['ermo']; enc = s['encontro']; esp = enc['especie']; e = _E(esp); campo = S['fim'] == 'A'
     chefes = _nomes_chefes() if enc.get('toca') else set()
-    bs = [f for f in S['L'] if f['lado'] == 'B' and f['nome'] not in chefes and ', morto que anda' not in f['nome']]       # o chefe da toca não é da contagem (mora no registro do covil); o morto erguido na luta, também não
+    bs = [f for f in S['L'] if f['lado'] == 'B' and f['nome'] not in chefes and ', morto que anda' not in f['nome'] and not f.get('fera_veio')]      # (variedade) fera_veio       # o chefe da toca não é da contagem (mora no registro do covil); o morto erguido na luta, também não
     mortos = sum(f['estado'] == 'morto' for f in bs); caidos = sum(f['estado'] == 'caido' for f in bs); fugiram = sum(f['estado'] == 'fugiu' for f in bs)
     rendidos = sum(f['estado'] == 'rendido' for f in bs) if campo and e.get('povo') else 0      # o povo que se rende a quem fica com o campo sai da contagem (vai preso, ou é rematado: a cena decide)
     saem = min(mortos + (caidos if campo else 0) + rendidos, bichos_de(E, ermo).get(esp, 0)); ef = []; bens = {}; nucleos = 0; L = []
@@ -830,15 +830,17 @@ def acerta(E, pid):
     leva = ficaram[0] if ficaram else None; partes = {q: {} for q in ficaram}                    # quem lutou até o fim (quem comanda primeiro), e a parte de cada um
     if saem: ef.append(['lugar', ermo, f'bichos.{esp}', 'soma', -saem])
     cats = [f.get('cat_corpo') for f in bs if f['estado'] == 'morto' or (campo and f['estado'] == 'caido') or (rendidos and f['estado'] == 'rendido')]      # a categoria de cada morto (etapa 4b: o despojo pela categoria)
+    dado = []      # (variedade) por corpo: o motor já deu o núcleo dele?
     for i in range(saem):
         b, nuc = bichos.despojo(esp, estado.sorte(E, f"caca|{pid}|despojo|{s['lutas']}|{i}"), cat=cats[i] if i < len(cats) and isinstance(cats[i], int) else None)
+        dado.append(nuc is not None)      # (variedade)
         if leva:
             for k, q in b.items(): bens[k] = bens.get(k, 0) + q
         if nuc:
             como = TB.contrai(f"tirado de {_nome(esp)} por {E['gente'][leva]['nome']}" if leva else f"ficou na carcaça de {_nome(esp)}")
             ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else ermo, **({'abatido': leva} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: {como} {_em(E, ermo)}"])]); nucleos += 1      # (fase 3) abatido: quem matou (o Laço de Núcleo)
     corpos = [f for f in bs if f['estado'] == 'morto' or (campo and f['estado'] == 'caido') or (rendidos and f['estado'] == 'rendido')][:saem]      # (variedade) as partes nascem ANTES dos núcleos (os ids deles se contam de trás para a frente, no fim)
-    mais = bichos.despojo_mais(E, [dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome']) for f in corpos], ficaram, ermo, 'caça'); ef[:0] = mais; mais_L = bichos.despojo_diz(E, mais)      # (variedade)
+    mais = bichos.despojo_mais(E, [dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome'], dado=dado[i]) for i, f in enumerate(corpos)], ficaram, ermo, 'caça'); ef[:0] = mais; mais_L = bichos.despojo_diz(E, mais)      # (variedade)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
     mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
     if leva and mat and atributos.achado(E, leva, f"despojo|{ermo}|{s['lutas']}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {E['gente'][leva]['nome']}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
@@ -1033,6 +1035,7 @@ def povoa(E, lid, habitat, perigo=1, vizinho=None, longe_=None, cheio=1.0, como=
     if e_ermo(E, lid): sys.exit(f"{l['nome']} já tem bichos ou matéria contados: não se povoa por cima")
     if vizinho is not None and (vizinho not in E['lugares'] or vizinho == lid): sys.exit(f'não há o lugar vizinho "{vizinho}"')
     fa = K.fauna(habitat, perigo); ma = K.materia(habitat, perigo); cheio = max(0.0, min(1.0, cheio))
+    if G.vale(E): import feras; fa.update(feras.fauna_nova(E, lid, habitat, perigo))      # (variedade) as espécies novas que cabem num ermo novo
     ef = [['lugar', lid, 'habitat', 'poe', habitat], ['lugar', lid, 'perigo', 'poe', perigo], ['lugar', lid, 'teto', 'poe', dict(fa)], ['lugar', lid, 'bichos', 'poe', {e: round(t * cheio) for e, t in fa.items()}],
           ['lugar', lid, 'coleta_teto', 'poe', dict(ma)], ['lugar', lid, 'coleta', 'poe', {b: round(t * cheio) for b, t in ma.items()}]]
     if longe_ is not None:

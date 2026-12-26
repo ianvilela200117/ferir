@@ -27,6 +27,12 @@ def qual(dito):
 
 def _marca(p): m = (p.get('marca') or {}).get('prato'); return m if isinstance(m, dict) and m.get('prato') in K.PRATOS else {}
 def hoje(E, p): m = _marca(p); return m if m.get('ate', 0) > estado.agora(E) else None
+def _pede(E, pid, x, f):      # (variedade)
+    """(variedade) o que o prato leva e o que o fogo do ermo leva a mais: a lenha é de graça para quem traz o fogo consigo (chefes.sem_lenha)"""
+    g = getattr(estado.da_etapa('chefes'), 'sem_lenha', None); mais = {'lenha': K.FOGO_FORA} if f else None      # (variedade)
+    return ({b: n for b, n in x['leva'].items() if b != 'lenha'}, None) if g and g(E, pid) else (x['leva'], mais)      # (variedade)
+
+
 def vale(E, p, chave):
     """o que o prato de agora dá nesta chave. A fome que o pão de estrada segura tem o prazo dela (marca.prato.pao): o prato do dia seguinte não o corta"""
     if chave == 'fome': return _marca(p).get('pao', 0) > estado.agora(E)
@@ -41,7 +47,7 @@ def _a_chamar(E, pid, x):
 
 def porque_nao(E, pid, prato):
     """por que este prato não se faz agora (falta a matéria, ou hoje ele não faria nada), ou None. É a mesma pergunta na mesa (que só oferece o que serve) e na ordem (que recusa antes de gastar)"""
-    p = E['gente'][pid]; x = K.PRATOS[prato]; f = estado.fora(E, pid); c = p['corpo']; falta = _gasta(p.get('carga') or {}, x['leva'], {'lenha': K.FOGO_FORA} if f else None)[1]
+    p = E['gente'][pid]; x = K.PRATOS[prato]; f = estado.fora(E, pid); c = p['corpo']; falta = _gasta(p.get('carga') or {}, *_pede(E, pid, x, f))[1]      # (variedade)
     if falta: return f"falta para o {x['nome']}: " + ', '.join(f'{n} de {b}' for b, n in falta.items())
     if x.get('cansaco') and c['cansaco'] <= 0: return f"{p['nome']} não tem cansaço nenhum (cansaço 0): o {x['nome']} não faria nada"
     if x.get('sono') and c['sono'] <= 0: return f"{p['nome']} não tem sono (sono 0): o {x['nome']} não faria nada"
@@ -60,7 +66,7 @@ def come(E, pid, prato):
     if velho.get('dia') == d: sys.exit(f"{p['nome']} já teve o prato de hoje ({K.PRATOS[velho['prato']]['nome']}): um por dia. Nada mudou.")
     por = porque_nao(E, pid, k)
     if por: sys.exit(f'{por}. Nada mudou.')
-    sai, _ = _gasta(p.get('carga') or {}, x['leva'], {'lenha': K.FOGO_FORA} if f else None); t = estado.agora(E); pao = t + x['fome'] if x.get('fome') else velho.get('pao', 0)
+    sai, _ = _gasta(p.get('carga') or {}, *_pede(E, pid, x, f)); t = estado.agora(E); pao = t + x['fome'] if x.get('fome') else velho.get('pao', 0)      # (variedade)
     ef = [['pessoa', pid, 'carga.' + b, 'soma', -n] for b, n in sai.items()] + [['pessoa', pid, 'marca.prato', 'poe', dict(prato=k, dia=d, ate=d * M.BLOCOS_DIA + K.ATE, **({'pao': pao} if pao > t else {}))]]
     if p['corpo']['fome'] > 0 and not x.get('so_bebe'): ef.append(['pessoa', pid, 'fome', 'soma', M.REFEICAO])
     for m in ('cansaco', 'sono'):

@@ -543,7 +543,8 @@ def especie(k):
     mais = getattr(_tc(), 'ESPECIES', None)
     if isinstance(mais, dict) and isinstance(k, str) and k in mais: return mais[k]
     dr = getattr(_td(), 'ESPECIES', None)
-    return dr.get(k) if isinstance(dr, dict) and isinstance(k, str) else None
+    if isinstance(dr, dict) and isinstance(k, str) and k in dr: return dr[k]      # (variedade)
+    return (getattr(_pagina('tabelas_feras'), 'ESPECIES', None) or {}).get(k) if isinstance(k, str) else None      # (variedade) as espécies da etapa da variedade
 
 
 _PAGINAS = {}

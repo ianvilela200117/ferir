@@ -427,7 +427,7 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
             ch = l.get('chefe')
             if isinstance(ch, dict) and ch.get('vivo'):
                 ef.append(['lugar', s, 'chefe', 'poe', dict(ch, vivo=False)])
-                import bichos; ef += bichos.despojo_mais(E, [dict(especie=ch['qual'], cat=nv['cat'], nome=ch['qual'], chefe=ch['qual'])], [pid], s, 'rival')      # (variedade) antes do núcleo
+                import bichos; ef += bichos.despojo_mais(E, [dict(especie=ch['qual'], cat=nv['cat'], nome=ch['qual'], chefe=ch['qual'], dado=nv['cat'] >= 3)], [pid], s, 'rival')      # (variedade) antes do núcleo
                 if nv['cat'] >= 3: ef.append(['item', 'nasce', itens.item('nucleo', nv['cat'], f"núcleo {T.CATS[nv['cat']]} {estado.de_nome(ch['qual'])}", dono=pid, de=ch['qual'], **({'abatido': pid} if G.viva(E) else {}), historia=[f"Dia {E['relogio']['dia']}: tirado {estado.de_nome(ch['qual'])} por {E['gente'][pid]['nome']} {estado.em(E, mid)}"])])      # (variedade) abatido: quem matou (o Laço de Núcleo)
             livre = estado.livre(E, s).get('prata', 0)
             if livre: ef.append(['estoque', s, 'prata', 'soma', -livre]); prata += livre
@@ -483,7 +483,7 @@ def _r_chefe(E, pid, ids, pl):
         cat = estado.especie(esp)['cat']; txt = f"{E['gente'][pid]['nome']} mata {estado.especie(esp)['nome']} {estado.em(E, e)}" + (noticias.sinete(E, pid) or _magia_diz(E, pid))       # (fase 1a) o sinete da arma vai na notícia; (a etapa do Dia 310) ou a magia que decidiu
         xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|chefe_xp|{pid}|{e}")), f"o plano cumprido: {estado.especie(esp)['nome']}")      # (fase 3) a experiência do plano, para cada um do grupo
         import dons
-        import bichos; mais = bichos.despojo_mais(E, [dict(especie=esp, cat=cat, nome=estado.especie(esp)['nome'])], [pid], e, 'rival')      # (variedade)
+        import bichos; mais = bichos.despojo_mais(E, [dict(especie=esp, cat=cat, nome=estado.especie(esp)['nome'], dado=True)], [pid], e, 'rival')      # (variedade)
         estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + mais + [      # (variedade)
                                    ['item', 'nasce', itens.item('nucleo', cat, f"núcleo {T.CATS[cat]} {estado.de_nome(estado.especie(esp)['nome'])}", dono=pid, de=esp, abatido=pid, historia=[f"Dia {E['relogio']['dia']}: tirado por {E['gente'][pid]['nome']} {estado.em(E, e)}"])]]
                       + noticias.nova(E, e, txt, 2, ('rival',), quem=pid), onde=e, quem=ids, texto=txt)

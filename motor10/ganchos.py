@@ -51,6 +51,7 @@ PONTOS = {
     'luta.decide': ('primeiro', 'S, f, pagou', 'a ação do robô (uma tupla de luta._turno) ou None; só para quem não tem ordem'),
     'luta.alvo': ('primeiro', 'S, f, limpos', 'o alvo do robô, um dos elementos de `limpos`, ou None'),
     'luta.acao': ('algum', 'S, f, ac', 'True se a ação `ac` (tupla) é deste módulo e foi feita. A que custa mais de uma põe f["var_mais"] = quantas a MAIS: o que não cabe neste turno sai das ações do próximo (f["var_deve"], que só o motor escreve; não é atordoamento)'),
+    'luta.passo': ('passa', 'passo, S, f', 'quantas casas f anda por ação, já com a lama, a água e o lento; quem voa não passa aqui (a tela também pergunta)'),
     'luta.barra': ('algum', 'S, f, nx', 'True se f não pode entrar na casa nx (parede, obstáculo)'),
     'luta.pisou': ('algum', 'S, f, de', 'f acabou de entrar na casa f["x"], vindo de `de` (andou, foi levado, saltou, trocou de lugar); True para o passo ali. S["anda"]: o nome de quem anda por si neste passo; outro nome, "" ou nada, f foi levado'),
     'luta.bateu': ('avisa', 'S, a, e, casas, dx', 'e foi empurrado (ou puxado) por a para o lado dx (+1 ou -1) e algo o parou com `casas` por andar: a parede ou a pessoa está em e["x"] + dx'),
@@ -97,7 +98,7 @@ PONTOS = {
     'obra.valor': ('passa', 'c, E, pid, o', 'a conta do valor (dict de oficio.valor), antes da soma e das chances: oficio.na_parte(c, parte, nome, n) soma, c["teto"] muda o teto, c["fx_mais"] = dict(prumo=1, tempera=1), c["un_d"] = (("fixo", (("tecnica", 18),)),) põe o dado daquela parte, na tela e na rolagem'),
     'obra.pesos': ('passa', 'pesos, E, o, it', 'o peso de cada efeito no sorteio da peça: {chave: peso}, tudo 1.0 na entrada'),
     'obra.nasce': ('avisa', 'E, pid, o, it', 'a peça `it` vai nascer: acrescentar campos (materia_de, liga, nucleo_de...)'),
-    'obra.fechou': ('junta', 'E, pid, iid, o', 'linhas, com a obra já fechada e gravada; iid = a peça que saiu ou levou a obra (um aviso por elixir), ou None: a perda, a leva de doses, a pedra; o = a obra (a mesma cópia para todos), com o["fim"] (acertou, abaixo, perdeu, maldita), o["dados"] (a rolagem) e o["sai"] (a categoria que saiu, na Lei do Valor)'),
+    'obra.fechou': ('junta', 'E, pid, iid, o', 'linhas, com a obra já fechada e gravada; iid = a peça que saiu ou levou a obra (um aviso por elixir), ou None: a perda, a leva de doses, a pedra; o = a obra (a mesma cópia para todos), com o["fim"] (acertou, abaixo, perdeu, maldita), o["dados"] (a rolagem) , o["sai"] (a categoria que saiu, na Lei do Valor) e o["volta"] (a matéria que o recobro ou a Têmpera Certa já devolveu; quem devolve mais, soma aqui)'),
     'obra.mostra': ('junta', 'E, pid, o', 'linhas na tela da obra'),
     'peca.mostra': ('junta', 'E, it, pid', 'linhas quando se examina uma peça'),
     'conserto': ('avisa', 'E, pid, iid, q', 'q pontos (1 ou mais) voltaram à peça iid, já gravados, pela mão ou pela prata de pid'),
@@ -114,6 +115,7 @@ PONTOS = {
     'fala.conta': ('junta', 'E, pid, ouvinte, degrau, jeito', 'pares (número, texto) na conta do pedido; o texto aparece ao jogador, e o número a conta escreve ao lado; ouvinte None é a loja'),
     'fala.depois': ('junta', 'E, pid, ouvinte, ok, jeito', 'linhas depois do pedido rolado (pid é quem pede: pode ser a gente do mundo; ouvinte None é a loja)'),
     # ---- o corpo e a pessoa
+    'teste.rolou': ('passa', 'r, E', 'o teste fora da luta, já rolado e ainda não escrito no turno: devolver outro dict é refazê-lo (nunca o da obra nem o oculto)'),      # (variedade)
     'passiva': ('soma', 'E, p, gancho, ctx', 'o que soma no gancho de única passiva (unica.mod): coleta, rastro, fuga, fala, venda, compra, prumo... (ctx: dict; em venda, o que vem negativo desconta por fora do maior; em fome, sintonia e ferida_leve o E vem None: aí o quadro não sabe calar, e o gancho só lê o que está na pessoa)'),
     'bloco': ('junta', 'E, pid, esforco, dorme', 'efeitos no evento do bloco que passou, por pessoa em cena'),
     'vagas': ('soma', 'p, passiva', 'vagas de habilidade a mais'),

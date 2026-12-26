@@ -50,6 +50,7 @@ def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rot
     if meio: r['meio'] = True
     if rotulo: r['rotulo'] = rotulo
     if dom: r['dom'] = dom; r['fez'] = total >= contra and total - dom < contra       # o dom escondido: fez passar? (o teste de três faixas, quem chama acerta r['fez'])
+    r = __import__('ganchos').passa('teste.rolou', r, E)      # (variedade)
     E['turno']['dados'].append(r)
     if estado.doze(E): E.setdefault('_uso', []).append((pid, atributo))      # (a etapa dos atributos) o teste treina o atributo dele: 1, no evento do ato que vem logo depois
     return r

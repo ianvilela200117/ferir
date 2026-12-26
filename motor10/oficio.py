@@ -1130,7 +1130,7 @@ def remata(E, oid, fecha=False):
     elif o['tipo'] == 'outro': import forja_alta; F = dict(dict(item=None, rolagem=None), **forja_alta.oo_remata(E, o, fecha))      # (variedade) a obra que não é nenhuma das de sempre
     else: F = _remata_forja(E, o, fecha) if o['tipo'] == 'forjar' else _remata_ajuste(E, o)
     if F.get('fim') in ('acertou', 'abaixo', 'perdeu', 'maldita') and G.ha('obra.fechou') and G.vale(E):      # (variedade) a obra fechou: a peça, a leva, a gravação, a pedra, o ajuste e a `outro` (o['tipo'] diz qual), com a coisa já no Livro, ou perdida (iid None)
-        o2 = dict(o, fim=F['fim'], dados=F.get('rolagem'), sai=F.get('sai')); vai = (F.get('itens') or [F.get('item')]) if F['fim'] in ('acertou', 'abaixo') else [None]      # (variedade) a mesma cópia para todos: o que um escreve nela, o de ordem maior lê
+        o2 = dict(o, fim=F['fim'], dados=F.get('rolagem'), sai=F.get('sai'), volta=dict(F.get('volta') or {})); vai = (F.get('itens') or [F.get('item')]) if F['fim'] in ('acertou', 'abaixo') else [None]      # (variedade) a mesma cópia para todos: o que um escreve nela, o de ordem maior lê
         F['texto'] += ''.join('\n' + x for i in vai for x in G.junta('obra.fechou', E, o['quem'], i, o2))      # (variedade)
     if F.get('rubra'): F['texto'] += '\n' + _diz_larga_rubra(o)      # (a revisão do Dia 310) a obra parou com o dado à vista (a peça, a leva ou a gravação): a mesa diz já aqui o que custa largar; a leva e a gravação só o diziam ao retomar
     return F
@@ -1268,7 +1268,7 @@ def _remata_valor(E, o, fecha=False):
            + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else ''), _diz_dom(E, pid, r), '' if gr_fim else gr)      # (o conserto H) a frase do dom que decidiu entra pelo _cola: com o ponto antes dela
            + ''.join(f'\n{x}' for x in habilidade.sobe_mesa(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
            + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else '') + (f"\n{gr[2:]}" if gr_fim else ''))
-    return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out, sai=sai, cat=cat, efeitos=ce)
+    return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out, sai=sai, cat=cat, efeitos=ce, **({'volta': dict(volta)} if volta else {}))      # (variedade) volta: a matéria que o recobro ou a Têmpera Certa já devolveu
 
 
 def _dons_da_obra(E, pid, of, lid, it, nid, c, ef):

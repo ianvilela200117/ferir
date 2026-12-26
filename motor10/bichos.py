@@ -58,6 +58,15 @@ def _td():
     return TD
 
 
+def _tf():      # (variedade)
+    """(variedade) as espécies da etapa da variedade (tabelas_feras.ESPECIES), ou {} se a página não existe"""
+    try: import tabelas_feras as TF
+    except ModuleNotFoundError as x:
+        if x.name != 'tabelas_feras': raise
+        return {}
+    return TF.ESPECIES      # (variedade)
+
+
 def especie(e):
     """o registro da espécie: um bicho (tabelas_bichos.ESPECIES), uma criatura (tabelas_criaturas.ESPECIES) ou um dragão (tabelas_dragoes.ESPECIES, etapa 4b)"""
     if e in TB.ESPECIES: return TB.ESPECIES[e]
@@ -65,6 +74,7 @@ def especie(e):
     if TC and e in TC.ESPECIES: return TC.ESPECIES[e]
     TD = _td()
     if TD and e in TD.ESPECIES: return TD.ESPECIES[e]
+    if e in _tf(): return _tf()[e]      # (variedade)
     sys.exit(f'espécie desconhecida: "{e}" (as que existem: {", ".join(list(TB.ESPECIES) + (list(TC.ESPECIES) if TC else []) + (list(TD.ESPECIES) if TD else []))})')
 
 
@@ -84,6 +94,7 @@ def frase(t):
 def bicho(esp, nome=None, **mais):
     """a pessoa pronta para o luta.nova. `mais` muda o corpo (cat, armas, couro, tamanho, tracos, coragem) ou a pessoa
     (nivel, atributos, instinto, lider, moral, linha, pv, feridas...): serve ao Mestre para o bicho fora do comum, e às provas."""
+    if 'chefe_var' in mais: import chefes; return chefes.monta(mais.pop('chefe_var'), nome, **mais)      # (variedade) o chefe com nome: o corpo de uma espécie, com o nível e a regra dele
     if _povo_ou_chefe(esp):
         import criaturas
         return criaturas.criatura(esp, nome=nome, **mais)
@@ -153,8 +164,8 @@ def despojo_mais(E, corpos, quem, lid, como):      # (variedade)
     for c in corpos:
         c = dict(c); k = c.get('especie'); C = TC.CHEFES.get(k) if TC else None
         if C: c['chefe'] = k; c['especie'] = C.get('povo') or C.get('especie') or k
-        elif not c.get('chefe') and (TB.ESPECIES.get(k) or (TC.ESPECIES.get(k) if TC else None) or {}).get('chefe'): c['chefe'] = k
-        if not isinstance(c.get('cat'), int): c['cat'] = (C or TB.ESPECIES.get(k) or (TC.ESPECIES.get(k) if TC else None) or {}).get('cat', 0)
+        elif not c.get('chefe') and (TB.ESPECIES.get(k) or (TC.ESPECIES.get(k) if TC else None) or _tf().get(k) or {}).get('chefe'): c['chefe'] = k      # (variedade)
+        if not isinstance(c.get('cat'), int): c['cat'] = (C or TB.ESPECIES.get(k) or (TC.ESPECIES.get(k) if TC else None) or _tf().get(k) or {}).get('cat', 0)      # (variedade)
         out.append(c)
     return G.junta('despojo', E, out, list(quem), lid, como)
 
@@ -189,7 +200,10 @@ def _tamanho_diz(t, fem):
     return (t[:-1] + 'a' if fem and t.endswith('o') else t) + (f" ({'; '.join(L)})" if L else '')
 
 
-def ameaca(esp, n=None, arma=None, armadura=None):
+def _quem_sabe(esp, E, pid): import estado; F = estado.da_etapa('feras'); return F.sabe_diz(E, pid, esp) if F else None      # (variedade)
+
+
+def ameaca(esp, n=None, arma=None, armadura=None, quem=None):      # (variedade) quem=(E, pid): quem lê, pelo caderno dele
     """a frase que o caçador lê ANTES da luta: o grau, o tamanho, o corpo, o que se sabe, se foge. Com n, quantos são;
     com a categoria da arma e da armadura de quem lê, a conta da regra de ouro já feita."""
     TD = _td(); dr = (TD.ESPECIES.get(esp) or {}).get('dragao') if TD else None
@@ -216,7 +230,7 @@ def ameaca(esp, n=None, arma=None, armadura=None):
         else: ga, gb = TB.grau_do_bando(e['grau'], max(lo, 2)), TB.grau_do_bando(e['grau'], hi); vale = f"o bando vale grau {ga}" + (f' a {gb}' if gb != ga else '') + f" para quem está sozinho ({TB.GRAU_DIZ[gb]})"
         L.append(f"EM BANDO, o grau {e['grau']} é o de {'uma' if fem else 'um'} só: {vale}. Até {T.CERCO} batem em você de perto na mesma rodada, e cada um que já bateu tira {T.FLANCO} da sua Defesa "
                  f"para o próximo (até {_menos(-T.FLANCO * T.FLANCO_MAX)}); num corredor de um, {chegam} de cada vez.")
-    L.append(f"Sabe-se: {e['sabe']}.")
+    L.append(f"Sabe-se: {(_quem_sabe(esp, *quem) if quem else None) or e['sabe']}.")      # (variedade)
     if e['chefe']: L.append(f"É chefe: não foge, e {'morta' if fem else 'morto'} dá um núcleo {C}.")
     elif 'sem vida' in e['tracos']: L.append('Não tem vida: não foge, luta até se desfazer.')
     else: L.append(f"Ferid{'a' if fem else 'o'}, testa a coragem ({_menos(e['coragem'])}) e pode fugir; encurralad{'a' if fem else 'o'}, luta até o fim.")
@@ -317,7 +331,7 @@ def mede(esp, nivel, cat, n=None, lutas=200, familia='espada', material='malha',
 
 def _chave(x):
     """a espécie pelo nome da tabela ou pelo nome que vai à mesa ("aranha" ou "aranha-de-toca"; das criaturas também)"""
-    TC = _tc(); todas = dict(TB.ESPECIES, **(TC.ESPECIES if TC else {}))
+    TC = _tc(); todas = dict(TB.ESPECIES, **(TC.ESPECIES if TC else {}), **_tf())      # (variedade)
     return next((k for k, d in todas.items() if x in (k, d['nome'])), x)
 
 
