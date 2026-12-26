@@ -21,7 +21,7 @@ def _poe(pid, k, v): return ['pessoa', pid, 'marca.' + k, 'poe', v]
 def _oc(E, k, d=None): return (E['mundo'].get('oculto') or {}).get(k, d)
 def _nm(E, pid): return E['gente'][pid]['nome'] if pid in E['gente'] else TL.CASA.get(pid) or (E['lugares'].get(pid) or {}).get('nome') or (R.nome(E, pid) if pid in R.TODOS else str(pid))
 def _de(E, k): n = _nm(E, k); return 'das ' + n[3:] if n[:3] == 'As ' else {'a ': 'da ', 'o ': 'do '}.get(n[:2], 'de ' + n[:2]) + n[2:]
-def _em(E, r): n = R.nome(E, r); return 'nas ' + n[3:] if n[:3] == 'As ' else 'em ' + n
+def _em(E, r): return R.nome_em(E, r)
 def _a(E, k): n = _nm(E, k); return {'a ': 'à ', 'o ': 'ao '}.get(n[:2], 'a ' + n[:2]) + n[2:]
 def _moeda(b, n): return _s(n, 'letra de casa', 'letras de casa') if b == 'papel' else _s(n, b)
 def _mao(p): m = p.get('maestria'); return m.get('forja', 0) if isinstance(m, dict) else 0
@@ -707,15 +707,34 @@ def _pede_cura(E, pid):
 
 # ---------- QUITÂNIA: o cordão ----------
 def devido(n): return int(n.get('valor', 0) + n.get('juros', 0))
-def deve(E, pid): return sum(devido(n) for n in (_m(E, pid).get('nos') or {}).values())
-def faixa(E, pid): s = deve(E, pid); return next((q, n) for q, n in reversed(TL.FAIXA) if s >= q)
+def _exec(n): return bool(n.get('calote') or n.get('braco'))      # o nó que já se executou
+def executado(E, pid): return any(_exec(n) for n in (_m(E, pid).get('nos') or {}).values())
+def firme(E, pid): return sum(devido(n) for n in (_m(E, pid).get('nos') or {}).values() if not _exec(n))      # o que um credor ainda espera receber: só isto o protege, e só isto o faz de casa
+def deve(E, pid): m = _m(E, pid); return sum(devido(n) for n in (m.get('nos') or {}).values()) + ((m.get('palavra') or {}).get('valor') or 0)
+def faixa(E, pid): s = firme(E, pid) or min(1, deve(E, pid)); return next((q, n) for q, n in reversed(TL.FAIXA) if s >= q)
+def _cordao(E, pid):
+    m = _m(E, pid); s = deve(E, pid); x = s - firme(E, pid)
+    return faixa(E, pid)[1] + (f', {s} de prata' if s else '') + (f' em {_s(len(m["nos"]), "nó")}' if m.get('nos') else '') + (', com a palavra empenhada' if m.get('palavra') else '') + (f'; {x} do que já se executou, e isso não o protege de ninguém' if x else '')
+def _prazo(E, pid, n):
+    """(o dia que ainda vem, ou None; o que acontece): nunca uma data que já passou"""
+    d = _dia(E); mar = R.de(E, pid) == MAR; x = n['vence'] + TL.NO['calote'] + 1
+    if n.get('casa'): return None, f"executado: a oficina paga {TL.NO['oficina']} de prata por semana"
+    if n.get('braco'):
+        if mar or _procurado(E, pid): return None, 'executado: trabalha até pagar' + ('' if mar else ', e é procurado')
+        x = d + 28 - (d - n.get('fez', d)) % 28; return x, f'executado: trabalha até pagar; sem aparecer, é procurado no Dia {x}'
+    return (n['vence'], f"vence no Dia {n['vence']}") if d <= n['vence'] else (None, 'vencido: executa-se quando ele sair das Marés') if mar or x <= d else (x, f'vencido: executa-se no Dia {x}')
+def _procurado(E, pid): return (((_m(E, pid).get('procurado') or {}).get(QUI) or {}).get('g') or 0) >= 2
+def _ate(E, a): return f'até o Dia {a}' if a >= _dia(E) else 'o prazo passou, e espera do lado de cá'
+def _mes(E, n):
+    """o empréstimo custa ao menos um mês de juro: quem paga antes do 28º dia já o leva na conta (e no 28º ele não se soma outra vez)"""
+    return dict(n, juros=n.get('juros', 0) + math.ceil(n['valor'] * n.get('juro', .1)), mes=True) if n.get('tipo') == 'letra' and not _exec(n) and not n.get('mes') and _dia(E) - n.get('desde', 0) < TL.NO['cada'] else n
 def _no_id(m): ks = m.get('nos') or {}; return next(f'n{i}' for i in range(1, 99) if f'n{i}' not in ks)
 def diaria(E, pid): import tabelas_mundo as M; return 3 * M.SALARIO.get(E['gente'][pid].get('grau_oficio', 'diarista'), 2)
 def nos_de(E, pid):
     """os nós de uma pessoa, para quem lê o cordão: os que ela assinou, ou, na gente de Quitânia, a função pura (diárias da mão × 10 a 60, 0 a 3 filhos; 1 em 30 é quite). None: não tem cordão"""
     import estado
     p = E['gente'].get(pid) or {}; s = deve(E, pid)
-    if s: return dict(valor=s, de=next(iter(_m(E, pid)['nos'].values()))['de'], filhos=len([1 for v in (p.get('lacos') or {}).values() if v in ('filho', 'filha')]))
+    if s: return dict(valor=s, de=next((n['de'] for n in (_m(E, pid).get('nos') or {}).values()), None) or _m(E, pid)['palavra']['casa'], filhos=len([1 for v in (p.get('lacos') or {}).values() if v in ('filho', 'filha')]))
     if p.get('jogador') or R.reino_de(E, p.get('lugar')) != QUI: return None
     return _nos_puro(E, pid, diaria(E, pid))
 def _nos_puro(E, chave, dia_):
@@ -749,10 +768,10 @@ def _oficina(E, pid): return bool(_m(E, pid).get('oficina_propria'))
 def no(E, pid, a):
     """o cordão: ver · pede N penhor=P [assina] · paga ID [N] · adia ID · passa ID QUEM · serve ID ITEM · trabalha ID N · presente QUEM N"""
     import estado, ato, mercado
-    m = _m(E, pid); nos = m.get('nos') or {}; p = E['gente'][pid]; d = _dia(E); s = deve(E, pid)
+    m = _m(E, pid); nos = m.get('nos') or {}; p = E['gente'][pid]; d = _dia(E)
     if not a:
-        L = [f"O cordão dele: {faixa(E, pid)[1]}" + (f', {s} de prata' if s else '') + '. ' + _contra('no')]
-        L += [f"- [{i}] {devido(n)} {_a(E, n['de'])}, vence no Dia {n['vence']}" + (f", penhor: {_penhor_diz(E, n['penhor'])}" if n.get('penhor') else ', sem penhor') + (', do que se executou' if n.get('calote') else '') + (f"; serviço pedido: uma obra Comum até o Dia {n['serve']}" if n.get('serve') else '') + ('; EXECUTADO: trabalha até pagar' if n.get('braco') else '') for i, n in nos.items()]
+        L = [f"O cordão dele: {_cordao(E, pid)}. " + _contra('no')]
+        L += [f"- [{i}] {devido(n)} {_a(E, n['de'])}, {_prazo(E, pid, n)[1]}" + (f", penhor: {_penhor_diz(E, n['penhor'])}" if n.get('penhor') else ', sem penhor') + (', do que se executou' if n.get('calote') and not n.get('braco') and not n.get('casa') else '') + (f"; serviço pedido: uma obra Comum até o Dia {n['serve']}" if n.get('serve') else '') for i, n in nos.items()]
         if m.get('palavra'): L.append('- ' + palavra(E, pid, []))
         if (x := _calote_porta(E, pid)): L.append('- ' + x[0].upper() + x[1:])
         return '\n'.join(L + ['`no pede N penhor=P` · `no paga ID [N]` · `no adia ID` · `no passa ID QUEM` · `no serve ID ITEM` · `no trabalha ID N`'] + [f'  {k}: {v}' for k, v in TL.PENHOR.items()])
@@ -769,7 +788,7 @@ def no(E, pid, a):
         if n > t: _nao(f'por esse penhor, até {t}.')
         if cf - n < TL.NO['reserva']: _nao('a casa diz que hoje não há prata para emprestar.')
         cred = _creditos(E); casa = min(cred, key=lambda k: abs(cred[k] - 1) + estado.sorte(E, f'reinos|casa|{k}').random() / 9); j = math.ceil(n * TL.NO['juro'])
-        if 'assina' not in a: return f"{n} de prata hoje, {_de(E, casa)}. Prazo: Dia {d + TL.NO['prazo']}. Juro: {j} a cada 28 dias. Penhor: {TL.PENHOR[ph.split(':')[0]]}. Passados 28 dias do prazo, executa-se: a dívida cresce {round(100 * TL.NO['custas'])}% de custas, e por um ano, e enquanto sobrar dívida, mesa nenhuma lhe empresta. A cada 28 dias a casa pode pedir um serviço no lugar do juro: duas recusas, e executa-se já, sem esperar o prazo. {_contra('no')} Para assinar: o mesmo comando com `assina`."
+        if 'assina' not in a: return f"{n} de prata hoje, {_de(E, casa)}. Prazo: Dia {d + TL.NO['prazo']}. Juro: {j} a cada 28 dias, e o primeiro mês se paga mesmo que ele acerte antes. Penhor: {TL.PENHOR[ph.split(':')[0]]}. Passados 28 dias do prazo, executa-se: a dívida cresce {round(100 * TL.NO['custas'])}% de custas, e por um ano, e enquanto sobrar dívida, mesa nenhuma lhe empresta. A cada 28 dias a casa pode pedir um serviço no lugar do juro: duas recusas, e executa-se já, sem esperar o prazo. {_contra('no')} Para assinar: o mesmo comando com `assina`."
         _ap(E, 'servico', [R.cofre_ef(QUI, -n), ['pessoa', pid, 'moedas', 'soma', n], _poe(pid, 'nos', {**nos, _no_id(m): dict(de=casa, valor=n, juro=TL.NO['juro'], vence=d + TL.NO['prazo'], desde=d, penhor=ph, tipo='letra')})] + R.aprende(E, pid, QUI, 'nos'), pid, f"{p['nome']} assina um nó de {n} {_a(E, casa)}, com penhor ({_penhor_diz(E, ph)})")
         return f"Assinado. {n} de prata na bolsa, e um nó a mais no pulso: o cordão dele agora é de {faixa(E, pid)[1]}."
     if c == 'presente':
@@ -777,10 +796,10 @@ def no(E, pid, a):
         if r != QUI: _nao('presente vira nó só em Quitânia.')
         q = a[1] if len(a) > 1 else None; x = _num(a[2] if len(a) > 2 else 0, 'de quanto? `no presente QUEM N`.')
         t = gente.presente(E, pid, q, x); _ap(E, 'reino', [_poe(pid, 'favor', {**(m.get('favor') or {}), q: d})], pid, f"{_nm(E, q)} dá um nó no próprio cordão, a favor de {p['nome']}"); return str(t) + f'\n{_nm(E, q)} dá um nó no próprio cordão: deve-lhe um. Vale, uma vez, um degrau a menos num pedido.'
-    i = a[1] if len(a) > 1 else ''; n = nos.get(i) or _nao('qual nó? `no` os mostra, com o id.'); sem = {k: v for k, v in nos.items() if k != i}
+    i = a[1] if len(a) > 1 else ''; n = nos.get(i) or _nao('qual nó? `no` os mostra, com o id.'); sem = {k: v for k, v in nos.items() if k != i}; n = _mes(E, n) if c in ('paga', 'adia', 'trabalha') else n
     if c == 'paga':
         if not (perto or n['de'] in E['gente'] and E['gente'][n['de']]['lugar'] == lid): _nao('paga-se em Quitânia, na ponte, ou em Ermida Verde.')
-        q = min(devido(n), _num(a[2], 'quanto?') if len(a) > 2 else devido(n)); para = n['de'] if n['de'] in E['gente'] and E['gente'][n['de']]['estado'] == 'vivo' else QUI; j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=n['valor'] - (q - j))
+        q = min(devido(n), _num(a[2], 'quanto?') if len(a) > 2 else devido(n)); para = n['de'] if n['de'] in E['gente'] and E['gente'][n['de']]['estado'] == 'vivo' else QUI; j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=n['valor'] - (q - j), **({'fez': d} if n.get('braco') and q >= math.ceil(n['valor'] * n.get('juro', .1)) else {}))      # quem paga o juro do mês apareceu
         _ap(E, 'servico', _gasta(E, pid, q, para) + [_poe(pid, 'nos', ({**nos, i: novo} if devido(novo) > 0 else sem) or None)], pid, f"{p['nome']} paga {q} de um nó {_a(E, n['de'])}")
         return f'Pago: {q} de prata. ' + (f'Faltam {devido(novo)}.' if devido(novo) > 0 else 'O nó se desfaz' + ('. Ele está quite: agora ninguém o perde.' if not sem else '.'))
     if c == 'adia':
@@ -796,15 +815,15 @@ def no(E, pid, a):
         return t
     if c == 'serve':
         if not n.get('serve'): _nao('a casa não pediu serviço por esse nó.')
-        it = _peca(E, a[2] if len(a) > 2 else '', pid, sai=True); q = 2 * math.ceil(n['valor'] * n.get('juro', .1)); j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=max(0, n['valor'] - (q - j)), serve=None); cx = lid if E['lugares'][lid].get('pop') else R.perto(E, QUI)
+        it = _peca(E, a[2] if len(a) > 2 else '', pid, sai=True); q = min(2 * math.ceil(n['valor'] * n.get('juro', .1)), math.floor(mercado.valor(it))); j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=max(0, n['valor'] - (q - j)), serve=None); cx = lid if E['lugares'][lid].get('pop') else R.perto(E, QUI)
         if it.get('feito_por') != pid or it.get('uso') or it['dur'][0] < it['dur'][1] or it.get('tipo') not in ('arma', 'armadura', 'escudo', 'ferramenta'): _nao('serve uma obra da mão dele, inteira, fora de uso.')
         if not perto: _nao('entrega-se em Quitânia, na ponte, ou em Ermida Verde.')
-        _ap(E, 'servico', [['item', a[2], 'dono', 'poe', None], ['item', a[2], 'onde', 'poe', cx], ['item', a[2], 'historia', 'junta', f'Dia {d}: serviço pago à casa credora'], _poe(pid, 'nos', ({**nos, i: novo} if devido(novo) else sem) or None)], pid, f"{p['nome']} entrega {it['nome']} à casa: abate {q}"); return f"A casa leva {it['nome']} e abate {q}, o dobro do juro do mês. Faltam {devido(novo)}."
+        _ap(E, 'servico', [['item', a[2], 'dono', 'poe', None], ['item', a[2], 'onde', 'poe', cx], ['item', a[2], 'historia', 'junta', f'Dia {d}: serviço pago à casa credora'], _poe(pid, 'nos', ({**nos, i: novo} if devido(novo) else sem) or None)], pid, f"{p['nome']} entrega {it['nome']} à casa: abate {q}"); return f"A casa leva {it['nome']} e abate {q} (o dobro do juro do mês, ou o que a obra vale, se vale menos). Faltam {devido(novo)}."
     if c == 'trabalha':
         if r != QUI: _nao('trabalha-se para o credor em Quitânia.')
         import tabelas_mundo as M
         k = _num(a[2] if len(a) > 2 else 3); sal = M.SALARIO.get(p.get('grau_oficio', 'diarista'), 2); k = min(k, math.ceil(devido(n) / sal)); f, pq = ato.passa(E, pid, k, 'trabalhar', esforco='pesado', texto=f"{p['nome']} trabalha para {_nm(E, n['de'])}")
-        nos = _m(E, pid).get('nos') or {}; n = nos.get(i) or n; q = min(devido(n), f * sal); j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=n['valor'] - (q - j), fez=d)
+        nos = _m(E, pid).get('nos') or {}; n = _mes(E, nos.get(i) or n); q = min(devido(n), f * sal); j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=n['valor'] - (q - j), fez=d)
         if f: _ap(E, 'servico', [_poe(pid, 'nos', ({**nos, i: novo} if devido(novo) > 0 else {x: y for x, y in nos.items() if x != i}) or None)], pid, f'{_s(f, "bloco")} de trabalho abatem {q} do nó')
         return f'{_s(f, "bloco")} de trabalho abatem {q}. Faltam {devido(novo)}.' + (f' Parou: {pq}.' if pq else '')
     _nao('`no pede|paga|adia|passa|serve|trabalha|presente`.')
@@ -819,8 +838,8 @@ def _executa(E, pid, i, porque='Passaram 28 dias do prazo'):
         q = _loja_paga(it); ef += [['item', iid, 'dono', 'poe', None], ['item', iid, 'onde', 'poe', onde], ['item', iid, 'historia', 'junta', f'Dia {d}: levada por um nó vencido de {nm}']]; nos[i] = _resto(E, n, s - q); L.append(f"Levam {it['nome']}, contada por {q} de prata." + _resto_diz(E, s - q))
     elif k == 'marca': q = math.ceil(n['valor'] * TL.NO['selo']); ef.append(_veto_ef(E, pid, QUI, 'marca', 90)); nos[i] = _resto(E, n, s - q); L.append(f'A casa põe o nome dele em obra dos outros por 90 dias, e isso abate {q}.' + _resto_diz(E, s - q))
     elif k == 'palavra' and not m.get('palavra'): nos.pop(i); ef.append(_poe(pid, 'palavra', dict(casa=n['de'], ate=d + 28, valor=s))); L.append(f"{casa} cobra a palavra: uma obra da mão dele, Incomum ou melhor, que valha {s} de prata pelo que uma loja paga, entregue em Quitânia ou em Ermida Verde até o Dia {d + 28} (`reinos.py palavra ITEM`). O que faltar fica no cordão. Esse pedido não se recusa.")
-    elif k == 'oficina' and _oficina(E, pid): nos[i] = dict(n, casa=True, juros=n.get('juros', 0) + c, calote=True); L.append(f"A oficina passa a trabalhar para a casa: {TL.NO['oficina']} de prata por semana, da bolsa dele, até pagar.")
-    else: nos[i] = dict(n, braco=True, fez=d, juros=n.get('juros', 0) + c, calote=True); L.append('Não há outro penhor que sirva: trabalha para o credor até pagar (`reinos.py no trabalha`), e não abre obra sua em Quitânia enquanto isso. Vinte e oito dias sem aparecer, e ele é procurado.')
+    elif k == 'oficina' and _oficina(E, pid): nos[i] = dict(n, casa=True, serve=None, juros=n.get('juros', 0) + c, calote=True); L.append(f"A oficina passa a trabalhar para a casa: {TL.NO['oficina']} de prata por semana, da bolsa dele, até pagar.")
+    else: nos[i] = dict(n, braco=True, serve=None, fez=d, juros=n.get('juros', 0) + c, calote=True); L.append('Não há outro penhor que sirva: trabalha para o credor até pagar (`reinos.py no trabalha`), e não abre obra sua em Quitânia enquanto isso. Vinte e oito dias sem trabalhar nem pagar o juro do mês, e ele é procurado; e enquanto dever, nem o tempo nem o serviço lhe limpam o nome.')
     L.append('A mesa fecha o livro ao nome dele: por um ano, e enquanto sobrar dívida, ninguém ali lhe empresta.')
     ef += [_poe(pid, 'calote', d + TL.NO['fechada']), _poe(pid, 'nos', {x: y for x, y in nos.items() if y} or None)]; _ap(E, 'reino', ef + _pagina(E, pid, QUI, 'calote'), pid, ' '.join(L)); return L
 def _resto(E, n, s):
@@ -833,7 +852,7 @@ def palavra(E, pid, a):
     lid, r = _aqui(E, pid, 'cumprir a palavra'); w = _m(E, pid).get('palavra')
     if not w: return 'Não há palavra empenhada.'
     v = w.get('valor') or 0
-    if not a: return f"{_nm(E, w['casa'])} espera uma obra da mão dele, Incomum ou melhor, até o Dia {w['ate']}" + (f": a dívida é de {v}, a obra conta pelo que uma loja paga, e o que faltar fica no cordão" if v else '') + '. `reinos.py palavra ITEM`, em Quitânia ou em Ermida Verde.'
+    if not a: return f"{_nm(E, w['casa'])} espera uma obra da mão dele, Incomum ou melhor, {_ate(E, w['ate'])}" + (f": a dívida é de {v}, a obra conta pelo que uma loja paga, e o que faltar fica no cordão" if v else '') + '. `reinos.py palavra ITEM`, em Quitânia ou em Ermida Verde.'
     it = _peca(E, a[0], pid, sai=True)
     if it.get('feito_por') != pid or it['cat'] < 1 or it.get('uso') or it['dur'][0] < it['dur'][1] or r != QUI and lid != _borda(E, QUI): _nao('é uma obra da mão dele, Incomum ou melhor, inteira, fora de uso, entregue em Quitânia ou em Ermida Verde.')
     q = _loja_paga(it); falta = max(0, v - q)
@@ -842,16 +861,27 @@ def palavra(E, pid, a):
     _ap(E, 'servico', [['item', a[0], 'dono', 'poe', None], ['item', a[0], 'onde', 'poe', lid], _poe(pid, 'palavra', None)] + ([_poe(pid, 'nos', nos)] if falta else []), pid, f"{_nm(E, pid)} cumpre a palavra empenhada, com {it['nome']}"); return f"Cumprida. {it['nome']} segue para quem a casa escolheu." + (_resto_diz(E, falta) if falta else ' A dívida acaba ali.' if v else '')
 
 
+def _queima(E, pid):
+    """o primeiro dia do ano, em cidade de Quitânia: queima-se um cordão na praça. É o dele em 1 de 30, e a maior dívida some"""
+    import estado
+    lid = E['gente'][pid]['lugar']; nos = _m(E, pid).get('nos')
+    if _ano(E) != 1 or not nos or R.reino_de(E, lid) != QUI or (R.cidade(lid) or {}).get('tipo') != 'cidade' or estado.fora(E, pid): return []
+    if estado.sorte(E, 'reinos|queima').randrange(TL.NO['queima']): return ['A Queima: na praça, tiram um cordão do cesto, e não é o dele. Queimam-no assim mesmo, com palmas.']
+    i = max(nos, key=lambda k: devido(nos[k])); n = nos[i]; _ap(E, 'reino', [_poe(pid, 'nos', {k: x for k, x in nos.items() if k != i} or None)], pid, f"a Queima: o cordão sorteado é {_de(E, pid)}, e {devido(n)} que devia {_a(E, n['de'])} somem na praça")
+    return [f"A Queima: na praça, o cordão que sai do cesto é o dele. Os {devido(n)} que devia {_a(E, n['de'])} viram fumaça."]
+
+
 def _nos_virada(E, pid):
     """a volta do cordão: o juro a cada 28 dias, o serviço que a casa pede no lugar dele, o prazo, o calote. Nas Marés nada disso o alcança: espera do lado de cá"""
     import estado, caixa
     d = _dia(E); m = _m(E, pid); nos = dict(m.get('nos') or {}); no_mar = R.de(E, pid) == MAR; fx = faixa(E, pid)[1]; L = []; muda = False; eu = E['gente'][pid].get('jogador'); duas = set()
     for i, n in list(nos.items()):
         meses = d - n.get('desde', d)
-        if meses and meses % TL.NO['cada'] == 0 and n.get('tipo') not in ('furto', 'saida'):
-            j = math.ceil(n['valor'] * n.get('juro', .1)); chama = eu and not no_mar and not n.get('serve') and not n.get('braco') and estado.sorte(E, f'reinos|chama|{i}').random() < TL.NO['chama'].get(fx, 0)
+        if meses == TL.NO['cada'] and n.get('mes'): nos[i] = n = dict(n, mes=None); muda = True      # este mês ele já pagou
+        elif meses and meses % TL.NO['cada'] == 0 and n.get('tipo') not in ('furto', 'saida'):
+            j = math.ceil(n['valor'] * n.get('juro', .1)); chama = eu and not no_mar and not n.get('serve') and not _exec(n) and estado.sorte(E, f'reinos|chama|{i}').random() < TL.NO['chama'].get(fx, 0)
             nos[i] = n = dict(n, juros=n.get('juros', 0) + (0 if chama else j), **({'serve': d + TL.NO['servico']} if chama else {})); muda = True
-            if chama: L.append(f"{_nm(E, n['de'])} abre mão do juro do mês, e pede uma obra Comum até o Dia {n['serve']} (`reinos.py no serve {i} ITEM`: abate o dobro). Recusar, ou calar, faz a dívida crescer 10%; duas recusas, e executa-se já.")
+            if chama: L.append(f"{_nm(E, n['de'])} abre mão do juro do mês, e pede uma obra Comum até o Dia {n['serve']} (`reinos.py no serve {i} ITEM`: abate o dobro do juro, até o que a obra vale). Recusar, ou calar, faz a dívida crescer 10%; duas recusas, e executa-se já.")
         if n.get('serve') and n['serve'] < d:
             nos[i] = n = dict(n, serve=None, negou=n.get('negou', 0) + 1, valor=n['valor'] + math.ceil(n['valor'] * TL.NO['recusa'])); muda = True; L.append(f"O serviço não veio: a dívida {_a(E, n['de'])} cresce 10%." + (' Foi a segunda recusa: executa-se já.' if n['negou'] > 1 else ' Na segunda recusa, executa-se já.'))
             if n['negou'] > 1: nos[i] = n = dict(n, vence=min(n['vence'], d - TL.NO['calote'] - 1)); duas.add(i)
@@ -864,7 +894,7 @@ def _nos_virada(E, pid):
                 if _oficina(E, pid) and E['gente'][pid]['moedas'] >= q: j = min(q, n.get('juros', 0)); novo = dict(n, juros=n.get('juros', 0) - j, valor=n['valor'] - (q - j)); _ap(E, 'servico', _gasta(E, pid, q, QUI) + [_poe(pid, 'nos', {x: y for x, y in {**_m(E, pid)['nos'], i: novo}.items() if devido(y) > 0} or None)], pid, f'a semana da oficina vai à casa credora: {q} de prata')
                 else: _ap(E, 'reino', [_poe(pid, 'nos', {**_m(E, pid)['nos'], i: dict(n, casa=None, braco=True, fez=d)})], pid, 'a oficina não pagou a semana: resta o braço')
         elif not n.get('braco') and d > n['vence'] + TL.NO['calote']: L += _executa(E, pid, i, *(['A casa pediu serviço duas vezes, e duas vezes ele não veio'] if i in duas or n.get('negou', 0) > 1 else []))
-        elif n.get('braco') and d - n.get('fez', d) == 28: L += _grau_fora(E, pid)
+        elif n.get('braco') and d > n.get('fez', d) and (d - n['fez']) % 28 == 0 and not _procurado(E, pid): L += _grau_fora(E, pid)      # todo mês, não só no primeiro: quem tirou o cartaz por outra porta torna a tê-lo
     w = _m(E, pid).get('palavra')
     if w and w['ate'] < d and not no_mar:                    # a palavra quebrada devolve a dívida ao cordão, e o braço a paga
         m = _m(E, pid); nos = {**(m.get('nos') or {}), **({_no_id(m): dict(_resto(E, dict(de=w['casa']), w['valor']), braco=True, fez=d)} if w.get('valor') else {})}
@@ -916,13 +946,16 @@ def _letra_nova(E, de, lid, f, cat, tab, q, nominal=False):
     return i, [['mundo', 'oculto', 'reinos/letra_n', 'soma', 1], ['mundo', 'oculto', f'letra/{i}', 'poe', dict(de=de, forma=f, cat=cat, q=q, tabela=tab, dia=_dia(E), volta=_dia(E) + rs.randint(*TL.LETRA['volta']), portador=quem, tipo=t, onde=lid, nominal=nominal, fase='corre')]]
 
 
-def _forma_diz(l): import tabelas as T; f = l['forma']; return f"{f.get('familia') or ('escudo' if f['tipo'] == 'escudo' else 'armadura de ' + f.get('material', ''))} {T.CATS[l['cat']]}"
+def _forma_diz(l, um=False):
+    """'espada Rara', 'escudo Raro'; com `um`, o artigo vem junto"""
+    import tabelas as T, itens; f = l['forma']; fem = f['tipo'] == 'armadura' or f.get('familia') in itens.FEMININAS
+    return ('uma ' if fem else 'um ') * um + f"{f.get('familia') or ('escudo' if f['tipo'] == 'escudo' else 'armadura de ' + f.get('material', ''))} {(itens.FEM if fem else T.CATS)[l['cat']]}"
 def letra(E, pid, a):
     """a letra de obra: escreve FORMA CAT [nominal] [assina] · honra ITEM · recompra · prazo · recusa (as três últimas, com a letra de volta na mesa)"""
     import tabelas as T
     m = _m(E, pid); L = letras(E, pid); h = m.get('letras') or {}; p = E['gente'][pid]; d = _dia(E); teto = min(TL.LETRA['teto'], TL.LETRA['abertas'] + h.get('honradas', 0)); volta = next(((i, l) for i, l in L if l['fase'] in ('volta', 'aceita')), None)
     diz = lambda i, l: f"- [{i}] {_forma_diz(l)}: " + ('correndo mundo' + (f", com {_nm(E, l['portador'])}" if l.get('nominal') and l.get('portador') else '') if l['fase'] == 'corre' else f"voltou com {_nm(E, l['portador']) if l.get('portador') else TL.PORTADOR_DIZ[l['tipo']]}; entrega até o Dia {l['ate']}; recompra: {math.ceil(l['tabela'] * TL.LETRA['resgate'])} de prata")
-    if not a: return '\n'.join([f"Letras de obra dele: {len(L)} de {teto}" + ('. A mesa não aceita mais o nome dele' if h.get('nunca') else '') + '. ' + _contra('letra')] + [diz(i, l) for i, l in L] + ['`letra escreve FORMA CATEGORIA [nominal]` (em Dois Fiadores) · `letra honra ITEM` · `letra recompra` · `letra prazo` · `letra recusa`'])
+    if not a: return '\n'.join([f"Letras de obra dele: {len(L)} de {teto}" + ('. A mesa não aceita mais letra dele' if h.get('nunca') else '') + '. ' + _contra('letra')] + [diz(i, l) for i, l in L] + ['`letra escreve FORMA CATEGORIA [nominal]` (em Dois Fiadores) · `letra honra ITEM` · `letra recompra` · `letra prazo` · `letra recusa`'])
     lid, r = _aqui(E, pid, 'tratar de letra'); c = a[0]
     if c == 'escreve':
         f = _forma(a[1]) if len(a) > 1 else None; cat = _cat(a[2]) if len(a) > 2 else None; nom = 'nominal' in a
@@ -935,13 +968,13 @@ def letra(E, pid, a):
         tab = _tabela(cat, _peso(f)); q = math.floor(tab * TL.LETRA['nominal' if nom else 'paga']); i, ef = _letra_nova(E, pid, lid, f, cat, tab, q, nom); por = ef[1][4]
         if _caixa(E, lid) < q: _nao('a mesa não tem essa prata hoje: volte na semana que vem.')
         quem = _nm(E, por['portador']) if por['portador'] else 'um soldado sem nome'
-        if 'assina' not in a: return f"{q} de prata hoje por uma {_forma_diz(por)}, que se forja quando o papel voltar, na mão de quem estiver com ele. " + (f'Nominal: é para {quem}. ' if nom else 'A nominal paga menos, e diz antes para quem é. ') + f"Quando voltar: 42 dias para entregar; recomprar custa {math.ceil(tab * TL.LETRA['resgate'])}. {_contra('letra')} Para assinar, o mesmo comando com `assina`."
+        if 'assina' not in a: return f"{q} de prata hoje por {_forma_diz(por, True)}, que se forja quando o papel voltar, na mão de quem estiver com ele. " + (f'Nominal: é para {quem}. ' if nom else 'A nominal paga menos, e diz antes para quem é. ') + f"Quando voltar: 42 dias para entregar; recomprar custa {math.ceil(tab * TL.LETRA['resgate'])}. {_contra('letra')} Para assinar, o mesmo comando com `assina`."
         _ap(E, 'servico', [['estoque', lid, 'prata', 'soma', -q], ['pessoa', pid, 'moedas', 'soma', q]] + ef + R.aprende(E, pid, QUI, 'letra'), pid, f"{p['nome']} assina uma letra de obra: {_forma_diz(por)}, por {q} de prata"); return f'Assinada. {q} de prata na bolsa. O papel sai pela porta antes dele.'
     if not volta: _nao('nenhuma letra dele voltou ainda.')
     i, l = volta; quem = l.get('portador') if l.get('portador') in E['gente'] and E['gente'][l['portador']]['estado'] == 'vivo' else None
     if c == 'honra':
         it = _peca(E, a[1] if len(a) > 1 else '', pid, sai=True); f = l['forma']
-        if it.get('feito_por') != pid or it['tipo'] != f['tipo'] or f.get('familia') and it.get('familia') != f['familia'] or f.get('material') and it.get('material') != f['material'] or it['cat'] < l['cat'] or it['dur'][0] < it['dur'][1] or it.get('uso'): _nao(f'a letra pede uma {_forma_diz(l)} (ou melhor), da mão dele, inteira e fora de uso.')
+        if it.get('feito_por') != pid or it['tipo'] != f['tipo'] or f.get('familia') and it.get('familia') != f['familia'] or f.get('material') and it.get('material') != f['material'] or it['cat'] < l['cat'] or it['dur'][0] < it['dur'][1] or it.get('uso'): _nao(f'a letra pede {_forma_diz(l, True)} (ou melhor): obra da mão dele, inteira e fora de uso.')
         ef = [['item', a[1], 'dono', 'poe', quem]] + ([] if quem else [['item', a[1], 'onde', 'poe', lid]]) + [['item', a[1], 'historia', 'junta', f'Dia {d}: paga uma letra de {p["nome"]}']] + _letra_acaba(E, i, 'a') + [_poe(pid, 'letras', dict(h, honradas=h.get('honradas', 0) + 1)), ['mundo', 'oculto', 'fora/r_quitania/selo', 'poe', dict(conta=(_oc(E, 'fora/r_quitania/selo') or {}).get('conta', 0) + 1)]]
         _ap(E, 'servico', ef, pid, f"{p['nome']} honra a letra: {it['nome']} vai a {_nm(E, quem) if quem else 'quem a trouxe'}"); _quita(E); s = _selo_fala(E); return f"Honrada. {it['nome']} sai na mão de {_nm(E, quem) if quem else 'quem a trouxe'}. A mesa abre mais uma letra a ele." + (f'\n{s}' if s else '')
     if c == 'recompra':
@@ -966,13 +999,13 @@ def _quita(E): import caixa; caixa.quita(E)
 
 
 def _calote_letra(E, pid, i):
-    l = _oc(E, f'letra/{i}'); nm = _nm(E, pid); m = _m(E, pid); ef = _letra_acaba(E, i, 'b') + [_poe(pid, 'letras', dict(m.get('letras') or {}, nunca=True))]
+    l = _oc(E, f'letra/{i}'); nm = _nm(E, pid); m = _m(E, pid); ef = _letra_acaba(E, i, 'b') + [_poe(pid, 'letras', dict(m.get('letras') or {}, nunca=True)), _poe(pid, 'calote', _dia(E) + TL.NO['fechada'])]
     import gente
     if l.get('portador') in E['gente']: ef += gente.lembra(E, l['portador'], pid, 'não honrou a letra que assinou', -3)
     ef += R.nova(E, E['gente'][pid]['lugar'], f'{nm} assinou uma letra e não a honrou', 2, ('crime',), ja=ef)
     q = 'dois_fiadores' if 'dois_fiadores' in E['lugares'] else _borda(E, QUI)
     if q in E['lugares'] and q != E['gente'][pid]['lugar']: ef += R.nova(E, q, f'o papel de {nm} não vale o fio que o amarra', 2, ('crime',), ja=ef)
-    _ap(E, 'reino', ef, pid, f'{nm} não honra a letra'); _quita(E); return [f'A letra não se honra. A notícia corre dos dois lados da fronteira, e a mesa de Dois Fiadores nunca mais aceita o nome dele.']
+    _ap(E, 'reino', ef, pid, f'{nm} não honra a letra'); _quita(E); return [f'A letra não se honra. A notícia corre dos dois lados da fronteira, e a mesa de Dois Fiadores nunca mais aceita letra dele; e por um ano ninguém ali lhe empresta.']
 
 
 def _letras_virada(E):
@@ -989,7 +1022,7 @@ def _letras_virada(E):
             continue
         if l['fase'] == 'corre' and d >= l['volta'] and not estado.fora(E, de) and R.de(E, de) != MAR:
             q = l.get('portador') if l.get('portador') in E['gente'] and E['gente'][l['portador']]['estado'] == 'vivo' else None; l = dict(l, portador=q, fase='volta', ate=d + TL.LETRA['entrega'], aqui=p['lugar'])
-            f = lambda quem: caixa.nova(E, quem, f"o que diz a letra que ele assinou no Dia {l['dia']}: uma {_forma_diz(l)}", d + TL.LETRA['prazo'], dict(a=f"forja e entrega até o Dia {l['ate']}", b='recusa: calote'), dict(a=[], b=[['mundo', 'oculto', f'reinos/disse.{i}', 'poe', 'recusa']]), 'a',
+            f = lambda quem: caixa.nova(E, quem, f"o que diz a letra que ele assinou no Dia {l['dia']}: {_forma_diz(l, True)}", d + TL.LETRA['prazo'], dict(a=f"forja e entrega até o Dia {l['ate']}", b='recusa: calote'), dict(a=[], b=[['mundo', 'oculto', f'reinos/disse.{i}', 'poe', 'recusa']]), 'a',
                        motivo=f"{TL.PORTADOR_DIZ[l['tipo']]}; também se recompra (`letra recompra`, {math.ceil(l['tabela'] * TL.LETRA['resgate'])} de prata) ou se pede prazo")
             x = (f(q) if q else None) or f(TL.PORTADOR_DIZ['soldado'])      # quem o teme não vem ele mesmo: manda o papel por outro
             estado.aplica(E, 'reino', [['mundo', 'oculto', f'letra/{i}', 'poe', dict(l, **({'cx': x} if x else {}))]], onde=p['lugar'], quem=[de], texto='a letra de obra volta, na mão de quem a comprou')
@@ -1757,7 +1790,7 @@ def virada(E):
         if cu.get('cobrei'): _ap(E, 'reino', [_poe(eu, 'curas', {k: v for k, v in cu.items() if k != 'cobrei'})], eu, 'a cura cobrada é contada'); L += crime(E, eu, 'mao_aberta', r=ORV, valor=5)
         m = _m(E, eu)
         if m.get('tom'): _pede_cura(E, eu)                   # depois da conta das curas: o pedido novo nasce com ela já feita
-        L += _corda_virada(E, eu) + _favor_virada(E, eu)
+        L += _corda_virada(E, eu) + _favor_virada(E, eu) + _queima(E, eu)
         if (x := furto(E, eu)): L += x.split('\n')           # o flagrante que ganhou dono dias depois (o Casaco Vazio)
         L += _trato_virada(E, eu)
         if d % 7 == 0 and m.get('escondeu'): L += _teto_virada(E, eu)
@@ -1807,8 +1840,8 @@ def mesa(E):
     eu = R._eu(E)
     if not eu: return []
     m = _m(E, eu); s = deve(E, eu); P = []; x = _pregos(E, eu); i, h, _ = claros(E, eu)
-    if s: P.append(f"Deve {s} a leste (Dia {min(n['vence'] for n in m['nos'].values())})")
-    if m.get('palavra'): P.append(f"palavra: obra até o Dia {m['palavra']['ate']}")
+    if s: a, t = min((_prazo(E, eu, n) for n in (m.get('nos') or {}).values()), key=lambda y: y[0] or 10 ** 9, default=(None, '')); P.append(f'Deve {s} a leste' + (f' (Dia {a})' if t[:6] == 'vence ' else f' ({t})' if t else ''))
+    if m.get('palavra'): P.append(f"palavra: obra {_ate(E, m['palavra']['ate'])}")
     if x['chama']: P.append(f"cobram {_s(x['chama']['n'], 'prego')} (Dia {x['chama']['ate']})")
     for _, l in letras(E, eu):
         if l['fase'] in ('volta', 'aceita'): P.append(f"letra: {_forma_diz(l)} (Dia {l['ate']})")
@@ -1818,7 +1851,7 @@ def mesa(E):
 def voce(E):
     eu = R._eu(E); m = _m(E, eu) if eu else {}; L = []; d = _dia(E)
     if m.get('tom'): L.append(f"Em Orvália, tom de {TL.TOM[tom_de(E, eu)]}" + (', e a mão aberta: cura não se nega nem se cobra' if m['tom'].get('com') and _e_cura(m['tom']['com']) else ''))
-    if m.get('nos'): L.append(f'No cordão: {faixa(E, eu)[1]}, {deve(E, eu)} de prata em {_s(len(m["nos"]), "nó")}')
+    if m.get('nos') or m.get('palavra'): L.append(f'No cordão: {_cordao(E, eu)}')
     for r, v in (m.get('veto') or {}).items(): L += [f'{_em(E, r)[0].upper() + _em(E, r)[1:]}: {VETO_DIZ[k]}' + (f' (até o Dia {a})' if a else '') for k, a in v.items() if a is None or a >= d]
     if (m.get('pregos') or {}).get('falso'): L.append('Em Grundar: mão falsa')
     L += [f'Deve um favor {_a(E, q)}, que respondeu por ele diante da corda' + (' (cobrado: `reinos.py regente entrega ITEM`)' if f.get('cx') else '') for q, f in (m.get('favor_deve') or {}).items()]
@@ -1829,9 +1862,9 @@ def so_mestre(E):
 def retomar(E):
     eu = R._eu(E); d = _dia(E); L = []
     if not eu: return []
-    m = _m(E, eu); L += [f"Nó {_a(E, n['de'])}: {devido(n)}, vence no Dia {n['vence']}" + (f"; serviço até o Dia {n['serve']}" if n.get('serve') else '') for n in (m.get('nos') or {}).values()]
-    if m.get('palavra'): L.append(f"Palavra empenhada: uma obra Incomum ou melhor" + (f", que valha {m['palavra']['valor']}," if m['palavra'].get('valor') else '') + f" até o Dia {m['palavra']['ate']} (`reinos.py palavra ITEM`)")
-    L += [f"Letra de obra que voltou: uma {_forma_diz(l)} até o Dia {l['ate']}, ou recompra por {math.ceil(l['tabela'] * TL.LETRA['resgate'])} de prata (`reinos.py letra`)" for _, l in letras(E, eu) if l['fase'] in ('volta', 'aceita')]
+    m = _m(E, eu); L += [f"Nó {_a(E, n['de'])}: {devido(n)}, {_prazo(E, eu, n)[1]}" + (f"; serviço até o Dia {n['serve']}" if n.get('serve') else '') for n in (m.get('nos') or {}).values()]
+    if m.get('palavra'): L.append(f"Palavra empenhada: uma obra Incomum ou melhor" + (f", que valha {m['palavra']['valor']}," if m['palavra'].get('valor') else '') + f" {_ate(E, m['palavra']['ate'])} (`reinos.py palavra ITEM`)")
+    L += [f"Letra de obra que voltou: {_forma_diz(l, True)} até o Dia {l['ate']}, ou recompra por {math.ceil(l['tabela'] * TL.LETRA['resgate'])} de prata (`reinos.py letra`)" for _, l in letras(E, eu) if l['fase'] in ('volta', 'aceita')]
     L += [f"O favor da corda, {_a(E, q)}: uma obra Incomum até o Dia {f['ate']} (`reinos.py regente entrega ITEM`)" for q, f in (m.get('favor_deve') or {}).items() if f.get('ate')]
     if R.de(E, eu) == GRU and TL.PORTA['avisa'] <= _ano(E) < TL.PORTA['fecha']: L.append(f"A Porta da Neve fecha em {_s(TL.PORTA['fecha'] - _ano(E), 'dia')}: quem está dentro fica até a primavera")
     return L

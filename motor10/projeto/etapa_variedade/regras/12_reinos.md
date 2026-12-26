@@ -32,7 +32,7 @@
 | Dois Fiadores, Bigorna Velha, Sal Branco, Lanterna, Barra Grande | vivem nos comandos das leis (letra, toque, troca, feira, a lei da vez) | ditos lá |
 
 7. **As duas matérias daqui**, na loja da terra delas: o **linho-de-jura** (Quitânia, Rara), que é o que a Jura de linho gasta, e numa peça bebe 2% do fôlego máximo de quem bate, no primeiro golpe certo de cada luta (cala-se lavando em água corrente); a **barba-do-fundo** (Grundar, Incomum), que faz a sopa de três dias em Candeia, e numa peça em uso faz a mágoa mais velha subir 1 a cada 28 dias (cala-se com um bloco ao sol). Entram com a tabela das matérias (área 1); sem ela, não existem.
-8. **A mesa** tem 200 bytes para os reinos. O que prende vem primeiro (detido, a escolha dos dois juramentos, a expulsão, o dever); a linha que não cabe não apaga as outras: a mesa diz quantas ficaram, e `reinos.py ver` as mostra inteiras.
+8. **A mesa** tem 200 bytes para os reinos. O que prende vem primeiro (detido, a escolha dos dois juramentos, a expulsão, o dever); a linha que não cabe não apaga as outras: a mesa diz quantas ficaram, e `reinos.py ver` as mostra inteiras. A linha sozinha que passa do tamanho se corta por partes, com a mesma conta.
 9. **Runal e Vila Quite** ainda não oferecem nada: dizem a cara que têm.
 10. **`reinos.py quebrou N PESSOA`** é do Mestre: quando a cena mostra que uma jura de linho foi quebrada, ele o declara, e o resto é conta.
 

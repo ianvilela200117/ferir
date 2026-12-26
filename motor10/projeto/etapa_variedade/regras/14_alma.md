@@ -13,11 +13,11 @@
 | o que quer, o que nunca faz | `alma.py pergunta PID quer` (ou `nunca`): pedido pequeno. O amigo conta o que quer sem dado | uma pergunta destas por pessoa por dia; ganhar por pouco faz a pessoa lembrar (−1) |
 | a quem deve | `pergunta PID deve`: pedido médio | o credor, se mora ali, fica sabendo (−1) |
 | o que teme | `pergunta PID teme`: pedido médio | no duro, falhar ofende |
-| o que esconde | **três pistas**: o sinal, a voz, a prova. Perguntar de frente é pedido absurdo (grande, para o amigo do peito) | abaixo |
+| o que esconde | **três pistas**: o sinal, a voz, a prova. De frente (`pergunta PID esconde`), só com ao menos uma pista na mão, e é pedido absurdo (grande, para o amigo do peito) | 1 bloco; quem diz não só torna a ouvir essa pergunta daqui a 28 dias |
 
 Toda pergunta mostra a chance antes: `... conta`; sem o `conta`, o dado rola, com a mesma conta.
-- **O sinal:** `alma.py olha PID`, 1 bloco, o maior entre Percepção e Empatia contra 24 + 2 por peso do segredo. Dá a família: sangue, prata, morte, coração, nome ou lei. Um sinal em cinco engana.
-- **A voz:** `alma.py pergunta OUTRO voz de=PID`: quem sabe ou desconfia; no mesmo lugar, também o taverneiro, a criança e quem anda de madrugada. A voz acerta sempre. Uma vez em quatro, alguém leva a pergunta ao dono (−1).
+- **O sinal:** `alma.py olha PID`, 1 bloco, o maior entre Percepção e Empatia contra 24 + 2 por peso do segredo. Dá a família: sangue, prata, morte, coração, nome ou lei. Um sinal em cinco engana. `olha PID conta` mostra a chance sem gastar o bloco, como uma faixa (do segredo leve ao pesado): o número exato diria quanto pesa o que ela guarda.
+- **A voz:** `alma.py pergunta OUTRO voz de=PID`, 1 bloco, ganhe ou perca: quem sabe ou desconfia; no mesmo lugar, também o taverneiro, a criança e quem anda de madrugada. A voz acerta sempre. Uma vez em quatro, alguém leva a pergunta ao dono (−1); a tela do `conta` diz isso e o bloco. Com o tempo cobrado nas duas pontas (aqui e na pergunta de frente), quem não faz outra coisa por 10 dias, na praça dele, sai com menos de um quarto dos segredos do lugar (medido na A12, também com o personagem do save).
 - **A prova:** a coisa que fica (um papel, um frasco, uma marca), achada em cena. O Mestre a escreve: `alma.py olha PID prova "como a achou"`.
 - **Com duas pistas,** `alma.py acusa PID` mostra três nomes possíveis (só com o olhar, dois da família que o gesto deu e um de outra, quer o gesto engane, quer não; com a voz, os três da família certa), e `acusa PID NOME` acusa. Certo, abre tudo. Errado, −3, e a pessoa se fecha por 28 dias. **Com três,** está sabido.
 
@@ -29,7 +29,7 @@ Toda pergunta mostra a chance antes: `... conta`; sem o `conta`, o dado rola, co
 | **usa** o que ela esconde | +6 | −2 cada vez. Da segunda em diante, 25% por semana de ela fugir, queimar a prova, ou contar tudo na praça (e você fica com fama −2) |
 
 Tudo o que esta área soma num pedido (isto, a farpa, a carta, a apresentação) fica entre −6 e +6.
-- **Calar:** `alma.py cala PID` ("eu sei, e não conto"), sem dado. 28 dias sem nada sair rendem a lembrança (peso do segredo + 1) e uma paga: ela conta outro segredo. O mesmo segredo se cala uma vez só.
+- **Calar:** `alma.py cala PID` ("eu sei, e não conto"), sem dado. 28 dias sem nada sair rendem a lembrança (peso do segredo + 1) e uma paga: ela conta outro segredo. O mesmo segredo se cala uma vez só. Quem cala muita coisa é lembrado por todos, mas só três rendem a paga a cada 28 dias.
 - **Contar:** `alma.py solta PID A_QUEM` (com `conta` no fim, só mostra a chance). O segredo sai, e o que ele faz acontece de verdade: laço que rompe, credor que chega, guarda que pergunta, gente que foge. Ela descobre que foi você em 40, 60 ou 80% das vezes, conforme o peso: −5 e a farpa.
 - **Quem vem atrás** de alguém chega em até 28 dias. Com você por perto, é pergunta: pagar, esconder (com um amigo que tenha palheiro ou leito), dizer onde dorme, ou não se meter. Longe, a pessoa paga ou foge.
 

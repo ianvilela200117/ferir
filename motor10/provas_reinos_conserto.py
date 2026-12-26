@@ -9,13 +9,17 @@ As metas, escritas ANTES de rodar:
   C6 A PEÇA EMPENHADA, ou num pedido em aberto, não sai da mão por porta nenhuma; e o pedido resolvido olha o dono de agora.
   C7 O CADERNO VAZIO: TODOS os comandos, com todas as palavras, não dizem um nome de fora.
   C8 OS NÚMEROS QUE NÃO ANDAVAM: o claro mais caro quando os fornos apagam (sem lucro), a ponte que o lance abre, a pena maior que expulsa, a maré do nome.
-  C9 AS PALAVRAS: "à Portela", o bem pelo nome, a lei pelo nome, a pena em dias, a chance do lance; e a borda põe a ponte no caderno.
+  C9 AS PALAVRAS: "à Portela", o bem pelo nome, a lei pelo nome, a pena em dias, a chance do lance; a borda põe a ponte no caderno; nenhuma tela diz "em As Sete Marés", nem "uma espada Raro".
   C10 A MATÉRIA: as duas de fora na forma da área 1, se ela está nesta cópia; sem ela, nada.
   C11 O NÓ: por penhor, pequeno e no teto, em dois ciclos, não pagar nunca deixa mais do que pagar (bolsa, mais as peças a preço de loja, menos o que deve); por duas recusas também; a mesa se fecha a quem deu calote; o cofre fica na reserva; a prata fecha.
   C12 A MESA: detido, escolha e dever na frente; a linha comprida não apaga as outras; até 200 bytes; o que não coube se diz, e está no `ver`.
   C13 O QUE A TELA DIZ: a letra que voltou no retomar; a lei suspensa pela maré fora do que se conta de graça; o bem pelo nome; o lance que passou da hora.
   C14 O EXPULSO: a tela diz até quando sai; ficou, é procurado com aviso, uma vez; saiu, nada; um ano depois, a marca some.
   C15 O CARTAZ NO CAIS: quem chega por mar é barrado como na ponte, com a chance dita antes; escondeu-se, passa; com aviso só, passa.
+  C17 O CALOTE NÃO PRESCREVE: executado e sem pagar, quatro anos depois ele segue procurado; nem o ano nem o serviço o limpam, e quem tira o cartaz por outra porta torna a tê-lo no mês seguinte; trabalhar, ou pagar o juro do mês, conta como aparecer; pagou tudo, limpa-se. O que se executou não o protege do bando, não o faz cidadão, e não o deixa "quite"; a letra não honrada fecha também o nó.
+  C18 NENHUMA DATA VENCIDA na mesa, no RETOMAR e no `no`: prazo, nó vencido, braço, oficina, resto, palavra, e o expulso que ficou; a linha sozinha que passa de 200 bytes se corta e se diz.
+  C19 O PREÇO DO NÓ: servir a cada chamado, com 1000 de dívida, em média custa prata; a obra não abate mais do que vale; pagar antes do 28º dia custa um mês de juro, uma vez só; o nó executado não tem serviço pendente nem segunda recusa.
+  C20 A QUEIMA: no primeiro dia do ano, em cidade de Quitânia, com nó, 1 em 30, e some a maior; fora disso, nada.
   C16 A PALAVRA "grau" não sai em tela, evento nem nota de procurado, detido, acusado, fuga, audiência e serviço.
 
 Nada é gravado no save: mundo gerado, em memória, com a pasta trocada por uma temporária (a de provas_reinos_leis, de onde vêm as ferramentas).
@@ -203,13 +207,13 @@ PALAVRAS = {'compra': (['claro', '3'], ['papel', '3'], ['furada', '3'], ['comida
 def c7():
     ruim = []; n = 0; falta = (set(R.comandos()) | {'servico', 'ver'}) ^ set(PALAVRAS)
     for onde in ('capital', 'borda') if _A else ('capital',):
-        E, pid = mundo(5, False); p = E['gente'][pid]; p['marca']['caderno'] = {}; peca(E, 'arma', 1); dias(E, 1); p = E['gente'][pid]; p['marca']['caderno'] = {}; p['lugar'] = L._capital(E) if onde == 'capital' else 'vale_do_corvo'; bem = json.dumps(E, default=str)
+        E, pid = mundo(5, False); p = E['gente'][pid]; p['marca']['caderno'] = {}; peca(E, 'arma', 1); dias(E, 1); p = E['gente'][pid]; p['marca']['caderno'] = {}; p['lugar'] = L._capital(E) if onde == 'capital' else 'vale_do_corvo'; bem = pickle.dumps(E, 5)
         for c in sorted(PALAVRAS) + ['nada']:
             for a in ([], *PALAVRAS.get(c, ())):
-                E1 = json.loads(bem); E1['gente'][pid]['marca']['caderno'] = {}; t = str(cmd(E1, c, *a)); n += 1; v = [x for x in NOMES if re.search(r'(?<!\w)' + re.escape(x) + r'(?!\w)', t.replace(' '.join(a), '') if a else t)]
+                E1 = pickle.loads(bem); E1['gente'][pid]['marca']['caderno'] = {}; t = str(cmd(E1, c, *a)); n += 1; v = [x for x in NOMES if re.search(r'(?<!\w)' + re.escape(x) + r'(?!\w)', t.replace(' '.join(a), '') if a else t)]
                 if v: ruim.append((c, a, v, t[:200]))
         for t in R.mesa(E) + R.voce(E) + R.retomar(E): ruim += [('a mesa', t)] * any(x in t for x in NOMES)
-    E = json.loads(bem); pr = cmd(E, 'prego', 'bate', 3); ruim += [('o prego sem a página', pr)] * (bool(m(E, 'pregos')) or '?' not in str(pr)); estado.aplica(E, 'reino', R.aprende(E, pid, GRU), texto='x'); pr = cmd(E, 'prego', 'bate', 3); ruim += [('só o nome não basta', pr)] * bool(m(E, 'pregos')); estado.aplica(E, 'reino', R.aprende(E, pid, GRU, 'prego'), texto='x'); pr = cmd(E, 'prego', 'bate', 3); ruim += [('com a página', pr)] * (not m(E, 'pregos'))
+    E = pickle.loads(bem); pr = cmd(E, 'prego', 'bate', 3); ruim += [('o prego sem a página', pr)] * (bool(m(E, 'pregos')) or '?' not in str(pr)); estado.aplica(E, 'reino', R.aprende(E, pid, GRU), texto='x'); pr = cmd(E, 'prego', 'bate', 3); ruim += [('só o nome não basta', pr)] * bool(m(E, 'pregos')); estado.aplica(E, 'reino', R.aprende(E, pid, GRU, 'prego'), texto='x'); pr = cmd(E, 'prego', 'bate', 3); ruim += [('com a página', pr)] * (not m(E, 'pregos'))
     diz('C7 com o caderno vazio, comando nenhum diz nome de fora', not ruim and not falta, (ruim[:5], falta) if ruim or falta else f'{n} comandos')
 
 
@@ -220,8 +224,8 @@ def c8():
     for cid_, quer in ((False, True), (True, False)):
         E, pid = mundo(); la(E, 'altafonte'); d = E['relogio']['dia']; poe(E, 'detido', dict(r=ORV, onde='altafonte', ate=d, desde=d - 28, por='x', g=3)); poe(E, 'procurado', {ORV: dict(g=3, por='x', desde=1)})
         if cid_: poe(E, 'cidadania', {ORV: dict(desde=1, dever=d + 90)})
-        VI._solta(E, pid, 'a pena acabou'); foi = bool((m(E, 'expulso') or {}).get(ORV)); la(E, VI.borda(E, ORV)); rec = str(G.primeiro('viagem.recusa', E, pid, R.ponte(ORV), 'portela') or ''); ruim += [('a pena maior', cid_, foi, rec)] * (foi != quer or ('expulsou' in rec) != quer)
-    ag(E, E['relogio']['dia'] + TV.EXPULSO_DIAS); ruim += [('um ano depois', 1)] * ('expulsou' in str(G.primeiro('viagem.recusa', E, pid, R.ponte(ORV), 'portela')))
+        VI._solta(E, pid, 'a pena acabou'); foi = bool((m(E, 'expulso') or {}).get(ORV)); la(E, VI.borda(E, ORV)); rec = str(G.primeiro('viagem.recusa', E, pid, R.ponte(ORV), 'portela') or ''); ruim += [('a pena maior', cid_, foi, rec)] * (foi != quer or ('expulso ' in rec) != quer)
+    ag(E, E['relogio']['dia'] + TV.EXPULSO_DIAS); ruim += [('um ano depois', 1)] * ('expulso ' in str(G.primeiro('viagem.recusa', E, pid, R.ponte(ORV), 'portela')))
     # a maré do nome
     E, pid = mundo(); d = next(28 * n + 1 for n in range(1, 60) if L.da_vez(E, n) == 'nome'); foi = 0; N = 0
     for n in [n for n in range(1, 400) if L.da_vez(E, n) == 'nome'][:60]:
@@ -243,6 +247,16 @@ def c9():
             rs = random.Random(z); pe = X['peso'] + ME._empurra(E, X, rs); pe = max(-TME.ABRE['peso'], min(TME.ABRE['peso'], pe)); v += rs.randint(1, 10) + rs.randint(1, 10) + pe >= TME.ABRE['contra']
         erro.append(round(100 * (v / 600 - ch), 1)); t = ME.lance_tela(E, pid, X); ruim += [('o lance', t[:200])] * ('Cai no' in t or 'Acontece no Dia' not in t or not re.search(r'hoje, (\d+ em 100|a chance é \?)', t))
     E['gente'][pid]['marca']['caderno'] = {}; t = ME._chance_diz(E, pid, X); ruim += [('sem saber, "?"', t)] * ('?' not in t); x = ' '.join(ME.retomar(E)); ruim += [('retomar', x)] * (' cai no' in x)
+    # as Marés com artigo, e a categoria no gênero da peça
+    E, pid = mundo(); d = E['relogio']['dia']; la(E, 'foz_da_penha'); T_ = []; ap = estado.aplica; estado.aplica = lambda E_, tipo, ef, **k: (T_.append(str(k.get('texto'))), ap(E_, tipo, ef, **k))[1]
+    try:
+        poe(E, 'procurado', {MAR: dict(g=2, por='x', desde=d)}); poe(E, 'expulso', {MAR: d - 2}); poe(E, 'acusado', {MAR: dict(g=1, por='x', ate=d + 3)}); poe(E, 'cidadania', {MAR: dict(desde=1, deve=d + 4, faltas=1)}); poe(E, 'escolhe', dict(entre=[MAR, ORV], ate=d + 7)); poe(E, 'retido', {MAR: dict(itens=['i1'])})
+        T_ += [*R.mesa(E), *R.voce(E), *R.retomar(E), *VI.mesa(E), *R._fala(E, pid, next(k for k, g in E['gente'].items() if g['estado'] == 'vivo' and g['lugar'] == 'foz_da_penha' and k != pid), 'pequeno', 'manso').__repr__().split('|'), *[str(cmd(E, *a)) for a in (['ver'], ['ver', 'Marés'], ['no'], ['jura'], ['jura', 'mares'], ['jura', 'mares', 'prata'], ['jura', 'mares', 'limpa'], ['solta'], ['passa'], ['leis'], ['audiencia'])]]
+        poe(E, 'detido', dict(r=MAR, onde='foz_da_penha', ate=d, desde=d - 28, por='x', g=3)); [poe(E, k, None) for k in ('cidadania', 'escolhe', 'retido')]; ag(E, d + 4); q(VI._papeis, E, pid); ag(E, d + 40); q(VI._papeis, E, pid); T_ += [nota(E), str(q(VI._entra, E, pid, 'foz_da_penha', MAR)), str(q(VI._sai, E, pid, MAR))]
+        E, pid = mundo(5, False); k = next(iter(E['mundo']['noticias'])); estado.aplica(E, 'mestre', [['mundo', 'oculto', 'reinos/versao', 'poe', {k: dict(abre=(MAR, 'cara'))}]], texto='x'); E['mundo']['noticias'][k].setdefault('chegou', {})[E['gente'][pid]['lugar']] = 1; E['gente'][pid]['marca']['caderno'] = {}; R._paginas(E)
+    finally: estado.aplica = ap
+    ruim += [('As Sete Marés', x) for y in T_ for x in re.findall(r'.{0,20}\b(?:em|Em|de|De|a) As .{8}|As Sete Marés (?:o|já|está|paga|não) .{8}', y)][:4] + [('não se disse', w) for w in ('nas Sete Marés', 'das Sete Marés', 'às Sete Marés', 'ouve falar das Sete') if not any(w in y for y in T_)]
+    x = [L._forma_diz(dict(forma=L._forma(f), cat=2), True) for f in ('espada', 'machado', 'escudo', 'placa')]; ruim += [('a categoria', x)] * (x != ['uma espada Rara', 'um machado Raro', 'um escudo Raro', 'uma armadura de placa Rara'])
     diz('C9 as palavras: a preposição, os nomes, os dias da pena e a chance', not ruim and max(map(abs, erro)) <= 6, ruim[:4] or f'erro da chance do lance, em pontos: {erro}')
 
 
@@ -262,7 +276,7 @@ def c10():
 
 def _saldo(E):
     """o que ele tem: a bolsa, as peças a preço de loja, menos o que ainda deve (no cordão e na palavra)"""
-    pid = estado.eu(E); return E['gente'][pid]['moedas'] + sum(math.floor(mercado.valor(x) * .4) for x in E['itens']['itens'].values() if x.get('dono') == pid) - L.deve(E, pid) - ((m(E, 'palavra') or {}).get('valor') or 0)
+    pid = estado.eu(E); return E['gente'][pid]['moedas'] + sum(math.floor(mercado.valor(x) * .4) for x in E['itens']['itens'].values() if x.get('dono') == pid) - L.deve(E, pid)
 def c11():
     ruim = []; tab = []; E0, pid = mundo(); la(E0, 'dois_fiadores'); poe(E0, 'oficina_propria', 'dois_fiadores'); E0['mundo']['fora'][QUI]['cofre'] = 2500; pc = [peca(E0, 'arma', 2) for _ in range(2)]; ob = [peca(E0, 'arma', c_) for c_ in (1, 1, 3)]
     def anda(E, n, para=lambda: False):
@@ -397,9 +411,99 @@ def c16():
     diz('C16 a pena se diz aviso, cartaz e prêmio, nunca "grau"', not ruim and not falta, (ruim[:5], falta) if ruim or falta else f'{len(T_)} textos')
 
 
+def _no(valor=600, penhor='palavra', d=1, **k): return dict(dict(de='trigal', valor=valor, juro=.1, desde=d, vence=d + 84, penhor=penhor, tipo='letra'), **k)
+def _anos(E, n):
+    """n dias do cordão e dos papéis dele, e mais nada"""
+    pid = estado.eu(E)
+    for _ in range(n): ag(E, E['relogio']['dia'] + 1); L._nos_virada(E, pid); VI._papeis(E, pid)
+def c17():
+    ruim = []; E, pid = mundo(); la(E, 'dois_fiadores'); cmd(E, 'no', 'pede', 600, 'penhor=palavra', 'assina'); cmd(E, 'no', 'pede', 100, 'penhor=braco', 'assina'); b = E['gente'][pid]['moedas']; la(E, L._capital(E)); c = Conta(E); _anos(E, 4 * 364)
+    g = lambda E: VI.grau(E, pid, QUI); ruim += [('quatro anos', m(E, 'procurado'))] * (g(E) != 2); t = '\n'.join(R.voce(E)); ruim += [('a tela', t)] * ('nem o tempo nem o serviço' not in t or 'não o protege' not in t)
+    la(E, 'fiado'); k = next(k for k, x in E['gente'].items() if x['estado'] == 'vivo' and x['lugar'] == 'fiado' and k != pid); E['gente'][k]['papel'] = 'capitão'; x = cmd(E, 'jura', 'quitania', 'limpa'); ruim += [('limpou-se devendo', x)] * ('SAIU' not in x or g(E) != 2)
+    poe(E, 'procurado', None); la(E, L._capital(E)); _anos(E, 28); ruim += [('o cartaz não voltou', m(E, 'procurado'))] * (g(E) != 2)
+    # quem aparece, todo mês, não é procurado: a trabalhar, ou a pagar o juro
+    for como in ('trabalha', 'paga'):
+        E1, _ = mundo(); poe(E1, 'nos', dict(n1=_no(300, 'braco', E1['relogio']['dia'], braco=True, calote=True, fez=E1['relogio']['dia']))); la(E1, 'fiado')
+        for _ in range(4): _anos(E1, 26); la(E1, 'fiado'); x = cmd(E1, 'no', como, 'n1', 1 if como == 'trabalha' else 45); ruim += [(como, x)] * ('SAIU' in x)
+        a = g(E1); _anos(E1, 28); ruim += [(como, a, g(E1))] * ((a, g(E1)) != (0, 2))
+    estado.aplica(E, 'mestre', [['pessoa', pid, 'moedas', 'soma', 20000]], texto='x'); la(E, 'fiado'); c = Conta(E)
+    for i in list(m(E, 'nos')): cmd(E, 'no', 'paga', i)
+    x = [cmd(E, 'jura', 'quitania', 'limpa') for _ in range(5)]; ruim += [('pagou, e não se limpa', x)] * (g(E) != 1 or m(E, 'nos') is not None)
+    # o que se executou não protege, não faz cidadão, e não é "quite"; o que ainda corre, sim
+    for nos, pal, quer, cid_ in ((dict(n1=_no(2000, 'braco', braco=True, calote=True, fez=1)), None, 'leve', 0), (dict(n1=_no(2000, None, calote=True)), None, 'leve', 0), (None, dict(casa='trigal', ate=99, valor=984), 'leve', 0), (dict(n1=_no(2000, 'braco')), None, 'patrimônio', 1), (None, None, 'quite', 0)):
+        E1, _ = mundo(); la(E1, 'fiado'); poe(E1, 'nos', nos); poe(E1, 'palavra', pal); est = next(k for k, l in E1['lugares'].items() if l.get('tipo') == 'estrada'); passa = mais = 0
+        for f in range(120): e = L._bando_olha(dict(tipo='bando', n=3), E1, pid, dict(estrada=est, para='fiado', feitos=f)); passa += e is False; mais += isinstance(e, dict)
+        t = cmd(E1, 'no') + ' '.join(R.voce(E1)); ruim += [('a faixa', quer, L.faixa(E1, pid), passa, mais, VI._pode_jurar(E1, pid, QUI)[0], t[:160])] * (L.faixa(E1, pid)[1] != quer or bool(passa) != bool(cid_) or bool(mais) != (quer == 'quite') or (VI._pode_jurar(E1, pid, QUI)[0] == '') != bool(cid_) or (pal is not None) != ('leve, 984 de prata, com a palavra empenhada' in t) or 'quite' in t.split('Quando é ruim')[0] and quer != 'quite' or bool(nos or pal) and not L.nos_de(E1, pid)['valor'])
+    # a letra não honrada fecha o nó, por um ano
+    E, pid = mundo(); la(E, 'dois_fiadores'); cmd(E, 'letra', 'escreve', 'espada', 'Rara', 'assina'); i = L.letras(E, pid)[0][0]; x = ' '.join(L._calote_letra(E, pid, i)); a = cmd(E, 'no', 'pede', 500, 'penhor=palavra', 'assina'); ag(E, E['relogio']['dia'] + 365); b = cmd(E, 'no', 'pede', 100, 'penhor=palavra', 'assina'); z = cmd(E, 'letra', 'escreve', 'espada', 'Incomum'); ruim += [('a letra fecha o nó', x, a, b[:90], z)] * (not ('por um ano' in x and 'SAIU' in a and 'livro' in a and 'Assinado' in b and 'SAIU' in z))
+    diz('C17 o calote não prescreve, não protege, e fecha as duas mesas', not ruim and not c.ruim, (ruim + c.ruim)[:4])
+
+
+def c18():
+    ruim = []; E, pid = mundo(); d = 700; ag(E, d); la(E, L._capital(E)); estado.aplica(E, 'reino', R.aprende(E, pid, QUI, 'nos'), texto='x'); velha = lambda t: [int(x) for x in re.findall(r'Dia (\d+)', t) if int(x) < d]
+    casos = dict(corre=(_no(d=d - 10), f'Dia {d + 74}'), vencido=(_no(d=d - 90), f'executa-se no Dia {d - 6 + 29}'), braco=(_no(d=5, braco=True, calote=True, fez=d - 5), f'procurado no Dia {d + 23}'), braco_velho=(_no(d=5, braco=True, calote=True, fez=d - 61), f'procurado no Dia {d + 23}'), oficina=(_no(d=5, casa=True, calote=True), 'a oficina paga 15'), resto=(_no(d=d - 5, penhor=None, calote=True, vence=d + 23), f'Dia {d + 23}'))
+    for k, (n, quer) in casos.items():
+        E1 = clona(E); poe(E1, 'nos', dict(n1=n)); M_, r, c_ = ' '.join(R.mesa(E1)), ' '.join(R.retomar(E1)), cmd(E1, 'no').split('`no pede')[0]
+        for onde, t in (('mesa', M_), ('retomar', r), ('no', c_)): ruim += [(k, onde, t[:300])] * (bool(velha(t)) or quer not in t)
+        dia_ = re.search(r'(executa-se|procurado) no Dia (\d+)', r)
+        if dia_:                                            # e no dia dito acontece
+            nn = lambda: (m(E1, 'palavra'), L._procurado(E1, pid)); a = nn(); _anos(E1, int(dia_[2]) - 1 - d); b = nn(); _anos(E1, 1); ruim += [(k, 'o dia dito', a, b, nn())] * (a != b or nn() == b)
+    E1 = clona(E); poe(E1, 'nos', dict(n1=_no(d=5, braco=True, calote=True, fez=9))); poe(E1, 'procurado', {QUI: dict(g=2, por='calote', desde=9)}); t = ' '.join(R.mesa(E1) + R.retomar(E1)); ruim += [('procurado', t)] * (bool(velha(t)) or 'e é procurado' not in t)
+    la(E1, 'foz_da_penha'); poe(E1, 'procurado', None); poe(E1, 'nos', dict(n1=_no(d=5))); poe(E1, 'palavra', dict(casa='trigal', ate=d - 9, valor=80)); t = ' '.join(R.mesa(E1) + R.retomar(E1)); ruim += [('no mar', t)] * (bool(velha(t)) or 'sair das Marés' not in t or 'espera do lado de cá' not in t)
+    for ha in (2, 7, 30, 300): E1 = clona(E); la(E1, 'altafonte'); poe(E1, 'expulso', {ORV: d - ha}); t = ' '.join(VI.mesa(E1)); ruim += [('expulso', ha, t)] * (bool(velha(t)) or ('já devia ter saído' in t) != (ha > 7) or 'xpulso de Orvália' not in t)
+    # a linha sozinha que não cabe
+    E1 = clona(E); poe(E1, 'nos', dict(n1=_no(d=d - 10), n2=_no(d=d - 20))); poe(E1, 'palavra', dict(casa='trigal', ate=d + 9, valor=80)); poe(E1, 'pregos', dict(rua={}, tenho={}, chama=dict(n=3, ate=d + 9, de='x'), falso=False)); poe(E1, 'claros', [[8, d - 1]]); poe(E1, 'furadas', 12)
+    estado.aplica(E1, 'mestre', [['mundo', 'oculto', f'letra/l{i}', 'poe', dict(de=pid, forma=L._forma('placa'), cat=2, q=60, tabela=1080, dia=1, volta=d, ate=d + 9 + i, fase='volta', tipo='soldado')] for i in (1, 2, 3)], texto='x'); M_ = R.mesa(E1); t = '\n'.join(M_); toda = L.mesa(E1)[0]; fora = re.search(r'\(\+(\d+): `reinos.py ver`\)$', t)
+    ruim += [('a linha comprida', len(toda.encode()), M_)] * (not (len(toda.encode()) > R.MESA_MAX >= len(t.encode()) and t.startswith('Deve 1280 a leste (Dia ') and fora and t.split(' (+')[0].count('. ') + 1 + int(fora[1]) == toda.count('. ') + 1 and toda in cmd(E1, 'ver')))
+    mt = R._mesa_toda; R._mesa_toda = lambda E: ['x' * 300, 'y' * 300]
+    try: t = R.mesa(E1); ruim += [('nem uma parte', t)] * (t != ['Prazos de fora (+2: `reinos.py ver`)'])
+    finally: R._mesa_toda = mt
+    diz('C18 nenhuma data vencida na tela, e a mesa nunca se cala', not ruim, ruim[:4])
+
+
+def c19():
+    ruim = []; E0, pid = mundo(); la(E0, 'dois_fiadores'); poe(E0, 'oficina_propria', 'dois_fiadores'); E0['mundo']['fora'][QUI]['cofre'] = 2500; cmd(E0, 'no', 'pede', 600, 'penhor=palavra', 'assina'); cmd(E0, 'no', 'pede', 400, 'penhor=oficina', 'assina'); ganhos = []; serviu = 0; E1 = clona(E0); i_ = peca(E1, 'arma', 0); vale = mercado.valor(E1['itens']['itens'][i_])
+    for s in range(12):
+        E = clona(E0); E['relogio']['semente'] = s; b = E['gente'][pid]['moedas'] - 1000
+        for _ in range(84):
+            ag(E, E['relogio']['dia'] + 1); q(L._nos_virada, E, pid)
+            for i, n in list((m(E, 'nos') or {}).items()):
+                if n.get('serve'): i_ = peca(E, 'arma', 0); a = L.deve(E, pid); x = cmd(E, 'no', 'serve', i, i_); serviu += 1; ruim += [('abate', a - L.deve(E, pid), x[:120])] * (not 0 < a - L.deve(E, pid) <= vale)
+        for i in list(m(E, 'nos') or {}): cmd(E, 'no', 'paga', i)
+        ganhos.append(E['gente'][pid]['moedas'] - b)
+    media = sum(ganhos) / len(ganhos); ruim += [('dever muito rende', media, ganhos)] * (media >= 0 or serviu < 12)
+    # o mês que se paga sempre, uma vez
+    for quando, partes, quer in ((1, 1, 660), (27, 1, 660), (27, 2, 660), (28, 1, 660), (56, 1, 720)):
+        E = clona(E0); poe(E, 'nos', None); s_ = estado.sorte; estado.sorte = lambda E_, k: type('D', (random.Random,), dict(random=lambda s: .99))(1) if k.startswith('reinos|chama|') else s_(E_, k)
+        try:
+            d0 = E['relogio']['dia']; poe(E, 'nos', dict(n1=_no(600, 'marca', d0))); b = E['gente'][pid]['moedas']
+            for _ in range(quando): ag(E, E['relogio']['dia'] + 1); q(L._nos_virada, E, pid)
+            if partes == 2: cmd(E, 'no', 'paga', 'n1', 100); [(ag(E, E['relogio']['dia'] + 1), q(L._nos_virada, E, pid)) for _ in range(3)]
+            cmd(E, 'no', 'paga', 'n1')
+        finally: estado.sorte = s_
+        ruim += [('o mês', quando, partes, b - E['gente'][pid]['moedas'])] * (b - E['gente'][pid]['moedas'] != quer or bool(m(E, 'nos')))
+    # executado com serviço aberto: o pedido acaba ali
+    for ph in ('braco', 'oficina'):
+        E = clona(E0); d = 200; ag(E, d); poe(E, 'nos', dict(n1=_no(100, ph, d - 113, serve=d + 5, negou=1))); F = []
+        for _ in range(40): F += L._nos_virada(E, pid); ag(E, E['relogio']['dia'] + 1)
+        n = m(E, 'nos')['n1']; t = ' '.join(F); ruim += [('o serviço depois', ph, n, t)] * (t.count('executa o nó') != 1 or 'serviço não veio' in t or 'pede uma obra' in t or bool(n.get('serve')) or n['valor'] > 100)
+    diz('C19 dever muito não rende, o primeiro mês se paga, e o executado não serve', not ruim, ruim[:4] or f'84 dias a dever 1000, servindo {serviu} vezes em {len(ganhos)}: {media:.0f} de prata em média')
+
+
+def c20():
+    ruim = []; saiu = []; E0, pid = mundo(); la(E0, 'dois_fiadores'); ag(E0, 365); poe(E0, 'nos', dict(n1=_no(100, 'marca', 300), n2=_no(300, 'braco', 300)))
+    for s in range(600):
+        E0['relogio']['semente'] = s; poe(E0, 'nos', dict(n1=_no(100, 'marca', 300), n2=_no(300, 'braco', 300))); t = ' '.join(L._queima(E0, pid)); foi = 'n2' not in m(E0, 'nos'); saiu += [s] * foi; ruim += [(s, t, m(E0, 'nos'))] * (('Queima' not in t) or foi != ('é o dele' in t and 'não é' not in t) or 'n1' not in m(E0, 'nos'))
+    vezes = len(saiu); E0['relogio']['semente'] = saiu[0]
+    for lid, dia_, tem in (('dois_fiadores', 366, 1), (L._capital(E0), 365, 1), ('fiado', 365, 1), ('dois_fiadores', 365, 0)):
+        E = clona(E0); la(E, lid); ag(E, dia_); poe(E, 'nos', dict(n2=_no(300, 'braco', 300)) if tem else None); t = L._queima(E, pid); ruim += [(lid, dia_, tem, t)] * bool(t)
+    E = clona(E0); poe(E, 'nos', dict(n2=_no(300, 'braco', 360))); la(E, 'dois_fiadores'); c = Conta(E); L.virada(E); c('a queima'); ruim += c.ruim + [('na virada', m(E, 'nos'), nota(E))] * (bool(m(E, 'nos')) or 'A Queima' not in nota(E))
+    diz('C20 a Queima tira a maior dívida, 1 em 30, só no dia e na cidade', not ruim and 10 <= vezes <= 32, ruim[:3] or f'{vezes} em 600')
+
+
 if __name__ == '__main__':
     pede = [x.upper() for x in _A]; pede = ['C7', 'C11'] if pede == ['LONGAS'] else [] if pede == ['TUDO'] else pede; t = time.time()
-    for n, f in (('C1', c1), ('C2', c2), ('C3', c3), ('C4', c4), ('C5', c5), ('C6', c6), ('C7', c7), ('C8', c8), ('C9', c9), ('C10', c10), ('C11', c11), ('C12', c12), ('C13', c13), ('C14', c14), ('C15', c15), ('C16', c16)):
+    for n, f in (('C1', c1), ('C2', c2), ('C3', c3), ('C4', c4), ('C5', c5), ('C6', c6), ('C7', c7), ('C8', c8), ('C9', c9), ('C10', c10), ('C11', c11), ('C12', c12), ('C13', c13), ('C14', c14), ('C15', c15), ('C16', c16), ('C17', c17), ('C18', c18), ('C19', c19), ('C20', c20)):
         if pede and n not in pede: continue
         t1 = time.process_time()
         try: f()

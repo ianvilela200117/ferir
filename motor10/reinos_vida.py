@@ -54,6 +54,7 @@ def borda(E, r):
 def natural(E, pid, r):
     n = _m(E, pid, 'de_reino') or R.HOJE; return n == r and not ((_m(E, pid, 'cidadania') or {}).get(r) or {}).get('perdeu')
 def cidadao(E, pid, r): c = (_m(E, pid, 'cidadania') or {}).get(r); return natural(E, pid, r) or bool(c and not c.get('perdeu'))
+def _preso_ao_no(E, pid, r): f = getattr(R.parte('leis'), 'executado', None); return bool(r == 'r_quitania' and f and f(E, pid))      # quem ainda deve do que se executou: o nome não se limpa, nem com o ano, nem com serviço
 def grau(E, pid, r): return ((_m(E, pid, 'procurado') or {}).get(r) or {}).get('g', 0)
 def escondeu(E, pid, r, k): return k in (((_m(E, pid, 'passou') or {}).get(r) or {}).get('itens') or [])
 def acolhe(E, pid, r):
@@ -115,17 +116,17 @@ def _expulso_anda(E, pid):
     d = _dia(E); f = getattr(R.parte('leis'), 'porta_fechada', None)
     for r, e in list((_m(E, pid, 'expulso') or {}).items()):
         n = d - e - V.EXPULSO_SAI - 1
-        if d - e >= V.EXPULSO_DIAS: estado.aplica(E, 'reino', [_com(E, pid, 'expulso', r, None)], quem=[pid], texto=f"um ano depois, {R.nome(E, r)} já não expulsa {_nome(E, pid)}")
+        if d - e >= V.EXPULSO_DIAS: estado.aplica(E, 'reino', [_com(E, pid, 'expulso', r, None)], quem=[pid], texto=f"um ano depois, {_nome(E, pid)} já pode voltar {R.nome_a(E, r)}")
         elif n >= 0 and n % V.EXPULSO_CADA == 0 and R.de(E, pid) == r and not _detido(E, pid) and grau(E, pid, r) < 1 and not (r == 'r_grundar' and f and f(E)):
-            estado.aplica(E, 'reino', procura(E, pid, r, 1, 'expulso'), quem=[pid], texto=f"{_nome(E, pid)} foi expulso de {R.nome(E, r)}, e ficou: o nome entra na lista")
-            if E['gente'][pid].get('jogador'): _nota(E, f"Expulso de {R.nome(E, r)}, e ainda lá: o nome dele entrou na lista, com {R.pena(1)}.")
+            estado.aplica(E, 'reino', procura(E, pid, r, 1, 'expulso'), quem=[pid], texto=f"{_nome(E, pid)} foi expulso {R.nome_de(E, r)}, e ficou: o nome entra na lista")
+            if E['gente'][pid].get('jogador'): _nota(E, f"Expulso {R.nome_de(E, r)}, e ainda lá: o nome dele entrou na lista, com {R.pena(1)}.")
 
 
 def _solta(E, pid, como):
     import estado
     x = _detido(E, pid); ef = [_poe(pid, 'detido', None)] + _fecha_corda(E, x); pr = (_m(E, pid, 'procurado') or {}).get(x['r'])
     if pr: ef.append(_com(E, pid, 'procurado', x['r'], None))      # quem cumpriu a pena está limpo naquele reino
-    if x['g'] >= 3 and x['r'] in R.IDS and not cidadao(E, pid, x['r']): ef += expulsa(E, pid, x['r']); como += f", e {R.nome(E, x['r'])} o expulsa por um ano: tem {V.EXPULSO_SAI} dias para sair"      # o forasteiro que cumpre a pena maior sai limpo, e não volta tão cedo
+    if x['g'] >= 3 and x['r'] in R.IDS and not cidadao(E, pid, x['r']): ef += expulsa(E, pid, x['r']); como += f", e é expulso {R.nome_de(E, x['r'])} por um ano: tem {V.EXPULSO_SAI} dias para sair"      # o forasteiro que cumpre a pena maior sai limpo, e não volta tão cedo
     estado.aplica(E, 'reino', ef, onde=E['gente'][pid]['lugar'], quem=[pid], texto=f"{_nome(E, pid)} sai solto {estado.de(E, x['onde'])}: {como}"); __import__('caixa').quita(E)
 
 
@@ -156,7 +157,7 @@ def _pode_jurar(E, pid, r):
         if g < C['tom']: return f"pede tom {C['tom']}, e o seu é {g} (`reinos.py tom FEITIÇO`)", None
         return ('', q) if q else ('pede alguém de tom 3 que responda por ele: ' + (f"aqui há {', '.join(_nome(E, k) for k in T)}, e a opinião tem de ser {C['opiniao']} ou mais" if T else 'aqui não há ninguém'), None)
     if r == 'r_quitania':
-        n = deve(E, pid); return ('', None) if n >= C['deve'] else (f"cidadão é quem deve {C['deve']} ou mais: ele deve {n}", None)
+        n = getattr(R.parte('leis'), 'firme', deve)(E, pid); return ('', None) if n >= C['deve'] else (f"cidadão é quem deve {C['deve']} ou mais, sem contar o que já se executou: ele deve {n}", None)
     if r == 'r_grundar': return ('', None) if _nome_na_pedra(E, pid) else ('pede o nome na pedra: uma peça que aguente o Toque', None)
     if r == 'r_mares':
         n = _m(E, pid, 'noites_mar', 0); return ('', None) if n >= C['noites'] else (f"é da água quem dormiu {C['noites']} noites nas Marés e puxou corda: ele dormiu {n}", None)
@@ -179,7 +180,7 @@ def jura(E, pid, a):
     if not r and len(a) > 1: r = R.rid(' '.join(a[:-1])); o_que = a[-1].lower()
     if not r or not R.ouvido(E, pid, r): sys.exit(f"\"{' '.join(a)}\"? Esse nome ele ainda não ouviu. Uso: jura REINO [prata|muro|limpa|contesta|ITEM]. Nada mudou.")
     nm = R.nome(E, r); cid = (_m(E, pid, 'cidadania') or {}).get(r) or {}
-    if R.reino_de(E, lid) != r: sys.exit(f"isso se faz em {nm}, e {p['nome']} está {estado.em(E, lid)}. Nada mudou.")
+    if R.reino_de(E, lid) != r: sys.exit(f"isso se faz {R.nome_em(E, r)}, e {p['nome']} está {estado.em(E, lid)}. Nada mudou.")
     if o_que == 'limpa': return _limpa(E, pid, r, lid)
     if o_que == 'contesta': return _contesta(E, pid, r, lid)
     if o_que == 'muro' and not cidadao(E, pid, r) and r == R.HOJE:
@@ -190,8 +191,8 @@ def jura(E, pid, a):
     if _m(E, pid, 'escolhe') and r in _m(E, pid, 'escolhe')['entre']:
         out = next(x for x in _m(E, pid, 'escolhe')['entre'] if x != r)
         estado.aplica(E, 'reino', [_perde_cid(E, pid, out), _poe(pid, 'escolhe', None)], onde=lid, quem=[pid], texto=f"{p['nome']} escolhe {nm} diante de todos")
-        return f"{p['nome']} escolheu: é de {nm}, e deixa de ser de {R.nome(E, out)}."
-    if cidadao(E, pid, r): return f"{p['nome']} já é de {nm}." + (f" O próximo dever: Dia {cid['deve']}." if cid.get('deve') else ' (nasceu aqui: nada se jura)')
+        return f"{p['nome']} escolheu: é {R.nome_de(E, r)}, e deixa de ser {R.nome_de(E, out)}."
+    if cidadao(E, pid, r): return f"{p['nome']} já é {R.nome_de(E, r)}." + (f" O próximo dever: Dia {cid['deve']}." if cid.get('deve') else ' (nasceu aqui: nada se jura)')
     falta, q = _pode_jurar(E, pid, r)
     if falta: sys.exit(f"{nm}: {falta}. Nada mudou.")
     if r == 'r_mares':
@@ -199,8 +200,8 @@ def jura(E, pid, a):
         if (E['turno'].get('dados') is not None) and ato.passa(E, pid, 1, 'trabalhar', esforco='pesado', texto=f"{p['nome']} puxa corda no cais")[0] < 1: return 'Não chegou a puxar a corda: o corpo parou antes.'
     como = {'r_orvalia': f"{_nome(E, q)} respondeu por ele" if q else 'tom', 'r_quitania': 'deve, logo é', 'r_grundar': 'o nome na pedra', 'r_mares': 'dormiu 28 noites e puxou corda'}.get(r, 'três serviços')
     ef = [_com(E, pid, 'cidadania', r, dict(desde=d, como=como, deve=None if r in ('r_grundar', 'r_mares', R.HOJE) else d + C['cada'], faltas=0))] + (gente.lembra(E, q, pid, 'jurou, e eu respondi por ele', 1) if q else [])
-    estado.aplica(E, 'reino', ef, onde=lid, quem=[pid] + ([q] if q else []), texto=f"{p['nome']} jura: é de {nm} ({como})")
-    return f"{p['nome']} é de {nm}: {como}. Não paga ponte, é julgado antes de punido, e o que é Taxado sai a preço de casa." + (f" O que cobra: até o Dia {d + C['cada']}, e a cada {C['cada']} dias, uma peça Incomum ou melhor, 3 dias de muro ou {C['prata']} de prata; dois deveres faltados, e deixa de ser." if r not in ('r_grundar', 'r_mares', R.HOJE) else '')
+    estado.aplica(E, 'reino', ef, onde=lid, quem=[pid] + ([q] if q else []), texto=f"{p['nome']} jura: é {R.nome_de(E, r)} ({como})")
+    return f"{p['nome']} é {R.nome_de(E, r)}: {como}. Não paga ponte, é julgado antes de punido, e o que é Taxado sai a preço de casa." + (f" O que cobra: até o Dia {d + C['cada']}, e a cada {C['cada']} dias, uma peça Incomum ou melhor, 3 dias de muro ou {C['prata']} de prata; dois deveres faltados, e deixa de ser." if r not in ('r_grundar', 'r_mares', R.HOJE) else '')
 
 
 def _perde_cid(E, pid, r):
@@ -210,8 +211,8 @@ def _perde_cid(E, pid, r):
 
 def _paga_dever(E, pid, r, lid, cid, o_que):
     import estado
-    p = E['gente'][pid]; C = V.CIDADAO; d = _dia(E); nm = R.nome(E, r)
-    if not cid or cid.get('perdeu') or not cid.get('deve'): sys.exit(f"{p['nome']} não tem dever nenhum em {nm}. Nada mudou.")
+    p = E['gente'][pid]; C = V.CIDADAO; d = _dia(E)
+    if not cid or cid.get('perdeu') or not cid.get('deve'): sys.exit(f"{p['nome']} não tem dever nenhum {R.nome_em(E, r)}. Nada mudou.")
     if cid['deve'] - d > C['avisa'] : sys.exit(f"o dever vence no Dia {cid['deve']}: recebe-se dele nos {C['avisa']} dias antes. Nada mudou.")
     novo = dict(cid, deve=cid['deve'] + C['cada'], muro=0); novo.pop('chamado', None)
     if o_que == 'prata':
@@ -228,8 +229,8 @@ def _paga_dever(E, pid, r, lid, cid, o_que):
         if it.get('dono') == pid: R.livre(E, pid, o_que)
         if it.get('dono') != pid or it.get('tipo') not in ('arma', 'armadura', 'escudo', 'foco', 'ferramenta', 'amuleto') or it['cat'] < C['peca'] or it['dur'][0] <= 0: sys.exit(f"o dever pede uma peça sua, inteira, Incomum ou melhor. Nada mudou.")
         q = _manda(E, lid); ef = [['item', o_que, 'dono', 'poe', None], ['item', o_que, 'onde', 'poe', lid]] if not q else [['item', o_que, 'dono', 'poe', q]]; t = it['nome'] + (f", que fica com {_nome(E, q)}" if q else '')
-    estado.aplica(E, 'servico', ef + [_com(E, pid, 'cidadania', r, novo)], onde=lid, quem=[pid], texto=f"{p['nome']} paga o dever de cidadão a {nm}: {t}")
-    return f"Dever pago a {nm}: {t}. O próximo: Dia {novo['deve']}."
+    estado.aplica(E, 'servico', ef + [_com(E, pid, 'cidadania', r, novo)], onde=lid, quem=[pid], texto=f"{p['nome']} paga o dever de cidadão {R.nome_a(E, r)}: {t}")
+    return f"Dever pago {R.nome_a(E, r)}: {t}. O próximo: Dia {novo['deve']}."
 
 
 def _limpa(E, pid, r, lid):
@@ -237,6 +238,7 @@ def _limpa(E, pid, r, lid):
     import estado, gente
     p = E['gente'][pid]; P = V.PROCURADO; x = (_m(E, pid, 'procurado') or {}).get(r) or sys.exit(f"{p['nome']} não é procurado aqui. Nada mudou."); d = _dia(E)
     q = _manda(E, lid) or sys.exit(f"{estado.em(E, lid)} não há capitão nem senhor a quem servir. Nada mudou.")
+    if _preso_ao_no(E, pid, r): sys.exit(f"{_nome(E, q)} aponta o cordão: enquanto {p['nome']} dever do que se executou, serviço nenhum lhe limpa o nome (`reinos.py no`). Nada mudou.")
     if x.get('serviu') and d - x['serviu'] < P['servico']: sys.exit(f"{_nome(E, q)} já aceitou um serviço dele: outro, só do Dia {x['serviu'] + P['servico']} em diante. Nada mudou.")
     n, pq = _bloco_de_muro(E, pid, lid, f"{p['nome']} serve {_nome(E, q)} para limpar o nome"); m = x.get('limpa', 0) + n
     if m < P['blocos']:
@@ -291,14 +293,14 @@ def solta(E, pid, a):
         v = gente.opiniao(E, q, pid)[0]
         if v < D['fiador']: sys.exit(f"{_nome(E, q)} não responde por ele: ainda não o conhece bastante (pede a opinião {D['fiador']}, e é {v}). Nada mudou.")
         estado.aplica(E, 'reino', gente.lembra(E, q, pid, 'respondi por ele, e ele me deve um favor', -1) + [_poe(pid, 'fiador', dict(_m(E, pid, 'fiador') or {}, **{q: dict(ate=_dia(E) + D['favor'], r=x['r'])})), _poe(pid, 'detido', None)], onde=lid, quem=[pid, q], texto=f"{_nome(E, q)} responde por {p['nome']}, que sai solto")
-        return f"{_nome(E, q)} responde por ele: sai solto, e fica devendo um favor. Se errar de novo em {R.nome(E, x['r'])} até o Dia {_dia(E) + D['favor']}, quem paga é {_nome(E, q)}."
+        return f"{_nome(E, q)} responde por ele: sai solto, e fica devendo um favor. Se errar de novo {R.nome_em(E, x['r'])} até o Dia {_dia(E) + D['favor']}, quem paga é {_nome(E, q)}."
     if s not in ('foge', 'foge ja', 'foge já'): sys.exit(f"não entendi. Uso: solta fiador=QUEM · solta foge. Detido {estado.em(E, lid)} até o Dia {x['ate']}. Nada mudou.")
     cd, mais = fuga_conta(E, pid); depois = 3 if x['g'] == 3 else 2
     if s == 'foge': return f"A FUGA: 2d20 + Agilidade + manha ({mais}) contra {cd}. Conseguiu: some dali, procurado, com {R.pena(depois)}. Falhou: mais {D['fuga']['mais']} dias. Para rolar: `reinos.py solta foge ja`."
     r = teste.rola(E, 'a fuga', 'Agilidade', cd, mais=mais, quem=pid)
     if r['passou']:
         estado.aplica(E, 'reino', [_poe(pid, 'detido', None)] + _fecha_corda(E, x) + procura(E, pid, x['r'], depois, x.get('por') or 'fuga'), onde=lid, quem=[pid], texto=f"{p['nome']} foge {estado.de(E, lid)}"); __import__('caixa').quita(E)
-        return teste.diz(E, r) + f"\nFugiu. Em {R.nome(E, x['r'])} é procurado, com {R.pena(grau(E, pid, x['r']))}. É melhor não dormir aqui."
+        return teste.diz(E, r) + f"\nFugiu. {_cap(R.nome_em(E, x['r']))} é procurado, com {R.pena(grau(E, pid, x['r']))}. É melhor não dormir aqui."
     estado.aplica(E, 'reino', [_poe(pid, 'detido', dict(x, ate=x['ate'] + D['fuga']['mais']))], onde=lid, quem=[pid], texto=f"{p['nome']} tenta fugir {estado.de(E, lid)}, e não consegue")
     return teste.diz(E, r) + f"\nPegaram-no no muro: fica até o Dia {x['ate'] + D['fuga']['mais']}."
 
@@ -333,10 +335,10 @@ def _caca(E, pid):
     if rs.random() >= (P['visto'] if visto else P['sorte']): return
     L = _cacadores(E, lid, (pid,))
     if not L: return
-    k = rs.choice(L); n = x.get('premio') or P['premio'][0]; q = E['gente'][k]; nm = R.nome(E, r)
+    k = rs.choice(L); n = x.get('premio') or P['premio'][0]; q = E['gente'][k]
     vem = [['pessoa', k, 'lugar', 'poe', lid]] if q['lugar'] != lid else []
     if not E['gente'][pid].get('jogador'):
-        ganha = rs.random() < q['nivel'] / (q['nivel'] + E['gente'][pid]['nivel']); ef, n = _premio_ef(E, r, n, k); t = f"{q['nome']} foi buscar {_nome(E, pid)}, que {nm} procura, e " + ('trouxe' if ganha else 'voltou sem ninguém')
+        ganha = rs.random() < q['nivel'] / (q['nivel'] + E['gente'][pid]['nivel']); ef, n = _premio_ef(E, r, n, k); t = f"{q['nome']} foi buscar {_nome(E, pid)}, procurado {R.nome_em(E, r)}, e " + ('trouxe' if ganha else 'voltou sem ninguém')
         ef = (ef + [_com(E, pid, 'procurado', r, None)] + prende(E, pid, r, 2, x.get('por') or 'prêmio') if ganha else [_poe(pid, 'cacado', d + P['folga'])])
         estado.aplica(E, 'reino', ef + noticias.nova(E, lid, t, 1, ('rival',), ja=ef), onde=lid, quem=[k, pid], texto=t); return
     casa = [['pessoa', k, 'marca.duelo_casa', 'poe', dict(casa=q['lugar'], volta=d + 16)]] if vem else []; ate = d + 14
@@ -344,8 +346,8 @@ def _caca(E, pid):
     ops, ef = {}, {}; tem = E['gente'][pid]['moedas'] >= n
     ops['a'] = f'paga você os {n} de prata, e ele nunca o viu' + ('' if tem else ' (hoje a bolsa não chega)'); ef['a'] = [['pessoa', pid, 'moedas', 'soma', -n], ['pessoa', k, 'moedas', 'soma', n], _poe(pid, 'cacador', None), _poe(pid, 'cacado', d + P['folga'])]
     ops['b'] = 'duelo, a primeiro sangue: perdeu, vai com ele; venceu, ele vai embora'; ef['b'] = [duelo._marca(pid, dict(com=k, de='ele', lugar=lid, ate=ate, aposta=dict(t='nada')))] if not _m(E, pid, 'duelo_marcado') else []
-    ops['c'] = f"vai com ele: {V.DETIDO['dias'][3]} dias detido, e o nome limpo em {nm}" + (', mas expulso de lá por um ano' if r in R.IDS and not cidadao(E, pid, r) else ''); ef['c'] = [_poe(pid, 'cacador', dict(base[0][4], vai=True))]
-    caixa.nova(E, k, f"a cabeça dele: {nm} paga {n} de prata", d + 7, ops, ef, 'b', motivo=f"nível {q['nivel']}; {duelo.diz_mao(E, k)}", mais=base + vem + casa)
+    ops['c'] = f"vai com ele: {V.DETIDO['dias'][3]} dias detido, e o nome limpo {R.nome_em(E, r)}" + (', mas expulso de lá por um ano' if r in R.IDS and not cidadao(E, pid, r) else ''); ef['c'] = [_poe(pid, 'cacador', dict(base[0][4], vai=True))]
+    caixa.nova(E, k, f"a cabeça dele: {R.nome_em(E, r)} pagam {n} de prata", d + 7, ops, ef, 'b', motivo=f"nível {q['nivel']}; {duelo.diz_mao(E, k)}", mais=base + vem + casa)
 
 
 def _cacador_anda(E, pid):
@@ -361,7 +363,7 @@ def _cacador_anda(E, pid):
     if venceu and not c.get('vai'): ef = [_poe(pid, 'cacador', None), _poe(pid, 'cacado', d + V.PROCURADO['folga'])]; t = f"{_nome(E, k)} volta sem o prêmio de {_nome(E, pid)}"
     elif c.get('vai') or perdeu or not lutou:
         ef, n = _premio_ef(E, r, c['n'], k); ef += [_poe(pid, 'cacador', None), _com(E, pid, 'procurado', r, None)] + prende(E, pid, r, 3, x.get('por') or 'prêmio')
-        t = f"{_nome(E, k)} entrega {_nome(E, pid)} a {R.nome(E, r)}" + (f", e recebe {n} de prata" if n else ''); _nota(E, f"{t}. Detido {estado.em(E, E['gente'][pid]['lugar'])} por {V.DETIDO['dias'][3]} dias.")
+        t = f"{_nome(E, k)} entrega {_nome(E, pid)} {R.nome_a(E, r)}" + (f", e recebe {n} de prata" if n else ''); _nota(E, f"{t}. Detido {estado.em(E, E['gente'][pid]['lugar'])} por {V.DETIDO['dias'][3]} dias.")
     else: ef = [_poe(pid, 'cacador', None), _poe(pid, 'cacado', d + V.PROCURADO['folga'])]; t = f"{_nome(E, k)} e {_nome(E, pid)} mediram-se, e ninguém levou ninguém"
     lid = E['gente'][pid]['lugar']; estado.aplica(E, 'reino', ef + noticias.nova(E, lid, t, 1, ('rival',), ja=ef), onde=lid, quem=[x for x in (pid, k) if _vivo(E, x)], texto=t)
 
@@ -717,7 +719,7 @@ def _entra(E, pid, lid, r):
         ef += R.aprende(E, pid, r, 'ponte')
         ab = (_m(E, pid, 'passagem') or {}).get(r)
         if ab is None:
-            if acolhe(E, pid, r): L.append(f"{R.nome(E, r)} não entrega quem o outro procura: recebem-no sem ponte e sem conta.")
+            if acolhe(E, pid, r): L.append(f"{_cap(R.nome_em(E, r))} não se entrega quem o outro procura: recebem-no sem ponte e sem conta.")
             espera = r == 'r_grundar' and (p.get('maestria') or {}).get('forja', 0) < V.FORJA_PASSA and not cidadao(E, pid, r)
             franco = cidadao(E, pid, r) or acolhe(E, pid, r) or r == 'r_grundar' and not espera; ef.append(_com(E, pid, 'passagem', r, d + (2 if espera else 0 if franco else 1)))
             if franco and _acesa(E, TR.PRIMEIRA[r]): L.append('A estrada para dentro já está aberta para ele.')
@@ -728,7 +730,7 @@ def _entra(E, pid, lid, r):
             ef.append(_poe(pid, 'visto_em', dict(lid=lid, dia=d)))      # Mirela vende o nome no mesmo dia: quem o caça tem 1 em 2 de vir, por 28 dias
         x = _sucata(E, pid) if r == 'r_grundar' else []
         if x: L.append(f"Olham as suas peças: {', '.join(i['nome'] for i in x)} fica no monte de sucata, ou volta para casa (`reinos.py passa mostra` deixa guardado).")
-    if ef: estado.aplica(E, 'reino', ef, onde=lid, quem=[pid], texto=f"{p['nome']} entra em {R.nome(E, r)}" + (f", {E['lugares'][lid]['em']}" if P else ''))
+    if ef: estado.aplica(E, 'reino', ef, onde=lid, quem=[pid], texto=f"{p['nome']} entra {R.nome_em(E, r)}" + (f", {E['lugares'][lid]['em']}" if P else ''))
     return L
 
 
@@ -746,7 +748,7 @@ def _sai(E, pid, r):
             ef.append(_poe(pid, 'nos', nos)); L.append(f"Sem {n} de prata para a saída da Ponte do Fiado: deram-lhe um nó no cordão. Vence no Dia {nos[k]['vence']}, com {round(100 * V.FIADO['juro'])}% de juro.")
     x = (_m(E, pid, 'retido') or {}).get(r)
     if x: e2, t = _devolve(E, pid, x); ef += e2 + [_com(E, pid, 'retido', r, None)]; L.append(t)
-    estado.aplica(E, 'reino', ef, onde=lid, quem=[pid], texto=f"{p['nome']} sai de {R.nome(E, r)}" + (': ' + ' '.join(L) if L else '')); return L
+    estado.aplica(E, 'reino', ef, onde=lid, quem=[pid], texto=f"{p['nome']} sai {R.nome_de(E, r)}" + (': ' + ' '.join(L) if L else '')); return L
 
 
 def _devolve(E, pid, x):
@@ -800,7 +802,7 @@ def _recusa(E, pid, estrada, destino):
     d = _dia(E); lid = E['gente'][pid]['lugar']; r = R.reino_de(E, destino); x = _detido(E, pid)
     if x: return f"{_nome(E, pid)} está detido {estado.em(E, x['onde'])} até o Dia {x['ate']} ({R.nome(E, x['r'])}): não parte. Fala e trabalha ali; sai pela pena, por um fiador (`reinos.py solta fiador=QUEM`) ou fugindo (`reinos.py solta foge`)."
     e = (_m(E, pid, 'expulso') or {}).get(r)
-    if e and r in R.IDS and R.reino_de(E, lid) != r and d - e < V.EXPULSO_DIAS: return f"{R.nome(E, r)} o expulsou no Dia {e}: a ponte não abre para ele até o Dia {e + V.EXPULSO_DIAS}."
+    if e and r in R.IDS and R.reino_de(E, lid) != r and d - e < V.EXPULSO_DIAS: return f"Foi expulso {R.nome_de(E, r)} no Dia {e}: a ponte não abre para ele até o Dia {e + V.EXPULSO_DIAS}."
     if destino != lid and r == R.reino_de(E, lid) and _cartaz(E, pid, lid, r): return f"O cartaz {estado.de(E, lid)} tem a cara dele: às claras não passa (`reinos.py passa esconde` tenta; `reinos.py jura {r[2:]} limpa`: {R.pena_desce(grau(E, pid, r))})."
     if lid in V.PONTES and r in R.IDS and destino != lid and r == E['lugares'][lid]['reino']:
         ab = (_m(E, pid, 'passagem') or {}).get(r)
@@ -859,7 +861,7 @@ def passa(E, pid, a):
         for y in G_:
             if not y['item']: x['carga'][y['k']] = x['carga'].get(y['k'], 0) + y['n']; ef += [['pessoa', pid, 'carga.' + y['k'], 'soma', -y['n']], ['pessoa', c, 'carga.' + y['k'], 'soma', y['n']]]
         estado.aplica(E, 'reino', ef + [_com(E, pid, 'retido', r, x)], onde=lid, quem=[pid, c], texto=f"{p['nome']} mostra a carga: {', '.join(y['nome'] for y in G_)} fica com {_nome(E, c)}")
-        return f"{_nome(E, c)} guarda: {', '.join(y['nome'] for y in G_)}. Volta às suas mãos quando sair de {R.nome(E, r)}."
+        return f"{_nome(E, c)} guarda: {', '.join(y['nome'] for y in G_)}. Volta às suas mãos quando sair {R.nome_de(E, r)}."
     y = dict((_m(E, pid, 'passou') or {}).get(r) or {}); y['itens'] = sorted(set((y.get('itens') or []) + [x['k'] for x in L])); y['corpo'] = y.get('corpo') or corpo
     if s == 'paga':
         if corda: sys.exit(f"{corda[0]['nome']}: disto ninguém finge que não viu, por preço nenhum. Nada mudou.")
@@ -927,14 +929,14 @@ def _papeis(E, pid):
     x = _detido(E, pid)
     if x and d >= x['ate']:
         _solta(E, pid, 'a pena acabou')
-        if eu: _nota(E, f"A pena acabou: {_nome(E, pid)} está solto, e limpo em {R.nome(E, x['r'])}." + (f" Mas expulso de lá: tem até o Dia {y[0]} para sair." if (y := _expulso(E, pid).get(x['r'])) else ''))
+        if eu: _nota(E, f"A pena acabou: {_nome(E, pid)} está solto, e limpo {R.nome_em(E, x['r'])}." + (f" Mas expulso de lá: tem até o Dia {y[0]} para sair." if (y := _expulso(E, pid).get(x['r'])) else ''))
     _expulso_anda(E, pid)
     for r, y in list((_m(E, pid, 'procurado') or {}).items()):
-        if d - y['desde'] >= V.PROCURADO['limpa']: estado.aplica(E, 'reino', perdoa(E, pid, r), quem=[pid], texto=f"um ano limpo: {_nome(E, pid)} é menos procurado em {R.nome(E, r)}")
+        if d - y['desde'] >= V.PROCURADO['limpa'] and not _preso_ao_no(E, pid, r): estado.aplica(E, 'reino', perdoa(E, pid, r), quem=[pid], texto=f"um ano limpo: {_nome(E, pid)} é menos procurado {R.nome_em(E, r)}")
     for r, y in list((_m(E, pid, 'acusado') or {}).items()):
         if d > y['ate']:
-            estado.aplica(E, 'reino', [_com(E, pid, 'acusado', r, None)] + procura(E, pid, r, y['g'], y['por']), quem=[pid], texto=f"{_nome(E, pid)} não contestou a acusação em {R.nome(E, r)}")
-            if eu: _nota(E, f"A acusação em {R.nome(E, r)} ficou sem resposta: procurado, com {R.pena(grau(E, pid, r))}.")
+            estado.aplica(E, 'reino', [_com(E, pid, 'acusado', r, None)] + procura(E, pid, r, y['g'], y['por']), quem=[pid], texto=f"{_nome(E, pid)} não contestou a acusação {R.nome_em(E, r)}")
+            if eu: _nota(E, f"A acusação {R.nome_em(E, r)} ficou sem resposta: procurado, com {R.pena(grau(E, pid, r))}.")
     cs = _m(E, pid, 'cidadania') or {}
     for r, c in list(cs.items()):
         if c.get('perdeu'): continue
@@ -945,7 +947,7 @@ def _papeis(E, pid):
             if d > c['deve']: n.update(faltas=c.get('faltas', 0) + 1, deve=c['deve'] + C['cada'], muro=0)
             if n['faltas'] >= C['faltas']: fim = 'dois deveres faltados'
         if not fim and n == c: continue
-        t = f"{_nome(E, pid)} deixa de ser de {R.nome(E, r)}: {fim}" if fim else f"{R.nome(E, r)} está em guerra, e chama {_nome(E, pid)}: o dever vence no Dia {n['deve']}" if n.get('chamado') and not c.get('chamado') else f"{_nome(E, pid)} faltou ao dever de {R.nome(E, r)}"
+        t = f"{_nome(E, pid)} deixa de ser {R.nome_de(E, r)}: {fim}" if fim else f"Há guerra {R.nome_em(E, r)}, e chamam {_nome(E, pid)}: o dever vence no Dia {n['deve']}" if n.get('chamado') and not c.get('chamado') else f"{_nome(E, pid)} faltou ao dever {R.nome_de(E, r)}"
         estado.aplica(E, 'reino', [_perde_cid(E, pid, r) if fim else _com(E, pid, 'cidadania', r, n)], quem=[pid], texto=t)
         if eu: _nota(E, t + '.')
     _dois_juramentos(E, pid)
@@ -969,7 +971,7 @@ def _dois_juramentos(E, pid):
         ef = [_perde_cid(E, pid, x['entre'][0])]; m = dict(ef[0][4] or {}); y = _perde_cid(E, pid, x['entre'][1])[4] or {}
         m.pop(x['entre'][1], None)
         if (y.get(x['entre'][1]) or {}).get('perdeu'): m[x['entre'][1]] = y[x['entre'][1]]
-        ef = [_poe(pid, 'cidadania', m or None)]; _nota(E, f"Não escolheu: {_nome(E, pid)} não é mais de {R.nome(E, x['entre'][0])} nem de {R.nome(E, x['entre'][1])}.")
+        ef = [_poe(pid, 'cidadania', m or None)]; _nota(E, f"Não escolheu: {_nome(E, pid)} não é mais {R.nome_de(E, x['entre'][0])} nem {R.nome_de(E, x['entre'][1])}.")
     estado.aplica(E, 'reino', ef + [_poe(pid, 'escolhe', None)], quem=[pid], texto=f"{_nome(E, pid)} calou, e os dois reinos o riscaram" if E['gente'][pid].get('jogador') else f"{_nome(E, pid)} fica com {R.nome(E, x['entre'][0])}")
 
 
@@ -1009,16 +1011,16 @@ def voce_de(E, pid):
     import estado
     L = []; x = _detido(E, pid); d = _dia(E)
     if x: L.append(f"DETIDO {estado.em(E, x['onde'])} até o Dia {x['ate']}: não parte; fala e trabalha ali. `reinos.py solta fiador=QUEM` ou `solta foge`.")
-    for r, y in (_m(E, pid, 'procurado') or {}).items(): L.append(f"Procurado em {R.nome(E, r)}, com {R.pena(y['g'])}" + (f" ({y['premio']} de prata)" if y.get('premio') else '') + f": {R.pena_desce(y['g'])} no Dia {y['desde'] + V.PROCURADO['limpa']}, ou com três dias de serviço a um capitão (`reinos.py jura REINO limpa`).")
+    for r, y in (_m(E, pid, 'procurado') or {}).items(): L.append(f"Procurado {R.nome_em(E, r)}, com {R.pena(y['g'])}" + (f" ({y['premio']} de prata)" if y.get('premio') else '') + (': enquanto dever do que se executou, nem o tempo nem o serviço lhe limpam o nome (`reinos.py no`).' if _preso_ao_no(E, pid, r) else f": {R.pena_desce(y['g'])} no Dia {y['desde'] + V.PROCURADO['limpa']}, ou com três dias de serviço a um capitão (`reinos.py jura REINO limpa`)."))
     for r, (s, la) in _expulso(E, pid).items():
-        fim = _m(E, pid, 'expulso')[r] + V.EXPULSO_DIAS; L.append(f"Expulso de {R.nome(E, r)}: " + (f"tem até o Dia {s} para sair; ficando, o nome dele entra na lista" if la and d <= s else 'já devia ter saído' if la else 'nem a ponte nem o barco o levam') + f". A expulsão acaba no Dia {fim}.")
-    for r, y in (_m(E, pid, 'acusado') or {}).items(): L.append(f"Acusado em {R.nome(E, r)}: contesta-se lá até o Dia {y['ate']} (`reinos.py jura {r[2:]} contesta`).")
+        fim = _m(E, pid, 'expulso')[r] + V.EXPULSO_DIAS; L.append(f"Expulso {R.nome_de(E, r)}: " + (f"tem até o Dia {s} para sair; ficando, o nome dele entra na lista" if la and d <= s else 'já devia ter saído' if la else 'nem a ponte nem o barco o levam') + f". A expulsão acaba no Dia {fim}.")
+    for r, y in (_m(E, pid, 'acusado') or {}).items(): L.append(f"Acusado {R.nome_em(E, r)}: contesta-se lá até o Dia {y['ate']} (`reinos.py jura {r[2:]} contesta`).")
     for r, c in (_m(E, pid, 'cidadania') or {}).items():
-        if not c.get('perdeu'): L.append(f"Cidadão de {R.nome(E, r)}" + (f": o dever vence no Dia {c['deve']} (peça Incomum ou melhor, 3 dias de muro ou {V.CIDADAO['prata']} de prata)" if c.get('deve') else '') + (f"; já faltou {c['faltas']}" if c.get('faltas') else '') + '.')
+        if not c.get('perdeu'): L.append(f"Cidadão {R.nome_de(E, r)}" + (f": o dever vence no Dia {c['deve']} (peça Incomum ou melhor, 3 dias de muro ou {V.CIDADAO['prata']} de prata)" if c.get('deve') else '') + (f"; já faltou {c['faltas']}" if c.get('faltas') else '') + '.')
     if (y := _m(E, pid, 'escolhe')): L.append(f"Jurou a dois que se fecharam ({R.nome(E, y['entre'][0])} e {R.nome(E, y['entre'][1])}): escolhe até o Dia {y['ate']}, ou perde os dois.")
     if (s := _m(E, pid, 'senhorio')): L += _terra_diz(E, pid, s)
     elif direitos(E, pid): L.append('Ofereceram-lhe terra: `reinos.py terra`.')
-    for r, y in (_m(E, pid, 'retido') or {}).items(): L.append(f"Guardado na ponte de {R.nome(E, r)}: {estado.tantos(len(y.get('itens') or []) + len(y.get('carga') or {}), 'coisa')}; volta na saída.")
+    for r, y in (_m(E, pid, 'retido') or {}).items(): L.append(f"Guardado na ponte {R.nome_de(E, r)}: {estado.tantos(len(y.get('itens') or []) + len(y.get('carga') or {}), 'coisa')}; volta na saída.")
     return L
 
 
@@ -1031,8 +1033,8 @@ def mesa(E):
     L = []; x = _detido(E, eu); s = _m(E, eu, 'senhorio')
     if x: L.append(f"DETIDO até o Dia {x['ate']}")
     if (y := _m(E, eu, 'escolhe')): L.append(f"dois juramentos: escolher até o Dia {y['ate']}")
-    L += [f"expulso de {R.nome(E, r)}: sair até o Dia {k}" for r, (k, la) in _expulso(E, eu).items() if la]
-    L += [f"dever a {R.nome(E, r)}: Dia {c['deve']}" for r, c in (_m(E, eu, 'cidadania') or {}).items() if c.get('deve') and not c.get('perdeu') and c['deve'] - d <= V.CIDADAO['avisa']]
+    L += [f"expulso {R.nome_de(E, r)}: " + (f'sair até o Dia {k}' if d <= k else 'já devia ter saído') for r, (k, la) in _expulso(E, eu).items() if la]
+    L += [f"dever {R.nome_a(E, r)}: Dia {c['deve']}" for r, c in (_m(E, eu, 'cidadania') or {}).items() if c.get('deve') and not c.get('perdeu') and c['deve'] - d <= V.CIDADAO['avisa']]
     if s and s['deve'] - d <= V.SENHOR['avisa']: L.append(f"a terra pede um homem armado: Dia {s['deve']}")
     L += [f"procurado com {R.pena(c['g'])} ({R.nome(E, r)})" for r, c in (_m(E, eu, 'procurado') or {}).items() if c['g'] >= 2]
     if not L: return []
@@ -1068,7 +1070,7 @@ def ver(E, pid, r):
 def _fala_procurado(E, pid, ouvinte, degrau, jeito):
     """a guarda não conversa com cartaz: grau 2 ou mais, −2"""
     if not ouvinte or not R.vale(E) or E['gente'][ouvinte].get('papel') not in ('guarda', 'capitão'): return []
-    r = R.de(E, ouvinte); return [(V.PROCURADO['fala'], f'procurado em {R.nome(E, r)}, e quem ouve é da guarda')] if grau(E, pid, r) >= 2 else []
+    r = R.de(E, ouvinte); return [(V.PROCURADO['fala'], f'procurado {R.nome_em(E, r)}, e quem ouve é da guarda')] if grau(E, pid, r) >= 2 else []
 
 
 @G.em('peca.preco', ordem=60)

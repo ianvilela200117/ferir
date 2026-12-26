@@ -10,49 +10,50 @@ AS CINCO PERGUNTAS (DESENHO, seção 0):
 """
 
 # ---------- a farpa ----------
-FARPA_MAX = 3; PISO = 8; PISO_SANGUE = 30; ERROS = 3; FECHA = 28; DURA = 28; DURA_VE = 3; DESAFIO = 0.35; P_DE = (2, 5); PEDIDO_FARPA = -4; PEDIDO_MENTIRA = -2; PEDIDO_IRMAO = -2; IRMAO_PEDE = (91, 280); IRMAO_PARTE = 5
+FARPA_MAX = 3; PISO = 8; PISO_SANGUE = 30; ERROS = 3; FECHA = 28; DURA = 28; DURA_VE = 3; DURA_UMA = ('esperou',); DURA_JUNTA = 3; DURA_VEZ = ('{}', 'mais um mês, e {}', '{}, e já não é de hoje'); DESAFIO = 0.35; P_DE = (2, 5); PEDIDO_FARPA = -4; PEDIDO_MENTIRA = -2; PEDIDO_IRMAO = -2; IRMAO_PEDE = (91, 280); IRMAO_PARTE = 5
+ESPEROU_VENCE = ('{n} pediu a outro, e {z} foi', 'o que {n} esperava de você, {z} fez', '{n} já tem quem faça, e é {z}'); ESPEROU_OUTRO = 'outra pessoa'      # o que se vê quando o prazo de `esperou` acaba
 CERTO_LEMBRA = 'veio acertar o que havia entre nós'
 MES = 28; VINC_MAX = 40
 LINHA_BYTES = 170; FILA_MAX = 8; FILA_DIAS = 28      # a linha da MESA: quantos bytes as da fila dividem; quantas esperam; por quantos dias espera a que não é sinal
-# k: (o nome, a frase dela, [(o texto do jeito, o custo)] na ordem CERTO, MEIO, PIOR, o que ela quer (sem a regra), o prazo de quem ninguém tira, o que se vê enquanto dura)
+# k: (o nome, a frase dela, [(o texto do jeito, o custo)] na ordem CERTO, MEIO, PIOR, o que ela quer (sem a regra), o prazo de quem ninguém tira, o que se vê enquanto dura: três jeitos de dizer, e um para várias pessoas de uma vez)
 # o custo: blocos · prata (vai à pessoa; `ao_lugar`, ao lugar) · bem=(BEM, n) · fama · peca='some' (a peça sai do mundo), 'da' (vai à mão dela) · refaz (o mesmo pedido, sem paga) · feito (só vale com o ato já feito em cena)
 FARPAS = {
  'mao_armada': ('a mão que você armou', 'a peça era sua, e quem caiu era dos meus',
     [('quebrar diante dela a arma que matou', dict(peca='some')), ('forjar de graça o ferro do túmulo (2 de metal, 4 blocos)', dict(bem=('metal:0', 2), blocos=4)), ('oferecer 10 de prata', dict(prata=10))],
-    'ela não quer prata; quer que aquilo não mate mais ninguém', 182, '{n} diz a quem passa o nome de quem forjou'),
+    'ela não quer prata; quer que aquilo não mate mais ninguém', 182, ('{n} diz a quem passa o nome de quem forjou', '{n} mostra onde a ponta entrou, e diz de quem era a peça', '{n} pergunta alto quem é que arma a mão dos outros', 'dizem a quem passa o nome de quem forjou')),
  'esperou': ('esperou, e você não veio', 'eu esperei, e você não veio',
     [('fazer o mesmo pedido, agora sem paga', dict(refaz=True)), ('2 blocos de trabalho ao lado dela', dict(blocos=2)), ('uma desculpa bem falada', dict())],
-    'ela não quer ouvir por que você não foi; quer que você vá', 91, '{n} não pede mais nada a você'),
+    'ela não quer ouvir por que você não foi; quer que você vá', 91, ('{n} não pede mais nada a você', '{n} passa por você sem parar', '{n} já não conta com você', 'não pedem mais nada a você')),
  'palavra': ('a palavra que faltou', 'você deu a palavra e não cumpriu',
     [('dizer em público que faltou (fama −2) e cumprir', dict(fama=-2, blocos=1)), ('cumprir calado', dict(blocos=1)), ('prometer coisa maior', dict())],
-    'ela quer que alguém ouça você dizer que faltou', 91, '{n} chama testemunha antes de tratar com você'),
+    'ela quer que alguém ouça você dizer que faltou', 91, ('{n} chama testemunha antes de tratar com você', '{n} quer tudo escrito, quando é com você', '{n} repete a você, devagar, o que ficou combinado', 'chamam testemunha antes de tratar com você')),
  'vergonha': ('você a diminuiu à vista de todos', 'foi na frente de todo mundo',
     [('reconhecer algo dela, na mesma praça (1 bloco)', dict(blocos=1)), ('pedir desculpa a sós', dict()), ('um presente de 5 de prata', dict(prata=5))],
-    'o que foi feito na praça se desfaz na praça', 182, '{n} espera você errar em público'),
+    'o que foi feito na praça se desfaz na praça', 182, ('{n} espera você errar em público', '{n} só fala com você de longe, e alto', '{n} ri um pouco antes de você acabar a frase', 'esperam você errar em público')),
  'mentira': ('a mentira que ela achou', 'o que mais você não me contou?',
     [('contar tudo, também o que ela não descobriu (1 bloco)', dict(blocos=1, abre=True)), ('admitir só o que ela já sabe', dict()), ('negar', dict())],
-    'ela já sabe metade; o que dói é a outra metade', 56, '{n} confere com outra boca o que você diz'),
+    'ela já sabe metade; o que dói é a outra metade', 56, ('{n} confere com outra boca o que você diz', '{n} ouve você e olha para quem está ao lado', '{n} pergunta duas vezes a mesma coisa a você', 'conferem com outra boca o que você diz')),
  'segredo_solto': ('o segredo dela na boca dos outros', 'eu só tinha contado a você',
     [('assumir diante de quem mais importa a ela (1 bloco)', dict(blocos=1)), ('ajudar a esconder o que sobrou (2 blocos)', dict(blocos=2)), ('dizer que foi outro', dict())],
-    'há uma pessoa que ela não queria que soubesse; é a essa que você deve ir', 28, '{n} se cala quando você chega'),
+    'há uma pessoa que ela não queria que soubesse; é a essa que você deve ir', 28, ('{n} se cala quando você chega', '{n} muda de assunto ao ver você', '{n} fecha a janela quando você passa', 'se calam quando você chega')),
  'outro_lado': ('você serviu ao outro lado', 'e para o outro você fez',
     [('recusar o próximo pedido do outro, e que ele saiba', dict(feito=True)), ('dar a ela uma peça da sua mão', dict(peca='da')), ('dizer que é só negócio', dict())],
-    'ela quer ver você dizer não uma vez', 91, '{n} cobra de você o que o outro faz'),
+    'ela quer ver você dizer não uma vez', 91, ('{n} cobra de você o que o outro faz', '{n} manda recado ao outro por você, sem ninguém pedir', '{n} pergunta de que lado você acordou', 'cobram de você o que o outro faz')),
  'largou': ('você a deixou no perigo', 'você correu, e eu fiquei',
     [('voltar com ela ao mesmo lugar', dict(feito=True)), ('pagar o curandeiro (5 de prata) e velar 2 blocos', dict(prata=5, ao_lugar=True, blocos=2)), ('contar a fuga como esperteza', dict())],
-    'ela ainda sonha com aquele lugar, e no sonho está só', 91, '{n} não anda mais com você'),
+    'ela ainda sonha com aquele lugar, e no sonho está só', 91, ('{n} não anda mais com você', '{n} conta os que voltaram, e olha para você', '{n} escolhe a outra calçada', 'não andam mais com você')),
  'ausente': ('faz tempo que você não vem', 'esta casa ainda é sua?',
     [('ficar 3 blocos, sem outro assunto', dict(blocos=3)), ('uma carta com notícia de verdade (1 bloco)', dict(blocos=1, longe=True)), ('mandar 5 de prata', dict(prata=5, longe=True))],
-    'ela não quer saber o que você fez; quer você sentado ali', 28, '{n} olha a estrada à tarde'),
+    'ela não quer saber o que você fez; quer você sentado ali', 28, ('{n} olha a estrada à tarde', '{n} põe um prato a mais, e depois o tira', '{n} pergunta por você a quem chega de fora', 'olham a estrada à tarde')),
  'roubo': ('a coisa dela na sua mão', 'era minha',
     [('devolver a coisa na mão dela', dict(peca='da', a_coisa=True)), ('uma coisa igual, de categoria acima', dict(peca='da', acima=True)), ('pagar 10 de prata', dict(prata=10))],
-    'não é o valor: era aquela', 28, '{n} conta as coisas quando você sai'),
+    'não é o valor: era aquela', 28, ('{n} conta as coisas quando você sai', '{n} guarda a chave no bolso quando você entra', '{n} pôs tranca nova na porta', 'contam as coisas quando você sai')),
  'tomou': ('o que era dela foi para você', 'aquilo era meu',
     [('ceder a próxima do mesmo tipo e dizer por quê', dict(feito=True)), ('dividir a paga (5 de prata)', dict(prata=5)), ('mostrar que você é melhor', dict())],
-    'ela não quer a paga; quer ter sido escolhida uma vez', 91, '{n} mede tudo o que você faz'),
+    'ela não quer a paga; quer ter sido escolhida uma vez', 91, ('{n} mede tudo o que você faz', '{n} pergunta quanto lhe pagaram', '{n} diz que faria melhor, e por menos', 'medem tudo o que você faz')),
  'sangue': ('você matou um dos dela', 'o nome dele eu digo alto',
     [None, ('pagar o preço de sangue (30 de prata)', dict(prata=30)), ('explicar que ele mereceu', dict())],
-    'não há o que tire; há o que deixe de crescer', 182, '{n} reza alto um nome quando você passa'),
+    'não há o que tire; há o que deixe de crescer', 182, ('{n} reza alto um nome quando você passa', '{n} acende uma vela virada para a sua porta', '{n} para de falar e olha as suas mãos', 'rezam alto um nome quando você passa')),
 }
 # (pedaço do texto da memória, ou padrão com ^ ou $, → a farpa; lê-se nesta ordem, vale o primeiro que casa)
 FARPA_DE = [('armou a mão que matou', 'mao_armada'), ('deixou o pedido de confiança', 'esperou'), ('esperei a obra para', 'esperou'), (', e a resposta foi não', 'esperou'),
@@ -85,17 +86,20 @@ FAVORES = {
  'memoria_certa': ('confirma uma notícia', 'noticia=ID', 'conta a sua pergunta a um amigo'),
  'minha_versao': ('leva a sua versão de uma notícia por 4 estradas, sem trocar de boca', 'noticia=ID de=maior|outro|culpa|calo', 'se era falsa e cai, cai com você'),
  'leito_calado': ('trata as suas feridas sem prata, e por 7 dias ninguém sabe onde você está', '', 'gasta a erva dela'),
- 'pergunta_no_altar': ('chama alguém do lugar ao santuário e faz a sua pergunta', 'a=PESSOA "a pergunta" [inocente]', 'o chamado lembra de você'),
+ 'pergunta_no_altar': ('chama alguém do lugar ao santuário e faz a sua pergunta (metade das vezes a pessoa se cala; há quem ali nunca se cale)', 'a=PESSOA "a pergunta" [inocente]', 'o chamado lembra de você'),
  'trilha': ('diz os bichos e o que há para tirar num ermo, hoje', 'em=ERMO', 'espera parte da caça'),
  'mao_na_bancada': ('trabalha ao seu lado numa obra: o preparo do ajudante, sem a paga', '', 'vê a sua liga, e passa a sabê-la'),
  'olho_sem_paga': ('abre um "?" de matéria ou de núcleo posto na mesa', 'peca=ITEM', 'guarda uma lasca'),
- 'traz_de_volta': ('busca uma peça que já foi sua, em 7 dias e mais 2 por estrada (50% de trazer, mais 5% por mão de manha, até 85%)', 'peca=ITEM', 'se falha, a guarda o pega'),
+ 'traz_de_volta': ('busca uma peça que era sua e saiu da sua mão sem você querer, em 7 dias e mais 2 por estrada (50% de trazer, mais 5% por mão de manha, até 85%)', 'peca=ITEM', 'se falha, a guarda o pega'),
  'carta_de_nome': ('uma carta: +6 num pedido a quem o respeita, em 28 dias', '', 'se você ofende lá, a vergonha é dele'),
  'sem_soldo': ('vai com você até 4 dias, de graça', 'dias=1 a 4', 'adia o plano dele'),
- 'palheiro': ('esconde uma peça sua por 28 dias: ladrão, penhora e busca não a acham', 'peca=ITEM', 'se acham, perde a casa'),
+ 'palheiro': ('esconde uma peça sua por 28 dias: ladrão, penhora e busca não a acham', 'peca=ITEM', '1 em 10 acham o esconderijo: a peça volta a você, e fica uma farpa'),
  'olho_de_rua': ('segue alguém por 3 dias: com quem fala, a quem deve', 'a=PESSOA', '1 em 6 é pego'),
  'le_a_magoa': ('diz o jeito certo de uma farpa, de qualquer pessoa', 'a=PESSOA', 'quer saber um segredo seu'),
 }
+# o que a história de uma peça diz da mão do personagem (EU é o nome dele; as linhas são as do motor): TEVE_A, foi dele; LARGOU_A, saiu porque ele quis, ou ele só a guardava (vale a última)
+TEVE_A = (r'\bEU (?:a |o )?(?:achou|comprou|recolheu|levou|tirou|ganhou|tomou|forjou|fez|costurou|fica com|ficou com|arrematou)\b', r'\b(?:para|passa a|volta a|a) EU(?:[:.,;]|$)', r'\b(?:por|à mão de|deu a|vendeu a|devolveu a|dada a|leilão da capital a) EU\b', r'\b(?:tomada|tomado|tirada|ganhou|tomou) (?:do corpo )?de EU\b', r'\bde EU para [^:]*:.*\b(?:roub|tom|furt)(?:ad[ao]|ou)\b')
+LARGOU_A = (r'\bEU (?:a |o )?(?:vendeu|deu a|entregou|devolveu|deixou)\b', r'\bEU a deu\b', r'\bguarda para\b', r'\bde EU para (?![^:]*:.*\b(?:roub|tom|furt)(?:ad[ao]|ou)\b)', r'\bEU forjou para (?!EU\b)', r'\bprometida a (?!EU\b)', r'\bpag[ao] uma? (?:favor|letra) de EU\b', r'\b(?:serviço pago|dada a(?! EU\b)|a Torre comprou|arrematada por(?! EU\b)|vendida no leilão da capital a(?! EU\b))')
 BANDO_RONDA = 3; RONDA_FERE = 8; OUVIDO_SABE = 6; RUA_PEGO = 6; LOJA = (4, 14); ESCONDE = 7; TRAZ = (0.5, 0.05, 0.85, 7); TRAZ_ESTRADA = 2; PALHEIRO = (28, 10); CARTA = (6, 28); SOLDO = 4; RUA = 3
 # os trocos: (o que ele pede, o que custa a você)
 TROCOS = {'conserto': ('que você conserte uma peça dele, sem paga', '1 de metal ou de couro'), 'companhia': ('que você vá com ele até onde ele teme ir', 'cansaço'), 'calar': ('que você cale uma coisa que preferia contar', 'fama −1'),

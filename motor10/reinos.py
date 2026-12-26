@@ -34,6 +34,9 @@ def reg(E, r):
     if r == HOJE: return TR.BELOGAR
     return dict(TR.FORA[r], **(fora(E).get(r) or {})) if r in TR.FORA else None
 def nome(E, r): return (reg(E, r) or {}).get('nome', r)
+def nome_em(E, r): n = nome(E, r); return 'nas ' + n[3:] if n[:3] == 'As ' else 'em ' + n
+def nome_de(E, r): n = nome(E, r); return 'das ' + n[3:] if n[:3] == 'As ' else 'de ' + n
+def nome_a(E, r): n = nome(E, r); return 'às ' + n[3:] if n[:3] == 'As ' else 'a ' + n
 def reino_de(E, lid):
     """o reino de um LUGAR (r_hoje, se não diz outro). Estrada: o da ponta de fora, se as duas são do mesmo; senão, Belogar (a lei começa na ponte). Ermo e masmorra: o do vizinho de povo"""
     l = E['lugares'].get(lid) or {}
@@ -170,8 +173,8 @@ def _paginas(E):
         for k, v in V.items():
             if k in mortas or not v or not v.get('abre') or E['gente'][eu]['lugar'] not in N[k].get('chegou', {}): continue
             r, a = v['abre']; novo = [x for x in aprende(E, eu, r, a) if x not in ef]
-            ef += novo; L += [nome(E, r)] if novo else []
-    if ef: estado.aplica(E, 'reino', ef, onde=E['gente'][eu]['lugar'] if L else None, quem=[eu] if L else [], texto=f"{E['gente'][eu]['nome']} ouve falar de {' e '.join(dict.fromkeys(L))}" if L else '(segredo do Mestre) as conversas velhas de fora se apagam')
+            ef += novo; L += [nome_de(E, r)] if novo else []
+    if ef: estado.aplica(E, 'reino', ef, onde=E['gente'][eu]['lugar'] if L else None, quem=[eu] if L else [], texto=f"{E['gente'][eu]['nome']} ouve falar {' e '.join(dict.fromkeys(L))}" if L else '(segredo do Mestre) as conversas velhas de fora se apagam')
 
 
 def livre(E, pid, iid):
@@ -225,10 +228,13 @@ def virada(E):
 MESA_MAX = 200
 def mesa(E):
     if not vale(E): return []
-    L = _mesa_toda(E); out = []; b = lambda k: len((' (+%d: `reinos.py ver`)' % k).encode()) if k else 0
+    L = _mesa_toda(E); out = []; b_diz = lambda k: ' (+%d: `reinos.py ver`)' % k; b = lambda k: len(b_diz(k).encode()) if k else 0
     for x in L:                                             # o teto da área: a linha que não cabe fica para o `reinos.py ver`, e a mesa diz quantas ficaram
         if sum(len(y.encode()) + 1 for y in out + [x]) + b(len(L) - len(out) - 1) <= MESA_MAX: out.append(x)
-    if out and len(out) < len(L): out[-1] += ' (+%d: `reinos.py ver`)' % (len(L) - len(out))
+    if L and not out:                                       # nem a primeira linha coube: corta-se por partes, e o que sai entra na conta
+        P = L[0].rstrip('.').split('. '); k = len(L) - 1; n = next((n for n in range(len(P) - 1, 0, -1) if len('. '.join(P[:n]).encode()) + 2 + b(k + len(P) - n) <= MESA_MAX), 0)
+        return [('. '.join(P[:n]) + '.' if n else 'Prazos de fora') + b_diz(k + len(P) - n)]
+    if out and len(out) < len(L): out[-1] += b_diz(len(L) - len(out))
     return out
 def _mesa_toda(E):
     """as linhas da mesa, a que prende primeiro (detido, escolha, dever: a parte da vida); depois, a ordem das partes"""
@@ -400,7 +406,7 @@ def _fala(E, pid, ouvinte, degrau, jeito):
     F = TR.FORA[r]['fala']; m = E['gente'][pid].get('marca') or {}; cid_ = (m.get('cidadania') or {}).get(r)
     L = [(F[k], k) for k in _quem_e(E['gente'][pid]) if k in F] + ([(F['estrangeiro'], 'estrangeiro')] if 'estrangeiro' in F and not cid_ and (E['gente'][pid].get('marca') or {}).get('de_reino') != r else [])
     v, k = max(L, key=lambda x: (abs(x[0]), x[0])) if L else (0, '')
-    return ([(v, f"{k} em {nome(E, r)}")] if v else []) + ([(1, f"cidadão de {nome(E, r)}")] if cid_ else [])
+    return ([(v, f"{k} {nome_em(E, r)}")] if v else []) + ([(1, f"cidadão {nome_de(E, r)}")] if cid_ else [])
 
 
 @G.em('luta.cenario')

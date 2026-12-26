@@ -47,8 +47,8 @@ def mundo(s=5, fora=True, forja=4):
         if fora:
             for r in R.IDS: q(VI.abre_ponte, E, r)
             for c in ('dois_fiadores', 'porta_da_neve', 'bigorna_velha', 'altafonte', 'foz_da_penha', 'sal_branco', 'lanterna', 'barra_grande'): q(VI.acorda, E, c)
-        _E0[s, fora] = E
-    E = clona(_E0[s, fora]); return E, estado.eu(E)
+        _E0[s, fora] = pickle.dumps(E, 5)
+    E = pickle.loads(_E0[s, fora]); return E, estado.eu(E)
 def ag(E, d, b=0): E['relogio']['dia'] = d; E['relogio']['bloco'] = b
 def la(E, lid):
     """ele está lá; a cidade ou a ponte que dormia acorda antes (só duas de cada ficam acesas)"""
@@ -74,7 +74,7 @@ def essencia(E, **peca_):
     try: yield
     finally: essencias.da_peca = f
 class Conta:
-    def __init__(self, E): self.E = E; self.p = R.prata_total(E); self.v0 = set(estado.valida(E) or []); self.ruim = []
+    def __init__(self, E): self.E = E; self.p = R.prata_total(E); self.v0 = set(); self.ruim = []      # o mundo da prova nasce são: qualquer queixa conta, também a do arranjo
     def __call__(self, onde=''):
         z = R.prata_total(self.E)
         if abs(z - self.p) > 1e-6: self.ruim.append((onde, round(z - self.p, 2))); self.p = z

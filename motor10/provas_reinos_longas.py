@@ -5,7 +5,7 @@ As metas são as de cada arquivo, sem uma a menos; aqui só se junta o que não 
   provas_reinos.py       RE5 (os 1000 duelos de Vau do Eco) · RE9 (os dois anos com tudo ligado) · RE12 (o mundo inteiro, com duas pontes e duas cidades)
   provas_reinos_leis.py  LE2 (as 1000 entradas com vazio) · LE6 (os 1000 anos dos pregos) · LE9 (os dois anos da prata)
   provas_reinos_mesa.py  ME2 (os anos sem jogador) · ME3 (os doze lances) · ME6 (as 24 essências)
-  provas_reinos_vida.py  VI9 (os dois anos)
+  provas_reinos_vida.py  VI9 (os dois anos) · VI1 e VI4 (nas duas sementes; na prova curta, numa)
   provas_reinos_conserto.py  C7 (o caderno vazio, também na borda) · C11 (o nó, também no empréstimo pequeno)
 A prova curta da área são os cinco arquivos sem argumento: provas_reinos.py, provas_reinos_leis.py, provas_reinos_mesa.py, provas_reinos_vida.py e provas_reinos_conserto.py.
 

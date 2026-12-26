@@ -388,7 +388,7 @@ def _cobra_custo(E, eu, pid, c, op, f=None, longe=False):
         if (f or {}).get('peca') and c['peca'] == 'some' and i != f['peca']: sys.exit('a peça tem de ser aquela, a que matou. Nada mudou.')
         if c.get('a_coisa') and (f or {}).get('peca') and i != f['peca']: sys.exit('tem de ser a coisa dela, e não outra. Nada mudou.')
         if c.get('acima') and it.get('cat', 0) < 1: sys.exit('a coisa igual tem de ser Incomum ou melhor. Nada mudou.')
-        ef += [['item', i, 'some']] if c['peca'] == 'some' else ([['item', i, 'uso', 'poe', None]] if it.get('uso') else []) + [['item', i, 'dono', 'poe', pid]]
+        ef += [['item', i, 'some']] if c['peca'] == 'some' else ([['item', i, 'uso', 'poe', None]] if it.get('uso') else []) + [['item', i, 'dono', 'poe', pid], ['item', i, 'historia', 'junta', f"Dia {_hoje(E)}: {p['nome']} deu a {q['nome']}"]]
     if c.get('feito') and 'feito' not in op.get('_pos', ()): sys.exit('isso se faz em cena, e depois se escreve: a mesma ordem com `feito` no fim. Nada mudou.')
     return ef
 
@@ -489,16 +489,32 @@ def _farpas_andam(E, eu):
     for longe, _, pid, k in sorted(perto):
         ini = _passo(E, 'farpa', 7) if not longe else []
         if ini is None: return False
-        v = vinc(E, pid); f = _farpa(v, k); f['ult'] = hoje; ef = _grava(E, pid, v) + list(ini); q = _p(E, pid); faz = V.FARPA_DURA[k]
-        if faz == 'boca':
-            x = [z for z in _amigos_dela(E, pid, eu) if _p(E, z).get('lugar') == q['lugar']] or [z for z in _moradores(E, q['lugar']) if z != pid]
-            if x: ef += gente.lembra(E, _r(E, 'boca', pid).choice(x), eu, f"ouviu de {q['nome']} o que houve", -1)
-        elif faz == 'guarda' and not f.get('disse') and (g := _guarda(E, q['lugar'], (pid,))): v['farpas'][v['farpas'].index(f)]['disse'] = True; ef = _grava(E, pid, v) + list(ini) + gente.lembra(E, g, eu, f"{q['nome']} deu queixa", -2)
-        if k == 'ausente': ef.append(['pessoa', pid, f'afeto.{eu}', 'soma', dict(a=-6, r=0)])
-        if longe or f.get('n', 0) >= V.DURA_VE: _ap(E, ef, '(segredo do Mestre) a farpa dura', tipo='mestre'); continue      # depois de três vezes já se sabe: o que ela faz, faz calada
-        v['farpas'][[x['k'] for x in v['farpas']].index(k)]['n'] = f.get('n', 0) + 1; ef = [z for z in ef if z[2:4] != ['marca.vinculo', 'poe'] or z[1] != pid] + _grava(E, pid, v)
-        _ap(E, ef + _linha(E, V.FARPAS[k][5].format(n=q['nome'])) + _semana_ef(E), f"o que há entre {q['nome']} e {_nm(E, eu)}", tipo='variedade', onde=q['lugar']); return True
+        ve = not longe and _mostra(E, pid, k); t = _frase(E, pid, k); _farpa_dura(E, eu, pid, k, ve, ini)
+        if not ve: continue
+        com = [p for l_, _, p, k_ in sorted(perto) if k_ == k and p != pid and not l_ and _mostra(E, p, k)][:V.DURA_JUNTA - 1]      # a mesma farpa, e o mesmo dia: uma linha só
+        for p in com: _farpa_dura(E, eu, p, k, True)
+        if com: ns = [_nm(E, p) for p in [pid] + com]; t = V.DURA_VEZ[_farpa(vinc(E, pid), k)['n'] - 1].format(f"{', '.join(ns[:-1])} e {ns[-1]} {V.FARPAS[k][5][-1]}")
+        _ap(E, _linha(E, t) + _semana_ef(E), '(segredo do Mestre) o que a mesa vai ver da farpa', tipo='mestre'); return True
     return False
+
+
+def _mostra(E, pid, k): return _farpa(vinc(E, pid), k).get('n', 0) < (1 if k in V.DURA_UMA else V.DURA_VE)      # depois de tantas vezes já se sabe: o que ela faz, faz calada
+def _frase(E, pid, k): L = V.FARPAS[k][5][:-1]; return L[(_rf(E, 'frase', pid, k).randrange(len(L)) + _farpa(vinc(E, pid), k).get('n', 0)) % len(L)].format(n=_nm(E, pid))      # cada pessoa começa por uma, e a vez seguinte é outra
+
+
+def _farpa_dura(E, eu, pid, k, ve, ini=()):
+    """mais DURA dias de uma farpa: o que ela faz (`ve`: e a MESA o diz, e conta a vez)"""
+    import gente
+    v = vinc(E, pid); f = _farpa(v, k); f['ult'] = _hoje(E); q = _p(E, pid); faz = V.FARPA_DURA[k]; ef = list(ini)
+    if faz == 'boca':
+        x = [z for z in _amigos_dela(E, pid, eu) if _p(E, z).get('lugar') == q['lugar']] or [z for z in _moradores(E, q['lugar']) if z != pid]
+        if x: ef += gente.lembra(E, _r(E, 'boca', pid).choice(x), eu, f"ouviu de {q['nome']} o que houve", -1)
+    elif faz == 'guarda' and not f.get('disse') and (g := _guarda(E, q['lugar'], (pid,))): f['disse'] = True; ef += gente.lembra(E, g, eu, f"{q['nome']} deu queixa", -2)
+    if k == 'ausente': ef.append(['pessoa', pid, f'afeto.{eu}', 'soma', dict(a=-6, r=0)])
+    if ve: f['n'] = f.get('n', 0) + 1
+    ef = _grava(E, pid, v) + ef
+    if ve: _ap(E, ef, f"o que há entre {q['nome']} e {_nm(E, eu)}", tipo='variedade', onde=q['lugar'])
+    else: _ap(E, ef, '(segredo do Mestre) a farpa dura', tipo='mestre')
 
 
 def _farpa_vence(E, eu, pid, k):
@@ -511,7 +527,7 @@ def _farpa_vence(E, eu, pid, k):
             ef += _linha(E, f'{n} já não olha para você; quem olha é {_nm(E, x)}')
     elif k == 'esperou':
         z = next((x for x in _com(E) if vinc(E, x)['t'] == 'rival' and x != pid), None)
-        ef += _linha(E, f"{n} pediu a outro, e " + (f'{_nm(E, z)} foi' if z else 'o outro foi')) + (gente.lembra(E, pid, z, 'fez o que eu tinha pedido', 2) if z else [])
+        ef += _linha(E, _rf(E, 'esperou', pid, f['d']).choice(V.ESPEROU_VENCE).format(n=n, z=_nm(E, z) if z else V.ESPEROU_OUTRO)) + (gente.lembra(E, pid, z, 'fez o que eu tinha pedido', 2) if z else [])
     elif k == 'palavra':
         for x in _amigos_dela(E, pid, eu)[:2]: ef += gente.lembra(E, x, eu, f'{n} avisou: com ele, só com penhor', -1)
     elif k == 'vergonha':
@@ -692,15 +708,21 @@ def _f_olho_sem_paga(E, eu, pid, op, v):
 
 
 def _foi_dele(E, eu, it):
-    """a peça já foi do personagem? feita por ele (a carta também), ou com o nome dele escrito na história dela"""
-    return it.get('feito_por') == eu or it.get('corpo') == eu or any(re.search(rf'\b{re.escape(_nm(E, eu))}\b', h) for h in it.get('historia') or [])
+    """a peça era do personagem, e saiu dele sem ele querer? Feita por ele (a carta também), ou com uma linha de POSSE dele na história; e a última linha que fala da mão dele não é de quem
+    vendeu, deu, entregou, pagou ou só guardava para outro. Ajuste, gravação e nome dado não dizem de quem ela é"""
+    n = re.escape(_nm(E, eu)); foi = it.get('feito_por') == eu or it.get('corpo') == eu
+    for h in it.get('historia') or []:
+        if any(re.search(x.replace('EU', n), h) for x in V.LARGOU_A): foi = False
+        elif any(re.search(x.replace('EU', n), h) for x in V.TEVE_A): foi = True
+    na_medida = ((__import__('unica_gente')._u(_p(E, eu), 'medida') or {}).get('F') or {}).get(it.get('dono')) or {}      # a venda na medida e a do contrato de sangue não escrevem na história: ficam na conta do freguês
+    return foi and it.get('tipo') not in na_medida
 
 
 def _f_traz_de_volta(E, eu, pid, op, v):
     import regiao
     it = _item(E, op); n = _nm(E, pid)
     if it.get('dono') == eu: sys.exit(f"{it['nome']} já está com você. Nada mudou.")
-    if not _foi_dele(E, eu, it): sys.exit(f"{it['nome']} nunca foi sua: {n} traz de volta, não rouba. Nada mudou.")
+    if not _foi_dele(E, eu, it): sys.exit(f"{it['nome']} nunca foi sua, ou saiu da sua mão porque você quis (vendida, dada, entregue): {n} traz de volta, não rouba. Nada mudou.")
     de = it.get('dono') or it.get('onde'); lid = _onde(E, de) if de in E['gente'] else de
     s = regiao.saltos(E, _p(E, pid)['lugar'], so_abertas=False).get(lid)
     if s is None: sys.exit(f"{it['nome']} está onde {n} não vai. Nada mudou.")
@@ -903,7 +925,7 @@ def c_irmao(E, eu, args):
     if (q.get('lacos') or {}).get(eu) in ('cônjuge',): sys.exit(f"{q['nome']} já é mais do que isso")
     v['t'] = 'irmao'; v['x'] = dict(v['x'], irmao_d=_hoje(E)); ef = _grava(E, pid, v)
     if not (q.get('lacos') or {}).get(eu): ef += [['pessoa', eu, f'lacos.{pid}', 'poe', 'jurado'], ['pessoa', pid, f'lacos.{eu}', 'poe', 'jurado']]
-    _ap(E, ef, f"{_nm(E, eu)} e {q['nome']} se dizem irmãos", quem=(eu, pid), onde=_onde(E, eu)); return f"{q['nome']} aperta a sua mão e não solta logo. Irmãos, agora. Numa luta, um entra na frente do outro, uma vez."
+    _ap(E, ef, f"{_nm(E, eu)} e {q['nome']} se dizem irmãos", quem=(eu, pid), onde=_onde(E, eu)); return f"{q['nome']} aperta a sua mão e não solta logo. Irmãos, agora. Numa luta, uma vez, o golpe que derrubaria um acerta o outro no lugar: salva da queda, e só; não faz ninguém bater melhor."
 
 
 def _irmao_pede(E, eu):
@@ -1250,7 +1272,7 @@ def _rival_anda(E, eu):
             if hoje - antes >= V.RIVAL_ESPERA: _ap(E, ef, '(segredo do Mestre) um ato que não teve com o quê', tipo='mestre')
             return False
         import mercado
-        i = min(minhas, key=lambda i: E['itens']['itens'][i].get('cat', 0)); pr = min(q.get('moedas', 0), mercado.preco_peca(E['itens']['itens'][i])); cu = {'a': [['item', i, 'dono', 'poe', pid], ['pessoa', pid, 'moedas', 'soma', -pr], ['pessoa', eu, 'moedas', 'soma', pr]]}
+        i = min(minhas, key=lambda i: E['itens']['itens'][i].get('cat', 0)); pr = min(q.get('moedas', 0), mercado.preco_peca(E['itens']['itens'][i])); cu = {'a': [['item', i, 'dono', 'poe', pid], ['item', i, 'historia', 'junta', f"{p['nome']} vendeu a {q['nome']}, que mede o mesmo caminho, por {pr} de prata"], ['pessoa', pid, 'moedas', 'soma', -pr], ['pessoa', eu, 'moedas', 'soma', pr]]}
         ped = f"{o[0]}: {E['itens']['itens'][i]['nome']}, por {pr} de prata"
         return bool(_caixa(E, pid, 'rival', ped, o[1], 'b', motivo='quem mede', custos=cu, mais=ef, ato=ato))
     if ato in ('copia', 'passa'): cu = {'a': [['pessoa', eu, 'fama', 'soma', -1]] if ato == 'copia' and (p.get('fama') or 0) > 0 else [], 'b': [['pessoa', eu, 'cansaco', 'soma', 2]], 'c': []}
@@ -1782,7 +1804,7 @@ def entre(E, pid):
     """o que há entre os dois, sem a traição nem o rival"""
     if not G.vale(E) or not _eu(E) or pid not in E['gente']: return []
     v = vinc(E, pid); n = _nm(E, pid); L = []; k = _papel_favor(E, pid); dg = _degrau(E, pid)
-    if v['t'] in ('irmao', 'mestre', 'tregua'): L.append({'irmao': f'{n} é seu irmão de escolha: numa luta, entra na frente', 'mestre': f"{n} é seu mestre: você está {V.DEGRAUS[v['g']]}", 'tregua': f"há trégua com {n}, até o Dia {v['x'].get('ate')}"}[v['t']])
+    if v['t'] in ('irmao', 'mestre', 'tregua'): L.append({'irmao': f'{n} é seu irmão de escolha: numa luta, uma vez, salva você da queda (e você, a ele)', 'mestre': f"{n} é seu mestre: você está {V.DEGRAUS[v['g']]}", 'tregua': f"há trégua com {n}, até o Dia {v['x'].get('ate')}"}[v['t']])
     for f in v['farpas']:
         L.append(f"\"{V.FARPAS[f['k']][1]}\" ({_ela(E, pid, V.FARPAS[f['k']][0])})" + ('; não ouve mais: só uma trégua' if f['erros'] >= V.ERROS else f": três jeitos de acertar (`alma.py repara {pid}`), " + (_quer(E, pid, f['k']) if f['k'] in v['sei'] else _ela(E, pid, 'e o que ela quer: ?'))))
     if v['grato']: L.append(f"{n} lhe deve ({v['grato']['o_que']}): cobrar, perdoar ou deixar que pague")
@@ -2026,4 +2048,4 @@ def comando(E, eu, a):
     if not eu or not _vivo(E, eu): sys.exit('não há personagem vivo')
     for x in a[1:2]:
         if x not in E['gente'] and a[0] not in ('posta',): sys.exit(f'não há a pessoa "{x}" (o id é o nome sem acento: `gente.py quem`)')
-    t = COMANDOS[a[0]][0](E, eu, list(a[1:])); q = _p(E, a[1] if len(a) > 1 else None); return _alma('_g', q, t, senao=t) if q and a[0] not in ('repara', 'descobre') else t      # de uma mulher, "ela"
+    t = COMANDOS[a[0]][0](E, eu, list(a[1:])); q = _p(E, a[1] if len(a) > 1 else mestre_de(E) if a[0] == 'mestre' else None); return _alma('_g', q, t, senao=t) if q and a[0] not in ('repara', 'descobre') else t      # de uma mulher, "ela"

@@ -21,8 +21,8 @@ DO MESTRE (SÓ O MESTRE lê a saída):
   python3 alma.py novelo LID [a|b|c "como foi" | ajuda PID]      as três pessoas presas umas nas outras; o fim; ser visto ajudando uma
 DO JOGADOR (ele escolhe a letra, o Mestre roda):
   python3 alma.py entre PID                     o que há entre os dois
-  python3 alma.py pergunta PID quer|nunca|deve|teme|esconde|voz [de=ALVO] [jeito=manso|firme|duro] [conta]      `voz`: pergunta a PID o que ALVO esconde
-  python3 alma.py olha PID [prova "como"]       1 bloco de olho nela: a família do que esconde
+  python3 alma.py pergunta PID quer|nunca|deve|teme|esconde|voz [de=ALVO] [jeito=manso|firme|duro] [conta]      `voz`: pergunta a PID o que ALVO esconde; `voz` e `esconde` gastam 1 bloco
+  python3 alma.py olha PID [conta | prova "como"]       1 bloco de olho nela: a família do que esconde
   python3 alma.py acusa PID SEGREDO             com duas pistas; os três nomes possíveis saem sem o SEGREDO
   python3 alma.py toca PID quer|teme|esconde    antes do `fala.py conta`: promete, aperta ou usa
   python3 alma.py cala PID                      "eu sei, e não conto"
@@ -89,7 +89,7 @@ def _quer_t(E, a):
     return _molde(E, r['t'], alvo=nm(E, x, r['alvo'])) if r else ''
 
 
-_NELA = (('dele', 'dela'), ('ele', 'ela'), ('sozinho', 'sozinha'), ('foi trocado', 'foi trocada'), ('bêbado', 'bêbada'), ('ser o último', 'ser a última'),
+_NELA = (('dele', 'dela'), ('ele', 'ela'), ('Ele', 'Ela'), ('poupá-lo', 'poupá-la'), ('você o soltou', 'você a soltou'), ('sozinho', 'sozinha'), ('foi trocado', 'foi trocada'), ('bêbado', 'bêbada'), ('ser o último', 'ser a última'),
          ('o pega', 'a pega'), ('quem o respeita', 'quem a respeita'), ('quem o elogiava', 'quem a elogiava'), ('e limpo', 'e limpa'), ('parado, para', 'parada, para'))
 def _g(p, t):
     """os moldes dizem "ele"; de uma mulher, a tela diz "ela" (em todo molde, "ele" é sempre a própria pessoa)"""
@@ -1078,13 +1078,17 @@ def c_pergunta(E, eu, pos, op):
     if alvo == pid and parte == 'voz': sys.exit('a voz é de outra pessoa: `de=PESSOA`. Nada mudou.')
     _tranca(E, pid)
     if sabe_parte(E, eu, alvo, parte): sys.exit(f"você já sabe: {_texto_parte(E, alvo, parte)}. Nada mudou.")
-    dg = gente.degrau(E, pid, eu)[0]; deg = 'grande' if parte == 'esconde' and dg == 'amigo do peito' else T.PEDE[parte]; perg = _uma_por_dia(E, pid)
+    dg = gente.degrau(E, pid, eu)[0]; deg = 'grande' if parte == 'esconde' and dg == 'amigo do peito' else T.PEDE[parte]; bloco = parte in T.PERG_BLOCO
+    if parte == 'esconde':                                  # de frente, só com um fio na mão; e o não vale por NEGA dias
+        if (x := _oc(E).get(f'alma/nega/{pid}') or 0) >= _hoje(E): sys.exit(f'{n} já disse que não: isso não se pergunta outra vez antes do Dia {x + 1}. Nada mudou.')
+        if not pistas(E, eu, pid): sys.exit(f'do nada, isso não se pergunta a ninguém: antes, uma pista de {n} (`alma.py olha {pid} conta`, a boca de outro, ou a prova). Nada mudou.')
+    perg = _uma_por_dia(E, pid); estado.sem_luta(E)
     o_que = f"que diga {PARTE_DIZ[parte]}" if parte != 'voz' else f"o que sabe de {_p(E, alvo)['nome']}"
     if parte == 'quer' and dg in ('amigo', 'amigo do peito'):
         if so: return f'{n} é seu amigo: conta sem dado. Pergunte: `alma.py pergunta {pid} quer`.'
         _ap(E, perg + _pagina(E, eu, pid, 'quer') + _conversa(E, eu, pid), f"{n} conta a {_p(E, eu)['nome']} o que quer", tipo='fala', quem=(eu, pid), onde=p['lugar']); return _texto_parte(E, pid, 'quer') + '.'
     como = f'alma.py pergunta {pid} {parte}' + (f' de={alvo}' if parte == 'voz' else '') + f' jeito={jeito} conta'
-    if so: return fala.conta_pedido(E, eu, pid, deg, jeito) + f'\n  (rolar: `{como[:-6]}`; ganhar por pouco faz a pessoa lembrar que você perguntou, −1)'
+    if so: return fala.conta_pedido(E, eu, pid, deg, jeito) + f'\n  (rolar: `{como[:-6]}`; ' + ('gasta 1 bloco; ' if bloco else '') + 'ganhar por pouco faz a pessoa lembrar que você perguntou, −1' + (f'; se disser não, só torna a ouvir essa pergunta daqui a {T.NEGA} dias' if parte == 'esconde' else f"; se contar, {T.VOZ_AVISA:.0%} de alguém levar a pergunta a {_p(E, alvo)['nome']}, −1" if parte == 'voz' else '') + ')'
     r, txt = fala.pede(E, eu, pid, deg, o_que, jeito, efeitos_preco=gente.lembra(E, pid, eu, f'quis saber {PARTE_DIZ.get(parte, "dos outros")}', -1), como=como, preco_diz=f'{n} lembra que você perguntou (−1)'); ef = list(perg); L = [txt]
     if r['ganhou'] and parte == 'voz': ef2, t = _voz(E, eu, pid, alvo); ef += ef2; L.append(t)
     elif r['ganhou']:
@@ -1092,7 +1096,11 @@ def c_pergunta(E, eu, pos, op):
         ef += _pagina(E, eu, pid, parte); L.append(_texto_parte(E, pid, parte) + '.')
         x = (d.get('deve') or {}).get('a') if parte == 'deve' else None
         if x and _vivo(E, x) and x != eu and _p(E, x)['lugar'] == p['lugar']: L.append(f"{_p(E, x)['nome']} vai saber que você perguntou."); ef += gente.lembra(E, x, eu, f'anda perguntando o que {n} me deve', -1)
-    _ap(E, ef, f"{_p(E, eu)['nome']} pergunta a {n}", tipo='fala', quem=(eu, pid), onde=p['lugar']); return '\n'.join(L)
+    elif parte == 'esconde': ef.append(_poe(f'alma/nega/{pid}', _hoje(E) + T.NEGA - 1)); L.append(f'{n} não torna a ouvir essa pergunta antes do Dia {_hoje(E) + T.NEGA}.')
+    t = f"{_p(E, eu)['nome']} pergunta a {n}"
+    if bloco: __import__('ato').passa(E, eu, 1, 'fala', esforco='leve', texto=t, para=False, mais=lambda i: ef)      # chegar ao segredo é conversa comprida: a do balcão e a de frente
+    else: _ap(E, ef, t, tipo='fala', quem=(eu, pid), onde=p['lugar'])
+    return '\n'.join(L)
 
 
 def _voz(E, eu, pid, alvo):
@@ -1108,18 +1116,21 @@ def _voz(E, eu, pid, alvo):
 
 
 def c_olha(E, eu, pos, op):
-    import ato, teste, atributos
-    if not pos: sys.exit('uso: olha PESSOA [prova "como a achou"]. Nada mudou.')
+    import ato, teste, corpo, tabelas as TT
+    if not pos: sys.exit('uso: olha PESSOA [conta | prova "como a achou"]. Nada mudou.')
     pid = pos[0]; p = _quem(E, pid); n = p['nome']; s = de(E, pid).get('segredo')
     if pos[1:2] == ['prova']:                               # a coisa da lista, achada em cena: é o Mestre quem diz
         if len(pos) < 3: sys.exit(f'diga como a prova foi achada: `alma.py olha {pid} prova "como"`. Nada mudou.')
         if not s: sys.exit(f'{n} não esconde nada que deixe prova. Nada mudou.')
         ef = _pista(E, eu, pid, 'prova') or sys.exit('essa prova o personagem já tem. Nada mudou.'); _ap(E, ef, f"{_p(E, eu)['nome']} acha uma prova: {pos[2]}", tipo='fala', quem=(eu,))
         return _texto_parte(E, pid, 'prova') + '.' + _tres_diz(E, eu, pid)
-    if len(pos) > 1: sys.exit('uso: olha PESSOA [prova "como a achou"]. Nada mudou.')
+    if pos[1:] not in ([], ['conta']): sys.exit('uso: olha PESSOA [conta | prova "como a achou"]. Nada mudou.')
     _quem(E, pid, eu); _tranca(E, pid)
     if sabe_parte(E, eu, pid, 'sinal'): sys.exit(f"você já viu: {_texto_parte(E, pid, 'sinal')}. Nada mudou.")
     vez = _uma_por_dia(E, pid, 'olha'); peso = s['peso'] if s else estado.sorte_fixa(E, f'alma|vazio|{pid}').randint(1, 3); at = _p(E, eu)['atributos']; qual = max(('Percepção', 'Empatia'), key=lambda x: at.get(x, 0))
+    if pos[1:]:                                             # a faixa inteira: o número exato diria de graça quanto pesa o que a pessoa guarda
+        a, b = (TT.chance_teste(T.OLHA_CD + T.OLHA_PESO * w - TT.bonus(at[qual]) - corpo.pena(_p(E, eu), estado.agora(E)), at[qual]) for w in (3, 1))
+        return f'Ficar 1 bloco de olho em {n}: {qual} contra {T.OLHA_CD + T.OLHA_PESO} a {T.OLHA_CD + 3 * T.OLHA_PESO}, conforme o que a pessoa guarda. {a:.0%} a {b:.0%} de ver um gesto; e um sinal em cinco engana.\n  (olhar: `alma.py olha {pid}`)'
     feito, pq = ato.passa(E, eu, 1, 'fala', esforco='leve', texto=f"{_p(E, eu)['nome']} fica um bloco de olho em {n}", para=False, mais=lambda i: vez)
     if not feito: sys.exit(f'não se fez: {pq}')
     r = teste.rola(E, f'fica de olho em {n}', qual, T.OLHA_CD + T.OLHA_PESO * peso, quem=eu); txt = teste.diz(E, r)
@@ -1484,7 +1495,7 @@ def _morreu(E, pid):
             if h:
                 b = _ja(E, h); b['d'] = list(d); b['e'] = {k: v for k, v in dict(b.get('e') or {}, d=e.get('d')).items() if v}; ef += _grava(h, b)
                 if pid in (oc.get('alma/papeis') or []): ef.append(_poe('alma/papeis', sorted(set(oc['alma/papeis']) - {pid} | {h})))
-    for c in [f'promessa/{pid}', f'paga/{pid}'] + [f'alma/{x}/{pid}' for x in ('pavio', 'parcela', 'vem', 'cala', 'fiado', 'some', 'tranca', 'aperto', 'fecha')]:
+    for c in [f'promessa/{pid}', f'paga/{pid}'] + [f'alma/{x}/{pid}' for x in ('pavio', 'parcela', 'vem', 'cala', 'fiado', 'some', 'tranca', 'nega', 'aperto', 'fecha')]:
         if c in oc and not (c.startswith('promessa/') and (oc[c] or {}).get('k') == 'conserto'): ef.append(_poe(c, None))
     for c in [x for x in oc if x.startswith('alma/cofre/') and oc[x]['com'] == pid]: ef += _devolve_ef(E, c[11:])
     for c in [x for x in oc if x.startswith('novelo/') and pid in (oc[x].get('pids') or ())]: ef.append(_poe(c, None))
@@ -1591,9 +1602,10 @@ def _v_cala(E, pid, r, eu):
     s = de(E, pid).get('segredo'); c = [_poe(f'alma/cala/{pid}', None)]
     if not s or s['solto'] or not eu or r.get('k', s['k']) != s['k']: _ap_s(E, c, 'já não há o que calar'); return []
     if r.get('pago') or _hoje(E) - r['dia'] < T.CALA_DIAS: return []
-    c = [_poe(f'alma/cala/{pid}', dict(r, k=s['k'], pago=True))]      # um segredo calado rende uma vez: a marca fica enquanto o segredo for o mesmo
+    hoje = _hoje(E); rende = f'paga/{pid}' not in _oc(E) and sum(1 for c_, x in _oc(E).items() if c_.startswith('alma/cala/') and isinstance(x, dict) and hoje - (x.get('rendeu') or -99) < T.CALA_DIAS) < T.CALA_PAGAS
+    c = [_poe(f'alma/cala/{pid}', dict(r, k=s['k'], pago=True, **({'rendeu': hoje} if rende else {})))]      # um segredo calado rende uma vez: a marca fica enquanto o segredo for o mesmo
     import gente
-    n = _p(E, pid)['nome']; _ap(E, c + gente.lembra(E, pid, eu, 'sabia, e não contou', s['peso'] + 1) + ([_poe(f'paga/{pid}', dict(k='segredo', de=eu, dia=_hoje(E)))] if f'paga/{pid}' not in _oc(E) else []), f"{_p(E, eu)['nome']} calou, e {n} reparou", quem=(eu, pid), onde=_p(E, pid)['lugar'])
+    n = _p(E, pid)['nome']; _ap(E, c + gente.lembra(E, pid, eu, 'sabia, e não contou', s['peso'] + 1) + ([_poe(f'paga/{pid}', dict(k='segredo', de=eu, dia=hoje))] if rende else []), f"{_p(E, eu)['nome']} calou, e {n} reparou", quem=(eu, pid), onde=_p(E, pid)['lugar'])
     return [f'{n} esperou {T.CALA_DIAS} dias que você contasse, e você não contou']
 
 
@@ -1642,7 +1654,7 @@ def _v_prazo(c):
 
 
 TODO_DIA = {'promessa': _v_promessa, 'alma/pavio': _v_pavio, 'alma/parcela': _v_parcela, 'alma/vem': _v_vem, 'alma/cala': _v_cala, 'alma/fiado': _v_fiado, 'alma/aperto': _v_aperto, 'alma/cofre': _v_cofre, 'alma/some': _v_some,
-            'alma/tranca': _v_prazo('tranca'), 'alma/fecha': _v_prazo('fecha'), 'novelo': lambda E, lid, r, eu: _novelo_anda(E, lid) or []}
+            'alma/tranca': _v_prazo('tranca'), 'alma/nega': _v_prazo('nega'), 'alma/fecha': _v_prazo('fecha'), 'novelo': lambda E, lid, r, eu: _novelo_anda(E, lid) or []}
 
 
 def virada(E):
@@ -1828,7 +1840,7 @@ def efeitos_entrada(E):
 # ---------- a linha de comando ----------
 DO_MESTRE = {'cena': (m_cena, 'cena'), 'ver': (m_ver, 'ver PESSOA'), 'cumpre': (m_cumpre, 'cumpre PESSOA [medo|saida] "como foi"'), 'cruza': (m_cruza, 'cruza PESSOA "o pedido" [visto|quebrou]'), 'diz': (m_diz, 'diz PESSOA [mentira]'),
              'novelo': (m_novelo, 'novelo LUGAR [a|b|c "como foi" | ajuda PESSOA]')}
-DO_JOGADOR = {'pergunta': (c_pergunta, 'pergunta PESSOA quer|nunca|deve|teme|esconde|voz [de=ALVO] [jeito=manso|firme|duro] [conta]'), 'olha': (c_olha, 'olha PESSOA [prova "como"]'), 'acusa': (c_acusa, 'acusa PESSOA [SEGREDO]'),
+DO_JOGADOR = {'pergunta': (c_pergunta, 'pergunta PESSOA quer|nunca|deve|teme|esconde|voz [de=ALVO] [jeito=manso|firme|duro] [conta]'), 'olha': (c_olha, 'olha PESSOA [conta | prova "como"]'), 'acusa': (c_acusa, 'acusa PESSOA [SEGREDO]'),
               'toca': (c_toca, 'toca PESSOA quer|teme|esconde|nada'), 'cala': (c_cala, 'cala PESSOA'), 'solta': (c_solta, 'solta PESSOA A_QUEM [conta]'), 'compra': (c_compra, 'compra PESSOA'), 'papel': (c_papel, 'papel PESSOA cobra|rasga|usa "o pedido"'),
               'recebe': (c_recebe, 'recebe PESSOA [peca=ITEM] [ensina=O_QUÊ] [n=PRATA] [a=PESSOA] [volta]'), 'entre': (c_entre, 'entre PESSOA')}
 

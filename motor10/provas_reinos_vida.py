@@ -13,7 +13,7 @@ As metas, escritas ANTES de rodar:
   VI9 OS DOIS ANOS com 2 pontes e 2 cidades acesas (28 dias inteiros do mundo seguidos, e depois um a cada 28; nos outros, notícia e reinos): `prata_total` igual, nenhum cofre seca, a parte da vida até 0,03 s por dia, e o mercado das quatro até 8 KB por dia.
 
 Nada é gravado no save: mundo gerado, em memória, com a pasta trocada por uma temporária.
-Uso: python3 provas_reinos_vida.py [VI1 VI4 ...]      (sem nome nenhum, só as curtas; `longas`: as que esperam provas_reinos_longas.py; `tudo`: todas)"""
+Uso: python3 provas_reinos_vida.py [VI1 VI4 ...]      (sem nome nenhum, só as curtas, e a VI1 e o prêmio da VI4 numa semente só; `longas`: as que esperam provas_reinos_longas.py; `tudo`: todas)"""
 import contextlib, copy, hashlib, io, json, os, pickle, random, secrets, sys, tempfile, time
 
 RAIZ = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path.insert(0, RAIZ); os.chdir(RAIZ)
@@ -38,9 +38,8 @@ def nota(E): return ' '.join(E['turno'].get('notas') or [])
 _E0 = {}
 def mundo(s=5, entra=True):
     if s not in _E0: _E0[s] = gera.mundo(s)[0]; q(cria.nasce, _E0[s], 'humano', 2, 'fio', 'Prova'); q(peso.entrada, _E0[s])
-    E = clona(_E0[s])
-    if entra: V.entra(E, frentes=('reinos',))
-    else: estado.da_etapa_registra(E)
+    if entra and (s, 'entra') not in _E0: E = clona(_E0[s]); V.entra(E, frentes=('reinos',)); _E0[s, 'entra'] = pickle.dumps(E, 5)      # a entrada, uma vez por semente
+    E = pickle.loads(_E0[s, 'entra']) if entra else clona(_E0[s]); estado.da_etapa_registra(E)
     return E, estado.eu(E)
 def dia(E, n=1, vida=True):
     """n dias: só a notícia e os reinos (ou só a vida)"""
@@ -68,9 +67,10 @@ class Conta:
     def zera(self): self.p = R.prata_total(self.E)
 
 
+SEM = (5, 8)                                                # as sementes da VI1 e do prêmio da VI4: as duas pelo nome e nas longas; na prova curta, a primeira (as luas são as mesmas 180)
 def vi1():
     ruim = []; n = 0
-    for s in (5, 8):
+    for s in SEM:
         E, pid = mundo(s); da(E, pid, 300); c = Conta(E)
         bs = [VI.borda(E, r) for r in R.IDS]
         if len(set(bs)) != 4: ruim.append((s, 'bordas repetidas', bs))
@@ -84,7 +84,7 @@ def vi1():
             g = [k for k in E['gente'] if E['gente'][k]['lugar'] == cid]; n += len(g)
             if len(g) < 5 or any((E['gente'][k].get('marca') or {}).get('de_reino') != r for k in g): ruim.append((s, cid, 'a gente', len(g)))
         ruim += c.ruim
-    diz('VI1 a ponte abre na chegada, a cidade na virada, em 2 sementes', not ruim, ruim[:3] or f'{n} pessoas nasceram nas cidades')
+    diz(f'VI1 a ponte abre na chegada, a cidade na virada, em {len(SEM)} de 2 sementes', not ruim, ruim[:3] or f'{n} pessoas nasceram nas cidades')
     E, pid = mundo(); r = 'r_mares'; chega(E, pid, VI.borda(E, r)); chega(E, pid, 'barra'); dia(E); e = 'estrada_barra_foz_da_penha'
     x = []
     for b in range(6): E['relogio']['bloco'] = b; x.append(VI._recusa(E, pid, e, 'foz_da_penha') is None)
@@ -165,8 +165,8 @@ def vi4():
     dia(E, 2); t = VI._recusa(E, pid, 'x', 'vau_do_eco'); diz('VI4 procurado: 30 por visita, e o cartaz não passa às claras', a - b == 30 and z == b and 'cartaz' in str(t) and not c.ruim, str(t)[:90]); chega(E, pid, VI.borda(E, 'r_orvalia')); dia(E, 364); g1 = VI.grau(E, pid, 'r_orvalia'); dia(E, 365); diz('VI4 um ano limpo tira um grau', (g1, VI.grau(E, pid, 'r_orvalia')) == (1, 0), g1)
     # o prêmio
     n = v = 0; tipos = set(); ruim = []
-    for s in (5, 8):
-        E, pid = mundo(s); da(E, pid, 5000); estado.aplica(E, 'reino', VI.procura(E, pid, 'r_quitania', 3, 'x'), texto='x'); L = VI._cacadores(E, E['gente'][pid]['lugar'], (pid,)); c = Conta(E)
+    for volta, s in enumerate((SEM * 2)[:2]):                # dois trechos de 90 luas: em duas sementes, ou na mesma, um depois do outro
+        E, pid = mundo(s); da(E, pid, 5000); E['relogio']['dia'] += 0 if len(SEM) > 1 else volta * 90 * 28; estado.aplica(E, 'reino', VI.procura(E, pid, 'r_quitania', 3, 'x'), texto='x'); L = VI._cacadores(E, E['gente'][pid]['lugar'], (pid,)); c = Conta(E)
         for lua in range(90):
             E['relogio']['dia'] += 28; n += 1; ab = len(caixa.abertos(E)); VI._caca(E, pid)
             if len(caixa.abertos(E)) > ab: v += 1; k = caixa.abertos(E)[-1][0]; q(caixa.responde, E, k, 'a'); c((s, lua))
@@ -301,11 +301,11 @@ def vi9():
     diz('VI9 a vida até 0,03 s por dia; com o mercado das quatro, até 8 KB', T_ / D <= .03 and B_ / D + Q_ / inteiros <= 8000 and min(n4) == 4, f'{1000 * T_ / D:.1f} ms; {B_ / D:.0f} bytes da vida e {Q_ / inteiros:.0f} do mercado por dia; acesas {min(n4)} a {max(n4)}')
 
 
-LONGAS = ('VI9',)      # os dois anos
+LONGAS = ('VI1', 'VI4', 'VI9')      # as duas sementes, e os dois anos
 if __name__ == '__main__':
-    pede = [x.upper() for x in sys.argv[1:]]; pede = list(LONGAS) if pede == ['LONGAS'] else pede; t = time.time()
+    pede = [x.upper() for x in sys.argv[1:]]; pede = list(LONGAS) if pede == ['LONGAS'] else pede; t = time.time(); SEM = SEM if pede else SEM[:1]
     for n, f in (('VI1', vi1), ('VI2', vi2), ('VI3', vi3), ('VI4', vi4), ('VI5', vi5), ('VI6', vi6), ('VI7', vi7), ('VI8', vi8), ('VI9', vi9)):
-        if (n in pede or 'TUDO' in pede) if pede else n not in LONGAS:
+        if (n in pede or 'TUDO' in pede) if pede else n != 'VI9':
             t1 = time.time()
             try: f()
             except (Exception, SystemExit) as e: import traceback; diz(f'{n} parou', False, ''.join(traceback.format_exception(e)[-3:])[-600:])

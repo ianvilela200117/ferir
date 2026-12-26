@@ -15,10 +15,12 @@ As metas, escritas ANTES de rodar:
   L8 UM ANO SEM O JOGADOR AGIR, com três amigos em casa: 0 a 1 traição (sempre com dois sinais vistos), 4 a 8 trocos (os vazamentos por ano: A8 do provas_alma.py), até 26 pedidos na caixa, prata constante, o mundo válido.
   L9 CALA: sem o marco, nada muda e nada se diz; o erro de uso sai limpo e não muda nada.
   L11 O RESTO DA VIDA: as seis provas do amor, pela caixa, com cada letra, cumpridas e faltadas: o que o sim promete se cobra; o ciúme; a mesa posta; o que o amigo morto deixa; o herdeiro recebe farpa e gratidão; o mestre que passou; a traição do mundo.
+  L12 O QUE A MESA E A TELA DIZEM: num ano com cinco farpas em cinco pessoas, nenhuma linha se repete, a de quem esperou aparece uma vez por pessoa, e a mesma farpa em várias sai numa linha só; A PEÇA QUE ERA DELE, pelas linhas que o motor
+     escreve: a comprada, achada, forjada e a tomada dele, sim; a vendida, dada, entregue, guardada para outro, e a de freguês que ele ajustou, gravou ou batizou, não; a trégua e o mestre de uma mulher, no feminino; o risco com número.
   L10 O PESO: a virada custa até 0,02 s por dia; os laços pesam até 2 KB por dia nos eventos... e a linha da MESA, até 250 bytes.
 
 Nada é gravado no save. Uso: python3 provas_lacos_var.py (até 60 s)"""
-import collections, contextlib, copy, io, json, os, pickle, random, secrets, shutil, sys, tempfile, time
+import collections, contextlib, copy, io, json, os, pickle, random, re, secrets, shutil, sys, tempfile, time
 
 RAIZ = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path.insert(0, RAIZ); os.chdir(RAIZ)
 _TMP = tempfile.TemporaryDirectory(prefix='provas_lacos_var_'); os.environ['MOTOR10_MUNDO'] = _TMP.name
@@ -378,8 +380,34 @@ def l11():
     meta('L11', all(ok.values()), f"o resto da vida: {sum(ok.values())} de {len(ok)}; o morto deixou {dict(D)}" + ('' if all(ok.values()) else ' FALTOU: ' + ', '.join(k for k, v in ok.items() if not v)))
 
 
+def l12():
+    ok = {}; E = mundo(); T = gentes(E)[:5]; qs = ('esperou', 'esperou', 'esperou', 'palavra', 'palavra'); lin = []; ns = [E['gente'][k]['nome'] for k in T]
+    for k, f in zip(T, qs): farpa(E, k, f)
+    for d in range(364):
+        estado.aplica(E, 'tempo', [['relogio', 6]], texto='um dia'); q(L._farpas_andam, E, EU); lin += [y['t'] for y in L._fila(E) if y['t'] not in lin or y['d'] == E['relogio']['dia']]; ap(E, ['mundo', 'oculto', 'alma/fila', 'poe', []])
+    vezes = collections.Counter(lin); esp = [x for x in lin if any(m.replace('{n}', '').strip() in x for m in V.FARPAS['esperou'][5])]
+    ok['nenhuma se repete'] = len(lin) >= 6 and max(vezes.values()) == 1; ok['quem esperou, uma vez'] = all(sum(n in x for x in esp) == 1 for n in ns[:3]); ok['numa linha só'] = any(all(n in x for n in ns[:3]) for x in esp)
+    ok['três jeitos e um para várias'] = all(len(set(r[5])) == 4 and all('{n}' in x for x in r[5][:-1]) and '{n}' not in r[5][-1] for r in V.FARPAS.values())
+    n = E['gente'][EU]['nome']; o = E['gente'][T[0]]['nome']; foi = lambda *h, **k: L._foi_dele(E, EU, dict(k, historia=[f'Dia 9: {x}' for x in h]))
+    sim = [[f'{n} comprou de {o} em Vila'], [f'{n} achou esta peça num baú'], [f'forjada na capital, para {o}', f'{n} recolheu do corpo de {o}, em Vila'], [f'{n} comprou de {o}', f'{o} a ganhou de {n} num duelo'], [f'{n} comprou de {o}', f'tomada de {n} na guerra, por {o}'], [f'de {o} para {n}'], [f'{o} deu a {n} em Vila'], [f'dada a {n}'], [f'{n} vendeu à loja de Vila', f'{n} comprou em Vila'], [f'{n} comprou em Vila', f'{n} gravou a runa nela', f'{n} ajustou para {n}'], [f'{n} comprou em Vila', f'de {n} para {o}: roubada na estrada'], [f'de {n} para {o}: tomou à força']]
+    nao = [[f'{n} ajustou para {o}'], [f'{n} gravou a runa de ofício nela em Vila'], [f'{n} lhe deu o nome de Geada'], [f'{n} deu à peça o efeito de corte'], [f'{n} recolheu do corpo de {o}, em Vila (era de {o}; {n} guarda para a família ({o}))'], [f'{n} comprou em Vila', f'{n} vendeu à loja de Vila'], [f'{n} achou esta peça', f'{n} deu a {o} em Vila'], [f'{n} achou esta peça', f'{n} a deu a {o}, em paga'], [f'{n} comprou em Vila', f'de {n} para {o}'], [f'{n} comprou em Vila', f'arrematada por {o} em Vila, por 30 de prata'], [f'forjada para {o}'], [f'{n} forjou para {o}, a pedido de {o}'], [f'{n} forjou em Vila; prometida a {o}, e dada'], [f'{n} comprou em Vila', f'de {n} para {o}: em paga'], [f'{n} comprou em Vila', f'{n} deu a {o}'], [f'{n} comprou em Vila', f'{n} vendeu a {o}, que mede o mesmo caminho, por 30 de prata']]
+    ok['era dele'] = [h for h in sim if not foi(*h)] == []; ok['não era, ou ele a largou'] = [h for h in nao if foi(*h)] == []; ok['a que forjou e lhe tiraram'] = foi(f'{n} forjou em Vila', feito_por=EU) and not foi(f'{n} forjou em Vila', f'{n} entregou a encomenda em Vila: um elmo', feito_por=EU) and not foi(f'{n} forjou em Vila', f'{n} vendeu à loja de Vila', feito_por=EU)
+    i = next(j for j, it in sorted(E['itens']['itens'].items()) if it.get('dono') == EU and it.get('tipo') == 'arma'); I = lambda F: F['itens']['itens'][i]; largou = lambda F: I(F)['dono'] == T[0] and not L._foi_dele(F, EU, I(F))
+    F = mundo(); I(F).update(feito_por=EU, uso=None); ok['a que é dele'] = L._foi_dele(F, EU, I(F)); farpa(F, T[0], 'outro_lado'); cmd(F, 'repara', T[0], certo(F, T[0], 'outro_lado')[1], f'peca={i}'); ok['a que deu numa farpa'] = largou(F)
+    F = mundo(); I(F).update(feito_por=EU, uso=None); ap(F, ['item', i, 'dono', 'poe', T[0]]); antes = largou(F); ap(F, ['pessoa', EU, 'marca.u_medida', 'poe', dict(F={T[0]: {'arma': 1}})]); ok['a que vendeu na medida'] = not antes and largou(F)
+    F = mundo(); I(F).update(feito_por=EU, uso=None); v = L.vinc(F, T[0]); v.update(t='rival', g=0, d=1); v['x']['ato'] = -99; ap(F, *L._grava(F, T[0], v)); dia(F, 30); x, _ = aberto(F, tipo='rival'); x and responde(F, x, 'a'); ok['a que vendeu ao rival'] = largou(F)
+    ele = lambda t: [x for x in re.findall(r"\b(?:[Ee]le|[Dd]ele|poupá-lo)\b", t or '')]; ms = [k for k in gentes(E) if gente._dela(E['gente'][k])]; tx = []
+    for s, k in enumerate(ms[:6]):
+        F = mundo(); F['relogio']['semente'] = s; af(F, k, 0, 70); tx.append(q(cmd, F, 'tregua', k)); ap(F, *L.porta_ef(F, k, 'poupado')); tx += [q(cmd, F, 'tregua', k, 'dias=14'), q(cmd, F, 'tregua', k, 'dias=14', 'sim')]
+        F = mundo(); of = 'forja'; ap(F, ['pessoa', k, 'papel', 'poe', 'ferreiro']); F['gente'][k].setdefault('maestria', {})[of] = 6; af(F, k, 50, 0); tx += [q(cmd, F, 'mestre', k), q(cmd, F, 'mestre', k, 'ganhou')]
+        for g in range(4): v = L.vinc(F, k); v['g'] = g; ap(F, *L._grava(F, k, v)); tx += [q(cmd, F, 'mestre', k), q(cmd, F, 'mestre')]
+    ok['de mulher, ela'] = len(ms) >= 2 and not [t for t in tx if ele(t)] and any('Ela anda com você' in t or 'ela não anda' in t for t in tx) and any('Ela cobra' in t for t in tx)
+    ok['o risco com número'] = '1 em 10' in V.FAVORES['palheiro'][2] and V.PALHEIRO[1] == 10 and 'metade' in V.FAVORES['pergunta_no_altar'][0]
+    meta('L12', all(ok.values()), f'{len(lin)} linhas de farpa num ano, a mais repetida {max(vezes.values())} vez; ' + (f'{len(ok)} de {len(ok)}' if all(ok.values()) else f"FALTOU: {[k for k, v in ok.items() if not v]} {[t for t in tx if ele(t)][:3]} {[h for h in sim if not foi(*h)]} {[h for h in nao if foi(*h)]} {lin}"))
+
+
 if __name__ == '__main__':
     so = sys.argv[1:]
-    for n, f in (('L1', l1), ('L2', l2), ('L3', l3), ('L4', l4), ('L5', l5), ('L6', l6), ('L7', l7), ('L8', l8), ('L9', l9), ('L11', l11)):
+    for n, f in (('L1', l1), ('L2', l2), ('L3', l3), ('L4', l4), ('L5', l5), ('L6', l6), ('L7', l7), ('L8', l8), ('L9', l9), ('L11', l11), ('L12', l12)):
         if not so or n in so: t = time.time(); f(); print(f'      ({time.time() - t:.1f} s)', flush=True)
-    print(f'\n{"TUDO CERTO" if not ERROS else "FALHOU: " + ", ".join(ERROS)} ({time.time() - T0:.0f} s)'); sys.exit(1 if ERROS else 0)
+    print(f'\n{"TUDO CERTO" if not ERROS else "FALHOU: " + ", ".join(ERROS)} ({time.time() - T0:.0f} s, {time.process_time():.0f} de processador)'); sys.exit(1 if ERROS else 0)

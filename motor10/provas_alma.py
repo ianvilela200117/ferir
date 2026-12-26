@@ -14,8 +14,10 @@ As metas, escritas ANTES de rodar:
   A9 CALA sem o marco; o erro de uso sai limpo e nada muda; MESA até 250 bytes; a alma, 0 byte no "só o Mestre"; nenhum segredo na tela do jogador antes da hora; `entre` até 8 linhas.
   A10 O PESO: a virada da área custa até 0,02 s por dia. A entrada: sem prata, sem gente nova, a ficha do personagem intacta.
   A11 A MORTE E A HERANÇA: o segredo passa a quem o guardava; a dívida, ao parente; os papéis e as promessas, ao herdeiro. Dois pedidos de confiança abertos nunca dizem a mesma coisa.
+  A12 O SEGREDO DE FRENTE: sem pista não se pergunta, e o não fecha a pergunta por 28 dias; perguntando a todos do lugar por 10 dias, um quarto dos segredos, no máximo, também na cópia do save, com o personagem dela (a boca de outro e a pergunta de frente gastam 1 bloco cada); calar tudo rende três pagas em 28 dias.
+     A CHANCE NA TELA: a da boca do outro (de a pergunta chegar ao dono) e a do olhar, sem gastar o bloco nem dizer o peso do que a pessoa guarda; a mostrada é a que rola. A TELA NO FEMININO: nenhum "ele" para mulher.
 
-Nada é gravado no save. Uso: python3 provas_alma.py (até 60 s)"""
+Nada é gravado no save. Uso: python3 provas_alma.py [A1 A4 ...] [cheia] (até 60 s de processador; `cheia`: as lutas da A4 e os anos da A8 no tamanho inteiro, pouco mais de 60 s)"""
 import collections, contextlib, copy, glob, io, json, os, random, secrets, shutil, statistics, sys, tempfile, time
 
 RAIZ = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path.insert(0, RAIZ); os.chdir(RAIZ)
@@ -26,7 +28,7 @@ for _f in ('gente', 'itens', 'lugares', 'mundo', 'relogio', 'turno'):      # uma
 import estado, gera, cria, peso, gente, caixa, mercado, luta, fala, itens, etapa_variedade, caderno, alma, tabelas_alma as T, lacos_var as L, tabelas_mundo as M, ganchos as G
 from pessoas import padrao, veste
 
-ERROS = []; T0 = time.time()
+ERROS = []; T0 = time.time(); CHEIA = 'cheia' in sys.argv
 def meta(n, ok, txt): print(('ok   ' if ok else 'FALHA'), n, txt, flush=True); ERROS.append(n) if not ok else None
 def q(fn, *a, **k):
     with contextlib.redirect_stdout(io.StringIO()): return fn(*a, **k)
@@ -126,7 +128,7 @@ def a4():
             d.append(100 * (v[1] - v[0]))
         return round(statistics.mean(d), 1), round(statistics.pstdev(d) / n ** 0.5, 1)
     for nome, f0, f1, b, n in (('1 contra 1', um(), um(e_), 1, 1000), ('2 contra 2', grupo([None] * 2), grupo([e_] * 2), 2, 500), ('2 contra 2, com líder', grupo([None] * 2, 0), grupo([e_] * 2, 0), 2, 500), ('2 contra 2, só o líder', grupo([None] * 2, 0), grupo([e_, None], 0), 2, 500),
-                               ('3 contra 3', grupo([None] * 3), grupo([e_] * 3), 3, 300), ('vencido', um(), um(venceu=e_), 1, 800), ('não deixam', dois(), dois(para_tras=True), 2, 300)): r[nome] = par(f0, f1, b, n)
+                               ('3 contra 3', grupo([None] * 3), grupo([e_] * 3), 3, 300), ('vencido', um(), um(venceu=e_), 1, 800), ('não deixam', dois(), dois(para_tras=True), 2, 300)): r[nome] = par(f0, f1, b, n if CHEIA else n // 2)
     def pesa(med, ld=None):
         """o que o medo tira da coragem de cada um, com todos longe uns dos outros, e depois de o segundo cair"""
         S = luta.nova(grupo(med, ld)(), [_G('B1')], tempo=['escuro'], quieto=True, var=True); A = [f for f in S['L'] if f['lado'] == 'A']
@@ -239,14 +241,14 @@ def a7():
     meta('A7', not mau and not nada and len(fez) >= 15, f'{len(S)} segredos saíram (sem efeito nenhum: {nada}); o mundo cumpriu sozinho {len(fez)} desejos dos {len(T.DESEJOS)} neste lugar; defeitos: {mau[:6]}')
 
 
-ANOS = 5
+ANOS = 5 if CHEIA else 3
 
 
 def a8():
-    """cinco anos, cada um de outra semente: os vazamentos de cada ano (nunca a média), e o pior de tudo o mais"""
+    """três anos (cinco, com `cheia`), cada um de outra semente: os vazamentos de cada ano (nunca a média), e o pior de tudo o mais"""
     R = [_ano(s) for s in (None, 101, 102, 103, 104)[:ANOS]]; vz = [x['vz'] for x in R]; tc = [x['trocos'] for x in R]; faltou = sorted({y for x in R for y in x['faltou']}); m = statistics.mean(vz)
-    cont = [_vazou_por_ano(s) for s in (7, 8)]; ok_v = all(4 <= x <= 6 for x in vz) and all(4 <= x <= 6 for y in cont for x in y)
-    meta('A8', not faltou and ok_v and 4 <= statistics.mean(tc) <= 8, f"{ANOS} anos: traições {[x['tr'] for x in R]}, vazamentos {vz} (média {m:.1f}), e, em três anos seguidos, duas vezes, em 364 dias quaisquer {cont}, trocos {tc}, pedidos dos laços {[x['pedidos'] for x in R]}, almas que mudaram {[x['andou'] for x in R]}, linhas na mesa {[x['linhas'] for x in R]}; o que faltou: {faltou}"); return [statistics.mean(x['med'] for x in R)]
+    cont = [_vazou_por_ano(s) for s in ((7, 8) if CHEIA else (7,))]; ok_v = all(4 <= x <= 6 for x in vz) and all(4 <= x <= 6 for y in cont for x in y)
+    meta('A8', not faltou and ok_v and 4 <= statistics.mean(tc) <= 8, f"{ANOS} anos: traições {[x['tr'] for x in R]}, vazamentos {vz} (média {m:.1f}), e, em três anos seguidos, em 364 dias quaisquer {cont}, trocos {tc}, pedidos dos laços {[x['pedidos'] for x in R]}, almas que mudaram {[x['andou'] for x in R]}, linhas na mesa {[x['linhas'] for x in R]}; o que faltou: {faltou}"); return [statistics.mean(x['med'] for x in R)]
 
 
 def _vazou_por_ano(sem):
@@ -303,13 +305,57 @@ def a11():
     H = o; ef = alma._herda(E, EU, H); ap(E, *ef); ok['o papel vai ao herdeiro'] = alma.de(E, h)['deve']['a'] == H
     E = mundo(); ks = gentes(E); m = {x: dict(tipo='segredo', ate=999, paga=0) for x in ks[:6]}; E['gente'][EU].setdefault('marca', {})['missoes'] = m; f = [alma.pedido(E, x, m[x]) for x in m]; ok['os pedidos diferem'] = len(set(f)) == 6 and all(f) and f == [alma.pedido(E, x, m[x]) for x in m]
     E = mundo(); c = alma._sm()['CHAMADO']; onde = next(l for l, x in E['lugares'].items() if x.get('tipo') == 'ermo'); k = gentes(E)[0]; poe(E, k, s=[alma.reservado(), None]); velho = dict(c); c['onde'] = onde; ap(E, ['mundo', 'oculto', c['conta'], 'poe', c['acima']]); alma._parte(E); a = estado.fora(E, k); ap(E, ['mundo', 'oculto', c['conta'], 'poe', c['acima'] + 1]); alma._parte(E); ok['o chamado do Mestre'] = not a and sum(1 for x in E['gente'].values() if isinstance(x, dict) and ((x.get('marca') or {}).get('some') or {}).get('alma') == 2) == 1 and not estado.valida(E); c.update(velho)
-    if SAVE and alma._do_save(SAVE): S = SAVE; G.vale(S) or S['mundo'].setdefault('oculto', {}).__setitem__(G.MARCO, 1); a, b = (alma.pedido(S, x, dict(tipo='segredo')) for x in T.PEDIDO_DE); ok['os dois do save'] = a != b and bool(a) and bool(b)
+    if SAVE and alma._do_save(SAVE): S = copy.deepcopy(SAVE); G.vale(S) or S['mundo'].setdefault('oculto', {}).__setitem__(G.MARCO, 1); a, b = (alma.pedido(S, x, dict(tipo='segredo')) for x in T.PEDIDO_DE); ok['os dois do save'] = a != b and bool(a) and bool(b)
     meta('A11', all(ok.values()), f'o que faltou: {maus(ok)}')
 
 
+def cerca(E, dias=10):
+    """ele só faz isto: 4 blocos acordado e 2 na cama, `dias` vezes. Primeiro, de frente, a quem já tem pista; depois a boca de quem mais sabe. Devolve (segredos sabidos, segredos do lugar)"""
+    import corpo, re
+    eu = estado.eu(E); g = E['gente']; lid = g[eu]['lugar']; t = lambda: E['relogio']['dia'] * 6 + E['relogio']['bloco']; sab = lambda k: alma.sabe_parte(E, eu, k, 'esconde'); com = [k for k in gentes(E, lid) if alma.de(E, k).get('segredo') and not sab(k)]
+    ks = alma._aqui(E, lid); ouve = {k for k in ks if g[k].get('papel') == 'taverneiro' or alma.crianca(g[k]) or alma.de(E, k)['teme'] == 'sonho'}; ks = sorted(ks, key=lambda k: k not in ouve); estado.aplica(E, 'tempo', [['relogio', 6 - E['relogio']['bloco']]], texto='amanhece')
+    def faz(*a):                                            # o jeito de maior chance, com o `conta` antes
+        c = {}
+        for j in ('manso', 'firme'):
+            with contextlib.suppress(SystemExit): c[j] = int((re.search(r'(\d+)%', cmd(E, 'pergunta', *a, f'jeito={j}', 'conta')) or [0, 100])[1])
+        if c: j = max(c, key=c.get); sai(cmd, E, 'pergunta', *a, f'jeito={j}', 'conta') or sai(cmd, E, 'pergunta', *a, f'jeito={j}')
+    for d in range(dias):
+        fim = t() + 4
+        for k in com:
+            if t() < fim and alma.pistas(E, eu, k) and not sab(k): faz(k, 'esconde')
+        for i, k in enumerate(ks):
+            falta = [x for x in com if x != k and not alma.pistas(E, eu, x) and (k in ouve or k in alma._sabem(g[x]))]
+            if t() < fim and falta: faz(k, 'voz', f'de={falta[(i + d) % len(falta)]}')
+        if t() < fim: estado.aplica(E, 'tempo', [['relogio', fim - t()]], texto='o resto do dia')
+        for _ in range(2): estado.aplica(E, 'dormir', corpo.bloco(E, eu, 'nada', 'cama') + [['relogio', 1]], onde=lid, quem=[eu], texto='dorme')
+    return sum(map(sab, com)), len(com)
+
+
+def a12():
+    ok = {}; tot = []
+    for sem in (3, 4): _R.seed(sem); tot.append(cerca(mundo()))
+    ok['no máximo um quarto'] = all(a <= b / 4 for a, b in tot); sv = []
+    if SAVE:                                                # e com o personagem do save, que é forte, na praça dele: os três cercos somados
+        S = copy.deepcopy(SAVE); G.vale(S) or q(etapa_variedade.entra, S, frentes=('alma',))
+        for sem in (1, 2, 3): _R.seed(sem); E = copy.deepcopy(S); estado.da_etapa_registra(E); sv.append(cerca(E))
+        ok['um quarto, na cópia do save'] = sum(a for a, _ in sv) <= sum(b for _, b in sv) / 4
+    E = mundo(); k = next(x for x in gentes(E) if alma.de(E, x).get('segredo')); f0 = foto(E); ok['sem pista, não'] = 'uma pista' in (sai(cmd, E, 'pergunta', k, 'esconde') or '') and foto(E) == f0; pagina(E, k, 'sinal'); t = cmd(E, 'pergunta', k, 'esconde', 'conta'); ok['o preço do não, na tela'] = f'{T.NEGA} dias' in t and '1 bloco' in t
+    velho = secrets.randbelow; secrets.randbelow = lambda n: 0; b0 = E['relogio']['bloco']; t = cmd(E, 'pergunta', k, 'esconde'); secrets.randbelow = velho; ok['gasta 1 bloco'] = E['relogio']['bloco'] == b0 + 1; ok['no mesmo dia, o mesmo não'] = 'já disse que não' in (sai(cmd, E, 'pergunta', k, 'esconde', 'conta') or ''); pula(E, 1); f0 = foto(E); ok['o não fecha'] = 'não torna a ouvir' in t and 'já disse que não' in (sai(cmd, E, 'pergunta', k, 'esconde', 'conta') or '') and foto(E) == f0 and sai(cmd, E, 'pergunta', k, 'quer', 'conta') is None
+    dia(E, T.NEGA - 2); ok['até o dia dito'] = 'já disse que não' in (sai(cmd, E, 'pergunta', k, 'esconde', 'conta') or ''); dia(E, 2); ok['e reabre'] = sai(cmd, E, 'pergunta', k, 'esconde', 'conta') is None and f'alma/nega/{k}' not in E['mundo']['oculto']
+    E = mundo(); ks = [x for x in gentes(E) if alma.de(E, x).get('segredo') and not alma.de(E, x)['segredo']['solto']][:6]; [(pagina(E, x, 'esconde'), cmd(E, 'cala', x)) for x in ks]; n0 = sum(1 for x in ks if f'paga/{x}' in E['mundo']['oculto']); [dia(E) for _ in range(T.CALA_DIAS + 1)]
+    ok['calar rende a três'] = n0 == 0 and sum(1 for x in ks if (E['mundo']['oculto'].get(f'paga/{x}') or {}).get('k') == 'segredo') == T.CALA_PAGAS and sum(any('não contou' in m['o_que'] for m in E['gente'][x]['memoria']) for x in ks) > T.CALA_PAGAS
+    # a chance na tela
+    E = mundo(); k, o = gentes(E)[:2]; f0 = foto(E); t = cmd(E, 'pergunta', k, 'voz', f'de={o}', 'conta'); ok['a boca do outro'] = f'{T.VOZ_AVISA:.0%}' in t and '1 bloco' in t; E = mundo(); vis = set()
+    for x in gentes(E)[:12]: vis.add(cmd(E, 'olha', x, 'conta').split(':', 1)[1].split('(')[0])
+    ok['o olhar não diz o peso'] = len(vis) == 1; ok['e não gasta'] = foto(E) == foto(mundo()); import teste, re; x = gentes(E)[0]; lo, hi = (int(z) / 100 for z in re.findall(r'(\d+)%', next(iter(vis)))[:2]); at = E['gente'][EU]['atributos']; qual = max(('Percepção', 'Empatia'), key=lambda a: at.get(a, 0))
+    fr = [sum(teste.rola(E, 'x', qual, T.OLHA_CD + T.OLHA_PESO * w, quem=EU)['passou'] for _ in range(1500)) / 1500 for w in (3, 1)]; ok['a do olhar é a que rola'] = abs(fr[0] - lo) < .04 and abs(fr[1] - hi) < .04
+    m = next(x for x in gentes(E) if E['gente'][x].get('sexo') == 'f' or alma._g(E['gente'][x], 'ele') == 'ela'); ok['Ele vira Ela'] = alma._g(E['gente'][m], 'Ele anda com você. O que ele cobra: poupá-lo.') == 'Ela anda com você. O que ela cobra: poupá-la.'
+    meta('A12', all(ok.values()), f'perguntando a todos por 10 dias: {tot} segredos, e na cópia do save {sv}; o olhar: {lo:.0%} a {hi:.0%} na tela, {fr[0]:.0%} e {fr[1]:.0%} no dado; o que faltou: {maus(ok)}')
+
+
 if __name__ == '__main__':
-    so = set(sys.argv[1:]); quer = lambda n: not so or n in so; med = (0, 0, 0)
+    so = set(sys.argv[1:]) - {'cheia'}; quer = lambda n: not so or n in so; med = (0, 0, 0)
     for n, f in (('A1', a1), ('A2', a2_a3), ('A4', a4), ('A5', a5), ('A6', a6), ('A6b', a6b), ('A7', a7)): quer(n) and f()
     if quer('A8') or quer('A10'): med = a8()
-    for n, f in (('A9', a9), ('A10', lambda: a10(med)), ('A11', a11)): quer(n) and f()
-    print(('TUDO CERTO' if not ERROS else f'FALHOU: {ERROS}') + f' ({time.time() - T0:.0f} s)'); sys.exit(1 if ERROS else 0)
+    for n, f in (('A9', a9), ('A10', lambda: a10(med)), ('A11', a11), ('A12', a12)): quer(n) and f()
+    print(('TUDO CERTO' if not ERROS else f'FALHOU: {ERROS}') + f' ({time.time() - T0:.0f} s, {time.process_time():.0f} de processador)'); sys.exit(1 if ERROS else 0)

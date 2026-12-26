@@ -9,13 +9,13 @@ As metas, escritas ANTES de rodar:
   B5 DUAS BOCAS: o que `bocas` diz que é certo é sempre o que houve (0 erro), e de perto quase sempre há o que confirmar (70% ou mais).
   B6 O LUTO: de longe, a morte de quem tem laço com o personagem não traz nome, nem outro nome.
   B7 A MESA: três feras viram uma linha; a conta do contador não repete nos 60 últimos.
-  B8 A VERSÃO: rende nos 3 próximos lugares; cai em 25% (15 a 35) onde há quem viu; caída, custa fama e mágoa; `calo` para a notícia; o bardo não cai em 4 lugares.
+  B8 A VERSÃO: rende nos 3 próximos lugares; cai em 25% (15 a 35) onde há quem viu, e em 10% ou mais nos outros, sem ninguém posto lá de propósito (a `maior` rende menos de 2 em média, e só uma a cada 28 dias); caída, custa fama e mágoa; `calo` para a notícia; o bardo não cai em 4 lugares.
   B9 O INIMIGO: o boato dele vira culpa na notícia que cita o alvo, uma só; as duas bocas a desmentem.
   B10 CALA: no mundo sem o marco, a notícia, a MESA e o gente.py são os de antes; o erro de uso sai limpo e não muda nada.
   B11 O PESO: a MESA cresce até 250 bytes em TODO dia (o máximo, não a média), as bocas e a linha dos laços juntas, também no dia em que essa linha é a maior que cabe; a linha encurtada continua frase, sem mudar o fato; a virada custa até 0,02 s por dia; a prata do mundo não muda.
 
 Nada é gravado no save. Uso: python3 provas_boca.py (até 60 s)"""
-import collections, copy, json, os, random, re, secrets, sys, tempfile, time
+import collections, copy, json, os, random, re, secrets, statistics, sys, tempfile, time
 
 RAIZ = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path.insert(0, RAIZ); os.chdir(RAIZ)
 _TMP = tempfile.TemporaryDirectory(prefix='provas_boca_'); os.environ['MOTOR10_MUNDO'] = _TMP.name
@@ -150,11 +150,13 @@ def b8():
         n = E['mundo']['noticias'][nid]; estado.aplica(E, 'noticia', [['mundo', 'noticias', nid, 'chegou', 'poe', dict(n['chegou'], **{onde: [E['relogio']['dia'], s]})]], texto='x'); boca.virada(E)
     outros = [v for v in V if v != lid]
     sem = lambda E, l, nid: [x for x in gentes(E, l) if x in E['mundo']['oculto'][f'versao/{nid}']['viu'] or (E['gente'][x].get('lacos') or {}).get(pid)]
+    ch = B.VERSAO_CAI, B.VERSAO_CAI_BASE; B.VERSAO_CAI = B.VERSAO_CAI_BASE = 0      # primeiro o que rende, sem a queda no meio
     E, nid = solta('maior'); f0 = E['gente'][pid].setdefault('fama', 0); F = []
     for i, o in enumerate(outros[:5]): anda(E, nid, o, i + 1); F.append(E['gente'][pid]['fama'] - f0)
     ok['maior rende 3'] = F == [1, 2, 3, 3, 3] and 'dois javalis' in ouve(E, nid, outros[0]); ok['aqui fica igual'] = 'um javali' in ouve(E, nid, lid)
     E, nid = solta(f'outro={k}'); anda(E, nid, outros[0], 1); ok['outro'] = E['gente'][k]['nome'] in ouve(E, nid, outros[0]) and nm not in ouve(E, nid, outros[0])
     E, nid = solta(f'culpa={k}'); a = sum(len(p.get('memoria') or []) for p in E['gente'].values() if isinstance(p, dict)); anda(E, nid, outros[0], 1); ok['culpa'] = E['gente'][k]['nome'] in ouve(E, nid, outros[0]) and sum(len(p.get('memoria') or []) for p in E['gente'].values() if isinstance(p, dict)) == a + 1
+    B.VERSAO_CAI, B.VERSAO_CAI_BASE = ch
     E, nid = solta('calo'); dia(E); dia(E); dia(E); ok['calo'] = list(E['mundo']['noticias'][nid]['chegou']) == [lid]
     cai = n = 0; preco = []
     for i in range(160):          # onde há quem viu: o lugar recebe uma das testemunhas
@@ -163,10 +165,20 @@ def b8():
         E['gente'][pid]['fama'] = 10; anda(E, nid, o, 1); n += 1; E['gente'][w]['lugar'] = lid
         if E['mundo']['oculto'][f'versao/{nid}'].get('caiu'): cai += 1; preco.append(10 - E['gente'][pid]['fama']); ok['caída, volta a boca'] = ok.get('caída, volta a boca', True) and 'perguntem a ' + E['gente'][k]['nome'] not in ouve(E, nid, o)
     ok['cai em 25%'] = 0.15 <= cai / n <= 0.35; ok['custa 2 de fama'] = set(preco) == {2}; ok['e mágoa'] = any('ment' in str(m).lower() for m in E['gente'][k].get('memoria') or [])
+    c2 = n2 = 0; ganho = []                                  # a `maior` do jogador, com todos no lugar em que o mundo os pôs
+    for i in range(60):
+        E = copy.deepcopy(E0) if i % 20 == 0 else E; E['mundo']['oculto'] = {x: y for x, y in E['mundo']['oculto'].items() if not x.startswith('versao/') and x != 'boca/maior'}; E['gente'][pid]['fama'] = 10
+        nid = poe(E, lid, f'{nm} matou a sós um javali no Matagal de Tal'); q(boca.versao, E, pid, [nid, 'maior'])
+        for s, o in enumerate(outros[:8]):
+            if E['mundo']['oculto'][f'versao/{nid}'].get('caiu'): break
+            anda(E, nid, o, s + 1); n2 += 1
+        c2 += bool(E['mundo']['oculto'][f'versao/{nid}'].get('caiu')); ganho.append(E['gente'][pid]['fama'] - 10)
+    ok['a maior também cai'] = 0.06 <= c2 / n2 <= 0.30; ok['rende menos de 2 em média'] = statistics.mean(ganho) < 2
+    nid = poe(E, lid, f'{nm} matou a sós um urso no Matagal de Tal'); a = foto(E); ok['uma a cada 28 dias'] = 'só no Dia' in (sai(boca.versao, E, pid, [nid, 'maior']) or '') and foto(E) == a; E['mundo']['oculto']['boca/maior'] -= B.MAIOR_CADA; ok['uma a cada 28 dias'] &= not sai(boca.versao, E, pid, [nid, 'maior'])
     b = gentes(E0, lid)[2]; E, nid = solta('', bardo=b); E['gente'][b]['lugar'] = outros[0]; bl = []
     for i, o in enumerate(outros[:4]): anda(E, nid, o, i + 1); bl.append(ouve(E, nid, o).startswith(f"**{E['gente'][b]['nome']}"))
     ok['o bardo leva 4'] = all(bl) and not E['mundo']['oculto'][f'versao/{nid}'].get('caiu')
-    meta('B8', all(ok.values()), f'caiu {cai} de {n} ({100 * cai / n:.0f}%); ' + (', '.join(x for x, y in ok.items() if y and x != 'fala') if all(ok.values()) else f'falhou: {[x for x, y in ok.items() if not y]} {F}'))
+    meta('B8', all(ok.values()), f'caiu {cai} de {n} ({100 * cai / n:.0f}%) com quem viu; a maior, sem ninguém posto: {100 * c2 / n2:.0f}% por lugar, fama {statistics.mean(ganho):+.1f} em média; ' + (', '.join(x for x, y in ok.items() if y and x != 'fala') if all(ok.values()) else f'falhou: {[x for x, y in ok.items() if not y]} {F}'))
 
 
 def b9():
@@ -193,7 +205,7 @@ def b10():
     a = foto(E); fim = [sai(boca.versao, E, pid, x) for x in ([], [n1], [n1, 'x'], [n1, 'outro'], [n1, 'maior=a'], [n1, f'outro={pid}'], [n1, 'outro=ninguem'], ['n99', 'maior'], [n2, 'maior'], [nj, 'calo'], [nv, 'maior'], [no, 'maior'], [no, f'culpa={k}'])] + [sai(boca.bocas, E, pid, x) for x in ([n1, 'a'], ['n99'], [n2], [nj])]
     ok['17 usos errados'] = all(fim) and foto(E) == a; ok['uma só'] = boca.versao(E, pid, [n1, 'maior']) and bool(sai(boca.versao, E, pid, [n1, 'calo']))
     E9, p9 = mundo(); l9 = E9['gente'][p9]['lugar']; n9 = poe(E9, l9, f"{E9['gente'][p9]['nome']} matou a sós um javali no Matagal de Tal"); k9 = gentes(E9, l9)[0]; a9 = foto(E9); pv = {j: boca.versao(E9, p9, [n9, j, 'conta']) for j in ('maior', f'outro={k9}', 'calo')}; n8 = poe(E9, l9, 'A horda ataca em Tal', ('frente',)); a8 = foto(E9); pv['culpa'] = boca.versao(E9, p9, [n8, f'culpa={k9}', 'conta'])
-    ok['a chance de cair, na tela'] = all(f'{B.VERSAO_CAI:.0%}' in pv[j] and str(B.VERSAO_FAMA) in pv[j] for j in ('maior', 'culpa')) and all('Não há dado' in pv[j] for j in (f'outro={k9}', 'calo')) and foto(E9) == a8 and f'versao/{n9}' not in E9['mundo']['oculto'] and boca.versao(E9, p9, [n9, 'maior']).startswith('A história')
+    ok['a chance de cair, na tela'] = all(f'{B.VERSAO_CAI:.0%}' in pv[j] and f'{B.VERSAO_CAI_BASE:.0%}' in pv[j] and str(B.VERSAO_FAMA) in pv[j] for j in ('maior', 'culpa')) and all('Não há dado' in pv[j] for j in (f'outro={k9}', 'calo')) and foto(E9) == a8 and f'versao/{n9}' not in E9['mundo']['oculto'] and boca.versao(E9, p9, [n9, 'maior']).startswith('A história')
     ok['o ?'] = '?' in q(boca.bocas, E, pid).split('As bocas daqui')[1] and 'acerta' not in q(boca.bocas, E, pid); pr = etapa_variedade.prata(E); q(boca.bocas, E, pid, [n1]); boca.virada(E); ok['a prata'] = etapa_variedade.prata(E) == pr
     meta('B10', all(ok.values()), ', '.join(ok) if all(ok.values()) else f'falhou: {[x for x, y in ok.items() if not y]} {fim}')
 

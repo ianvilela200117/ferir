@@ -407,6 +407,7 @@ def versao_ef(E, nid, k, de, quem=None, bardo=None):
     if E['relogio']['dia'] - n['dia'] > B.VERSAO_ATE: sys.exit(f"já é tarde: a versão se solta até {B.VERSAO_ATE} dias depois do fato, e esse é do Dia {n['dia']}")
     if not bardo and g[de]['lugar'] not in (n.get('chegou') or {}): sys.exit('essa notícia ainda não chegou aqui')
     if k in ('maior', 'outro') and not _dono(E, n, de): sys.exit('esse feito não é seu: não há o que aumentar nem o que dar')
+    if k == 'maior' and (x := (_oc(E).get('boca/maior') or -99) + B.MAIOR_CADA) > E['relogio']['dia']: sys.exit(f'você já aumentou uma história há pouco: outra, só no Dia {x}')
     if k in ('outro', 'culpa'):
         if not isinstance(g.get(quem), dict) or quem == de or g[quem].get('jogador'): sys.exit(f'diga de quem: `{k}=PESSOA` (o id de alguém que não é você)')
         if not _vivo(E, quem) and k == 'outro': sys.exit(f"{g[quem]['nome']} já morreu: o mérito não lhe serve")
@@ -415,6 +416,7 @@ def versao_ef(E, nid, k, de, quem=None, bardo=None):
         if not (_cita(E, n, de) or n['onde'] == g[de]['lugar']): sys.exit('você não está nessa notícia, nem ela nasceu aqui: não há boca que você cale')
         return _solta(E, nid, k, de) + [['mundo', 'noticias', nid, 'parada', 'poe', True]]
     ef = _solta(E, nid, k, de, quem, **({'bardo': bardo} if bardo else {}))
+    if k == 'maior': ef.append(['mundo', 'oculto', 'boca/maior', 'poe', E['relogio']['dia']])
     if k == 'outro' and (f := getattr(sys.modules.get('alma'), 'tira_farpa_ef', None)): ef += f(E, quem, 'tomou')
     return ef
 
@@ -497,8 +499,8 @@ def virada(E):
                     L = [x for x in _ali(E, lid) if x not in (q, V['de']) and not (E['gente'][x].get('lacos') or {}).get(q)]
                     if L: x = min(L, key=lambda x: _crc(nid, lid, 'ouviu', x)); ef += gente.lembra(E, x, q, f"ouviu de longe que a culpa foi de {_nm(E, q)}", -1)
             if V['k'] in B.MENTE and not (V.get('bardo') and V['n'] <= B.BARDO_LUGARES):
-                L = [x for x, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' and p.get('lugar') == lid and not p.get('jogador') and x != V['de'] and (x in V['viu'] or (p.get('lacos') or {}).get(cit) not in (None, 'inimigo', 'rival'))]
-                if L and estado.sorte(E, f'alma|versao|{nid}|{lid}').random() < B.VERSAO_CAI: cai = lid; break
+                L = [x for x, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' and p.get('lugar') == lid and not p.get('jogador') and x != V['de'] and (x in V['viu'] or any((p.get('lacos') or {}).get(z) not in (None, 'inimigo', 'rival') for z in [cit] + V['viu']))]
+                if estado.sorte(E, f'alma|versao|{nid}|{lid}').random() < (B.VERSAO_CAI if L else B.VERSAO_CAI_BASE): cai = lid; break
         ef += _cai_ef(E, nid, V, cai, ja=ef) if cai else [['mundo', 'oculto', k, 'poe', V]]
     eu = estado.eu(E)
     if eu and _vivo(E, eu) and not estado.fora(E, eu):
@@ -566,7 +568,7 @@ def versao_conta(E, nid, k, q=None):
     if k == 'calo': return 'A notícia para onde está. Não há dado: quem já ouviu continua sabendo.'
     if k == 'outro': return f'O mérito vai com o nome de {n}: fama +1 a {n} em cada um dos próximos {L} lugares. Não há dado: esta não cai.'
     return (f'A história sai maior: fama +1 para você em cada um dos próximos {L} lugares.' if k == 'maior' else f'A culpa vai com o nome de {n}: nos próximos {L} lugares, alguém passa a querer menos a {n} (−1).') + \
-        f" Em cada lugar aonde ela chegar e houver quem viu, ou gente de quem a notícia fala: {B.VERSAO_CAI:.0%} de cair. Se cair: fama {B.VERSAO_FAMA}, todo mundo sabe que você mentiu, e a pessoa citada guarda isso."
+        f" Em cada lugar aonde ela chegar, {B.VERSAO_CAI_BASE:.0%} de cair; onde houver quem viu, ou gente de quem viu ou de quem a notícia fala, {B.VERSAO_CAI:.0%}. Se cair: fama {B.VERSAO_FAMA}, todo mundo sabe que você mentiu, e a pessoa citada guarda isso." + (f' Outra assim, só daqui a {B.MAIOR_CADA} dias.' if k == 'maior' else '')
 
 
 def versao(E, eu, a=()):
@@ -579,7 +581,7 @@ def versao(E, eu, a=()):
     ef = versao_ef(E, a[0], k, eu, q or None); nm = E['gente'][eu]['nome']
     if so: return versao_conta(E, a[0], k, q or None) + f'\n  (soltar: `alma.py versao {a[0]} {a[1]}`)'
     estado.aplica(E, 'fala', ef, onde=E['gente'][eu]['lugar'], quem=[eu], texto=f"{nm} conta do seu jeito o que houve" if k != 'calo' else f"{nm} pede que não se fale mais nisso")
-    n = _nm(E, q); return {'maior': 'A história sai maior do que foi. Anda com a notícia, e quem viu pode desmentir.', 'outro': f'O mérito vai com o nome de {n}.', 'culpa': f'A culpa vai com o nome de {n}. Quem viu, ou quem gosta de {n}, pode desmentir.',
+    n = _nm(E, q); return {'maior': 'A história sai maior do que foi. Anda com a notícia, e em cada lugar pode haver quem a desminta.', 'outro': f'O mérito vai com o nome de {n}.', 'culpa': f'A culpa vai com o nome de {n}. Quem viu, ou quem gosta de {n}, pode desmentir.',
                            'calo': 'A notícia para onde está. Quem já ouviu continua sabendo.'}[k]
 
 

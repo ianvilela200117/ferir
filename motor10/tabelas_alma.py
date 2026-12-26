@@ -252,10 +252,10 @@ PRECO_REMEDIO = 10; FOME_SOBE = 126      # o remédio comprado para quem não an
 
 # OS NÚMEROS
 MEDO_CORAGEM = -4; VENCEU_CORAGEM = 2; PARA_TRAS_CORAGEM = 4; AMIGO_CASAS = 2
-PEDE = dict(quer='pequeno', nunca='pequeno', deve='medio', teme='medio', esconde='absurdo', voz='medio')      # o degrau de cada pergunta de alma
+PEDE = dict(quer='pequeno', nunca='pequeno', deve='medio', teme='medio', esconde='absurdo', voz='medio'); PERG_BLOCO = ('voz', 'esconde')      # o degrau de cada pergunta de alma; as que gastam 1 bloco
 OLHA_CD = 24; OLHA_PESO = 2; VOZ_AVISA = 0.25; ACUSA_ERRO = -3; TRANCA = 28; PISTAS = ('sinal', 'voz', 'prova')
 TOCA = dict(quer=4, teme=5, esconde=6); FALA_TETO = 6; PROMESSA = 28; PROMESSA_FOLGA = 7; PROMESSA_FURA = -3; APERTA = -2; APERTA_RANCOR = 30
-USA_1 = -2; PAVIO = 0.25; PAVIO_FAMA = -2; CALA_DIAS = 28; SOLTA = -5; SOLTA_SABE = {0: 0.4, 1: 0.4, 2: 0.6, 3: 0.8}
+USA_1 = -2; PAVIO = 0.25; PAVIO_FAMA = -2; CALA_DIAS = 28; CALA_PAGAS = 3; NEGA = 28; SOLTA = -5; SOLTA_SABE = {0: 0.4, 1: 0.4, 2: 0.6, 3: 0.8}      # CALA_PAGAS: quantos segredos calados rendem outro segredo nos mesmos CALA_DIAS; NEGA: os dias em que quem disse não ao segredo não ouve outra vez a pergunta
 DIVIDA_N = (15, 80); COMPRA = ('prata', 'aluguel', 'enterro'); COMPRA_PARTE = 0.8; DIVIDA_VALOR = dict(aluguel=30, enterro=12); PARCELAS = 4; USA_PAPEL = -2; RASGA = 3; CREDOR = 3; CREDOR_PESO = -1
 CRUZA_VISTO = -3; PAGA_COFRE = 91; PAGA_FIADO = (60, 28); PAGA_PORTA = 6; TESTEMUNHAS = 3
 GUARDA_PESO = -3; VEM_DIAS = 28; VEM_PRATA = (15, 60); PRECO_PARTE = 0.10; ENCOMENDA_PARTE = 0.20; ENGANADO = 10; FOGE_SALTOS = 2; ENTREGA = (-5, 2)
