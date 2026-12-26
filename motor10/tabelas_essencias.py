@@ -199,3 +199,5 @@ _e('mente', 'a mente', 'entende', 'parece prestar atenção',
 
 USOS = ('arma', 'veste', 'ferramenta', 'foco')          # veste: armadura, escudo e amuleto. A casa 'coleta' é da ferramenta de ofício do mato; 'magia' é o elemento do feitiço e do sopro
 E_ORDEM = list(E)                                         # a ordem fixa (os sorteios por essência usam esta)
+
+PROCESSO_TETO = (-8, 12)      # o que trato, fogo, liga e passiva somam no Processo da obra, TUDO JUNTO (áreas 1, 4 e 9)

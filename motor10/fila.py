@@ -28,3 +28,9 @@ def marca_ef(E, area, k):
     r = _r(E); d = E['relogio']['dia']
     L = {a: q for a, q in (r.get('espera') or {}).items() if a != area and d - q <= CADUCA}
     return [['mundo', 'oculto', CHAVE, 'poe', dict(dia=d, area=area, k=k, espera=L)]]
+
+
+def lua(dia):
+    """a lua do mundo: 'cheia' a cada 28 dias, 'nova' catorze dias depois, senão ''. A única conta de lua do motor: E ou o número do dia"""
+    d = dia['relogio']['dia'] if isinstance(dia, dict) else dia
+    return {0: 'cheia', 14: 'nova'}.get(d % 28, '')
