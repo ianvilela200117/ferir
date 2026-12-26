@@ -132,7 +132,7 @@ def desfecho(E, fid):
     if not vale(E): return
     f = frentes.todas(E).get(fid) or {}
     if f.get('molde') not in TL.GUERRA_DA: return
-    cap = next((k for k in regiao.povoados(E) if E['lugares'][k]['tipo'] == 'capital'), f['onde'])
+    cap = __import__('ganchos').passa('capital', next((k for k in regiao.povoados(E) if E['lugares'][k]['tipo'] == 'capital'), f['onde']), E)      # (variedade)
     cid = str(f['dono']).partition(':')[2]
     chefe = max((q for q, g in E['gente'].items() if isinstance(g, dict) and g.get('casa') == cid and g.get('estado') == 'vivo' and not g.get('jogador')), key=lambda q: (E['gente'][q]['nivel'], q), default=None)
     nf, ef = frentes.registro(E, 'guerra', f['dono'], cap, alvo=chefe, cat=2, forca=f.get('forca'), mais=dict(de_frente=fid))

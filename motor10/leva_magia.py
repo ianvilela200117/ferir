@@ -23,7 +23,7 @@ def licao_falta(E, pid):
     p = E['gente'][pid]; m = (p.get('marca') or {}).get('licao'); sabe = p.get('feiticos') or []; out = {}
     if not isinstance(m, dict): return out
     if m.get('truque'): out['truque'] = [f for f in T.TRUQUES if f not in sabe]
-    if m.get('feitico'): out['feitico'] = [f for f, d in T.FEITICOS.items() if d['de'] == p.get('tradicao') and d['grau'] == 1 and f not in sabe and not d.get('base')]
+    if m.get('feitico'): out['feitico'] = [f for f, d in T.FEITICOS.items() if d['de'] == p.get('tradicao') and d['grau'] == 1 and f not in sabe and not d.get('base') and not d.get('var')]      # (variedade) var
     return out
 
 
@@ -106,7 +106,7 @@ def achado(onde, cat):
     h = zlib.crc32(f'escrito|{onde}|{cat}'.encode())
     if h % 100 >= TF.ESCRITO_ACHADO or cat > 3: return None
     import itens
-    r = random.Random(h); t = r.choice(tuple(T.TRADICOES)); L = [f for f, d in T.FEITICOS.items() if d['de'] == t and d['grau'] == cat + 1 and not d.get('base')]
+    r = random.Random(h); t = r.choice(tuple(T.TRADICOES)); L = [f for f, d in T.FEITICOS.items() if d['de'] == t and d['grau'] == cat + 1 and not d.get('base') and not d.get('var')]      # (variedade) var: o feitiço da etapa tem lugar certo
     if not L: return None
     fs = r.sample(L, min(len(L), 2 if cat < 2 else 1)); return itens.item('escrito', cat, r.choice(TF.NOME_ACHADO[t]), onde=onde, feiticos=fs)
 
@@ -123,7 +123,7 @@ def fontes(E, f, sabe=None):
     d = T.FEITICOS[f]; g = d['grau']; L = E['lugares'].values()
     out = [k for k, p in sorted(E['gente'].items()) if isinstance(p, dict) and p.get('estado') == 'vivo' and not p.get('jogador') and g < W.GRAU5_GRAU and (f in (p.get('feiticos') or []) or f in (sabe or {}).get(k, ()))]
     out += [i for i, it in sorted(E['itens']['itens'].items()) if it.get('tipo') == 'escrito' and f in (it.get('feiticos') or []) and (it.get('onde') or it.get('dono'))]
-    if d.get('base') or g >= W.GRAU5_GRAU: return out
+    if d.get('base') or d.get('var') or g >= W.GRAU5_GRAU: return out      # (variedade) var: o santuário e o ermo não o ensinam
     if d['de'] == 'fé' and any(l.get('santuario') is not None and (g < 4 or l.get('tipo') == TF.SANTUARIO_GRAU4) for l in L if isinstance(l, dict)): out.append('santuario')
     if d['de'] == 'verde' and any(l.get('tipo') == 'ermo' for l in L if isinstance(l, dict)): out.append('ermo')
     return out
@@ -132,7 +132,7 @@ def fontes(E, f, sabe=None):
 def _orfaos(E, sabe=None):
     """(o jogador de magia) os feitiços dos graus 1 a 4 que hoje ninguém ensina: nem pessoa, nem escrito, nem santuário, nem ermo. Eram três no save (a bola de fogo, ler e o nó): a entrada
     só olhava os novos, e os fundos das masmorras acabavam antes dos graus baixos"""
-    return [f for f, d in T.FEITICOS.items() if d['de'] in T.TRADICOES and 1 <= d['grau'] <= 4 and not d.get('base') and not fontes(E, f, sabe)]
+    return [f for f, d in T.FEITICOS.items() if d['de'] in T.TRADICOES and 1 <= d['grau'] <= 4 and not d.get('base') and not d.get('var') and not fontes(E, f, sabe)]      # (variedade) var
 
 
 def orfaos(E):
@@ -196,7 +196,7 @@ def efeitos_entrada(E):
             out.append(('gera', [['item', 'nasce', itens.item('escrito', itens.cat_escrito(fs), nm, onde=lid, feiticos=list(fs))]], f"a Noite da Maré: {nm} na prateleira de {E['lugares'][lid]['nome']}", lid)); na_loja.update(fs)
     orfaos = {}
     for f, d in T.FEITICOS.items():
-        if d['de'] in T.TRADICOES and 1 <= d['grau'] <= 4 and not d.get('base') and f not in na_loja and not fontes(E, f, sabe): orfaos.setdefault((d['de'], d['grau']), []).append(f)
+        if d['de'] in T.TRADICOES and 1 <= d['grau'] <= 4 and not d.get('base') and not d.get('var') and f not in na_loja and not fontes(E, f, sabe): orfaos.setdefault((d['de'], d['grau']), []).append(f)      # (variedade) var
     for ((t, g), fs), sala in zip(sorted(orfaos.items(), key=lambda x: (-x[0][1], x[0][0])), _fundos(E)):
         nm = TF.ESCRITOS_FUNDO.get((t, g)) or TF.NOME_ACHADO[t][0]
         out.append(('gera', [['item', 'nasce', itens.item('escrito', itens.cat_escrito(fs), nm, onde=sala, feiticos=fs)]], f"a Noite da Maré: {nm} dorme no fundo {estado.de(E, E['lugares'][sala]['masmorra'])}", sala))

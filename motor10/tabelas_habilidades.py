@@ -52,6 +52,7 @@ ORIGENS = ('classe', 'mestre', 'licao', 'estalo', 'livro', 'legado')
 ORIGEM_DIZ = dict(classe='da classe', mestre='de um mestre', licao='da lição (a cena)', estalo='do estalo', livro='do livro', legado='do legado de um mestre morto', copia='da cópia (colher o jeito)', arvore='da árvore (a build)')
 ORIGEM_TETO = dict(classe=5, mestre=4, licao=3, estalo=3, livro=4, legado=5, copia=4, arvore=5)      # (a build, turno 42) a árvore: até o Grão-Mestre      # a classe: Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre (fase 4: até lá, a do Mestre)
 ORIGEM_CURTA = dict(C='classe', Me='mestre', Li='licao', E='estalo', Lv='livro', Lg='legado')
+ORIGEM_DIZ['criada'] = 'da mão de quem a criou'; ORIGEM_TETO['criada'] = 3; ORIGEM_CURTA['Cr'] = 'criada'      # (variedade) a que o jogador inventa (a área 8, ativas.py): `origens=('Cr',)` no registro dela; nenhuma de hoje a tem
 APELAO_SO_DE = ('legado', 'classe', 'arvore')      # (a build) o degrau IV do ramo da Roda: nasce Iniciante         # o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção
 ENSINA_DESDE = 1            # (a etapa do Dia 310; era 3, o Perito) quem ensina tem a habilidade um grau acima do que ensina: ela nasce no Iniciante, e quem a tem no Aprendiz já a ensina
 ENSINA_OPINIAO = dict(fraco=0, normal=1, forte=3)    # (era 3/3/6) a estima que o mestre pede para ensinar de graça; sem ela, cobra o salário dele por bloco (tabelas_mundo.SALARIO). Ninguém vivo ensina um apelão

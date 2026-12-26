@@ -35,6 +35,7 @@ import tabelas as T
 import tabelas_bichos as TB
 import tabelas_mundo as M
 from itens import item, cat_i
+import ganchos as G      # (variedade)
 
 CORPO = ('cat', 'armas', 'couro', 'tamanho', 'tracos', 'coragem')        # o que é do corpo; o resto do que se passa em `mais` é da pessoa
 
@@ -140,6 +141,32 @@ def despojo(esp, sorte=None, cat=None):
         lo = max(1, math.ceil(q * TB.DESPOJO_MIN)); k = na_cat(bem, e['cat'], c); bens[k] = bens.get(k, 0) + (lo if lo >= q else r.randint(lo, q))
     nucleo = item('nucleo', c, f"núcleo de {e['nome']}", de=esp) if e['nucleo'] and c >= TB.NUCLEO_DESDE else None
     return bens, nucleo
+
+
+def despojo_mais(E, corpos, quem, lid, como):      # (variedade)
+    """(variedade) o ponto 'despojo' do quadro, num lugar só: os efeitos a mais do que sobra dos corpos (partes de chefe, núcleo). `corpos`: [dict(especie, cat, nome, chefe?)], um por morto que rendeu;
+    o que falta se completa aqui (a categoria, a da espécie; `chefe`, a chave do chefe da tabela). `quem`: os ids que ficaram com o campo, quem comanda primeiro (vazia: ninguém ficou, e o que nasce fica
+    no chão, com onde=lid e solto=True). `como`: 'caça', 'toca', 'masmorra', 'dragão', 'estrada', 'guarda' ou 'rival'. Quem chama põe estes efeitos ANTES dos núcleos no evento (o caca.acerta conta os
+    ids dos núcleos de trás para a frente)."""
+    if not corpos or not G.ha('despojo') or not G.vale(E): return []
+    TC = _tc(); out = []
+    for c in corpos:
+        c = dict(c); k = c.get('especie'); C = TC.CHEFES.get(k) if TC else None
+        if C: c['chefe'] = k; c['especie'] = C.get('povo') or C.get('especie') or k
+        elif not c.get('chefe') and (TB.ESPECIES.get(k) or (TC.ESPECIES.get(k) if TC else None) or {}).get('chefe'): c['chefe'] = k
+        if not isinstance(c.get('cat'), int): c['cat'] = (C or TB.ESPECIES.get(k) or (TC.ESPECIES.get(k) if TC else None) or {}).get('cat', 0)
+        out.append(c)
+    return G.junta('despojo', E, out, list(quem), lid, como)
+
+
+def despojo_diz(E, mais):      # (variedade)
+    """(variedade) o que o despojo_mais trouxe, em uma linha para a mesa ([] quando nada veio): o que nasceu no Livro e a carga a mais, com quem ficou"""
+    import estado
+    nm = lambda i: (E['gente'].get(i) or {}).get('nome'); P = []
+    for e in mais:
+        if e[:2] == ['item', 'nasce']: P.append(e[2]['nome'] + (f" (com {nm(e[2].get('dono'))})" if nm(e[2].get('dono')) else ' (no chão)'))
+        elif e[0] == 'pessoa' and str(e[2]).startswith('carga.') and e[3] == 'soma': P.append(f"{e[4]:g} de {estado.nome_bem(e[2][6:])} ({nm(e[1])})")
+    return ['MAIS NO DESPOJO: ' + ' · '.join(P) + '.'] if P else []
 
 
 # ---------- a ameaça: o que o caçador lê antes da luta ----------

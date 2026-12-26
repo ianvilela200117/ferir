@@ -72,6 +72,7 @@ import tabelas_mundo as M
 import tabelas_bichos as TB
 import tabelas_caca as K
 import estado, ato, corpo, teste, bichos, talento
+import ganchos as G      # (variedade)
 TOCA = 'toca'               # o alvo que procura a toca do covil do ermo (etapa da magia: criaturas.py)
 
 FEM = ['Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária', 'Mítica', 'Primordial']       # a categoria, quando o nome que vem antes é feminino
@@ -229,20 +230,23 @@ def coleta_conta(E, pid, lid, bem, inteiro=False):
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem, p); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
     a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + (0 if inteiro else corpo.pena(p, estado.agora(E)) + __import__('coleta_fx').corpo_leve(E, p, bem))
-    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem)      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
+    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem) + G.soma('coleta.chance', E, p, lid, bem)      # (variedade: o ponto) (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
     D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
     passa, media = sum(w * chance(contra - soma - d) for d, w in D.items()), sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items())
     return __import__('coleta_fx').conta(E, p, bem, ha, passa, media)
 
 
-def _soma(E, p, qual, bem=None):
+def _passiva_fuga(E, p): return int(__import__('unica').mod(E, p, 'fuga') or 0)      # (variedade) o ponto `passiva` na fuga: do bicho (aqui e no coletor) e na estrada (viagem.py)
+
+
+def _soma(E, p, qual, bem=None, lid=None):      # (variedade)
     """o que se soma aos dados e ao bônus do atributo no rastro, na coleta ou na fuga, para a conta que a mesa lê ANTES de rolar: as mesmas parcelas de quem rola (a mão, a árvore, o dom que
     já se viu, o vício, o pé que cresceu, o povo, a pena do corpo)"""
     import arvore, dons, tabelas_dons as TD, povos, unica_oficio
     povo = getattr(povos, 'mod', lambda *a, **k: 0); s = corpo.pena(p, estado.agora(E))
     if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro') + unica_oficio.rastro(E, p) + __import__('catalogo').faro(E, p)      # (a equipe, catálogo) o Faro de Trilha
-    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem) + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem) + (__import__('coleta_fx').corpo_leve(E, p, bem) if bem else 0)
-    return s + __import__('coleta_fx').foge(E, p) + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga') + __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) o título: −2 onde o nome já chegou
+    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem) + unica_oficio.tira(E, p, bem) + ferramenta_coleta(E, p, bem) + (__import__('coleta_fx').corpo_leve(E, p, bem) + G.soma('coleta.chance', E, p, lid or (saida(p) or {}).get('ermo') or p['lugar'], bem) if bem else 0)      # (variedade) sem `lid`: o ermo da saída aberta, ou o lugar
+    return s + __import__('coleta_fx').foge(E, p) + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga') + __import__('nome_lamina').reconhece(E, p) + _passiva_fuga(E, p)      # (variedade) _passiva_fuga      # (a equipe, nome) o título: −2 onde o nome já chegou
 
 
 def _coleta_diz(E, p):
@@ -413,6 +417,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     L = ([aviso] if aviso else []) + [f"{txt}: {_bl(ida)} de ida, {n} de {'procura' if quer == 'caça' else 'coleta'}, {ida - un_mais} de volta."] + un_L
     if cansados: L.append(f"ATENÇÃO, quem vai junto não vai {_s(len(cansados), 'inteiro', 'inteiros')}: " + '; '.join(cansados) + '.')
     merenda(E, com, L)
+    if E['gente'][pid]['estado'] == 'vivo': L += G.junta('ermo.entra', E, pid, ermo)      # (variedade)
     if E['gente'][pid]['estado'] == 'vivo' and corpo.cruzou(E['gente'][pid], antes): L.append(f"No caminho: {corpo.cruzou(E['gente'][pid], antes)}.")
     dv = _devolve_aqui(E, pid, ermo)
     if dv: return _pausa(E, pid, f"{E['gente'][pid]['nome']} chegou {_em(E, ermo)} com {dv['nome']}, que é daqui", L, mais=f"`maldicao.py devolver {dv['id']}` deixa a peça no lugar dela; `caca.py segue` segue a procura")
@@ -501,6 +506,7 @@ def _bloco_caca(E, pid, L):
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas do ermo
     ce = unica_oficio.certo(E, pid, alvo, ermo, escuro, L)
+    if ce and not _depois_do_bloco(E, pid, ermo, L): return None      # (variedade)
     if ce: return _encontro(E, pid, ce, L + ([f'O corpo: {pq}.'] if pq else []))      # (Não Há Toca) o encontro que já estava escolhido ao sair: não se rola o rastro
     fr = __import__('catalogo').faro(E, p, escuro, alvo=alvo, ermo=ermo)      # (a equipe, catálogo) o Faro de Trilha
     r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else '') + unica_oficio.rastro_diz(E, p, escuro=escuro, alvo=alvo), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo) + __import__('unica_gente').rastro(E, pid, alvo) + fr, quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
@@ -523,11 +529,27 @@ def _bloco_caca(E, pid, L):
             esp = _sorteia(unica_oficio.quem_vem(E, pid, {e: q * K.indole(e)[0] for e, q in B.items()}), rs)
             if esp: enc = dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro)
         if not enc: L.append('Nenhum rastro neste bloco.')
+    if not _depois_do_bloco(E, pid, ermo, L): return None      # (variedade)
     if enc:
         if pq: L.append(f'O corpo: {pq}.')
         return _encontro(E, pid, enc, L)
     if pq and s['restam'] > 0: return _pausa(E, pid, pq, L)
     return None
+
+
+def _depois_do_bloco(E, pid, lid, L):      # (variedade)
+    """(variedade) o ponto 'coleta.depois': as linhas do fim do bloco de caça ou de coleta (achado, sinal, perigo). Falso se quem procura morreu nele (o `_anda` fecha a saída)"""
+    L += G.junta('coleta.depois', E, pid, lid); return E['gente'][pid]['estado'] == 'vivo'
+
+
+def rendeu_mais(E, p, lid, bem, n, para, carga):      # (variedade)
+    """(variedade) o ponto 'coleta.rendeu': o que a coleta que deu certo rende a mais. A carga a mais de `para` (quem fica com o que se tira) entra em `carga`, e a mesa a diz com o resto;
+    os outros efeitos voltam, para o mesmo evento"""
+    ef = []
+    for e in G.junta('coleta.rendeu', E, p, lid, bem, n, para):
+        if e[:2] == ['pessoa', para] and str(e[2]).startswith('carga.') and e[3] == 'soma' and e[4] > 0: carga[e[2][6:]] = carga.get(e[2][6:], 0) + e[4]
+        else: ef.append(e)
+    return ef
 
 
 def _tc_toca():
@@ -593,7 +615,7 @@ def _bloco_coleta(E, pid, L):
     if pq and ato_caiu(pq, p): return _pausa(E, pid, pq, L) if s['restam'] > 0 else L.append(f'PAROU: {pq}.')        # caiu no sono no meio do bloco: não tirou nada
     t = E['gente'][tq]; contra = coleta_contra(E, ermo, bem, t); ha = int(coleta_de(E, ermo).get(bem, 0))
     import unica_oficio
-    rs_, m = coleta_fx.bate(b, lambda: teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha') + unica_oficio.tira(E, t, bem) + ferramenta_coleta(E, t, bem) + coleta_fx.corpo_leve(E, t, bem) + coleta_fx.soma(b), quem=tq, **talento.kw(t, 'coleta')))
+    rs_, m = coleta_fx.bate(b, lambda: teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha') + unica_oficio.tira(E, t, bem) + ferramenta_coleta(E, t, bem) + coleta_fx.corpo_leve(E, t, bem) + coleta_fx.soma(b) + G.soma('coleta.chance', E, t, ermo, bem), quem=tq, **talento.kw(t, 'coleta')))      # (variedade)
     for r in rs_: _dom_mostra(E, tq, r, ermo); L.append(teste.diz(E, r))
     q = coleta_rende(bem, m, ha); ux = []; ul = []; q += unica_oficio.rendeu(E, pid, tq, bem, q, ha, ux, ul)      # (a parte 10) a unidade a mais da classe, e o que as únicas ditas ao sair fazem (no mesmo evento)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte
@@ -602,6 +624,7 @@ def _bloco_coleta(E, pid, L):
     g = coleta_fx.rende(b, bem, q, ha); q = g['q']; L += ['  ' + x for x in b['diz']]
     if b['fx']: ux = ux + coleta_fx.marca(b, tq)
     if q > 0:
+        ux = ux + rendeu_mais(E, t, ermo, bem, q, pid, g['carga'])      # (variedade)
         ef = [['lugar', ermo, 'coleta.' + x, 'soma', -n] for x, n in g['ermo'].items()] + [['pessoa', pid, 'carga.' + x, 'soma', n] for x, n in g['carga'].items()] + (atributos.achou(E, tq) if sorte else [])
         if tq == pid and t.get('classe'): ef += __import__('unica_gente').colheu(E, pid, bem, q)      # (a parte 10) o fresco de hoje
         if t.get('marca', {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', tq, 'marca.feito_coleta', 'poe', cat])
@@ -611,6 +634,7 @@ def _bloco_coleta(E, pid, L):
         L.append('  Não rendeu nada.' if ha else f"  Não há mais {_bem(bem)} aqui: esgotou.")
         if ux: estado.aplica(E, 'coletar', ux, onde=ermo, quem=[pid], texto=f"o que {p['nome']} disse ao sair, neste bloco" if not b['fx'] else f"a ferramenta de {t['nome']}, neste bloco")
     L += ul
+    if not _depois_do_bloco(E, pid, ermo, L): return None      # (variedade)
     if unica_oficio.depois_do_bloco(E, pid, L): return dict(fase='encontro', encontro=dict(saida(E['gente'][pid])['encontro']), texto='\n'.join(L))
     rs = estado.sorte(E, f'caca|{pid}|acaso'); B = bichos_de(E, ermo)
     if rs.random() < coleta_fx.acaso(b, __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo))):
@@ -755,7 +779,7 @@ def fugir(E, pid, quebra=False):
             __import__('improviso').fugiu(E, pid)           # (a equipe, céu) o improviso que entrou no número some
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + __import__('povos').mod(p, 'fuga')      # (o Dia 310) e o povo: o pequenino foge bem; o anão, mal
-            pe += __import__('nome_lamina').reconhece(E, p) + __import__('coleta_fx').foge(E, p)      # (a equipe, nome) o título: −2 onde o nome já chegou; (o Dia 417) o Pé na Trilha
+            pe += __import__('nome_lamina').reconhece(E, p) + __import__('coleta_fx').foge(E, p) + _passiva_fuga(E, p)      # (variedade) _passiva_fuga      # (a equipe, nome) o título: −2 onde o nome já chegou; (o Dia 417) o Pé na Trilha
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
             if r['passou']: fuga_ef = dons.fuga_conta(E, pid, 0, vista=False, ja=jura_ef)       # passar no teste de fuga da caça é fuga que conta (uma por dia)
             if not r['passou']:
@@ -813,6 +837,8 @@ def acerta(E, pid):
         if nuc:
             como = TB.contrai(f"tirado de {_nome(esp)} por {E['gente'][leva]['nome']}" if leva else f"ficou na carcaça de {_nome(esp)}")
             ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else ermo, **({'abatido': leva} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: {como} {_em(E, ermo)}"])]); nucleos += 1      # (fase 3) abatido: quem matou (o Laço de Núcleo)
+    corpos = [f for f in bs if f['estado'] == 'morto' or (campo and f['estado'] == 'caido') or (rendidos and f['estado'] == 'rendido')][:saem]      # (variedade) as partes nascem ANTES dos núcleos (os ids deles se contam de trás para a frente, no fim)
+    mais = bichos.despojo_mais(E, [dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome']) for f in corpos], ficaram, ermo, 'caça'); ef[:0] = mais; mais_L = bichos.despojo_diz(E, mais)      # (variedade)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
     mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
     if leva and mat and atributos.achado(E, leva, f"despojo|{ermo}|{s['lutas']}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {E['gente'][leva]['nome']}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
@@ -833,12 +859,13 @@ def acerta(E, pid):
     if saem: L.append(f"{_nome(esp, saem).capitalize()} {_s(saem, 'morreu', 'morreram') if not rendidos else _s(saem, 'ficou', 'ficaram') + ' no campo (' + str(rendidos) + ' ' + _s(rendidos, 'rendido', 'rendidos') + ')'}: {_s(saem, 'sai', 'saem')} da contagem {_em(E, ermo)}.")
     if enc.get('toca'):                                     # A TOCA: o líder ou o chefe que caiu muda o covil; quem ficou com o campo leva o tesouro (o estoque do ermo)
         import criaturas
-        ef2, tes, L2 = criaturas.depois_da_luta(E, ermo, S, campo, ficaram); ef += ef2; L += L2
+        ef2, tes, L2 = criaturas.depois_da_luta(E, ermo, S, campo, ficaram); L += L2; ef[:0] = [x for x in ef2 if x[:2] == ['item', 'nasce']]; ef += [x for x in ef2 if x[:2] != ['item', 'nasce']]      # (variedade) a parte do chefe da toca também nasce antes dos núcleos
     if fugiram: L.append(f"{_nome(esp, fugiram).capitalize()} {_s(fugiram, 'fugiu', 'fugiram')}: {_s(fugiram, 'segue', 'seguem')} no ermo.")
     nuc_diz = f"{nucleos} {_s(nucleos, 'núcleo', 'núcleos')} {T.CATS[e['cat']]} (no Livro de Itens)" if nucleos else ''
     if leva and saem and len(ficaram) == 1: L.append(f"DESPOJO ({E['gente'][leva]['nome']}): {_lista(bens)}" + (f", e {nuc_diz}" if nucleos else '') + '.')
     elif leva and saem: L.append(f"DESPOJO, em partes iguais entre quem lutou até o fim: " + ' · '.join(f"{E['gente'][c]['nome']}: {_lista(partes[c])}" for c in ficaram) + (f". E {nuc_diz}, com {E['gente'][leva]['nome']}" if nucleos else '') + '.')
     elif saem: L.append('A casa não ficou com o campo: a carcaça ficou no mato.' + (f" O núcleo ficou com ela (no Livro de Itens, {_em(E, ermo)})." if nucleos else ''))
+    L += mais_L      # (variedade)
     for m in [pid] + list(s['com']):                           # quem morreu no ermo fica lá, com tudo o que era dele (a regra da morte é do estado.py)
         if E['gente'].get(m, {}).get('estado') == 'morto': L.append(f"{E['gente'][m]['nome']} morreu {_em(E, ermo)}: o que levava fica lá, com o corpo (as peças, soltas; a carga e a prata, no chão).")
     vivo = p['estado'] == 'vivo'; meu = next((f for f in S['L'] if f.get('id') == pid), {}); segue = vivo and S['fim'] in ('A', 'impasse', 'empate')

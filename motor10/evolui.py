@@ -272,7 +272,7 @@ def _tranca_faz(f0, S, f, k, alvo, casa):
     r = f0(S, f, k, alvo, casa)
     if d and f['estado'] == 'pe': L.diz(S, f"    {f['nome']} fica com +{f['pele_f']} na Defesa até o próximo turno")
     if h['porte'] == 'grande' and h['g'].get('recua') and f['estado'] == 'pe' and not S['fim'] and not L._nao_anda(S, f):
-        q = HB._desliza(S, f, -L.frente(f), HB._an(k, 'recua', gr))
+        q = HB._desliza(S, f, -L.frente(f), HB._an(k, 'recua', gr), f['nome'])      # (variedade)
         if q: L.diz(S, f"    {f['nome']} recua {q} casa{'s' if q > 1 else ''} sem dar abertura")
     return r
 

@@ -632,18 +632,19 @@ def da_luta(E, S, arq):
     if not L or L.get('fase') != 'luta' or not arq or estado.arq_guarda(arq) != L.get('luta'): return []
     import bichos
     caiu = not _vivo(E, pid)                                # morreu guardando a casa: as contas do mato fecham do mesmo jeito, e ninguém paga a um morto
-    n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}
+    n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}; mais = []      # (variedade) mais
     if L.get('esp'):
         saem = min(mortos, int((E['lugares'][L['er']].get('bichos') or {}).get(L['esp'], 0))); L = dict(L, mortos=saem); ef += [['lugar', L['er'], f"bichos.{L['esp']}", 'soma', -saem]] if saem else []
         for i in range(saem if campo and not caiu else 0):
             for k, q in bichos.despojo(L['esp'], estado.sorte(E, f'porta|despojo|{i}'))[0].items(): bens[k] = bens.get(k, 0) + q
+        if campo and not caiu: mais = bichos.despojo_mais(E, [dict(especie=L['esp'], cat=f.get('cat_corpo'), nome=f['nome']) for f in bs if f['estado'] in ('morto', 'caido', 'rendido')][:saem], [pid], L['onde'], 'guarda'); ef += mais      # (variedade)
         ef += [['pessoa', pid, 'carga.' + k, 'soma', q] for k, q in bens.items() if q]
     else: saem = min(mortos, int(E['lugares'][L['est']].get('bando') or 0)); ef += [['lugar', L['est'], 'bando', 'soma', -saem]] if saem else []
     if campo and caiu: txt = f"{n['eu']} morreu guardando a casa de {n['de']}, e o que veio de noite não voltou"; ef, diz = _fecho(E, pid, L, txt, ef, ok=False)
     elif campo: txt = f"{n['eu']} guardou a casa de {n['de']}, e o que veio de noite não voltou"; ef, diz = _fecho(E, pid, L, txt, ef, ok=True)
     else: t2, e2 = _estrago(E, pid, L); txt = f"{n['eu']} {'não segurou a noite' if _vivo(E, pid) else 'morreu de guarda'}: {t2}"; ef, diz = _fecho(E, pid, L, txt, ef + e2, ok=False)
     estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid] * _vivo(E, pid) + [L['de']] * _vivo(E, L['de']), texto=txt)
-    return [txt[0].upper() + txt[1:] + '.'] + ([f"De {n['de']}: " + ', '.join(diz) + '.'] if diz else []) + (['A carcaça é sua: ' + ', '.join(f'{q} de {estado.nome_bem(k)}' for k, q in bens.items() if q) + '.'] if any(bens.values()) else [])
+    return [txt[0].upper() + txt[1:] + '.'] + ([f"De {n['de']}: " + ', '.join(diz) + '.'] if diz else []) + (['A carcaça é sua: ' + ', '.join(f'{q} de {estado.nome_bem(k)}' for k, q in bens.items() if q) + '.'] if any(bens.values()) else []) + bichos.despojo_diz(E, mais)      # (variedade)
 
 
 def _estrago(E, pid, L):

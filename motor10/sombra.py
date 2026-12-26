@@ -16,6 +16,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_sombra as TS
 import estado, teste
+import ganchos as G      # (variedade)
 
 
 def _MS(): import masmorra; return masmorra
@@ -330,7 +331,7 @@ def _ao_largo(E, pid, d, L):
 
 def sai_dali(E, pid, d):
     """a saída fica do outro lado de quem está à frente? Só na entrada, para quem volta de dentro: com eles ali, `recuar` leva para dentro outra vez"""
-    return d.get('fase') == 'encontro' and d['sala'] == E['lugares'][d['masmorra']].get('entrada') and not na_saida(E, d, pid)
+    return d.get('fase') == 'encontro' and d['sala'] == estado.boca(E, d) and not na_saida(E, d, pid)      # (variedade)
 
 
 def sai_calado(E, pid, d):
@@ -385,8 +386,8 @@ def na_saida(E, d, pid=None):
     """o grupo está na sala da entrada, e quem está à frente veio até ele (ou não há sala atrás): recuar dali é sair da masmorra. Quem entra na escada voltando de dentro e acha gente ali recua para dentro.
     Quem desceu pela porta que riscou, e por ela pode sair, também sai por ela"""
     enc = d.get('encontro') or {}; veio = d.get('anterior') in E['lugares']
-    if enc and pid and not veio and d['sala'] != E['lugares'][d['masmorra']].get('entrada'): return __import__('unica_oficio').sai_pela_porta(E, pid, d)
-    return bool(enc) and d['sala'] == E['lugares'][d['masmorra']].get('entrada') and bool(enc.get('vem') or not veio)
+    if enc and pid and not veio and d['sala'] != estado.boca(E, d): return __import__('unica_oficio').sai_pela_porta(E, pid, d)      # (variedade)
+    return bool(enc) and d['sala'] == estado.boca(E, d) and bool(enc.get('vem') or not veio)      # (variedade)
 
 
 def atras(E, pid, d):
@@ -635,7 +636,7 @@ def _pano(p): import unica_gente; m = unica_gente._u(p, 'casaco'); return m if i
 def tranca(E):
     """(o gancho do estado.sem_luta) o que segura tudo até o jogador escolher: a guarda, ou a mão que fechou no pano de quem tem o Casaco Vazio (sem a tranca, o dia virava e a guarda o pegava calada)"""
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _pano(p) if p and p.get('estado') == 'vivo' else None
-    return presa(E) or (f"a mão fechou no pano de {p['nome']}, {estado.em(E, m['onde'])}: nada mais anda antes da resposta. {PANO}" if m else None)
+    return presa(E) or (f"a mão fechou no pano de {p['nome']}, {estado.em(E, m['onde'])}: nada mais anda antes da resposta. {PANO}" if m else None) or G.primeiro('ato.tranca', E)      # (variedade) a cela, o cativeiro
 
 
 def multa(E, pid):

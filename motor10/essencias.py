@@ -35,6 +35,7 @@ def _material(n):
 
 
 def _nucleo(it):
+    if it.get('nucleo_essencia') in T.E: return it['nucleo_essencia']      # o que a peça gravou ao nascer vale antes da espécie
     try: import nucleos
     except ModuleNotFoundError as e:
         if e.name != 'nucleos': raise
@@ -54,12 +55,13 @@ def _vozes(it):
 def da_peca(it):
     """as essências de uma peça, LIDAS dos campos dela (materia_de, liga, liga_de, segunda, nucleo_de), nunca gravadas: [(essência, nível, de onde)]. O nível é o da peça, sem passar
     do do material. De mais de uma origem com a mesma essência fica a maior. A peça gasta (`gasto`, posto por quem a lê do mundo) é só metal.
+    A peça sem cuidado (`sem_cuidado`, posto na cópia por materiais.vista quando oficina_viva.sem_cuidado(E, iid) diz) desce um nível em cada essência dela.
     O que muda depois de nascida (segundo poder, têmpera) chega por `materiais.vista(E, it)`, que devolve uma CÓPIA da peça já com esses campos."""
     if not isinstance(it, dict) or it.get('gasto'): return []
     out = {}
     def poe(e, n, de):
         if e in T.E and n > 0 and n > out.get(e, (0, ''))[0]: out[e] = (n, de)
-    n = nivel(it.get('cat'))
+    n = nivel(it.get('cat')) - (1 if it.get('sem_cuidado') else 0)
     v = _vozes(it) if str(it.get('liga') or '').startswith('casa-') else None
     if v is not None:
         for e, q in v: poe(e, min(n, q), 'liga')
@@ -69,7 +71,7 @@ def da_peca(it):
         for e in it.get('liga_de') or []: poe(e, n, 'liga')          # a liga grava as essências que nasceram dela (forja_alta)
     if it.get('segunda'): poe(it['segunda'], min(n, it.get('segunda_n', 2)), 'segundo poder')      # o segundo poder revelado: nunca passa da voz
     x = _nucleo(it)
-    if x: poe(x, nivel(it.get('nucleo_cat') or it.get('cat')), 'núcleo')
+    if x: poe(x, nivel(it.get('nucleo_cat') or it.get('cat')) - (1 if it.get('sem_cuidado') else 0), 'núcleo')
     return [(e, *v) for e, v in out.items()]
 
 

@@ -37,6 +37,7 @@ import json, math, os, sys
 import tabelas as T
 import tabelas_mundo as M
 import estado, corpo, talento
+import ganchos as G      # (variedade)
 from itens import rotulo
 
 
@@ -131,12 +132,22 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
 
 def _bloco_dos_modulos(E, pid, esforco, dorme):
     """os efeitos de UM bloco que os módulos do mundo põem em quem age, vai junto ou espera (a volta da Mana fora da luta: a frente do mundo da magia)"""
-    return [x for mod in estado.modulos('bloco') for x in (mod.bloco(E, pid, esforco, dorme) or [])]
+    return [x for mod in estado.modulos('bloco') for x in (mod.bloco(E, pid, esforco, dorme) or [])] + G.junta('bloco', E, pid, esforco, dorme)      # (variedade)
+
+
+def _oficina_de(E):      # (variedade)
+    """(variedade) (o personagem vivo, o lugar da oficina própria dele), ou None"""
+    eu = estado.eu(E); p = E['gente'].get(eu) or {}; lid = (p.get('marca') or {}).get('oficina_propria')      # (variedade)
+    return (eu, lid) if lid and p.get('estado') == 'vivo' else None      # (variedade)
 
 
 def _mundo_vira(E):
     """o dia virou: cada módulo do mundo que tiver virada(E) roda a sua parte (o mercado produz e consome, os bichos criam, a maldição anda...)"""
-    for mod in estado.modulos('virada'): mod.virada(E)
+    for mod in estado.modulos('virada'):      # (variedade)
+        of = _oficina_de(E) if mod.__name__ == 'oficina_propria' and G.ha('queda.oficina') else None      # (variedade)
+        mod.virada(E)      # (variedade)
+        if of and _oficina_de(E) != of: G.avisa('queda.oficina', E, *of, 'calote')      # (variedade) a semana sem pagar passou do prazo, e a oficina se foi
+    if (x := estado.mortes(E)): E['turno'].setdefault('notas', []).extend(x)      # (variedade) quem morreu neste dia, com a virada já feita
 
 
 def comer(E, pid, da_carga=False):
@@ -417,13 +428,14 @@ def luta_nova(E, arq_cenario, arq_luta):
     if E['relogio']['bloco'] in M.ESCUROS and not C.get('luz') and 'escuro' not in tempo: tempo.append('escuro')
     import ceu; ceu_ = ceu.na_luta(E, C, tempo)             # (a equipe, céu) o céu do dia, a céu aberto: escolhe qual dos tempos do motor vale nesta luta
     eu_ = estado.eu(E); C['A'] = [dict(x, controla=True) if isinstance(x, dict) and eu_ and x.get('id') == eu_ and 'controla' not in x else x for x in C['A']]      # (a etapa 310, a junção) o personagem é sempre do jogador: sem isto, a luta aberta à mão corria até o fim sem parar para pedir ordem
-    S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
+    S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C), var=G.vale(E))      # (variedade) var
     ceu.abre(S, ceu_)                                       # (a equipe, céu) o prazo da neblina e da lama, e a tradição de quem o céu é a favor
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
     import unica_gente; leva = unica_gente.luta_abre(E, S)   # (a etapa 310, a parte 10) o que se trouxe pronto: o giz, a runa na pele, o santo, a cova...
     import leitura; leitura.do_mundo(E, S)                  # (a equipe, leitura) o que a ordem `fugir` lê do estado: quem é o personagem, se leva carga, a sola virada
+    if S.get('var'): G.avisa('luta.cenario', E, S, C)      # (variedade)
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
     return (leva + '\n' if leva else '') + luta.situacao(S)
@@ -490,6 +502,7 @@ def luta_fecha(E, S, arq_luta=None):
             import pecas; ef += pecas.volta(E, S, f, pid)
         if f.get('largou') and not morto: import leitura; q_, l_ = leitura.volta(E, S, f, pid, ja=ef); ef += q_; linhas += l_      # (a equipe, leitura) a carga ou a arma que ficou para trás na fuga
         if not morto: import bancada; ef += bancada.volta(E, S, f, pid, ja=ef)      # (a bancada inteira) O LAÇO: a peça usada em luta de verdade cresce com o dono
+        if S.get('var'): ef += G.junta('luta.volta', E, S, f, pid, ef)      # (variedade)
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else:
             ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
@@ -531,6 +544,8 @@ def luta_fecha(E, S, arq_luta=None):
     import batida; linhas += [f"  {x}" for x in batida.da_luta(E, S, arq_luta)]      # (a equipe, porta) a luta da noite de guarda: as contas do mato, a paga, a história que se fecha
     if S.get('duelo'): import duelo; linhas += [f"  {x}" for x in duelo.fecha(E, S)]      # (a equipe, duelo) a aposta, a fama, a notícia
     linhas += [f"  {x}" for x in __import__('desafeto').nasce(E, S, arq_luta)]      # (a equipe, duelo) um dos que escaparam ganha nome
+    linhas += [f"  {x}" for x in estado.mortes(E)]      # (variedade)
+    if S.get('var'): linhas += [f"  {x}" for x in G.junta('luta.depois', E, S)]      # (variedade)
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 

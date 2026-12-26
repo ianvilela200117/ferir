@@ -90,7 +90,7 @@ def leva(E, pid):
     """", com a alabarda de Ferord na mão": o nome de quem forjou, no texto da notícia do feito de quem usa a peça. '' sem o marco, se a peça é dele mesmo, ou se quem a fez jurou o Nome Calado"""
     if not vale(E): return ''
     import dons
-    it = next((x for x in em_uso(E, pid) if not dons.calado(E, x['feito_por'])), None)
+    it = next((x for x in em_uso(E, pid) if not dons.calado(E, x['feito_por']) and not estado.raspada(E, x)), None)      # (variedade) raspada
     return f", com {diz_peca(E, it)} {_ONDE_USA[it['tipo']]}" if it else ''
 
 
@@ -191,7 +191,7 @@ def _quem_paga(E, k, preco):
 def compradores(E, lid, it, D=None, casa=None):
     """[(já usa a família?, o quanto a chance sobe, quem, de que bolsa, a fera, antes, depois)] de quem compraria esta arma nesta loja hoje, na ordem em que o mundo escolhe"""
     import regiao, mercado
-    D = _por_dono(E) if D is None else D; casa = _da_casa(E) if casa is None else casa; sal = regiao.saltos(E, lid); preco = mercado.preco_peca(it); out = []
+    D = _por_dono(E) if D is None else D; casa = _da_casa(E) if casa is None else casa; sal = regiao.saltos(E, lid); preco = mercado.preco_peca_em(E, lid, it); out = []      # (variedade) o preço desta praça
     for k in sorted(E['gente']):
         if k in casa or sal.get((E['gente'][k] or {}).get('lugar'), 99) > N.ALCANCE: continue
         w = _lutador(E, k, D)
@@ -254,12 +254,13 @@ def _compra(E):
             vistas.add(q); c = compradores(E, lid, it, D, casa)
             if c: op.append((not c[0][0], -c[0][1], it['id'], c[0]))
         if not op: continue
-        _, _, iid, (_, _, k, b, f, a, d) = min(op); it = E['itens']['itens'][iid]; preco = mercado.preco_peca(it); ve = _veste(E, k, dict(it, dono=None)); p = E['gente'][k]
+        _, _, iid, (_, _, k, b, f, a, d) = min(op); it = E['itens']['itens'][iid]; preco = mercado.preco_peca_em(E, lid, it); ve = _veste(E, k, dict(it, dono=None)); p = E['gente'][k]      # (variedade)
         if ve is None: continue
         r = dict(_rec(E, iid), dia=hoje, onde=lid, como='comprada', quem=k, contra=list(f), antes=round(a, 3), depois=round(d, 3), **({'pagou': b} if b != k else {}))
         ef = [['pessoa', b, 'moedas', 'soma', -preco], ['estoque', lid, 'prata', 'soma', preco], ['item', iid, 'dono', 'poe', k]] + ve
         ef += [['item', iid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} comprou {estado.em(E, lid)}, por {preco} de prata" + (f" (pagou {_nome(E, b)})" if b != k else '')], _poe(iid, r)] + ([_marca(E, f'senhor_{b}')] if b != k else [])
         estado.aplica(E, 'rival', ef, onde=lid, quem=[k] + ([b] if b != k else []), texto=f"{p['nome']} compra {it['nome']} {estado.em(E, lid)}, por {preco} de prata" + (f" (da bolsa de {_nome(E, b)})" if b != k else '')); n += 1
+        __import__('ganchos').avisa('peca.revendida', E, iid, lid, preco)      # (variedade)
 
 
 # ---------- O AFILHADO ----------
@@ -290,7 +291,7 @@ def da(E, eu, k, iid):
     if q.get('papel') == 'criança': sys.exit(f"{q['nome']} é criança: arma e armadura, só quando crescer")
     ped = _pedida(E, eu, k, it)
     if ped: sys.exit(ped)
-    unica_gente.vendavel(E, eu, iid)
+    unica_gente.vendavel(E, eu, iid, k)      # (variedade) k: o ponto venda.recusa
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} está num ajuste aberto: feche ou largue a obra antes de dar")
     if it.get('maldita'): sys.exit(f"{it['nome']} tem algo de errado, e {q['nome']} vê na hora: não aceita")
     if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes de dar")
@@ -339,6 +340,7 @@ def feito(E, ids, que, onde, txt):
         xp = nivel.feito(E, m[0], [], 'forja', 'o nome na lâmina', fixo=N.FEITO_XP, ja=ef); fr = nivel.frase(E, m[0], xp)
         ef += xp + dons.fama(E, m[0], N.FEITO_FAMA) + [_marca(E, 'fama')]
     estado.aplica(E, 'rival', ef, onde=onde, quem=[k for k in ids if _vivo(E, k)], texto='o nome na lâmina: ' + (f"{_nome(E, quem[0][1])} {txt}{leva(E, quem[0][1])}" if quem else txt))
+    for i in dict.fromkeys(x[1] for x in ef if x[0] == 'item' and x[2] == 'historia'): __import__('ganchos').avisa('peca.feito', E, i, que, onde)      # (variedade)
     if fr: _nota(E, 'o nome dele na lâmina' + (f" ({_nome(E, m[1])} {txt})" if chegou(E, onde, hoje, estado.onde(E, m[0])) else ', longe daqui (quem foi e onde, a notícia traz)') + f": +{N.FEITO_FAMA} de fama; {fr}", mestre=False)
 
 
@@ -426,7 +428,7 @@ def _carta(E):
 
 
 def _capital(E):
-    cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None)
+    cap = __import__('ganchos').passa('capital', next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None), E)      # (variedade)
     return max(((q.get('maestria') or {}).get('forja', 0) for q in E['gente'].values() if isinstance(q, dict) and q.get('papel') == 'ferreiro' and q.get('estado') == 'vivo' and q.get('lugar') == cap), default=0)
 
 
@@ -556,7 +558,7 @@ def _bandos(E):
         est = r['bando']; it = E['itens']['itens'][iid]; f = it['feito_por']; rs = estado.sorte(E, f'lamina|crime|{iid}'); lid = noticias.origem(E, est)
         if (E['lugares'][est].get('bando') or 0) <= 0:
             ef, _ = _volta(E, iid, r, lid); estado.aplica(E, 'rival', ef, onde=lid, texto=f"{it['nome']} aparece {estado.em(E, lid)}"); continue
-        if rs.random() >= N.CRIME_CHANCE or _faz(E, 'crime') < N.CRIME_CADA or dons.calado(E, f): continue
+        if rs.random() >= N.CRIME_CHANCE or _faz(E, 'crime') < N.CRIME_CADA or dons.calado(E, f) or estado.raspada(E, it): continue      # (variedade) raspada: o bando fere, e ninguém sabe de quem é a arma
         pontas = [x for x in E['lugares'][est].get('ponta') or [] if x in E['lugares']]; lid = rs.choice(pontas) if pontas else lid; eu = estado.eu(E); ef = [_marca(E, 'crime')]
         viram = [k for k in sorted(E['gente']) if _vivo(E, k) and E['gente'][k].get('lugar') == lid and E['gente'][k].get('papel') and not mestre(E, k)] if _vivo(E, f) else []
         rs.shuffle(viram); viram = viram[:N.CRIME_LEMBRAM]
@@ -568,7 +570,7 @@ def _bandos(E):
         if g:
             fm = _partes_nome(E, it)[0] == 'a'; su, mi, el = ('sua', 'minha', 'ela') if fm else ('seu', 'meu', 'ele')
             caixa.nova(E, g, f"saber se é {su} {_com_artigo(E, it)} que o bando {estado.de(E, est)} usa: feriram um carreteiro com {el}", _dia(E) + 7,
-                       dict(a=f'é {mi}: conta o peso e o corte d{el} (por {N.BUSCA_DIAS} dias a ronda sabe o que procura, +{N.BUSCA_RONDA})', b=f'nega que seja {su}' + (f' (o seu sinete está n{el}: ninguém acredita, e o guarda não esquece)' if it.get('sinete') else ' (metade das vezes acreditam, e o lugar esquece; se não, o guarda não esquece)')),
+                       dict(a=f'é {mi}: conta o peso e o corte d{el} (por {N.BUSCA_DIAS} dias a ronda sabe o que procura, +{N.BUSCA_RONDA})', b=f'nega que seja {su}' + (f' (o seu sinete está n{el}: ninguém acredita, e o guarda não esquece)' if estado.sinal(E, it) else ' (metade das vezes acreditam, e o lugar esquece; se não, o guarda não esquece)')),      # (variedade)
                        dict(a=[['mundo', 'oculto', f'lamina_busca.{iid}', 'poe', _dia(E)]] + gente.lembra(E, g, eu, 'ajudou a achar a arma do bando', 1), b=[['mundo', 'oculto', f'lamina_nega.{iid}', 'poe', dict(quem=g, dia=_dia(E))]]), 'b', motivo='a peça é da sua mão; o bando é da estrada')
 
 
@@ -578,7 +580,7 @@ def _nega(E):
     for iid, x in sorted((_oc(E).get('lamina_nega') or {}).items()):
         it = E['itens']['itens'].get(iid) or {}; g = x.get('quem'); eu = it.get('feito_por'); ef = [['mundo', 'oculto', f'lamina_nega.{iid}', 'poe', None]]
         if not _vivo(E, g): estado.aplica(E, 'rival', ef, texto='quem perguntou da arma do bando morreu: ninguém acredita nem desacredita'); continue
-        cre = not it.get('sinete') and estado.sorte(E, f'lamina|nega|{iid}').random() < N.NEGA_CRE
+        cre = not estado.sinal(E, it) and estado.sorte(E, f'lamina|nega|{iid}').random() < N.NEGA_CRE      # (variedade) estado.sinal: o sinal raspado não o entrega
         if not cre and _vivo(E, eu): ef += gente.lembra(E, g, eu, 'negou que a arma fosse dele, e era', N.NEGA_PESO)
         if cre and _vivo(E, eu) and _rec(E, iid).get('viram'):      # (negar também tem o lado bom: senão contar era sempre melhor)
             for q in _rec(E, iid)['viram']: ef += gente.lembra(E, q, eu, 'a arma do bando não era dele, disse o guarda', -N.CRIME_PESO) if _vivo(E, q) else []

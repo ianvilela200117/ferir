@@ -23,6 +23,7 @@ import tabelas_mundo as M
 import tabelas_regiao as R
 import tabelas_bichos as TB
 import estado, ato, corpo
+import ganchos as G      # (variedade)
 
 
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
@@ -88,6 +89,7 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     if not e: sys.exit(f"não há estrada {estado.de(E, lid)} para \"{alvo}\": as que há vão para " + ', '.join(E['lugares'][o2]['nome'] for e2, o2 in regiao.estradas(E, lid)))
     l = E['lugares'][e]
     if l.get('fechada'): sys.exit(f"{l['nome']} está FECHADA ({l['fechada'].get('por')}): não se passa" + (f'. Vai-se {r}' if (r := rota(E, lid, o)) else ''))      # (a equipe, a estrada) e a volta, se há
+    if (r := G.primeiro('viagem.recusa', E, pid, e, o)): sys.exit(r)      # (variedade)
     com = [c for c in com if c != pid]
     for c in com:
         q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
@@ -120,8 +122,19 @@ def _chance(E, l, pid=None):
     return c * (__import__('unica_oficio').noite(E, pid, K['noite']) if pid else K['noite'])
 
 
+def encontro_var(E, pid, v, enc):      # (variedade)
+    """(variedade) o ponto 'viagem.encontro': o encontro que o bloco trouxe, já com tudo o que o motor põe e tira dele, passa pelos módulos. Só com encontro na mão. Quem o tira devolve False (o None, num `passa`,
+    é "não mexi"), e aqui sai None. No acampamento, `v['acampa']` é True"""
+    return (G.passa('viagem.encontro', enc, E, pid, v) or None) if enc else enc      # (variedade)
+
+
 def _encontro(E, pid, v, vezes=1):
     """rola o encontro deste bloco (o acaso do mundo). Devolve o encontro, ou None"""
+    enc = _rola_encontro(E, pid, v, vezes)      # (variedade) os blocos 100 a 199 são os da noite na estrada: as noites das únicas (unica_gente) passam pelo ponto aqui; o `acampa` daqui, depois de posto o `viu` (`na_mao`)
+    return encontro_var(E, pid, dict(minha(E, pid), acampa=True), enc) if enc and 100 <= v['feitos'] < 200 and not v.get('na_mao') and G.ha('viagem.encontro') else enc      # (variedade)
+
+
+def _rola_encontro(E, pid, v, vezes=1):      # (variedade) a conta de antes, sem mudança
     l = E['lugares'][v['estrada']]; K = R.VIAGEM; rs = estado.sorte(E, f"viagem|{pid}|{v['estrada']}|{v['feitos']}")
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas da estrada: a noite, o encontro, o pedágio
     if rs.random() >= __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, _chance(E, l, pid), v['estrada'])) * vezes: return None
@@ -148,6 +161,7 @@ def anda(E, pid):
         import unica_oficio; enc = unica_oficio.encontra(E, pid, v, _encontro(E, pid, v), L)      # (a parte 10) o que foi visto e se contorna, o bando que já recebeu, a promessa
         enc = __import__('desafeto').no_caminho(E, pid, v, enc, L)      # (a equipe, duelo) quem o espera na estrada toma o lugar do encontro
         enc = __import__('catalogo').calado(E, pid, enc, L)      # (a equipe, catálogo) o Passo Manso do Mestre
+        enc = encontro_var(E, pid, v, enc)      # (variedade)
         k, pq = ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} anda {estado.em(E, v['estrada'])}", com=com, uso='estrada')
         v = minha(E, pid) if isinstance((_p(E, pid).get('marca') or {}).get('viagem'), dict) else v
         if _p(E, pid)['estado'] != 'vivo': return f"{p['nome']} morreu na estrada."
@@ -156,6 +170,7 @@ def anda(E, pid):
             v.update(fase='encontro', encontro=enc); _marca(E, pid, v, f"{_diz_enc(E, enc, not v.get('com'))} {estado.em(E, v['estrada'])}", mais=__import__('nome_lamina').viu(E, enc) if enc.get('peca') else ())      # (a equipe, nome) quem viu a peça na mão do bando sabe onde ela está
             return '\n'.join(L + [le(E, pid)])
         _marca(E, pid, v, f"{p['nome']} anda {estado.em(E, v['estrada'])} ({v['feitos']} de {v['longe']} blocos)")
+        if k: L += G.junta('viagem.bloco', E, pid, v)      # (variedade)
         if v.get('devagar') and not pq and v['feitos'] < v['longe']: return '\n'.join(L + [f"{v['feitos']} de {v['longe']} blocos: nada no caminho. `viagem.py segue` anda mais um."])
         if pq and v['feitos'] >= v['longe']: L.append(f"No caminho: {pq}."); break      # (a equipe, a estrada) andou tudo: chega. Parava à porta, e pedia mais um `segue` que não andava nada
         if pq: return '\n'.join(L + [f"A viagem para, com {v['feitos']} de {v['longe']} blocos andados: {pq}. `viagem.py segue` continua; `viagem.py acampa N` dorme na estrada{_come_da_carga(_p(E, pid))}."])
@@ -185,6 +200,7 @@ def chega(E, pid, L=()):
     import unica_oficio; un = unica_oficio.chega(E, pid, v, ef); mesa += [un] if un else []      # (a etapa 310, a parte 10) as únicas
     _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
     mesa += __import__('porta').chegou(E, pid)               # (a equipe, porta) o quadro de perto do lugar novo, já na chegada; e quem espera o que ele leva
+    mesa += G.junta('viagem.chega', E, pid)      # (variedade)
     return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)}{__import__('ceu').curto(E, pid)})."] + mesa)      # (a equipe, céu) e o céu de lá, com a promessa dele
 
 
@@ -244,7 +260,7 @@ def _fuga_diz(E, pid):
 def _fuga_soma(E, pid):
     import dons, tabelas_dons as TD, atributos, povos
     p = _p(E, pid); pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + getattr(povos, 'mod', lambda *a, **k: 0)(p, 'fuga')
-    pe += __import__('nome_lamina').reconhece(E, p)          # (a equipe, nome) o título: −2 onde o nome já chegou
+    pe += __import__('nome_lamina').reconhece(E, p) + __import__('caca')._passiva_fuga(E, p)      # (variedade) _passiva_fuga          # (a equipe, nome) o título: −2 onde o nome já chegou
     return corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia')
 
 
@@ -292,7 +308,7 @@ def fugir(E, pid, quebra=False):
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
     rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia') + __import__('povos').mod(p, 'fuga')
-    t += __import__('nome_lamina').reconhece(E, p)           # (a equipe, nome) o título: −2 onde o nome já chegou
+    t += __import__('nome_lamina').reconhece(E, p) + __import__('caca')._passiva_fuga(E, p)      # (variedade) _passiva_fuga           # (a equipe, nome) o título: −2 onde o nome já chegou
     contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
     __import__('improviso').fugiu(E, pid)                   # (a equipe, céu) o improviso que entrou no número some
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
@@ -367,21 +383,22 @@ def acerta(E, pid):
     """A LUTA ACABOU: quem morreu sai da conta (o bando da estrada, os bichos do ermo); quem ficou com o campo reparte a prata do bando e o despojo dos bichos;
     quem perdeu o campo é roubado (os salteadores levam metade da prata de quem ficou vivo)"""
     import bichos, gente, noticias
-    v = minha(E, pid); enc = v['encontro']; S = json.load(open(estado.arq_abre(v['luta']), encoding='utf-8')); campo = S['fim'] == 'A'
+    v = minha(E, pid); enc = v['encontro']; S = json.load(open(estado.arq_abre(v['luta']), encoding='utf-8')); campo = S['fim'] == 'A'; acordo = S.get('acordo')      # (variedade) acordo: a luta que acabou sem dono do campo e sem roubo (a área 11 o escreve)
     if any(l['arq'] == v['luta'] and not l['fim'] for l in E['turno']['lutas']): ato.luta_fecha(E, S, estado.arq_abre(v['luta']))
-    bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(1 for f in bs if f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))
-    ficaram = [f['id'] for f in S['L'] if f['lado'] == 'A' and f.get('id') in E['gente'] and f['estado'] in ('pe', 'caido') and E['gente'][f['id']]['estado'] == 'vivo'] if campo else []
+    bs = [f for f in S['L'] if f['lado'] == 'B' or (acordo and f.get('lado0') == 'B')]; mortos = sum(1 for f in bs if f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))      # (variedade)
+    ficaram = [f['id'] for f in S['L'] if f['lado'] == 'A' and not (acordo and f.get('lado0') == 'B') and f.get('id') in E['gente'] and f['estado'] in ('pe', 'caido') and E['gente'][f['id']]['estado'] == 'vivo'] if campo else []      # (variedade)
     ef = []; L = []; est = v['estrada']; l = E['lugares'][est]
     if enc.get('desafeto'): ef, L, mortos = __import__('desafeto').contas(E, pid, v, enc, S, campo, ficaram, mortos)      # (a equipe, duelo) ele não é da conta do bando
     if enc['tipo'] == 'bando':
         antes = max(1, l.get('bando', 0)); saem = min(mortos, l.get('bando', 0))
         if saem: ef.append(['lugar', est, 'bando', 'soma', -saem]); L.append(f"{estado.tantos(saem, 'salteador morreu: sai', 'salteadores morreram: saem')} do bando da estrada.")
+        if saem and acordo and any(f['estado'] in ('caido', 'rendido') for f in bs) and campo: L[-1] = f"{estado.tantos(saem, 'salteador ficou no campo: sai', 'salteadores ficaram no campo: saem')} do bando da estrada."      # (variedade)
         bolsa = int(l['estoque'].get('prata', 0) * saem / antes) if saem else 0
         if campo and bolsa and ficaram:
             cada, resto = divmod(bolsa, len(ficaram)); ef.append(['estoque', est, 'prata', 'soma', -bolsa])
             ef += [['pessoa', q, 'moedas', 'soma', cada + (1 if i < resto else 0)] for i, q in enumerate(ficaram) if cada + (1 if i < resto else 0)]
             L.append(f"A bolsa dos salteadores mortos: {bolsa} de prata, repartida entre quem ficou com o campo.")
-        if not campo:
+        if not campo and not acordo:      # (variedade) acordo
             for f in S['L']:
                 q = f.get('id')
                 if f['lado'] == 'A' and q in E['gente'] and E['gente'][q]['estado'] == 'vivo' and E['gente'][q]['moedas'] > 1:
@@ -400,7 +417,9 @@ def acerta(E, pid):
                 for j, q in enumerate(ficaram):
                     n = cada + (1 if (j - i) % len(ficaram) < resto else 0)
                     if n: ef.append(['pessoa', q, 'carga.' + k2, 'soma', n])
+            mais = bichos.despojo_mais(E, [dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome']) for f in bs if f['estado'] in ('morto', 'caido', 'rendido')], ficaram, est, 'estrada'); ef += mais      # (variedade)
             if bens: L.append('Despojo: ' + ', '.join(f"{q2} de {estado.nome_bem(k2)}" for k2, q2 in bens.items()) + '.')
+            L += bichos.despojo_diz(E, mais)      # (variedade)
     for q in ficaram[1:]: ef += gente.lembra(E, q, pid, 'lutou ao meu lado na estrada', 1)
     if campo and enc.get('peca'): ef += __import__('nome_lamina').toma(E, pid, enc, S, L)      # (a equipe, nome) quem a levava caiu: ela volta
     import unica_oficio; ef += unica_oficio.campo(E, S, ficaram)      # (a parte 10) o que ficou no chão
@@ -410,14 +429,18 @@ def acerta(E, pid):
         v2 = None; L.append(f"{E['gente'][pid]['nome']} morreu {estado.em(E, est)}: o que levava fica na estrada.")
     elif campo or S['fim'] in ('impasse', 'empate'): v2 = dict(v, fase='anda', encontro=None, luta=None)
     else: v2 = None
-    todos = _todos(E, pid, v)
+    todos = _todos(E, pid, v); cai = None      # (variedade) cai
     if v2 is None and vivo:                                 # (o Mestre, no achado do jogador da estrada) quem perde o campo volta a pé, como quem foge: a volta custa os blocos da ida (ele aparecia na vila na mesma hora)
-        estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', dict(v, fase='anda', encontro=None, luta=None)]], onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}"); ef = []; _volta(E, pid, v, todos, 'volta da luta perdida')
+        estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', dict(v, fase='anda', encontro=None, luta=None)]], onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}"); ef = []; cai = G.primeiro('queda.decide', E, pid, v, S)      # (variedade) a prata já saiu, e a volta (em que ainda se morre) não começou
+        if cai is None: _volta(E, pid, v, todos, 'volta da luta perdida')      # (variedade)
         vivo = E['gente'][pid]['estado'] == 'vivo'; n_ = v['feitos']
-        L.append(f"{'Perderam o campo: voltam' if v.get('com') else 'Perdeu o campo: volta'} para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(n_, 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if n_ else '') + '.' if vivo else f"{E['gente'][pid]['nome']} perdeu o campo e morreu na estrada, na volta.")
+        if cai is not None: L += list(cai.get('linhas') or [])      # (variedade)
+        else: L.append(f"{'Perderam o campo: voltam' if v.get('com') else 'Perdeu o campo: volta'} para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(n_, 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if n_ else '') + '.' if vivo else f"{E['gente'][pid]['nome']} perdeu o campo e morreu na estrada, na volta.")      # (variedade)
     estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', v2]] + ([['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] if v2 is None else []),
                   onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}" + (': o campo é de quem viaja' if campo else '') if v2 or not vivo else f"{E['gente'][pid]['nome']} larga a viagem: a estrada foi perdida")
-    if enc.get('desafeto'): L += __import__('desafeto').decide(E, pid, enc)      # (a equipe, duelo) quem caiu na mão dele: a caixa pergunta
+    if v2 and acordo and (cai := G.primeiro('queda.decide', E, pid, v, S)) is not None:      # (variedade) o acordo larga o campo, e quem ficou caído nele pode ficar na mão deles: a viagem acaba ali
+        estado.aplica(E, 'viagem', [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos], onde=est, quem=todos, texto=f"{E['gente'][pid]['nome']} não segue viagem"); v2 = None; L += list(cai.get('linhas') or [])      # (variedade)
+    if enc.get('desafeto') and cai is None: L += __import__('desafeto').decide(E, pid, enc)      # (a equipe, duelo) quem caiu na mão dele: a caixa pergunta (variedade: cai)
     return '\n'.join(L + (['`viagem.py segue` continua o caminho.'] if v2 else []))
 
 
@@ -451,10 +474,13 @@ def acampa(E, pid, n, manto=()):
     import unica_oficio; Q = unica_oficio.manto(E, pid, manto) if manto else []      # (a parte 10) o Manto para Três: quem dorme debaixo dele
     com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
     for i in range(n):
-        import magia_cena; grupo = [pid] + com; enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i), vezes=magia_cena.noite(E, grupo))      # (a segunda leva) a casa benta: metade dos encontros, e morto não entra
+        import magia_cena; grupo = [pid] + com; enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i, na_mao=True), vezes=magia_cena.noite(E, grupo))      # (variedade: na_mao) (a segunda leva) a casa benta: metade dos encontros, e morto não entra
         if enc and magia_cena.noite(E, grupo, enc): enc = None
         if enc: enc = dict(enc, parado=True)                # (a equipe, céu) ele dormia: não andou neste bloco, e o céu da luta é o de onde a cama está (ceu.terra)
         ato.passa(E, pid, 1, 'dormir', dorme='chao', texto=f"{_p(E, pid)['nome']} dorme {estado.em(E, v['estrada'])}", com=com, para=False, uso='estrada')
+        if enc and G.ha('viagem.encontro') and (e2 := encontro_var(E, pid, dict(v, acampa=True), dict(enc, viu='eles'))) != dict(enc, viu='eles'):      # (variedade) trocado ou tirado: tirado, o sono segue
+            if e2: v.update(fase='encontro', encontro=e2); _marca(E, pid, v, f"{_diz_enc(E, e2)} no acampamento"); return f"No meio do sono: {le(E, pid)}"      # (variedade)
+            continue      # (variedade)
         if enc:
             v.update(fase='encontro', encontro=dict(enc, viu='eles')); _marca(E, pid, v, f"{_diz_enc(E, enc)} no acampamento")
             return f"No meio do sono: {le(E, pid)}"

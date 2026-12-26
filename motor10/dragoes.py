@@ -227,9 +227,11 @@ def depois_da_luta(E, lid, S, campo, quem):
             for it in guardadas(E, lid):
                 ef += [['item', it['id'], 'dono', 'poe', leva], ['item', it['id'], 'historia', 'junta', f"Dia {dia}: tirada do tesouro {estado.de_nome(nome)}, morto {estado.em(E, lid)}"]]
         L.append(f"{Nome} morreu {estado.em(E, lid)}.")
+        mais = bichos.despojo_mais(E, [dict(especie=k, cat=c, nome=nome, chefe=k)], quem if leva else [], lid, 'dragão'); ef += mais; L += bichos.despojo_diz(E, mais)      # (variedade) antes do coração
         if c >= TD.NUCLEO_DESDE and e['nucleo']:
             nuc = item('nucleo', c, f"o coração {estado.de_nome(nome)}", de=k, historia=[f"Dia {dia}: tirado {estado.de_nome(nome)}, morto {estado.em(E, lid)}"])
             nuc.update(dict(dono=leva) if leva else dict(onde=lid, solto=True))
+            if leva and __import__('ganchos').viva(E): nuc['abatido'] = leva      # (variedade) quem o matou (o Laço de Núcleo, a memória da espécie)
             ef.append(['item', 'nasce', nuc])
             L.append(f"O coração {estado.de_nome(nome)} (um núcleo {T.CATS[c]}) " + (f"fica com {E['gente'][leva]['nome']}." if leva else 'fica no chão, junto do corpo.'))
         if leva:

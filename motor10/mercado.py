@@ -55,6 +55,7 @@ import tabelas_mundo as M
 import tabelas_mercado as C
 import tabelas_talento as TT
 import estado, corpo, talento
+import ganchos as G      # (variedade)
 from itens import item, rotulo
 
 PECAS = ('arma', 'armadura', 'escudo')
@@ -68,9 +69,9 @@ def _m(n): return f'{n:,}'.replace(',', '.') if isinstance(n, int) else _n(n, 1)
 def _em(E, lid): l = E['lugares'][lid]; return l.get('em', 'em ' + l['nome'])
 
 
-def nome_bem(bem):
+def nome_bem(bem, p=None):      # (variedade)
     """o nome de um bem para a mesa: 'metal:1' → 'metal Incomum'; 'madeira:2' → 'madeira Rara'; 'comida' → 'comida'; a poção, 'cura:0' → 'poção de cura Comum' (o nome do estado)"""
-    return estado.nome_bem(bem)
+    return estado.nome_bem(bem, p)      # (variedade)
 
 
 # ---------- ler: o povo, o alvo, o preço ----------
@@ -107,7 +108,7 @@ def _vendeu(E, pid, ja=()):
 def parte_de(E, pid, vista=False):
     """a fração do preço que a loja paga a esta pessoa pelos bens, com o vício da primeira venda (no teto de hoje)"""
     p = E['gente'][pid]; import unica_gente; pv = _primeira(E, pid) + unica_gente.parte(E, pid) - unica_gente.balcao(E, pid)      # (a etapa 310, a parte 10) as únicas
-    return min(C.parte(8), parte(p, vista) + pv) if pv else parte(p, vista)
+    return max(0, min(C.parte(8), parte(p, vista) + pv)) if pv else parte(p, vista)      # (variedade) max(0: a má fala dele nunca faz a loja cobrar para levar
 
 
 def parte_peca_de(E, pid, it, lid=None, vista=False):
@@ -116,7 +117,7 @@ def parte_peca_de(E, pid, it, lid=None, vista=False):
     import dons
     p = E['gente'][pid]; lid = lid or p['lugar']
     dn = dons.loja_paga(E, pid, lid, propria=it.get('feito_por') == pid, vista=vista) + _primeira(E, pid) + __import__('unica_gente').parte(E, pid, it, lid)      # (a etapa 310, a parte 10) as únicas
-    return min(C.parte_peca(8), parte_peca(p, vista) + dn) if dn else parte_peca(p, vista)
+    return max(0, min(C.parte_peca(8), parte_peca(p, vista) + dn)) if dn else parte_peca(p, vista)      # (variedade) max(0
 
 
 def carisma(E, pid):
@@ -162,7 +163,7 @@ def _passos(E, pid, alvo):
     """(a parte 2, fase 2) os passos do regateio ganho hoje nesta loja para este alvo (fala.py regateia): 0 se nenhum"""
     import fala
     return fala.passos(E, pid, alvo)
-def prata_do_mundo(E): return sum(p['moedas'] for p in E['gente'].values()) + sum((l.get('estoque') or {}).get('prata', 0) for l in E['lugares'].values())      # gente mais lugares: a conta que tem de fechar
+def prata_do_mundo(E): return sum(p['moedas'] for p in E['gente'].values()) + sum((l.get('estoque') or {}).get('prata', 0) for l in E['lugares'].values()) + estado.nas_arcas(E)      # gente mais lugares: a conta que tem de fechar · (variedade) nas_arcas
 
 
 def _loja(E, lid):
@@ -192,7 +193,7 @@ def fator_de(alvo_, estoque):
 def fator(E, lid, bem): return fator_de(alvo(E, lid, bem), E['lugares'][lid]['estoque'].get(bem, 0))
 def preco(E, lid, bem):
     """o preço do dia de UMA unidade (sem os 10% da compra nem o desconto da venda), ou None se a loja não negocia isto"""
-    b = C.base(bem); return None if b is None else b * fator(E, lid, bem)
+    b = C.base(bem); return None if b is None else G.passa('materia.preco', b * fator(E, lid, bem), E, lid, bem)      # (variedade)
 
 
 def refeicao(E, lid):
@@ -209,8 +210,13 @@ def lote(E, lid, bem, n, compra=True, segura=1.0):
     para vender no preço de falta recebe o preço da curva. Sem o `segura`, a venda segue a curva de sempre."""
     b = C.base(bem); a = alvo(E, lid, bem); s = E['lugares'][lid]['estoque'].get(bem, 0); sinal = -1 if compra else 1
     if not compra and __import__('unica_gente').VENDA.get('sem_fartura'):      # (a etapa 310, a parte 10) o fresco, e o provado: o preço não cai a cada unidade desta venda (o conserto da prata: dentro da folga da loja)
-        f0 = fator_de(a, s + 0.5); return b * sum(min(f0, segura * fator_de(a, s + k + 0.5)) for k in range(int(n)))
-    return b * sum(fator_de(a, s + sinal * (k + 0.5)) for k in range(int(n)))
+        f0 = fator_de(a, s + 0.5); return _soma_lote(E, lid, bem, b, [min(f0, segura * fator_de(a, s + k + 0.5)) for k in range(int(n))])      # (variedade)
+    return _soma_lote(E, lid, bem, b, [fator_de(a, s + sinal * (k + 0.5)) for k in range(int(n))])      # (variedade)
+
+
+def _soma_lote(E, lid, bem, b, fs):      # (variedade)
+    """(variedade) a base vezes a soma dos fatores; com alguém no ponto 'materia.preco', cada unidade passa por ele, como o preço do dia: o que a mesa diz é o que se cobra e o que se paga"""
+    return sum(G.passa('materia.preco', b * f, E, lid, bem) for f in fs) if G.ha('materia.preco') and G.vale(E) else b * sum(fs)
 
 
 def custa(E, lid, bem, n, pid=None):
@@ -358,6 +364,8 @@ def valor(it):
 
 
 def preco_peca(it): return max(1, math.ceil(round(valor(it), 6)))                                         # o que a loja pede por ela
+def valor_em(E, lid, it): return G.passa('peca.preco', valor(it), E, lid, it)      # (variedade) o valor da peça nesta praça, com o que os módulos da etapa sabem dela (o ponto peca.preco)
+def preco_peca_em(E, lid, it): return max(1, math.ceil(round(valor_em(E, lid, it), 6)))      # (variedade) o que a loja de lá pede por ela
 def _e_peca(it): return it.get('tipo') in LOJA_PECAS and it['cat'] <= M.PECA_LOJA_ATE
 def _feitio(it): return (it['tipo'], it['cat'], it.get('familia'), it.get('material'), it.get('forma'), tuple(it.get('feiticos') or ()))      # o que faz duas peças serem "iguais" para a loja (o recorte da armadura não conta; o foco, pela forma; o escrito, pelo que ensina)
 
@@ -422,14 +430,14 @@ def diz_balcao(E, lid, curto=False):
 def paga_peca(E, pid, it, lid=None, vista=False):
     """o que a loja paga por esta peça a esta pessoa: a parte dela no valor (tabelas_mercado.PAGA_PECA: 40%, mais a mão de comércio), menos o que tiram as iguais da prateleira e o balcão (farta)"""
     p = E['gente'][pid]; lid = lid or p['lugar']; ca = carisma(E, pid)       # (a etapa dos atributos) o Carisma de quem vende a peça: até 10% a mais (a prata sai da loja)
-    return math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * farta(E, lid, it) * (1 + ca), 6)) if ca else math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * farta(E, lid, it), 6))
+    return math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor_em(E, lid, it) * farta(E, lid, it) * (1 + ca), 6)) if ca else math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor_em(E, lid, it) * farta(E, lid, it), 6))      # (variedade) valor_em
 
 
 def _regateio(E, pid, it, lid, ps, vista=False):
     """(fase 2) o que a loja paga pela peça com o regateio de hoje: cada passo põe 5 pontos, nunca acima de 60%; `vista` (o conserto F): a conta da mesa, sem o dom escondido"""
     import tabelas_habilidades as HT
     pp = parte_peca_de(E, pid, it, lid, vista)
-    return math.floor(round(min(HT.TETO_PECAS, max(pp, pp + HT.PASSO_PRECO * ps)) * valor(it) * farta(E, lid, it) * (1 + carisma(E, pid)), 6))
+    return math.floor(round(min(HT.TETO_PECAS, max(pp, pp + HT.PASSO_PRECO * ps)) * valor_em(E, lid, it) * farta(E, lid, it) * (1 + carisma(E, pid)), 6))      # (variedade) valor_em
 
 
 def _cats(c): return FEM[c][:-1] + 'ns' if FEM[c].endswith('m') else FEM[c] + 's'          # o plural da categoria que vem depois de "peças": Comuns, Incomuns, Raras, Épicas
@@ -477,7 +485,7 @@ def preco_peca_de(E, pid, it, vista=False, passos=0):
     ganho hoje (até dois passos de 5 pontos) e o fardo do Olho de Liga (no negócio, sempre; na conta da mesa, só depois de mostrado)"""
     import tabelas_habilidades as HT
     lg = _liga(E['gente'][pid], vista) + __import__('povos').mod(E['gente'][pid], 'preco'); rg = HT.PASSO_PRECO * min(passos, HT.PASSOS_COMPRA) if passos else 0
-    return max(1, math.ceil(round(valor(it) * (1 - rg + lg), 6))) if lg or rg else preco_peca(it)
+    lid = E['gente'][pid]['lugar']; return max(1, math.ceil(round(valor_em(E, lid, it) * (1 - rg + lg), 6))) if lg or rg else preco_peca_em(E, lid, it)      # (variedade) valor_em
 
 
 def _pct(x): return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else _n(x * 100, 1) + '%'      # (a conferência do Dia 59) 60% · 37,5%
@@ -489,7 +497,7 @@ def vender_peca(E, pid, iid, quebra=False):
     (Fase 3) Quem tem a Jura do Ferro Dado e vende o que forjou: a venda PERGUNTA antes (a jura quebra); `quebra` é a resposta "quebro"."""
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
-    __import__('unica_gente').vendavel(E, pid, iid)          # (a etapa 310, a parte 10) a coisa trocada, e a que encalhou no leilão daqui
+    __import__('unica_gente').vendavel(E, pid, iid, lid)     # (a etapa 310, a parte 10) a coisa trocada, e a que encalhou no leilão daqui · (variedade) lid: a loja, e o ponto venda.recusa
     if it.get('tipo') == 'chave': sys.exit(f"a loja {estado.de(E, lid)} não compra {it['nome']}: a chave abre uma porta só, e ninguém paga pela chave de uma porta que não conhece")
     if it.get('tipo') not in LOJA_PECAS: sys.exit(f"{it['nome']} não é peça que a loja negocie (núcleo e elixir não se vendem em loja: é coisa de leilão, de encomenda ou de quem precisa)")
     if it['cat'] > M.PECA_LOJA_ATE: sys.exit(f"{it['nome']} é {T.CATS[it['cat']]}: a loja só negocia peça até o {T.CATS[M.PECA_LOJA_ATE]} (daí para cima, leilão ou encomenda)")
@@ -535,7 +543,7 @@ def vender_peca(E, pid, iid, quebra=False):
         import oficio; oficio.escolhe_sozinho(E, iid, quem=lid)
     gr = sobe(E, pid); jm = ''.join(' ' + x for x in mesa)      # (o conserto F) o grau de comércio firma DEPOIS do evento da venda: a frase do feito (a conta da venda) vem antes, e a do grau (a conta de agora) por último
     fim = (gr or '.') if not mesa else '.' + jm + ' ' + gr[2:] + '.' if gr.startswith('. ') else gr + '.' + jm
-    return dict(item=iid, prata=prata, iguais=k, balcao=bc, texto=txt + (f" (pagou menos: {porque})" if porque else '') + fim + f" O balcão {estado.de(E, lid)}: agora a loja paga {diz_balcao(E, lid)}.")
+    return dict(item=iid, prata=prata, iguais=k, balcao=bc, texto=txt + (f" (pagou menos: {porque})" if porque else '') + fim + f" O balcão {estado.de(E, lid)}: agora a loja paga {diz_balcao(E, lid)}." + ''.join('\n' + x for x in G.junta('peca.vendida', E, pid, iid, lid)))      # (variedade)
 
 
 # ---------- a virada do dia ----------
@@ -841,8 +849,8 @@ def preco_de_peca(E, pid, iid, it):
     if it.get('dono') == pid:
         q = paga_peca(E, pid, it, lid, vista=True); tem = caixa(E, lid); k = iguais(E, lid, it)
         return (f"{_diz_peca(it)}: a loja {estado.de(E, lid)} paga {_m(q)} de prata por ela, hoje" + (f" (e tem {_m(tem)} no caixa)" if tem < q else '') + (f"; já tem {k} {'igual' if k == 1 else 'iguais'} na prateleira" if k else '')
-                + ('; está em uso: guarde antes (`ato.py tirar ' + iid + '`)' if it.get('uso') else '') + '.')
-    if it.get('dono') is None and it.get('onde') == lid and iid in {x['id'] for x in prateleira(E, lid)}: return f"{_diz_peca(it)}: a loja pede {_m(preco_peca_de(E, pid, it, vista=True))} de prata (`mercado.py comprar {iid}`)."
+                + ('; está em uso: guarde antes (`ato.py tirar ' + iid + '`)' if it.get('uso') else '') + '.' + ''.join('\n' + x for x in G.junta('peca.mostra', E, it, pid)))      # (variedade)
+    if it.get('dono') is None and it.get('onde') == lid and iid in {x['id'] for x in prateleira(E, lid)}: return f"{_diz_peca(it)}: a loja pede {_m(preco_peca_de(E, pid, it, vista=True))} de prata (`mercado.py comprar {iid}`)." + ''.join('\n' + x for x in G.junta('peca.mostra', E, it, pid))      # (variedade)
     sys.exit(f"{_diz_peca(it)}: não é sua, nem está na prateleira daqui")
 
 

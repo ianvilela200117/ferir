@@ -19,8 +19,8 @@ import tabelas_mundo as M
 
 def _tarda(p, m):
     """(a etapa 310, a parte 10) quantos passos do medidor m a pessoa aguenta a mais antes de ele pesar (a Barriga Vazia, na fome); no topo do medidor pesa em todos"""
-    if m != 'fome' or not (p.get('classe') or p.get('classe2')): return 0
-    import unica; return unica.mod(None, p, 'fome')
+    if m != 'fome': return 0      # (variedade)
+    import unica; return unica.mod(None, p, 'fome')      # (variedade) quem não tem classe também: uma passiva de fora dela
 
 
 def limiar(p, m, l): return min(M.MED_MAX, l + _tarda(p, m))

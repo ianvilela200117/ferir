@@ -53,6 +53,7 @@ import tabelas_bichos as TB
 import tabelas_masmorra as K
 import tabelas_manha as TMH
 import estado, ato, corpo, teste, bichos, caca
+import ganchos as G      # (variedade)
 
 EVENTO = 'masmorra'
 FICOU = ('pe', 'caido')         # quem lutou até o fim (de pé, ou caído no campo): só esses têm parte no despojo
@@ -744,6 +745,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
     if cansados: L.append('ATENÇÃO, quem vai junto não vai inteiro: ' + '; '.join(cansados) + '.')
     caca.merenda(E, com, L)
     if E['gente'][pid]['estado'] == 'vivo' and corpo.cruzou(E['gente'][pid], antes): L.append(f"No caminho: {corpo.cruzou(E['gente'][pid], antes)}.")
+    if E['gente'][pid]['estado'] == 'vivo': L += G.junta('ermo.entra', E, pid, mid)      # (variedade)
     if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)
     d = json.loads(json.dumps(descida(E['gente'][pid]))); mp = _mapa_ef(E, pid, d, salas_=[ent])
     if mp: estado.aplica(E, EVENTO, mp, onde=ent, quem=g, texto=_txt(f"o grupo chega {_em(E, ent)}, {_de(E, mid)}"))
@@ -808,6 +810,8 @@ def _luz_escolhe(E, g, luz, quem):
 # ---------- entrar numa sala, andar ----------
 def _entra(E, pid, sid, L, escondido=False, porta_fechada=False):
     """o grupo chegou à sala: a armadilha do chão (quem vai na frente olha de passagem; não achada, dispara no primeiro da fila), e quem mora ali"""
+    L += [_txt(x) for x in G.junta('sala.entra', E, pid, sid)]      # (variedade) a sala à vista, antes da armadilha e de quem mora nela
+    if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)      # (variedade)
     d = descida(E['gente'][pid])
     achou = _de_passagem(E, pid, d, sid, 'chão', L)
     if achou:
@@ -1335,6 +1339,9 @@ def _esp_de(f):
     return x if isinstance(x, str) and estado.especie(x) else None
 
 
+def _abateu(E, leva): return {'abatido': leva} if G.viva(E) else {}      # (variedade) quem matou o dono do núcleo (o Laço de Núcleo), como na caça
+
+
 def acerta(E, pid):
     """A LUTA ACABOU: as contas, num evento só. Quem morreu sai da contagem da sala (o caído é rematado por quem ficou com o campo; o povo rendido sai como o morto);
     o despojo de cada morto, na categoria dele, reparte-se entre quem lutou até o fim; o chefe morto deixa a sala (e o núcleo, do Épico para cima); o chefe do fundo
@@ -1350,16 +1357,16 @@ def acerta(E, pid):
     bs = [f for f in S['L'] if f['lado'] == 'B' and f['nome'] not in (chn, drn) and ', morto que anda' not in f['nome']]
     sai = lambda f: f['estado'] == 'morto' or (campo and f['estado'] == 'caido') or (campo and f['estado'] == 'rendido' and f.get('povo'))
     ficaram = [f['id'] for f in sorted((f for f in S['L'] if f['lado'] == 'A' and f['estado'] in FICOU and E['gente'].get(f.get('id'), {}).get('estado') == 'vivo'), key=lambda f: f['id'] != pid)] if campo else []
-    leva = ficaram[0] if ficaram else None; ef = []; bens = {}; L = []; mortos = {}
+    leva = ficaram[0] if ficaram else None; ef = []; bens = {}; L = []; mortos = {}; corpos = []      # (variedade) corpos
     cont = bichos_de(E, sid)
     for i, f in enumerate(bs):
         esp = _esp_de(f)
         if not esp or not sai(f) or mortos.get(esp, 0) >= cont.get(esp, 0): continue
-        mortos[esp] = mortos.get(esp, 0) + 1
+        mortos[esp] = mortos.get(esp, 0) + 1; corpos.append(dict(especie=esp, cat=f.get('cat_corpo'), nome=f['nome']))      # (variedade)
         b, nuc = bichos.despojo(esp, estado.sorte(E, f"masmorra|{pid}|despojo|{d.get('lutas', 0)}|{i}"), cat=f.get('cat_corpo') if isinstance(f.get('cat_corpo'), int) else None)
         if leva:
             for k2, q in b.items(): bens[k2] = bens.get(k2, 0) + q
-        if nuc: ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else onde, **({} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado {_em(E, sid)}"])])
+        if nuc: ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else onde, **(_abateu(E, leva) if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado {_em(E, sid)}"])])      # (variedade) _abateu
     for esp, q in mortos.items(): ef.append(['lugar', sid, f'bichos.{esp}', 'soma', -q])
     fugiram = {}
     for f in bs:                                            # quem fugiu da luta some no escuro: sai da sala e passa a vaguear pela masmorra
@@ -1371,26 +1378,27 @@ def acerta(E, pid):
     if ch and chn:
         fc = next((f for f in S['L'] if f['nome'] == chn), None)
         if fc and (fc['estado'] == 'morto' or (campo and fc['estado'] in ('caido', 'rendido'))):
-            chefe_caiu = True; ef.append(['lugar', sid, 'chefe', 'poe', dict(ch, vivo=False)]); cc = _chefe_cat(ch['qual'])
+            chefe_caiu = True; ef.append(['lugar', sid, 'chefe', 'poe', dict(ch, vivo=False)]); cc = _chefe_cat(ch['qual']); corpos.append(dict(especie=ch['qual'], cat=cc, nome=chn, chefe=ch['qual']))      # (variedade)
             import tabelas_criaturas as TC
             C = TC.CHEFES.get(ch['qual']); rsd = estado.sorte(E, f"masmorra|{pid}|despojo_chefe|{d.get('lutas', 0)}")
             if C is None:
                 b, nuc = bichos.despojo(ch['qual'], rsd, cat=cc)
                 if leva:
                     for k2, q in b.items(): bens[k2] = bens.get(k2, 0) + q
-                if nuc: ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else onde, **({} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado {_em(E, sid)}"])])
+                if nuc: ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else onde, **(_abateu(E, leva) if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado {_em(E, sid)}"])])      # (variedade) _abateu
             base = (C or {}).get('povo') or (C or {}).get('especie')
             if C is not None and leva and base in TC.ESPECIES:
                 b, _ = criaturas.despojo(base, rsd, cat=cc)
                 for k2, q in b.items(): bens[k2] = bens.get(k2, 0) + q
             if C is not None and cc >= TB.NUCLEO_DESDE:
                 ef.append(['item', 'nasce', itens.item('nucleo', cc, f"núcleo d{'a' if chn.startswith('a ') else 'o'} {chn.split(' ', 1)[-1]}", de=ch['qual'], dono=leva, onde=None if leva else onde,
-                                                       **({} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado d{'a' if chn.startswith('a ') else 'o'} {chn.split(' ', 1)[-1]} {_em(E, sid)}"])])
+                                                       **(_abateu(E, leva) if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado d{'a' if chn.startswith('a ') else 'o'} {chn.split(' ', 1)[-1]} {_em(E, sid)}"])])      # (variedade) _abateu
             L.append(f"{_cap(chn)} caiu.")
             import dons, frentes                            # (o conserto da fase 3, 7.9) o chefe que era dono de uma frente, morto por quem o jogador leva: a alcunha (Mata-...), com a notícia
             mata = next((x for x in S['L'] if x['lado'] == 'A' and x['nome'] == fc.get('agressor') and x.get('id') in E['gente']), None) if fc['estado'] == 'morto' else None
             if mata and frentes.tem(E) and any(fr.get('dono') == f'chefe:{sid}' for fr in frentes.ativas(E).values()):
                 ef += dons.alcunha(E, mata['id'], 'chefe', mid, ja=ef, texto=f"{E['gente'][mata['id']]['nome']} matou {chn}", alvo=dons.alvo_mata(ch['qual'], chn))      # (a conferência do Dia 59) o substantivo do chefe: Mata-Guardião, não Mata-Cripta
+    mais = bichos.despojo_mais(E, corpos, ficaram, onde, 'masmorra'); ef[:0] = mais; L += bichos.despojo_diz(E, mais)      # (variedade) antes dos núcleos
     dr_ef, dr_partes, dr_L = [], {}, []
     if drn and _dragoes() and _dragao(E, sid):
         try: dr_ef, dr_partes, dr_L = _dragoes().depois_da_luta(E, sid, S, campo, ficaram)

@@ -226,15 +226,19 @@ def _familias(S, f):
 
 def gestos_de(S, f):
     """{gesto: a casa} de quem o jogador comanda: o de cada família que ele leva, pela mão nela; a Hora Certa e a Guarda Fechada, pela melhor mão das armas dele"""
-    if not N.GESTO_VALE or f.get('bicho') or not f.get('controla') or f['lado'] != 'A': return {}
+    so = _gesto_do_mundo(f)      # (variedade)
+    if not N.GESTO_VALE or f.get('bicho') or not so and (not f.get('controla') or f['lado'] != 'A'): return {}      # (variedade) so
     fams = _familias(S, f); arma = {x: m for x, m in fams.items() if x != 'punho'} or fams; out = {}
     for k, h in N.GESTOS.items():
         ms = [m for x, m in fams.items() if x in h['armas']] if h['armas'] else list(arma.values())
-        if ms: out[k] = N.casa(max(ms))
+        if ms and (not so or k == so): out[k] = N.casa(max(ms))      # (variedade) so
     return out
 
 
-def tem_gesto(S): return N.GESTO_VALE and any(f.get('controla') and f['lado'] == 'A' and not f.get('bicho') for f in S['L'])
+def _gesto_do_mundo(f): return None if f.get('controla') else (f.get('ind') or {}).get('gesto')      # (variedade) f['ind']['gesto']: o único gesto de quem o jogador não comanda, que a índole (11) lhe deu
+
+
+def tem_gesto(S): return N.GESTO_VALE and any((f.get('controla') and f['lado'] == 'A' or _gesto_do_mundo(f)) and not f.get('bicho') for f in S['L'])      # (variedade) _gesto_do_mundo
 
 
 def comanda(S, f):
@@ -269,7 +273,7 @@ def _feitico_sai(f):
 def robo(S, f, k, w):
     """a regra curta das novas para quem o jogador não comanda: (alvo, None): vai nele · False: agora não · None: a regra das outras Artes decide"""
     h = H.ARTES[k]; perto = HB._arte_ao_alcance(S, f, k, w)
-    if h.get('gesto') or not perto: return False
+    if h.get('gesto') and _gesto_do_mundo(f) != k or not perto: return False      # (variedade) _gesto_do_mundo
     if k in N.FRACA and _feitico_sai(f): return False
     if h['g'].get('cega') and all(cego(e) for e in HB._arte_alvos(S, f, k, w)): return False
     if k == 'agarrao':                                      # trava quem ainda não está preso

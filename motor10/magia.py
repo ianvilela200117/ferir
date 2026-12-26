@@ -35,6 +35,7 @@ import tabelas_habilidades as HT
 import tabelas_dons as TD
 import luta as L
 import classe
+import ganchos as G      # (variedade)
 import unica_luta
 
 DANO_LONGE = ('seta', 'lança-de-fogo', 'bola-de-fogo', 'raio')      # quem sabe destes e não tem o que lançar, espera a Mana voltar em vez de ir ao corpo a corpo
@@ -57,6 +58,7 @@ def _na_area(al, x, alvo, n):
 
 
 def de_fogo(k): return TM.FEITICOS.get(k, {}).get('elem') == 'fogo'      # (fase 3) os feitiços de fogo (o Lambido do Fogo tira um terço deles, o couro que aprendeu os morde); (a equipe, MAGIA) pelo elemento, e não por uma lista: a faísca, a queda de estrela, a chuva de brasa e o feitiço do seu jeito que ganhou fogo queimam igual
+def elem_de(k): return TM.FEITICOS.get(k, {}).get('elem') or ('fogo' if k == 'frasco-fogo' else None)      # (variedade) o elemento que os pontos da luta recebem
 def familia(k): k = _b(k); return TE.FEITICO_FAMILIA.get(k) or TF.FAMILIA.get(k)      # (a equipe, MAGIA) a família do controle: os novos têm a deles, e o feitiço do seu jeito tem a do feitiço de que saiu
 def tem(f, t): return t in (f.get('tracos') or ())
 def ve(f, k): return (f.get('est') or {}).get(k)                     # o estado k (o prazo ou o valor), ou None
@@ -185,7 +187,8 @@ def custo(f, k, cheio=False):
     if L._jura(f) == 'sangue_feitico': return 0             # (fase 3) a Jura do Sangue no Feitiço paga com o braço
     q = mana_de(k, cheio) + (TM.NO_CUSTO if ve(f, 'no') else 0)
     if f.get('ceu_mana') and trad_de(f, k) == f['ceu_mana'] and q > 1: q -= __import__('tabelas_ceu').MANA_MENOS      # (a equipe, céu) o céu da tradição dele: o feitiço custa menos (nunca abaixo de 1)
-    return max(1, q - unica_luta.mana_menos(f, k)) if f.get('unicas') or f.get('uni_mana') else q      # (a parte 10) a mão que gasta menos; o lugar armado que cobra mais
+    q = max(1, q - unica_luta.mana_menos(f, k)) if f.get('unicas') or f.get('uni_mana') else q      # (a parte 10) a mão que gasta menos; o lugar armado que cobra mais      # (variedade)
+    m = (f.get('vs_mana') or {}).get(k, 0); return max(1, q - m) if m and q > 1 else q      # (variedade) vs_mana = {feitiço: quanto a menos}, da roupa (o truque segue de graça)
 def _menos(S, f, k, gasta=False):
     """o que este lance custa a menos por ser dos primeiros da luta: a reza curta (o vício da fé: 1, uma vez) e a MANA CURTA (os primeiros, tantos quantos o grau deixa). `gasta` marca o uso (é o lance de verdade); sem ele, só conta"""
     q = 0
@@ -244,7 +247,7 @@ def firmeza(S, e, k=None, fam=None):
     if tr and L.inteiro(S, tr['item']): b = max(b, T.BON[tr['cat']] * (1 if tem(e, 'resiste') else 0.5))
     fam = fam or familia(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
     if e.get('classe'): b += (e['classe'].get('resist_fam') or {}).get('mana', 0)      # (a Resistência da família mana) o que a classe põe na Firmeza
-    return e.get('firmeza0', T.FIRMEZA_BASE) + L.da_mao(S, e, 'firmeza') + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0) + (e.get('firmeza_fria') or 0))      # (firmeza_fria: a peça da Forja Fria, dentro do mesmo teto)
+    return e.get('firmeza0', T.FIRMEZA_BASE) + L.da_mao(S, e, 'firmeza') + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0) + (e.get('firmeza_fria') or 0) + (G.soma('luta.firmeza', S, e, k, fam) if S.get('var') else 0))      # (firmeza_fria: a peça da Forja Fria, dentro do mesmo teto)      # (variedade)
 
 
 def defesa_mais(S, e):
@@ -314,8 +317,9 @@ def no_golpe(S, a, e, w):
 
 def dano_aco(S, a, e, w, dano):
     """os traços novos no golpe de aço que passou: o osso (corte e ponta pela metade) e o imaterial (a arma sem encanto nem bênção conta uma categoria abaixo)"""
-    if tem(e, 'ossos') and w['golpe'] in ('corte', 'ponta'): dano = int(dano * TM.OSSOS)
-    if tem(e, 'imaterial') and not w.get('magica') and not w.get('area') and not ve(a, 'acesa'): dano = int(dano / 3 ** TM.IMATERIAL)
+    sal = S.get('var') and any(x[0] == 'sal' for x in w.get('ess') or ())      # (variedade) a arma de sal: o osso e o espectro sentem como carne
+    if tem(e, 'ossos') and not sal and w['golpe'] in ('corte', 'ponta'): dano = int(dano * TM.OSSOS)      # (variedade) sal
+    if tem(e, 'imaterial') and not sal and not w.get('magica') and not w.get('area') and not ve(a, 'acesa'): dano = int(dano / 3 ** TM.IMATERIAL)      # (variedade)
     if ve(e, 'casca') and not w.get('area'): dano = int(dano * (1 - TF.CASCA))      # (a segunda leva) a pele de casca
     if ve(a, 'acesa') and not w.get('area'): dano = int(dano * (1 + TF.ACESA[0]))      # (a segunda leva) a arma acesa
     return dano
@@ -343,8 +347,8 @@ def feriu(S, a, e, w, dano, abriu):
         if iid: _lista(a, 'venenos_gastos').append(iid)
     if ve(a, 'acesa') and dano > 0 and e['estado'] == 'pe' and not w.get('area'): L._filete(S, e, max(1, int(dano * TF.ACESA[1])), TF.ACESA[2], 'fogo', soma=True); L.diz(S, f"    a arma acesa queima {e['nome']}: {max(1, int(dano * TF.ACESA[1]))} por rodada, por {TF.ACESA[2]} rodadas")      # (a segunda leva)
     if tem(a, 'dreno') and w.get('corpo') and a['estado'] == 'pe' and a['pv'] < a['pvmax']:
-        g = min(a['pvmax'] - a['pv'], max(1, int(dano * TM.DRENO))); a['pv'] += g; S['dano_r'] -= g / a['pvmax']
-        L.diz(S, f"    {a['nome']} bebe a vida que tirou (+{g}: {a['pv']}/{a['pvmax']})")
+        g = min(a['pvmax'] - a['pv'], max(1, int(dano * TM.DRENO))); g = L._cura(S, a, g, a, 'corpo', 'dreno'); a['pv'] += g; S['dano_r'] -= g / a['pvmax']      # (variedade)
+        if g: L.diz(S, f"    {a['nome']} bebe a vida que tirou (+{g}: {a['pv']}/{a['pvmax']})")      # (variedade)
     if abriu and tem(a, 'amaldiçoa'): amaldicoa(S, a, e)
     apanhou(S, e, dano, abriu)
 
@@ -416,6 +420,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     (Fase 1b) Com o DOMÍNIO (uma vez por luta): sem Mana, sem ser longo, e os dados rolados duas vezes ((fase 5b) e TE.DOMINIO_CONJ na Conjuração).
     (Fase 5b) O GRAU 5: nunca forçado, um por luta, nunca pelo Domínio nem pelo encanto; o PREÇO (`preco`: nucleo, anos ou mana) é pago ao lançar, fora da Mana da luta.
     (A equipe, MAGIA) O CHEIO (`cheio`): a Mana dele, o turno todo; o de grau 2 passa a longo."""
+    if S.get('var') and (pq := G.primeiro('luta.vai_lancar', S, f, k, L.por_nome(S, alvo) if alvo else None)): L.diz(S, f"  {f['nome']} não lança {nome(k)}: {pq}"); return      # (variedade) a ação vai, a Mana fica
     f['lancou'] = True                                      # (a equipe, MAGIA) daqui em diante se vê que ele lança (a mordaça e o nó sabem em quem ir)
     g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = nome_c(k, cheio)
     if TM.FEITICOS[k].get('sangra'):      # (o feitiço do seu jeito) o preço em sangue (a conferência: também quando sai de uma peça; gravado, o feitiço ficava só com o ganho)
@@ -442,7 +447,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if f['mana'] >= q: f['mana'] -= q; conta(S, 'mana_gasta', q)
         else:                                                    # NO OSSO: o que falta sai do PV, e o lance é forçado
             rb = unica_luta.no_osso(S, f, q - f['mana']) if f.get('unicas') else None      # (a parte 10) o Modo Rubro: o sangue faz o serviço da Mana, a menor preço, e o lance não sai forçado
-            pv = math.ceil((q - f['mana']) * TM.SEM_MANA_PV * (rb or 1) * f['pvmax']); conta(S, 'mana_gasta', f['mana']); f['mana'] = 0; f['pv'] -= pv; forcado = forcado or not rb; S['dano_r'] += pv / f['pvmax']
+            pv = math.ceil((q - f['mana']) * f.get('vs_pv', TM.SEM_MANA_PV) * (rb or 1) * f['pvmax']); conta(S, 'mana_gasta', f['mana']); f['mana'] = 0; f['pv'] -= pv; forcado = forcado or not rb; S['dano_r'] += pv / f['pvmax']      # (variedade) vs_pv: a fração do PV por ponto que falta
             L.diz(S, f"  {f['nome']} lança {_que(k, cheio)} {'COM O SANGUE' if rb else 'NO OSSO'}: falta Mana, e paga {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
             if f['pv'] <= 0: L._cai(S, f, 0); return
         if f.get('foco') and f['foco'] not in S['usadas']: S['usadas'].append(f['foco'])      # o foco perde 1 por luta em que lançou
@@ -479,6 +484,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if f['lado'] == 'B': _para_todos(S, f"{f['nome']} começou a canalizar {nm}: sai {'no próximo turno' if lg == 1 else f'em {lg} turnos'}, se ninguém o atrapalhar")
         return
     resolve(S, f, k, alvo, casa, fonte, forc, forcado, campo, dominio, cheio)
+    if S.get('var'): G.avisa('luta.lancou', S, f, k, L.por_nome(S, alvo) if alvo else None)      # (variedade)
 
 
 def _cedo(S, f):
@@ -552,6 +558,7 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     if dano > 0 and e.get('dons') and de_fogo(k) and L._fdom(e, 'lambido_fogo'): dano = int(dano * TD.LAMBIDO)      # (fase 3) o Lambido do Fogo: o fogo tira dele um terço a menos
     if e.get('males') and a is not e and dano > 0: import unica_oficio; dano = min(unica_oficio.morde(e, 'feitiço', dano), unica_oficio.morde(e, 'fogo', dano) if de_fogo(k) else dano)      # (a parte 10) o couro que aprendeu
     if S.get('da_gente'): import unica_gente; dano = unica_gente.feitico(S, a, e, dano, k)      # (a etapa 310, a parte 10) o santo de pau
+    if S.get('var'): corte = dano; dano = max(0, int(G.passa('luta.feitico', dano, S, a, e, k, elem_de(k)))); corte -= dano; fere.corte = corte      # (variedade) o que o ponto tirou: quem chamou desconta também do que rouba, envenena e deixa
     e['pv'] -= dano; e['agressor'] = a['nome']; conta(S, k + '_acertos'); conta(S, k + '_dano', dano); conta(S, k + '_frac', dano / e['pvmax'])
     if dano > 0 and a is not e: L._feriu(a, e)                                # (fase 3) feriram
     if dano > 0 and S.get('mundo'): __import__('desafeto').tirou(S, a, e, dano, k=k)      # (a equipe, duelo) a conta do que tirou PV de quem (o medo e a lição de quem escapa)
@@ -571,7 +578,11 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     if e['estado'] == 'pe' and e['pv'] < e['pvmax'] * 0.25: L._moral(S, e, 'ferido_grave')
     apanhou(S, e, dano, abriu)
     if S.get('unicas'): unica_luta.feriu_feitico(S, a, e, dano)      # (a parte 10) quem fere o dono do caderno paga, seja com o ferro ou com a palavra
+    if S.get('var'): G.avisa('luta.feiticou', S, a, e, dano, k, elem_de(k)); fere.corte = corte      # (variedade)
     return abriu
+
+
+fere.corte = 0      # (variedade) quanto o luta.feitico tirou do último fere (só se lê na luta com S['var'])
 
 
 def retro(S, f, k, j, c, vezes, fm, forcado):
@@ -657,11 +668,11 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             L.diz(S, f"  {f['nome']} lança {nm} em {e['nome']}: {L._n(j['total'])} contra {L._n(df)}" + (', CRÍTICO' if j['crit'] else ''))
             pv0 = max(e['pv'], 0); dano = _dano(S, f, e, dado, c, vezes, fm, j['crit'], dominio, chama=refl)
             if refl: dano = int(dano * TE.REFLETORA_DANO)                   # (fase 5b) o feitiço que a Refletora devolve volta mais fraco (uma fração do dano)
-            dano = int(dano * vz * (S.get('_todos') or 1)); fere(S, f, e, dano, j['crit'], k, c, qm, sp.get('atordoa', 0)); tirou = min(dano, pv0)
+            dano = int(dano * vz * (S.get('_todos') or 1)); fere(S, f, e, dano, j['crit'], k, c, qm, sp.get('atordoa', 0)); dano -= fere.corte if S.get('var') else 0; tirou = min(dano, pv0)      # (variedade)
             if dano > 0: _deixa(S, e, dx, fl, dano)
             if sp.get('tira_turno') and dano > 0 and tira_turno(S, e) and TM.RAIO.get('expoe'): e['exposto'] = max(e['exposto'], S['r'] + TM.RAIO['expoe'])      # (fase 5b) o raio que tira PV tira o turno inteiro (a família cabeça, com os freios dela); o botão: e o exposto
             if tirou > 0 and sp.get('rouba') and f['estado'] == 'pe' and f['pv'] < f['pvmax']:
-                g = min(f['pvmax'] - f['pv'], int(tirou * sp['rouba'])); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")
+                g = min(f['pvmax'] - f['pv'], int(tirou * sp['rouba'])); g = L._cura(S, f, g, f, 'magia', k); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")      # (variedade)
             if tirou > 0 and sp.get('veneno') and e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
                 if e.get('males'): sp = dict(sp, veneno=(sp['veneno'][0] * (1 - e['males'].get('veneno', 0)), sp['veneno'][1]))      # (a bancada inteira) a pele de sapo
                 q = max(1, int(tirou * sp['veneno'][0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), max(1, sp['veneno'][1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
@@ -695,6 +706,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         if sp.get('puxa') and e['estado'] == 'pe' and L.dist(f, e) > 2:      # (a equipe, MAGIA) o prender cheio e as raízes cheias: um puxão para perto, nunca até o lado de quem lançou
             import habilidade; foi = habilidade._desliza(S, e, 1 if f['x'] > e['x'] else -1, sp['puxa']) if habilidade._move(S, f, e) else 0
             if foi: L.diz(S, f"    {e['nome']} é {_gen(e, 'puxado')} {foi} casa{_s(foi)}")
+            if S.get('var'): habilidade._bateu(S, f, e, 1 if f['x'] > e['x'] else -1, min(sp['puxa'], foi + L.dist(f, e) - 1), foi)      # (variedade)
         if sp.get('tonteia') and not e.get('perde_turno') and (e.get('firme_cabeca') or 0) <= 0 and not L._chefe(e): e['atordoado'] = max(e['atordoado'], sp['tonteia']); L.diz(S, f"    {e['nome']} fica {_gen(e, 'tonto')} (perde {L._acoes(sp['tonteia'])})")
         return
     if t == 'area':
@@ -711,9 +723,9 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             _dom_fez(S, f, dom, j, df); feitos += 1
             L.diz(S, f"    em {e['nome']}: {L._n(j['total'])} contra {L._n(df)}" + (', CRÍTICO' if j['crit'] else ''))
             vz, qm, dx, fl = _combina(S, e, sp); pv0 = max(e['pv'], 0); dano = int(_dano(S, f, e, sp['dado'], c, vezes, fm, j['crit'], dominio) * vz)
-            fere(S, f, e, dano, j['crit'], k, c, qm); tirou = min(dano, pv0)
+            fere(S, f, e, dano, j['crit'], k, c, qm); dano -= fere.corte if S.get('var') else 0; tirou = min(dano, pv0)      # (variedade)
             if dano > 0: _deixa(S, e, dx, fl, dano)
-            if tirou > 0 and sp.get('rouba'): _rouba(S, f, tirou, sp['rouba'])
+            if tirou > 0 and sp.get('rouba'): _rouba(S, f, tirou, sp['rouba'], k)      # (variedade)
             if tirou > 0 and sp.get('veneno'): _envenena(S, e, tirou, sp['veneno'], c)
             if sp.get('derruba') and dano > 0 and not e['chao'] and e['estado'] == 'pe':
                 if L._derruba(S, f, e): e['chao'] = True; e['calejo_f']['pernas'] += 1; L.diz(S, f"    {e['nome']} vai ao chão"); L._para(S, e, f"{e['nome']} foi ao chão", so_controlado=True); apanhou(S, e, 0, False)
@@ -741,10 +753,10 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
                  + ('até o fim da luta)' if sp['dur'] >= TM.PRAZO_SEM_FIM else f"por {sp['dur']} turnos)"))
     elif t == 'cura' and sp.get('area'):
         for a in [o for o in S['L'] if o['lado'] == f['lado'] and o['estado'] in ('pe', 'caido') and L.dist(f, o) <= sp['area']]:
-            g = cura(S, a, sp['dado'], c); conta(S, 'cura_lances'); conta(S, 'cura_pv', g); L.diz(S, f"  a cura em roda de {f['nome']} alcança {'a si' if a is f else a['nome']} (+{g}: {a['pv']}/{a['pvmax']})")
+            g = cura(S, a, sp['dado'], c, de=f, tipo='magia', k=k); conta(S, 'cura_lances'); conta(S, 'cura_pv', g); L.diz(S, f"  a cura em roda de {f['nome']} alcança {'a si' if a is f else a['nome']} (+{g}: {a['pv']}/{a['pvmax']})")      # (variedade)
             if a['estado'] == 'caido': _firma(S, a)
     elif t == 'cura':
-        a = _aliado(S, f, alvo, sp['alc'], caido=True); g = cura(S, a, sp['dado'], c); conta(S, 'cura_lances'); conta(S, 'cura_pv', g)
+        a = _aliado(S, f, alvo, sp['alc'], caido=True); g = cura(S, a, sp['dado'], c, de=f, tipo='magia', k=k); conta(S, 'cura_lances'); conta(S, 'cura_pv', g)      # (variedade)
         L.diz(S, f"  {f['nome']} cura {'a si' if a is f else a['nome']} (+{g}: {a['pv']}/{a['pvmax']})" + ('' if g else ': a cura do dia já chegou ao teto, ou não havia o que curar'))
         if a['estado'] == 'caido': _firma(S, a)
     elif t == 'amparo':
@@ -833,9 +845,9 @@ def _deixa(S, e, dx, fl=None, dano=0):
         s = e.setdefault('est', {}); s[d[0]] = max(s.get(d[0]) or 0, d[1]); L.diz(S, f"    {e['nome']} fica {_gen(e, TF.ESTADO_DIZ[d[0]])} ({d[1]} turno{_s(d[1])})")
 
 
-def _rouba(S, f, tirou, fr):
+def _rouba(S, f, tirou, fr, k=None):      # (variedade)
     if f['estado'] != 'pe' or f['pv'] >= f['pvmax']: return
-    g = min(f['pvmax'] - f['pv'], int(tirou * fr)); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")
+    g = min(f['pvmax'] - f['pv'], int(tirou * fr)); g = L._cura(S, f, g, f, 'magia', k); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")      # (variedade)
 
 
 def _envenena(S, e, tirou, v, c):
@@ -856,6 +868,7 @@ def empurra(S, f, e, k, sp):
     foi = habilidade._desliza(S, e, dx, q) if habilidade._move(S, f, e) else 0
     L.diz(S, f"    {e['nome']} é {'jogado' if n > 0 else 'arrastado'} {foi} casa{_s(foi)}" if foi else f"    {e['nome']} não sai do lugar")
     if foi: L._para(S, e, f"{e['nome']} foi {'jogado' if n > 0 else 'arrastado'} {foi} casa{_s(foi)}", so_controlado=True)
+    if S.get('var'): habilidade._bateu(S, f, e, dx, q, foi)      # (variedade)
     if foi and sp.get('derruba') and not e['chao'] and L._derruba(S, f, e): e['chao'] = True; e['calejo_f']['pernas'] += 1; L.diz(S, f"    {e['nome']} vai ao chão"); L._para(S, e, f"{e['nome']} foi ao chão", so_controlado=True); apanhou(S, e, 0, False)
     elif e.get('canaliza') and foi: concentra(S, e, False)
     _deixa(S, e, sp.get('deixa'))
@@ -869,7 +882,7 @@ def salta(S, f, k, sp, casa=None):
     if casa is not None and casa in al: x = casa
     elif al: x = max(al, key=lambda y: (longe(y), -abs(y - x0)))
     else: L.diz(S, f"  {f['nome']} lança {nome(k)}, mas não há para onde"); return
-    f['x'] = x; (f.get('est') or {}).pop('preso', None); L.diz(S, f"  {f['nome']} some e aparece na casa {x}"); conta(S, 'saltos')
+    f['x'] = x; (f.get('est') or {}).pop('preso', None); L.diz(S, f"  {f['nome']} some e aparece na casa {x}"); conta(S, 'saltos'); L._pisou(S, f, x0, f['nome'])      # (variedade)
 
 
 def desfaz(S, f, k, sp, alvo, bon, c, forcado, vezes, fm):
@@ -937,15 +950,15 @@ def _um_a_mais(dado):
     nd, fd = dado.split('d'); return f"{int(nd) + 1}d{fd}"
 
 
-def cura(S, a, dado, c, mais=0, vezes=1):
+def cura(S, a, dado, c, mais=0, vezes=1, de=None, tipo='magia', k=None):      # (variedade)
     """devolve dado × 6 × 3^(categoria da cura − categoria da ferida mais funda), sem passar do PV máximo nem do teto do dia (metade do PV máximo, feitiço e poção somados).
     `mais`: o que soma depois da conta (fase 3: a dose certa, +1)"""
     teto = max(0, int(a['pvmax'] * T.CURA_TETO) - a.get('curado', 0))
     g = max(0, min(a['pvmax'] - a['pv'], teto, int(T.cura(L.rola(dado), c, a.get('funda')) * vezes) + mais))
     if S.get('hab') and (a.get('usos') or {}).get('rito_veia'): g //= 2           # (fase 2) o Rito de Veia: a cura de magia na cena vale metade em quem o abriu
     if a.get('uni_rubro') and unica_luta.rubro(a): g = int(g * unica_luta.rubro(a)[5])      # (a parte 10) o sangue aceso não guarda cura
-    a['pv'] += g; a['curado'] = a.get('curado', 0) + g; S['dano_r'] -= g / a['pvmax']
-    return g
+    g = L._cura(S, a, g, de, tipo, k, teto); a['pv'] += g; a['curado'] = a.get('curado', 0) + g; S['dano_r'] -= g / a['pvmax']      # (variedade)
+    return g      # (variedade)
 
 
 def _firma(S, a):
@@ -1082,7 +1095,7 @@ def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
             if jj['total'] < df and not jj['crit']: L.diz(S, f"    em {e['nome']}: {L._n(jj['total'])} contra {L._n(df)}, erra"); continue
             _dom_fez(S, f, dom, jj, df); L.diz(S, f"    em {e['nome']}: {L._n(jj['total'])} contra {L._n(df)}" + (', CRÍTICO' if jj['crit'] else ''))
             vz, qm, dx, fl = _combina(S, e, sp); dano = int(_dano(S, f, e, sp['dado'], c, vezes, fm, jj['crit']) * vz)      # (a equipe, MAGIA) a brasa também pega no breu e apaga na chuva: a mesa já o dizia
-            fere(S, f, e, dano, jj['crit'], k, c, qm)
+            fere(S, f, e, dano, jj['crit'], k, c, qm); dano -= fere.corte if S.get('var') else 0      # (variedade)
             if dano > 0: _deixa(S, e, dx, fl, dano)
         return
     if t == 'volta':                      # O CHAMADO DE VOLTA: quem caiu nesta luta do lado dele, mesmo morto nela, volta de pé, inteiro (uma vez na vida); quem está de pé recobra
@@ -1091,7 +1104,7 @@ def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
             x.update(estado='pe', pv=x['pvmax'], chao=False, morte=[0, 0], sangra=None, veneno=None, canaliza=None, voltou=True, _voltou_agora=True, filetes=[], perde_turno=False, atordoado=0)
             x.pop('queimando', None); x['feridas'] = x['feridas'][:x.get('feridas_antes', 0)]
         de_pe = [x for x in L.de_pe(S, f['lado']) if x not in al]
-        for x in de_pe: g = min(x['pvmax'] - x['pv'], int(x['pvmax'] * sp['de_pe'])); x['pv'] += g; S['dano_r'] -= g / x['pvmax']
+        for x in de_pe: g = min(x['pvmax'] - x['pv'], int(x['pvmax'] * sp['de_pe'])); g = L._cura(S, x, g, f, 'magia', k); x['pv'] += g; S['dano_r'] -= g / x['pvmax']      # (variedade)
         conta(S, k + '_acertos'); conta(S, 'voltaram', len(al))
         txt = f"{f['nome']} chama de volta " + (', '.join(x['nome'] for x in al) if al else 'ninguém (ninguém caiu)') + f"; os de pé recobram {int(sp['de_pe'] * 100)}% do PV"
         L.diz(S, '  ' + txt); _para_todos(S, txt)
@@ -1210,7 +1223,7 @@ def bebe(S, f, bem, alvo=None):
     if n == 'cura':
         bo = (f.get('doses_boas') or {}).get(bem); vz = bo[1] if bo and bo[0] > 0 else 1      # (a etapa 310, a parte 10) a dose do meio da fervura cura mais
         if vz != 1: bo[0] -= 1
-        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0, vezes=vz); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + (': a cura do dia já chegou ao teto' if not g or a['pv'] < a['pvmax'] and a['curado'] >= int(a['pvmax'] * T.CURA_TETO) else ''))      # (fase 3) a dose certa: quem dá a poção, +1; (a equipe, o jogador de ofício) a poção que o teto cortou no meio também diz
+        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0, vezes=vz, de=f, tipo='poção', k='cura'); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + (': a cura do dia já chegou ao teto' if not g or a['pv'] < a['pvmax'] and a['curado'] >= int(a['pvmax'] * T.CURA_TETO) else ''))      # (fase 3) a dose certa: quem dá a poção, +1; (a equipe, o jogador de ofício) a poção que o teto cortou no meio também diz      # (variedade)
         if a['estado'] == 'caido': _firma(S, a)
     elif n == 'antídoto':
         ok = bool(a.get('veneno')) and a.get('veneno_cat', 0) <= c
@@ -1242,7 +1255,7 @@ def comeco(S, f):
         if f['chao'] or f['atordoado'] or f.get('perde_turno') or L._agarrado(S, f): perde(S, f, 'sem teste'); return
         c['r'] -= 1
         if c['r'] <= 0:
-            f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {nome_c(c['nome'], c.get('cheio'))}"); resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo'), cheio=c.get('cheio', False)); L._fim(S)
+            f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {nome_c(c['nome'], c.get('cheio'))}"); resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo'), cheio=c.get('cheio', False)); G.avisa('luta.lancou', S, f, c['nome'], L.por_nome(S, c['alvo']) if c['alvo'] else None) if S.get('var') else None; L._fim(S)      # (variedade)
             o = S['ordens'].get(f['nome'])
             if isinstance(o, dict) and o.get('solta') and not S.get('fim'): o['solta'] = False; L._para(S, f, SEM_ORDEM.format(n=f['nome'], q=nome_c(c['nome'], c.get('cheio'))), so_controlado=True)      # (a equipe, MAGIA) o feitiço longo saiu, e não há outra ordem
 
@@ -1268,7 +1281,7 @@ def fecha_rodada(S):
         s = f.get('est') or {}
         if s.get('seiva'):
             teto = max(0, int(f['pvmax'] * T.CURA_TETO) - f.get('curado', 0))
-            g = min(f['pvmax'] - f['pv'], teto, max(1, int(f['pvmax'] * TM.ESTADOS['seiva'])))
+            g = min(f['pvmax'] - f['pv'], teto, max(1, int(f['pvmax'] * TM.ESTADOS['seiva']))); g = L._cura(S, f, g, None, 'magia', 'seiva', teto)      # (variedade)
             if g > 0: f['pv'] += g; f['curado'] = f.get('curado', 0) + g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"  {f['nome']} se refaz com a seiva (+{g}: {f['pv']}/{f['pvmax']})")
             s['seiva'] -= 1
             if s['seiva'] <= 0: s.pop('seiva')

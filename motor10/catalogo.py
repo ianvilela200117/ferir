@@ -93,6 +93,7 @@ def passagem(S, f, e):
     if maior: return nx, meio, f"{maior['nome']} é maior que ele"
     if larg and any(sum(o.get('ocupa', 1) for o in L.de_pe(S) if o['x'] == x) + f.get('ocupa', 1) > larg for x in {o['x'] for o in meio}): return nx, meio, f"o corredor não deixa passar por {e['nome']}"
     if larg and sum(o.get('ocupa', 1) for o in L.de_pe(S) if o['x'] == nx) + f.get('ocupa', 1) > larg: return nx, meio, f"o corredor está cheio do outro lado de {e['nome']}"
+    if S.get('var') and any(L.G.algum('luta.barra', S, f, x) for x in range(f['x'] + s, nx + s, s)): return nx, meio, f"não há passagem do outro lado de {e['nome']}"      # (variedade) a parede, o vão, a coisa que barra
     return nx, meio, ''
 
 
@@ -123,9 +124,10 @@ def rompe(S, f, e):
     if meio: L._golpe_livre(S, f, 'ao romper', quem=meio)
     if f['estado'] != 'pe' or S['fim']: return
     if f['chao'] or L._nao_anda(S, f): L.diz(S, f"    o golpe segura {f['nome']} deste lado da linha"); return
-    f['x'] = nx; f['arte_andou'] = f['turnos_n']; HB._conta(S, 'rompeu')
+    x0 = f['x']; f['x'] = nx; f['arte_andou'] = f['turnos_n']; HB._conta(S, 'rompeu')      # (variedade) x0
     if e['estado'] == 'pe': f['costas'] = e['nome']
     L.diz(S, f"    {f['nome']} ROMPE A LINHA: " + (f"está nas costas de {e['nome']} (+{C.COSTAS} no próximo golpe nele)" if e['estado'] == 'pe' else f"passa por cima de {e['nome']}"))
+    L._pisou(S, f, x0, f['nome'])      # (variedade)
 
 
 def romper_robo(S, f, inim, pagou):

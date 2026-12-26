@@ -30,6 +30,7 @@ import tabelas_mundo as M
 import tabelas_mercado as C
 import tabelas_caca as K
 import estado
+import ganchos as G      # (variedade)
 
 FEM = ['Comum', 'Incomum', 'Rara', 'Épica']
 
@@ -255,7 +256,7 @@ def _dia_do_coletor(E, k):
         feitos += 1; contra = caca.coleta_base(cat) + round(coleta_fx.falta(E, q, bem) * caca.falta(ha, caca.coleta_teto(E, ermo)[bem]))
         b = coleta_fx.abre(E, q, bem, E['relogio']['dia'], coleta_fx.caderno(b) if b else None); aprende += coleta_fx.treino(b)
         R_, m = coleta_fx.bate(b, lambda: teste.rola(E, f"tirar {nb} {estado.em(E, ermo)}, para a oficina", tab['atributo'], contra, mais=_mao(q, 'coleta') + arvore.mod(q, 'coleta') + povos.mod(q, 'coleta', bem=bem) + talento.dom_visto(q, 'coleta') + caca._vicio(q, 'mao_acha')
-                       + unica_oficio.tira(E, q, bem) + caca.ferramenta_coleta(E, q, bem) + coleta_fx.corpo_leve(E, q, bem) + coleta_fx.soma(b), quem=k, **talento.kw(q, 'coleta')))
+                       + unica_oficio.tira(E, q, bem) + caca.ferramenta_coleta(E, q, bem) + coleta_fx.corpo_leve(E, q, bem) + coleta_fx.soma(b) + G.soma('coleta.chance', E, q, ermo, bem), quem=k, **talento.kw(q, 'coleta')))      # (variedade)
         g = coleta_fx.rende(b, bem, caca.coleta_rende(bem, m, ha), ha)
         for d, x in ((ganho, g['carga']), (sai, g['ermo'])):
             for y, n in x.items(): d[y] = d.get(y, 0) + n
@@ -264,6 +265,7 @@ def _dia_do_coletor(E, k):
             if esp: bicho = (esp, max(1, caca._quantos(E, ermo, esp, f'coletor|{k}|bando'))); break
     ef = [marca] + ([['pessoa', k, 'treino.coleta', 'soma', aprende]] + coleta_fx.marca(b, k) if feitos else [])
     if ganho:
+        ef += caca.rendeu_mais(E, q, ermo, bem, sum(ganho.values()), eu, ganho)      # (variedade) uma vez por dia; a carga do dono vai à guarda da oficina, com o resto
         ef += [['lugar', ermo, 'coleta.' + x, 'soma', -n] for x, n in sai.items()] + _guarda(E, eu, ganho)
         if (q.get('marca') or {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', k, 'marca.feito_coleta', 'poe', cat])
     estado.aplica(E, 'coletar', ef, onde=ermo, quem=[k], texto=f"{q['nome']} tira {caca._lista(ganho)} {estado.em(E, ermo)}, para a oficina de {dono['nome']}" if ganho else
@@ -272,7 +274,7 @@ def _dia_do_coletor(E, k):
         esp, n = bicho; B = rivais._bando(esp, n, estado.sorte(E, f'coletor|{k}|luta')); ch = rivais.chance_contra(E, [k], B); quem = f"{n} {caca._nome(esp, n)}" if n > 1 else caca._nome(esp)
         if rs.random() >= min(1.0, K.indole(esp)[1] + K.INVESTE_FUGA): fugiu = 'e não vieram atrás' if n > 1 else 'e não veio atrás'      # (caca.fugir) ele não é caçador: larga tudo e volta; o bicho vem atrás pela índole dele...
         else:                                               # ... e aí é a Agilidade contra a dele, no dado; quem falha é alcançado, e luta
-            r = teste.rola(E, f"fugir de {quem}", 'Agilidade', caca.fuga_contra(esp), mais=povos.mod(q, 'fuga') + (coleta_fx.K_FUGA if 'pe_na_trilha' in coleta_fx.tem(E, q, bem) else 0), quem=k); fugiu = 'e escapou na corrida' if r['passou'] else ''
+            r = teste.rola(E, f"fugir de {quem}", 'Agilidade', caca.fuga_contra(esp), mais=povos.mod(q, 'fuga') + caca._passiva_fuga(E, q) + (coleta_fx.K_FUGA if 'pe_na_trilha' in coleta_fx.tem(E, q, bem) else 0), quem=k); fugiu = 'e escapou na corrida' if r['passou'] else ''      # (variedade) _passiva_fuga
         if fugiu: estado.aplica(E, 'servico', [['pessoa', k, 'marca.contrato', 'poe', contrato(E, k)]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, {fugiu}")
         elif rs.random() < ch: estado.aplica(E, 'rival', [['lugar', ermo, f'bichos.{esp}', 'soma', -n]], onde=ermo, quem=[k], texto=f"{q['nome']} deu com {quem} {estado.em(E, ermo)}, e venceu")
         elif rs.random() < R.RIVAL['morre'] * (1 - ch):

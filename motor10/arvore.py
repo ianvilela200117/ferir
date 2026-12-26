@@ -60,7 +60,13 @@ def custo(k):
     n = NOS[k]; return A.CUSTO[n['degrau']]
 
 
-def vagas(p): return A.vagas_do_nivel(p.get('nivel'))        # (turno 49) as faixas: os níveis altos dão mais
+PROPRIA = False      # (variedade) o mundo aberto já recebeu a etapa? (o ponto `vagas` só recebe a pessoa, e sozinho não sabe calar)
+def registra(E):      # (variedade)
+    """(variedade) chamada por estado.carrega e pelo evento que põe o marco: a conta das vagas passa a saber em que mundo está"""
+    global PROPRIA; PROPRIA = __import__('ganchos').vale(E)      # (variedade)
+
+
+def vagas(p, passiva=False): return A.vagas_do_nivel(p.get('nivel')) + (__import__('ganchos').soma('vagas', p, passiva) if PROPRIA else 0)        # (variedade) · (turno 49) as faixas: os níveis altos dão mais
 
 
 def habs_ocupam(p):

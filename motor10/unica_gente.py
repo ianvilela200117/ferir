@@ -333,7 +333,10 @@ def _parte(E, pid, it=None, lid=None, bem=None):
     if m and m['quem'] == _mercador(E, lid or p['lugar']): L.append((m['preco'], 'Ler o Bolso'))      # o mercador lido hoje
     if s: L.append((s['preco'], 'o Sinete de Mestre'))       # a peça selada
     L.append((_rem(E, p, 'comércio').get('v') or 0, 'o remate do comércio'))      # o dia em que a única dele pegou
-    v, nm = max(L); return (v, nm) if q >= 0 and v >= q else (q, None) if q >= 0 else (v + q, nm)
+    X = __import__('ganchos').cada('passiva', E, p, 'venda', dict(it=it, lid=lid, bem=bem, pid=pid)); bom = sum(x for x in X if x > 0); mau = sum(x for x in X if x < 0)      # (variedade) as passivas de fora da classe
+    if bom: L.append((min(bom, t) if t is not None else bom, 'o que se diz da mão dele'))      # (variedade) o que põe disputa o maior, como as outras
+    v, nm = max(L); r = (v, nm) if q >= 0 and v >= q else (q, None) if q >= 0 else (v + q, nm)      # (variedade) r
+    return (r[0] + mau, f'{r[1]}, menos o que se diz dele' if r[1] and r[0] > 0 else 'o que se diz dele') if mau else r      # (variedade) o que tira sai por fora do maior: quem tem passiva de classe também o perde
 
 
 def compra(E, pid):
@@ -722,12 +725,19 @@ def _troca(E, pid, k, n, coisa=None, em=None, **x):
     return teste.diz(E, r) + '\n' + _falha(E, pid, ef, txt, com=[em])
 
 
-def vendavel(E, pid, iid):
-    """(mercado.vender_peca) a peça trocada não se vende: tem dono, e tem cara"""
+def vendavel(E, pid, iid, a_quem=None):      # (variedade) a_quem
+    """(mercado.vender_peca) a peça trocada não se vende: tem dono, e tem cara. (variedade) É a porta de toda venda e de todo presente (a loja, o leilão, a medida, o sangue, a mão): no fim, o ponto
+    venda.recusa; a_quem = a pessoa, ou o lugar (o de quem vende, se não se diz)"""      # (variedade)
     if any(y.get('item') == iid for y in (_u(_p(E, pid), 'troca') or {}).get('L', [])): sys.exit(f"{E['itens']['itens'][iid]['nome']} saiu do bolso de outro: tem dono, e tem cara. A loja não a compra. Nada mudou.")
     if iid in (_u(_p(E, pid), 'nomes') or {}).get('L', []): sys.exit(f"{E['itens']['itens'][iid]['nome']} responde pelo nome dele: não se vende sem ele assinar (`encanto.py nomeia {iid} solta`). Nada mudou.")
     d = _nao_vende(E, _p(E, pid).get('lugar'), iid)
     if d: sys.exit(f"{E['itens']['itens'][iid]['nome']} foi a leilão aqui e ninguém a quis: não vende neste lugar até o Dia {d}. Nada mudou.")
+    nao_passa(E, pid, iid, a_quem)      # (variedade)
+
+
+def nao_passa(E, pid, iid, a_quem=None):      # (variedade)
+    """(variedade) o ponto venda.recusa: o que o caminho dele, ou a peça, não deixa passar adiante"""
+    if nao := __import__('ganchos').primeiro('venda.recusa', E, pid, iid, a_quem or _p(E, pid).get('lugar')): sys.exit(nao)      # (variedade)
 
 
 @unica.faz('bolso_falso')
@@ -909,9 +919,9 @@ def _leilao(E, pid, k, n, peca=None, alvo=None, minimo=None, **x):
     import estado, mercado
     p = mercado._vivo(E, pid); lid = p['lugar']; it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.')
     if it.get('dono') != pid or it.get('uso') or it.get('maldita') or it['tipo'] not in mercado.LOJA_PECAS: sys.exit(f"{it['nome']} tem de ser dele, guardada, sem maldição, e coisa que se leiloe. Nada mudou.")
-    vendavel(E, pid, peca)
+    vendavel(E, pid, peca, lid)      # (variedade) lid: o leilão é do lugar
     if _nao_vende(E, lid, peca): sys.exit(f"{it['nome']} já foi a leilão aqui e ninguém a quis: não vende neste lugar até o Dia {_nao_vende(E, lid, peca)}. Nada mudou.")
-    val = max(1, mercado.valor(it))
+    val = max(1, mercado.valor_em(E, lid, it))      # (variedade) valor_em: o preço desta praça
     s = estado.sorte(E, f'leilao|{lid}|{peca}|{_dia(E)}'); qs = sorted(_moradores(E, lid), key=lambda q: (-_p(E, q)['moedas'], q))[:n['lances']]
     lances = sorted(((min(int(_p(E, q)['moedas']) // BOLSA_FREGUES, math.floor(val * n['ate_do_valor'] * s.uniform(0.5, 1))), q) for q in qs), reverse=True); lances = [(v, q) for v, q in lances if v >= 1]
     mn = int(minimo) if str(minimo or '').isdigit() else mercado.paga_peca(E, pid, it, lid) if it['cat'] <= M.PECA_LOJA_ATE else math.floor(val * 0.4)
@@ -1167,7 +1177,7 @@ def truque_falta(E, pid):
     p = _p(E, pid); n = _num(E, p, 'ps_arc_truque')
     if not n: return [], 0
     q, g = _arc_truque(E, p, n); m = (_u(p, 'truque') or {}).get('n', 0); t = p.get('tradicao') or _tradicao(p)
-    return ([f for f, y in T.FEITICOS.items() if y['de'] == t and 1 <= y['grau'] <= g and not y.get('base') and f not in (p.get('feiticos') or [])], q - m) if m < q else ([], 0)
+    return ([f for f, y in T.FEITICOS.items() if y['de'] == t and 1 <= y['grau'] <= g and not y.get('base') and not y.get('var') and f not in (p.get('feiticos') or [])], q - m) if m < q else ([], 0)      # (variedade) var
 
 
 def truque(E, pid, feitico=None, **x):
@@ -1790,7 +1800,7 @@ def _medida(E, pid, k, n, peca=None, para=None, **x):
     b = _gente(E, pid, para); it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.')
     if it.get('dono') != pid or it.get('uso') or it.get('maldita'): sys.exit(f"{it['nome']} tem de ser dele, guardada e sem maldição. Nada mudou.")
     if it['tipo'] not in ('arma', 'armadura', 'escudo') or para == pid: sys.exit('mede-se arma, armadura e escudo, no corpo de outro. Nada mudou.')
-    vendavel(E, pid, peca); p = _p(E, pid); parte_ = min(0.6, mercado.parte_peca_de(E, pid, it, None) + n['preco']); preco = max(1, math.floor(parte_ * mercado.valor(it)))
+    vendavel(E, pid, peca, para); p = _p(E, pid); parte_ = min(0.6, mercado.parte_peca_de(E, pid, it, None) + n['preco']); preco = max(1, math.floor(parte_ * mercado.valor_em(E, estado.onde(E, pid), it)))      # (variedade) para, valor_em
     uso, saem, usa = _ao_fregues(E, pid, it, para)
     if preco > b['moedas'] // BOLSA_FREGUES: sys.exit(f"{b['nome']} tem {b['moedas']} de prata, e por uma peça paga até um terço disso ({b['moedas'] // BOLSA_FREGUES}); esta sai por {preco}. Nada mudou.")
     ef = _paga(E, pid, k, n) + [['pessoa', para, 'moedas', 'soma', -preco], ['pessoa', pid, 'moedas', 'soma', preco], ['item', peca, 'dono', 'poe', para]] + _lembra(E, para, pid, 'me fez a peça na medida', n['opiniao'])
@@ -1946,9 +1956,9 @@ def _em_sangue(E, pid, k, n, coisa=None, n_=None, com=None, **x):
     if it:
         if it.get('dono') != pid or it.get('uso') or it.get('maldita'): sys.exit(f"{it['nome']} tem de ser dele, guardada e sem maldição. Nada mudou.")
         if com == pid: sys.exit('assina outra pessoa. Nada mudou.')
-        vendavel(E, pid, coisa); uso, saem, usa = _ao_fregues(E, pid, it, com); loja = loja and mercado._e_peca(it)
+        vendavel(E, pid, coisa, com); uso, saem, usa = _ao_fregues(E, pid, it, com); loja = loja and mercado._e_peca(it)      # (variedade) com
         if not estado.serve(it, b): sys.exit(f"{it['nome']} não serve no corpo de {b['nome']}. Nada mudou.")
-        base = mercado.paga_peca(E, pid, it, lid) if loja else mercado.parte_peca_de(E, pid, it, None) * mercado.valor(it); leva = [['item', coisa, 'dono', 'poe', com]] + usa; nome = it['nome']
+        base = mercado.paga_peca(E, pid, it, lid) if loja else mercado.parte_peca_de(E, pid, it, None) * mercado.valor_em(E, lid, it); leva = [['item', coisa, 'dono', 'poe', com]] + usa; nome = it['nome']      # (variedade) valor_em
         sobre = 'a loja daqui pagaria hoje' if loja else 'a parte da loja no valor dela: aqui não há loja que a compre'
     else:
         if not estado.bem_conhecido(coisa or '') or (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f'{p["nome"]} não leva {q} de "{coisa}". Nada mudou.')
@@ -2091,6 +2101,7 @@ def entrega(E, pid, peca=None, **x):
     m = next((y for y in L if y['tipo'] == it['tipo'] and it['cat'] >= y['cat'] and (not y.get('familia') or y['familia'] == it.get('familia')) and (not y.get('cobre') or set(y['cobre']) <= set(it.get('cobre') or [])) and y['lugar'] == lid), None) or sys.exit('nenhuma encomenda daqui pede esta peça (o tipo, a família, o que a armadura cobre, a categoria, o lugar). Nada mudou.')
     if it.get('dono') != pid or it.get('uso') or it.get('feito_por') != pid: sys.exit('entrega-se o que é dele, guardado, e que ele fez. Nada mudou.')
     if ja_vendida(it): sys.exit(f"{it['nome']} já passou por uma prateleira (a história dela o diz): a encomenda pede peça nova, saída da bigorna dele. Nada mudou.")
+    nao_passa(E, pid, peca, m['de'] if (E['gente'].get(m['de']) or {}).get('estado') == 'vivo' else lid)      # (variedade) só o ponto: o resto do vendavel não valia para a encomenda
     sen = m['de'] if (E['gente'].get(m['de']) or {}).get('estado') == 'vivo' else None; bolsa = _p(E, sen)['moedas'] if sen else E['lugares'][lid]['estoque'].get('prata', 0); v = min(m['prata'], int(bolsa))
     ef = [['item', peca, 'dono', 'poe', sen]] + ([] if sen else [['item', peca, 'onde', 'poe', lid]]) + [['pessoa', sen, 'moedas', 'soma', -v] if sen else ['estoque', lid, 'prata', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], _poe(pid, 'obra', dict(L=[y for y in L if y is not m]) if len(L) > 1 else None), ['pessoa', pid, 'fama', 'soma', 1]] + (_lembra(E, sen, pid, 'entregou a encomenda no prazo', 2) if sen else [])
     ef.append(['item', peca, 'historia', 'junta', f"Dia {_dia(E)}: {p['nome']} entregou a encomenda {estado.em(E, lid)}, por {v} de prata"])
@@ -2451,7 +2462,14 @@ def _v_nomes(E, pid, p):
     m = _u(p, 'nomes')
     if not m or _dia(E) % m['cada']: return
     I = E['itens']['itens']; ef = [['item', i, 'dur', 'soma', min(m['q'], I[i]['dur'][1] - I[i]['dur'][0])] for i in m['L'] if i in I and I[i].get('dono') == pid and 0 < I[i]['dur'][0] < I[i]['dur'][1]]
-    if ef: _ap(E, pid, ef, f"o fio volta às peças que respondem por {p['nome']}")
+    ef = [y for y in ef if not __import__('oficio').recusa_conserto(E, pid, I[y[1]], y[4])]      # (variedade) a peça que não se deixa consertar não recobra o fio
+    if ef: _ap(E, pid, ef, f"o fio volta às peças que respondem por {p['nome']}"); _consertou(E, pid, ef)      # (variedade) _consertou
+
+
+def _consertou(E, pid, ef):      # (variedade)
+    """(variedade) o ponto conserto, para cada peça a que estes efeitos, já gravados, devolveram durabilidade"""
+    for y in ef:      # (variedade)
+        if y[:1] == ['item'] and y[2:4] == ['dur', 'soma'] and y[4] > 0: __import__('ganchos').avisa('conserto', E, pid, y[1], y[4])      # (variedade)
 
 
 @unica.faz('ferro_contou')
@@ -2748,6 +2766,7 @@ def remate(E, pid, o, t, a, x=None, solto=False):
     ef, diz = fn(E, pid, p, n, a, x or {})
     if not ef: return t
     estado.aplica(E, 'habilidade', ef + ([_poe(pid, 'remate_solto', dict(dia=_dia(E)))] if solto else []), onde=estado.onde(E, pid), quem=[pid], texto=f"o remate ({r['palavra']}) de {p['nome']}: {diz}")
+    _consertou(E, pid, ef)      # (variedade)
     return t + f"\n  E {r['palavra']}: {diz}."
 
 
@@ -2791,6 +2810,7 @@ def _r_tiro(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'tiro', v=n['soma'])],
 def _r_forja(E, pid, p, n, a, x):
     """uma peça do grupo recobra durabilidade: a mais gasta"""
     g = _grupo_dele(E, pid, x); L = [(i, it) for i, it in E['itens']['itens'].items() if it.get('dono') in g and isinstance(it.get('dur'), list) and 0 < it['dur'][0] < it['dur'][1]]
+    if L and __import__('ganchos').ha('obra.recusa'): L = [(i, it) for i, it in L if not __import__('oficio').recusa_conserto(E, pid, it, min(n['durabilidade'], it['dur'][1] - it['dur'][0]))]      # (variedade)
     if not L or _rem(E, p, 'forja'): return [], ''
     i, it = min(L, key=lambda y: y[1]['dur'][0] / y[1]['dur'][1]); v = min(n['durabilidade'], it['dur'][1] - it['dur'][0]); return [['item', i, 'dur', 'soma', v], _rem_poe(E, pid, 'forja')], f"{it['nome']} recobra {v} de durabilidade"
 
@@ -2969,7 +2989,10 @@ def _atras_na_luta(S, f, k, n, quando, alvo=None, **x):
     if quando != 'rodada_vira' or not f.get('uni_some') or S['r'] < n['rodada']: return None
     e = L.por_nome(S, f.pop('uni_some')); e = e if e and e['estado'] == 'pe' else min(L.inimigos(S, f), key=lambda o: L.dist(o, f), default=None)
     if not e or f['estado'] != 'pe': return None
-    f['x'] = e['x']; w = L.arma_de(S, f); f.setdefault('da_gente', {})['fio'] = n['dado']; S['da_gente'] = True; L.diz(S, f"  {f['nome']} JÁ ESTAVA ATRÁS de {e['nome']}"); L.golpe(S, f, e, dict(w, acerto=w['acerto'] + n['acerto']), livre='pelas costas'); f['da_gente'].pop('fio', None)
+    x0 = f['x']; f['x'] = e['x']; w = L.arma_de(S, f); f.setdefault('da_gente', {})['fio'] = n['dado']; S['da_gente'] = True; L.diz(S, f"  {f['nome']} JÁ ESTAVA ATRÁS de {e['nome']}")      # (variedade)
+    L._pisou(S, f, x0, f['nome'])      # (variedade)
+    if S.get('var') and f['estado'] != 'pe': f['da_gente'].pop('fio', None); return None      # (variedade) o que havia no chão o derrubou antes do golpe
+    L.golpe(S, f, e, dict(w, acerto=w['acerto'] + n['acerto']), livre='pelas costas'); f['da_gente'].pop('fio', None)      # (variedade)
     if n['exposto'] and e['estado'] == 'pe': L._prazo(S, e, 'exposto', n['exposto']); L.diz(S, f"    {e['nome']} fica exposto, virado para os dois lados")
     return None
 
@@ -2988,12 +3011,13 @@ def _bebe_na_luta(S, f, k, n, quando, alvo=None, como=None, **x):
     m = 'em quem?' if not e else f"{e['nome']} não é dos seus" if e['lado'] != f['lado'] else f"{e['nome']} já está fora da luta" if e['estado'] not in (('pe', 'caido') if n['levanta'] else ('pe',)) else f"{e['nome']} está longe do pulso dele" if L.dist(f, e) > n['casas'] else 'corpo sem vida não bebe' if 'sem vida' in (e.get('tracos') or ()) else unica.luta_pode(S, f, k, n)
     q = min(tira, e['pvmax'] - max(0, e['pv']), max(0, int(e['pvmax'] * T.CURA_TETO) - e.get('curado', 0))) if not m else 0
     if m or q < 1: L.diz(S, f"  {f['nome']}, Bebe do Meu: {m or e['nome'] + ' já bebeu o que o corpo aguenta nesta luta'}"); return None
-    unica.luta_gasta(S, f, k, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q; de = e['estado'] == 'caido'
+    unica.luta_gasta(S, f, k, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q; de = e['estado'] == 'caido'; deu = q      # (variedade) deu: o que saiu dele; q: o que entra no outro
+    q = L._cura(S, e, q, f, 'única', k, max(0, int(e['pvmax'] * T.CURA_TETO) - e.get('curado', 0)))      # (variedade) o que um módulo corta se perde: quem deu, deu
     if de: e.update(estado='pe', pv=0, chao=False, morte=[0, 0], atordoado=0, perde_turno=False)
-    e['pv'] += q; e['curado'] = e.get('curado', 0) + q
+    e['pv'] += max(q, 1) if de else q; e['curado'] = e.get('curado', 0) + q      # (variedade) quem se levanta fica com 1, no mínimo (como na Linha de Tripa)
     if n.get('folego'): e['fol'] = min(e['folmax'], e['fol'] + n['folego'])
     if n.get('coragem'): e['coragem'] = e.get('coragem', 0) + n['coragem']; e['abalado'] = False; e['acuado'] = False
-    L.diz(S, f"  {f['nome']}: BEBE DO MEU em {e['nome']}: {q} de PV passam de um para o outro ({f['pv']}/{f['pvmax']} e {e['pv']}/{e['pvmax']})" + ('; ele abre os olhos' if de else '')); return None
+    L.diz(S, f"  {f['nome']}: BEBE DO MEU em {e['nome']}: {deu} de PV passam de um para o outro{f', e só {q} pegam' if q < deu else ''} ({f['pv']}/{f['pvmax']} e {e['pv']}/{e['pvmax']})" + ('; ele abre os olhos' if de else '')); return None      # (variedade)
 
 
 # ==================== O QUE SE LEVOU À LUTA ====================
@@ -3211,7 +3235,7 @@ def _tripa_luta(S, f, k, n, quando, alvo=None, dano=0, **x):
     m = 'não há aliado ao alcance da linha' if not g or g is f or g['lado'] != f['lado'] or L.dist(f, g) > n['casas'] else 'a lâmina está seca: só no turno em que feriu, ou no seguinte' if fr[0] < f['turnos_n'] - 1 else \
         f"{g['nome']} está caído, e a linha ainda não levanta ninguém" if g['estado'] == 'caido' and not n['levanta'] else f"{g['nome']} já está fora da luta" if g['estado'] not in ('pe', 'caido') else f"{g['nome']} não tem ferida que a linha feche" if g['estado'] == 'pe' and g['pv'] >= g['pvmax'] and not g['sangra'] and not g['filetes'] else None
     if m: L.diz(S, f"  {f['nome']}, a Linha de Tripa: {m}"); return None
-    unica.luta_gasta(S, f, k, n); teto = max(0, int(g['pvmax'] * T.CURA_TETO) - g.get('curado', 0)); q = max(0, min(int(fr[1] * n['cura_do_dano']), int(g['pvmax'] * n['cura_teto']), g['pvmax'] - max(0, g['pv']), teto)); fecha = 0
+    unica.luta_gasta(S, f, k, n); teto = max(0, int(g['pvmax'] * T.CURA_TETO) - g.get('curado', 0)); q = max(0, min(int(fr[1] * n['cura_do_dano']), int(g['pvmax'] * n['cura_teto']), g['pvmax'] - max(0, g['pv']), teto)); q = L._cura(S, g, q, f, 'única', k, teto); fecha = 0      # (variedade)
     while fecha < n['fecha_filete'] and (g['sangra'] or g['filetes']):
         if g['sangra']: g['sangra'] = None; g.pop('queimando', None)
         else: g['filetes'].remove(max(g['filetes'], key=lambda y: y[0] * y[1]))

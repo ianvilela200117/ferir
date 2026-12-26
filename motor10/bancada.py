@@ -21,6 +21,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_magia as TM
 import tabelas_bancada as B
+import ganchos as G      # (variedade)
 
 
 def _L(): import luta; return luta
@@ -462,10 +463,11 @@ def grava_pedra(E, pid, f, cat, com=None, blocos=None, so_conta=False, fogo=None
     estado = _E(); c, s, mat, pede = pedra_pede(E, pid, f, cat, com); p = oficio._vivo(E, pid); lid = p['lugar']; k = fogo_na_conta(soma_receita(p, oficio.conta(E, pid, c, 'encanto', lid), 'pedra', f), fogo); base = pede; pede = blocos_fogo(pede, fogo); n = B.PEDRA_RENDE[max(1, T.FEITICOS[f]['grau'])]
     import catalogo; catalogo.folga_na_conta(p, k, 'traco_fiel')      # (a equipe, catálogo) o Traço Fiel já na chance da pedra
     nm = lambda q: ', '.join(f"{v} de {estado.nome_bem(x)}" for x, v in q.items()); nome = f"a gravação de {quantos(n, _pedra(f, c))}"
-    if so_conta: return dict(texto=f"{nome}: {estado.tantos(pede, 'bloco pesado', 'blocos pesados')} na mesa de runas; a essência: {', '.join(f'{v} de {estado.nome_bem(x)} (você tem {num_(p, x)})' for x, v in mat.items())}; " + oficio.diz_conta(k, pouco='sai uma categoria abaixo' if c > B.PEDRA_DE[f] else 'sai rachada, e se perde', banca='runas') + ('' if fogo else '\n' + diz_fogos(k, base)))
+    reg = dict(quem=pid, lugar=lid, tipo='pedra', oficio='encanto', feitico=f, cat=c, sabe=s, blocos=0, pede=pede, materia=mat, nucleo=None, nome=nome, **({'fogo': fogo} if fogo else {}))      # (variedade) subiu para cá: a conta também a mostra
+    if so_conta: return dict(texto=f"{nome}: {estado.tantos(pede, 'bloco pesado', 'blocos pesados')} na mesa de runas; a essência: {', '.join(f'{v} de {estado.nome_bem(x)} (você tem {num_(p, x)})' for x, v in mat.items())}; " + oficio.diz_conta(k, pouco='sai uma categoria abaixo' if c > B.PEDRA_DE[f] else 'sai rachada, e se perde', banca='runas') + ('' if fogo else '\n' + diz_fogos(k, base)) + ''.join('\n' + x for x in oficio._nao_abre(E, pid, dict(reg, previa=True)) + G.junta('obra.mostra', E, pid, dict(reg, previa=True))))      # (variedade)
     ca = p.get('carga', {}); falta = {x: v - ca.get(x, 0) for x, v in mat.items() if ca.get(x, 0) < v}
     if falta: sys.exit(f"falta essência para {nome}: {nm(falta)}")
-    reg = dict(quem=pid, lugar=lid, tipo='pedra', oficio='encanto', feitico=f, cat=c, sabe=s, blocos=0, pede=pede, materia=mat, nucleo=None, nome=nome, **({'fogo': fogo} if fogo else {}))
+    if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade) antes de a essência sair da carga
     estado.aplica(E, 'encantar', [['pessoa', pid, 'carga.' + x, 'soma', -v] for x, v in mat.items()] + [['obra', 'abre', reg]], onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     R = oficio.continua(E, pid, f"o{E['itens']['oseq']:04d}", blocos); R['texto'] = f"Obra o{E['itens']['oseq']:04d} aberta: {nome}. Entrou a essência: {nm(mat)}.\n" + R['texto']
     return R

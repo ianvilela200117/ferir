@@ -8,6 +8,7 @@ Depois de uma queda (ferida grave, companheiro morto, a luta perdida), ele não 
 import sys
 import tabelas_mundo as M
 import estado
+import ganchos as G      # (variedade)
 
 
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
@@ -51,7 +52,14 @@ def dois_fatos(E):
     ns = [n for n in (E['mundo'].get('noticias') or {}).values() if hoje - n['dia'] <= 3 and nome not in n['texto'] and 'história' not in (n.get('tags') or [])]
     if not ns: return []
     r = estado.sorte(E, 'diretor|fatos')
-    return [n['texto'] for n in r.sample(ns, min(2, len(ns)))]
+    return [_fato(E, pid, n) for n in r.sample(ns, min(2, len(ns)))]      # (variedade) _fato
+
+
+def _fato(E, pid, n):      # (variedade)
+    """(variedade) o texto do fato: o que o ponto 'noticia.diz' conta no lugar onde o personagem está (`saltos`: os que ela andou até ali; 0 se ainda não chegou), ou o texto gravado"""
+    if not G.ha('noticia.diz') or not G.vale(E): return n['texto']      # (variedade)
+    lid = regiao_lugar(E, estado.onde(E, pid)); nid = next((k for k, x in E['mundo']['noticias'].items() if x is n), None)      # (variedade)
+    x = G.primeiro('noticia.diz', E, dict(n, _nid=nid, _lid=lid), ((n.get('chegou') or {}).get(lid) or [0, 0])[1]); return n['texto'] if x is None else x      # (variedade)
 
 
 def so_mestre(E):

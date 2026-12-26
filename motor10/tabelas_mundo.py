@@ -58,7 +58,7 @@ def materia(nome, cat): return f'{nome}:{cat}'
 def le_materia(chave):
     n, _, c = chave.partition(':')
     return (n, int(c)) if c.isdigit() else (chave, None)
-BENS = ['comida', 'lenha', 'carvão', 'sal', 'pano', 'remédio', 'ferramenta', 'água benta', 'tocha']     # os bens sem categoria ("prata" é o dinheiro do lugar, no estoque dele); a água benta é da etapa da magia; a tocha, da 4b (arde um bloco)
+BENS = ['comida', 'lenha', 'carvão', 'sal', 'pano', 'remédio', 'ferramenta', 'água benta', 'tocha', 'corda']     # (variedade) a corda, no fim: sem preço de loja (faz-se) · os bens sem categoria ("prata" é o dinheiro do lugar, no estoque dele); a água benta é da etapa da magia; a tocha, da 4b (arde um bloco)
 # AS POÇÕES (etapa da magia): do Comum ao Raro são BENS, com a chave "nome:categoria" na carga e no estoque, como a matéria ("cura:0", "veneno:2": 1 dose de veneno = 1 golpe);
 # do Épico para cima são ELIXIR, item do Livro de Itens (tipo 'elixir', com 'pocao'), contado no mundo. O nome à mesa é o daqui (estado.nome_bem)
 POCOES = {'cura': 'poção de cura', 'antídoto': 'antídoto', 'veneno': 'veneno de lâmina', 'mana': 'poção de Mana', 'guarda': 'poção de guarda', 'fúria': 'poção de fúria',
@@ -127,11 +127,13 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'classe',        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")
            'fio', 'laco']   # a etapa do peso: o fio do personagem (a camada aberta, a investigação, o que o passo do inimigo faz) · os laços com peso (o presente, a paga, a corte, o pedido, a festa, quem vai embora, a traição)
 EVENTOS += ['duelo']        # (a equipe, duelo) o desafio do personagem, o duelo a que ele faltou, o que o duelo pagou
+EVENTOS += ['reino', 'variedade']      # (variedade) as terras de fora que andam; o que um módulo da variedade muda no mundo sem ato do personagem (o ato dele usa o tipo que já existe)
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
 MUNDO_SOZINHO = ('virada', 'producao', 'consumo', 'ninhada', 'casa', 'covil', 'masmorra_vida', 'dragão', 'noticia', 'rival', 'frente', 'semana', 'regiao', 'querer', 'medida')     # o mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz, quem descansou em casa): não é fato do turno, a não ser que alguém morra
                             # ((a conferência do Dia 59) a medida da semana também: a notícia do sinal já anda sozinha pelas notícias)
+MUNDO_SOZINHO += ('reino', 'variedade')      # (variedade)
 CONTA_DA_CLASSE = ('a luta e a classe', 'a classe: o trabalho visto')      # (o jogador de guerra) o texto do evento em que a classe só faz a conta dela: não é fato que o jogador leia no RETOMAR
 RETOMAR_FATOS = 40          # o teto de linhas de fatos no RETOMAR.md; passando disso, a primeira linha diz quantos ficaram de fora e como lê-los
 OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia', 'encanto', 'arcano', 'fé', 'verde', 'pacto', 'manha']      # os ofícios que têm maestria e treino, como as armas
@@ -149,7 +151,7 @@ MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a 
 MODULOS += ['nome_lamina']      # (a equipe, nome) o nome na lâmina: a peça dele que ganha dono e faz feito, o boato de glória, o título que vale, o orgulho da obra
 MODULOS += ['duelo', 'desafeto', 'caminho']      # (a equipe, duelo) o desafio que chega e o duelo marcado; o inimigo que volta; a missão da classe
 MODULOS.append('veio')      # (a equipe, veio) o veio da única: a linha do "Você" enquanto a troca está aberta
-OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
+OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra', 'outro')       # (variedade) 'outro': a obra que forja_alta.oo_remata fecha · os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 MODULOS += ['sombra']       # (a equipe, sombra) a mesa do ladino da vila: a guarda, o alerta, o dia sem prata
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------
@@ -170,6 +172,8 @@ ENCANTO_VOLTA = 1           # o encanto solto volta a carregar tantos blocos dep
 VENENO_DURA = BLOCOS_DIA    # a dose de veneno passada na lâmina seca em tantos blocos (um dia)
 BENTA_DURA = 7 * BLOCOS_DIA     # a arma benta pelo clérigo vale tantos blocos (7 dias)
 MODULOS += ['ceu', 'improviso']      # (a equipe, céu) o céu do dia e a magia de improviso
+MODULOS += ['materiais', 'feras', 'nucleos', 'forja_alta', 'passivas', 'ramos', 'reinos', 'terras', 'alma', 'tramas', 'oficina_viva']      # (variedade) sempre no FIM: a virada deles vê o dia pronto
+MODULOS += ['essencias', 'reacoes', 'armas_var', 'vestes', 'elementos', 'ativas', 'cena', 'indole', 'caderno']      # (variedade) o resto da etapa, também no fim: todo módulo de ganchos.MODULOS está aqui
 ESTADOS = ['vivo', 'morto']
 
 # ---------- a etapa 4b no estado (as masmorras e o mundo de fantasia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------
@@ -186,6 +190,7 @@ ATENTOS = (-1, 0, 1)        # quem mora na sala: dormindo, à toa, alerta
 POVOADOS = ('capital', 'cidade', 'vila', 'aldeia', 'posto')     # os lugares de povo da região (a estrada liga dois destes)
 ESTRADA_LONGE = (1, 6)      # os blocos de uma estrada
 SECOES_MUNDO = ('meta', 'casas', 'reinos', 'cronica', 'frentes', 'guildas', 'missoes', 'caixa', 'noticias', 'ranking', 'janela', 'oculto', 'leilao', 'torneio', 'seq', 'feitos', 'medidas', 'classes')      # (a parte 2, fase 3: os feitos primeiros ganhos e as medidas)
+SECOES_MUNDO += ('fora',)      # (variedade) as terras de fora: {ID: registro com nome}; o mundo sem a seção vale como está
 SECOES_LISTA = ('cronica', 'janela')                            # ['mundo', SECAO, 'junta', valor]
 SECOES_UNICAS = ('meta', 'ranking', 'leilao', 'torneio', 'oculto', 'seq')      # um registro só: ['mundo', SECAO, CAMPO, 'poe'|'soma', valor]
 SECOES_GERA = ('casas', 'reinos', 'cronica')                    # só o gerador (ou o Mestre) escreve a história

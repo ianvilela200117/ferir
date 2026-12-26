@@ -53,7 +53,7 @@ def lista(E, pid, trad, mao, n=None):
     """A LISTA DE FEITIÇOS de quem segue uma tradição: função pura da semente e da pessoa. Um da base da tradição, sempre; os outros, sorteados entre os que a mão alcança (ninguém
     nasce sabendo o que teria de lançar forçado); a luz, quase sempre. `n`: quantos de grau 1 para cima (o aprendiz: um)."""
     r = _r(E, 'lista', pid, trad); mao = max(2, mao); degrau = max(k for k in W.LISTA_QUANTOS if k <= mao)
-    cabem = [f for f, d in T.FEITICOS.items() if d['de'] == trad and 1 <= d['grau'] < W.GRAU5_GRAU and TM.MAO[d['grau']] <= mao and not d.get('base')]
+    cabem = [f for f, d in T.FEITICOS.items() if d['de'] == trad and 1 <= d['grau'] < W.GRAU5_GRAU and TM.MAO[d['grau']] <= mao and not d.get('base') and not d.get('var')]      # (variedade) var: o feitiço da etapa tem lugar certo, e não cai em sorteio
     cena = [f for f in cabem if f in TM.TF.CENA]; cabem = [f for f in cabem if f not in cena]      # (a segunda leva) os de cena, à parte
     out = [r.choice([f for f in W.LISTA_BASE[trad] if f in cabem])]; resto = [f for f in cabem if f not in out]; r.shuffle(resto)
     quer = n if n is not None else r.randint(*W.LISTA_QUANTOS[degrau])
@@ -294,7 +294,7 @@ def efeitos_entrada_magia(E):
     ap(ef, f'a Noite da Maré: {n} pessoas largaram a classe que meio mundo tinha')
     ef = classe.gente_entra(F, 'entrada')[0]
     ap(ef, 'a Noite da Maré: quem vivia do ofício sem nome para ele ganhou a classe que lhe serve', tipo='entrada')
-    cap = next((k for k, l in F['lugares'].items() if l.get('tipo') == 'capital'), next(iter(F['lugares'])))
+    cap = __import__('ganchos').passa('capital', next((k for k, l in F['lugares'].items() if l.get('tipo') == 'capital'), next(iter(F['lugares']))), F)      # (variedade)
     ap(noticias.nova(F, cap, W.MARE_NOTICIA['texto'], W.MARE_NOTICIA['peso'], ('magia', 'maré'), janela=True), 'a Noite da Maré corre a região', onde=cap, tipo='noticia')
     return out
 

@@ -228,6 +228,7 @@ def _fonte(E, pid, f, t, fonte):
     """confere a fonte do estudo e diz quem ensina (ou None). fonte: {'com': id} | {'escrito': id} | 'santuario' | 'ermo' | (fase 5b, só o grau 5) {'tumulo': id do morto}"""
     __import__('leva_magia').fecha_fonte(E, pid, f, t, fonte)
     p = E['gente'][pid]
+    if T.FEITICOS[f].get('var') and fonte in ('santuario', 'ermo'): sys.exit(f"{_nf(f).capitalize()} não se aprende {'em santuário nenhum' if fonte == 'santuario' else 'no ermo do laço'}: só com quem o sabe, por um escrito, ou no lugar dele")      # (variedade)
     if T.FEITICOS[f]['grau'] >= W.GRAU5_GRAU:                 # (fase 5b) O GRAU 5: ninguém vivo ensina; só o escrito achado ou o túmulo de um mestre morto
         if isinstance(fonte, dict) and fonte.get('tumulo'):
             mid = fonte['tumulo']; m = E['gente'].get(mid) or sys.exit(f'não há a pessoa "{mid}"')
@@ -547,6 +548,7 @@ def truque(E, pid, f, alvo=None, paga_=None):
     else: q = conta = _junto(E, pid, alvo)
     b = E['gente'][q]; feitos = (E['gente'][conta].get('marca') or {}).get('truques'); feitos = dict(feitos) if isinstance(feitos, dict) else {}
     if feitos.get(f) == dia: sys.exit(f"{E['gente'][conta]['nome']} já {'fez' if f == 'remendar' else 'teve'} {_nf(f)} hoje: um por dia")
+    if f == 'remendar' and (nao := __import__('oficio').recusa_conserto(E, pid, it, min(N['dur'], it['dur'][1] - it['dur'][0]))): sys.exit(nao)      # (variedade) antes de gastar
     preco = preco_servico(E, q, pid, W.SERVICO['truque'], paga_); ef = []
     if f == 'acender':
         ate = t + N['dura']; ef.append(['pessoa', q, 'marca.fogo', 'poe', ate]); txt = f"{p['nome']} acende o fogo com a mão" + ('' if q == pid else f" para {b['nome']}") + ': até amanhã a esta hora, dormir no chão ao pé dele descansa como a cama'
@@ -571,6 +573,7 @@ def truque(E, pid, f, alvo=None, paga_=None):
     feitos[f] = dia
     ef = [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', conta, 'marca.truques', 'poe', feitos]] + _paga(E, q, pid, preco) + ef
     estado.aplica(E, 'servico' if preco else 'lancar', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{p['nome']} faz o truque de {_nf(f)}" + ('' if q == pid else f" para {b['nome']}") + (f" (por {preco} de prata)" if preco else ''))
+    if f == 'remendar': __import__('ganchos').avisa('conserto', E, pid, alvo, n)      # (variedade)
     return txt + f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}." + (f" {b['nome']} pagou {preco} de prata." if preco else '')
 
 

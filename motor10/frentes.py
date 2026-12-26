@@ -137,7 +137,7 @@ def _efeitos(E, fid, f, k):
         elif verbo in ('adoece', 'armas'):                  # (a etapa do peso) a peste que pega gente; a guerra que pede armas ao ferreiro
             import peso; e2, t2 = peso.verbo(E, fid, f, verbo, rs, ef); ef += e2; txt += t2
         elif verbo == 'casa':
-            cid = str(f['dono']).split(':', 1)[1]; cap = next((x for x, y in E['lugares'].items() if y.get('tipo') == 'capital'), None)
+            cid = str(f['dono']).split(':', 1)[1]; cap = __import__('ganchos').passa('capital', next((x for x, y in E['lugares'].items() if y.get('tipo') == 'capital'), None), E)      # (variedade)
             if cap and cid in (E['mundo'].get('casas') or {}): ef += [['lugar', cap, 'casa', 'poe', cid]]
     return ef, txt
 
@@ -281,7 +281,7 @@ def gera(E, r):
     if merc:
         k = max(merc, key=lambda x: G[x]['moedas']); feitas.append(nasce(E, 'cartel', k, G[k]['lugar'], alvo=k, cat=1))
     # 7 o culto: alguém da capital (ninguém sabe quem)
-    cap = next(k for k in pov if Ls[k]['tipo'] == 'capital')
+    cap = __import__('ganchos').passa('capital', next(k for k in pov if Ls[k]['tipo'] == 'capital'), E)      # (variedade)
     cult = [k for k, g in G.items() if g['lugar'] == cap and g.get('papel') in ('escriba', 'bardo', 'mercador', 'taverneiro', 'curandeiro') and g['estado'] == 'vivo']
     if cult: k = r.choice(sorted(cult)); feitas.append(nasce(E, 'culto', k, cap, alvo=k, cat=2))
     # 8 a guilda: a de mais fama, atrás da masmorra funda que ninguém limpou

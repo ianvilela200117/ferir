@@ -16,6 +16,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_regiao as R
 import estado
+import ganchos as G      # (variedade)
 
 
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
@@ -213,7 +214,7 @@ def destino(E, pl):
     o = pl.get('o_que'); a = pl.get('alvo')
     if o == 'masmorra': return a
     if o == 'chefe': return str(a).partition('|')[0]
-    if o == 'forja': return next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None)
+    if o == 'forja': return G.passa('capital', next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None), E)      # (variedade)
     m = missoes.todas(E).get(a) if o == 'missao' else None
     if not m: return None
     tc = missoes.toca(E, m)
@@ -392,14 +393,19 @@ def _mata_dono(E, pid, ids, f):
         if ((E['lugares'].get(er) or {}).get('bichos') or {}).get(esp, 0) > 0:
             xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|dono_xp|{pid}|{er}")), f"o dono da frente: {esp}")
             xp += dons.alcunha(E, pid, 'frente', er, ja=xp, texto=f"{E['gente'][pid]['nome']} matou o {esp}", alvo=dons.alvo_mata(esp, (estado.especie(esp) or {}).get('nome', esp)))      # (a conferência do Dia 59) o substantivo, como o do personagem
-            estado.aplica(E, 'rival', xp + [['lugar', er, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 6), onde=er, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o {esp} {estado.em(E, er)}")
+            estado.aplica(E, 'rival', xp + [['lugar', er, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 6) + _despojo_dono(E, pid, esp, (estado.especie(esp) or {}).get('nome', esp), er), onde=er, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o {esp} {estado.em(E, er)}")      # (variedade) _despojo_dono
     elif k == 'dragao' and isinstance((E['lugares'].get(v) or {}).get('dragao'), dict):
         import bichos, tabelas_dragoes as TDR
         dr = E['lugares'][v]['dragao']
         try: alvo = [bichos.bicho(TDR.chave(dr['tipo'], dr['idade']))]
         except (SystemExit, KeyError): alvo = []
         xp = _xp_plano(E, ids, alvo, 'o dragão') + dons.alcunha(E, pid, 'dragao', v, texto=f"{E['gente'][pid]['nome']} matou o dragão")       # (fase 3) a experiência e a alcunha
-        estado.aplica(E, 'rival', xp + [['lugar', v, 'dragao', 'poe', None]] + dons.fama(E, pid, 15), onde=v, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o dragão {estado.em(E, v)}")
+        estado.aplica(E, 'rival', xp + [['lugar', v, 'dragao', 'poe', None]] + dons.fama(E, pid, 15) + (_despojo_dono(E, pid, TDR.chave(dr['tipo'], dr['idade']), dr.get('nome') or 'o dragão', v) if alvo else []), onde=v, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o dragão {estado.em(E, v)}")      # (variedade) _despojo_dono
+
+
+def _despojo_dono(E, pid, esp, nome, lid):      # (variedade)
+    """(variedade) o ponto 'despojo' do bicho que era dono de uma frente e morreu na mão de um rival (o chefe do ermo, o dragão): os efeitos a mais, no evento da morte. Da gente que era dona, nada: corpo de gente não rende"""
+    import bichos; e = estado.especie(esp) or {}; return bichos.despojo_mais(E, [dict(especie=esp, cat=e.get('cat', 0), nome=nome, **({'chefe': esp} if e.get('chefe') else {}))], [pid], lid, 'rival')      # (variedade)
 
 
 def _limpa(E, pid, ids, mid, rs, ate=None):
@@ -421,7 +427,8 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
             ch = l.get('chefe')
             if isinstance(ch, dict) and ch.get('vivo'):
                 ef.append(['lugar', s, 'chefe', 'poe', dict(ch, vivo=False)])
-                if nv['cat'] >= 3: ef.append(['item', 'nasce', itens.item('nucleo', nv['cat'], f"núcleo {T.CATS[nv['cat']]} {estado.de_nome(ch['qual'])}", dono=pid, de=ch['qual'], historia=[f"Dia {E['relogio']['dia']}: tirado {estado.de_nome(ch['qual'])} por {E['gente'][pid]['nome']} {estado.em(E, mid)}"])])
+                import bichos; ef += bichos.despojo_mais(E, [dict(especie=ch['qual'], cat=nv['cat'], nome=ch['qual'], chefe=ch['qual'])], [pid], s, 'rival')      # (variedade) antes do núcleo
+                if nv['cat'] >= 3: ef.append(['item', 'nasce', itens.item('nucleo', nv['cat'], f"núcleo {T.CATS[nv['cat']]} {estado.de_nome(ch['qual'])}", dono=pid, de=ch['qual'], **({'abatido': pid} if G.viva(E) else {}), historia=[f"Dia {E['relogio']['dia']}: tirado {estado.de_nome(ch['qual'])} por {E['gente'][pid]['nome']} {estado.em(E, mid)}"])])      # (variedade) abatido: quem matou (o Laço de Núcleo)
             livre = estado.livre(E, s).get('prata', 0)
             if livre: ef.append(['estoque', s, 'prata', 'soma', -livre]); prata += livre
             if isinstance(l.get('guardado'), dict) and not l['guardado'].get('aberto'): ef.append(['lugar', s, 'guardado', 'poe', dict(l['guardado'], aberto=True)])
@@ -476,7 +483,8 @@ def _r_chefe(E, pid, ids, pl):
         cat = estado.especie(esp)['cat']; txt = f"{E['gente'][pid]['nome']} mata {estado.especie(esp)['nome']} {estado.em(E, e)}" + (noticias.sinete(E, pid) or _magia_diz(E, pid))       # (fase 1a) o sinete da arma vai na notícia; (a etapa do Dia 310) ou a magia que decidiu
         xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|chefe_xp|{pid}|{e}")), f"o plano cumprido: {estado.especie(esp)['nome']}")      # (fase 3) a experiência do plano, para cada um do grupo
         import dons
-        estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + [
+        import bichos; mais = bichos.despojo_mais(E, [dict(especie=esp, cat=cat, nome=estado.especie(esp)['nome'])], [pid], e, 'rival')      # (variedade)
+        estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + mais + [      # (variedade)
                                    ['item', 'nasce', itens.item('nucleo', cat, f"núcleo {T.CATS[cat]} {estado.de_nome(estado.especie(esp)['nome'])}", dono=pid, de=esp, abatido=pid, historia=[f"Dia {E['relogio']['dia']}: tirado por {E['gente'][pid]['nome']} {estado.em(E, e)}"])]]
                       + noticias.nova(E, e, txt, 2, ('rival',), quem=pid), onde=e, quem=ids, texto=txt)
         __import__('nome_lamina').feito(E, ids, 'chefe', e, f"matou {'uma' if estado.especie(esp).get('artigo') == 'a' else 'um'} {estado.especie(esp)['nome']} {estado.em(E, e)}")      # (a equipe, nome) o feito entra na história da peça do personagem que eles usavam
@@ -489,7 +497,7 @@ def _r_forja(E, pid, ids, pl):
     import itens, mercado, noticias
     p = E['gente'][pid]; nu = E['itens']['itens'].get(pl['alvo'])
     if not nu or nu.get('dono') != pid: return
-    cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), p['lugar'])
+    cap = G.passa('capital', next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), p['lugar']), E)      # (variedade)
     foco = next((it for it in pecas_em_uso(E, pid) if it.get('uso') == 'foco' and it.get('tipo') == 'foco'), None) if p.get('tradicao') else None
     ferr = max((k for k, q in E['gente'].items() if q.get('papel') == 'ferreiro' and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get('forja', 0), default=None)
     ma = (E['gente'][ferr].get('maestria') or {}).get('forja', 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
@@ -504,6 +512,7 @@ def _r_forja(E, pid, ids, pl):
         kw = dict(familia=usa.get('familia')) if usa and usa['tipo'] == 'arma' else dict(familia='espada')
         it = itens.item('arma', novo_cat, f"{(usa or {}).get('familia', 'espada').capitalize()} de {p['nome']}", dono=pid, historia=[f"Dia {E['relogio']['dia']}: forjada na capital com um núcleo, para {p['nome']}"], **kw)
         if foco: it = itens.item('foco', novo_cat, f"{(foco.get('forma') or 'foco').capitalize()} de {p['nome']}", dono=pid, forma=foco.get('forma'), historia=[f"Dia {E['relogio']['dia']}: forjado na capital com um núcleo, para {p['nome']}"])
+        if nu.get('de') and G.viva(E): it.update(nucleo_de=nu['de'], nucleo_cat=min(nu['cat'], novo_cat))      # (variedade) de que núcleo a peça veio, como na oficina
         if lei is not None:                                  # a faixa: os efeitos por escolher (o mundo escolhe sozinho, abaixo), os cheios, o teto; a peça tosca
             it['teto_efeitos'] = lei['teto']
             if lei['livres']: it['efeitos_livres'] = lei['livres']
@@ -578,7 +587,7 @@ def ranking(E):
 def torneio(E):
     """o torneio do rei, na capital: os 8 do ranking, em chave; a luta é a conta rápida (um contra um); quem vence leva a fama e o prêmio (da bolsa do senhor da capital)"""
     import noticias, conta
-    cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None); lista = [k for k, _ in (E['mundo'].get('ranking') or {}).get('lista', [])][:8]
+    cap = G.passa('capital', next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None), E); lista = [k for k, _ in (E['mundo'].get('ranking') or {}).get('lista', [])][:8]      # (variedade)
     lista = [k for k in lista if E['gente'].get(k, {}).get('estado') == 'vivo' and not estado.fora(E, k)]
     if len(lista) < 4 or not cap: return
     rs = estado.sorte(E, 'torneio'); rodada = lista
@@ -605,7 +614,7 @@ def lotes(E):
 
 def leilao(E):
     import mercado, noticias
-    cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None)
+    cap = G.passa('capital', next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None), E)      # (variedade)
     if not cap: return
     L = lotes(E); lances = (E['mundo'].get('leilao') or {}).get('lances') or {}; eu = estado.eu(E); feitos = []
     for iid in L[:6]:

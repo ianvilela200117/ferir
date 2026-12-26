@@ -17,6 +17,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_regiao as R
 import estado
+import ganchos as G      # (variedade)
 
 
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
@@ -74,6 +75,7 @@ def posta(E, de, lid, tipo, alvo, n=1, paga=None, prazo=None, frente=None, ermo=
     if ermo: reg['ermo'] = ermo
     if quem_vai: reg['quem_vai'] = quem_vai
     if nome_alvo: reg['nome_alvo'] = nome_alvo
+    reg.update(G.junta('missao.trama', E, reg))      # (variedade)
     tipo_ev = tipo_ev or ('gera' if E['relogio']['eventos'] and _gerando(E) else 'querer')      # quem põe no quadro é a gente do mundo (o querer dela), ou o gerador no Dia 1
     estado.aplica(E, tipo_ev, [['mundo', 'seq', 'missao', 'soma', 1], ['mundo', 'missoes', mid, 'poe', reg]], onde=lid, quem=[de] if de in E['gente'] else [],
                   texto=f"no quadro {estado.de(E, lid)}: {texto(E, reg)} ({paga} de prata; {_quem(E, de)})")
@@ -186,6 +188,7 @@ def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None, diz=None):
     xp = nivel.feito(E, pid, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef); ef += xp      # (a parte 2, fase 3) a missão cumprida é feito: 10, dobrado a cada categoria do alvo
     junto = [k for k in (grupo or []) if k != pid and E['gente'].get(k, {}).get('estado') == 'vivo']      # (a conferência do Dia 59) o grupo do rival (REGRAS 31.1: "para cada um do grupo"): a experiência a cada um, no mesmo evento
     for k in junto: ef += nivel.feito(E, k, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef)
+    ef += G.junta('missao.fim', E, mid, pid, ef)      # (variedade)
     fr_n = nivel.frase(E, pid, xp) if E['gente'][pid].get('jogador') else ''      # (o conserto) a frase da subida e do dom que acordou vai às notas do turno (a saída da missão é do chamador)
     estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({__import__('porta').paga_diz(E, m, paga)})")
     if tipo_ev == 'rival' and m['tipo'] in ('caça', 'limpar', 'matar'): __import__('nome_lamina').feito(E, [pid] + junto, 'missao', m['onde'], f"cumpriu a missão {estado.de(E, m['onde'])}: {texto_curto(E, m)}")      # (a equipe, nome)

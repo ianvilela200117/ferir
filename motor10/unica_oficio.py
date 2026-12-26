@@ -35,6 +35,9 @@ def _gv(E, pid, k, g): import veio; return veio.guarda(_p(E, pid), k, g, E)     
 def _nome(k): return (U.HABS.get(unica._base(k)) or {}).get('nome', k)
 def _tem(E, pid, k): return unica.tem(_p(E, pid), k, E)
 def _nada(motivo): sys.exit(motivo + '. Nada mudou.')
+def _de_fora(E): import ganchos as G; return G.vale(E) and G.ha('passiva')      # (variedade) há passiva de fora da classe neste mundo? (quem não tem classe também pode ter uma)
+def _conserta(E, pid, *qs): import ganchos as G; [G.avisa('conserto', E, pid, i, q) for i, q in qs if q > 0]      # (variedade)
+def _nao_conserta(E, pid, it, q=None): import oficio; x = oficio.recusa_conserto(E, pid, it, q if q is not None else it['dur'][1] - it['dur'][0]); x and _nada(x.rstrip('.'))      # (variedade)
 def _vezes(x): return f'{x:g}'.replace('.', ',')
 def _pct(x): return f"{100 * x:.0f}%"
 def _mais(n): return f"+{n}" if n >= 0 else f"−{-n}"
@@ -177,7 +180,14 @@ def fora_da_propria(E, pid, lid=None):
     if not p.get('jogador'): return False
     import classe
     if not any('o prumo de todas as fontes vale 0' in str((classe.ficha_de(E, p[c]['chave']) or {}).get('fraqueza', '')) for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and p[c].get('chave') and not p[c].get('apagada')): return False
+    if em_casa(E, pid, lid or p['lugar']): return False      # (variedade)
     return (p.get('marca') or {}).get('oficina_propria') != (lid or p['lugar'])
+
+
+def em_casa(E, pid, lid):      # (variedade)
+    """(variedade) ali conta como a oficina dele: o laço do lado (ramos.em_casa), ou a bigorna de carroça armada (oficina_viva.carroca)"""
+    e = _est(); fs = [getattr(e.da_etapa(m), f, None) for m, f in (('ramos', 'em_casa'), ('oficina_viva', 'carroca'))] if e.G.vale(E) else []      # (variedade)
+    return any(f(E, pid, lid) for f in fs if f)      # (variedade)
 
 
 def soma(E, pid, oficio, cat): return 0                       # o que soma no TESTE DE PASSAR (o ajuste, o encanto, a leva: oficio.conta); o das ditas numa gravação ou numa leva entra por ela (soma_dita)
@@ -1116,8 +1126,8 @@ def _rastros(E, pid, alvo=None, escuro=False, ermo=None):
     if come and come.get('foi', 0) < _nun('onde_o_bicho_come', come)['usos']: L.append((_nome('onde_o_bicho_come'), _nun('onde_o_bicho_come', come)['rastro']))
     return L
 def _tem_curso(p): return bool(p.get('classe') or p.get('classe2') or (p.get('marca') or {}).get('em_curso'))
-def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return __import__('magia_cena').rastro(E, p) + (sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo)) if _tem_curso(p) else 0)      # o que soma no teste do rastro
-def rastro_diz(E, p, escuro=False, alvo=None, **x): L = _rastros(E, _id(E, p), alvo, escuro) if _tem_curso(p) else []; return f" ({', '.join(f'{a} {_mais(q)}' for a, q in L)})" if L else ''      # as parcelas, no nome da rolagem
+def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return __import__('magia_cena').rastro(E, p) + (sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo)) if _tem_curso(p) or _de_fora(E) else 0)      # (variedade) _de_fora      # o que soma no teste do rastro
+def rastro_diz(E, p, escuro=False, alvo=None, **x): L = _rastros(E, _id(E, p), alvo, escuro) if _tem_curso(p) or _de_fora(E) else []; return f" ({', '.join(f'{a} {_mais(q)}' for a, q in L)})" if L else ''      # (variedade) _de_fora      # as parcelas, no nome da rolagem
 
 
 def acaso(E, pid, chance, onde):
@@ -1229,7 +1239,7 @@ def tira(E, p, bem):
 def rendeu(E, pid, tq, bem, q, ha, ux=None, L=None):
     """(caca._bloco_coleta) as unidades a mais (ou a menos) deste bloco de coleta, dentro do que o ermo ainda tem; `ux`: os efeitos que vão no mesmo evento; `L`: a mesa"""
     p = _p(E, tq); com = _p(E, pid)
-    if not (p.get('classe') or p.get('classe2') or com.get('classe') or com.get('classe2')): return 0
+    if not (p.get('classe') or p.get('classe2') or com.get('classe') or com.get('classe2')): return max(-q, min(ha - q, unica.mod(E, p, 'coleta', bem=bem, s=_saida(E, pid) or {}))) if q > 0 and _de_fora(E) else 0      # (variedade) quem não tem classe: só a passiva de fora dela
     s = _saida(E, pid) or {}; R = dict(q=q, x=0, bem=bem, ha=ha, ef=[], L=[], un=dict(s.get('un') or {}), ermo=s.get('ermo'))
     if q > 0: R['x'] = unica.mod(E, p, 'coleta', bem=bem, s=s)
     if q > 0 and unica.tem(p, 'sabor_coleta', E) and _cheia(E, p, _tem(E, tq, 'sabor_coleta')[2]): R['ef'].append(['pessoa', tq, 'marca.cheia_dia', 'poe', _dia(E)])
@@ -1394,7 +1404,7 @@ def _toco(E, pid, k, n, alvo=None, por=None, **x):
 def carcaca(E, leva, esp, bens, s=None):
     """(caca.acerta) {bem: quanto} de todas as carcaças da luta de caça, antes de repartir: a pele sem furo, o osso a mais (uma vez por saída)"""
     p = _p(E, leva)
-    if not (p.get('classe') or p.get('classe2')) or (s or {}).get('tirou'): return bens
+    if not (p.get('classe') or p.get('classe2') or _de_fora(E)) or (s or {}).get('tirou'): return bens      # (variedade) _de_fora
     out = dict(bens)
     for b in bens:
         q = unica.mod(E, p, 'carcaca', bem=b)
@@ -1405,6 +1415,7 @@ def carcaca(E, leva, esp, bens, s=None):
 def depois(E, pid, leva, esp, saem, bens, s2, mais, S):
     """(caca.acerta) a luta fechou: o que fica escrito na saída e na mão de quem tem a única que mexe na carcaça, no campo, na presa. (a saída, os efeitos)"""
     ef = []
+    if s2 is not None and saem and leva and mais and _de_fora(E): s2 = dict(s2, tirou=True)      # (variedade) uma vez por saída, também sem classe
     if s2 is not None and saem and leva and (_tem_curso(_p(E, leva))):
         if mais: s2 = dict(s2, tirou=True)
         if any(_tem(E, leva, k) for k in ('caca_agradecida', 'coracao_cru')): s2 = dict(s2, carcaca=dict(id=f"{esp}.{s2['lutas']}.{_agora(E)}", especie=esp, n=saem, bens=dict(bens), quando=_agora(E)))
@@ -1623,7 +1634,7 @@ def _nariz(E, pid, k, n, tocaia=None, **x):
 def surpresa(E, pid, surp, estrada=False, gente=False, ermo=None, especie=None, evento='cacar', morto=False, **x):
     """(caca, viagem, masmorra: _luta_abre) quem perde o primeiro turno ('A': os de casa)"""
     p = _p(E, pid)
-    if surp != 'A' or not _tem_curso(p): return surp
+    if surp != 'A' or not (_tem_curso(p) or _de_fora(E)): return surp      # (variedade) _de_fora: a passiva de quem não tem classe
     if unica.mod(E, p, 'surpresa', estrada=estrada, ermo=ermo, especie=especie): ALERTA[pid, 'diz'] = 'a classe dele não se deixa surpreender aqui: ninguém perde o turno'; return None
     return None if _tem(E, pid, 'cheiro_de_gente') and _nariz(E, pid, 'cheiro_de_gente', _tem(E, pid, 'cheiro_de_gente')[2], tocaia=dict(gente=gente, evento='viagem' if estrada else evento, morto=morto)) == 'todos' else surp
 
@@ -1966,7 +1977,7 @@ def _fio_da_volta(E, pid, k, n, volta=None, **x):
     import masmorra
     if volta is not None: return n['lances_vezes'] if not volta else 1
     d = _descida_dele(E, pid, k)
-    if d['sala'] != E['lugares'][d['masmorra']].get('entrada'): _nada(f"{_nome(k)}: amarra-se na entrada, antes de descer")
+    if d['sala'] != _est().boca(E, d): _nada(f"{_nome(k)}: amarra-se na entrada, antes de descer")      # (variedade)
     if d.get('fio') is not None: _nada(f"{_nome(k)}: o fio já está amarrado")
     d['fio'] = _gv(E, pid, k, _tem(E, pid, k)[1]); d['lances'] = d.get('lances', 0) + 1; masmorra._marca(E, pid, d, f"{_nm(E, pid)} amarra um fio na entrada", mais=_paga(E, pid, k)); L = []; assert n['saida_no_mapa']
     R = masmorra._fecha_blocos(E, pid, L); return '\n'.join(L + [f"O fio está preso na entrada: a volta por ele custa {'nenhum lance, se ninguém está à vista' if not n['lances_vezes'] else 'metade dos lances'}, e o escuro não a dobra."] + ([R['texto']] if R else []))
@@ -1999,7 +2010,7 @@ def _porta(E, pid, k, n, entra=None, sai=None, **x):
         if not sala and len(S) > 1: _nada(f"{_nome(k)}: diga qual (`porta=SALA`): {', '.join(S)}")
         return sala or S[0], _vagueia(E, mid, n['perigo'])
     d = _descida_dele(E, pid, k); mid = d['masmorra']; S = list(m.get(mid) or [])
-    if d['sala'] == E['lugares'][mid].get('entrada') or d['sala'] in S: _nada(f"{_nome(k)}: {E['lugares'][d['sala']]['nome']} não se risca" + (' de novo' if d['sala'] in S else ' (é a entrada)'))
+    if d['sala'] in (E['lugares'][mid].get('entrada'), _est().boca(E, d)) or d['sala'] in S: _nada(f"{_nome(k)}: {E['lugares'][d['sala']]['nome']} não se risca" + (' de novo' if d['sala'] in S else ' (é a entrada)'))      # (variedade) boca
     cheio = len(S) >= n['pecas']; ef = _paga_no_lugar(E, pid, k, mid) if cheio else _paga(E, pid, k, alvo=mid)      # o risco novo apaga o mais velho
     m[mid] = S[1 if cheio else 0:] + [d['sala']]; ef += [['pessoa', pid, 'marca.portas', 'poe', m]] + _vagueia(E, mid, n['perigo'])
     masmorra._marca(E, pid, d, f"{_nm(E, pid)} risca o batente {_est().de(E, d['sala'])}", mais=ef)
@@ -2133,7 +2144,7 @@ def _perigo(E, pid, mais=0.0):
             if esp: return '\n' + caca._encontro(E, pid, dict(especie=esp, n=caca._quantos(E, s['ermo'], esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=E['relogio']['bloco'] in M.ESCUROS), [])['texto']
     elif isinstance(v, dict) and not v.get('de') and v.get('fase') == 'anda':
         import viagem
-        enc = viagem._encontro(E, pid, dict(v, feitos=v['feitos'] + 200 + _agora(E) % 50, visto={}), 1 + mais)
+        enc = viagem._encontro(E, pid, dict(v, feitos=v['feitos'] + 200 + _agora(E) % 50, visto={}), 1 + mais); enc = viagem.encontro_var(E, pid, v, enc)      # (variedade) encontro_var
         if enc: v2 = dict(v, fase='encontro', encontro=enc); viagem._marca(E, pid, v2, f"{viagem._diz_enc(E, enc)} {_est().em(E, v['estrada'])}"); return '\n' + viagem.le(E, pid)
     elif _est().descida(E, pid):
         import masmorra
@@ -2161,7 +2172,9 @@ def _pedra(E, pid, k, n, alvo=None, **x):
     if it['dur'][0] >= it['dur'][1]: _nada(f"{it['nome']} não precisa de conserto")
     q, ef, b = _conserto_de(E, pid, it, n['conserto_por_bloco'], dict(_p(E, pid).get('carga') or {}))
     if not q: _nada(f"{_nome(k)}: pede 1 de {_bem(b) if b else 'matéria'} na carga")
+    _nao_conserta(E, pid, it, q)      # (variedade)
     _faz(E, pid, k, 'consertar', _paga(E, pid, k) + ef, f"{_nm(E, pid)} bate {it['nome']} numa pedra do rio", n['blocos'], 'pesado')
+    _conserta(E, pid, (alvo, q))      # (variedade)
     d = E['itens']['itens'][alvo]['dur']; return f"{_nm(E, pid)} acha uma pedra chata e bate a frio: {it['nome']} volta {q} pontos ({d[0]}/{d[1]}), com 1 bloco e 1 de {_bem(b)}. O malho se ouve de longe." + _perigo(E, pid, n['encontro'])
 
 
@@ -2184,6 +2197,7 @@ def _dois_ferros(E, pid, k, n, ids=None, fora=(), fregues=False, **x):
         if i in fora or it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja': _nada(f"{_nome(k)}: {it['nome']} não serve (peça de metal, e outra que não a do conserto)")
         if it['cat'] >= n['categoria_teto']: _nada(f"{_nome(k)}: neste degrau, até a peça {oficio.FEM[n['categoria_teto'] - 1]} ({it['nome']})")
         if it['dono'] not in seus and not fregues: _nada(f"{_nome(k)}: {it['nome']} é de freguês: só no jornal, e a paga é a do jornal")
+        if it['dur'][0] < it['dur'][1]: _nao_conserta(E, pid, it)      # (variedade)
     m = unica.pode(E, pid, k)
     if m: _nada(m)
     pb = max(n['conserto_por_bloco'], min(O.CONSERTO_BLOCO, oficio.conserto_bloco(E, pid))); feito = {}; usa = _gasta(E, pid, k, sem=('cansaco',))
@@ -2195,7 +2209,7 @@ def _dois_ferros(E, pid, k, n, ids=None, fora=(), fregues=False, **x):
             q, e, b = _conserto_de(E, pid, it, pb, tem)
             if q: ef += e; feito[j] = feito.get(j, 0) + q
         return ef + ([['pessoa', pid, 'cansaco', 'soma', n['cansaco']]] if ef else []) + (usa if i == 0 else [])
-    return por_bloco, lambda: (f"; {_nome(k)}: " + ', '.join(f"{E['itens']['itens'][j]['nome']} +{q} ({E['itens']['itens'][j]['dur'][0]}/{E['itens']['itens'][j]['dur'][1]})" for j, q in feito.items())) if feito else ''
+    return por_bloco, lambda: _conserta(E, pid, *feito.items()) or (f"; {_nome(k)}: " + ', '.join(f"{E['itens']['itens'][j]['nome']} +{q} ({E['itens']['itens'][j]['dur'][0]}/{E['itens']['itens'][j]['dur'][1]})" for j, q in feito.items())) if feito else ''      # (variedade)
 
 
 @faz('pele_por_dentro')
@@ -2228,7 +2242,7 @@ def _fio(E, pid, k, n, alvo=None, **x):
     import oficio
     it = _da_mao(E, pid, alvo, k); lid = _p(E, pid)['lugar']
     if it['tipo'] != 'arma' or it['dono'] == pid: _nada(f"{_nome(k)}: é da arma de um aliado, nunca da dele ({it['nome']})")
-    if _est().fora(E, pid) or oficio.oficina(E, lid) is None: _nada(f"{_nome(k)} pede uma bancada: {oficio._sem_banca(E, lid, 'forja')}")
+    if _est().fora(E, pid) or oficio.banca_dele(E, pid, lid) is None: _nada(f"{_nome(k)} pede uma bancada: {oficio._sem_banca(E, lid, 'forja')}")      # (variedade) banca_dele: a bigorna de carroça serve
     if k in (it.get('unicas') or {}): _nada(f"{it['nome']} já tem o fio assentado")
     _faz(E, pid, k, 'consertar', _paga(E, pid, k) + [['item', alvo, 'unica.' + k, 'poe', dict(dano=n['dano'], **({'sangra': n['sangra']} if n.get('sangra') else {}))]], f"{_nm(E, pid)} assenta o fio de {it['nome']}", n['blocos'])
     return f"{it['nome']}, de {_nm(E, it['dono'])}, sai da pedra com o fio assentado: bate {_pct(n['dano'] - 1)} mais forte na próxima luta" + (', e a primeira ferida que ela abrir também sangra' if n.get('sangra') else '') + '.'
@@ -2255,10 +2269,13 @@ def _enterra(E, pid, k, n, alvo=None, resto=(), **x):
     for i in ids:
         it = _da_mao(E, pid, i, k)
         if it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja' or it['dur'][0] >= it['dur'][1]: _nada(f"{_nome(k)}: {it['nome']} " + ('não é de ferro' if it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja' else 'não precisa da terra'))
+        _nao_conserta(E, pid, it)      # (variedade)
     pg = _paga(E, pid, k, quantos=len(ids))
     ja = next((v for q, v in ((_p(E, pid).get('marca') or {}).get('unicas') or {}).items() if unica._base(q) == k), None); nt = unica.janela(E, pid, 'noite')
     if ja and ja[0] == nt and ja[1] + len(ids) > n['usos']: _nada(f"{_nome(k)}: já foram {ja[1]} nesta noite")
+    d0 = {i: E['itens']['itens'][i]['dur'][0] for i in ids}      # (variedade)
     _ate_a_manha(E, pid, k, 'dormir', pg + [['item', i, 'dur', 'soma', n['durabilidade']] for i in ids], f"{_nm(E, pid)} enterra {_est().tantos(len(ids), 'peça', 'peças')} na terra do ermo")
+    _conserta(E, pid, *[(i, E['itens']['itens'][i]['dur'][0] - x) for i, x in d0.items() if i in E['itens']['itens']])      # (variedade)
     L = E['itens']['itens']; return "De manhã a terra devolve: " + ', '.join(f"{L[i]['nome']} {L[i]['dur'][0]}/{L[i]['dur'][1]}" for i in ids) + '. O ferro sai cheirando a chuva.' + _perigo(E, pid)
 
 
@@ -2286,7 +2303,7 @@ def _derrete(E, pid, k, n, alvo=None, w=None, rec=None, nasce=None, **x):
     it = _da_mao(E, pid, alvo, k); lid = _p(E, pid)['lugar']
     if it['dono'] != pid: _nada(f"{_nome(k)}: {it['nome']} não é dele")
     if it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja': _nada(f"{_nome(k)}: {it['nome']} não é peça de metal")
-    if _est().fora(E, pid) or oficio.oficina(E, lid) is None: _nada(f"{_nome(k)} pede fole: {oficio._sem_banca(E, lid, 'forja')}")
+    if _est().fora(E, pid) or oficio.banca_dele(E, pid, lid) is None: _nada(f"{_nome(k)} pede fole: {oficio._sem_banca(E, lid, 'forja')}")      # (variedade) banca_dele: a bigorna de carroça serve
     if it.get('uso') or any(o.get('item') == alvo or o.get('reforca') == alvo for o in E['itens'].get('obras', {}).values()): _nada(f"{it['nome']} está em uso (ou numa obra aberta): tire-a antes")
     # (o conserto da prata) volta do que a obra LEVOU (gravado na peça ao nascer: a categoria DA MATÉRIA e a conta já com o poupa-ferro), nunca da categoria da peça: a peça que nasceu acima da matéria dela
     # devolvia metal melhor do que entrou, e a obra com o poupa-ferro devolvia tudo (derreter e reforjar não gastava nada). Sem o registro (a comprada, a achada, a de antes): a receita, uma categoria abaixo

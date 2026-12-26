@@ -672,6 +672,7 @@ def faltou(E, m, pid):
 def _no_quadro(E, lid, reg, quem):
     """a missão de perto vai ao quadro (um evento "querer" de quem a pede, ou de quem tem o que se leva). O id"""
     import missoes
+    reg = dict(reg, **dict(__import__('ganchos').junta('missao.trama', E, reg)))      # (variedade)
     mid = f"m{((E['mundo'].get('seq') or {}).get('missao') or 0) + 1:04d}"
     estado.aplica(E, 'querer', [['mundo', 'seq', 'missao', 'soma', 1], ['mundo', 'missoes', mid, 'poe', reg]], onde=lid, quem=[quem] if quem in E['gente'] else [],
                   texto=f"no quadro {estado.de(E, lid)}: {missoes.texto(E, reg)} ({paga_diz(E, reg)}; {_nm(E, quem)})")
@@ -852,11 +853,26 @@ def _raso(t):
     return t[:-3] + 'ao' if t.endswith('oes') else t[:-2] + 'm' if t.endswith('uns') else t[:-1] if t.endswith('s') and len(t) > 3 else t
 
 
-def bem_de(palavras):
+def _da_materia(palavras, E=None, pid=None):      # (variedade)
+    """(variedade) a matéria de nome próprio, dita como a tela a mostra a pid: materiais.qual(E, pid, palavras) → as chaves que respondem por esse nome. Volta a que ele mais leva, ou None.
+    Sem E: o mundo aberto (ou o do save, se o comando ainda não o abriu)"""
+    f = getattr(estado.da_etapa('materiais'), 'qual', None)      # (variedade)
+    if not f: return None      # (variedade)
+    E = E or estado._OLHA[0] or estado.carrega(); pid = pid or estado.eu(E)      # (variedade)
+    if not vale_a_etapa(E) or pid not in E['gente']: return None      # (variedade)
+    ks = list(f(E, pid, list(palavras)) or []); ca = E['gente'][pid].get('carga') or {}; return max(ks, key=lambda k: ca.get(k, 0), default=None)      # (variedade)
+
+
+def vale_a_etapa(E): return __import__('ganchos').vale(E)      # (variedade)
+
+
+def bem_de(palavras, E=None, pid=None):      # (variedade) E, pid: quem diz o nome (a matéria de nome próprio)
     """a chave do bem dito por extenso: "poção de cura Comum" é cura:0, "água benta" é água benta. Sem a categoria, vale a mais baixa que o bem tem. None: não é bem que se carregue"""
+    if (k := _da_materia(palavras, E, pid)): return k      # (variedade)
     from itens import FEM
     ws = [_raso(x) for w in palavras for x in w.split()]; ws = ws[1:] if ws[:1] == ['de'] else ws; cats = {_raso(x): i for L in (T.CATS, FEM) for i, x in enumerate(L)}
     c = cats.get(ws[-1]) if len(ws) > 1 else None; nome = ' '.join(ws[:-1] if c is not None else ws); chave = ' '.join(palavras)
+    if nome == 'corda' and not estado.bem_do_mundo(E or estado._OLHA[0] or estado.carrega(), 'corda'): return None      # (variedade) a corda só existe no mundo com a etapa
     if estado.bem_conhecido(chave): return chave
     com = {' '.join(_raso(y) for y in x.split()): n for n, x in [(n, n) for n in list(M.MATERIAS) + list(M.POCOES) + list(M.PEDRAS)] + list(M.POCOES.items()) + [(n, f'pedra de {T.nome_feitico(f)}') for n, f in M.PEDRAS.items()]}
     if nome in com: n = com[nome]; k = M.materia(n, c if c is not None else M.PEDRA_DE[M.PEDRAS[n]] if n in M.PEDRAS else 0)
@@ -871,7 +887,7 @@ def por_nome(a):
     ws = pos[1:]; n = None; e_n = lambda x: x.lstrip('-').replace(',', '.').replace('.', '', 1).isdigit() or (x == 'tudo' and pos[0] == 'vender')
     if len(ws) > 1 and e_n(ws[-1]): n = ws.pop()
     elif len(ws) > 1 and e_n(ws[0]): n = ws.pop(0)
-    k = bem_de(ws)
+    k = bem_de(ws, pid=next((x[5:] for x in op if x.startswith('quem=')), None))      # (variedade) pid
     if not k and (len(ws) == 1 or not all(w.replace('-', '').isalpha() for w in ws)): return a      # o id de uma peça, ou uma palavra só que a loja não conhece: como sempre
     if k and not n and pos[0] == 'vender': sys.exit(f"diga quantas unidades de {estado.nome_bem(k)} vender, ou `tudo`: `python3 mercado.py vender {estado.nome_bem(k)} tudo`")
     return [pos[0], k or ' '.join(ws), n or '1'] + op

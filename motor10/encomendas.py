@@ -187,12 +187,12 @@ def acha(E, pid, x, alvo=None):
         return bancada.acha_bem([k for _, k in sorted(tem, key=lambda z: serve(E, pid, z[1]) is not None)], alvo) or alvo      # o nome sem a categoria: primeiro a que serve
     minhas = {i: it for i, it in E['itens']['itens'].items() if it.get('dono') == pid}
     if alvo in E['itens']['itens']: return alvo
-    if alvo is None: return next((i for i, it in sorted(minhas.items(), key=lambda z: (z[1]['cat'], z[0])) if serve(E, pid, i) is None), None)
+    if alvo is None: return next((i for i, it in sorted(minhas.items(), key=lambda z: (z[1]['cat'], z[0])) if serve(E, pid, i) is None), None) or next((i for i, it in sorted(minhas.items(), key=lambda z: (z[1]['cat'], z[0])) if serve(E, pid, i, True) is None), None)      # (variedade) a que só a venda.recusa segura: o porquê chega a quem entrega
     sa = bancada.sem_acento; ord_ = sorted(minhas.items(), key=lambda z: (serve(E, pid, z[0]) is not None, z[1]['cat'], z[0])); w = {x for x in sa(alvo).split() if x not in ('o', 'a', 'um', 'uma', 'de', 'do', 'da')}
     return next((i for i, it in ord_ if sa(it['nome']) == sa(alvo)), None) or next((i for i, it in ord_ if w and w <= set(sa(it['nome']).split())), alvo)      # ("elmo", "o elmo de malha": o nome por um pedaço, e primeiro a que serve)
 
 
-def serve(E, pid, alvo):
+def serve(E, pid, alvo, so_pede=False):      # (variedade) so_pede: só o que a encomenda pede, sem perguntar a venda.recusa
     """a peça (ou o bem) serve à encomenda aberta? (None, ou o porquê que não)"""
     x = aberta(E, pid)
     if not x: return 'não há encomenda com história aberta'
@@ -211,7 +211,8 @@ def serve(E, pid, alvo):
     if it.get('feito_por') != pid: return f"a encomenda pede obra da mão de {p['nome']}"
     if __import__('unica_gente').ja_vendida(it): return 'a peça já passou por uma prateleira: a encomenda pede peça nova'
     if it['tipo'] != q['tipo'] or it['cat'] < q['cat'] or (q.get('familia') and it.get('familia') != q['familia']) or (q.get('material') and it.get('material') != q['material']) or (q.get('cobre') and not set(q['cobre']) <= set(it.get('cobre') or [])): return f"{_nome(E, x['de'])} pede {diz_peca(q)}"
-    return None
+    nao = None if so_pede else __import__('ganchos').primeiro('venda.recusa', E, pid, alvo, x['alvo'] if x['mod'] == 'filho' and _vivo(E, x.get('alvo')) else x['de'])      # (variedade)
+    return nao.rstrip('.') if nao else None      # (variedade)
 
 
 def entrega(E, pid, alvo=None):
@@ -339,7 +340,7 @@ def virada(E):
         elif x['fase'] == 'pedida' and hoje > x['ate'] + 1: estado.aplica(E, 'mestre', [_poe(pid, dict(m, L=[], prox=hoje + X.INTERVALO[0]))], texto='o pedido se perdeu')
         elif x['fase'] in ('entregue', 'sem') and hoje >= x['depois'] and not _espera(E, x): desfecho(E, pid, x)
     m = _m(E, pid)
-    if not m.get('L') and hoje >= m.get('prox', 0) and not estado.fora(E, pid) and not __import__('batida').ocupada(E, pid) and pede(E, pid): __import__('batida').passa_a_vez(E, pid)      # (na estrada, no ermo ou na descida ninguém bate à porta: o pedido espera a volta) (a equipe, porta) nunca dois pedidos abertos, nem um colado no outro
+    if not m.get('L') and hoje >= m.get('prox', 0) and not estado.fora(E, pid) and not __import__('batida').ocupada(E, pid) and not (E['mundo'].get('oculto', {}).get('oficina/dilema') or {}).get('aberto') and pede(E, pid): __import__('batida').passa_a_vez(E, pid)      # (na estrada, no ermo ou na descida ninguém bate à porta: o pedido espera a volta) (a equipe, porta) nunca dois pedidos abertos, nem um colado no outro · (variedade) nem com a encomenda de dilema da oficina aberta
 
 
 def mesa(E):

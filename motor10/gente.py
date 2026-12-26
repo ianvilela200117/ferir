@@ -23,6 +23,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_regiao as R
 import estado
+import ganchos as G      # (variedade)
 
 
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
@@ -667,6 +668,7 @@ def ver(E, pid):
         a, r = afeto(E, pid, eu); d, mg = degrau(E, pid, eu)
         L.append(f"  SÓ O MESTRE, o afeto: {a}, o rancor: {r} ({d}{', guarda mágoa' if mg else ''}; a lealdade {a - r})" + (f" · o querer de companheiro: {ganancia(E, pid)[0]} ({ganancia(E, pid)[1]})" if pid in companheiros(E, eu) else '')
                  + (f" · o gesto: {gesto(E, pid, eu)}" if gesto(E, pid, eu) else ''))
+    L += [f"  SÓ O MESTRE, {x}" for x in G.junta('gente.ver', E, pid)]      # (variedade)
     return '\n'.join(L)
 
 

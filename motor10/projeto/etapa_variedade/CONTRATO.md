@@ -50,6 +50,7 @@ Em pontos de vitória numa luta igual (a régua do `provas.py`). **Por peça**, 
 
 ## 4. Quem é dono de quê
 Cada área escreve só nos arquivos dela e na prova dela. Os arquivos grandes já têm os pontos ligados (`ganchos.py`): **quase ninguém precisa abri-los**. Se faltar um ponto, a área o pede no relatório e o acrescenta em UMA linha, marcada `# (variedade)`.
+A marca vai em cada linha mudada ou posta dentro de função que já existia. Em função nova basta a marca no `def`: o corpo e a docstring dela não a repetem.
 | # | Área | Onda | Arquivos dela | Arquivos de hoje que pode mexer |
 |---|---|---|---|---|
 | 1 | Materiais | 1 | `tabelas_materiais.py materiais.py provas_materiais.py` | `estado.py` (só bem_conhecido, _conta_erro, nome_bem), `tabelas_caca.py`, `mercado.py` (só preço e lista), `caca.py`/`contrato.py` (só a coleta) |
@@ -81,7 +82,54 @@ O que um trilho precisa do outro e ainda não existe: ler com `try/import` que c
 - Módulo com `virada`, `mesa`, `voce`, `so_mestre`, `retomar` (os ganchos de `tabelas_mundo.MODULOS`, já registrados para as 16 áreas) recebe `E` sempre: a PRIMEIRA linha é `if not G.vale(E): return` (ou `[]`).
 - Dado: na luta, `luta.D`, só dentro do `if` de quem tem a coisa. No mundo, `estado.sorte(E, 'AREA|...')` com chave nova, nunca um sorteio a mais num fluxo que existe. `random` solto é reprovado.
 - `import` de módulo do jogo dentro da função, não no topo, quando o módulo é grande (`luta`, `oficio`, `estado`): senão entra em círculo.
+- **Dois mundos no mesmo processo:** o nome dos bens (`estado._OLHA`) e o marco na conta das vagas (`arvore.PROPRIA`) não recebem `E` e guardam o último mundo aberto. O marco se põe com `estado.aplica(E, 'entrada', [['mundo', 'oculto', G.MARCO, 'poe', 1]])`; quem troca de mundo na memória chama `estado.da_etapa_registra(E)` antes de medir.
+- **Quem põe coisa em tabela do motor** (feitiço, habilidade) escreve `registra(E)`: `if G.vale(E)`, põe; senão, **tira**. O quadro o chama ao abrir o mundo com o marco, ao abrir um mundo sem ele depois de um com ele, e na luta do banco (`luta.nova(..., var=True)`, com `E = G.BANCO`, um mundo vazio com o marco: ler tudo com `.get`). Pode correr mais de uma vez. `registra` é nome reservado para isto.
+- **Pontos que falam também no mundo velho** (não têm `E` nem `S`): `ficha.peca` e `ficha.bicho` sempre; `passiva` em `fome`, `sintonia` e `ferida_leve` (o `E` vem `None`); `vagas` pelo último mundo aberto. O módulo ali só lê campo que o mundo velho não tem (`materia_de`, `nucleo_essencia`, `nucleo_cat`, uma `marca` da etapa). `nucleo_de` não serve de sinal: toda obra velha com núcleo já o grava. A essência da peça lê `nucleo_essencia` antes da espécie.
+- **Exceções ditas (valem no mundo velho, sem efeito nele):** o gravador aceita os eventos `reino` e `variedade` e a seção `fora` mesmo sem o marco (a entrada precisa deles no mesmo evento que põe o marco; nenhum fluxo velho os escreve); `turno.secreto` esconde o evento `entrada` que começa por `(segredo do Mestre)`.
+- **`sede` de quem não a tem e `fazer PALAVRA` desconhecida não chegam a `luta.ordem`:** ordem de módulo não usa essas duas formas.
 - A entrada no save: `efeitos_entrada(E)` → `[(tipo, efeitos, texto, lugar)]`, por `sorte_fixa`, com o nome do módulo em `etapa_variedade.FRENTES`. Sem prata nova, sem `eu_3` em `quem`, sem tocar Ferroem.
+
+### 5.1 O que o motor escreve e o módulo lê (só com o marco, ou com `S['var']`)
+| onde | o que é |
+|---|---|
+| `S['gv']` | o golpe aberto, do dado ao fim dele: `dict(crit, falha, livre, extra, aparado, falta, prot)`. `falta` = quanto faltou para acertar; `prot` já é o número quando `luta.protecao` fala. O golpe dentro de outro tem o seu e devolve o de fora. O módulo pode pôr chave sua (nasce limpo a cada golpe) |
+| `S['anda']` | em `luta.pisou`: o nome de quem anda por si neste passo; outro nome, `''` ou nada: `f` foi levado (empurrado, puxado, carregado, montado) |
+| `f['var_mais']` | o módulo escreve, dentro do `luta.acao`: quantas ações A MAIS aquele ato custa. O motor o lê e o tira |
+| `f['var_deve']` | só o motor escreve: o que não coube no turno, e sai das ações do próximo. **Não é atordoamento:** quem lê `f['atordoado']` não o vê. O turno perdido inteiro também o paga |
+| `S['acordo']`, `f['lado0']`, `f['quite']` | o módulo escreve (área 11): a luta que acaba sem dono do campo (a prata não sai, a viagem para em `queda.decide`); o lado em que ele começou (conta no bando, não divide o despojo); quem saiu quite, e não vira desafeto |
+| `f['vs_mana']`, `f['vs_pv']` | o módulo escreve (área 6): `{feitiço: Mana a menos}` (nunca abaixo de 1) e a fração do PV máximo por ponto que falta, no lugar de `SEM_MANA_PV` |
+| `w['ess']` com `'sal'`, `w['atira_colado']`, `f['atv_fora']`, `f['ind']['gesto']` | o módulo escreve: o sal vale no osso e no imaterial (o feitiço da arma); a besta carregada fica na mão e atira colada; a arma que está num corpo não se apanha do chão; o gesto que quem o jogador não comanda sabe |
+| `viagem.encontro` | devolver `False` tira o encontro (o bloco segue, o sono também); `None` não mexe; um dict troca. A pergunta vale também na estrada de blocos 200+ |
+| `obra.fechou`, em `o` | `o['fim']` (`acertou`, `abaixo`, `perdeu`, `maldita`), `o['dados']` (a rolagem), `o['sai']` (a categoria que saiu) |
+| `obra.valor`, em `c` | `un_d` se relê depois do ponto, na forma do `unica_oficio.dados_un`: `(('fixo', (('tecnica', 18),)),)` é um dado já rolado na parte. Basta isto: entra na chance da tela e o motor o põe na parte (`x['fixo']`), que então não rola nem abre em 1 ou 20. Não pôr `x['caiu']` junto (a parte passaria a ler a abertura, que a chance não conta); `c['teto']`, `c['fx_mais']`; na parte, `oficio.na_parte` |
+| `nucleo_de`, `nucleo_cat`, `abatido` | no núcleo e na peça que o rival, a masmorra e o dragão fazem nascer, quando há módulo pendurado (`G.viva(E)`) |
+| `luta.ordem` | fala antes de o motor ler nome de técnica (`virote`, `de chapa em Fulano`). Os verbos do motor (`luta._ACOES`, todos: `render dizendo o ofício`, `segurar a ponte`, `recuar para a porta`, `guardar luz se eu cair`, `atacar a corda`, `fugir pela janela`) só chegam quando ele ia recusar o nome ou a cauda; a pergunta da jura ou do voto vem antes: não é preciso pôr verbo em `luta._ACOES`. O texto chega sem os artigos (`usar a pedra` vira `usar pedra`) |
+| `passiva`, gancho `venda` | o número positivo disputa o maior com as únicas; o negativo desconta por fora |
+| `passiva`, gancho `fuga` | o que soma em fugir do bicho, na estrada e no coletor (teto +6; o que tira não tem piso). Na luta a fuga lê `f['sola']`: o módulo o soma no `ficha.gente` ou durante a luta |
+| `passiva`, sem classe | `rastro` e `surpresa` perguntam também a quem não tem classe, como `coleta` e `carcaca` |
+| `venda.recusa`, `peca.preco` | toda porta por onde a peça troca de mão ou de preço: loja, presente, encomenda, leilão, medida, o sangue, a entrega |
+| `conserto`, `obra.recusa` de `conserto` | todo conserto que devolve durabilidade pergunta antes e avisa depois: a mão, a prata, as únicas, o truque `remendar`, o nome que fica, o remate da forja |
+| `oficina_viva.sinal_de(E, IID)` | `'nenhum'`: ninguém liga a peça a quem a fez (`estado.raspada`); outro texto: o sinal que se lê (`estado.sinal`) |
+| `marca.cativo`, `marca.some` | `dict(onde=LUGAR, ...)`: `estado.fora` diz esse lugar, e nada da mesa se faz de lá |
+| `d['boca']`, na descida | o módulo escreve (área 13): a letra da boca por onde o grupo entrou. `estado.boca(E, d)` diz a sala dela (por `terras.boca(E, mid, k)`), e `sombra.py` e `unica_oficio.py` já perguntam ali |
+| `it['sem_cuidado']` | `materiais.vista` o põe na cópia da peça; `essencias.da_peca` desce um nível em cada essência |
+| `forja_alta.ate_marco(E, o, n)`, `forja_alta.chegou(E, pid, oid)` | `oficio.continua` chama: o primeiro diz quantos dos `n` blocos se trabalham até o próximo marco; o segundo corre depois deles e grava a pergunta |
+| origem `criada` (habilidade) | só o mundo com o marco a aceita |
+| `luta.cura` | toda cura de luta passa, também a Linha de Tripa e o Bebe do Meu (nesta, quem dá perde o que deu, e o que o módulo corta se perde; quem se levanta fica com 1) |
+| feitiço com `var=True` em `T.FEITICOS` | não sai em achado, órfão, truque, lista de quem nasce ou chega (`mare.lista`), lição do berço nem escrito da Noite da Maré, e nem santuário nem ermo o ensinam |
+
+### 5.2 O que fica com a área (não é uma linha de `.get`: precisa da página ou da regra dela)
+- **2:** em `luta.py`: `_nao_anda` e `_passo` (`preso`, `enraizado`, `lento`), `_derruba` (quem não cai), `_moral` (o bicho preso acuado), `_cai` (`reacoes.vive`), `_anda` (`colados`), `_fecha_luta` (`reacoes.fim(S)`, logo depois de `S['luta_fechada'] = True`); em `caca.py`, `acaso` (`barulho/ERMO`, até `K.ACASO_MAX`); em `oficio.py`, `efeitos_em_uso` (`o['mao_emprestada']`).
+- **3:** `estado.especie` e `bichos.especie` lendo `tabelas_feras.ESPECIES`; as três `_luta_abre` (`caca`, `viagem`, `masmorra`) para a ficha nova; `K.indole` e `INDOLE_NOVA`; o feminino em `tabelas_bichos._FEMEA`; `sala.chefe.nome` em `criaturas.no_cenario`.
+- **4:** `forja_alta.ate_marco` e `chegou` (a chamada em `oficio.continua` está ligada; a pergunta em `obra.mostra`, a trava em `obra.recusa` e o verbo `escolhe` são dela).
+- **5:** `luta._decide` (a maça que teima; a arma tomada, só na casa onde está); escrever `w['atira_colado']`; o tipo fino em `oficio`, `mercado._feitio` e no voto; os verbos em `tabelas_palavras.py`.
+- **7:** `estudar K lugar` em `magia_mundo._fonte`; o ramo `'var'` de `agora._em_quem`; o `ancorado` de `casas=99`; `reacoes.pode_saltar`; `sal preto` e `pedra de lastro` em `estado.bem_conhecido`, junto de `bem_do_mundo`; `unica_oficio.py`, a recusa de gravar peça lista todos os nomes de `T.FEITICOS`: tirar dali os `var=True` que ele não sabe.
+- **8:** `ativas.registra(E)` corre por `estado.da_etapa_registra`; o ensino e a tela da habilidade `criada` (o teto, a letra `Cr` e o nome da origem já estão em `tabelas_habilidades`).
+- **11:** o `cena.registra(k, dict)` do desenho muda de nome (`cena.nova_coisa`): `registra(E)` é do quadro, e estouraria ao abrir o mundo. `cena.separa(S, f, e)`: `leitura._atras` já pergunta; `luta.abre` põe o gesto (`S['hab']`, `prepara`, `f['hab']`, `S['artes']`).
+- **12:** `frentes.molde_de`, `_dono_nome`, `vivo_dono` e o verbo `reina`; o filtro de Belogar em `mapa.py` e `historia_publica.py`.
+- **13:** as leituras de `entrada` em `masmorra.py` (`descer`, `recuar`, `acerta`, `_rota`, `sair`) passam a `estado.boca(E, d)`; escrever `d['boca']`. Em `sombra.py` e `unica_oficio.py` já está.
+- **15:** `missoes.toma`, `larga`, `virada` e `cumpre`; o caso na `diretor.pauta`.
+- **16:** `nome_lamina.py`, o teto `N.COMPRA_SEMANA` dividido com a `loja` dela; `materiais.vista` (da 1) pondo `sem_cuidado`. A oficina no ermo (`estado.presente` fecha a bancada fora de casa), depois de `carroca` e `ramos.em_casa` dizerem que ali é casa.
 
 ## 6. As ligações (cada área DÁ a pelo menos duas e RECEBE de pelo menos duas)
 | Área | Dá | Recebe |

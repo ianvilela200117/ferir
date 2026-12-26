@@ -297,6 +297,7 @@ def da_entrada(e):
 def secreto(e):
     """o evento do Mestre ou do gerador que só o Mestre sabe (o talento e o dom de alguém, a peça ou o lugar maldito, o covil, a maldição que a pessoa ainda não sente):
     não vai aos fatos do turno, vai ao SÓ O MESTRE do RETOMAR"""
+    if e.get('tipo') == 'entrada' and (e.get('texto') or '').startswith('(segredo do Mestre)'): return True      # (variedade)
     if e.get('tipo') not in ('gera', 'mestre'): return False
     if da_entrada(e) or '(segredo do Mestre' in (e.get('texto') or ''): return True      # (ou o que se diz segredo no próprio texto: o lobisomem que a frente dos sumiços põe no ermo, o fio de quem nasce)
     for x in e.get('efeitos') or []:

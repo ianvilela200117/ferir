@@ -16,6 +16,7 @@ sabe que tem. O corpo, a arma e a armadura estão à vista. Assim a tela é a ME
 A CONTA é a do próprio motor: cada ordem é tocada muitas vezes na cópia, com os mesmos dados para todas, até ser de novo a vez dele; não há fórmula à parte que envelheça quando uma regra mudar. E
 nada aqui conhece ordem pelo nome: o que estiver no agora.opcoes (a técnica nova, o gesto, o feitiço cheio) entra na conta e na tela sozinho."""
 import collections, contextlib, json, os, pickle, random, re, sys
+import ganchos as G      # (variedade)
 import tabelas as T, tabelas_leitura as TL
 
 LIGADA = not os.environ.get('MOTOR10_SEM_LEITURA')      # o banco desliga, para provar que a luta é a mesma com e sem ela; e a bateria inteira anda depressa com MOTOR10_SEM_LEITURA=1 (cada tela custa meio segundo de ensaio)
@@ -64,6 +65,7 @@ def _esquece_dele(X, f):
     for k in ('classe', 'lenda'):
         if f.get(k): f[k] = None
     if f.get('sede_arma') and not f.get('sede_acesa'): f['sede_arma'] = None
+    if X.get('var'): G.avisa('luta.esconde', X, f)      # (variedade)
     return ver() != era
 
 
@@ -114,7 +116,7 @@ def _preve(X, nomes):
     L = _lt(); b = pickle.dumps(X, -1); votos = {nm: collections.Counter() for nm in nomes}; era = L._decide
     for i in range(max(TL.LE_ENSAIOS_PISO, min(TL.LE_ENSAIOS, TL.LE_TURNOS // max(1, len(L.de_pe(X)))))):
         Y = pickle.loads(b); L.semente(TL.SEMENTE + 5000 + i); faltam = {e['nome']: e for e in Y['L'] if e['nome'] in votos}; acs = []
-        def olha(S, g, pagou): ac = era(S, g, pagou); acs.append((g, ac)); return ac
+        def olha(S, g, pagou): ac = era(S, g, pagou); acs.append((g, ('espera',) if S.get('var') and G.primeiro('luta.recusa', S, g, ac) else ac)); return ac      # (variedade)
         L._decide = olha
         try:
             for _ in range(3 * len(Y['L'])):
@@ -163,6 +165,10 @@ def _pesa_mais(Y, f, acs, puxa):
     L = _lt(); t = {}
     if puxa and not f.get('canaliza'): q = puxa.get('alvo'); return ('solta' if q else 'solta_so', q, _o_que(puxa['nome']))
     if not acs: return ('perde', None, None)
+    if Y.get('var'):                                         # (variedade) a frase que um módulo dá à ação dele: (singular, plural); com {a} nela, diz-se em quem
+        for a in acs:      # (variedade)
+            q = G.primeiro('luta.ato', Y, f, a)      # (variedade)
+            if q: return ('var', _em_quem(Y, f, a) if '{a}' in q[0] else None, tuple(q))      # (variedade)
     for i, a in enumerate(acs): t.setdefault('recua' if a[0] == 'anda' and a[2] else a[0], (i, a))
     chega = lambda k: 'anda' in t and t['anda'][0] < t[k][0]
     if 'lanca' in t: a = t['lanca'][1]; q = _em_quem(Y, f, a[1:]); return ('comeca', None, _o_que(a[1])) if f.get('canaliza') else ('lanca' if q else 'lanca_so', q, _o_que(a[1]))
@@ -204,7 +210,7 @@ def le(S, X=None):
         if ditos.get(e['nome']): grupos.setdefault(ditos[e['nome']], []).append(e['nome'])
     if faltam and all(nm not in ditos or not ditos[nm] for nm in faltam) and not grupos: return _antes_deles(S, X, meus)
     if not grupos: return ''
-    gs = sorted(grupos.items(), key=lambda x: x[0][0] in ('longe', 'escuro', 'neblina')); diz = [f"{_junta(ns)} {TL.ATOS[q[0]][len(ns) > 1].format(a=q[1], q=q[2])}" for q, ns in gs[:TL.LE_LINHAS]]
+    gs = sorted(grupos.items(), key=lambda x: x[0][0] in ('longe', 'escuro', 'neblina')); diz = [f"{_junta(ns)} {(q[2] if q[0] == 'var' else TL.ATOS[q[0]])[len(ns) > 1].format(a=q[1], q=q[2])}" for q, ns in gs[:TL.LE_LINHAS]]      # (variedade)
     if gs[TL.LE_LINHAS:]: diz.append(f'e mais {sum(len(ns) for _, ns in gs[TL.LE_LINHAS:])}')
     return 'O QUE ELES VÃO FAZER (se nada mudar): ' + ' · '.join(diz)
 
@@ -456,7 +462,8 @@ def abriu(S):
 # ---------- 6. fugir ----------
 def _atras(S, f):
     """quem pode ir atrás de quem foge: o que está de pé, solto e com a cabeça no lugar"""
-    L = _lt(); return [e for e in L.inimigos(S, f) if not _como_abriu(S, e) in ('chao', 'turno', 'preso')]
+    L = _lt(); sep = getattr(__import__('estado').da_etapa('cena'), 'separa', None) if S.get('var') else None      # (variedade) a porta barrada, a ponte caída: quem ficou do outro lado não vai atrás
+    return [e for e in L.inimigos(S, f) if not _como_abriu(S, e) in ('chao', 'turno', 'preso') and not (sep and sep(S, f, e))]      # (variedade) sep
 
 
 def _manda(S, f):
@@ -480,6 +487,7 @@ def _impede(S, f):
     if L._nao_anda(S, f): return f"algo prende {f['nome']} no lugar: não há como correr"
     if S.get('unicas') and __import__('unica_luta')._st(S, f, 'sem_recuo'): return f"{f['nome']} fincou o pé: não corre agora"
     if S['lugar'].get('sem_saida') == f['lado']: return 'não há por onde: atrás não tem saída'
+    if S.get('var'): return G.primeiro('luta.recusa', S, f, ('fugir',))      # (variedade) o que o caminho dele não faz
     return None
 
 
@@ -522,10 +530,15 @@ def _fugas(S, f):
     return out
 
 
+def larga_o_que(resto):      # (variedade)
+    """o que a cauda do `fugir` manda largar: None (nada), 'carga', 'arma', ou 0 (cauda que o motor não conhece)"""
+    return {'': None, 'largando a carga': 'carga', 'largando carga': 'carga', 'largando a arma': 'arma', 'largando arma': 'arma'}.get(' '.join((resto or '').lower().split()), 0)
+
+
 def ordem_fugir(S, f, resto=None, quebra=False):
     """(o luta.ordem chama) `Nome: fugir` ou `Nome: fugir largando a carga|a arma`: guarda a fuga, que VALE JÁ, quando a luta volta a andar (o `foge`): por isso a chance que a mesa leu é a que o dado enfrenta.
     A jura e o voto de não recuar param e perguntam, como no recuo. Nada rola aqui; a ordem que ele tinha fica de pé, para o caso de a fuga falhar"""
-    L = _lt(); nm = f['nome']; r = ' '.join((resto or '').lower().split()); larga = {'': None, 'largando a carga': 'carga', 'largando carga': 'carga', 'largando a arma': 'arma', 'largando arma': 'arma'}.get(r, 0)
+    L = _lt(); nm = f['nome']; r = ' '.join((resto or '').lower().split()); larga = larga_o_que(resto)      # (variedade) larga_o_que, para o luta.ordem ler a mesma cauda
     if larga == 0: sys.exit(f'"fugir" vai sozinho, ou `fugir largando a carga`, ou `fugir largando a arma` (veio "{resto}")')
     q = _impede(S, f)
     if q: sys.exit(q)
@@ -583,7 +596,7 @@ def do_mundo(E, S):
         if p.get('jogador'): f['jogador'] = True
         if any((q or 0) > 0 for q in (p.get('carga') or {}).values()): f['com_carga'] = True
         n = unica_gente.foge(E, f['id']) - __import__('improviso').na_fuga(E, f['id'])      # (o improviso preparado para a fuga é da estrada e do bicho: a luta não o usa, nem o gasta)
-        if n: f['sola'] = n
+        if n: f['sola'] = n + f.get('sola', 0)      # (variedade) soma-se ao que um módulo pôs na ficha (ficha.gente): na luta, é por f['sola'] que se mexe na fuga
 
 
 def volta(E, S, f, pid, ja=()):

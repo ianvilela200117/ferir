@@ -8,6 +8,7 @@ Nada aqui rola dado nem muda a luta: cada ordem é conferida pelo próprio luta.
 sempre aceita. O que não serve à arma na mão nem à cena não aparece (o rito, o bem que se usa fora, a cura de quem está inteiro). A ÚNICA da classe entra pelo `unica_luta.agora(S, f)`, no
 molde do `habilidade.artes_agora`, quando o módulo existe."""
 import pickle, re, sys
+import ganchos as G      # (variedade)
 import tabelas as T
 import tabelas_magia as TM
 import tabelas_habilidades as H
@@ -281,7 +282,7 @@ def _faz_unica(f, a):
 def opcoes(S, f):
     """o que este lutador pode mandar fazer agora, em dados; a ordem que o luta.ordem recusaria sai como "não pode", com o porquê dele"""
     if S.get('fim') or f['estado'] != 'pe': return []
-    al = _perto(S, f); out = _unicas(S, f) + (_habs(S, f, al) + _artes(S, f, al) if S.get('hab') and f.get('hab') else []) + _magia(S, f, al)
+    al = _perto(S, f); out = _unicas(S, f) + (_habs(S, f, al) + _artes(S, f, al) if S.get('hab') and f.get('hab') else []) + _magia(S, f, al) + (G.junta('luta.opcoes', S, f) if S.get('var') else [])      # (variedade)
     for o in out:
         if o['pode'] and o['ordem']:                        # (a junção da etapa) a única também: a ordem dela sai exata do unica_luta.agora, e confere-se aqui como as outras
             x = re.sub(r' em (o|a|os|as) (?=\S)', lambda m: f' n{m[1]} ', o['ordem']); q = recusa(S, f, x)      # (a junção) "na corça", como se fala, e não "em a corça"

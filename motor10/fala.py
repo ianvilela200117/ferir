@@ -31,6 +31,7 @@ import math, sys
 import tabelas as T
 import tabelas_habilidades as H
 import estado, teste, corpo
+import ganchos as G      # (variedade)
 
 
 def _n(x): return f'{x:g}'.replace('.', ',')
@@ -111,6 +112,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
     un = 0
     for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_
+    for v_, t_ in G.junta('fala.conta', E, pid, ouvinte, degrau, jeito): habs.append(f"{t_} {_sinal(v_)}"); nv += v_      # (variedade)
     for v_, t_ in __import__('improviso').na_fala(E, p, caminho, hv + nv - sum(v for _, v in novos)): nv += v_; habs.append(t_)      # (a equipe, céu) o improviso preparado, no teto de +8 com tudo o que já ajuda (as habilidades, a árvore, o povo, a única); o preço, não
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
@@ -289,6 +291,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
         except SystemExit: pass
     sb = habilidade.sobe_mesa(E, pid)
     if sb: txt += '\n' + '\n'.join(sb)
+    txt += ''.join('\n  ' + x for x in G.junta('fala.depois', E, pid, ouvinte, ganhou, jeito))      # (variedade)
     return dict(faixa=fx, margem=margem, rolagem=r, ganhou=ganhou, conta=c), txt
 
 
@@ -319,7 +322,7 @@ def _regateio(E, pid, alvo, passos, jeito):
     gl = _hab(p, 'lingua')
     if it and it.get('dono') != pid and alvo in mercado.prateleira(E, lid) and not (gl is not None and H.num('lingua', 'prateleira', gl)):
         sys.exit('a peça da prateleira não se regateia (a loja pede o valor dela): só a Língua de Feira do Perito em diante regateia a compra da prateleira')
-    if not it and not estado.bem_conhecido(alvo): sys.exit(f'regatear o quê? Um bem (comida, metal:0...) ou o id de uma peça (veio "{alvo}")')
+    if not it and (alvo == 'corda' or not estado.bem_conhecido(alvo)): sys.exit(f'regatear o quê? Um bem (comida, metal:0...) ou o id de uma peça (veio "{alvo}")')      # (variedade) a corda não tem preço de loja: não há sobre o que regatear, em mundo nenhum
     mais = (H.num('lingua', 'mais', gl), f"a Língua de Feira +{H.num('lingua', 'mais', gl)}", 'lingua') if gl is not None else 0
     mais = __import__('catalogo').no_regateio(p, mais)      # (a equipe, catálogo) o Olho de Avaliador soma com a Língua de Feira, no mesmo teto
     quem = mercador(E, lid)
@@ -352,7 +355,8 @@ def regateia(E, pid, alvo, passos=1, jeito='firme', so_conta=False):
     fx = _faixa(r['total'] - r['contra'], c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
     ef = [dia_ef] + (efb if fx == 'bem' else efp if fx == 'preco' else []) + _marcas_fala(E, pid, c, list(mais[2:]) if mais else [], ganhou)
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid], texto=f"{p['nome']} {o_que}: {'ganha' if ganhou else 'não ganha'}")
-    return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou" + (f' com um preço ({preco_diz})' if fx == 'preco' else '') + f": {_pontos(passos + 1 + fio3 if fx == 'bem' else rende)} pontos no preço na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.')
+    dp = ''.join('\n  ' + x for x in G.junta('fala.depois', E, pid, None, ganhou, c['jeito']))      # (variedade)
+    return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou" + (f' com um preço ({preco_diz})' if fx == 'preco' else '') + f": {_pontos(passos + 1 + fio3 if fx == 'bem' else rende)} pontos no preço na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.') + dp      # (variedade)
 
 
 def _pontos(ps): return _n(round(100 * H.PASSO_PRECO * ps, 1))      # os pontos de preço de tantos passos (um passo, 5)
@@ -455,6 +459,7 @@ def da_gente(E, quem, degrau, o_que, pid=None, caminho=None):
         ops = ['a=aceito', f'b=recuso (custa {_sinal(preco)} na opinião de {o["nome"]})']
     else:
         txt = f"{o['nome']} não convenceu: recusar não custa nada."; ops = ['a=aceito', 'b=recuso (sem custo)']
+    txt += ''.join('\n' + x for x in G.junta('fala.depois', E, quem, pid, r['passou'], 'firme'))      # (variedade)
     import turno
     try: perg = turno.pergunta(E, f"{o['nome']} pede: {o_que}", ops)
     except SystemExit: perg = ''

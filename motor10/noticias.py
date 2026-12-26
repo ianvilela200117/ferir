@@ -9,6 +9,7 @@ import sys
 import tabelas_mundo as M
 import tabelas_regiao as R
 import estado
+import ganchos as G      # (variedade)
 
 
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
@@ -51,9 +52,9 @@ def sinete(E, pid):
     ', com a espada Rara, que leva o sinete de Ferord'; senão ''. (Fase 3) A Jura do Nome Calado: o sinete dele não anda"""
     import dons
     for it in E['itens']['itens'].values():
-        if it.get('dono') == pid and it.get('uso') == 'arma' and it.get('sinete'):
-            if dons.calado(E, it['sinete']): return ''
-            q = E['gente'].get(it['sinete']); return f", com {it['nome']}, que leva o sinete de {q['nome'] if isinstance(q, dict) else it['sinete']}"
+        if it.get('dono') == pid and it.get('uso') == 'arma' and (s := estado.sinal(E, it)):      # (variedade) estado.sinal
+            if dons.calado(E, s): return ''      # (variedade)
+            q = E['gente'].get(s); return f", com {it['nome']}, que leva o sinete de {q['nome'] if isinstance(q, dict) else s}"      # (variedade)
     return __import__('nome_lamina').leva(E, pid)            # (a equipe, nome) sem o sinete, a peça da mão do personagem também leva o nome dele ('' sem o marco)
 
 
@@ -85,6 +86,7 @@ def virada(E):
 
 
 def diz(E, n, saltos):
+    if (x := G.primeiro('noticia.diz', E, n, saltos)) is not None: return x      # (variedade)
     t = n['texto']
     if saltos < R.BOATO_SALTO or n.get('janela'): return t
     w = t.split(' ', 1)[0]; proprio = any(str(x.get('nome') or '').split(' ', 1)[0] == w for c in ('gente', 'lugares') for x in E[c].values())      # (a junção) o nome de gente e de lugar não se abaixa: "dizem que Isabel conta..."
@@ -94,6 +96,7 @@ def diz(E, n, saltos):
 def chegadas(E, lid):
     """as notícias que chegaram a um lugar: [(dia em que chegou, saltos, notícia)], das mais novas"""
     out = [(n['chegou'][lid][0], n['chegou'][lid][1], n) for n in (E['mundo'].get('noticias') or {}).values() if lid in n.get('chegou', {})]
+    if G.ha('noticia.diz') and G.vale(E): ids = {id(n): k for k, n in E['mundo']['noticias'].items()}; out = [(d, s, dict(n, _nid=ids[id(n)], _lid=lid)) for d, s, n in out]      # (variedade) o ponto precisa saber qual notícia é, e em que lugar se conta: vão na CÓPIA
     return sorted(out, key=lambda x: (-x[0], -x[2]['peso']))
 
 

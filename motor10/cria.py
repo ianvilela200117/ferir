@@ -570,6 +570,7 @@ def herda(E):
         v, _ = gente.opiniao(E, k, eu)
         if abs(v) >= 2: ef += gente.lembra(E, k, h, f"é do sangue de {p['nome']}", v // 2)
     if p.get('casa') and E['gente'][h].get('casa') != p['casa']: ef.append(['pessoa', h, 'casa', 'poe', p['casa']])
+    ef += __import__('ganchos').junta('heranca', E, eu, h)      # (variedade)
     ef += [['pessoa', eu, 'herdeiro', 'poe', None], ['pessoa', eu, 'jogador', 'poe', None], ['pessoa', h, 'jogador', 'poe', True]]
     estado.aplica(E, 'heranca', ef, onde=E['gente'][h]['lugar'], quem=[h], texto=f"{E['gente'][h]['nome']} herda de {p['nome']}: a casa, {len(fica)} peças, e os amigos e os inimigos dele")
     __import__('encomendas').orfas(E); __import__('caixa').do_morto(E)                       # (a bancada inteira) o pedido que esperava a resposta do morto sai da caixa; a obra entregue segue o caminho dela

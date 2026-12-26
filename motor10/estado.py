@@ -16,6 +16,7 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
     ['ferida', id, 'abre', parte, grave]  ·  ['ferida', id, 'repousa', n]  ·  ['ferida', id, 'repousa', n, indice] (uma ferida só)  ·  ['ferida', id, 'sara', indice]
     ['estoque', lugar, bem, 'soma', valor]
     ['item', id, campo, 'poe'|'soma', valor]         dono · uso · dur
+    ['item', id, 'dur_max', 'soma', -n]              (variedade) a peça passa a aguentar menos: só para baixo, nunca menos de 1, e a durabilidade de agora desce junto se não couber (só no mundo com a etapa)
     ['item', 'nasce', registro]                      uma peça nova entra no Livro de Itens (o id sai da sequência); também núcleos (tipo 'nucleo')
     ['item', id, 'onde', 'poe', lugar]  ·  ['item', id, 'solto', 'poe', True|None]  ·  ['item', id, 'sob_medida', 'poe', {dono, grau}]
     ['item', id, 'historia', 'junta', 'texto']  ·  ['item', id, 'some']
@@ -43,6 +44,7 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
   OS DA ETAPA FINAL (a região, a gente, a corrida, o medo, a história; a forma exata: projeto/ETAPA_FINAL.md, seções 1 a 3):
     ['mundo', SECAO, ID, 'poe', registro|None] · ['mundo', SECAO, ID, 'CAMPO', 'poe'|'soma'|'junta', valor] · ['mundo', SECAO, 'junta', valor] (cronica, janela)
     · ['mundo', SECAO, 'CAMPO', 'poe'|'soma', valor] (meta, ranking, leilao, torneio, oculto, seq): o arquivo novo do save, mundo.json (ausente: o mundo vazio)
+    · (variedade) ['mundo', 'fora', ID, 'poe', {nome, ...}] (as terras de fora) · ['pessoa', id, 'marca.caderno.PÁGINA', 'poe', {d, t}] (caderno.py)
     ['pessoa', id, 'casa'|'pais'|'papel'|'rival', 'poe', valor] (só em gera, mestre; a casa também em heranca) · ['pessoa', id, 'lacos.OUTRO', 'poe', tipo|None]
     · ['pessoa', id, 'memoria', 'junta', {dia, de, o_que, peso}] · ['pessoa', id, 'fama', 'soma', n] · ['pessoa', id, 'querer'|'guilda', 'poe', valor]
     · ['pessoa', id, 'herdeiro', 'poe', PID] (herdeiro, mestre) · ['pessoa', id, 'jogador', 'poe', True|None] (só em heranca: o herdeiro assume)
@@ -102,6 +104,7 @@ import tabelas_mundo as M
 import tabelas_bichos as TB
 import tabelas_talento as TT
 import tabelas_atributos as TA
+import ganchos as G      # (variedade)
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARQS = ('relogio', 'lugares', 'gente', 'itens', 'turno', 'mundo')        # mundo: o arquivo da etapa final (ausente no save antigo: o mundo vazio)
@@ -124,7 +127,44 @@ def carrega():
     E['_novos'] = []
     __import__('tempero').registra(E)                       # (a segunda leva) os feitiços que o mundo inventou entram no catálogo
     __import__('evolui').registra(E)                        # (a equipe, evolui) as tranças de quem as fez neste mundo entram no catálogo
+    da_etapa_registra(E)      # (variedade)
     return E
+
+
+_OLHA = [None]      # (variedade) o mundo aberto: é dele que o nome na tela tira quem olha
+def da_etapa(nome):      # (variedade)
+    """(variedade) o módulo da etapa (ganchos.MODULOS), se ele já existe; senão None"""
+    G.carrega(); return sys.modules.get(nome)      # (variedade)
+
+
+def da_etapa_registra(E):      # (variedade)
+    """(variedade) o mundo que se abre (ou que acaba de receber o marco): quem olha o nome dos bens, o marco na conta das vagas (arvore.registra), e os módulos da etapa com `registra(E)` (as leis: ganchos.py, regra 6)"""
+    _OLHA[0] = E; __import__('arvore').registra(E)      # (variedade)
+    G.registra(E)      # (variedade)
+
+
+def _sinal_de(E, it):      # (variedade)
+    f = getattr(da_etapa('oficina_viva'), 'sinal_de', None) if G.vale(E) else None; return f(E, it.get('id')) if f else None      # (variedade)
+
+
+def raspada(E, it): return _sinal_de(E, it) == 'nenhum'      # (variedade) o sinal foi raspado: ninguém liga a peça a quem a fez, nem pelo feito_por
+
+
+def sinal(E, it):      # (variedade)
+    """(variedade) o id de quem o sinal na peça diz que a fez, ou None: oficina_viva.sinal_de fala antes do sinete ('nenhum', o sinal raspado, cala o sinete; 'segundo' não diz de quem é)"""
+    s = _sinal_de(E, it)      # (variedade)
+    return it.get('sinete') if s is None else s if s in E['gente'] else None      # (variedade)
+
+
+def boca(E, d):      # (variedade)
+    """(variedade) a sala por onde o grupo da descida d entrou e por onde sai: a `entrada` da masmorra, ou a outra boca (d['boca'], que só a área 13 escreve; terras.boca(E, mid, k) diz a sala dela)"""
+    k = d.get('boca'); f = getattr(da_etapa('terras'), 'boca', None) if k not in (None, 'a') and G.vale(E) else None      # (variedade)
+    return (f(E, d['masmorra'], k) if f else None) or E['lugares'][d['masmorra']].get('entrada')      # (variedade)
+
+
+def nas_arcas(E):      # (variedade)
+    """(variedade) a prata guardada fora das bolsas e dos caixas (a arca da oficina): conta na prata do mundo"""
+    m = da_etapa('oficina_viva') if G.vale(E) else None; f = getattr(m, 'nas_arcas', None); return f(E) or 0 if f else 0      # (variedade)
 
 
 def grava(E):
@@ -133,6 +173,7 @@ def grava(E):
     if os.path.basename(sys.argv[0] or '').startswith(('provas', 'estresse')) and os.path.realpath(p) == os.path.realpath(os.path.join(AQUI, 'mundo')):      # (o Mestre) a trava do save: uma prova que esquecia o rascunho gravava o mundo dela por cima do do jogador
         sys.exit('UMA PROVA NÃO GRAVA NO MUNDO DO JOGADOR: rode-a num rascunho (MOTOR10_MUNDO). Nada foi gravado.')
     os.makedirs(p, exist_ok=True); E.setdefault('mundo', {})
+    if (x := mortes(E)): E['turno'].setdefault('notas', []).extend(x)      # (variedade)
     for k in ARQS:
         if k == 'mundo' and not E['mundo'] and not os.path.exists(os.path.join(p, 'mundo.json')): continue      # o save antigo segue sem o arquivo novo enquanto o mundo estiver vazio
         tmp = os.path.join(p, k + '.json.tmp')
@@ -146,8 +187,9 @@ def grava(E):
 
 def novo(semente=1):
     """um estado vazio (o gerador e as provas partem daqui)"""
-    return dict(relogio=dict(semente=semente, dia=1, bloco=2, eventos=0), lugares={}, gente={}, itens=dict(seq=0, itens={}, oseq=0, obras={}),
+    E = dict(relogio=dict(semente=semente, dia=1, bloco=2, eventos=0), lugares={}, gente={}, itens=dict(seq=0, itens={}, oseq=0, obras={}),      # (variedade)
                 turno=dict(n=1, aberto=dict(dia=1, bloco=2), dados=[], lutas=[], perguntas=[], respondidas=[], notas=[]), mundo={}, _novos=[])
+    da_etapa_registra(E); return E      # (variedade)
 
 
 # ---------- o tempo e o acaso do mundo ----------
@@ -272,8 +314,15 @@ def fora(E, pid):
     if isinstance(s, dict) and s.get('ermo') in E['lugares']: return s['ermo']
     d = descida(E, pid)
     if d: return d['sala']
+    if (x := preso_ou_sumido(E, pid)): return x[1]      # (variedade)
     v = viagem(E, pid)
     return v['estrada'] if v else None
+
+
+def preso_ou_sumido(E, pid):      # (variedade)
+    """(variedade) ('cativo' ou 'some', o lugar) de quem alguém prendeu (marca.cativo) ou de quem saiu do mundo por uns dias (marca.some), se o lugar existe; senão None"""
+    m = E['gente'][pid].get('marca') or {}      # (variedade)
+    return next(((k, m[k]['onde']) for k in ('cativo', 'some') if isinstance(m.get(k), dict) and m[k].get('onde') in E['lugares'] and G.vale(E)), None)      # (variedade)
 
 
 def viajante(E, pid):
@@ -354,14 +403,23 @@ def livre(E, lid):
     return {b: q - j.get(b, 0) for b, q in est.items() if _num(q) and q - j.get(b, 0) > 0}
 
 
-def nome_bem(b):
+def nome_bem(b, p=None):      # (variedade) p: a pessoa que olha; na falta, a do jogador
     """o nome de um bem como vai à mesa: a matéria com a categoria por extenso ("couro Comum", "madeira Rara", e não a chave "couro:0"); os outros bens, como são"""
+    if (x := _nome_proprio(b, p)): return x      # (variedade)
     from itens import FEM
     n, c = M.le_materia(b)
     if c is None or not 0 <= c < len(T.CATS): return b
     if n in M.POCOES: nm = M.POCOES[n]; return f"{nm} {(FEM if nm.split()[0].endswith(('a', 'ção')) else T.CATS)[c]}"      # "poção de cura Comum", "antídoto Raro"
     if n in M.PEDRAS: return f"pedra de {T.nome_feitico(M.PEDRAS[n])} {FEM[c]}"      # (a conferência) "pedra de bola de fogo", e não a chave "bola-de-fogo"
     return f"{n} {(FEM if n.endswith('a') else T.CATS)[c]}"
+
+
+def _nome_proprio(b, p=None):      # (variedade)
+    """(variedade) o nome da matéria de nome próprio para quem olha: materiais.nome_na_tela(b, p) → o texto, ou None (o bem de sempre). p = o registro da pessoa; sem p, o do jogador do
+    mundo aberto (estado.carrega o guarda); sem ninguém, p vai None, e o módulo diz o que se vê"""
+    f = getattr(da_etapa('materiais'), 'nome_na_tela', None); E = _OLHA[0]      # (variedade)
+    if f is None or (E is not None and not G.vale(E)): return None      # (variedade)
+    return f(b, p if p is not None or E is None else E['gente'].get(eu(E)))      # (variedade)
 
 
 def num(n): return f'{n:g}'.replace('.', ',')       # o número à mesa: sem casa decimal à toa, com vírgula (1,5 dia de repouso)
@@ -420,6 +478,7 @@ def presente(E, pid, o_que='agir aqui'):
     f = fora(E, pid)
     if f and viajante(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na viagem (a viagem está aberta): não pode {o_que}. `viagem.py ver` diz o que há à frente" + _livre(E, viajante(E, pid), 'viagem', '; `viagem.py segue` continua o caminho; `viagem.py acampa N` dorme na estrada') + '.')
     if f and quem_desce(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na descida (a descida está aberta): não pode {o_que}. `masmorra.py ver` diz onde o grupo está" + _livre(E, quem_desce(E, pid), 'masmorra', '; `masmorra.py sair` volta para casa') + '.')
+    if f and (x := preso_ou_sumido(E, pid)) and x[1] == f: sys.exit(f"{p['nome']} está {em(E, f)}, {'na mão de quem o prendeu' if x[0] == 'cativo' else 'longe daqui'}: não pode {o_que}.")      # (variedade)
     if f: sys.exit(f"{p['nome']} está fora, {em(E, f)} (a saída está aberta): não pode {o_que}. `caca.py ver` diz o que há à frente" + _livre(E, pid, 'caca', '; `caca.py volta` fecha a saída') + '.')
     em_cena(E, pid)
     return E['gente'][pid]
@@ -461,6 +520,11 @@ def bem_conhecido(b):
     if b in M.BENS: return True
     n, c = M.le_materia(b)
     return c is not None and ((n in M.MATERIAS and c <= M.MATERIA_ATE) or (n in M.POCOES and c <= M.POCAO_ATE) or (n in M.PEDRAS and M.PEDRA_DE[M.PEDRAS[n]] <= c <= M.POCAO_ATE))      # (a bancada inteira) e a pedra de feitiço
+
+
+def bem_do_mundo(E, b):      # (variedade)
+    """(variedade) o bem existe NESTE mundo: o bem_conhecido, menos o que só a etapa da variedade trouxe (a corda), no mundo que ainda não a recebeu"""
+    return bem_conhecido(b) and (b != 'corda' or G.vale(E))      # (variedade)
 
 
 def e_pocao(b): n, c = M.le_materia(b); return n in M.POCOES and c is not None and c <= M.POCAO_ATE       # o bem é uma poção (ou a dose de veneno)?
@@ -652,7 +716,7 @@ def _lugar4b_erro(E, raiz, sub, val):
         d = {sub: val} if sub else val
         if not isinstance(d, dict): return 'o que ficou junto do corpo é {bem: quanto} (a parte do estoque da sala que é de um morto)'
         for k, v in d.items():
-            if k != 'prata' and not bem_conhecido(k): return f'bem desconhecido junto do corpo: "{k}"'
+            if k != 'prata' and not bem_do_mundo(E, k): return f'bem desconhecido junto do corpo: "{k}"'      # (variedade) bem_do_mundo
             if not _num(v) or v < 0 or (k == 'prata' and not _int(v)): return f'"do_morto.{k}" é um número de zero para cima (a prata, inteira)'
         return None
     if raiz == 'dragao':
@@ -834,7 +898,7 @@ def _um(E, ef):
             return
         if raiz == 'carga':
             if not sub or op != 'soma' or not _int(val): return _erro(ef, "a carga muda por ['pessoa', id, 'carga.BEM', 'soma', número inteiro]")
-            if not bem_conhecido(sub): return _erro(ef, f'não se carrega "{sub}" (carregam-se: {", ".join(M.BENS)}; e a matéria com a categoria, de 0 a {M.MATERIA_ATE}: metal:0, couro:1...)')
+            if not bem_do_mundo(E, sub): return _erro(ef, f'não se carrega "{sub}" (carregam-se: {", ".join(x for x in M.BENS if x != "corda" or G.vale(E))}; e a matéria com a categoria, de 0 a {M.MATERIA_ATE}: metal:0, couro:1...)')      # (variedade)
             if val > 0 and p['estado'] == 'morto': return _erro(ef, f'{p["nome"]} morreu: não recebe carga (quem morre não fica com nada)')
             d = p.setdefault('carga', {}); q = d.get(sub, 0) + val
             if q < 0: return _erro(ef, f'{p["nome"]} só carrega {d.get(sub, 0)} de {sub}')
@@ -858,6 +922,7 @@ def _um(E, ef):
             if raiz != 'marca' and sub not in T.FAMILIAS and sub not in M.OFICIOS: return _erro(ef, f'arma ou ofício desconhecido: "{sub}"')
             if raiz != 'marca' and not _num(val): return _erro(ef, f'"{campo}" é um número')
             d = p.setdefault(raiz, {})
+            if raiz == 'marca' and sub.startswith('caderno.'): d = d.setdefault('caderno', {}); sub = sub.partition('.')[2]      # (variedade) a página do caderno mora dentro de marca.caderno: {página: {d, t}}
             if op == 'soma':
                 if not _num(val) or not _num(d.get(sub, 0)): return _erro(ef, f'"{campo}" não é número: não se soma')
                 d[sub] = d.get(sub, 0) + val
@@ -951,8 +1016,8 @@ def _um(E, ef):
             o[ef[2]] = q; return
         if len(ef) == 5 and ef[3] == 'poe' and ef[2] in ('id', 'quem', 'lugar', 'tipo', 'materia', 'nucleo', 'item', 'para'):
             c, x = ef[2], ef[4]
-            certo = (c == 'lugar' and x in E['lugares']) or (c == 'materia' and isinstance(x, dict) and all(bem_conhecido(k) and _num(q) and q >= 0 for k, q in x.items())) \
-                or (c == 'nucleo' and (x is None or E['itens']['itens'].get(x, {}).get('tipo') == 'nucleo')) or (c == 'item' and x in E['itens']['itens']) or (c == 'para' and x in E['gente'])
+            certo = (c == 'lugar' and x in E['lugares']) or (c == 'materia' and isinstance(x, dict) and all(bem_do_mundo(E, k) and _num(q) and q >= 0 for k, q in x.items())) \
+                or (c == 'nucleo' and (x is None or E['itens']['itens'].get(x, {}).get('tipo') == 'nucleo')) or (c == 'item' and x in E['itens']['itens']) or (c == 'para' and x in E['gente'])      # (variedade) bem_do_mundo, na linha de cima
             if not certo: return _erro(ef, f'a obra não aceita "{c}" = {json.dumps(x, ensure_ascii=False)} (o lugar, a matéria, o núcleo, a peça e a pessoa têm de existir; quem a faz e o tipo dela não mudam)')
             o[c] = copy.deepcopy(x); return
         if len(ef) == 5 and ef[3] == 'soma' and _num(ef[4]) and _num(o.get(ef[2], 0)): o[ef[2]] = o.get(ef[2], 0) + ef[4]; return
@@ -1099,6 +1164,10 @@ def _um(E, ef):
         if campo == 'dur' and op == 'soma' and _num(val):
             if it['tipo'] in ('nucleo', 'elixir', 'escrito', 'chave'): return _erro(ef, f'{it["tipo"]} não gasta nem se conserta')
             it['dur'][0] = max(0, min(it['dur'][1], it['dur'][0] + int(val))); return
+        if campo == 'dur_max' and op == 'soma' and G.vale(E):      # (variedade)
+            if it['tipo'] in ('nucleo', 'elixir', 'escrito', 'chave'): return _erro(ef, f'{it["tipo"]} não gasta: não tem o que baixar')      # (variedade)
+            if not _int(val) or val >= 0: return _erro(ef, 'o que a peça aguenta só baixa: um número inteiro, menor que zero')      # (variedade)
+            it['dur'][1] = max(1, it['dur'][1] + val); it['dur'][0] = min(it['dur'][0], it['dur'][1]); return      # (variedade)
         return _erro(ef, 'no item muda-se: dono, uso, onde, solto, sob_medida, nome, maldita, benta, veneno, talhe, tecnica, legado (poe) · unica.CHAVE (poe) · dur (soma) · historia, efeito (junta, gasta, tira) · efeitos_livres, cheios_livres (poe, soma) · encanto (grava, gasta, apaga)')
     if v == 'mundo': return _mundo(E, ef)
     return _erro(ef, f'verbo desconhecido: "{v}" (os que existem: relogio, pessoa, ferida, estoque, lugar, item, obra, maldicao, mundo)')
@@ -1193,7 +1262,7 @@ def _mundo_forma(E, sec, rid, r):
         if sec == 'cronica': return None if isinstance(r, dict) and _int(r.get('ano')) and isinstance(r.get('texto'), str) and r['texto'] else 'a crônica junta {ano, texto, onde, tags}'
         return None if isinstance(r, dict) and _int(r.get('dia')) and isinstance(r.get('texto'), str) and r['texto'] else 'a janela junta {dia, texto}'
     if not isinstance(r, dict): return f'o registro de "{sec}" é um dicionário'
-    if sec in ('casas', 'reinos', 'guildas') and not (isinstance(r.get('nome'), str) and r['nome']): return f'o registro de "{sec}" pede um nome'
+    if sec in ('casas', 'reinos', 'guildas', 'fora') and not (isinstance(r.get('nome'), str) and r['nome']): return f'o registro de "{sec}" pede um nome'      # (variedade)
     if sec == 'casas' and r.get('tipo', 'comum') not in ('nobre', 'comum'): return 'a casa é nobre ou comum'
     if sec == 'guildas' and r.get('sede') not in Ls: return 'a guilda tem sede num lugar que existe'
     if sec == 'frentes':
@@ -1385,7 +1454,7 @@ def _th():
 def _hab_kind(org): return str(org or '').split(':')[0]
 
 
-def _hab_reg_erro(p, k, r):
+def _hab_reg_erro(p, k, r, E=None):      # (variedade)
     """o que um registro de habilidade aceita (None: aceita). Serve ao gravador e aos invariantes."""
     H = _th()
     if k not in H.HABILIDADES: return f'habilidade desconhecida: "{k}"'
@@ -1394,7 +1463,7 @@ def _hab_reg_erro(p, k, r):
     g = r.get('grau', 0); kind = _hab_kind(r.get('origem'))
     if not _int(g) or not 0 <= g <= H.GM: return f'{k}: o grau vai de 0 (Iniciante) a {H.GM} (Grão-Mestre)'
     if not _num(r.get('marcas', 0)) or r.get('marcas', 0) < 0: return f'{k}: as marcas nunca ficam abaixo de zero'
-    if kind not in H.ORIGEM_TETO: return f'{k}: a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{r.get("origem")}")'
+    if kind not in H.ORIGEM_TETO or kind == 'criada' and E is not None and not G.vale(E): return f'{k}: a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{r.get("origem")}")'      # (variedade) `criada`: só no mundo que já recebeu a etapa
     if H.apelao(k) and (kind not in H.APELAO_SO_DE or (kind == 'classe' and not _classe_lendaria(r.get('origem')))): return f'{k}: o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção'
     if g > H.ORIGEM_TETO[kind]: return f'{k}: a origem ({H.ORIGEM_DIZ[kind]}) para no {H.GRAUS[H.ORIGEM_TETO[kind]]}'
     if kind == 'classe' and g > _teto_classe(p, k, r.get('origem')): return f'{k}: a classe ({_tcl().raridade(str(r.get("origem")).split(":", 1)[-1]) or "?"}) para no {H.GRAUS[_teto_classe(p, k, r.get("origem"))]}'
@@ -1444,7 +1513,7 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         k = val.get('chave'); org = val.get('origem'); kind = _hab_kind(org); g = val.get('grau', 0)
         if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}" (o catálogo: tabelas_habilidades.HABILIDADES)')
         if H.HABILIDADES[k].get('gesto'): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} é o gesto de quem tem a arma na mão: ninguém o aprende, e ele não ocupa vaga')      # (a equipe, novas)
-        if kind not in H.ORIGEM_TETO: return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')
+        if kind not in H.ORIGEM_TETO or kind == 'criada' and not G.vale(E): return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')      # (variedade) `criada`: só no mundo que já recebeu a etapa
         if kind not in H.letras_origem(k) + ('classe', 'copia', 'arvore') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
         if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')
         if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
@@ -1468,14 +1537,14 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
             if H.ORIGEM_TETO[kind] > H.ORIGEM_TETO.get(velha, 0): hb[k]['origem'] = org; return      # a mesma habilidade por origem maior: o teto sobe e as marcas ficam (6.5)
             return _erro(ef, f'{p["nome"]} já tem {H.HABILIDADES[k]["nome"]}')
         import arvore as _arv
-        if kind != 'classe' and sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) >= _arv.vagas(p):
+        if kind != 'classe' and _arv.habs_ocupam(p) >= _arv.vagas(p):      # (variedade) a conta é a da árvore, uma só
             return _erro(ef, f'{p["nome"]} já guarda {_arv.vagas(p)} habilidades (as vagas: 4, +1 a cada 10 níveis): a nova pede esquecer uma')
         if not _int(g) or not 0 <= g <= H.GM: return _erro(ef, 'o grau vai de 0 a 5')
         fs = val.get('feitos') or []
         if not isinstance(fs, list) or not all(isinstance(x, dict) and _int(x.get('dia')) and isinstance(x.get('como'), str) for x in fs): return _erro(ef, 'os feitos ao nascer são uma lista de {dia, como}')
         reg = dict(grau=g, marcas=H.MARCAS[g], origem=org, desde=dia, dia_grau=None, feitos=[dict(x) for x in fs])
         if kind == 'classe': reg['classe'] = True
-        e = _hab_reg_erro(p, k, reg)
+        e = _hab_reg_erro(p, k, reg, E)      # (variedade)
         if e: return _erro(ef, e)
         hb[k] = reg; return
     if campo == 'talho':
@@ -2228,7 +2297,7 @@ def _encanto(E, it, op, val, ef):
 
 # O ENSAIO COPIA SÓ O QUE O EVENTO MEXE (etapa final: o mundo grande). Cada efeito diz o que pode tocar; o registro que nenhum efeito toca segue sendo o mesmo objeto,
 # só lido (ninguém o muda em lugar: quem muda, muda a cópia). O efeito que pode mexer em mais coisas (a morte, a maldição, o encanto...) copia tudo, como antes.
-_ITEM_LEVE = ('dono', 'uso', 'onde', 'solto', 'dur', 'historia', 'nome', 'sob_medida', 'talhe', 'maldita', 'benta', 'veneno', 'efeito', 'efeitos_livres', 'cheios_livres', 'teto_efeitos')
+_ITEM_LEVE = ('dono', 'uso', 'onde', 'solto', 'dur', 'dur_max', 'historia', 'nome', 'sob_medida', 'talhe', 'maldita', 'benta', 'veneno', 'efeito', 'efeitos_livres', 'cheios_livres', 'teto_efeitos')      # (variedade) dur_max
 
 
 def _toca(ef):
@@ -2375,7 +2444,18 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
     ev = dict(id=E['relogio']['eventos'] + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], tipo=tipo, onde=onde, quem=list(quem), efeitos=[list(x) for x in efeitos], texto=texto)
     for k in ARQS: E[k] = ensaio[k]
     E['relogio']['eventos'] = ev['id']; E['_novos'].append(ev)
+    if any(isinstance(x, (list, tuple)) and list(x[:3]) == ['mundo', 'oculto', G.MARCO] for x in efeitos): da_etapa_registra(E)      # (variedade) a etapa acaba de entrar: vale já
+    if tipo != 'gera' and G.ha('morte') and G.vale(E): E.setdefault('_mortes', []).extend(x[1] for x in efeitos if isinstance(x, (list, tuple)) and len(x) == 5 and x[0] == 'pessoa' and list(x[2:]) == ['estado', 'poe', 'morto'])      # (variedade) quem morreu espera o fim do ato: estado.mortes
     return ev
+
+
+def mortes(E):      # (variedade)
+    """(variedade) as linhas do ponto `morte` para quem morreu e ainda não foi contado. Chama-se onde o ato já acabou (a luta fechada, o dia virado, a gravação), nunca no meio de um evento;
+    com uma luta aberta, a fila espera no caderno do turno"""
+    fila = (E['turno'].pop('mortes', None) or []) + (E.pop('_mortes', None) or [])
+    if not fila: return []
+    if luta_aberta(E): E['turno']['mortes'] = fila; return []
+    return [x for pid in dict.fromkeys(fila) for x in G.junta('morte', E, pid)] + mortes(E)
 
 
 # ---------- ler o estado (ninguém guarda cópia: tudo sai daqui) ----------
@@ -2530,6 +2610,9 @@ def lutador(E, pid, visivel=False, **mais):
     tt = __import__('nome_lamina').na_luta(E, pid)           # (a equipe, nome) o título que vale: a coragem, ou o dano contra o que ele mata
     if tt: d['titulo'] = tt
     d.update(mais)
+    ja = set(d); G.avisa('ficha.gente', E, p, d); novos = [k for k in d if k not in ja]      # (variedade)
+    if (G.ha('ficha.peca') or G.ha('passiva')) and G.vale(E): d['var'] = True      # (variedade) pessoas.ficha: a peça só de essência também é fonte, e a passiva de quem não tem classe também conta
+    if novos: d['da_var'] = novos                           # (variedade) os campos novos, que a pessoas.ficha copia para a ficha com o mesmo nome
     return d
 
 
@@ -2570,7 +2653,7 @@ def valida(E):
             if not 0 <= p['corpo'][m] <= M.MED_MAX: P.append(f'{n} tem {m} fora da faixa: {p["corpo"][m]}')
         for b, q in (p.get('carga') or {}).items():
             if not _int(q) or q < 0: P.append(f'{n} carrega quantidade errada de {b}: {q}')
-            if not bem_conhecido(b): P.append(f'{n} carrega o que não existe: "{b}"')
+            if not bem_do_mundo(E, b): P.append(f'{n} carrega o que não existe: "{b}"')      # (variedade) bem_do_mundo
         if p.get('grau_oficio', 'diarista') not in M.SALARIO: P.append(f'{n} tem grau de ofício desconhecido: {p.get("grau_oficio")}')
         for k, v in (p.get('maestria') or {}).items():
             if v not in T.MAESTRIAS: P.append(f'{n} tem maestria fora da tabela em {k}: {v}')
@@ -2594,9 +2677,9 @@ def valida(E):
             if not isinstance(hb, dict): P.append(f'{n} tem as habilidades tortas (não é um dicionário)')
             else:
                 for k, r in hb.items():
-                    e = _hab_reg_erro(p, k, r)
+                    e = _hab_reg_erro(p, k, r, E)      # (variedade)
                     if e: P.append(f'{n}: {e}')
-                if sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) > max(_th().VAGAS, __import__('arvore').vagas(p)): P.append(f'{n} guarda mais habilidades que as vagas')
+                if __import__('arvore').habs_ocupam(p) > max(_th().VAGAS, __import__('arvore').vagas(p)): P.append(f'{n} guarda mais habilidades que as vagas')      # (variedade)
         P.extend(f'{n}: {e}' for e in __import__('evolui').erros(p))      # (a equipe, evolui) as tranças
         if any(not _int(v) or v > _th().COPIA['tentativas'] for v in (p.get('copias') or {}).values()): P.append(f'{n} tem tentativas de cópia fora da conta (até {_th().COPIA["tentativas"]})')
         for k in NASCE_DONS:                                # (a parte 2, fase 3) a experiência, os pontos, o dom raro, os dons de feito, a jura, as alcunhas, os vícios
@@ -2827,6 +2910,8 @@ def _valida_regiao(E, P):
         e = _mundo_forma(E, 'missoes', mid, m)
         if e: P.append(f'a missão {mid}: {e}')
         elif m.get('quem') is not None and m['quem'] not in G: P.append(f'a missão {mid} foi tomada por quem não existe: {m["quem"]}')
+    for rid, r in (W.get('fora') or {}).items():            # (variedade) as terras de fora
+        if (e := _mundo_forma(E, 'fora', rid, r)): P.append(f'a terra de fora {rid}: {e}')      # (variedade)
     abertos = 0
     for xid, x in (W.get('caixa') or {}).items():
         e = _mundo_forma(E, 'caixa', xid, x)

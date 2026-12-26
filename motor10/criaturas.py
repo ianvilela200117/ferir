@@ -412,6 +412,8 @@ def depois_da_luta(E, lid, S, campo, quem):
     lider = e['postos'][e['lider']]['nome'] if e.get('lider') else None
     if lider and (lider in caiu or f"{e['artigo']} {lider}" in caiu): novo.update(lider=False, sem_lider=0); L.append(f"O {lider.removeprefix('o ')} caiu: o bando fica sem quem mande por uns dias.")
     if cv.get('chefe') and TC.CHEFES[cv['chefe']]['nome'] in caiu: novo['chefe'] = None; novo['cheio'] = 0; L.append(f"{TC.CHEFES[cv['chefe']]['nome'].capitalize()} caiu: a toca perde o chefe.")
+    fc = next((f for f in S['L'] if cv.get('chefe') and f['lado'] == 'B' and f['nome'] == TC.CHEFES[cv['chefe']]['nome'] and (f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))), None)      # (variedade)
+    if fc: import bichos; mais = bichos.despojo_mais(E, [dict(especie=cv['chefe'], cat=fc.get('cat_corpo'), nome=fc['nome'])], quem if campo else [], lid, 'toca'); ef += mais; L += bichos.despojo_diz(E, mais)      # (variedade)
     if campo and quem:
         est = {b: q for b, q in (E['lugares'][lid].get('estoque') or {}).items() if isinstance(q, (int, float)) and q >= 1 and (b == 'prata' or b == 'comida')}
         for b, q in est.items():

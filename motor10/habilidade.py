@@ -41,6 +41,7 @@ import tabelas_habilidades as H
 import tabelas_mundo as M
 import tabelas_efeitos as TE
 import tabelas_talento as TT
+import ganchos as G      # (variedade)
 import luta as L
 import novas                                                # (a equipe, novas) as técnicas novas, os gestos da arma e a Hora Certa
 
@@ -601,7 +602,7 @@ def faz(S, f, ac):
         if not n(f, 'ferro_brasa', 'sem_acao'): o['atordoado'] = max(o['atordoado'], 1)
         L.diz(S, f"  {f['nome']} passa o FERRO EM BRASA {'em si' if o is f else 'em ' + o['nome']}: estanca todo o sangue ({q} por rodada)" + ('' if n(f, 'ferro_brasa', 'sem_acao') else '; dói: perde 1 ação'))
     elif k == 'sopro_volta' and alvo and alvo['estado'] == 'caido':
-        teto = max(0, int(alvo['pvmax'] * T.CURA_TETO) - alvo.get('curado', 0)); gpv = max(1, min(teto, int(alvo['pvmax'] * n(f, 'sopro_volta', 'pv'))))
+        teto = max(0, int(alvo['pvmax'] * T.CURA_TETO) - alvo.get('curado', 0)); gpv = max(1, min(teto, int(alvo['pvmax'] * n(f, 'sopro_volta', 'pv')))); gpv = max(1, L._cura(S, alvo, gpv, f, 'mão', 'sopro_volta', teto))      # (variedade)
         alvo['estado'] = 'pe'; alvo['pv'] = gpv; alvo['curado'] = alvo.get('curado', 0) + gpv; alvo['morte'] = [0, 0]; f['hab_dia'].append('sopro_volta'); f['cansa_mais'] += 2
         L.diz(S, f"  {f['nome']} dá o SOPRO DE VOLTA: {alvo['nome']} se levanta ({gpv}/{alvo['pvmax']})"); _conta(S, 'sopro')
 
@@ -634,7 +635,7 @@ def ata(S, f, nome_alvo=None):
     gr = g(f, 'estanca'); pil = _pilha_estanca(S, f, gr)
     cortados = _corta(o, H.num('estanca', 'filetes', gr))
     teto = max(0, int(o['pvmax'] * T.CURA_TETO) - o.get('curado', 0))
-    gpv = min(o['pvmax'] - o['pv'], teto, max(1, int(o['pvmax'] * (H.num('estanca', 'cura', gr) + H.ESTANCA_CURA[1] * pil[0]))))
+    gpv = min(o['pvmax'] - o['pv'], teto, max(1, int(o['pvmax'] * (H.num('estanca', 'cura', gr) + H.ESTANCA_CURA[1] * pil[0])))); gpv = L._cura(S, o, gpv, f, 'mão', 'estanca', teto)      # (variedade)
     if gpv > 0: o['pv'] += gpv; o['curado'] = o.get('curado', 0) + gpv; S['dano_r'] -= gpv / o['pvmax']
     _usa(f, 'estanca'); _conta(S, 'estanca')
     L.diz(S, f"  {f['nome']} {'se ata' if o is f else 'ata ' + o['nome']} com a Mão que Estanca: {_cortou(cortados)}" + (f", cura {gpv} ({o['pv']}/{o['pvmax']})" if gpv > 0 else '') + (': a cura do dia já chegou ao teto' if gpv >= teto and o['pv'] < o['pvmax'] else '') + (f" ({pil[0]} ataduras seguidas)" if pil[0] > 1 else ''))      # (a equipe, o jogador de ofício) dizia "corta 1 filete(s) (pilha 1)", e calava por que não curou
@@ -669,7 +670,7 @@ def _ata_caido(S, f, o):
     teto = max(0, int(o['pvmax'] * T.CURA_TETO) - o.get('curado', 0)); gpv = min(teto, max(1, int(o['pvmax'] * H.ESTANCA_LEVANTA)))
     _usa(f, 'estanca'); _conta(S, 'estanca')
     if H.num('estanca', 'levanta', gr) and not f.get('levantou') and gpv > 0:
-        o['estado'] = 'pe'; o['pv'] = gpv; o['curado'] = o.get('curado', 0) + gpv; o['morte'] = [0, 0]; f['levantou'] = True; S['dano_r'] -= gpv / o['pvmax']; _conta(S, 'estanca_levanta')
+        gpv = max(1, L._cura(S, o, gpv, f, 'mão', 'estanca', teto)); o['estado'] = 'pe'; o['pv'] = gpv; o['curado'] = o.get('curado', 0) + gpv; o['morte'] = [0, 0]; f['levantou'] = True; S['dano_r'] -= gpv / o['pvmax']; _conta(S, 'estanca_levanta')      # (variedade)
         L.diz(S, f"  {f['nome']} ata {o['nome']} com a Mão que Estanca: {_cortou(cortados)}, e {o['nome']} SE LEVANTA ({gpv}/{o['pvmax']}; uma vez por luta)"); return
     o['morte'] = [max(3, o['morte'][0]), o['morte'][1]]; _conta(S, 'estanca_firma')
     L.diz(S, f"  {f['nome']} ata {o['nome']}, caído, com a Mão que Estanca: {_cortou(cortados)}; {o['nome']} fica firme (não rola mais a morte)")
@@ -899,7 +900,7 @@ def arte_faz(S, f, k, alvo=None, casa=None):
     f['golpeou_t'] = True
     if h['g'].get('anda'):
         q = _arte_recuo(S, f, k)
-        if q: f['x'] -= L.frente(f) * q; L.diz(S, f"  {f['nome']} recua {q} casa{'s' if q > 1 else ''} e atira ({nome(k)}, {paga})")
+        if q: f['x'] -= L.frente(f) * q; L.diz(S, f"  {f['nome']} recua {q} casa{'s' if q > 1 else ''} e atira ({nome(k)}, {paga})"); L._pisou(S, f, f['x'] + L.frente(f) * q, f['nome'])      # (variedade)
     es = _arte_alvos(S, f, k, w, alvo, casa); nomes_ = ', '.join(e['nome'] for e in es)
     if not es: L.diz(S, f"  {f['nome']} faz {nome(k)} ({paga}), mas não há em quem"); return
     if h.get('uma_vez'): novas.pega(k, es)                  # (a equipe, novas) cada inimigo só cai nela uma vez por luta
@@ -917,7 +918,7 @@ def arte_faz(S, f, k, alvo=None, casa=None):
         if h['alvo'] == 'um' and _an(k, 'golpes', gr, 1) > 1: novas.de_novo(S, f, k, gr, w, alvo)      # (a equipe, novas) a pequena de dois golpes (as Duas Setas)
         if w['distancia'] and not novas.mao_livre(k): f['recarga'] = w['recarga']
         if h['g'].get('recua') and f['estado'] == 'pe' and not L._nao_anda(S, f):
-            q = _desliza(S, f, -L.frente(f), _an(k, 'recua', gr))
+            q = _desliza(S, f, -L.frente(f), _an(k, 'recua', gr), f['nome'])      # (variedade)
             if q: L.diz(S, f"    {f['nome']} recua {q} casa{'s' if q > 1 else ''} sem dar abertura")
         return
     L.diz(S, f"  {f['nome']} solta {nome(k)[:2].upper()}{nome(k)[2:].upper()} ({paga}): {f'casa {es[0]['x']} (' + nomes_ + ')' if h['alvo'] == 'casa' else nomes_}")
@@ -955,7 +956,7 @@ def _arte_lance(S, a, e, w, k, gr):
     dano = 0
     if 'dado' in gd:
         dano = magia._dano(S, a, e, _an(k, 'dado', gr), w['cat'], w['mult'] / T.MULT[w['cat']], w['fmult'], j['crit'])
-        magia.fere(S, a, e, dano, j['crit'], k, w['cat'])
+        magia.fere(S, a, e, dano, j['crit'], k, w['cat']); dano -= magia.fere.corte if S.get('var') else 0      # (variedade)
     if ct == 'firmeza' and 'dado' not in gd or 'derruba' in gd: e['calejo'] = e.get('calejo', 0) + 1      # o controle que pegou calejou a Firmeza dele, como o do feitiço
     if e['estado'] == 'pe': _arte_efeitos(S, a, e, w, dict(k=k, gr=gr), dano, dict(cat=w['cat']), True)
     return True
@@ -982,11 +983,13 @@ def _arte_efeitos(S, a, e, w, x, dano, pc, vestida):
     if dano > 0 and _an(k, 'puxa', gr) and L.dist(a, e) >= 2:
         q = _desliza(S, e, 1 if a['x'] > e['x'] else -1, min(_an(k, 'puxa', gr), L.dist(a, e) - 1)) if _move(S, a, e) else 0
         L.diz(S, f"    {nome(k)} puxa {e['nome']} {q} casa{'s' if q > 1 else ''}" if q else f"    {e['nome']} não sai do lugar")
+        if S.get('var'): _bateu(S, a, e, 1 if a['x'] > e['x'] else -1, min(_an(k, 'puxa', gr), q + L.dist(a, e) - 1), q)      # (variedade)
     if dano > 0 and _an(k, 'pernas', gr): L._carga(S, e, w, 'pernas', _an(k, 'pernas', gr), pc, vestida, None)
     v = _an(k, 'afasta', gr)
     if v and dano > 0:
-        q = _desliza(S, e, (1 if e['x'] > a['x'] else -1 if e['x'] < a['x'] else L.frente(a)), v) if _move(S, a, e) else 0
+        dx_ = 1 if e['x'] > a['x'] else -1 if e['x'] < a['x'] else L.frente(a); q = _desliza(S, e, dx_, v) if _move(S, a, e) else 0      # (variedade)
         L.diz(S, f"    {e['nome']} é jogado {q} casa{'s' if q > 1 else ''} para trás" if q else f"    {e['nome']} não sai do lugar")
+        if S.get('var'): _bateu(S, a, e, dx_, v, q)      # (variedade)
     if _an(k, 'derruba', gr) and not e['chao']:
         if L._derruba(S, a, e): e['chao'] = True; e['calejo_f']['pernas'] += 1; L.diz(S, f"    {e['nome']} vai ao chão"); L._para(S, e, f"{e['nome']} foi ao chão", so_controlado=True); magia.apanhou(S, e, 0, False)
         else: L.diz(S, f"    {e['nome']} não cai")
@@ -1003,11 +1006,21 @@ def _arte_efeitos(S, a, e, w, x, dano, pc, vestida):
 def _move(S, a, e): return L._derruba(S, a, e) and not L._agarrado(S, e)      # puxar e empurrar: a lei de derrubar (não quem é maior, nem o firme, nem o imaterial), e nunca quem o bicho segura
 
 
-def _desliza(S, f, dx, casas):
+def _desliza(S, f, dx, casas, anda=''):      # (variedade)
     """f é levado (ou se leva) até `casas` casas para o lado dx, sem golpe livre nem gastar ação; para onde não há lugar. Devolve quantas"""
-    q = 0
-    while q < casas and L._livre(S, f, f['x'] + dx, False) == 'sim': f['x'] += dx; q += 1
-    return q
+    q = 0; pr = False      # (variedade)
+    while q < casas and L._livre(S, f, f['x'] + dx, False) == 'sim':      # (variedade)
+        f['x'] += dx; q += 1      # (variedade)
+        if S.get('var') and (L._pisou(S, f, f['x'] - dx, anda) or f['estado'] != 'pe'): pr = True; break      # (variedade) o chão o segurou
+    _desliza.parou = pr; return q      # (variedade)
+
+
+_desliza.parou = False      # (variedade) o último empurrão foi parado pelo chão (luta.pisou), e não por uma parede
+
+
+def _bateu(S, a, e, dx, pediu, foi):      # (variedade)
+    """(variedade; só com S['var']) `a` quis levar e por `pediu` casas para o lado dx e ele andou `foi`: se podia ser levado e é a casa seguinte que não o deixa entrar (parede, gente), ele bateu nela"""
+    if foi < pediu and not _desliza.parou and e['estado'] == 'pe' and _move(S, a, e) and L._livre(S, e, e['x'] + dx, False) != 'sim': G.avisa('luta.bateu', S, a, e, pediu - foi, dx)      # (variedade)
 
 
 def na_ponta(S, f, vinha_de):
@@ -1052,7 +1065,7 @@ def _robo_quer(S, f, k, inim, pagou):
     """o robô quer soltar k agora? (alvo, casa), ou None"""
     if k == 'romper_linha': return __import__('catalogo').romper_robo(S, f, inim, pagou)      # (a equipe, catálogo) 
     h = H.ARTES[k]; gd = h['g']; w = _arte_arma(S, f, k); alc = _arte_alc(k, w); fo, mn = _arte_custo(S, f, k, w); dois = 2 if h['alvo'] == 'casa' or h['porte'] == 'pequena' else min(2, len(inim))      # (num só, a chuva rende menos que duas setas, e a de área pequena menos que o golpe: a parte 7 mediu −14 no duelo)
-    if h.get('gesto'): return None                          # (a equipe, novas) o gesto é de quem o jogador comanda
+    if h.get('gesto') and novas._gesto_do_mundo(f) != k: return None      # (a equipe, novas) o gesto é de quem o jogador comanda (variedade) ou o que a índole deu a este
     if h['porte'] == 'pequena' and f['fol'] - (0 if pagou else L._peso(S, f)) - fo < H.ARTE_ROBO_FOLEGO: return None
     if mn and f['mana'] - mn < H.ARTE_GRANDE_RESERVA: return None
     if novas.minha(k):                                       # (a equipe, novas) a regra curta das novas; None: decide a das outras Artes, embaixo

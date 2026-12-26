@@ -106,6 +106,7 @@ def quadro(S):
 # ==================== COMO NASCE (o fim da luta) ====================
 def _serve(f, fora=(), estados=('fugiu', 'saiu')):
     """quem pode ganhar nome: gente sem nome no mundo, ou goblin, que fugiu, saiu ou foi solto (o chefe, não)"""
+    if f.get('quite'): return False      # (variedade) quem saiu por acordo (a área 11) não fica devendo
     n = f['nome']; return not f.get('id') and not f.get('bicho') and f['estado'] in estados and f.get('povo') in (None, 'goblin') and n not in fora and 'morto' not in n and not n.startswith('a imagem')
 
 

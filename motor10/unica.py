@@ -18,6 +18,7 @@ QUEM FAZ (os três domínios) registra a função: `@unica.faz('convite')` (a pr
 import copy, math, re, sys
 import tabelas_unicas as U
 import tabelas_classes as TC
+import ganchos as G      # (variedade)
 
 GRAUS = U.GRAUS
 DOMINIOS = ('unica_luta', 'unica_oficio', 'unica_gente')      # os módulos que fazem: carregados na primeira pergunta
@@ -101,7 +102,7 @@ def tem(p, chave, E=None):
 # ferramenta já existente do lugar: quem chama soma isto DENTRO do teto dele
 GANCHOS = {
     'prumo': ('soma', 2), 'conserto': ('maior', 8), 'coleta': ('soma', 3), 'rastro': ('soma', 5), 'surpresa': ('maior', 1), 'escuro_estrada': ('maior', 1),
-    'pedagio': ('maior', 0.5), 'fala': ('soma', 4), 'venda': ('maior', 0.15), 'compra': ('maior', 0.15), 'escondido': ('soma', 6), 'achar': ('soma', 6), 'notar': ('soma', 6), 'repouso': ('soma', 2), 'ferida_leve': ('menor', None),
+    'pedagio': ('maior', 0.5), 'fala': ('soma', 4), 'venda': ('maior', 0.15), 'compra': ('maior', 0.15), 'escondido': ('soma', 6), 'fuga': ('soma', 6), 'achar': ('soma', 6), 'notar': ('soma', 6), 'repouso': ('soma', 2), 'ferida_leve': ('menor', None),      # (variedade) fuga: fugir do bicho e na estrada; nenhuma única a tem hoje, só o ponto `passiva`
     'filete': ('soma', 2), 'doses': ('soma', 1), 'doses_dia': ('maior', 1), 'mana_menos': ('soma', 2), 'divida_espera': ('maior', 2), 'recuo': ('soma', 1), 'recarga': ('maior', 2), 'fresta': ('maior', None), 'soltura': ('maior', 1), 'materia_volta': ('maior', 0.75),
     'le': ('maior', None), 'preco_vizinho': ('maior', None), 'encontro': ('maior', 1), 'estudo': ('maior', 1),
 }
@@ -109,10 +110,12 @@ GANCHOS = {
 
 def mod(E, p, gancho, **ctx):
     """a soma das passivas de classe que valem no gancho (dentro do teto dele); 0 para quem não tem classe, sem custo"""
-    if not p or not (p.get('classe') or p.get('classe2')): return 0
-    _dominios(); fs = PASSIVAS.get(gancho)
-    if not fs: return 0
-    vs = [v for o, g, n, _ in de(p, E) if o['chave'] in fs for v in (fs[o['chave']](E, p, n, **ctx),) if v]
+    if not p: return 0      # (variedade)
+    x = G.soma('passiva', E, p, gancho, ctx); vs = [x] if x else []      # (variedade) as passivas de fora da classe: uma voz a mais, no mesmo teto
+    if not vs and not (p.get('classe') or p.get('classe2')): return 0      # (variedade)
+    _dominios(); fs = PASSIVAS.get(gancho) or {}      # (variedade)
+    if not fs and not vs: return 0      # (variedade)
+    vs += [v for o, g, n, _ in de(p, E) if o['chave'] in fs for v in (fs[o['chave']](E, p, n, **ctx),) if v]      # (variedade)
     if not vs: return 0
     como, teto = GANCHOS.get(gancho, ('soma', None)); v = sum(vs) if como == 'soma' else max(vs) if como == 'maior' else min(vs)
     return min(v, teto) if teto is not None else v

@@ -31,6 +31,7 @@ import tabelas_mundo as M
 import tabelas_oficio as O
 import tabelas_magia_mundo as W
 import estado, ato, teste, talento, oficio
+import ganchos as G      # (variedade)
 from itens import rotulo
 
 FEM = oficio.FEM
@@ -86,6 +87,7 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     nid = oficio._nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) else None
     nome = f"a gravação de {_nf(f)} em {it['nome']}"
     reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome, **(dict(un=A['un']) if A else {}), **({'decalque': dq['soma']} if dq else {}))
+    if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade) antes de a essência sair da carga
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + (A['ef'] if A else []) + [['obra', 'abre', reg]] + unica_gente.leva()
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
@@ -121,6 +123,7 @@ def runa(E, pid, iid, chave, blocos=None, so_conta=False):
     if falta: sys.exit(f"falta essência para a runa: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in falta.items())}")
     nome = f"a runa de ofício ({chave}) em {it['nome']}"
     reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=pid, runa=chave, cat=cat, blocos=0, pede=W.blocos_gravar(cat), materia=mat, nucleo=None, nome=nome)
+    if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade)
     estado.aplica(E, 'encantar', [['pessoa', pid, 'carga.' + kk, 'soma', -n] for kk, n in mat.items()] + [['obra', 'abre', reg]], onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
     R = oficio.continua(E, pid, oid, blocos)

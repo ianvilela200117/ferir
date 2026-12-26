@@ -35,6 +35,7 @@ import tabelas_mundo as M
 import tabelas_oficio as O
 import tabelas_magia_mundo as W
 import estado, ato, teste, talento, oficio
+import ganchos as G      # (variedade)
 from itens import item, cat_i
 
 FEM = oficio.FEM
@@ -87,6 +88,7 @@ def pede(E, pid, pocao, cat, un=None):
         L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(k, pouco='por pouco, coalha e se perde' if pocao in W._TB.SO_DO_EPICO and c - 1 <= M.POCAO_ATE else 'sai uma abaixo' if c else 'sai aguada', banca='botica'))      # (a bancada inteira) o elixir de sangue não existe abaixo do Épico
         if bancada.diz_fogos(k, O.blocos(c)): L.append(bancada.diz_fogos(k, O.blocos(c)))
     if c <= M.POCAO_ATE: L += oficio.a_prata_leva(E, pid, mat, 'remédio' if pocao == 'remédio' else f'{pocao}:{c}', 1 if pocao == 'remédio' else q)      # (o jogador de ofício)
+    if G.ha('obra.mostra') or G.ha('obra.recusa'): od = dict(quem=pid, lugar=p['lugar'], tipo='leva', oficio='alquimia', pocao=pocao, cat=c, blocos=0, pede=O.blocos(c), materia=mat, nucleo=None, nome=f'a leva de {nome_pocao(pocao, c)}', previa=True); L += oficio._nao_abre(E, pid, od) + G.junta('obra.mostra', E, pid, od)      # (variedade)
     return '\n'.join(L)
 
 
@@ -101,6 +103,7 @@ def fazer(E, pid, pocao, cat, blocos=None, nucleo=None, un=None, fogo=None):
     if nucleo and not nid: sys.exit(f'uma leva {FEM[c]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     nome = f"a leva de {nome_pocao(pocao, c)}"
     reg = dict(quem=pid, lugar=lid, tipo='leva', oficio='alquimia', pocao=pocao, cat=c, blocos=0, pede=__import__('bancada').blocos_fogo(O.blocos(c), fogo), materia=mat, nucleo=nid, nome=nome, **({'fogo': fogo} if fogo else {}), **(dict(un=A['un']) if A else {}))
+    if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade) antes de a matéria sair da carga
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + (A['ef'] if A else []) + [['obra', 'abre', reg]]
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou n{nome[1:]}"])
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}; entram {_mat(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else ''))

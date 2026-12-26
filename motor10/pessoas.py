@@ -27,6 +27,7 @@ O REQUISITO é por ATRIBUTO, nunca por nível: a peça pede Força (ou Agilidade
 Uso (para olhar): python3 pessoas.py padrao NIVEL [molde=guerreiro|arqueiro|comum] [arma=FAMILIA:CAT] [armadura=MATERIAL:CAT] [escudo=CAT]
 """
 import sys
+import ganchos as G      # (variedade)
 import tabelas as T
 import tabelas_talento as TT
 import tabelas_magia as TM
@@ -135,6 +136,7 @@ def _arma(it, p, dorme, apelao=True):
     if it.get('unicas') or isinstance(it.get('veneno'), dict) and it['veneno'].get('dono'): import unica_oficio; unica_oficio.na_arma(it, w)      # (a etapa 310, a parte 10) a marca que uma única deixou na arma
     if it.get('encantos') or it.get('benta'): w['magica'] = True                                           # encantada ou benta: conta inteira contra o imaterial
     w['mao'] = _maestria(p, it['familia'])                  # (a equipe, novas) a mão dele NESTA arma: é ela que diz a casa do gesto
+    G.avisa('ficha.peca', it, w)      # (variedade)
     return w
 
 
@@ -143,9 +145,10 @@ def _cajado(it, p, dorme, apelao=True):
     e, como toda arma de duas mãos, vale × 1,25"""
     fo = T.FOCOS['cajado']; at = p['atributos']; quebrada = it['dur'][0] <= 0
     c = 0 if quebrada else max(0, it['cat'] - (T.SINTONIA_ABAIXO if dorme else 0)); falta = max(0, T.PEDE_PESO['leve'] - at['Força'])
-    return dict(nome=it['nome'] + (' (quebrou)' if quebrada else ''), cat=c, dado=fo['dado'], golpe=fo['golpe'], alcance=1, distancia=False, maos=2, recarga=0, haste=False,
+    w = dict(nome=it['nome'] + (' (quebrou)' if quebrada else ''), cat=c, dado=fo['dado'], golpe=fo['golpe'], alcance=1, distancia=False, maos=2, recarga=0, haste=False,      # (variedade)
                 mult=T.MULT[c] * fo['vezes'], acerto=T.acerto_base(_maestria(p, 'maça'), at['Força'], at['Agilidade']) + T.BON[c] - falta // T.FALTA_ACERTO + (T.QUEBRADA if quebrada else 0) + p.get('pena', 0) + _dom(p, 'maça'),
                 aparo=0 if quebrada else T.BON[c], folego=1 + falta // T.FALTA_FOLEGO, fmult=T.forca_mult(at['Força']), efeitos=_efeitos(it, dorme, c, apelao), item=it)
+    G.avisa('ficha.peca', it, w); return w      # (variedade)
 
 
 def _tracos(p, tracos):
@@ -213,6 +216,7 @@ def ficha_bicho(p):
     F.update(atributos=dict(at), afin_b=T.bonus_luta(at['Afinidade']), pena=p.get('pena', 0), benzido=bool(p.get('benzido')), m_trad={t: m for t in T.TRADICOES}, cat_corpo=c,
              foco_cat=None, foco_falta=0, amuleto_cat=None, encantos=[], maldito=False, firmeza0=T.firmeza(at['Vontade'], m))      # o bicho que lança: o corpo é o foco, o instinto é a mão
     if p.get('maldicao'): F['maldicao'] = dict(p['maldicao'])          # o molde da maldição que o traço "amaldiçoa" põe (senão, o da página da magia)
+    G.avisa('ficha.bicho', p, F)      # (variedade)
     return F
 
 
@@ -259,7 +263,7 @@ def ficha(p):
     altas = sorted([it for it in todas if it['cat'] >= T.SINTONIA_DESDE or it.get('encantos')], key=lambda i: -i['cat'])
     limite = max(1, at['Vontade'] // T.SINTONIA); usados = 0; sono = set(); escolhida = None
     leve = 0
-    if p.get('classe') or p.get('classe2'): import unica; leve = unica.mod(None, p, 'sintonia')      # (a etapa 310, a parte 10) a Peça e a Mão: o poder de lenda não pede lugar dobrado a quem a peça conhece
+    if p.get('classe') or p.get('classe2') or p.get('var') and G.ha('passiva'): import unica; leve = unica.mod(None, p, 'sintonia')      # (variedade) quem não tem classe também: uma passiva de fora dela · (a etapa 310, a parte 10) a Peça e a Mão: o poder de lenda não pede lugar dobrado a quem a peça conhece
     for it in altas:
         dois = 1 if leve and any(isinstance(x, dict) and str(x.get('chave')).startswith('lenda_') for x in it.get('efeitos') or []) else 2
         if escolhida is None and _tem_apelao(it) and usados + dois <= limite: escolhida = id(it); usados += dois
@@ -286,12 +290,12 @@ def ficha(p):
     for it in arm:
         c, falta, mais = _assenta(it, p, dorme(it)); mat = T.MATERIAIS[it['material']]
         falta_arm += falta; fol_arm = max(fol_arm, mat['folego'])
-        F['fontes'].append(dict(item=it, efeitos=_efeitos(it, dorme(it), c, apelao(it), salvo)))
+        F['fontes'].append(dict(item=it, efeitos=_efeitos(it, dorme(it), c, apelao(it), salvo))); G.avisa('ficha.peca', it, F['fontes'][-1])      # (variedade)
         if 'tronco' in it['cobre']: corpo = mat
         for parte in it['cobre']:
             prot = T.RD[c] * mat['rd'] * (T.SOB_MEDIDA_PROT if mais else 1)
-            if parte not in F['partes'] or prot > F['partes'][parte]['rd']:
-                F['partes'][parte] = dict(nome=it['nome'], cat=c, material=it['material'], rd=prot, item=it)
+            pt = dict(nome=it['nome'], cat=c, material=it['material'], rd=prot, item=it); G.avisa('ficha.peca', it, pt)      # (variedade)
+            if parte not in F['partes'] or pt['rd'] > F['partes'][parte]['rd']: F['partes'][parte] = pt      # (variedade)
     F['nuas'] = [x for x in T.PARTES if x not in F['partes']]
     F['def_fixa'] = T.defesa_base(m, at['Agilidade']) + corpo['defesa'] - falta_arm // T.FALTA_ACERTO + p.get('pena', 0)      # a pena do corpo (fome, sono, cansaço)
     F['feridas0'] = [list(x) for x in p.get('feridas', [])]                                                             # as feridas que a pessoa já traz
@@ -299,9 +303,9 @@ def ficha(p):
     if esc:
         c, falta, mais = _assenta(esc, p, dorme(esc)); falta_arm += falta
         F['escudo'] = dict(nome=esc['nome'], cat=c, bonus=T.ESCUDO_BASE + T.BON[c] + mais - falta // T.FALTA_ACERTO, item=esc)
-        F['fontes'].append(dict(item=esc, efeitos=_efeitos(esc, dorme(esc), c, apelao(esc)), escudo=True))
+        F['fontes'].append(dict(item=esc, efeitos=_efeitos(esc, dorme(esc), c, apelao(esc)), escudo=True)); G.avisa('ficha.peca', esc, F['escudo']); G.avisa('ficha.peca', esc, F['fontes'][-1])      # (variedade)
     for it, k in ((eq.get('amuleto'), 'amuleto'), (foco, 'foco')):     # (fase 1b) o amuleto e o foco também são fontes de efeito (a Firmeza, a Coragem, a Guarda Mágica, o Imortal; a Chama, o Foco Certeiro, o Domínio)
-        if it and it.get('efeitos'): F['fontes'].append(dict(item=it, efeitos=_efeitos(it, dorme(it), it['cat'], apelao(it), salvo), **{k: True}))
+        if it and (it.get('efeitos') or p.get('var') and (it.get('materia_de') or it.get('liga') or it.get('nucleo_de'))): F['fontes'].append(dict(item=it, efeitos=_efeitos(it, dorme(it), it['cat'], apelao(it), salvo), **{k: True})); G.avisa('ficha.peca', it, F['fontes'][-1])      # (variedade)
     F['fol_rodada'] = fol_arm + falta_arm // T.FALTA_FOLEGO; F['ini_mod'] = corpo['ini']
     for k in ('id', 'lado', 'papel', 'moral', 'lider', 'guarda', 'controla', 'linha'):
         if k in p: F[k] = p[k]
@@ -347,6 +351,7 @@ def ficha(p):
     # sintonia rende uma abaixo e tem os efeitos dormindo; a quebrada não tem efeito; o apelão de regra que não é o acordado dorme sozinho)
     F['rende'] = {it['id']: dict(cat=0 if it['dur'][0] <= 0 else _assenta(it, p, dorme(it))[0], dorme=dorme(it), quebrada=it['dur'][0] <= 0, apelao_dorme=_tem_apelao(it) and not apelao(it) and not dorme(it))
                   for it in todas if it.get('id')}
+    for k in p.get('da_var') or (): F[k] = __import__('copy').deepcopy(p[k])      # (variedade) os campos que o ponto ficha.gente pôs no registro (estado.lutador)
     return F
 
 
