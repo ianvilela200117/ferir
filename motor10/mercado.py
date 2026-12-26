@@ -556,6 +556,7 @@ def _inteiro(E, x, chave):
 def virada(E):
     """o dia virou: em cada lugar com povo, o lugar produz (tudo acompanha o preço; a colheita, além disso, segue a estação do dia que acabou) e o povo consome.
     A prata não mexe. Lugar sem povo: nada acontece."""
+    junto = []      # (variedade) o dia dos lugares das terras de fora vai num evento só, com o saldo de cada bem
     ontem = max(1, E['relogio']['dia'] - 1); est = ((ontem - 1) % M.ANO) // M.ESTACAO
     for lid in list(E['lugares']):
         pop = povo(E, lid)
@@ -567,14 +568,19 @@ def virada(E):
             if bem in C.SAFRA: vezes *= M.COLHEITA[est]                                                             # ... e a colheita, além disso, segue a estação
             n = _inteiro(E, q * vezes, f'mercado|{lid}|{bem}|produz')
             if n: ef.append(['estoque', lid, bem, 'soma', n])
-        if ef: estado.aplica(E, 'producao', ef, onde=lid)
+        fora_ = l.get('reino') not in (None, 'r_hoje'); fez = {x[2]: x[4] for x in ef} if fora_ else {}      # (variedade)
+        if ef and not fora_: estado.aplica(E, 'producao', ef, onde=lid)      # (variedade) só o `not fora_`
         l = E['lugares'][lid]; ef = []
-        for bem, tem in l['estoque'].items():
+        for bem, tem in ({b: l['estoque'].get(b, 0) + fez.get(b, 0) for b in [*l['estoque'], *(b for b in fez if b not in l['estoque'])]} if fora_ else l['estoque']).items():      # (variedade) come-se do que há depois de produzir, como em Belogar
             c = C.consumo(bem)
             if bem == 'prata' or not c or tem <= 0: continue
             n = min(tem, _inteiro(E, pop * c * C.CONSUMO_ESTACAO.get(bem, [1] * len(M.ESTACOES))[est], f'mercado|{lid}|{bem}|consome'))
             if n: ef.append(['estoque', lid, bem, 'soma', -n])
+        if fora_:      # (variedade)
+            for x in ef: fez[x[2]] = fez.get(x[2], 0) + x[4]      # (variedade)
+            junto += [['estoque', lid, b, 'soma', n] for b, n in fez.items() if n]; continue      # (variedade)
         if ef: estado.aplica(E, 'consumo', ef, onde=lid)
+    if junto: estado.aplica(E, 'consumo', junto)      # (variedade)
 
 
 # ---------- o gerador: abrir um mercado ----------

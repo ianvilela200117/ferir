@@ -11,6 +11,7 @@ As cores (o skill de dataviz): o perigo é uma rampa de uma cor só, do claro ao
 vão escritos, nunca só na cor; a estrada de perigo 3 é tracejada."""
 import math, os, sys
 import estado
+import ganchos as G      # (variedade)
 
 RAMPA = {1: '#84b9f3', 2: '#338ced', 3: '#1757ac'}            # o perigo, claro (validada com --ordinal nos dois modos)
 RAMPA_ESC = {1: '#1757ac', 2: '#338ced', 3: '#84b9f3'}        # no escuro, o pouco perigo recua para a superfície
@@ -55,7 +56,7 @@ class _Rotulos:
 
 def gera(E):
     import mercado, oficio
-    L = E['lugares']; eu = estado.eu(E); p = E['gente'][eu] if eu else {}
+    L = G.passa('mapa.lugares', E['lugares'], E); eu = estado.eu(E); p = E['gente'][eu] if eu else {}      # (variedade)
     aqui = estado.onde(E, eu) if eu else None
     andou = set(((p.get('marca') or {}).get('andou') or []))
     conhece = {aqui} | {x for k in andou if k in L for x in L[k].get('ponta') or []}

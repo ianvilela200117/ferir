@@ -29,6 +29,12 @@ import ganchos as G      # (variedade)
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
 
 
+def _alma(E, nome):      # (variedade) uma função da área 14 (alma.py), se o mundo tem o marco e ela existe; senão None
+    if not G.viva(E): return None
+    try: return getattr(__import__('alma'), nome, None)
+    except ModuleNotFoundError: return None
+
+
 def lembra(E, pid, de, o_que, peso, ajudou=False):
     """o efeito que põe um fato na memória de alguém (vai no evento de quem causa). [] se a pessoa não há, morreu ou é o personagem. (A etapa dos atributos) o fato bom pesa +1
     quando quem o causou tem Carisma 70 ou mais; e o de quem foi ajudado no pedido que fez (`ajudou`), +1 com a Empatia 70 ou mais de quem ajudou"""
@@ -60,6 +66,7 @@ def afeto_ef(E, pid, de, peso):
     q = E['gente'].get(de) if isinstance(de, str) else None; p = E['gente'].get(pid) if isinstance(pid, str) else None
     if not peso or not isinstance(q, dict) or not q.get('jogador') or not isinstance(p, dict) or p.get('estado') != 'vivo' or p.get('jogador') or not _vale(E): return []
     d = dict(a=TL.POR_PESO_BOM * peso, r=-TL.CURA_RANCOR * peso) if peso > 0 else dict(a=TL.FERE_AFETO * peso, r=-TL.POR_PESO_RUIM * peso)
+    if (_f := _alma(E, 'piso')): d = _f(E, pid, de, d)      # (variedade) a farpa segura o rancor
     return [['pessoa', pid, f'afeto.{de}', 'soma', d]]
 
 
@@ -311,8 +318,8 @@ def _q_conta(E, pid, p, rs):
     import noticias
     C = E['mundo'].get('cronica') or []
     if not C or rs.random() > 0.3: return
-    x = rs.choice(C)
-    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {_no_meio(__import__('historia_publica').limpa(x['texto']))}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
+    x, _c = __import__('boca').conto(E, pid, rs) if G.viva(E) else (rs.choice(C), [])      # (variedade) nenhum dos 60 últimos
+    _ap(E, pid, _c + noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {_no_meio(__import__('historia_publica').limpa(x['texto']))}", 0, ('história',), f=dict(m='historia', quem=pid)), f"{p['nome']} conta uma história antiga")      # (variedade)
 
 
 def _q_recompensa(E, pid, p, rs):
@@ -369,6 +376,7 @@ def _semana_peso(E, eu):
                 junto = sangue and (E['gente'].get(q) or {}).get('estado') == 'vivo' and E['gente'][q].get('lugar') == p.get('lugar')      # o sangue que mora junto: o convívio alimenta
                 da = 0 if junto else -min(TL.AFETO_CAI, max(0, r['a'] - (TL.SANGUE_PISO if sangue else 0)))
             if estacao and r.get('r', 0) > 0: da_r = -min(TL.RANCOR_CAI, r['r'])
+            if da_r and (_f := _alma(E, 'piso')): da_r = _f(E, k, q, dict(a=da, r=da_r))['r']      # (variedade)
             if da or da_r: ef.append(['pessoa', k, f'afeto.{q}', 'soma', dict(a=da, r=da_r)])
     if not eu_vivo:
         if ef: estado.aplica(E, 'semana', ef, texto='o tempo nos laços: o afeto sem alimento cai; a mágoa dura')
@@ -385,10 +393,11 @@ def _semana_peso(E, eu):
         if r - a > TL.CONJUGE_VAI:
             volta = (E['gente'][c].get('marca') or {}).get('casou_de'); lid = volta if volta in E['lugares'] else E['gente'][c]['lugar']
             ef2 = [['pessoa', eu, f'lacos.{c}', 'poe', None], ['pessoa', c, f'lacos.{eu}', 'poe', None], ['pessoa', c, 'lugar', 'poe', lid]] + lembra(E, c, eu, 'fui embora: não aguentei mais', -4)
-            ef2 += noticias.nova(E, E['gente'][c]['lugar'], f"{E['gente'][c]['nome']} deixou {E['gente'][eu]['nome']} e foi embora", 2, ('laço',), ja=ef2)
+            ef2 += noticias.nova(E, E['gente'][c]['lugar'], f"{E['gente'][c]['nome']} deixou {E['gente'][eu]['nome']} e foi embora", 2, ('laço',), ja=ef2, f=dict(m='laco', k='largou', quem=c, com=eu))      # (variedade)
             estado.aplica(E, 'laco', ef2, onde=E['gente'][c]['lugar'], quem=[eu, c], texto=f"{E['gente'][c]['nome']} vai embora: o rancor passou do afeto")
     for k in companheiros(E, eu):
         if E['gente'][k].get('estado') != 'vivo': continue
+        if (_f := _alma(E, 'irmao')) and _f(E, k): continue      # (variedade) o irmão de estrada não se vende nem cobra
         if not _querer_pago(E, eu, k): estado.aplica(E, 'semana', [['pessoa', k, f'afeto.{eu}', 'soma', dict(a=0, r=TL.RANCOR_FOME)]], quem=[k], texto=f"{E['gente'][k]['nome']} não tem o que quer ({ganancia(E, k)[0]})")
         _trai(E, eu, k)
 
@@ -407,6 +416,7 @@ def _oferta(E, eu, k):
 
 
 def _trai(E, eu, k):
+    if (_f := _alma(E, 'trai')): return _f(E, eu, k)      # (variedade) a traição com três sinais (lacos_var)
     import tabelas_lacos as TL, noticias, fio, frentes
     a, r = afeto(E, k, eu); leal = a - r
     if leal >= TL.LEALDADE_TRAI: return
@@ -429,6 +439,7 @@ def _trai(E, eu, k):
 def _inimigo_age(E, pid, eu):
     """o inimigo (o degrau: rancor 60) troca o querer da semana por um ato contra o personagem: o boato, a denúncia, o capanga, a venda ao inimigo do fio. True se agiu"""
     import tabelas_lacos as TL, regiao, fio, frentes
+    if (_f := _alma(E, 'escondido')) and _f(E): return False      # (variedade) ninguém o acha
     if pid == eu or degrau(E, pid, eu)[0] != 'inimigo' or estado.fora(E, pid): return False
     if __import__('catalogo').com_medo(E, pid, eu): return False      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não arma nada enquanto ela pesa
     rs = estado.sorte(E, f'inimigo|{pid}')
@@ -440,7 +451,8 @@ def _inimigo_age(E, pid, eu):
     if ato == 'vende':
         frentes.passo(E, F['frente'], f'{nome} vendeu o que sabia'); return True
     ef = []
-    if ato == 'boato':
+    if ato == 'boato' and G.viva(E): ef = __import__('boca').boato_ef(E, pid, eu)      # (variedade) a culpa anda com a próxima notícia dele
+    if ato == 'boato' and not ef:      # (variedade)
         xs = sorted(k for k, g in E['gente'].items() if isinstance(g, dict) and g.get('estado') == 'vivo' and g.get('lugar') == lid and k not in (pid, eu) and not g.get('jogador'))
         for x in rs.sample(xs, min(TL.BOATO_QUANTOS, len(xs))): ef += lembra(E, x, eu, f'ouviu de {nome} que {eu_n} não presta', -1)
     elif ato == 'denuncia':
@@ -571,7 +583,7 @@ def pede(E, eu, k):
     for x, t in sorted((q.get('lacos') or {}).items()):
         if t in ('pai', 'mãe', 'filho', 'irmão') and (E['gente'].get(x) or {}).get('estado') == 'vivo' and x != eu and not (p.get('lacos') or {}).get(x):
             ef += [['pessoa', eu, f'lacos.{x}', 'poe', 'parente'], ['pessoa', x, f'lacos.{eu}', 'poe', 'parente']] + lembra(E, x, eu, f"casou com {q['nome']}", 1)
-    ef += noticias.nova(E, lid, f"{p['nome']} e {q['nome']} se casam: há festa", 2, ('laço', 'casamento'), ja=ef)
+    ef += noticias.nova(E, lid, f"{p['nome']} e {q['nome']} se casam: há festa", 2, ('laço', 'casamento'), ja=ef, f=dict(m='laco', k='casa', quem=eu, com=k))      # (variedade)
     ato.passa(E, eu, TL.FESTA_BLOCOS, 'laco', esforco='leve', texto=f"a festa: {p['nome']} e {q['nome']} se casam", mais=lambda i: ef if i == 0 else [])
     return f"{q['nome']} diz que sim. A festa ({TL.FESTA_PRATA} de prata, {TL.FESTA_BLOCOS} blocos): agora é {laco_diz('cônjuge')}."
 

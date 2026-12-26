@@ -147,11 +147,22 @@ def _oficina(E, pid):
 def junta(d): return resumo(sorted(d.items()))
 
 
+@contextlib.contextmanager
+def ninguem():
+    """(a área 12) os módulos da etapa já se penduram ao carregar: o quadro fica vazio só enquanto se mede o ponto vazio, e volta como estava"""
+    import ganchos as G
+    import estado; estado.modulos()
+    G.carrega(); era = {k: list(v) for k, v in G._REG.items()}; mods = estado._MODS; G._REG.clear(); estado._MODS = [m for m in mods if m.__name__ not in G.MODULOS]      # nem a virada, nem a linha da mesa deles
+    try: yield
+    finally: G._REG.clear(); G._REG.update(era); estado._MODS = mods
+
+
 def iguais():
     t = time.time(); L = lutas(); V = vida(); a = {'lutas': junta(L), **{'vida ' + k: list(v) for k, v in V.items()}}
     difs = [k for k in GABARITO if a.get(k) != GABARITO[k]]; diz(f'GA1 sem o marco: {len(L)} lutas e {len(V)} trechos do mundo, como no motor de antes', GABARITO and not difs, difs)
-    L2 = lutas(True); d = [k for k in L if L2.get(k) != L[k]]; diz("GA2 com S['var'] e ninguém pendurado: as mesmas lutas", not d and not any('Error' in v for v in L.values()), d[:5])
-    V2 = vida(True); d = [k for k in V if V2.get(k) != V[k]]; diz('GA2 com o marco e ninguém pendurado: o mesmo mundo e o mesmo texto', not d, d); print(f'       ({time.time() - t:.0f} s)')
+    with ninguem(): L2 = lutas(True); V2 = vida(True)
+    d = [k for k in L if L2.get(k) != L[k]]; diz("GA2 com S['var'] e ninguém pendurado: as mesmas lutas", not d and not any('Error' in v for v in L.values()), d[:5])
+    d = [k for k in V if V2.get(k) != V[k]]; diz('GA2 com o marco e ninguém pendurado: o mesmo mundo e o mesmo texto', not d, d); print(f'       ({time.time() - t:.0f} s)')
 
 
 if ARG[:1] == ['gabarito']:
@@ -244,7 +255,9 @@ def pontos():
         with pend(**({'peca__preco': lambda v, E, l, it: None} if preso else {})): q(rivais._r_forja, E, r, [r], dict(alvo=i)); ab = masmorra._abateu(E, r)
         return E['itens']['itens'].get(f'i{s0 + 1:04d}'), esp, ab, estado.valida(E), r
     x, esp, ab, mal, r = rival(1, True); diz('rival: a peça do núcleo diz de que núcleo veio, e o mundo fica inteiro', x is None or x.get('nucleo_de') == esp and x['nucleo_cat'] <= 3 and not mal, (x, mal)); diz('quem abateu, na masmorra e no dragão', ab == {'abatido': r}); diz('rival: a prova viu a peça nascer', x is not None)
-    for m, pr in ((1, False), (0, True)): x, _, ab, _, _ = rival(m, pr); diz(f"rival {'sem ninguém pendurado' if m else 'sem o marco'}: a peça de antes", not (x or {}).get('nucleo_de') and ab == {})
+    for m, pr in ((1, False), (0, True)):
+        with (contextlib.nullcontext() if pr else ninguem()): x, _, ab, _, _ = rival(m, pr)
+        diz(f"rival {'sem ninguém pendurado' if m else 'sem o marco'}: a peça de antes", not (x or {}).get('nucleo_de') and ab == {})
     # 10: a ordem que só o módulo conhece
     for var in (True, False):
         V = []

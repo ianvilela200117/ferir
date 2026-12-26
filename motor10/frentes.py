@@ -30,6 +30,7 @@ def _dono_nome(E, dono):
     if k == 'casa': return f"dos {(E['mundo'].get('casas') or {}).get(v, {}).get('nome', v)[3:]}"
     if k == 'guilda': return estado.de_nome((E['mundo'].get('guildas') or {}).get(v, {}).get('nome', v))
     if k == 'lugar': return estado.de(E, v) if v in E['lugares'] else ''
+    if k == 'reino': import tabelas_reinos_mesa as TRM; return TRM.DO.get(v, v)      # (variedade)
     if k == 'esp': esp, _, er = v.partition('@'); return estado.de(E, er) if er in E['lugares'] else ''
     if k == 'masmorra': return estado.de(E, v) if v in E['lugares'] else ''
     return str(dono)
@@ -44,6 +45,7 @@ def vivo_dono(E, f):
     if k == 'dragao': return isinstance((E['lugares'].get(v) or {}).get('dragao'), dict)
     if k == 'casa': return bool((E['mundo'].get('casas') or {}).get(v, {}).get('viva')) and any(g.get('casa') == v and g['estado'] == 'vivo' for g in E['gente'].values())
     if k == 'guilda': return any(g.get('guilda') == v and g['estado'] == 'vivo' for g in E['gente'].values())
+    if k == 'reino': import reinos; return reinos.estado_par(E, v, 'r_hoje') == 'guerra'      # (variedade) enquanto os dois estão em guerra
     if k == 'esp': esp, _, er = v.partition('@'); return ((E['lugares'].get(er) or {}).get('bichos') or {}).get(esp, 0) > 0
     return True
 
@@ -51,6 +53,7 @@ def vivo_dono(E, f):
 def molde_de(m):
     """o molde de uma frente: o do tabelas_regiao, os da etapa do peso (a peste, a guerra: tabelas_lacos) e o do fio (tabelas_fio)"""
     if m in R.FRENTES: return R.FRENTES[m]
+    if m == 'fronteira': import tabelas_reinos_mesa as TRM; return TRM.FRENTE_FORA[m]      # (variedade) a guerra de um reino de fora
     import tabelas_lacos as TL, tabelas_fio as TF
     return TL.FRENTES[m] if m in TL.FRENTES else TF.FRENTE if m == 'fio' else R.FRENTES[m]
 
@@ -136,6 +139,7 @@ def _efeitos(E, fid, f, k):
             import fio; e2, t2 = fio.verbo(E, fid, f, v[1], rs, ef); ef += e2; txt += t2
         elif verbo in ('adoece', 'armas'):                  # (a etapa do peso) a peste que pega gente; a guerra que pede armas ao ferreiro
             import peso; e2, t2 = peso.verbo(E, fid, f, verbo, rs, ef); ef += e2; txt += t2
+        elif verbo == 'reina': ef.append(['lugar', onde, 'reino', 'poe', str(f['dono']).split(':', 1)[1]])      # (variedade) a bandeira do lugar muda
         elif verbo == 'casa':
             cid = str(f['dono']).split(':', 1)[1]; cap = __import__('ganchos').passa('capital', next((x for x, y in E['lugares'].items() if y.get('tipo') == 'capital'), None), E)      # (variedade)
             if cap and cid in (E['mundo'].get('casas') or {}): ef += [['lugar', cap, 'casa', 'poe', cid]]

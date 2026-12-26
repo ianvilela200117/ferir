@@ -530,6 +530,7 @@ def lista(E, pid):
     if not vs: L.append('Não há bolsa por perto que a mão ainda não tenha tentado hoje.')
     if hoje: L.append('Hoje já tentou: ' + ', '.join(_nome(E, k) for k in sorted(hoje) if k in E['gente']) + '.')
     L.append(f"Falhar por pouco: a mão volta vazia, e ninguém viu. Ser pego (falhar por {TM.FALHA} ou mais): a guarda, a multa de {TM.FURTO['pena']} vezes o que a mão levaria ou {TM.FURTO['preso_dias']} dias de cepo, e a vila lembra.")
+    if (x := __import__('reinos').furto_diz(E, lid)): L[-1] = f"Falhar por pouco: a mão volta vazia, e ninguém viu. Ser pego (falhar por {TM.FALHA} ou mais): {x}; e a vila lembra."      # (variedade) fora de Belogar
     return '\n'.join(L)
 
 
@@ -591,6 +592,7 @@ def ganha_dono(E, pid, m):
 
 def e_agora(E, pid):
     """a escolha de quem a guarda segura, na linha de baixo da frase do flagrante ('' se ninguém o segura); quem respondeu `casaco nao` também a lê na hora"""
+    if (x := __import__('reinos').furto(E, pid)): return '\n' + x      # (variedade) em Quitânia é nó, e nas Marés o cais cobra: ninguém fica preso
     return f"\n{_escolhe(E, pid)}" if presa(E) else ''
 
 

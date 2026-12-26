@@ -11,6 +11,7 @@ Dois blocos são do Mestre e sobrevivem quando o livro é escrito de novo: a his
 (MESTRE:ouviu). O resto se refaz da crônica a cada vez."""
 import os, re, sys
 import estado
+import ganchos as G      # (variedade)
 
 FORA = {'ruína', 'feito', 'peça'}
 POVOS = {'dos anões': 'anão', 'dos elfos': 'elfo', 'dos pequeninos': 'pequenino', 'dos gnomos': 'gnomo', 'dos meio-orcs': 'meio-orc'}
@@ -77,7 +78,7 @@ def este_ano(E):
     out = []
     for n in sorted((E['mundo'].get('noticias') or {}).values(), key=lambda n: n['dia']):
         tg = n.get('tags') or []
-        largo = len(n.get('chegou') or {}) >= 10                # a notícia que correu o reino (não a da vila)
+        largo = len([k for k in n.get('chegou') or {} if (E['lugares'].get(k) or {}).get('reino') in (None, 'r_hoje')]) >= 10                # a notícia que correu o reino (não a da vila)      # (variedade) os lugares de fora não contam
         if not ('janela' in tg or ('morte' in tg and 'a Lenda' in n['texto']) or ('alcunha' in tg and largo)): continue
         t = n['texto']; m = re.match(r'^(.+?) acabou: o dono dela caiu\.$', t)
         if m and m.group(1).startswith('O dragão '): t = f"{m.group(1)} caiu."
@@ -109,7 +110,7 @@ def _blocos(arq):
 
 def escreve(E, velho=None):
     velho = velho or {}
-    M = E['mundo']; meta = M.get('meta') or {}; Lg = E['lugares']; C = M['casas']
+    M = E['mundo']; meta = M.get('meta') or {}; Lg = G.passa('mapa.lugares', E['lugares'], E); C = M['casas']      # (variedade)
     ano0 = meta.get('ano0'); nome = meta.get('nome', 'o mundo')
     cr = publica(E); gs = guerras(cr); ls = lendas(cr, E)
     nobres = sorted([(k, c) for k, c in C.items() if c.get('tipo') == 'nobre'], key=lambda kv: kv[1].get('fundada') or 0)
@@ -240,6 +241,7 @@ def escreve(E, velho=None):
         tipo = TIPO_DIZ.get(l['tipo'], l['tipo']) + (f" de {l.get('habitat')}" if l['tipo'] == 'ermo' and l.get('habitat') else '')
         A(f"| {l['nome'][:1].upper() + l['nome'][1:]} | {tipo} | {'; '.join(coisas)} |")
     A('')
+    for x in G.junta('historia.secao', E): A(x)      # (variedade)
     A(f"## O que {p.get('nome', 'o personagem')} já ouviu")
     A('')
     A('<!-- MESTRE:ouviu -->'); A(velho.get('ouviu', VAZIO['ouviu'])); A('<!-- /MESTRE:ouviu -->')

@@ -191,17 +191,18 @@ def chega(E, pid, L=()):
         if v['para'] not in conhecidos(E, q):              # (a parte 2, fase 3) A PRIMEIRA CHEGADA a um lugar de povo: 10 de experiência, fixos (fora da régua)
             ef.append(['pessoa', q, 'marca.conheceu', 'poe', sorted(set(((E['gente'][q].get('marca') or {}).get('conheceu') or []) + [v['para']]))])
             x = nivel.feito(E, q, [], 'estrada', 'a primeira chegada', fixo=nivel.TD.LUGAR_NOVO, ja=ef); ef += x
-        if len(andou) >= len([k for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') == 'estrada']):      # o feito primeiro: andar todas as estradas do mapa
+        es = [k for k, l in G.passa('mapa.lugares', E['lugares'], E).items() if isinstance(l, dict) and l.get('tipo') == 'estrada']      # (variedade) as estradas de Belogar: as de fora não contam
+        if len([k for k in andou if k in es] if G.vale(E) else andou) >= len(es):      # (variedade) o feito primeiro: andar todas as estradas do mapa
             fe = dons.feito(E, q, 'pe_estrada', v['para'], ja=ef); ef += fe; t = dons.mudou(E, q, fe)
         xf = [y for y in fe if isinstance(y, list) and y[:3] == ['pessoa', q, 'experiencia']]
         if (x or xf) and E['gente'][q].get('jogador'): mesa.append(f"{' e '.join(n for n, z in (('o lugar novo', x), ('o feito', xf)) if z)}: {nivel.diz_subida(E, q, x + fe)}")      # (a conferência do Dia 59) UMA frase sobre toda a experiência da chegada: a do lugar novo e a do feito primeiro
         if t and E['gente'][q].get('jogador'): mesa.append(t)
     ef += [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]]
     import unica_oficio; un = unica_oficio.chega(E, pid, v, ef); mesa += [un] if un else []      # (a etapa 310, a parte 10) as únicas
-    _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
+    _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else estado.ao_nome(E['lugares'][v['para']]['nome'])}", mais=ef)      # (variedade) "à Portela", não "a a Portela"
     mesa += __import__('porta').chegou(E, pid)               # (a equipe, porta) o quadro de perto do lugar novo, já na chegada; e quem espera o que ele leva
     mesa += G.junta('viagem.chega', E, pid)      # (variedade)
-    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)}{__import__('ceu').curto(E, pid)})."] + mesa)      # (a equipe, céu) e o céu de lá, com a promessa dele
+    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} {estado.ao_nome(E['lugares'][v['para']]['nome'])} ({estado.quando(E)}{__import__('ceu').curto(E, pid)})."] + mesa)      # (a equipe, céu) e o céu de lá, com a promessa dele
 
 
 def conhecidos(E, pid):

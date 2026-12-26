@@ -118,6 +118,7 @@ PONTOS = {
     'bloco': ('junta', 'E, pid, esforco, dorme', 'efeitos no evento do bloco que passou, por pessoa em cena'),
     'vagas': ('soma', 'p, passiva', 'vagas de habilidade a mais'),
     # ---- o mundo
+    'noticia.fica': ('primeiro', 'E, n, de, para', 'verdade se a notícia NÃO passa de um lugar ao vizinho (a conversa de vila que não atravessa a fronteira), ou None'),
     'noticia.diz': ('primeiro', 'E, n, saltos', 'o texto da notícia NESTE lugar, na tela, ou None'),
     'missao.trama': ('junta', 'E, reg', 'pares (chave, valor) para o registro da missão que nasce'),
     'missao.fim': ('junta', 'E, mid, pid, ja', 'efeitos a mais no evento que cumpre a missão (ja: os que já vão nele; passar a noticias.nova)'),
@@ -130,6 +131,8 @@ PONTOS = {
     'ato.tranca': ('primeiro', 'E', 'o porquê (texto) de nada poder andar agora (a cela, o cativeiro), ou None; corre antes de todo ato que grava: o módulo se cala enquanto roda verbo seu'),
     'heranca': ('junta', 'E, morto, herdeiro', 'efeitos no evento da herança'),
     'morte': ('junta', 'E, pid', 'linhas, depois da morte de alguém com nome: com a luta fechada, o dia virado, ou ao gravar (aqui se pode aplicar evento próprio)'),
+    'mapa.lugares': ('passa', 'L, E', 'os lugares que o mapa, a história pública e o feito das estradas contam (a 12 tira os de fora)'),
+    'historia.secao': ('junta', 'E', 'as linhas de uma seção a mais da história pública, antes do que ele já ouviu'),
     'capital': ('passa', 'lid, E', 'a capital de Belogar'),
 }
 _REG = {}; _PRONTO = None

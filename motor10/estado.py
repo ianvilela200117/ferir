@@ -373,6 +373,11 @@ def de(E, lid):
     return de_nome(E['lugares'][lid]['nome'])
 
 
+def ao_nome(n):      # (variedade)
+    """(variedade) um nome depois de "a", com a contração do artigo, se ele vem com artigo: "à Portela das Velas", "ao Batente", "a Pedra Rasa\""""
+    art, _, resto = n.partition(' '); return {'a': 'à ', 'o': 'ao ', 'as': 'às ', 'os': 'aos '}[art] + resto if art in ('a', 'o', 'as', 'os') and resto else 'a ' + n      # (variedade)
+
+
 def de_nome(n):
     """um nome depois de "de", com a contração do artigo, se ele vem com artigo: "da Espada do Guardião", "do Mato", "de Pedra Rasa", "de amuleto Comum\""""
     art, _, resto = n.partition(' ')

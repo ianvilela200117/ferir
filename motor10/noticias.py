@@ -30,7 +30,7 @@ def origem(E, lid):
     return None
 
 
-def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunha=None):
+def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunha=None, f=None):      # (variedade) f: o fato em campos, para a boca que conta (boca.fato)
     """os efeitos que fazem nascer uma notícia (vão no evento de quem a causa, ou num evento "noticia"). [] se o mundo não tem região ou o lugar não manda notícia.
     `ja`: os efeitos que vão no mesmo evento antes destes (as outras notícias dele contam no número). (A parte 2, fase 3) `quem`: de quem é o feito (a Jura do Nome Calado: nenhum
     feito dele vira notícia); `alcunha`: {quem, nome, boa, oficio?}, a alcunha que anda com ela (quem tem nome, onde ela chega, lembra "ouviu falar": dons.ouviu)"""
@@ -42,6 +42,7 @@ def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunh
     W = E['mundo']; n = ((W.get('seq') or {}).get('noticia') or 0) + 1 + sum(1 for x in ja if list(x[:3]) == ['mundo', 'seq', 'noticia']); nid = f'n{n:05d}'; dia = E['relogio']['dia']
     chegou = {k: [dia, 0] for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') in M.POVOADOS} if janela else {o: [dia, 0]}
     reg = dict(dia=dia, onde=o, texto=texto, peso=peso, tags=list(tags), chegou=chegou, janela=bool(janela), **({'alcunha': dict(alcunha)} if alcunha else {}))
+    if f and G.viva(E): reg['f'] = dict(f)      # (variedade)
     ef = [['mundo', 'seq', 'noticia', 'soma', 1], ['mundo', 'noticias', nid, 'poe', reg]]
     if alcunha: ef += dons.ouviu(E, nid, reg, list(chegou))     # (fase 3) a alcunha chega com ela onde ela nasce
     return ef
@@ -65,6 +66,10 @@ def da(E, onde, texto, peso=1, tags=(), janela=False, tipo='noticia'):
     return ef
 
 
+def _marco(E): return G.ha('noticia.fica') and G.vale(E)      # (variedade) alguém separou as terras (na virada, G é o mapa das estradas): sem ninguém no ponto, o evento é o de antes
+def _fica(E, n, de, para): return G.primeiro('noticia.fica', E, n, de, para)      # (variedade) esta notícia não passa deste lugar para aquele?
+
+
 def virada(E):
     """um salto por dia: de cada lugar aonde a notícia chegou antes de hoje, ela vai aos vizinhos pelas estradas abertas; a velha some"""
     if not tem(E): return
@@ -72,13 +77,14 @@ def virada(E):
     hoje = E['relogio']['dia']; G = regiao.grafo(E); ef = []
     for nid, n in (E['mundo'].get('noticias') or {}).items():
         if hoje - n['dia'] > R.NOTICIA_DURA: ef.append(['mundo', 'noticias', nid, 'poe', None]); continue
+        if n.get('parada'): continue      # (variedade) a que ele calou não anda mais
         ch = dict(n['chegou']); novo = False
         for lid, (d, s) in list(n['chegou'].items()):
             if d >= hoje: continue
             for y, e, bl, ab in G.get(lid, []):
-                if ab and y not in ch: ch[y] = [hoje, s + 1]; novo = True
+                if ab and y not in ch and not _fica(E, n, lid, y): ch[y] = [hoje, s + 1]; novo = True      # (variedade) a conversa que não atravessa
         if novo:
-            ef.append(['mundo', 'noticias', nid, 'chegou', 'poe', ch])
+            ef += [['mundo', 'noticias', nid, f'chegou.{y}', 'poe', v] for y, v in ch.items() if y not in n['chegou']] if _marco(E) else [['mundo', 'noticias', nid, 'chegou', 'poe', ch]]      # (variedade) só aonde ela chegou hoje: o mapa inteiro de cada notícia, todo dia, era o que mais pesava
             if n.get('alcunha'):                            # (a parte 2, fase 3) A ALCUNHA ANDA COM A NOTÍCIA: quem tem nome, onde ela chegou agora, lembra "ouviu falar"
                 import dons
                 ef += dons.ouviu(E, nid, dict(n, chegou=ch), [k for k in ch if k not in n['chegou']])
@@ -87,6 +93,10 @@ def virada(E):
 
 def diz(E, n, saltos):
     if (x := G.primeiro('noticia.diz', E, n, saltos)) is not None: return x      # (variedade)
+    return _como_antes(E, n, saltos)      # (variedade)
+
+
+def _como_antes(E, n, saltos):      # (variedade) o texto sem a boca: a cota da MESA mede contra ele
     t = n['texto']
     if saltos < R.BOATO_SALTO or n.get('janela'): return t
     w = t.split(' ', 1)[0]; proprio = any(str(x.get('nome') or '').split(' ', 1)[0] == w for c in ('gente', 'lugares') for x in E[c].values())      # (a junção) o nome de gente e de lugar não se abaixa: "dizem que Isabel conta..."
@@ -104,9 +114,16 @@ def mesa(E):
     if not tem(E): return []
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo' or estado.fora(E, pid): return []
-    lid = E['gente'][pid]['lugar']; ch = chegadas(E, lid); hist = [x for x in ch if 'história' in (x[2].get('tags') or [])][1:]; ch = [x for x in ch if x not in hist][:R.MESA_NOTICIAS]; ch = ch[:2] + [x for x in ch[2:] if E['relogio']['dia'] - x[0] <= R.MESA_NOTICIA_DIAS]      # (as pequenas coisas) a de semanas atrás só entra se não há nova; das velhas histórias que se contam, uma por vez: elas tomavam a metade das linhas
+    lid = E['gente'][pid]['lugar']; ch = chegadas(E, lid); ch = __import__('boca').enxuga(E, lid, ch) if G.viva(E) else ch      # (variedade)
+    ch = _as_da_mesa(E, ch, R.MESA_NOTICIAS - bool(G.viva(E)))      # (variedade) uma a menos: a boca pesa na linha
     if not ch: return []
-    return ['**Notícias que chegaram aqui** (as mais novas):'] + [f"- Dia {d}" + (f" (de {E['lugares'][n['onde']]['nome']})" if n['onde'] != lid else '') + f": {diz(E, n, s)}" for d, s, n in ch]
+    linha = lambda d, n, t: f"- Dia {d}" + (f" (de {E['lugares'][n['onde']]['nome']})" if n['onde'] != lid else '') + f": {t}"      # (variedade)
+    L = ['**Notícias que chegaram aqui** (as mais novas):'] + [linha(d, n, diz(E, n, s)) for d, s, n in ch]      # (variedade)
+    return __import__('boca').mesa_cabe(E, L, [L[0]] + [linha(d, n, _como_antes(E, n, s)) for d, s, n in _as_da_mesa(E, chegadas(E, lid), R.MESA_NOTICIAS)]) if G.viva(E) else L      # (variedade) as bocas, os laços e a alma juntos têm uma cota de bytes na MESA
+
+
+def _as_da_mesa(E, ch, n):      # (variedade) a mesma escolha para as duas contas: as novas, e uma só das velhas histórias
+    hist = [x for x in ch if 'história' in (x[2].get('tags') or [])][1:]; ch = [x for x in ch if x not in hist][:n]; return ch[:2] + [x for x in ch[2:] if E['relogio']['dia'] - x[0] <= R.MESA_NOTICIA_DIAS]      # (as pequenas coisas) a de semanas atrás só entra se não há nova; das velhas histórias que se contam, uma por vez: elas tomavam a metade das linhas
 
 
 def gera(E, r):

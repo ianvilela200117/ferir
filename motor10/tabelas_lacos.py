@@ -40,7 +40,7 @@ PRESENTE_SEMANA = 1         # um presente por pessoa por semana conta (o segundo
 # ---------- o amor e o casamento ----------
 CORTE_AFETO = 70            # a corte pede o afeto do amigo do peito
 CORTE_RANCOR = 30           # ... e o rancor abaixo disto
-CORTE_IDADE = 16            # os dois de 16 anos para cima
+CORTE_IDADE = 20            # os dois de 20 anos para cima (a área 14: a lei dos vinte, no jogo inteiro)      # (variedade)
 CORTE_CONTRA = 26           # o teste da corte: Carisma contra isto (o afeto acima de 70 tira 1 a cada 5)
 CORTE_BLOCOS = 1
 CORTE_VALE = 91             # a corte aceita vale tantos dias para o pedido
