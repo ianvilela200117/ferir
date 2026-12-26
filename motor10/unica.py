@@ -73,7 +73,7 @@ def da_classe(chave, E=None, semente=None, reg=None):
     return [o for o in (U.hab(k) for k in tuple(P) + tuple(ps)) if o]
 
 
-def acesas(p): return [p[c] for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and not p[c].get('apagada')]
+def acesas(p): return [] if __import__('estado').sem_nome(p) else [p[c] for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and not p[c].get('apagada')]      # (variedade) sem o nome, as passivas dormem
 
 
 def _grau(o, q, g): return ((o.get(q) or {}).get(GRAUS[g])) or {}

@@ -150,6 +150,7 @@ def lancador(E, pid, f, fora_ok=False):
         if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
         estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]
     else: p = estado.presente(E, pid, 'lançar aqui')
+    if (x := getattr(estado.da_etapa('terras'), 'nao_lanca', lambda *a: None)(E, pid)): sys.exit(x)      # (variedade) sem voz ou sem nome, o feitiço não sai
     t = trad_de(p, f)
     if f not in (p.get('feiticos') or []) and (f != 'quebrar-maldição' or pode_quebrar(E, p)): sys.exit(f"{p['nome']} não sabe {_nf(f)}" + (f': {pode_quebrar(E, p)}' if f == 'quebrar-maldição' else ''))
     pq = poder(E, p, t)
@@ -535,6 +536,7 @@ def truque(E, pid, f, alvo=None, paga_=None):
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
     estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]; dia = E['relogio']['dia']; t = estado.agora(E); N = W.TRUQUES[f]; custo = T.FEITICOS[f]['mana']
+    if (x := getattr(estado.da_etapa('terras'), 'nao_lanca', lambda *a: None)(E, pid)): sys.exit(x)      # (variedade) sem voz ou sem nome, o feitiço não sai
     if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
     if estado.mana(p) < custo: sys.exit(f"{_nf(f).capitalize()} custa {custo} de Mana; {p['nome']} tem {diz_mana(p)}")
     it = None

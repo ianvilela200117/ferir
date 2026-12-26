@@ -363,7 +363,7 @@ def pelo_nome(E, pid, quer, ps):
     return bem + ([er] if er else [' '.join(ws[n:])] if ws[n:] else [])
 
 
-def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=False):
+def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=False, recanto=None, preparo=''):      # (variedade) recanto, preparo
     p = _vivo(E, pid); aqui = p['lugar']
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: não abre outra")
     if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)})." + (' Feche-a antes: `caca.py volta`' if saida(p).get('fase') == 'procura' else ''))      # (a equipe, acertos) com o bicho à frente, o `volta` se recusa: a frase de antes já diz o que cabe
@@ -378,6 +378,9 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
         ermo = viz[0]
     elif ermo not in viz: sys.exit(f'"{ermo}" não é um ermo vizinho de {E["lugares"][aqui]["nome"]}' + (f" (os que há: {', '.join(viz)})" if viz else ' (não há nenhum)'))
     l = E['lugares'][ermo]
+    tr = G.primeiro('ermo.terra', E, pid, ermo, quer, alvo, recanto, preparo)      # (variedade) o lugar com regra: anda-se nele devagar
+    if (tr or {}).get('recusa') or (recanto or preparo) and not tr: sys.exit((tr or {}).get('recusa') or f"{_cap(l['nome'])} não pede preparo nenhum")      # (variedade)
+    devagar = devagar or bool(tr)      # (variedade)
     aviso = None
     if quer == 'caça':
         if alvo is not None: alvo = _especie(alvo)
@@ -410,6 +413,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     ida = longe(E, ermo); o_que = _o_que(alvo) if quer == 'caça' else _bem(alvo)
     s = dict(ermo=ermo, casa=aqui, quer=quer, alvo=alvo, restam=n, com=com, dia=E['relogio']['dia'], desde=estado.agora(E), fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None)
     if tira: s['tira'] = tira
+    if tr: s.update({k: x for k, x in (('recanto', tr['k'] if recanto else None), ('preparo', preparo)) if x})      # (variedade)
     import unica_oficio; s, un_ef, un_mais, un_L = unica_oficio.ermo(E, pid, s, un, devagar); ida += un_mais      # (a etapa 310, a parte 10) as únicas ditas ao sair: o preço vai no evento da saída
     n0 = ida - un_mais; ida = __import__('catalogo').abre_picada(E, pid, ermo, n0, com, s, un_ef, un_L) + un_mais; un_mais = ida - (n0 - s.get('picada', 0))      # (a equipe, catálogo) a Picada
     txt = f"{p['nome']} sai para {'caçar' if quer == 'caça' else 'tirar'} {o_que} {_em(E, ermo)}" + (f", com {_e(E['gente'][c]['nome'] for c in com)}" if com else '') + (f" (quem tira é {E['gente'][tira]['nome']})" if tira else '')
@@ -456,16 +460,16 @@ def _nao_vive(E, ermo, alvo):
     return None
 
 
-def sair(E, pid, ermo=None, alvo=None, blocos=None, com=(), un=(), devagar=False):
+def sair(E, pid, ermo=None, alvo=None, blocos=None, com=(), un=(), devagar=False, recanto=None, preparo=''):      # (variedade) recanto, preparo
     """sai para caçar no ermo vizinho: a ida, e a procura bloco a bloco até aparecer alguma coisa (aí PARA, e o caçador lê a ameaça), até o corpo pedir,
     ou até os blocos acabarem (aí volta sozinho). alvo: a espécie que se procura (None: o que aparecer). com: quem vai junto (entra na luta)."""
-    return _abre(E, pid, 'caça', ermo, alvo, blocos, com, un=un, devagar=devagar)
+    return _abre(E, pid, 'caça', ermo, alvo, blocos, com, un=un, devagar=devagar, recanto=recanto, preparo=preparo)      # (variedade)
 
 
-def coletar(E, pid, bem, ermo=None, blocos=None, com=(), tira=None, un=(), devagar=False):
+def coletar(E, pid, bem, ermo=None, blocos=None, com=(), tira=None, un=(), devagar=False, recanto=None, preparo=''):      # (variedade) recanto, preparo
     """sai para tirar matéria (\"metal:0\", \"madeira:1\", \"erva:0\") do ermo vizinho: a ida, os blocos de coleta (um teste cada), a volta. `tira`: quem tira por quem comanda
     (o coletor a soldo, ou um dos seus: contrato.py): a mão, o dado e o treino são dele; a carga, de quem comanda"""
-    return _abre(E, pid, 'coleta', ermo, bem, blocos, com, tira, un, devagar)
+    return _abre(E, pid, 'coleta', ermo, bem, blocos, com, tira, un, devagar, recanto, preparo)      # (variedade)
 
 
 def _quem_tira(E, pid, s, L):
@@ -948,7 +952,11 @@ def volta(E, pid, L=None, arrasta=False):
         L.append(R['texto'].rsplit('\n', 1)[0]); s = saida(E['gente'][pid])
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     if s['fase'] == 'encontro': sys.exit('há um bicho à sua frente: `caca.py atacar`, `caca.py deixar` ou `caca.py fugir` (fugir é o jeito de voltar agora)')
-    n = longe(E, s['ermo']) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
+    ts = G.primeiro('ermo.sai', E, pid, s['ermo']) or {}; L += ts.get('L', [])      # (variedade) o que o lugar com regra cobra na porta
+    if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)      # (variedade)
+    if ts.get('fica'): return dict(fase='procura', texto='\n'.join(L))      # (variedade)
+    p = E['gente'][pid]; s = saida(p) or s      # (variedade) quem ficou lá dentro não volta com ele
+    n = longe(E, s['ermo']) + ts.get('mais', 0) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
     n = max(1, n - (s.get('picada') or 0))                  # (a equipe, catálogo) a Picada aberta na ida
     ato.passa(E, pid, n, EVENTO[s['quer']], esforco=K.ESFORCO['volta'], para=False, texto=f"{p['nome']} volta do ermo" + (' arrastando-se' if arrasta else ''), com=s['com'], uso='estrada',
               mais=lambda i: [['pessoa', pid, 'marca.caca', 'poe', None]] + _soltam(E, s) if i == n - 1 else [])
@@ -1161,8 +1169,8 @@ def main(a=None):
     if un_ord: R = UO.ordem(E, pid, 'caca', pos, op); R = R if isinstance(R, dict) else dict(texto=R)
     elif pos[0] in ('sair', 'coletar'):
         un, ps, dev = UO.ditas_ermo(E, pid, 'caça' if pos[0] == 'sair' else 'coleta', pos[1:]); ps = pelo_nome(E, pid, pos[0], ps)
-        if pos[0] == 'sair': R = sair(E, pid, ps[0] if ps else None, alvo=op.get('alvo'), blocos=op.get('blocos'), com=com, un=un, devagar=dev)
-        else: R = coletar(E, pid, ps[0], ps[1] if len(ps) > 1 else None, blocos=op.get('blocos'), com=com, tira=op.get('tira'), un=un, devagar=dev) if ps else sys.exit('diga o que tirar (metal:0, madeira:0, erva:0)')
+        if pos[0] == 'sair': R = sair(E, pid, ps[0] if ps else None, alvo=op.get('alvo'), blocos=op.get('blocos'), com=com, un=un, devagar=dev, recanto=op.get('recanto'), preparo=op.get('preparo', '').replace(',', ''))      # (variedade)
+        else: R = coletar(E, pid, ps[0], ps[1] if len(ps) > 1 else None, blocos=op.get('blocos'), com=com, tira=op.get('tira'), un=un, devagar=dev, recanto=op.get('recanto'), preparo=op.get('preparo', '').replace(',', '')) if ps else sys.exit('diga o que tirar (metal:0, madeira:0, erva:0)')
     elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), vantagens=[v for v in op.get('vantagem', '').split(',') if v])
     elif pos[0] == 'luta': R = luta_roda(E, pid, pos[1:])
     elif pos[0] == 'sangue': R = sangue(E, pid)

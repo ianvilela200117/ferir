@@ -165,6 +165,7 @@ def confere(E, mid, pid):
         return False, 'sem alvo'
     if t == 'escolta':
         q = E['gente'].get(m.get('quem_vai')) or {}; return q.get('lugar') == a and q.get('estado') == 'vivo' and E['gente'][pid]['lugar'] == a, f"{q.get('nome', '?')} está {estado.em(E, q['lugar']) if q.get('lugar') in E['lugares'] else '?'}"
+    if (x := G.primeiro('missao.confere', E, m, pid)) is not None: return x      # (variedade)
     if t == 'investigar':
         oc = E['mundo'].get('oculto') or {}; k = sum(1 for c in oc if c.startswith(f"frente/{m.get('frente') or a}/")) if pid == estado.eu(E) else 0
         return k >= 2, f"{k} de 2 coisas descobertas"

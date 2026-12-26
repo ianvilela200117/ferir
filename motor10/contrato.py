@@ -165,6 +165,7 @@ def _sem_prata(p, q, preco, n):
 def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     """contrata um coletor ou uma escolta do lugar por `dias` dias, pela diária que ele pede a esta pessoa. Com `jeito`, o pedido de preço melhor pelo teste de fala (fala.py; dois
     passos: `so_conta` mostra a chance; sem ela, rola): ganhou bem, a diária desce um passo; ganhou por pouco, meio passo; e o contrato se assina na hora. Não ganhou, nada se assina."""
+    if (x := G.primeiro('contrato.recusa', E, eu, k)): sys.exit(x)      # (variedade)
     if da_oficina(E, k): sys.exit(f"{E['gente'][k]['nome']} já trabalha para a sua oficina: mais uma semana é `contrato.py coletor {k} MATÉRIA`")
     p, q, n = _confere(E, eu, k, dias); gr = de_graca(E, eu, k)
     if gr: sys.exit(f"{q['nome']} {gr}: vai sem soldo (`com={k}`" + (f", `tira={k}`)" if _mao(q, 'coleta') >= 2 else ')'))
@@ -210,6 +211,7 @@ def _blocos_dia(E, ermo):
 def coletor(E, eu, k, bem, ermo=None, so_conta=False):
     """contrata um coletor com nome por uma semana para a oficina própria: a diária de sempre, adiantada; ele vai sozinho, todo dia, ao ermo vizinho, na matéria dita"""
     import caca
+    if (x := G.primeiro('contrato.recusa', E, eu, k)): sys.exit(x)      # (variedade)
     p, q, n = _confere(E, eu, k, M.SEMANA); lid = (p.get('marca') or {}).get('oficina_propria')
     if not lid: sys.exit(f"o coletor trabalha para a oficina própria, e {p['nome']} ainda não tem uma")
     if lid != p['lugar']: sys.exit(f"o coletor se contrata na oficina: a sua é {estado.em(E, lid)}")

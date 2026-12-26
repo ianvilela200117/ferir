@@ -1096,7 +1096,7 @@ def continua(E, pid, oid=None, blocos=None, vigilia=False, junto=None):
     if banca_dele(E, pid, o['lugar'], of) is None and not o.get('sem_banca'): sys.exit(_sem_banca(E, o['lugar'], of) + f": a obra {oid} não anda")      # (variedade)
     import unica_oficio
     if o.get('dados'): return dict(obra=oid, feitos=0, parou=None, fim=None, item=None, rolagem=o['dados'], rubra=True, texto=unica_oficio.mesa_rubra(E, o) + '\n' + _diz_larga_rubra(o))      # (a etapa 310, a parte 10) os dados já caíram e estão guardados: não se rola outra vez
-    if nao := G.primeiro('obra.recusa', E, pid, o): sys.exit(nao)      # (variedade)
+    if blocos != 0 and (nao := G.primeiro('obra.recusa', E, pid, o)): sys.exit(nao)      # (variedade) blocos=0 só abre: a recusa já foi perguntada antes de a matéria sair
     if vigilia: unica_oficio.vela(E, pid, o); o = E['itens']['obras'][oid]
     if o.get('nucleo') and E['itens']['itens'].get(o['nucleo'], {}).get('dono') != pid: sys.exit(f"o núcleo da obra {oid} não está mais na mão de quem forja: a obra não anda (largue-a com `larga`)")
     if o['tipo'] in ('ajustar', 'gravar') and _ajuste_solto(E, o): sys.exit(f"{_ajuste_solto(E, o)}: a obra {oid} não anda (largue-a com `larga`)")       # a gravação, como o ajuste, trabalha na peça de alguém que está ali

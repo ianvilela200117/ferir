@@ -1339,10 +1339,18 @@ def barco(E, pid, a):
     if ef: _ap(E, 'servico', ef, pid, f"{p['nome']} paga o barco para {nm(d[0])}")
     if d[0] not in E['lugares'] or not E['lugares'][d[0]].get('pop'): R.acorda(E, d[0])
     if d[0] not in E['lugares']: return f'O barco volta da barra: hoje não se encosta em {nm(d[0])}. (Pagou {diz}.)'
-    for i in range(d[1]):
-        ato.passa(E, pid, 1, 'viagem', esforco='pesado' if puxa and i % 6 == 0 else 'nada', texto=f"{p['nome']} vai por mar a {nm(d[0])}", para=False)
+    return navega(E, pid, d[0], 0, d[1], puxa, diz)      # (variedade)
+
+
+def navega(E, pid, onde, i, n, puxa, diz):      # (variedade)
+    """os blocos de mar que faltam (de i até n) e a chegada. O ponto mar.bloco pode segurar o barco no meio: quem o segurou chama isto de novo, com o i em que parou"""
+    import ato, viagem
+    p = E['gente'][pid]; nm = lambda c: TR.CID[c]['nome']
+    while i < n:
+        ato.passa(E, pid, 1, 'viagem', esforco='pesado' if puxa and i % 6 == 0 else 'nada', texto=f"{p['nome']} vai por mar a {nm(onde)}", para=False); i += 1
         if E['gente'][pid]['estado'] != 'vivo': return f"{p['nome']} não chegou."
-    _ap(E, 'viagem', [['pessoa', pid, 'lugar', 'poe', d[0]], _poe(pid, 'conheceu', sorted(viagem.conhecidos(E, pid) | {d[0]}))], pid, f"{p['nome']} desce em {nm(d[0])}", d[0]); return '\n'.join([f'{p["nome"]} desce em {nm(d[0])} ({diz}).'] + G.junta('viagem.chega', E, pid))
+        if i < n and (x := G.primeiro('mar.bloco', E, pid, onde, i, n, puxa, diz)): return x
+    _ap(E, 'viagem', [['pessoa', pid, 'lugar', 'poe', onde], _poe(pid, 'conheceu', sorted(viagem.conhecidos(E, pid) | {onde}))], pid, f"{p['nome']} desce em {nm(onde)}", onde); return '\n'.join([f'{p["nome"]} desce em {nm(onde)} ({diz}).'] + G.junta('viagem.chega', E, pid))
 
 
 def mare_grande(E):

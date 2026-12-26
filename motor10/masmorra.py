@@ -319,9 +319,15 @@ def _fecha_blocos(E, pid, L):
     for _ in range(50):
         p = E['gente'][pid]; d = descida(p)
         if p['estado'] != 'vivo' or not d or d.get('lances', 0) < K.LANCES_BLOCO or d.get('fase') == 'luta': return None
-        R = _bloco(E, pid, L)
+        av = _avisado(E, pid); R = _bloco(E, pid, L)      # (variedade) av
         if R: return R
+        if _avisado(E, pid) != av: return None      # (variedade) o lugar avisou neste bloco: o que resta fecha no próximo comando, com o aviso já lido
     return None
+
+
+def _avisado(E, pid):      # (variedade)
+    """(variedade) em que pé está o lugar com regra em que ele se encontra: (o aviso já foi dado, quantos golpes). Mudou num bloco: o comando de vários blocos PÁRA ali, e o jogador escolhe com o texto na mão"""
+    t = (E['gente'][pid].get('marca') or {}).get('terra'); return (bool(t.get('aviso')), t.get('golpes', 0)) if isinstance(t, dict) else (False, 0)
 
 
 def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False, rola=True):
@@ -366,6 +372,9 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False, rola=True):
     caca.merenda(E, [c for c in g if c != pid], L)
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
+    L += G.junta('masmorra.bloco', E, pid, d['sala'])      # (variedade)
+    if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)      # (variedade)
+    if dorme and rola and G.vale(E) and _sala(E, d['sala']).get('abrigo'): L.append('Nada vem: aqui dorme-se em paz.'); return None      # (variedade) a sala que um fim deixou em paz
     return _vaga(E, pid, L, dorme=bool(dorme), vigia=vigia) if rola else None
 
 
@@ -570,6 +579,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
     if viu == 'eles' and (at >= 1 or any(e in K.EMBOSCA for e in n)): surp = _atencao(E, pid, d, sid, L)
     viu, surp = __import__('unica_gente').derrubou(E, pid, sid, viu, surp)      # (a etapa 310, a parte 10) a porta que caiu em cima deles
     surp = __import__('catalogo').calado_ali(E, _frente(E, pid, d), viu, surp, at, r, L)      # (a equipe, catálogo) o Passo Manso: a falha por pouco não entrega o grupo; do Mestre, a sala que não esperava ninguém
+    if surp and _passado(E) and _passado(E).avisado(E, pid, d): surp = None      # (variedade) a folha avisou: nesta descida ninguém é apanhado desprevenido
     return dict(sala=sid, onde=sid, n=n, chefe=ch['qual'] if ch else None, dragao=dr['nome'] if dr else None, viu=viu, surpresa=surp, inicio=ini, ouviu=ouviu)
 
 
@@ -695,10 +705,11 @@ def _oculta(o_que):
 def _de_passagem(E, pid, d, sid, onde, L):
     """quem vai na frente olha, de graça, ao entrar na sala (o chão) ou ao chegar à porta (6 mais difícil; oculta, e sem linha na tela: ela só diz o que ele viu, que uma linha a cada armadilha não vista a denunciava). Devolve [(índice, armadilha)] das achadas agora"""
     f = _frente(E, pid, d); mh = _manha(); achou = []; arms = json.loads(json.dumps(_sala(E, sid).get('armadilhas') or []))
-    if not _ve(E, pid, d, f): return []
+    boca = bool(d.get('boca')) and d.get('caminho') == [sid] == [estado.boca(E, d)]      # (variedade) quem chega por outra boca está na soleira, com o dia nas costas: o chão armado ele vê antes de pisar (a entrada de sempre nunca tem armadilha; as outras bocas têm)
+    if not boca and not _ve(E, pid, d, f): return []      # (variedade) boca
     for i, a in enumerate(arms):
         if a.get('achada') is not None or a.get('feita') is not None or a.get('onde', 'chão') != onde: continue
-        r = mh.testa(E, f, 'achar', cat=a['cat'], o_que=f"ver de passagem o que há {_em(E, sid)}", oculto=True, mais=K.PASSAGEM + _do_fundo(E, f), pedra=na_pedra(E, sid))
+        r = dict(passou=True) if boca else mh.testa(E, f, 'achar', cat=a['cat'], o_que=f"ver de passagem o que há {_em(E, sid)}", oculto=True, mais=K.PASSAGEM + _do_fundo(E, f), pedra=na_pedra(E, sid))
         if r['passou']: arms[i]['achada'] = E['relogio']['dia']; achou.append((i, arms[i]))
     if achou:
         estado.aplica(E, EVENTO, [['lugar', sid, 'armadilhas', 'poe', arms]] + _mapa_ef(E, pid, d, armadilhas=[f"{sid}#{i}" for i, _ in achou]), onde=sid, quem=[f],
@@ -707,13 +718,21 @@ def _de_passagem(E, pid, d, sid, onde, L):
 
 
 # ---------- descer ----------
-def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_=None, escondido=False):
+def _passado(E):      # (variedade)
+    """(variedade) as bocas, os fins e a folha (terras_passado.py), ou None no mundo sem elas"""
+    t = estado.da_etapa('terras') if G.vale(E) else None; return t.parte('passado') if t and t.vale(E) else None
+
+
+def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_=None, escondido=False, boca=None):      # (variedade) boca
     """a ida: o grupo sai de casa para a masmorra vizinha (os blocos de caminho) e chega à entrada. `escondido`: chega a ela como o `ir SALA escondido` chega à sala (1 lance a mais)"""
     p = estado.presente(E, pid, 'descer'); aqui = p['lugar']
     if (p.get('marca') or {}).get('masmorra') is not None: sys.exit(f"{p['nome']} já está numa descida")
     if isinstance((p.get('marca') or {}).get('caca'), dict): sys.exit(f"{p['nome']} tem uma saída ao ermo aberta: feche-a antes (`caca.py volta`)")
-    ms = masmorras(E, aqui)
-    if mid is None:
+    if _passado(E) and (r := estado.da_etapa('terras').nao_parte(E, pid)): sys.exit(r)      # (variedade) o detido não parte
+    ms = masmorras(E, aqui); boca = None if boca in (None, '', 'a') else boca      # (variedade) boca
+    if boca:      # (variedade) por outra boca: ela pode ficar longe da entrada
+        if not _passado(E) or porta_ is not None: sys.exit('por aí não se desce: `masmorra.py descer MASMORRA` vai pela entrada')      # (variedade)
+    elif mid is None:      # (variedade) elif
         if len(ms) != 1: sys.exit(f"diga a que masmorra ({', '.join(ms)})" if ms else f"{_nm(E, aqui)} não tem masmorra vizinha")
         mid = ms[0]
     elif mid not in ms: sys.exit(f'"{mid}" não é uma masmorra vizinha de {_nm(E, aqui)}' + (f" (as que há: {', '.join(ms)})" if ms else ''))
@@ -722,26 +741,27 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
         q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
         if q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('masmorra') is not None or isinstance((q.get('marca') or {}).get('caca'), dict) or estado.fora(E, c):
             sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída nem descida aberta)")
-    if com: __import__('contrato').confere(E, pid, com, 2 * _longe(E, mid) + M.BLOCOS_DIA, desce=True)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta
+    B = _passado(E).desce_pela(E, pid, mid, boca, com) if boca else None; nb = B['n'] if B else _longe(E, mid)      # (variedade) a sala, os blocos e os efeitos da outra boca
+    if com: __import__('contrato').confere(E, pid, com, 2 * nb + M.BLOCOS_DIA, desce=True)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta (variedade)
     g = [pid] + com
     o = list(dict.fromkeys(ordem or g))
     if set(o) != set(g): sys.exit(f"a ordem de marcha tem de ter o grupo inteiro, cada um uma vez ({', '.join(g)})")
     lz = _luz_escolhe(E, g, luz, quem_luz)
-    m = E['lugares'][mid]; ent = m.get('entrada'); efp = []
+    m = E['lugares'][mid]; ent = B['sala'] if B else m.get('entrada'); efp = B['ef'] if B else []      # (variedade) B
     if ent not in E['lugares']: sys.exit(f"{m['nome']} não tem entrada (o estado está torto: `estado.py valida`)")
     if porta_ is not None: import unica_oficio; ent, efp = unica_oficio.desce_pela_porta(E, pid, mid, len(g), porta_)      # (a etapa 310, a parte 10) a Porta que Eu Abri: direto à sala riscada
     estado.sem_luta(E)
     for c in g: estado.em_cena(E, c)
     cansados = [x for x in (caca.nao_inteiro(E, c) for c in com) if x]
     d = dict(masmorra=mid, sala=ent, casa=aqui, desde=estado.agora(E), com=com, ordem=o, lances=K.CUSTO['escondido'] - K.CUSTO['ir'] if escondido else 0, blocos=0, luz=lz, fase='anda', luta=None, lutas=0, caminho=[ent], encontro=None, armadilha=None,
-             dia=E['relogio']['dia'], treino=list(g) if escondido else [], barulho=False, anterior=None)
-    txt = f"{p['nome']} desce {_a(E, mid)}" + (f", com {_e(_pn(E, c) for c in com)}" if com else '') + (', às escondidas' if escondido else '') + (f"; a luz: {_luz_diz(E, lz)}" if lz.get('tipo') else '; sem luz')
+             dia=E['relogio']['dia'], treino=list(g) if escondido else [], barulho=False, anterior=None, **({'boca': boca} if B else {}))      # (variedade) boca
+    txt = f"{p['nome']} desce {_a(E, mid)}" + (f", com {_e(_pn(E, c) for c in com)}" if com else '') + (f", por {B['nome']}" if B else '') + (', às escondidas' if escondido else '') + (f"; a luz: {_luz_diz(E, lz)}" if lz.get('tipo') else '; sem luz')      # (variedade)
     ef0 = [['pessoa', pid, 'marca.masmorra', 'poe', d]] + [['pessoa', c, 'marca.masmorra', 'poe', dict(de=pid)] for c in com] + efp; mesa = _primeira_descida(E, g, mid, ef0)
-    pcL = []; pc = __import__('catalogo').abre_picada(E, pid, mid, _longe(E, mid), com, d, ef0, pcL)      # (a equipe, catálogo) a Picada
+    pcL = []; pc = nb if B else __import__('catalogo').abre_picada(E, pid, mid, _longe(E, mid), com, d, ef0, pcL)      # (a equipe, catálogo) a Picada; (variedade) só no caminho da entrada
     estado.aplica(E, EVENTO, ef0, onde=ent, quem=g, texto=_txt(txt))
     ida = pc; antes = corpo.faixas(E['gente'][pid]); mesa = pcL + mesa
-    ato.passa(E, pid, ida, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} vai {_a(E, mid, 'a')}"), com=com, uso='estrada')
-    L = [_txt(f"{txt}. A ida: {caca._bl(ida)}.")] + ([_cap(E['lugares'][ent]['sobre']) + '.'] if E['lugares'][ent].get('sobre') else []) + mesa
+    if ida: ato.passa(E, pid, ida, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} vai {_a(E, mid, 'a')}"), com=com, uso='estrada')      # (variedade) a boca dentro da vila não tem ida
+    L = [_txt(f"{txt}. A ida: {caca._bl(ida) if ida else 'nenhum bloco, é ali mesmo'}.")] + ([_cap(E['lugares'][ent]['sobre']) + '.'] if E['lugares'][ent].get('sobre') else []) + mesa      # (variedade)
     if cansados: L.append('ATENÇÃO, quem vai junto não vai inteiro: ' + '; '.join(cansados) + '.')
     caca.merenda(E, com, L)
     if E['gente'][pid]['estado'] == 'vivo' and corpo.cruzou(E['gente'][pid], antes): L.append(f"No caminho: {corpo.cruzou(E['gente'][pid], antes)}.")
@@ -857,6 +877,7 @@ def ir(E, pid, sala, escondido=False):
     p, d = _minha(E, pid, fases=('anda', 'armadilha')); estado.sem_luta(E); sid = d['sala']; __import__('unica_gente').nao_volta(E, pid, sala)      # (a etapa 310, a parte 10) quem largou o casaco ali não volta hoje
     if sala not in E['lugares'] or sala not in _viz(E, sid): sys.exit(f'"{sala}" não é uma sala vizinha {_de(E, sid)} (as passagens daqui: ' + (', '.join(_passagem_diz(E, pid, d, sid, v) for v in _viz(E, sid)) or 'nenhuma') + ')')
     if d['fase'] == 'armadilha' and sala != d.get('anterior'): sys.exit(f"há armadilha achada {_em(E, sid)}: `masmorra.py desarmar`, `contornar` ou `disparar` antes de seguir (ou volte por onde veio: `ir {d.get('anterior')}`)")
+    if _passado(E) and _sala(E, sala).get('nivel') != _sala(E, sid).get('nivel') and (st := _passado(E).soterrada(E, d['masmorra'], sala)): sys.exit(_cap(st))      # (variedade) o nível soterrado
     pt = porta(E, sid, sala); g = _grupo(E, pid, d)
     if pt and pt.get('miudos') and any(estado.corpo_de(E['gente'][c]) != 'miúdo' for c in g): sys.exit(f"{_cap(_porta_diz(E, sid, sala, pid))} só dá para gente miúda")
     if pt and pt.get('estado') in ('trancada', 'emperrada'): sys.exit(f"{_cap(_porta_diz(E, sid, sala, pid))} está {pt['estado']}: `masmorra.py abrir {sala} " + ('gazua|chave|força' if pt['estado'] == 'trancada' else 'força') + '`')
@@ -906,7 +927,12 @@ def _porta_diz(E, sid, v, pid=None):
 def _passagem_diz(E, pid, d, sid, v):
     """a passagem para v, como o grupo a conhece: o nome da sala, se já a viu; senão, só a passagem (e a porta)"""
     pt = porta(E, sid, v)
-    return f"{v} ({_nm(E, v) if v in _vistas(E, pid, d) else 'uma passagem'}" + (f", porta {pt['estado']}" if pt else '') + ')'
+    return f"{v} ({_nm(E, v) if v in _vistas(E, pid, d) else 'uma passagem'}" + (f", porta {pt['estado']}" if pt else '') + _sente(E, pid, v) + ')'      # (variedade) _sente
+
+
+def _sente(E, pid, v):      # (variedade)
+    """(variedade) o que uma passiva de quem comanda sente do outro lado da porta (passivas.sente, a área 9), ou nada"""
+    f = getattr(estado.da_etapa('passivas'), 'sente', None) if G.vale(E) else None; x = f(E, pid, v) if f else None; return f'; {x}' if isinstance(x, str) and x else ''
 
 
 def _aqui(E, pid):
@@ -981,6 +1007,7 @@ def procurar(E, pid, quem=None):
     for x in list(segs):
         r = mh.testa(E, q, 'achar', cat=x['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, pedra=na_pedra(E, sid)); ef += list(r.get('efeitos') or [])
         if r['passou'] and x.get('para') in E['lugares']: segs.remove(x); novas.append(x['para']); achou.append(f"uma passagem escondida ({x['para']})")
+    if _passado(E): e3, a3 = _passado(E).procurou(E, pid, q, sid, lambda c: mh.testa(E, q, 'achar', cat=c, o_que=f"procurar {_em(E, sid)}", oculto=True, pedra=na_pedra(E, sid))); ef += e3; achou += a3      # (variedade) a boca escondida, a coisa que só um olho vê
     ef += __import__('improviso').procurou(E, q)            # (a equipe, céu) o improviso vale esta procura, haja ou não o que achar
     if arms != (l.get('armadilhas') or []): ef.append(['lugar', sid, 'armadilhas', 'poe', arms])
     if segs != (l.get('segredos') or []): ef.append(['lugar', sid, 'segredos', 'poe', segs])
@@ -1281,7 +1308,7 @@ def recuar(E, pid, quebra=False):
     """volta à sala de onde veio. Sem ser visto, ninguém vem atrás. Visto: as feras e o povo vêm atrás pela índole da espécie (o morto lento não sai da sala dele):
     quem vem chega na sala de trás, e a luta abre ali. (A conferência do Dia 59) Diante de quem apareceu, quem jurou o Corpo de Pedra: para e pergunta; `recuar quebra` é o "quebro"."""
     p, d = _minha(E, pid, fases=('encontro', 'armadilha')); enc = d.get('encontro') or {}; sid = d['sala']; ant = d.get('anterior'); fora = __import__('sombra').na_saida(E, d, pid)
-    if ant not in E['lugares'] and not fora: ant = __import__('sombra').atras(E, pid, d) or sys.exit('não há sala atrás do grupo' + (' (é a entrada: `masmorra.py sair`)' if sid == E['lugares'][d['masmorra']].get('entrada') else ': toda passagem está trancada'))      # (a equipe, sombra) quem desceu pela porta riscada não veio de sala nenhuma: recua pelo caminho que conhece
+    if ant not in E['lugares'] and not fora: ant = __import__('sombra').atras(E, pid, d) or sys.exit('não há sala atrás do grupo' + (' (é a entrada: `masmorra.py sair`)' if sid == estado.boca(E, d) else ': toda passagem está trancada'))      # (variedade) estado.boca (a equipe, sombra) quem desceu pela porta riscada não veio de sala nenhuma: recua pelo caminho que conhece
     jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py recuar quebra')
     if fora: return __import__('sombra').recua_para_fora(E, pid, d, enc, jura_ef, quebraram)      # (a equipe, sombra) na entrada, recuar é sair
     ci = K.CUSTO['ir'] * (1 if _ve(E, pid, d) else 2)          # no escuro, sem que todos vejam nele, o dobro (como no ir)
@@ -1452,7 +1479,7 @@ def acerta(E, pid):
     R = dict(fim=S['fim'], campo=campo, mortos=dict(mortos), leva=leva, bens=bens, partes=partes, chefe=chefe_caiu, rodadas=S['r'])
     if not vivo: R.update(fase='morto', texto='\n'.join(_txt(x) for x in L + [f"{p['nome']} morreu {_em(E, onde)}. A descida acaba aqui (quem ia junto sai sozinho: cena do Mestre)."])); return R
     if not campo:
-        fora = descida(E['gente'][pid])['sala'] == sid == E['lugares'][mid].get('entrada')      # (a equipe, sombra) na entrada não há sala atrás: quem larga a luta ali sai da masmorra (antes, o grupo ficava de pé na escada com quem o pôs para correr)
+        fora = descida(E['gente'][pid])['sala'] == sid == estado.boca(E, d)      # (variedade) estado.boca (a equipe, sombra) na entrada não há sala atrás: quem larga a luta ali sai da masmorra (antes, o grupo ficava de pé na escada com quem o pôs para correr)
         preso = next((f['nome'] for f in S['L'] if f.get('id') == pid and f['estado'] == 'rendido'), None)      # (a equipe, sombra) quem se rendeu não "larga o campo e recua", e ninguém corre atrás de quem já tem na mão
         if preso: L.append(f"{preso} está nas mãos deles: o que tomam, e quando soltam, é cena do Mestre. Depois dela, a descida segue {_em(E, descida(E['gente'][pid])['sala'])}.")
         else: L.append('O grupo larga o campo e sai da masmorra.' if fora else f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}." if descida(E['gente'][pid])['sala'] != sid else 'O grupo larga a luta e não tem por onde sair: toda passagem está trancada.')
@@ -1560,12 +1587,13 @@ def descansar(E, pid, n, vigia=None):
     if vigia is not None and vigia not in g: sys.exit(f'"{vigia}" não está no grupo')
     if vigia is not None and len(g) < 2: sys.exit('quem está sozinho não vigia o próprio sono')
     if ocupada(E, d['sala']): sys.exit('há quem more aqui, de pé: não se dorme com eles olhando')
-    L = []
+    L = []; av = _avisado(E, pid)      # (variedade) av
     if d.get('lances', 0) > 0:
         R = _bloco(E, pid, L, inteiro=True)
         if R: return R
     for i in range(n):
         if E['gente'][pid]['estado'] != 'vivo': return _morreu(E, pid, L)
+        if _avisado(E, pid) != av: L.append(f"PAROU: o lugar falou, e ninguém dorme por cima disso. {'Ninguém chegou a dormir' if not i else 'Dormiu-se ' + caca._bl(i)}; {'restava' if n - i == 1 else 'restavam'} {caca._bl(n - i)}."); return dict(fase='anda', texto='\n'.join(_txt(x) for x in L))      # (variedade)
         R = _bloco(E, pid, L, dorme='chao', vigia=vigia)
         if R: return R
     L.append(f"O grupo descansou {caca._bl(n)}" + (f", com {_pn(E, vigia)} de vigia" if vigia else ', sem vigia') + '.')
@@ -1612,14 +1640,14 @@ def voltar(E, pid):
             enc = _ve_quem(E, pid, para, L, escondido=larga_)
             if enc: return _encontro(E, pid, enc, L)
     d = descida(E['gente'][pid])
-    L.append(_txt(f"O grupo está {_em(E, d['sala'])}, a entrada: `masmorra.py sair` volta para casa."))
+    L.append(_txt(f"O grupo está {_em(E, d['sala'])}, {'a entrada' if not d.get('boca') else 'por onde entrou'}: `masmorra.py sair` volta para casa."))      # (variedade)
     return dict(fase='anda', texto='\n'.join(L))
 
 
 def _rota(E, pid, d):
     """o caminho mais curto da sala do grupo até a entrada, pelas salas que o grupo viu e pelas passagens que dá para passar (porta aberta, fechada ou arrombada): a lista
     das salas a andar (sem a de agora), [] se já está lá, ou None se não há"""
-    ent = E['lugares'][d['masmorra']].get('entrada'); vistas = set(((E['gente'][pid].get('marca') or {}).get('mapa') or {}).get(d['masmorra'], {}).get('salas') or []) | set(d.get('caminho') or [])
+    ent = estado.boca(E, d); vistas = set(((E['gente'][pid].get('marca') or {}).get('mapa') or {}).get(d['masmorra'], {}).get('salas') or []) | set(d.get('caminho') or [])      # (variedade)
     de_ = {d['sala']: None}; fila = [d['sala']]
     while fila:
         s = fila.pop(0)
@@ -1644,35 +1672,42 @@ def sair(E, pid, rola=True):
         L.append(R['texto'].rsplit('\n', 1)[0]); d = descida(E['gente'][pid])
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     if d.get('fase') == 'encontro': return __import__('sombra').sai_calado(E, pid, d)      # (a equipe, sombra) com gente à frente: quem não foi visto passa ao largo e sai; senão, a frase
-    if d['sala'] != E['lugares'][d['masmorra']].get('entrada') and not __import__('unica_oficio').sai_pela_porta(E, pid, d):      # (a parte 10) a porta riscada leva direto para fora
+    S = _passado(E).saida(E, pid, d) if _passado(E) else None      # (variedade) está noutra boca que conhece: sai por ela
+    if not S and d['sala'] != estado.boca(E, d) and not __import__('unica_oficio').sai_pela_porta(E, pid, d):      # (variedade) estado.boca (a parte 10) a porta riscada leva direto para fora
         R = voltar(E, pid); L.append(R['texto'])
         if R['fase'] != 'anda': R['texto'] = '\n'.join(L); return R
+        S = _passado(E).saida(E, pid, descida(E['gente'][pid])) if _passado(E) else None      # (variedade)
     d = descida(E['gente'][pid])
+    if S and (x := estado.da_etapa('terras').sai_da_sala(E, pid, d['sala'])):      # (variedade) a boca dá numa sala com regra: sai-se dela primeiro, e o bloco aberto fecha do lado de fora
+        L += [_txt(y) for y in x['L']]      # (variedade)
+        if x.get('fica'): return dict(fase='anda', texto='\n'.join(L))      # (variedade)
     if d.get('lances', 0) > 0:
         R = _bloco(E, pid, L, inteiro=True, rola=rola)
         if R: return R
     d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid]); fez = []; fr = []
-    n = max(1, n - (d.get('picada') or 0))                  # (a equipe, catálogo) a Picada aberta na ida
+    n = max(1, n - (d.get('picada') or 0)) if not S else S['n']                  # (a equipe, catálogo) a Picada aberta na ida; (variedade) S
     def fim(i):
         if i != n - 1: return []
-        ef = [['pessoa', pid, 'marca.masmorra', 'poe', None]] + _solta(E, d)
+        ef = [['pessoa', pid, 'marca.masmorra', 'poe', None]] + _solta(E, d) + (_passado(E).sai_ef(E, pid, d, S) if S else [])      # (variedade) S
         if d.get('fundo') and not d.get('com'):                 # (fase 3) desceu sozinho até a sala do fundo e volta: o feito primeiro (O que Voltou do Fundo)
             import dons, nivel
             x = dons.feito(E, pid, 'voltou_fundo', d['masmorra'], ja=ef); ef += x; fez.extend(x)
             if x and E['gente'][pid].get('jogador'): fr.append(nivel.diz_subida(E, pid, x))      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha, antes do evento (depois dele, contaria em dobro)
         return ef
-    ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com, mais=fim, uso='estrada')
+    if n: ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com, mais=fim, uso='estrada')      # (variedade) if n
+    else: estado.aplica(E, EVENTO, fim(-1), onde=E['gente'][pid]['lugar'], quem=g, texto=_txt(f"{p['nome']} sai {_de(E, d['masmorra'])}"))      # (variedade) a boca dentro da vila
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L, d)
     if descida(p): _marca(E, pid, None, f"{p['nome']} chega de volta")
     caca.merenda(E, com, L)
-    L.append(_txt(f"O grupo sai {_de(E, d['masmorra'])} e volta ({caca._bl(n)}): {p['nome']} chega {_em(E, p['lugar'])} depois de {caca._bl(d.get('blocos', 0))} lá dentro."))
+    L.append(_txt(f"O grupo sai {_de(E, d['masmorra'])}{' por ' + S['nome'] if S and S['k'] != 'a' else ''}{' e volta' if not S or not S['muda'] else ''} ({caca._bl(n) if n else 'nenhum bloco, é ali mesmo'}): {p['nome']} chega {_em(E, p['lugar'])} depois de {caca._bl(d.get('blocos', 0))} lá dentro."))      # (variedade)
     if fez:
         import dons
         t = dons.mudou(E, pid, fez)
         if t and p.get('jogador'): L.append(_cap(t) + '.')
         L += [x for x in fr if x]
     if corpo.cruzou(p, antes): L.append(f"No caminho: {corpo.cruzou(p, antes)}.")
+    if S and S['muda']: L += [_cap(x) for x in G.junta('viagem.chega', E, pid)]      # (variedade) saiu noutro povoado: chega-se a ele
     return dict(fase='fim', texto='\n'.join(L))
 
 
@@ -2150,7 +2185,7 @@ def main(a=None):
     if pos[0] == 'ver': print('\n'.join(ver(E, pid) or [f"{E['gente'][pid]['nome']} não tem masmorra vizinha nem descida aberta."])); return
     if pos[0] == 'luz' and not ''.join(pos[1:]).strip(): print(__import__('sombra').que_luz(E, pid)); return      # (a equipe, sombra) sem dizer qual, só mostra: antes, apagava
     arg = next((x for x in pos[1:] if pos[0] != 'descer' or x not in ('porta', 'escondido')), None)
-    if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None, escondido='escondido' in pos[1:])
+    if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None, escondido='escondido' in pos[1:], boca=op.get('boca'))      # (variedade) boca
     elif pos[0] == 'ir':
         if not arg: sys.exit('diga a sala: `masmorra.py ir SALA [escondido]`')
         R = ir(E, pid, arg, escondido='escondido' in pos[2:])

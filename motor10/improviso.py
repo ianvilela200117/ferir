@@ -177,6 +177,7 @@ def _pedido(E, pid, pos, op):
         q = E['gente'][k]; m = (q.get('marca') or {}).get('improvisou'); quem = 'fez' if k == pid else 'recebeu'
         if isinstance(m, dict) and m.get('t') == ag: sys.exit(f"{q['nome']} já {quem} um improviso neste bloco: um por bloco")
         if _usos(E, q) >= K.NO_DIA: sys.exit(f"{q['nome']} já {quem} {K.NO_DIA} improvisos hoje: a cabeça não segura outro até amanhã")
+    if (x := getattr(estado.da_etapa('terras'), 'nao_lanca', lambda *a: None)(E, pid)): sys.exit(x)      # (variedade) sem voz ou sem nome, o feitiço não sai
     if estado.mana(p) < N['mana']: sys.exit(f"o {tam} custa {N['mana']} de Mana; {nm} tem {MM.diz_mana(p)}")
     return dict(pid=pid, em=em, recebe=recebe, coisa=c, trad=t, tam=tam, para=para, frase=frase, alvo=alvo, contra=contra, mana=N['mana'], soma=N['soma'], conta=conta(E, pid, t, contra))
 

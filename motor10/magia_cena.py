@@ -245,6 +245,7 @@ def _truque(E, pid, f, alvo, paga_):
     p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
     estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]; dia = _dia(E); custo = T.FEITICOS[f]['mana']
+    if (x := getattr(estado.da_etapa('terras'), 'nao_lanca', lambda *a: None)(E, pid)): sys.exit(x)      # (variedade) sem voz ou sem nome, o feitiço não sai
     if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
     if estado.mana(p) < custo: sys.exit(f"{_cap(_nf(f))} custa {custo} de Mana; {p['nome']} tem {MM.diz_mana(p)}")
     q = MM._junto(E, pid, alvo); b = E['gente'][q]; feitos = dict(_m(b, 'truques') or {})

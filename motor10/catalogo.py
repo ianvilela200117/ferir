@@ -730,10 +730,18 @@ def picada(E, pid, lid, n, com=()):
     g = grau(E['gente'][q], 'picada'); return dict(quem=q, g=g, aberta=None, ida=n - 1 if est or H.num('picada', 'ida', g) else n, volta=n - 1, cansa=H.num('picada', 'cansa', g), dias=H.num('picada', 'dias', g))
 
 
+def _folha_tira(E, pid, lid, n, L):      # (variedade)
+    """(variedade) o caminho desenhado na folha: 1 bloco a menos na ida (a folha errada, 1 a mais); não soma com a Picada"""
+    import estado, ganchos as G
+    t = estado.da_etapa('terras') if G.vale(E) else None; f = getattr(t.parte('passado') if t else None, 'menos', None); x = f(E, pid, lid, n) if f else 0
+    if x: L.append(f"Pela folha: a ida leva {estado.tantos(n - x, 'bloco')}, e não {n}." + ('' if x > 0 else ' O caminho dela estava errado.'))
+    return x
+
+
 def abre_picada(E, pid, lid, n, com, reg, ef, L):
     """(ao sair) a Picada deste caminho: põe em `reg` (o registro da saída) quanto a volta encurta, em `ef` os efeitos do mesmo evento, em `L` a linha da mesa; dá a marca. Devolve os blocos da ida"""
     x = picada(E, pid, lid, n, com)
-    if x is None: return n
+    if x is None: return n - _folha_tira(E, pid, lid, n, L)      # (variedade) a folha desenhada
     if isinstance(x, str): L.append(x[:1].upper() + x[1:] + '.'); return n
     import estado
     q = x['quem']; nm = E['gente'][q]['nome']; est = E['lugares'][lid].get('tipo') == 'estrada'; reg['picada'] = n - x['volta']; bl = lambda k: estado.tantos(k, 'bloco')

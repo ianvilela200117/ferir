@@ -156,6 +156,7 @@ def anda(E, pid):
     """anda os blocos que faltam, um a um, rolando o encontro; chega, ou para no encontro (ou no corpo que cobra)"""
     p = _p(E, pid); v = minha(E, pid); L = []
     if v['fase'] != 'anda': sys.exit(f"a viagem está em {v['fase']}: resolva antes (`viagem.py ver`)")
+    if (r := G.primeiro('viagem.segura', E, pid, v)): return r      # (variedade) o que a estrada mostrou espera a resposta
     while v['feitos'] < v['longe']:
         com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
         import unica_oficio; enc = unica_oficio.encontra(E, pid, v, _encontro(E, pid, v), L)      # (a parte 10) o que foi visto e se contorna, o bando que já recebeu, a promessa
@@ -171,6 +172,7 @@ def anda(E, pid):
             return '\n'.join(L + [le(E, pid)])
         _marca(E, pid, v, f"{p['nome']} anda {estado.em(E, v['estrada'])} ({v['feitos']} de {v['longe']} blocos)")
         if k: L += G.junta('viagem.bloco', E, pid, v)      # (variedade)
+        if k and G.primeiro('viagem.segura', E, pid, v): return '\n'.join(L)      # (variedade)
         if v.get('devagar') and not pq and v['feitos'] < v['longe']: return '\n'.join(L + [f"{v['feitos']} de {v['longe']} blocos: nada no caminho. `viagem.py segue` anda mais um."])
         if pq and v['feitos'] >= v['longe']: L.append(f"No caminho: {pq}."); break      # (a equipe, a estrada) andou tudo: chega. Parava à porta, e pedia mais um `segue` que não andava nada
         if pq: return '\n'.join(L + [f"A viagem para, com {v['feitos']} de {v['longe']} blocos andados: {pq}. `viagem.py segue` continua; `viagem.py acampa N` dorme na estrada{_come_da_carga(_p(E, pid))}."])

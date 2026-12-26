@@ -342,3 +342,417 @@ FERAS.update(
  SONHO_MESTRE={'harpia': 'repete uma frase do selo de Quitânia, com a voz dele, sem saber de quem é: o Mestre escolhe a frase no que o selo já disse em cena'},
 )
 FERAS['QUEM_DE'] = {'sineiro': ('souto_negro', 'pedra_velha', 'varzea_brava')}
+# ---------- 13, A LEI DO AVISO E OS LUGARES (terras.py) ----------
+TERRAS['ONDE'] = {
+    'caldeiras': {'vizinhos': ['pinhal_do_ferro'], 'longe': 2, 'mapa': True},
+    'lingua': {'vizinhos': ['porta_da_neve'], 'longe': 2, 'mapa': True, 'depois': 'r_grundar'},
+    'colo': {'host': 'penhascos_das_aguas'},
+    'mata': {'host': 'bosque_do_urso'},
+    'vela': {'host': 'mina_da_nevoa_13'},
+    'calada': {'vizinhos': ['varzea_da_nevoa'], 'longe': 1, 'mapa': True},
+    'areia': {'vizinhos': ['foz_da_penha'], 'longe': 1, 'mapa': True, 'depois': 'r_mares'},
+    'fundo': {'rota': 'foz_da_penha>barra_grande', 'depois': 'r_mares'},
+    'mar': {'rota': '*', 'depois': 'r_mares'},
+    'posto': {'host': 'bosque_do_urso', 'boca': ('ruinas_da_garca', 'c')},
+    'cratera': {'evento': 'queda'},
+    'campo': {'host': 'charneca_dos_sinos', 'guerra': 781},
+    'passo': {'host': 'penhascos_das_aguas', 'outra': 'grutas_do_vento'},
+    'lenta': {'host': 'grutas_do_vento'},
+    'encruzilhada': {'estrada': '*'},
+    'terceiro': {'vizinhos': ['candeia'], 'longe': 1, 'mapa': False, 'depois': 'r_grundar'},
+    'boca': {'vizinhos': ['vau_do_eco'], 'longe': 1, 'mapa': False, 'depois': 'r_orvalia'},
+    'casal': {'vizinhos': ['ermida_verde', 'ponte_da_cruz'], 'longe': 2, 'mapa': False},
+}
+TERRAS['RECANTO_DE'] = {
+    ('penhascos_das_aguas', 'flor-da-geada'): 'colo',
+    ('penhascos_das_aguas', 'ferro-da-outra-margem'): 'passo',
+    ('grutas_do_vento', 'ferro-da-outra-margem'): 'passo',
+    ('grutas_do_vento', 'ferro-de-amanhã'): 'lenta',
+    ('bosque_do_urso', 'avô-da-mata'): 'mata',
+    ('bosque_do_urso', 'cerne-verde'): 'mata',
+    ('mina_da_nevoa_13', 'azougue-velho'): 'vela',
+}
+TERRAS['FILA'] = ['calada', 'caldeiras', 'posto', 'campo', 'vela', 'lenta', 'mata', 'passo', 'casal', 'colo']
+TERRAS['RENDIDO'] = {
+    'pares': ('posto', 'fiel'),
+    'numero': -6,
+}
+TERRAS['COLO_DE'] = 600
+TERRAS['CALDEIRAS'] = dict(neve=40, um=60, fogo=80, fogo5=5, obra=2, cat=3)
+TERRAS['MATA'] = dict(forno=4, blocos=3)
+TERRAS['TERCEIRO'] = dict(sobe=2)
+TERRAS['LENTA'] = dict(fundo=2, dias=60, quem='terigar', desde=1138, idade=22, sobre='dormiu numa sala de pedra com uma ferida de lança, e acordou oitenta anos depois: a casa dele já é de outra linha')
+TERRAS['CUSTODIO'] = dict(pid='custodio', nome='Custódio', idade=84, nivel=16, povo='humano', papel='guarda', sobre='guarda desde menino uma porta de pedra no Bosque do Urso, por ordem de um senhor que não voltou', povoado='ermida_verde', senha='o nome da filha dele', filha='ponte_da_cruz')
+TERRAS['CASAL'] = dict(escritura=True, casa_certa='souto_negro')
+TERRAS['CAMPO'] = dict(casas=('c_orirena', 'c_valedel'), venceu='c_orirena', volta=91, vivo='nuno')
+TERRAS['PASSO'] = dict(fecha=3)
+TERRAS['CALADA'] = dict(pid='amancia', nome='Amância', idade=61, nivel=9, povo='humano', papel='mago', sobre='mora sozinha onde a magia não pega, e diz que veio pelo ar do campo')
+TERRAS['CORVO'] = dict(encruzilhada=60)
+TERRAS['VERDADE'] = {
+    'caldeiras': ('não é vulcão: é o calor da forja funda, que sobe pela serra', ('o calor vem em ritmo de martelo', 'o anão velho de Pinhal que não encosta o ouvido no chão', 'as pedras de cima são tijolo')),
+    'lingua': ('o morto do primeiro verão é um carteiro de Grundar, com a metade de uma carta que não foi entregue: a outra metade está na Bancada', ()),
+    'colo': ('o homem da casa rica não tem doente: quer a flor para que outra casa não a tenha. O caçador que sorri já derrubou a encosta uma vez', ('só a bolsa dele tem o fecho forrado',)),
+    'mata': ('um forno anão foi aceso ali e nunca apagado de verdade; as raízes o cobriram. Quem o apaga (três blocos, água e terra: `faz mata apagar`) ganha crédito 4 e perde a melhor oficina do leste', ('o refém volta falando de um nome que não é de ninguém vivo',)),
+    'vela': ('a mina não ficou sem ar em 1152: abafaram, com onze ainda dentro. Três famílias de Pinhal sabem', ('o azougue lembra: na primeira noite, dois toques, dois toques',)),
+    'calada': ('é a Sétima torre-poço, a que rachou primeiro, fechada por Valelado em 721. Amância fugiu de Orvália com o desenho das raízes, e mente o motivo na primeira vez', ('os lírios nascem em linha reta: a linha aponta a Cripta dos Miraves',)),
+    'areia': ('na maré grande a quarta faixa é uma rua: as lajes têm número de porta', ('o catador que guia conhece uma, a da avó',)),
+    'fundo': ('é Marulho, o sétimo porto, afogado de propósito em 1141. O sino diz os seis portos, e depois os mestres dos seis barcos; Olavo é filho de lá', ('um dos nomes tem neto na Mesa de hoje', 'Quinado daria tudo para o tocar uma vez')),
+    'mar': ('o navio de mesa posta do primeiro ano saiu de Marulho naquela noite, e nenhum dos seis portos o deixou encostar. A carta é o pedido', ()),
+    'posto': ('a porta dá na galeria das estátuas das Ruínas da Garça. O senhor morreu na estrada na semana seguinte e tinha escrito que dispensassem o rapaz; o papel está em duas casas de Ermida Verde, de onde vem a sopa. A senha é o nome da filha dele, viúva em Ponte da Cruz', ('de noite ele ouve a galeria, e não conta',)),
+    'cratera': ('o dono do pasto é quem perde tudo e quem ninguém consulta: com a palavra dele, a lei vale 7 dias a mais. Os magos a querem longe dos poços', ()),
+    'campo': ('os mortos dos dois lados foram mortos na última noite pelos mesmos homens, pagos para que a guerra tivesse um vencedor. "Venceram os Orirena" é a verdade do livro, e não a deles', ('feridas nas costas nos dois lados', 'moeda da mesma cunhagem em duas bocas', 'um recibo no Fiado de Quitânia')),
+    'passo': ('Drastum voltava pelo Passo, sem ninguém no sentido contrário, e saiu na boca errada: os passos no ritmo de quem anda são os dele. O corpo dele serve de contrapeso uma vez, e isso cala os passos', ()),
+    'lenta': ('há alguém deitado no fundo desde 1138, com uma ferida de lança: um Terigar moço. No fundo, um bloco vale dois meses (`faz lenta fundo`: 2 blocos, quatro meses). Acordá-lo devolve um herdeiro que ninguém quer', ()),
+    'encruzilhada': ('não escolhe quem precisa: escolhe onde a falta dele deixaria um buraco na história', ()),
+    'terceiro': ('quem toca o sino é gente, do lado de baixo. A metade deixada na boca é comida para o irmão do rei do Bordão: quem a deixa ali ganha 2 golpes na ida seguinte', ()),
+    'boca': ('as quatro coisas: o diapasão da torre; um caderno de menina, de Belogar, de 1140; a ata em que os magos escrevem que a torre bebe; uma corda que vem de baixo, com nós frescos. A voz deixada no 1 é usada uma vez, dentro dos dez dias', ()),
+    'casal': ('são os que sobraram de Souto Negro. O velho tem a escritura: se a coroa vier, ela aparece, e o dízimo de sete anos muda de mão', ()),
+}
+TERRAS['POCO'] = (   # n, t e dica: o que ele vê com a coisa na mão. dono: ids (quem a perdeu) ou, sem essa pessoa no mundo, o papel, na terra `onde` (sem `onde`, a semente escolhe um povoado de Belogar). diz: o que o dono conta ao recebê-la. vale: a prata de quem a compra
+    {'n': 'um diapasão de duas pontas', 't': 'ainda no tom', 'dica': 'no cabo há a marca de uma torre de Orvália, a de {onde}', 'dono': dict(ids=('isaura_serenal',), papel=('mago', 'encantador'), onde=('vau_do_eco',)), 'vale': 60,
+     'diz': '"Este tom faltou no mundo na semana em que a torre de Vau do Eco rachou. Eu ouvi-o faltar. Não se perdeu no ar: desceu. Aquele poço bebe, e não é só de quem desce."'},
+    {'n': 'um caderno de menina', 't': 'com data de 1140, e o nome de um povoado de Belogar', 'dica': 'o povoado escrito na capa é {onde}', 'dono': dict(papel=('ancião', 'taverneiro', 'curandeiro', 'sacerdote', 'capitão')), 'vale': 25,
+     'diz': '"Era da irmã de minha avó. Perdeu-o no poço de casa, aqui, no ano em que deixou de falar. Aqui: não em Orvália, que ela nunca viu. A última página diz só que alguém lá em baixo falava com a voz dela."'},
+    {'n': 'uma ata dobrada em oito', 't': 'com sete assinaturas', 'dica': 'as sete assinam como magos da torre de {onde}', 'dono': dict(papel=('mago', 'encantador'), onde=('vau_do_eco',)), 'vale': 90,
+     'diz': '"Então chegou a sair daqui." Lê em voz baixa: "a torre não dá: bebe". Sete souberam, e assinaram para não dizer. "Agora somos oito. Não a mostre, que eu também não."'},
+    {'n': 'a ponta de uma corda que vem de baixo', 't': 'com nós frescos: não sobe', 'dono': None, 'vale': 0,
+     'diz': 'Ele puxa duas vezes. Alguém, do outro lado, puxa duas. Depois a corda estica, sempre para a mesma banda, como quem aponta.'})
+TERRAS['SINO'] = ('o nome de seis portos', 'o nome de seis barcos sem lanterna', 'o nome dos seis mestres, e um deles tem neto na Mesa de hoje')
+TERRAS['GELO'] = {'nome': 'um carteiro de Grundar', 'traz': 'a metade de uma carta com o selo da Bancada, que nunca foi entregue'}
+
+
+# ---------- TERRAS: as oito masmorras com passado, a folha (área 13, a parte de terras_passado.py)
+TERRAS['MARCAS'] = {'cripta_dos_miraves': [(1, 'forja', 'A tranca da porta de pedra foi batida por fora, em ferro mole, com pressa: três cravos onde se põem seis.', 'três cravos na tranca?'),
+                        (2, 'letra', 'Doze nomes na parede da capela, na mesma letra. Nove têm cruz. Três não.', 'uma lista de nomes, alguns com cruz?'),
+                        (4, 'osso', 'Nas oferendas há prato, colher e osso de rato roído com dente de gente. Ninguém oferece isso a morto.', 'uma cozinha, na câmara das oferendas?'),
+                        (5, 'pedra', 'A laje do canto sua e está fria por baixo. Há vão, há água, e o degrau que se vê é alto demais.', 'a laje soa oca?')],
+ 'cripta_dos_vericor': [(1, 'letra', 'O nome na porta foi aberto de uma vez, por quem não era canteiro. Vericor não é nome de casa: é nome de um homem.', 'um nome mal aberto na porta?'),
+                        (2, 'forja', 'Os cravos dos caixões são todos do mesmo ferro e da mesma semana.', 'cravos todos iguais?'),
+                        (4, 'fé', 'O rito da parede é o de quem morre por mão de outro. Rasparam essa linha e ainda se lê com o dedo.', 'uma linha raspada no rito?'),
+                        (7, 'osso', 'Sete jazigos, sete idades, uma criança. Todos com a mesma mancha nos dentes.', 'a mesma mancha em todos?'),
+                        (9, 'pedra', 'No ossário o ar puxa para baixo e cheira a gruta. Alguém tirou os ossos da frente, faz tempo.', 'sai vento do ossário?')],
+ 'mina_da_nevoa': [(1, 'letra', 'O livro de ponto acaba numa quinta. Entraram onze. Nenhum nome tem o risco da saída.', 'um livro de ponto sem fim?'),
+                   (3, 'forja', 'A última picareta da forja foi temperada para romper escora, e não rocha. No cabo, a senha de quem fica preso: dois riscos, dois riscos.', 'uma picareta estranha?'),
+                   (5, 'caça', 'O que vive aqui não passa do poço velho. As pegadas chegam, param, e voltam de costas.', 'as pegadas param?'),
+                   (6, 'pedra', 'O veio escondido tem do outro lado uma galeria redonda, roída, que não é de gente. Vai para o norte.', 'a parede é fina aqui?'),
+                   (8, 'pedra', 'O teto da escada está preto de palha, e a fumaça desceu. Ninguém faz fogo de palha para descer: faz para fechar.', 'fuligem no teto da escada?')],
+ 'ruinas_da_garca': [(1, 'forja', 'O portão está inteiro. As dobradiças nunca foram forçadas: caíram de velhas.', 'o portão não foi arrombado?'),
+                     (4, 'caça', 'No pátio, os que correram correram para o poço, não para o portão.', 'todos na mesma direção?'),
+                     (7, 'letra', 'Uma carta de paz com o selo do sal, chegada na véspera. Ninguém a tinha aberto.', 'uma carta com o lacre inteiro?'),
+                     (8, 'osso', 'No quartel morreram deitados, de bota no chão. Ninguém gritou.', 'a guarda estava dormindo?'),
+                     (16, 'pedra', 'O poço do pátio de baixo tem degrau na parede e porta no fundo. A tranca é por dentro, e está aberta.', 'há degraus no poço?')],
+ 'ruinas_do_urso': [(1, 'letra', 'O brasão do pórtico foi picado depois, com calma, por quem recebeu por dia.', 'um brasão apagado?'),
+                    (2, 'forja', 'As pontas de flecha no corredor são de arsenal, todas com a marca da mesma mão. Bando não tem arsenal.', 'flechas todas iguais?'),
+                    (6, 'osso', 'Na cozinha havia comida para trinta e berço para nove. Não era quartel de ninguém.', 'muito berço para um quartel?'),
+                    (7, 'letra', 'Na parede do quartel alguém contou os dias de paz: trinta e quatro anos. A conta para em 745.', 'uma conta riscada até parar?'),
+                    (24, 'pedra', 'Atrás da tapeçaria há porta baixa. O chão está gasto por pé pequeno, num sentido só: saindo.', 'uma porta baixa?')],
+ 'toca_do_sal': [(3, 'caça', 'No salão do fogo há cinza de lenha escolhida, uma camada por ano, sempre fina. Goblin não guarda lenha boa.', 'camadas de cinza?'),
+                 (4, 'pedra', 'O poço é obra de gente, com degrau de ferro até um buraco seco, para o lado de Várzea Brava.', 'degraus de ferro no poço?'),
+                 (5, 'letra', 'Três traços e um círculo, riscados muitas vezes; debaixo do último, em letra de guarda: "se vier, leva de volta".', 'três traços e um círculo?'),
+                 (12, 'osso', 'Os ossos do canto são de guarda velho, de fome, e foram postos em fila por quem veio depois.', 'ossos arrumados?')],
+ 'toca_do_touro': [(1, 'forja', 'A corrente do portão foi solta da roda por dentro, elo por elo, e guardada com óleo.', 'a corrente não foi partida?'),
+                   (3, 'letra', 'Um livro de soldo. A última coluna repete a mesma palavra, mês por mês, dois anos: "não veio".', 'um livro de contas?'),
+                   (6, 'osso', 'No canto dos ossos há um casal na mesma cova. Ela é gente. Ele não é. Morreram velhos.', 'dois na mesma cova?'),
+                   (8, 'manha', 'A despensa tem parede falsa; atrás, um túnel de guarda desce para o lado de Ponte da Cruz.', 'a parede da despensa é nova?')],
+ 'covil_dos_sinos': [(1, 'caça', 'Pegada de gente entrando com peso e saindo leve. Muitas, de muitos anos.', 'pegadas velhas de bota?'),
+                     (2, 'letra', 'Nove nomes, cada um com um ano ao lado. O último: 1128.', 'nomes na pedra?'),
+                     (4, 'forja', 'A fenda foi alargada a ponteiro, por mão de anão, sem um golpe que faça eco.', 'a fenda foi aberta à mão?')]}
+TERRAS['RESPOSTAS'] = {'cripta_dos_miraves': {'a': 'enterraram doentes que ainda estavam vivos', 'b': 'alguém roubou a cripta e a fecharam por vergonha', 'c': 'os mortos já se levantavam e os Valedel ficaram para segurar a porta'},
+ 'cripta_dos_vericor': {'a': 'uma peste que ninguém anotou', 'b': 'uma casa inteira envenenada, e quem fechou a porta ficou com o lugar dela', 'c': 'mataram-se todos por uma jura'},
+ 'mina_da_nevoa': {'a': 'nada: morreram na queda', 'b': 'o que morava embaixo imitou gente para chamar mais', 'c': 'havia gente viva batendo, e quem estava fora abafou a boca'},
+ 'ruinas_da_garca': {'a': 'pelo poço, que alguém deixou aberto ao fugir', 'b': 'pelo portão, por traição da guarda', 'c': 'já estavam lá dentro, como hóspedes'},
+ 'ruinas_do_urso': {'a': 'a guerra da Ponte, com o ano errado', 'b': 'nenhuma: foi ordem de casa nobre, em tempo de paz', 'c': 'um bando que virou lenda'},
+ 'toca_do_sal': {'a': 'a estrada do sal', 'b': 'os goblins do Souto', 'c': 'a serra e o que dorme nela, e uma coisa que tinha de voltar para lá'},
+ 'toca_do_touro': {'a': 'ficou: sem soldo, abriu o portão e se misturou', 'b': 'morreu toda no portão', 'c': 'vendeu a torre aos orcs e fugiu rica'},
+ 'covil_dos_sinos': {'a': 'ladrões que tiveram sorte', 'b': 'gente que foi levar, não buscar', 'c': 'ninguém: os nomes são dos comidos'}}
+TERRAS['CERTA'] = {'cripta_dos_miraves': 'a', 'cripta_dos_vericor': 'b', 'mina_da_nevoa': 'c', 'ruinas_da_garca': 'a', 'ruinas_do_urso': 'b', 'toca_do_sal': 'c', 'toca_do_touro': 'a', 'covil_dos_sinos': 'b'}
+TERRAS['BOCAS'] = {'cripta_dos_miraves': {'b': {'sala': 6, 'de': 'souto_das_aguas', 'nome': 'o poço seco do Souto', 'acha': 'procurar na sala 6, ou os meninos de Várzea da Névoa: a cantiga diz a fundura'},
+                        'c': {'sala': 5, 'de': 'vale_do_corvo', 'nome': 'a escada de gente alta', 'acha': 'marca 4, ou a Fundura 10 da casa dele (9)', 'blocos': 2}},
+ 'cripta_dos_vericor': {'b': {'sala': 9, 'de': 'grutas_do_vento', 'nome': 'o sopro do ossário', 'acha': 'marca 5'}},
+ 'mina_da_nevoa': {'b': {'sala': 13, 'de': 'grutas_do_vento', 'nome': 'a boca errada', 'acha': 'golpe no Passo, ou cruzar', 'regra': 'passo'},
+                   'c': {'sala': 6, 'de': 'baldios_de_pinhal_do_ferro', 'nome': 'a galeria roída', 'acha': 'marca 4, ou seguir o boi-de-cerro'}},
+ 'ruinas_da_garca': {'b': {'sala': 16, 'de': 'ermida_verde', 'nome': 'a porta do poço', 'acha': 'marca 5, ou as duas casas de Ermida Verde'},
+                     'c': {'sala': 36, 'de': 'bosque_do_urso', 'nome': 'a porta do Posto', 'acha': 'Custódio abre (seção 3 do desenho)', 'guarda': 'posto'}},
+ 'ruinas_do_urso': {'b': {'sala': 24, 'de': 'penha_das_rosas', 'nome': 'a porta das crianças', 'acha': 'marca 5', 'guarda': 'fiel'}},
+ 'toca_do_sal': {'b': {'sala': 10, 'de': 'varzea_brava', 'nome': 'a cisterna', 'acha': 'marca 2'}},
+ 'toca_do_touro': {'b': {'sala': 10, 'de': 'capoeiras_de_ponte_da_cruz', 'nome': 'o túnel do soldo', 'acha': 'marca 4'}},
+ 'covil_dos_sinos': {'b': {'sala': 4, 'de': 'ribeira_do_lobo', 'nome': 'a porta dos que devolvem', 'acha': 'marca 3, ou a Terceira Luz'}}}
+TERRAS['FINS'] = {'cripta_dos_miraves': {'contar': {'nome': 'dizer os doze nomes na praça de Várzea da Névoa',
+                                   'onde': 'varzea_da_nevoa',
+                                   'pede': {'marcas': 3, 'certo': 1},
+                                   'faz': [('limpa',), ('frente', 'cripta_dos_miraves', 'barra'), ('vagantes', 'esqueleto', -9), ('fama', 4)],
+                                   'acaba': 1,
+                                   'volta': [(12, 'um Valedel de outro nome vem agradecer, e pedir os ossos', [('porta', 'casa valedel', 0, 'ossos')])]},
+                        'selar': {'nome': 'fechar o que está embaixo',
+                                  'sala': 5,
+                                  'pede': {'pagina': 'lugar/cripta_dos_miraves@poco', 'coisa': ('sal', 6), 'nome': 'dito em voz alta', 'gente': 'quem aceite ficar'},
+                                  'faz': [('limpa',), ('frente', 'cripta_dos_miraves', 'barra'), ('boca', 'b', 'tapa'), ('boca', 'c', 'tapa')],
+                                  'acaba': 1,
+                                  'volta': [(28, 'quem ficou manda dizer que está frio e que não desçam', [])]},
+                        'abrir': {'nome': 'tirar a tranca e deixar que saiam',
+                                  'sala': 1,
+                                  'pede': {'marcas': 2},
+                                  'faz': [('vagantes', 'esqueleto', -3)],
+                                  'volta': [(1, 'três saem de noite, atravessam a aldeia e sentam à porta das casas que foram deles', [('noticia', 'os mortos vieram para casa', 3)]),
+                                            (9, 'uma família os deixou entrar. As outras mudam-se', [('pop', 'varzea_da_nevoa', -12)])],
+                                  'rival': 1}},
+ 'cripta_dos_vericor': {'calar': {'nome': 'refazer a linha raspada e ir embora', 'sala': 4, 'pede': {'marcas': 3, 'gente': 'fé'}, 'faz': [('limpa',), ('vagantes', 'corpo-seco', -9), ('abrigo', 4)], 'acaba': 1},
+                        'gilela': {'nome': 'levar o anel a quem tem a coroa',
+                                   'onde': 'vale_do_corvo',
+                                   'pede': {'certo': 1, 'coisa': ('anel-de-vericor', 1)},
+                                   'faz': [('lembra', 'casa orirena', -1), ('fama', 2)],
+                                   'volta': [(20, 'ela paga com um favor da coroa e com um homem que o segue', [('porta', 'gilela', 0, 'favor')])],
+                                   'rival': 1},
+                        'as_outras': {'nome': 'contar aos Astolan, aos Astasal ou aos Terigar',
+                                      'onde': 'pedra_verde|castro_do_sal|varzea_brava',
+                                      'pede': {'certo': 1, 'coisa': ('anel-de-vericor', 1)},
+                                      'faz': [('lembra', 'casa orirena', -5), ('noticia', 'a coroa é de criado', 4)],
+                                      'volta': [(30, 'a leitura de um papel é adiada, e ninguém diz qual', [])],
+                                      'rival': 1},
+                        'devolver': {'nome': 'pôr o anel no dedo de quem o perdeu', 'sala': 8, 'pede': {'marcas': 4, 'coisa': ('anel-de-vericor', 1)}, 'faz': [('limpa',), ('vagantes', 'esqueleto', -9)], 'acaba': 1}},
+ 'mina_da_nevoa': {'escorar': {'nome': 'tomar o lugar de quem segura', 'chefe': 'segura-teto:curar', 'faz': [('abrigo', 8)], 'volta': [(15, 'os velhos descem pela primeira vez, de chapéu na mão', [])], 'rival': 1},
+                   'abrir': {'nome': 'cavar onde bateram',
+                             'sala': 9,
+                             'pede': {'certo': 1, 'gente': 'pedra'},
+                             'custo': {'blocos': 3},
+                             'faz': [('fama', 5), ('lembra', 'papel ancião em pinhal_do_ferro', -3)],
+                             'volta': [(1, 'atrás há onze, sentados em roda. Quem batia não era nenhum deles', []), (10, 'onze casas querem o seu; três não querem que se fale', [('noticia', 'a Mina devolveu os homens', 4)])],
+                             'rival': 1},
+                   'soterrar': {'nome': 'derrubar a viga e deixar embaixo o que é de baixo', 'sala': 8, 'pede': {'marcas': 2}, 'faz': [('limpa',), ('soterra', 2), ('vagantes', 'goblin', -9)], 'acaba': 1},
+                   'responder': {'nome': 'bater de volta, dois e dois',
+                                 'sala': 9,
+                                 'pede': {'marcas': 2, 'vivo': 'segura-teto'},
+                                 'faz': [],
+                                 'volta': [(1, 'param de bater. O Segura-Teto vira a cabeça para você', []),
+                                           (7, 'batem na sua oficina, por baixo: três e dois', [('pagina', 'lugar/cripta_dos_miraves@boca-c', 'a escada de gente alta passa por aqui')])]}},
+ 'ruinas_da_garca': {'porta': {'nome': 'levar a chave à porta que nunca abriu', 'chefe': 'mestre-ontem:curar', 'faz': [('limpa',), ('vagantes', 'esqueleto', -9)], 'acaba': 1},
+                     'fechar': {'nome': 'fechar a porta do poço, na noite deles',
+                                'sala': 16,
+                                'pede': {'certo': 1, 'hora': 'noite', 'vivo': 'mestre-ontem'},
+                                'faz': [('limpa',), ('vagantes', 'esqueleto', -9), ('boca', 'b', 'tapa')],
+                                'acaba': 1,
+                                'volta': [(3, 'na noite deles, dormiram. Mestre Ontem amanhece velho, e fala', [('pagina', 'reino/r_hoje@1134', 'como acabou o Vale da Bruma')])],
+                                'rival': 1},
+                     'acusar': {'nome': 'dizer em Ermida Verde quem deixou a porta aberta',
+                                'onde': 'ermida_verde',
+                                'pede': {'certo': 1},
+                                'faz': [('fama', 2), ('lembra', 'casa rego_ermida_verde', -6)],
+                                'volta': [(18, 'uma das duas casas vai embora de noite; a outra põe flores no poço', [('pop', 'ermida_verde', -7)])]},
+                     'reerguer': {'nome': 'trazer gente para morar',
+                                  'sala': 1,
+                                  'pede': {'fim': 'limpa', 'fama': 20, 'coisa': ('madeira:0', 40)},
+                                  'faz': [('abrigo', 1), ('perigo', 'bosque_do_urso', -1)],
+                                  'volta': [(60, 'seis famílias, uma horta e um nome novo no portão. Pagam-lhe em pouso', [('noticia', 'há luz no Vale da Bruma', 4)])]}},
+ 'ruinas_do_urso': {'render': {'nome': 'render o Fiel no posto',
+                               'chefe': 'fiel:curar',
+                               'pede': {'gente': 'sabina|casa falaroz'},
+                               'faz': [('limpa',), ('boca', 'b', 'abre'), ('fama', 5)],
+                               'acaba': 1,
+                               'volta': [(25, 'os Astasal perguntam, com educação, quem foi o ferreiro', [('porta', 'casa astasal', 0, 'pergunta')])]},
+                    'brasao': {'nome': 'refazer o brasão picado',
+                               'sala': 1,
+                               'pede': {'certo': 1, 'gente': 'forja'},
+                               'custo': {'blocos': 2},
+                               'faz': [('noticia', 'o brasão que ninguém se lembra voltou ao pórtico', 4), ('lembra', 'casa astasal', -3)],
+                               'volta': [(40, 'alguém deixa sal e pão debaixo dele. Não é gente daqui', [])]},
+                    'netos': {'nome': 'levar a conta dos dias a Penha das Rosas',
+                              'onde': 'penha_das_rosas',
+                              'pede': {'certo': 1, 'marcas': 4},
+                              'faz': [('fama', 2)],
+                              'volta': [(14, 'três casas de lá têm uma cantiga de porta baixa, e não sabiam de quê', [('pagina', 'lugar/ruinas_do_urso@boca-b', 'a porta das crianças')]),
+                                        (45, 'vêm em romaria ao pórtico, e o Souto tem gente andando de dia', [('bichos', 'souto_das_aguas', 'goblin', -3)])]}},
+ 'toca_do_sal': {'trato': {'nome': 'combinar com o xamã: vocês acendem, eu levo a lenha',
+                           'sala': 13,
+                           'pede': {'certo': 1, 'gente': 'caça'},
+                           'custo': {'madeira:0': 6},
+                           'faz': [('limpa',), ('vagantes', 'goblin', -9), ('perigo', 'estrada_pedra_velha_varzea_brava', -1)],
+                           'acaba': 1,
+                           'volta': [(90, 'acenderam na noite certa. Do outro lado da serra, outra luz respondeu', [('pagina', 'lugar/penhascos_das_aguas@terceira', 'há uma terceira')])],
+                           'rival': 1},
+                 'luz': {'nome': 'limpar a torre e pôr gente a acender', 'sala': 3, 'pede': {'fim': 'limpa', 'gente': 'quem aceite ficar'}, 'faz': [('perigo', 'estrada_pedra_velha_varzea_brava', -1), ('abrigo', 3)]},
+                 'apagar': {'nome': 'apagar o fogo e esquecer isto', 'sala': 3, 'pede': {'marcas': 1}, 'faz': [('dorme', 'covil_dos_sinos_3', -60)]}},
+ 'toca_do_touro': {'soldo': {'nome': 'pagar o soldo atrasado',
+                             'sala': 14,
+                             'pede': {'certo': 1, 'pagina': 'lugar/toca_do_touro@2'},
+                             'custo': {'prata': 90},
+                             'faz': [('limpa',), ('perigo', 'estrada_ponte_da_cruz_ermida_verde', -1), ('vagantes', 'orc', -9), ('bichos', 'penhascos_das_aguas', 'orc', -6)],
+                             'acaba': 1,
+                             'volta': [(30, 'guarda orc na estrada, com a bênção mal lida de seiscentos anos atrás. Cobram pedágio justo', [('noticia', 'há guarda no Bosque, e é orc', 4)]),
+                                       (365, 'o soldo do ano', [('porta', 'guarda do touro', 0, 'soldo 20')])],
+                             'rival': 1},
+                   'sangue': {'nome': 'levar Boskul a ver a cova do casal',
+                              'sala': 6,
+                              'pede': {'certo': 1, 'gente': 'boskul'},
+                              'faz': [('lembra', 'boskul', 6), ('noticia', 'os meio-orcs de Belogar vêm da guarda do rei', 3)],
+                              'volta': [(20, 'meio-orcs de quatro vilas passam pela estrada para ver. Alguns ficam', [('vagantes', 'orc', -1)])]},
+                   'cobrar': {'nome': 'levar o livro do soldo à coroa',
+                              'onde': 'vale_do_corvo',
+                              'pede': {'certo': 1, 'coisa': ('livro-do-soldo', 1)},
+                              'faz': [('lembra', 'casa orirena', -2), ('fama', 3)],
+                              'volta': [(20, 'a coroa reconhece a dívida e não a paga. Agora é escrito', [('pagina', 'reino/r_hoje@soldo', 'a coroa deve à guarda do Touro')])]}},
+ 'covil_dos_sinos': {}}
+TERRAS['COISAS'] = {'anel-de-vericor': {'sala': 'cripta_dos_vericor_7', 'olho': ('osso', 'letra'), 'nome': 'o anel que estava no dedo da criança'}, 'livro-do-soldo': {'sala': 'toca_do_touro_3', 'olho': (), 'nome': 'o livro do soldo'}}
+TERRAS['LETRA'] = {'ruinas_da_garca': (5, 'NINGUÉM ENTRA DEPOIS DO SINO'), 'ruinas_do_urso': (2, 'DEIXA PASSAR QUEM NÃO ALCANÇA O TRINCO'), 'mina_da_nevoa': (4, 'SEGURA ATÉ EU VOLTAR')}
+TERRAS['RISCOS'] = {'cripta_dos_vericor_1': [{'de': 'eu', 'dia': 183, 't': 'a de baixo tem sete. não desçam por mim. F.'}], 'mina_da_nevoa_7': [{'de': 'drastum', 'dia': 371, 't': 'isto não é a boca por onde entrei'}]}
+TERRAS['CRUZA'] = [(('toca_do_sal', 'toca_do_touro'), 'marca', {'toca_do_sal': 3, 'toca_do_touro': 2}, 'algum', 'lugar/penhascos_das_aguas@terceira', 'As duas torres não olham para a estrada. Prolongadas, as linhas se encontram na serra.'),
+ (('cripta_dos_miraves', 'varzea_da_nevoa'), 'duvida', {}, 'as_duas', 'lugar/cripta_dos_miraves@poco', 'A linha das flores não acaba no campo. Prolongada, passa por baixo da cripta.'),
+ (('mina_da_nevoa', 'grutas_do_vento'), 'duvida', {}, 'as_duas', 'lugar/mina_da_nevoa@boca-b', 'O nível da água é o mesmo nas duas. Não são duas águas.'),
+ (('estrada_ponte_da_cruz_ermida_verde', 'bosque_do_urso'), 'caminho', {}, 'as_duas', 'lugar/casal', 'Os dois caminhos dão a mesma volta larga, e nada ali explica a volta.'),
+ (('cripta_dos_vericor', 'cripta_dos_miraves'), 'marca', {'cripta_dos_vericor': 1, 'cripta_dos_miraves': 1}, 'as_duas', 'caso/coveiros', 'Nas duas, o nome é de quem fechou.')]
+TERRAS['DUVIDA'] = {   # a dúvida que a folha guarda: de onde vem (a página que a acende, ou estar lá), o que se escreve
+    'cripta_dos_miraves': ('lugar/cripta_dos_miraves@4', 'a laje do canto sua: há água embaixo, e ela vem de algum lado'),
+    'varzea_da_nevoa': ('regra:calada', 'as flores do campo mudo nascem em linha reta'),
+    'mina_da_nevoa': ('lugar/mina_da_nevoa@4', 'a água da mina não sobe nem desce, chova ou não'),
+    'grutas_do_vento': ('ida', 'a água das grutas não sobe nem desce, chova ou não'),
+    'cripta_dos_vericor': ('lugar/cripta_dos_vericor@4', 'sete na mesma semana, e o livro não diz de quê'),
+}
+TERRAS['GENTE'] = {'bosque_do_urso': 'posto', 'estrada_ponte_da_cruz_ermida_verde': 'casal', 'penhascos_das_aguas': 'passo'}      # quem mora ali escondido, por alvo da folha
+TERRAS['FOLHAS'] = [   # as folhas de quem já morreu: (quem, o nome dele, alvo, traços, com quem ficou)
+    ('eu', 'Ferord', 'cripta_dos_vericor', {'perigo': 'as armadilhas ficam na escada e no corredor; os mortos vêm devagar e não sobem', 'duvida': 'sete na mesma semana, e o livro não diz de quê'}, 'selelina'),
+    ('eu_2', 'Fenrir', 'brejo_do_ferro', {'abrigo': 'a laje seca, do lado do sol', 'caminho': 'pela beira dos juncos, onde o chão segura'}, 'carga'),
+    ('drastum', 'Drastum', 'grutas_do_vento', {'duvida': 'a água é a mesma'}, 'carga')]
+TERRAS['POCO_MSG'] = 'A escada desce mais do que o chão da cripta, e no fim dela há um poço de pedra lavrada. A água não faz som nenhum.'
+TERRAS['ESPERA'] = {   # quem vem falar da história contada: masmorra → (quem se diz, casa ou papel)
+    'cripta_dos_miraves': 'casa valedel', 'cripta_dos_vericor': 'casa orirena', 'mina_da_nevoa': 'uma viúva de Pinhal do Ferro', 'ruinas_da_garca': 'uma velha de Ermida Verde',
+    'ruinas_do_urso': 'casa falaroz', 'toca_do_sal': 'um pastor da serra', 'toca_do_touro': 'boskul', 'covil_dos_sinos': 'um homem que não diz o nome'}
+TERRAS['PASSADO'] = dict(   # os casos que só valem numa das oito: o código lê daqui
+    meio_soldo=('reino/r_hoje@soldo', 45),              # quem sabe que a coroa reconheceu a dívida paga metade: a outra metade ela dá em terra
+    apaga=('toca_do_sal', 30, ('luz', 'apagar'), 'apagar', 'a torre ficou escura pela primeira vez'),      # limpa, e tantos dias sem ninguém que acenda: apaga-se sozinha (o fim, uma vez)
+    descobre={('cripta_dos_miraves', 'c'): ('poco', TERRAS['POCO_MSG'])},      # o que se aprende só por passar numa boca
+    coveiros=('caso/coveiros', ('cripta_dos_miraves', 'cripta_dos_vericor')),      # esta página vale uma marca a mais nestas
+    guarda=dict(posto='a porta está trancada por dentro, e há um velho com uma lança atrás dela', fiel='há alguém de pé diante dessa porta, e ele olha para as mãos de vocês: armado, ninguém passa'),
+    longe=('sabina',),                                  # quem um fim pede e ainda não está no mundo: a tela diz só que é alguém que não se conhece
+    cobra=dict(casal=3))                                # a folha com `gente` que corre: rastro da Crina, por morador
+TERRAS['VIGIA'] = dict(   # o posto de onde se vê o que dorme: a página que o ensina (e a boca que ela mostra), de onde se olha, e o que se vê, pelos dias que faltam
+    pagina='lugar/penhascos_das_aguas@terceira', mid='covil_dos_sinos', boca='b', de='penhascos_das_aguas', nomes=('covil', 'covil_dos_sinos', 'covil dos sinos', 'o covil dos sinos'),
+    como='Lá em cima, onde as linhas se encontram, há um posto de pedra que nenhum mapa tem, de frente para a boca do Covil. `terras.py olha covil`, de lá ou do povoado mais perto: 1 dia, sem risco.',
+    faixas=((200, 'Um sopro a cada muito tempo, e a neve não derrete na boca. Dorme fundo.'), (60, 'O sopro vem mais vezes, e há dias em que a pedra pinga. Dorme leve.'), (0, 'Vira-se lá dentro, e a serra inteira ouve. Está perto de acordar.')),
+    acordado='A pedra da boca está quente de longe, e nada pousa ali. Não dorme.', nada='O dia inteiro, e não sai dali sopro nenhum. Não há o que dormir.')
+TERRAS['PORTAS_PASSADO'] = {   # quem vem à porta por causa de um fim (a mesma forma de tabelas_terras_passado.PORTAS)
+    'ossos':    ('os ossos dos seus, para os enterrar com o nome certo', dict(a=('ir com ele e carregar', [('fama', 1), ('lembra', '{q}', 3)]), b=('dizer onde estão, e não ir', [('lembra', '{q}', 1)]))),
+    'favor':    ('que aceite um favor da coroa, com um homem dela atrás de você', dict(a=('aceitar, e deixar que se saiba', [('fama', 3)]), b=('recusar, com educação', [('lembra', '{q}', 1)]))),
+    'pergunta': ('saber, com educação, quem foi o ferreiro', dict(a=('dizer que foi você', [('fama', 2)]), b=('dizer que não sabe', [('lembra', '{q}', -1)]))),
+    'soldo':    ('os {n} de prata do ano', dict(a=('pagar {n} de prata', [('paga', '{n}')]), b=('dizer que não deve nada', [('perigo', '{estrada}', 1)]))),
+}
+# ---------- (fim de terras_passado)
+
+# ---------- TERRAS: os veios, os achados (área 13, a parte de terras_veios.py)
+TERRAS['VEIOS_TERRAS'] = {
+ 'caldeiras': {'cobre-de-brasa': (4, 4)}, 'lingua': {'aço-da-geada': (6, 6)}, 'calada': {'lírio-cego': (3, 3)}, 'areia': {'âmbar-de-véspera': (3, 3), 'amieiro-afogado': (6, 6)},
+ 'fundo': {'bronze-da-maré': (5, 5), 'chumbo-mudo': (4, 4)}, 'cratera': {'ferro-de-estrela': (4, 4)},
+}
+TERRAS['SOLTOS'] = {
+ 'ferro-cego': 'ruinas_do_urso_35', 'prata-viúva': 'cripta_dos_vericor_8', 'chumbo-mudo': 'cripta_dos_miraves_6', 'candeia-de-cova': 'cripta_dos_miraves_3', 'osso-de-gigante': 'penhascos_das_aguas',
+ 'cobre-irmão': 'ruinas_do_urso_24', 'vespeiro-azul': 'ruinas_da_garca_20', 'roseira-da-penha': 'penha_das_rosas', 'ouro-dormido': 'covil_dos_sinos_3', 'fio-de-trovão': 'penhascos_das_aguas, chuva', 'ouro-de-tolo': 'um de três rejeitos (01 SO §2)',
+}
+TERRAS['VERDADES'] = {
+ 'banca': [('é de uma viúva que confia', 'o prato tem conta certa de quem pagou hoje', 'quem pagou acha pouso de graça na vila seguinte, sempre', 'o prato some em 7 dias; a banca fecha'),
+           ('é armadilha de coletor: quem não paga é seguido', 'as moedas do prato são novas e iguais', 'quem levou sem pagar recebe multa de 20 na porta; quem pagou, é recomendado', 'multam um lavrador que ele conhece')],
+ 'cavalo': [('o dono fugiu ferido e está a 300 passos', 'o sangue é do lado de fora da sela', 'vivo, vira mensageiro dele, um recado por estação', 'acham-no morto: o cavalo levou outros'),
+            ('o cavalo é roubado e a carta é a prova', 'a sela não é da medida do cavalo', 'aberta, compromete quem a leu; fechada, um capitão deve um favor', 'o ladrão volta e passa por vítima')],
+ 'enforcado': [('inocente: viu o que não devia', 'a corda é de guarda', 'testemunha viva (14) contra o capitão de um lugar', 'a notícia diz que confessou'),
+               ('matou uma criança e disse', 'os nós foram dados por muitas mãos', 'solto, faz de novo em 30 dias; o nome de quem cortou a corda corre junto', 'a mãe sabe que alguém passou e não cortou, e agradece')],
+ 'ponte': [('a aldeia cortou para o coletor não passar', 'serraram do lado de lá', 'consertada, o coletor passa e a aldeia perde o inverno; deixada, a mãe dela guarda-lhe a passagem', 'alguém conserta em 15 dias'),
+           ('há febre do lado de lá, e a menina é a única em pé', 'não há fumaça em casa nenhuma', 'atravessar com cura salva 6 e gasta 3 curas; consertar espalha: a frente da peste anda 1', 'a menina atravessa sozinha, com febre')],
+ 'eixo': [('é sal grosso contrabandeado para a guerra', 'peso demais para o tamanho', 'quem viu pode vender ou calar; os guardas pagam para calar uma vez só', 'a carga chega; o preço do sal dobra num lado'),
+          ('é gente: crianças para as Marés', 'a lona respira', 'olhar e calar pesa: farpa em quem estiver junto; soltar faz inimigo com nome', 'uma delas foge e chega a Várzea Brava contando do ferreiro que consertou')],
+ 'meio_mapa': [('a outra metade está com o irmão de quem cortou, na mesma estrada', 'o corte é de quem divide em partes iguais', 'juntas, dão a boca b da Toca do Sal', 'o irmão vem perguntar na taverna'),
+               ('é isca: quem procura a outra metade é roubado', 'o papel é velho e a tinta é nova', 'quem aparece quer a folha que ele leva, não a que oferece', 'outro cai; bando +1 na estrada')],
+ 'fogueiras': [('os dois dizem a verdade: eram um bando só, e brigaram', 'os dois lados amarram o cavalo do mesmo jeito', 'juntos à roda, contam onde está o que dividiam', 'um grupo mata o outro na noite'),
+               ('nenhum é ladrão: são as duas metades de uma aldeia queimada', 'há panela de casa nos dois', 'juntos, vão morar onde ele disser: pop +20 lá', 'chegam separados, em duas vilas')],
+ 'crianca': [('a pedra é cobre-de-brasa, de um veio perto da casa', 'o pano está chamuscado', 'pago justo, a família vende só a ele; pago com pães, a guilda chega antes', 'a família muda-se, rica ou enganada'),
+             ('é ferro de estrela, um caco: o céu já cai em pedaço', 'pesa como cabeça de martelo', 'é o primeiro sinal da queda (1); quem o levar leva também os homens que o querem', 'magos compram a casa inteira')],
+ 'cova': [('é aviso de cobrador para {conhecido}', 'a terra foi posta por quem sabe cavar', 'avisado, ele conta a quem deve; apagado o nome, o cobrador vem conversar', 'o conhecido some em 20 dias'),
+          ('foi o próprio, para sumir', 'a cova está vazia e tem mantimento', 'cavar estraga o plano: ele fica, com medo e com raiva; calar dá uma alma que lhe deve tudo', 'dá certo; e a mulher dele chora de verdade')],
+ 'trocador': [('a folha é boa e é de um morto dele', 'a letra é a mesma da dúvida que ele tem em casa', 'é a folha que Ferord fez de Vericor', 'o velho a troca com um rival'),
+              ('a folha é boa; a dele vai para quem paga', 'o saco tem lacre de guilda', 'o que ele deu vaza em 7 dias, com tudo o que tinha', 'nada')],
+ 'fumaca': [('é a fumaça do Casal', 'quem cozinha ali apaga o fogo antes de o vento virar', 'vale a pista `coisa` do Casal; desenhada, é 1 dos 3 rastros', 'nada, e isso é bom'),
+            ('desertores da guerra das Torres, com família', 'as sentinelas são boas', 'escondem um amigo dele por um inverno; desenhados, vem o capitão', 'roubam uma carroça de comida')],
+ 'bigorna': [('o ferreiro a jogou fora depois da peça que matou o filho', 'há uma lasca que não é de uso', 'ele está vivo, a uma vila dali, e ensina a quem lha devolver sem perguntar', 'um ferro-velho a parte em três'),
+             ('caiu de carga roubada: a marca da guilda foi limada', 'a lima é nova', 'usada na oficina, um dia alguém reconhece o som', 'a guilda acusa o ferreiro mais próximo')],
+ 'pegada': [('alguém comprou a bota de Ferord, e o cravo é da forja da família', 'o passo é mais comprido que o dele', 'leva a quem saqueou Vericor e guardou a folha', 'o homem é morto por causa da bota'),
+            ('um rival anda com o seu cravo para lhe pôr a culpa', 'afunda no calcanhar de propósito', 'alcançado, confessa quem paga; senão, em 10 dias há crime com a sua pegada', 'o crime acontece igual')],
+ 'procissao': [('vão cantar à Charneca para ele não acordar; a cadeira é de quem morreu este ano', 'cantam para dentro', 'quem entra na fila aprende a cantiga: +20 dias de sono, uma vez', 'faltou voz: −5 dias'),
+               ('levam comida aos dos seus que viraram lobo', 'há pão cozido e carne crua', 'quem calar ganha a família do Sineiro (3); quem contar, perde Souto Negro', 'um deles não volta')],
+}
+TERRAS['RENDE'] = {
+ ('banca',0): {'a': [('pagina','caso/banca','quem paga sem ninguém ver dorme de graça na vila seguinte')]}, ('banca',1): {'a': [('fama',1)], 'b': [('porta','o coletor da estrada',0,'multa 20')]},
+ ('cavalo',0): {'b': [('porta','o dono do cavalo',0,'recado')]}, ('cavalo',1): {'a': [('porta','um capitão',0,'culpa')], 'b': [('porta','um capitão',0,'favor')], 'c': [('fama',-3)]},
+ ('enforcado',0): {'a': [('porta','o homem da corda',0,'testemunho')]}, ('enforcado',1): {'a': [('noticia','o da corda fez de novo, e dizem quem o soltou',4),('fama',-4)]},
+ ('ponte',0): {'a': [('noticia','o coletor passou pela ponte nova',3),('fama',-2)], 'c': [('pagina','caso/ponte','a mãe da menina guarda a passagem')]}, ('ponte',1): {'a': [('frente','peste','anda')], 'b': [('fama',4)]},
+ ('eixo',0): {'b': [('porta','os guardas da lona',0,'calar 14')]}, ('eixo',1): {'a': [('noticia','uma criança fugida fala do ferreiro que consertou o eixo',4),('fama',-3)], 'b': [('porta','o dono da carga',0,'ameaça'),('fama',3)]},
+ ('meio_mapa',0): {k: [('porta','o irmão de quem cortou',0,'juntar as metades: dá `lugar/toca_do_sal@boca-b`')] for k in 'ab'}, ('meio_mapa',1): {'b': [('porta','quem procura a metade',0,'troca, e é roubo')]},
+ ('fogueiras',0): {'c': [('bem','remédio',3)]}, ('fogueiras',1): {'c': [('pop','{vila}',20)]}, ('crianca',0): {'a': [('bem','cobre-de-brasa',1)], 'b': [('bem','cobre-de-brasa',1),('porta','a mãe da criança',0,'venda')], 'c': [('pagina','lugar/caldeiras','a pista `coisa`')]},
+ ('crianca',1): {k: [('porta','quem segue a estrela',0,'compra')] for k in 'ab'},
+ ('cova',0): {'a': [('fama',-1)], 'b': [('lembra','{conhecido}',4)], 'c': [('porta','o cobrador',0,'conversa')]}, ('cova',1): {'a': [('lembra','{conhecido}',-4)], 'b': [('lembra','{conhecido}',-2)], 'd': [('lembra','{conhecido}',5)]},
+ ('trocador',0): {'a': [('pagina','lugar/cripta_dos_vericor@folha','a folha do morto: `perigo` e `duvida`')]}, ('trocador',1): {'a': [('noticia','a folha dele corre de mão em mão',3)]},
+ ('fumaca',0): {'a': [('pagina','lugar/casal','a pista `coisa`')], 'b': [('rastro',1)], 'c': [('rastro',1)]}, ('fumaca',1): {'a': [('pagina','caso/fumaca','escondem um amigo por um inverno')], 'c': [('porta','um capitão',0,'pergunta')]},
+ ('bigorna',0): {k: [('porta','o ferreiro que a jogou fora',0,'ensino')] for k in 'ac'}, ('bigorna',1): {'a': [('porta','a guilda da marca limada',0,'acusação')]},
+ ('pegada',0): {k: [('pagina','caso/pegada','quem comprou a bota')] for k in 'ab'}, ('pegada',1): {k: [('porta','o homem do cravo',0,'confissão')] for k in 'ab'},
+ ('procissao',0): {'a': [('dorme','covil_dos_sinos_3',20)]}, ('procissao',1): {'a': [('lembra','papel ancião em souto_negro',4)]},
+}
+TERRAS['CONDICAO'] = {'meio_mapa': 'não sai se ele já sabe a boca b do Sal: vira a verdade 1', 'procissao': 'só de noite, a três estradas ou menos da Charneca', 'cova': 'alvo: alguém vivo, afeto entre 10 e 60, visto nos últimos 30 dias', 'pegada': 'só em estrada que ele já andou'}
+TERRAS['ACHADO_DIZ'] = {
+ ('banca', 0, 'c'): 'Vem uma velha de luto, com mais pão no avental. "Fique com um. Quem espera já pagou."', ('banca', 1, 'c'): 'Vêm dois homens com caderno e tinta. Um conta as moedas do prato; o outro olha as suas mãos.',
+ ('cavalo', 0, 'a'): 'A carta é para uma mulher, e só diz: "estou perto, e não consigo andar". O sangue ainda não escureceu na segunda dobra.', ('cavalo', 1, 'a'): 'Não é carta: é uma lista de cavalos levados, com o nome de quem fechou os olhos. Agora você a leu.',
+ ('enforcado', 0, 'a'): 'Ele cai de joelhos, tosse, e diz um nome: o de um capitão. "Eu vi. Foi por isso."', ('enforcado', 1, 'a'): 'Ele cai de joelhos, tosse, e não agradece. Fica olhando as próprias mãos.',
+ ('ponte', 0, 'b'): 'Do lado de lá, a aldeia inteira espera de foice na mão. Baixam-nas ao ver que é um só. "O coletor vem na segunda. Pela ponte."', ('ponte', 1, 'b'): 'Do lado de lá não há fumaça em casa nenhuma. A menina é a única em pé. "Estão todos quentes", diz ela.',
+ ('ponte', 0, 'c'): 'A arma fica no chão. "É para o coletor não passar", diz ela. E mostra, entre os salgueiros, onde a água dá no joelho.', ('ponte', 1, 'c'): 'A arma fica no chão. "Todo mundo aqui está quente", diz ela. "Eu disse para ninguém vir."',
+ ('eixo', 0, 'b'): 'Debaixo da lona, saco sobre saco: sal grosso, sem guia e sem marca. É muito sal para tempo de paz.', ('eixo', 1, 'b'): 'A lona respira. Uma mão pequena segura a borda por dentro, e solta quando vê o seu olho.',
+ ('fogueiras', 0, 'c'): 'Na roda, um reconhece o cavalo do outro. Eram um bando só, e brigaram por um saco. O saco aparece: são remédios, e ninguém ali sabia ler o rótulo.', ('fogueiras', 1, 'c'): 'Na roda, uma mulher de um lado reconhece a panela do outro. É a mesma aldeia, a que queimou. Perguntam-lhe onde se pode recomeçar.',
+ ('crianca', 0, 'c'): '"Atrás de casa, onde a neve não pega", diz ela, e tapa a boca.', ('crianca', 1, 'c'): '"Caiu", diz ela, e aponta para cima.',
+ ('cova', 0, 'a'): 'Vazia, e funda, e de paredes retas: é trabalho de quem cava por ofício. No fundo, uma conta de três linhas, sem assinatura.', ('cova', 1, 'a'): 'No fundo há pão duro, uma manta e uma troca de roupa. Ninguém ia ser enterrado aqui: alguém ia sair daqui.',
+ ('trocador', 0, 'a'): 'A folha que ele lhe dá é boa. A letra você já viu: está numa folha sua, com a mesma dúvida no mesmo canto.', ('trocador', 1, 'a'): 'A folha que ele lhe dá é boa. O saco dele, ao fechar, mostra um lacre de guilda.',
+ ('fumaca', 0, 'a'): 'Uma horta sem cerca, e uma criança que se cala ao vê-lo. Uma velha põe mais um prato, e pede só uma coisa: que você não conte.', ('fumaca', 0, 'b'): 'A panela ainda ferve. A horta não tem cerca. Apagaram o rasto deles, e não o fogo: não deu tempo.',
+ ('fumaca', 1, 'a'): 'Saem de trás das pedras com as mãos à vista: são de uma guerra que acabou, e têm filhos. "Se um dia precisar esconder alguém", diz um, "aqui não se pergunta."', ('fumaca', 1, 'b'): 'A panela ainda ferve. Pelo chão, buraco de sentinela: seis, bem postos. Quem mora aqui já foi soldado.',
+ ('bigorna', 0, 'c'): 'No casebre mais perto, uma mulher olha a bigorna e fecha a porta. "Ele jogou fora depois do menino", diz por trás dela. "Mora na vila seguinte. Não pergunte."', ('bigorna', 1, 'c'): 'Ninguém dali perdeu bigorna. Mas onde devia haver marca, há lima; e a lima é de ontem.',
+ ('pegada', 0, 'a'): 'O homem que anda com a sua bota é um carreteiro. Comprou-a numa feira. "De quem vende roupa de casa vazia", diz, e dá o nome.', ('pegada', 0, 'b'): 'Você o alcança sem fôlego. É um carreteiro, com a sua bota. Comprou-a de quem vende roupa de casa vazia, e dá o nome.',
+ ('pegada', 1, 'a'): 'O homem para antes de você chegar. A bota é nova. O cravo torto, não: foi torcido de propósito. "Pagaram", diz ele. "Só me pagaram."', ('pegada', 1, 'b'): 'Você o alcança sem fôlego. A bota é nova, e o cravo foi torcido de propósito. "Só me pagaram", diz ele.',
+ ('procissao', 0, 'a'): 'Cantam para dentro, até um morro. É uma cantiga de ninar, e tem o tamanho de um sino. Quando acaba, a cadeira volta mais leve.', ('procissao', 1, 'a'): 'No fim da fila há pão cozido e carne crua, dois pratos por pessoa. Deixam-nos na beira do mato, e chamam nomes de gente.',
+ ('procissao', 0, 'b'): 'Um velho responde, sem parar: "É para ele não acordar. A cadeira é de quem morreu este ano."', ('procissao', 1, 'b'): 'Uma mulher responde, sem parar: "Levamos janta. São dos nossos."',
+}
+TERRAS['ACHADO_OUTRA'] = {
+ 'tabuleta': {0: ('A tabuleta diz, em letra de guarda: "TRAIU". Não diz a quem.', [('cortar a corda', 'uma cura, ou mão firme (Sabedoria contra 37): ele já quase não mexe', dict(cura=('Sabedoria', 37), como='a')), ('seguir', 'ouve-se até a curva', dict(deixa=1, faz='Você anda. Depois da curva ainda se ouve, e ninguém pergunta o quê.'))]),
+              1: ('A tabuleta diz, em muitas letras diferentes: "TINHA SEIS ANOS".', [('cortar a corda', 'uma cura, ou mão firme (Sabedoria contra 37): ele já quase não mexe', dict(cura=('Sabedoria', 37), como='a')), ('seguir', 'ouve-se até a curva', dict(deixa=1, faz='Você põe a tabuleta no lugar, e anda.'))])},
+ 'outro_lado': {1: ('', [('dar as três curas', '3 doses de cura', dict(gasta={'cura': 3}, como='b', faz='Seis levantam antes do sol. A menina dorme, enfim, com a cabeça na sua perna.')), ('seguir', 'nada', dict(deixa=1, como='c', faz='Ela fica na beira da água até você sumir na curva.'))])},
+ 'lona': {1: ('', [('soltar', 'Agilidade contra 28; se falhar, apanha-se, e só metade corre', dict(teste=('Agilidade', 28, dict(pv=.25)), como='b', falha='A faca só corta metade do nó. Os que estão perto da borda correm; o resto quem paga é você.', faz='A corda da lona cai cortada. Correm para o mato, os maiores levando os menores.')),
+                  ('calar', 'quem estiver com você viu', dict(como='z', farpa='outro_lado', faz='Você amarra a lona outra vez. O nó sai igualzinho.'))])},
+}
+TERRAS['DEIXOU'] = {
+ 'banca': ('a banca de pão da estrada de {vila} fechou: levaram o prato, e {quem} diz que era de uma viúva', 'multaram {quem} por um pão tirado de uma banca sem dono, na estrada de {vila}'),
+ 'cavalo': ('acharam um homem morto a trezentos passos da estrada de {vila}; {quem} diz que o cavalo dele andava solto', '{quem} jura que lhe roubaram um cavalo selado na estrada de {vila}, e pede paga por ele'),
+ 'enforcado': ('enforcaram um homem na estrada de {vila}; {quem} ouviu dizer que ele confessou', 'a mãe da menina de {vila} foi ver a corda com {quem}, e agradeceu a quem passou e não cortou'),
+ 'ponte': ('consertaram a ponte cortada perto de {vila}, diz {quem}, e na mesma semana passou o coletor', 'uma menina atravessou o riacho sozinha e chegou a {vila} com febre; {quem} a recolheu'),
+ 'eixo': ('passou por {vila} uma carga que ninguém viu, diz {quem}; e o sal dobrou de preço num lado só', 'uma criança fugida bateu à porta de {quem}, em {vila}, e fala de uma carroça'),
+ 'meio_mapa': ('{quem}, em {vila}, anda perguntando por uma bota velha', 'roubaram {quem} na estrada de {vila}: quis juntar duas metades de um mapa'),
+ 'fogueiras': ('acharam um acampamento morto na estrada de {vila}, e outro, vazio, à vista dele; {quem} contou', 'chegou a {vila} meia aldeia queimada, diz {quem}, e a outra metade foi parar noutro canto'),
+ 'crianca': ('{quem} viu mudar-se, de noite, a família de uma menina que vendia pedra na estrada de {vila}', 'compraram inteira a casa de uma menina da estrada de {vila}, diz {quem}: a casa, o chão e o quintal'),
+ 'cova': ('na estrada de {vila} fecharam uma cova que estava aberta; {quem} não quis dizer o nome da tábua', '{quem} viu uma mulher chorar numa cova da estrada de {vila}: chorava de verdade'),
+ 'trocador': ('um velho anda trocando mapas na estrada de {vila}; {quem} ficou com um bom', 'um velho anda trocando mapas na estrada de {vila}; {quem} não quis'),
+ 'fumaca': ('{quem} jura que não há nada no vale da estrada de {vila}', 'levaram uma carroça de comida na estrada de {vila}; {quem} diz que eram homens de passo certo'),
+ 'bigorna': ('um ferro-velho partiu em três uma bigorna boa, na estrada de {vila}, e {quem} ouviu o som', 'uma guilda anda atrás de uma bigorna, e já foi à porta de {quem}, em {vila}'),
+ 'pegada': ('mataram um carreteiro na estrada de {vila}, e levaram só as botas; foi {quem} que achou', 'houve um roubo perto de {vila}, e {quem} mostra a quem quiser a pegada: um cravo torto'),
+ 'procissao': ('a gente da lanterna passou pela estrada de {vila}, diz {quem}: faltava voz', 'da gente da lanterna que passou por {vila}, diz {quem}, um não voltou'),
+}
+TERRAS['PORTA'] = {
+ 'multa': ('20 de prata: levou pão de uma banca, e não pagou', 'c', {'a': ('pagar os 20', [('paga', 20)]), 'b': ('dizer que a banca não tinha dono', [('fama', -3)]), 'c': ('dizer que não foi você', [('fama', -4)])}),
+ 'recado': ('uma palavra: era dele o cavalo, e a carta chegou fechada. Quer saber como se paga isso', 'b', {'a': ('que leve um recado seu, uma vez por estação', [('pagina', 'caso/cavalo', 'o dono do cavalo leva um recado seu por estação, e não cobra'), ('fama', 1)]), 'b': ('que não deve nada', [('fama', 2)])}),
+ 'culpa': ('uma explicação: a carta chegou com o lacre partido, e o seu nome está na boca de quem a esperava', 'b', {'a': ('entregar os nomes que leu', [('noticia', '{eu} deu a um capitão os nomes de uma lista de cavalos roubados', 2), ('fama', 2)]), 'b': ('dizer que não leu', [('fama', -3)]), 'c': ('dizer que leu, e que vai calar', [('pagina', 'caso/cavalo', 'um capitão sabe que você leu a lista, e que se calou'), ('fama', -1)])}),
+ 'favor': ('que você saiba: a carta fechada valeu três prisões. Ele deve-lhe uma', 'a', {'a': ('guardar o favor', [('pagina', 'caso/cavalo', 'um capitão lhe deve um favor, e disse isso de pé')]), 'b': ('que solte da próxima vez quem você disser', [('pagina', 'caso/cavalo', 'um capitão soltará, uma vez, quem você disser'), ('fama', -1)])}),
+ 'testemunho': ('abrigo por uma noite: é o homem da corda, e quer contar em voz alta o que viu o capitão fazer', 'c', {'a': ('levá-lo a quem julga', [('noticia', 'um homem tirado da corda por {eu} acusou um capitão, de pé, diante de todos', 3), ('fama', 3)]), 'b': ('dar-lhe a noite, e que siga', [('pagina', 'caso/enforcado', 'o homem da corda viu um capitão matar; está vivo, e longe')]), 'c': ('não abrir', [('fama', -2)])}),
+ 'calar': ('que você esqueça a lona: põem 14 de prata em cima da mesa, uma vez só', 'b', {'a': ('pegar os 14 e calar', [('recebe', 14)]), 'b': ('não pegar, e calar', [('pagina', 'caso/eixo', 'sal sem guia, muito, para quem se prepara')]), 'c': ('não pegar, e contar', [('noticia', '{eu} contou o que ia debaixo de uma lona: sal sem guia', 3), ('fama', 2)])}),
+ 'ameaça': ('as crianças de volta, ou o preço delas. Sabe onde você dorme', 'b', {'a': ('pagar 30 para que ele esqueça a porta', [('paga', 30)]), 'b': ('fechar a porta na cara dele', [('noticia', 'o dono de uma carga jurou {eu} de morte, e não diz que carga era', 2), ('fama', 2)]), 'c': ('chamar a guarda ali mesmo', [('fama', 4), ('noticia', 'prenderam à porta de {eu} um homem que vendia criança', 3)])}),
+ 'juntar': ('a sua metade em cima da mesa, ao lado da dele: foi o irmão quem cortou', 'b', {'a': ('juntar as duas', [('pagina', 'lugar/toca_do_sal@boca-b', 'as duas metades dão uma segunda entrada para a Toca do Sal, pelo lado de onde ninguém olha')]), 'b': ('dizer que queimou', [('fama', -1)])}),
+ 'troca': ('ver a sua metade; ele traz uma folha melhor, e não tira a mão de dentro do casaco', 'b', {'a': ('mostrar', [('perde', 15), ('noticia', 'roubaram {eu} por meio mapa que não valia nada', 2)]), 'b': ('não mostrar', [('pagina', 'caso/meio_mapa', 'quem procurava a outra metade não a tinha')])}),
+ 'venda': ('que compre a que sobrou, pelo mesmo preço; só a você', 'b', {'a': ('comprar outra (30 de prata)', [('paga', 30), ('bem', 'cobre-de-brasa', 1)]), 'b': ('que guarde para o inverno', [('fama', 1)])}),
+ 'compra': ('o caco. São três, e nenhum tira o chapéu', 'b', {'a': ('entregar', [('pagina', 'caso/crianca', 'três homens pagam a quem acha pedra que caiu, e perguntam o dia')]), 'b': ('dizer que perdeu', [('noticia', 'três homens de fora perguntam por {eu}, e por uma pedra', 3)])}),
+ 'conversa': ('uma palavra sobre um nome que você raspou de uma tábua', 'b', {'a': ('dizer que raspou, e por quê', [('lembra', '{conhecido}', 3), ('fama', 1)]), 'b': ('dizer que não sabe de tábua nenhuma', [('fama', -1)])}),
+ 'pergunta': ('saber de um vale com fumaça: há um desenho seu na mão dele', 'b', {'a': ('contar onde é', [('noticia', 'pegaram num vale, com as famílias, gente que tinha largado a guerra', 3), ('fama', -2)]), 'b': ('dizer que desenhou de ouvir falar', [('pagina', 'caso/fumaca', 'um capitão procura os do vale, e você os calou')])}),
+ 'ensino': ('ver a bigorna. Não pergunta como você a achou, e fica olhando para ela', 'b', {'a': ('devolver, sem perguntar nada', [('treino', 'forja', 6), ('pagina', 'caso/bigorna', 'um ferreiro que parou de bater mostrou-lhe, uma tarde inteira, como se ouve o ferro')]), 'b': ('perguntar por que a jogou fora', [('pagina', 'caso/bigorna', 'era de um ferreiro que perdeu o filho por uma peça sua')])}),
+ 'acusação': ('a bigorna, ou o nome de quem lha vendeu: a marca foi limada, e o som não', 'b', {'a': ('entregar a bigorna', [('larga', 1), ('fama', 1)]), 'b': ('pagar 25 por ela', [('paga', 25)]), 'c': ('dizer que é outra', [('fama', -3)])}),
+ 'confissão': ('que o esconda: contaram-lhe o que ia acontecer com a pegada', 'b', {'a': ('escondê-lo, e ouvir quem pagou', [('pagina', 'caso/pegada', 'um homem do seu ofício pagou por crimes com o seu cravo'), ('fama', 1)]), 'b': ('mandá-lo embora', [('noticia', 'houve um roubo, e a pegada tem um cravo torto como o de {eu}', 2), ('fama', -2)])}),
+}
+TERRAS['ESPELHO'] = {'ferro-da-outra-margem': ('penhascos_das_aguas', 'grutas_do_vento')}
+TERRAS['MUDA'] = {('meio_mapa', 0): ('sabe', 'lugar/toca_do_sal@boca-b', 1), ('crianca', 1): ('aberto', 'cratera', 0)}
+TERRAS['FRENTE'] = ('a ponte que alguém consertou', 'há febre {em}, e veio pela ponte nova', 'a febre atravessa a ponte')
+# ---------- (fim de terras_veios)

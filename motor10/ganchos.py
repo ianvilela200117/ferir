@@ -34,7 +34,7 @@ Os sete jeitos de chamar (quem chama é o arquivo grande; quem escreve módulo s
 
   python3 ganchos.py          lista os pontos e quem está pendurado em cada um
 """
-import sys, importlib
+import sys, os, importlib
 
 MARCO = 'entrada/variedade'
 # a ordem das áreas (o contrato, seção 4). Módulo que ainda não existe fica de fora sem quebrar nada.
@@ -108,9 +108,14 @@ PONTOS = {
     # ---- viagem, lugar, fala
     'viagem.recusa': ('primeiro', 'E, pid, estrada, destino', 'o porquê de não poder partir, ou None'),
     'viagem.bloco': ('junta', 'E, pid, v', 'linhas de um bloco de estrada sem encontro (achado, sinal)'),
+    'viagem.segura': ('primeiro', 'E, pid, v', 'o texto do que segura a viagem aberta no meio do caminho até o personagem responder (o achado de estrada), ou None: pergunta-se antes de andar e depois de cada bloco'),
     'viagem.encontro': ('passa', 'encontro, E, pid, v', 'o encontro da estrada, já com o desafeto e tudo o que o motor põe e tira (só com encontro na mão): o dict trocado, ou False, que o tira; quem vem depois sai se `not encontro`; v["acampa"] é True na noite da estrada'),
     'queda.decide': ('primeiro', 'E, pid, v, S', 'quem comanda a viagem perdeu o campo (ou ficou nele, na luta com S["acordo"]) e está vivo; a prata já saiu, e a volta, em que ainda se morre, não começou: dict(onde, linhas), com o cativeiro já gravado (não há volta, nem a pergunta do desafeto), ou None; `ordem`: a 1 e a 15 antes, o `ultimo` da 4 no fim'),
     'viagem.chega': ('junta', 'E, pid', 'linhas ao chegar num povoado'),
+    'ermo.terra': ('primeiro', 'E, pid, lid, quer, alvo, recanto, preparo', 'antes de a saída ao ermo abrir (nada gasto): dict(recusa=texto) ou dict(devagar=True, k), ou None; recanto = o lugar dentro do ermo que ele disse, preparo = as letras'),
+    'ermo.sai': ('primeiro', 'E, pid, lid', 'ele vai voltar do ermo: dict(L=linhas, mais=blocos a mais na volta, fica=True se a volta não sai agora), ou None'),
+    'masmorra.bloco': ('junta', 'E, pid, sid', 'linhas, depois de um bloco inteiro dentro de uma sala (com quem comanda vivo), antes do que vagueia'),
+    'mar.bloco': ('primeiro', 'E, pid, destino, i, n, puxa, diz', 'o texto do que segura o barco no bloco i de n (o resto da viagem fica com o módulo, que chama reinos_leis.navega), ou None'),
     'ermo.entra': ('junta', 'E, pid, lid', 'linhas ao sair para um ermo ou descer a uma masmorra'),
     'sala.entra': ('junta', 'E, pid, sid', 'linhas quando o grupo de pid entra na sala sid (a cada entrada: "uma vez por sala" é do módulo), antes da armadilha do chão e de quem mora ali'),
     'fala.conta': ('junta', 'E, pid, ouvinte, degrau, jeito', 'pares (número, texto) na conta do pedido; o texto aparece ao jogador, e o número a conta escreve ao lado; ouvinte None é a loja'),
@@ -119,12 +124,15 @@ PONTOS = {
     # ---- o corpo e a pessoa
     'teste.rolou': ('passa', 'r, E', 'o teste fora da luta, já rolado e ainda não escrito no turno: devolver outro dict é refazê-lo (nunca o da obra nem o oculto)'),      # (variedade)
     'passiva': ('soma', 'E, p, gancho, ctx', 'o que soma no gancho de única passiva (unica.mod): coleta, rastro, fuga, fala, venda, compra, prumo... (ctx: dict; em venda, o que vem negativo desconta por fora do maior; em fome, sintonia e ferida_leve o E vem None: aí o quadro não sabe calar, e o gancho só lê o que está na pessoa)'),
+    'bloco.passou': ('junta', 'E, pid, esforco, dorme, para', 'depois do bloco gravado: os porquês (textos) de o ato parar aqui, como o corpo cansado o para; aqui se pode aplicar evento próprio. para = falso: o ato não para no meio'),
     'bloco': ('junta', 'E, pid, esforco, dorme', 'efeitos no evento do bloco que passou, por pessoa em cena'),
     'vagas': ('soma', 'p, passiva', 'vagas de habilidade a mais'),
     # ---- o mundo
     'noticia.fica': ('primeiro', 'E, n, de, para', 'verdade se a notícia NÃO passa de um lugar ao vizinho (a conversa de vila que não atravessa a fronteira), ou None'),
     'noticia.diz': ('primeiro', 'E, n, saltos', 'o texto da notícia NESTE lugar, na tela, ou None'),
     'missao.trama': ('junta', 'E, reg', 'pares (chave, valor) para o registro da missão que nasce'),
+    'missao.confere': ('primeiro', 'E, m, pid', '(cumprida, o porquê) para a missão m que não é de limpar, matar nem escoltar, antes da conta de sempre; None: a conta de sempre'),
+    'rival.desce': ('soma', 'E, pid, ids, mid, n', 'o que soma na chance do grupo de fora (pid à frente) no nível n da masmorra mid, antes de ele decidir se desce; um número bem negativo faz ele voltar'),
     'missao.fim': ('junta', 'E, mid, pid, ja', 'efeitos a mais no evento que cumpre a missão (ja: os que já vão nele; passar a noticias.nova)'),
     'gente.ver': ('junta', 'E, pid', 'linhas do Mestre sobre a pessoa (saem com "SÓ O MESTRE, " na frente)'),
     'peca.vendida': ('junta', 'E, pid, iid, lid', 'linhas, depois de vendida a peça'),
@@ -132,6 +140,7 @@ PONTOS = {
     'peca.feito': ('avisa', 'E, iid, que, onde', 'uma peça de fora fez um feito no mundo'),
     'vencido': ('avisa', 'E, quem, nome, que, lid', 'o que `quem` fez, DEPOIS da luta, do vencido `nome` (com id ou sem): que = "matou_rendido", "matou_caido" ou "poupou"; só a indole.destino chama (o que se fez com a luta aberta vai em S["rendido_morto"] e S["poupou"])'),
     'queda.oficina': ('avisa', 'E, pid, lid, por', 'o personagem perdeu a oficina própria de lid; por = "calote" (a semana sem pagar, na virada do dia). Quem a tira por outra porta (penhora, fogo, tomada) avisa também'),
+    'contrato.recusa': ('primeiro', 'E, eu, k', 'o porquê (texto) de eu não poder assinar contrato com k, ou None; o favor e o laço, que não têm papel, não passam por aqui'),
     'ato.tranca': ('primeiro', 'E', 'o porquê (texto) de nada poder andar agora (a cela, o cativeiro), ou None; corre antes de todo ato que grava: o módulo se cala enquanto roda verbo seu'),
     'heranca': ('junta', 'E, morto, herdeiro', 'efeitos no evento da herança'),
     'morte': ('junta', 'E, pid', 'linhas, depois da morte de alguém com nome: com a luta fechada, o dia virado, ou ao gravar (aqui se pode aplicar evento próprio)'),
@@ -149,6 +158,7 @@ def em(ponto, ordem=50):
     """pendura a função no ponto"""
     if ponto not in PONTOS: raise KeyError(f'ponto desconhecido: {ponto} (a lista está em ganchos.PONTOS)')
     def deco(fn):
+        if fn.__module__ == '__main__' and any((os.path.basename(fn.__code__.co_filename)[:-3] + '_').startswith(m + '_') for m in MODULOS): return fn      # (variedade) `python3 terras.py`: o arquivo rodado é uma cópia; quem se pendura é o módulo importado, uma vez só
         chave = (fn.__module__, fn.__qualname__)
         L = [x for x in _REG.get(ponto, []) if (x[1].__module__, x[1].__qualname__) != chave]      # o módulo relido troca a função, não a repete
         nome = fn.__module__; n = MODULOS.index(nome) if nome in MODULOS else len(MODULOS)

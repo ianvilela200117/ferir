@@ -415,6 +415,7 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
     m = E['lugares'][mid]; feitos = 0
     for nv in m['niveis'][:ate]:
         c = chance_contra(E, [k for k in ids if E['gente'][k]['estado'] == 'vivo'], ameaca_nivel(E, mid, nv, rs))
+        c += G.soma('rival.desce', E, pid, ids, mid, nv['n'])      # (variedade) o que está escrito na parede
         if c < R.RIVAL['ousadia'][faixa(E['gente'][pid])] * 0.8: return feitos      # quem vê, à porta do nível, que não dá volta inteiro (o fecho da obra)
         if rs.random() >= c:
             _perde(E, [k for k in ids if E['gente'][k]['estado'] == 'vivo'], c, nv['salas'][0], rs, f"descendo {estado.de(E, mid)}")

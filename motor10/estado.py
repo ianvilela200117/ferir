@@ -363,7 +363,7 @@ def o_aberto(E, pid, senao):
     """(a equipe, acertos) o que a pessoa tem aberto fora de casa, com o comando que serve ali (quem estava na estrada ouvia `caca.py sair`, que se recusava); sem nada aberto, `senao`"""
     if viajante(E, pid): return 'está na viagem: `viagem.py ver`'
     if quem_desce(E, pid): return 'está na descida: `masmorra.py ver`'
-    return 'está na saída: `caca.py ver`' if (E['gente'][pid].get('marca') or {}).get('caca') else senao
+    return 'está na saída: `caca.py ver`' if (E['gente'][pid].get('marca') or {}).get('caca') else getattr(da_etapa('terras'), 'aberto_diz', lambda *a: None)(E, pid) or senao      # (variedade) o lugar com regra que tem a porta dele
 
 
 def onde(E, pid): return fora(E, pid) or E['gente'][pid]['lugar']          # onde o corpo está agora: no ermo da saída, ou no lugar onde mora
@@ -656,8 +656,8 @@ def _lugar_erro(E, raiz, sub, val):
 
 
 # ---------- a etapa 4b no lugar: a masmorra, a sala, a gente e o dragão (a forma de cada campo; as ligações entre lugares são do valida) ----------
-CAMPOS_MASMORRA = ('molde', 'niveis', 'entrada', 'portas', 'alarme', 'vagantes', 'limpa', 'origem')
-CAMPOS_SALA = ('masmorra', 'nivel', 'largura', 'acesa', 'cat', 'atento', 'armadilhas', 'guardado', 'segredos', 'chefe', 'do_morto')
+CAMPOS_MASMORRA = ('molde', 'niveis', 'entrada', 'portas', 'alarme', 'vagantes', 'limpa', 'origem', 'bocas', 'fim', 'feitos', 'soterra', 'lida', 'pisada')      # (variedade) da `bocas` em diante
+CAMPOS_SALA = ('masmorra', 'nivel', 'largura', 'acesa', 'cat', 'atento', 'armadilhas', 'guardado', 'segredos', 'chefe', 'do_morto', 'riscos', 'abrigo')      # (variedade) riscos, abrigo
 CAMPOS_4B = CAMPOS_MASMORRA + CAMPOS_SALA + ('povos', 'dragao')
 
 
@@ -702,8 +702,23 @@ def _dragao_erro(E, d):
     return None
 
 
+def _passado_erro(E, raiz, sub, val):      # (variedade)
+    """(variedade) o que aceitam os campos das masmorras com passado (terras_passado.py): as outras bocas, o fim, os níveis soterrados, as marcas lidas e pisadas, os riscos, o abrigo"""
+    if raiz == 'bocas':
+        d = {sub: val} if sub else val
+        if not isinstance(d, dict) or any(not isinstance(k, str) or k == 'a' or not isinstance(b, dict) or b.get('sala') not in E['lugares'] or b.get('de') not in E['lugares'] or not isinstance(b.get('nome'), str) for k, b in d.items()): return 'as outras bocas são {letra: {sala, de, nome, blocos, guarda, regra, tapada, aberta, falada}}, com a sala e o lugar que existem ("a" é a entrada)'
+        return None if all(_int(b.get('blocos', 0)) and b.get('blocos', 0) >= 0 for b in d.values()) else 'os blocos da boca são um inteiro de zero para cima'
+    if sub: return None
+    if raiz == 'fim': return None if val is None or (isinstance(val, dict) and isinstance(val.get('k'), str) and _int(val.get('dia'))) else 'o fim da masmorra é {k, dia, quem}, ou nada'
+    if raiz == 'feitos': return None if isinstance(val, list) and all(isinstance(x, str) for x in val) else 'os feitos são uma lista de nomes'
+    if raiz in ('soterra', 'lida', 'pisada'): return None if isinstance(val, list) and all(_int(x) and x >= 1 for x in val) else f'"{raiz}" é uma lista de números de 1 para cima'
+    if raiz == 'riscos': return None if isinstance(val, list) and len(val) <= 3 and all(isinstance(x, dict) and isinstance(x.get('t'), str) and _int(x.get('dia')) for x in val) else 'os riscos são até 3 de {de, dia, t}'
+    return None if val in (True, False, None) else 'o abrigo é sim ou não'
+
+
 def _lugar4b_erro(E, raiz, sub, val):
     """o que um campo da etapa 4b no lugar aceita (None: aceita); com `sub`, a parte (portas.SALA_A|SALA_B, vagantes.ESPECIE, povos.POVO, dragao.CAMPO)"""
+    if raiz in ('bocas', 'fim', 'feitos', 'soterra', 'lida', 'pisada', 'riscos', 'abrigo'): return _passado_erro(E, raiz, sub, val)      # (variedade)
     if raiz == 'portas':
         d = {sub: val} if sub else val
         if not isinstance(d, dict): return 'as portas são {"SALA_A|SALA_B": porta}'
@@ -1408,7 +1423,7 @@ def _pessoa_magia(E, pid, p, campo, op, val, ef):
         return
     if campo in ('mana', 'divida') and op == 'soma':
         if not _num(val): return _erro(ef, f'"{campo}" soma um número')
-        if campo == 'mana': p['mana'] = max(0, min(mana_max(p), mana(p) + val)); return
+        if campo == 'mana': p['mana'] = max(0, min(mana_max(p), mana(p, dorme=False) + val)); return      # (variedade) a que dorme continua lá, e volta inteira com o nome
         q = (p.get('divida') or 0) + val
         if q < 0: return _erro(ef, f'{p["nome"]} só deve {p.get("divida") or 0}')
         p['divida'] = q; return
@@ -2492,9 +2507,15 @@ def mana_max(p, visivel=False):
     return mx
 
 
-def mana(p, visivel=False):
+def sem_nome(p):      # (variedade)
+    """(variedade) um lugar guardou o nome dele (terras.py, marca.terra_fica): enquanto dura, a Mana e as passivas dormem"""
+    f = (p.get('marca') or {}).get('terra_fica'); return isinstance(f, dict) and 'nome' in f      # (variedade)
+
+
+def mana(p, visivel=False, dorme=True):      # (variedade) dorme
     """a Mana de agora (a que não está escrita vale a cheia). `visivel`: como a pessoa a vê (nunca acima da máxima que ela conhece)"""
     v = p.get('mana'); mx = mana_max(p)
+    if dorme and sem_nome(p): return 0      # (variedade)
     m = mx if not _num(v) else max(0, min(mx, v))
     return min(m, mana_max(p, True)) if visivel else m
 
@@ -2816,6 +2837,8 @@ def valida(E):
                 if Ls[v].get('tipo') == 'sala': P.append(f'{n} tem uma sala por vizinha ({v}): só as salas da mesma masmorra se ligam (a mesa da caça nunca lista uma sala)')
         if t == 'masmorra':
             if l.get('molde') not in M.MOLDES: P.append(f'{n} é masmorra e não diz o molde')
+            for k, b in (l.get('bocas') or {}).items():      # (variedade)
+                if (Ls.get(b.get('sala')) or {}).get('masmorra') != lid or (Ls.get(b.get('de')) or {}).get('tipo') == 'sala': P.append(f'{n}: a boca "{k}" não liga uma sala dela a um lugar de fora')      # (variedade)
             if any(l.get(k) for k in ('bichos', 'teto', 'coleta', 'coleta_teto')): P.append(f'{n} é masmorra e tem bichos ou coleta: quem mora está nas salas (a caça a listaria como ermo)')
             minhas = {k for k, x in Ls.items() if isinstance(x, dict) and x.get('tipo') == 'sala' and x.get('masmorra') == lid}; vistas = []
             for nv in l.get('niveis') or []:

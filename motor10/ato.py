@@ -102,6 +102,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         p = E['gente'][pid]
         if p['estado'] != 'vivo': porque = f"{p['nome']} morreu de fome"; break
         porque = corpo.cruzou(p, antes)
+        porque = ' · '.join(x for x in (porque, *G.junta('bloco.passou', E, pid, esforco, dorme, para)) if x) or None      # (variedade) o lugar com regra também conta o bloco, e também manda parar
         if ultimo and livre: porque = ' · '.join(x for x in (__import__('sombra').presa(E), porque) if x) or None      # (a equipe, sombra) o dia virou, alguém reconheceu a peça largada, e a guarda veio: o ato para aqui
         if dorme and p['corpo']['sono'] == 0 and p['corpo']['cansaco'] == 0 and p['pv'] >= estado.pv_max(p): porque = porque or f"{p['nome']} acorda com o sono em dia"
         if not dorme and p['corpo']['sono'] >= M.SONO_CAI[0]:
@@ -555,7 +556,7 @@ def _magia_volta(E, pid, p, f, pv):
     ef = []; L = E['itens']['itens']
     if f.get('mana') is not None and f.get('mana_max') is not None:
         m = max(0, min(estado.mana_max(p), int(round(f['mana']))))
-        if m != estado.mana(p): ef.append(['pessoa', pid, 'mana', 'poe', m])
+        if m != estado.mana(p) and not estado.sem_nome(p): ef.append(['pessoa', pid, 'mana', 'poe', m])      # (variedade) a que dorme não se gasta, nem se perde
     for b, n in (f.get('gastou') or {}).items():                         # a poção bebida, a dose de veneno: sai da carga
         if n: ef.append(['pessoa', pid, 'carga.' + b, 'soma', -int(n)])
     ef += [['item', i, 'some'] for i in f.get('elixires_gastos') or [] if L.get(i, {}).get('dono') == pid and L[i].get('tipo') == 'elixir']
