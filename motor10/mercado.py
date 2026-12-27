@@ -378,7 +378,7 @@ def preco_peca(it): return max(1, math.ceil(round(valor(it), 6)))               
 def valor_em(E, lid, it): return G.passa('peca.preco', valor(it), E, lid, it)      # (variedade) o valor da peça nesta praça, com o que os módulos da etapa sabem dela (o ponto peca.preco)
 def preco_peca_em(E, lid, it): return max(1, math.ceil(round(valor_em(E, lid, it), 6)))      # (variedade) o que a loja de lá pede por ela
 def _e_peca(it): return it.get('tipo') in LOJA_PECAS and it['cat'] <= M.PECA_LOJA_ATE
-def _feitio(it): return (it['tipo'], it['cat'], it.get('familia'), it.get('material'), it.get('forma'), tuple(it.get('feiticos') or ()))      # o que faz duas peças serem "iguais" para a loja (o recorte da armadura não conta; o foco, pela forma; o escrito, pelo que ensina)
+def _feitio(it): return (it['tipo'], it['cat'], it.get('familia'), it.get('material'), it.get('forma'), tuple(it.get('feiticos') or ()), it.get('tipo_fino'))      # (variedade) o tipo fino      # o que faz duas peças serem "iguais" para a loja (o recorte da armadura não conta; o foco, pela forma; o escrito, pelo que ensina)
 
 
 def prateleira(E, lid):

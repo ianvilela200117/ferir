@@ -338,7 +338,7 @@ def voto(E, pid, qual):
     if voto_vale(p): sys.exit(f"{p['nome']} já tem o voto {p['voto']['qual']}")
     if any(m.get('de') == 'juramento' for m in p.get('maldicoes') or [] if isinstance(m, dict)): sys.exit(f"{p['nome']} ainda carrega a marca do voto quebrado: só depois da penitência")
     arma = estado.pecas(E, pid)['arma']; arma2 = estado.pecas(E, pid)['arma2']
-    if qual == 'lâmina' and any(a and T.FAMILIAS[a['familia']]['golpe'] in W.VOTO_LAMINA for a in (arma, arma2)): sys.exit('o voto da lâmina pede as mãos sem fio nem ponta: guarde a arma antes (`ato.py tirar ITEM`)')
+    if qual == 'lâmina' and any(a and __import__('armas_var').golpe_de(a) in W.VOTO_LAMINA for a in (arma, arma2)): sys.exit('o voto da lâmina pede as mãos sem fio nem ponta: guarde a arma antes (`ato.py tirar ITEM`)')      # (variedade)
     da = 'do' if qual == 'socorro' else 'da'
     _rito(E, pid, [['pessoa', pid, 'tradicao', 'poe', 'fé'], ['pessoa', pid, 'voto', 'poe', dict(qual=qual, santuario=lid, dia=E['relogio']['dia'])]], f"{p['nome']} faz o voto {da} {qual}")
     return f"{p['nome']} faz o voto {da} {qual} {estado.em(E, lid)}: {VOTO_REGRA[qual]}. Quebrar o voto apaga a Mana e deixa uma marca."

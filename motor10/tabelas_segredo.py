@@ -44,6 +44,9 @@ EFEITOS = dict(
 FERAS = {}
 OFICIOS = {}
 ARMAS = {}
+ARMAS.update(erguer=dict(frase='onde você aprendeu a ter medo do teto?', idade=100, povo='anão', nomes=('Taskar',)),
+             dente=dict(linha='no fundo do corte, marca de dente', despertar=40, passa=6, cada=90),
+             raspado='Debaixo do couro do cabo há um nome raspado a faca: não se lê. O couro foi trocado há menos de um ano, e quem trocou viu o que estava embaixo.')
 VESTES = {}
 ELEMENTOS = {}
 ATIVAS = {}

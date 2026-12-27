@@ -180,7 +180,7 @@ DE_FOGO = DA_ESTRADA + ('aventureiro', 'caçador', 'bardo', 'mercador', 'ferreir
 PREVENIDO = 6               # na rua, sem quem lance e sem ninguém da estrada: uma turma em cada tantas sai de casa com o que armar
 JEITO = {                   # o que pesa na escolha entre os planos que servem (o que não está aqui pesa 1; None: não leva nada)
  'água':    {'prende': 3, 'afunda': 3, 'trinca': 3, None: 1},
- 'estrada na água': {'prende': 2, 'afunda': 6, 'trinca': 20, None: 7},      # (o salteador quase nunca anda de ferro: o trinco só serve quando há ferro, e aí pesa)
+ 'estrada na água': {'prende': 2, 'afunda': 6, 'trinca': 20, None: 9},      # (o salteador quase nunca anda de ferro: o trinco só serve quando há ferro, e aí pesa)
  'estrada': {'pega': 3, 'afunda': 2, 'prende': 2, 'trinca': 2, None: 1},
  '':        {None: 0},
 }

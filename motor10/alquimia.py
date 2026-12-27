@@ -286,7 +286,7 @@ def lamina(E, pid, arma=None, cat=None, dono=None):
     iid = arma or (estado.pecas(E, pid)['arma'] or {}).get('id') or sys.exit(f"{p['nome']} não tem arma na mão: diga qual (`alquimia.py lamina ITEM`)")
     it = L.get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid or it.get('tipo') != 'arma': sys.exit(f"{it['nome']} não é uma arma de {p['nome']}")
-    if T.FAMILIAS[it['familia']]['golpe'] not in ('corte', 'ponta'): sys.exit(f"{it['nome']} não tem fio nem ponta: o veneno não fica nela")
+    if __import__('armas_var').golpe_de(it) not in ('corte', 'ponta'): sys.exit(f"{it['nome']} não tem fio nem ponta: o veneno não fica nela")      # (variedade)
     if dono:                                                # (a etapa 310, a parte 10) a dose que tem nome
         import unica_oficio
         if dono not in E['gente']: sys.exit(f'não há a pessoa "{dono}"')

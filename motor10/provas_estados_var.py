@@ -249,11 +249,13 @@ def ev6():
     R = {}; chamou = []
     lados = [lambda: ([g('a1'), g('a2', 'lança')], [g('b1', 'machado'), g('b2', 'arco')]), lambda: ([g('a1', 'malho'), druida('a2', ('seta', 'prender'), trad='arcano', molde='mago')], [g('b1'), bichos.bicho('lobo', nome='b2')]), lambda: ([g('a1', nv=90, c=3)], [bichos.bicho('urso', nome='b1')])]
     dif = 0
+    import armas_var; era_j = armas_var.jeito; armas_var.jeito = lambda *a, **k: None      # o JEITO da arma (área 5) vale só com S['var'] e muda o dado por si: fica de fora, que aqui se mede o que é dos estados
     for i, la in enumerate(lados):
         for s in range(25):
             r = []
             for v in (False, True): L.semente(1000 * i + s); a, b = la(); S = L.nova(a, b, var=v); L.corre(S); r.append(_resumo(S)); chamou += [k for k in S if k.startswith('rx_')] + [k for f in S['L'] for k in f if k.startswith('rx')]
             dif += r[0] != r[1]
+    armas_var.jeito = era_j
     R[f'sem estado nem toque, igual dado por dado ({len(lados) * 25} lutas)'] = dif == 0 and not chamou
     S = abre(var=False, tempo=['chuva']); a, f = nm(S, 'Ana', 'Gil'); antes = json.dumps(S, sort_keys=True, default=str); q = (X.poe(S, f, 'preso', 2, 'Ana'), X.esta(S, f, 'encharcado'), X.tira(S, f, 'tudo'), X.toca(S, a, f, 'raio', 9), X.racha(S, f, None), X.nevoa(S, 0, 1, 2), X.pode_saltar(S, f), X.calada(S, f, 'fogo', 'arma', a), X.fim(S))
     R["sem S['var'], nada pega nem escreve"] = not any(q) and json.dumps(S, sort_keys=True, default=str) == antes
@@ -503,7 +505,8 @@ def ev8(n=560):
 
 def ev8d(n=20):
     """cada uma das dezenove, armada por um companheiro que gasta a ação: acontece na luta, e a média delas vale a ação. (uma a uma, com o erro pequeno: `mede`)"""
-    F = {k: forca_rx(k, n) for k in CENAS_RX}; falta = [k for k in X.REACOES if k not in CENAS_RX]; raras = [k for k, v in F.items() if v[2] < .25]; m = sum(v[0] for v in F.values()) / len(F)
+    # raras: o mesmo limite (.25); a que sai rara em 24 lutas é contada de novo em 200, que 24 é pouca conta
+    F = {k: forca_rx(k, n) for k in CENAS_RX}; falta = [k for k in X.REACOES if k not in CENAS_RX]; raras = [k for k, v in F.items() if v[2] < .25 and forca_rx(k, 200)[2] < .25]; m = sum(v[0] for v in F.values()) / len(F)
     diz('EV8d as dezenove reações têm cena, acontecem nela, e a média paga a ação de armar (de 0 a +12; o erro da média é de uns 3)', not falta and not raras and 0 <= m <= 12, f'média {m:+.1f}; ' + (f'sem cena {falta}, raras {raras}' if falta or raras else f'de {min(v[2] for v in F.values()):.1f} a {max(v[2] for v in F.values()):.1f} por luta'))
 
 
@@ -550,9 +553,9 @@ def _houve(S): return set(S.get('rx_vistas') or ()) | ({'pega'} if (S.get('conta
 def _do_mundo(n):
     """as lutas com a gente que o mundo gera, cada uma num dia: a estrada (dois ou três salteadores), seca ou com chuva, a chuva, a rua (com quem lance, ou sem), o corredor de um só e a noite. {onde: [com reação, lutas]}, e {onde: {a reação: em quantas lutas}}"""
     import batida; T_ = {}; Q = {}
-    for s in (1, 2):
+    for s in range(1, 7):      # seis mundos: com dois, a gente daqueles dois decidia a conta. O limite é o mesmo
         E, gente, ficha = _gente_do_mundo(s); r = random.Random(s)
-        for i in range(n // 2):
+        for i in range(n // 6):
             j = r.randrange(len(gente) - 8); q = r.sample(gente[j:j + 8], 4); lug = ONDE[i % len(ONDE)]
             b = [batida._monta(d) for d in batida._salteadores(2 + (i % 3 == 0), q[0][0], r)] if 'estrada' in lug else [ficha(k) for _, k in q[2:]]
             S = _abre_ali(E, [ficha(k) for _, k in q[:2]], b, lug, 900 + i, 1 + i % 300); onde = lug if lug != 'rua' else 'magia' if any(X._lancador(f) for f in S['L']) else 'seca'; L.corre(S); c = T_.setdefault(onde, [0, 0]); v = _houve(S); c[0] += bool(v); c[1] += 1
@@ -608,7 +611,7 @@ def _toma(Q, piso=100):
     return acima, ' · '.join(tx), julga
 
 
-def ev9(n=1320):
+def ev9(n=2700):      # eram 900: com poucas lutas o erro da conta passava da folga. O limite é o mesmo
     c, Q = _do_mundo(n); usa = [k for k in c if k in ('chuva', 'estrada', 'magia', 'estrada na chuva')]; m = 100 * sum(c[k][0] for k in usa) / sum(c[k][1] for k in usa); s = 100 * c['seca'][0] / c['seca'][1]
     diz('EV9 a frequência, com a gente do mundo: de 25% a 50% nas lutas com magia, fogo ou chuva; menos de 10% nas outras', 25 <= m <= 50 and s < 10, f'{m:.0f}% e {s:.0f}%')
     # cada fatia por si (a folga é um erro da conta dela), e nenhuma reação toma o lugar das outras

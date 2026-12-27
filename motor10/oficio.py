@@ -212,6 +212,7 @@ def ferramentas(E, pid, oficio='forja'):
     for lugar in ('martelo', 'tenaz'):
         cabem = [x for x in boas if (x[1].get('forma') or 'jogo') in (lugar, 'jogo')]
         if cabem: out[lugar] = max(cabem, key=chave)
+    if oficio == 'forja' and G.viva(E) and (av_ := estado.da_etapa('armas_var')): out = av_.ferramenta(E, pid, out)      # (variedade) o martelo de dois ofícios
     return out
 
 
@@ -2179,7 +2180,8 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     inteiro = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro, de zero para cima (veio "{op[k]}")') if k in op else None
-    def peca(i): da = getattr(estado.da_etapa('materiais'), 'na_peca', None); x = _peca_dita(i); return da(E, pid, x, op) if da else x      # (variedade) materia=, trato=, com=...
+    def peca(i):      # (variedade) materia=, trato=, com=, tipo=...
+        da = getattr(estado.da_etapa('materiais'), 'na_peca', None); x = _peca_dita(i); x = da(E, pid, x, op) if da else x; av_ = estado.da_etapa('armas_var'); return av_.na_peca(E, pid, x, op) if av_ else x
     def _peca_dita(i):      # (variedade)
         if pos[i:i + 1] and pos[i] in T.FAMILIAS and pos[i] not in FORJA: pos.insert(i, 'arma')      # (a equipe, o jogador de ofício) "espada Comum" é "arma espada Comum": é assim que a MESA o escreve
         if pos[i:i + 1] and pos[i] in ('elmo', *O.MATERIA_ARMADURA):      # (o jogador de ofício) e "elmo Comum", "elmo de couro Comum" e "malha Comum" são a armadura: assim a MESA e a loja os chamam

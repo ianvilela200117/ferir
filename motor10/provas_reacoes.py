@@ -283,11 +283,13 @@ def igual():
                 L.semente(100 * i + s); S = L.nova(_faz(cs[0][lado])(), _faz(cs[0][3])(), var=False); L.corre(S); r.append([S['r'], S['fim'], [(f['nome'], f['pv'], f['x'], f['estado']) for f in S['L']]]); campos |= {x for x in S if x.startswith(('fxv', 'comb'))} | {x for f in S['L'] for x in f if x.startswith(('fxv', 'comb', 'doses_var'))}
             dif += r[0] != r[1]
     diz(f"RE4 sem S['var'], a peça nova não faz nada ({N} lutas, dado por dado)", dif == 0 and not campos, (dif, campos)); dif = 0
+    import armas_var; era_j = armas_var.jeito; armas_var.jeito = lambda *a, **k: None      # o JEITO da arma (área 5) vale só com S['var'] e muda o dado por si: fica de fora, que aqui se mede a peça
     for i, c in enumerate([CENAS['troca_de_casa'][0], CENAS['golpe_guardado'][0], CENAS['nada_gruda'][0]]):
         for s in range(12):
             r = []
             for v in (False, True): L.semente(1000 * i + s); S = L.nova(_faz(c[2])(), _faz(c[3])(), var=v); L.corre(S); r.append(_resumo(S))
             dif += r[0] != r[1]
+    armas_var.jeito = era_j
     diz("RE4 com S['var'] e sem peça nova, a luta é a mesma (36 lutas)", dif == 0, dif)
     mal = []; N = 0; tudo = [(k, c) for k, cs in CENAS.items() for c in cs[:1]] + list(CENAS_COMB.items())
     for i, (k, c) in enumerate(tudo):
@@ -304,7 +306,7 @@ def tela():
     S = luta_de([_g('Eu', controla=True)], [_g('Ele', fx(arma='golpe_guardado', escudo='conta_aberta')), _g('Outro')]); a, b = quem(S, 'Eu', 'Ele'); c = copy.deepcopy(b); G.avisa('luta.esconde', S, c); t = json.dumps(c, ensure_ascii=False, default=str); l = G.junta('luta.linha', S, b); s = q(L.situacao, S)
     diz('RE5 o que ele traz é um sinal e "?"', 'golpe_guardado' not in json.dumps([c['arma'], c.get('fontes')], default=str) and any(x.endswith(': ?') for x in l) and not any(V.NOVOS[k]['nome'] in str(s) for k in ('golpe_guardado', 'conta_aberta')), l)
     FX.viu(S, 'golpe_guardado'); c = copy.deepcopy(b); G.avisa('luta.esconde', S, c); diz('  visto uma vez, vê-se', 'golpe_guardado' in c['arma']['efeitos'])
-    S = luta_de([_g('Eu', {'arma': {'golpe_guardado': True, 'dose_que_espera': True}, 'escudo': {'compasso': True, 'troca_de_casa': True}, 'armadura': {'tocha_viva': True}}, controla=True), _g('Meu')], [_g('Ele')]); antes = json.dumps(S, sort_keys=True, default=str); op = G.junta('luta.opcoes', S, quem(S, 'Eu')[0]); diz('RE5 as opções: tudo o que ele tem, o que não dá agora com o porquê, e olhar não muda nada', {o['k'] for o in op} == {'fxv_' + k for k in ('golpe_guardado', 'dose_que_espera', 'compasso', 'troca_de_casa', 'tocha_viva')} and all(bool(o['ordem']) if o['pode'] else bool(o['porque']) for o in op) and all(set(o) >= {'k', 'nome', 'ordem', 'faz', 'preco', 'pode', 'porque'} for o in op) and json.dumps(S, sort_keys=True, default=str) == antes, op)
+    S = luta_de([_g('Eu', {'arma': {'golpe_guardado': True, 'dose_que_espera': True}, 'escudo': {'compasso': True, 'troca_de_casa': True}, 'armadura': {'tocha_viva': True}}, controla=True), _g('Meu')], [_g('Ele')]); antes = json.dumps(S, sort_keys=True, default=str); op = G.junta('luta.opcoes', S, quem(S, 'Eu')[0]); diz('RE5 as opções: tudo o que ele tem, o que não dá agora com o porquê, e olhar não muda nada', {o['k'] for o in op if not o['k'].startswith('av/')} == {'fxv_' + k for k in ('golpe_guardado', 'dose_que_espera', 'compasso', 'troca_de_casa', 'tocha_viva')} and all(bool(o['ordem']) if o['pode'] else bool(o['porque']) for o in op) and all(set(o) >= {'k', 'nome', 'ordem', 'faz', 'preco', 'pode', 'porque'} for o in op) and json.dumps(S, sort_keys=True, default=str) == antes, op)
     def mostra(resp=None, visto=None):
         S = luta_de([_g('Eu', controla=True)], [am('Ele', 'sombra_de_pe')]); quem(S, 'Eu')[0].update({'fxv_resp': resp} if resp else {}); e = quem(S, 'Ele')[0]; q(G.algum, 'luta.acao', S, e, ('fxv', 'sombra_de_pe', None, None)); S['fxv']['vivo'] = dict(de='Ele', k='projetil', x=quem(S, 'Eu')[0]['x'], ate=S['r'] + 4, cat=4)
         if visto: S['conta'][visto] = 1

@@ -1077,6 +1077,7 @@ def _um(E, ef):
     if v == 'item' and len(ef) == 3 and ef[1] == 'nasce':
         it = copy.deepcopy(ef[2])
         if not isinstance(it, dict) or it.get('tipo') not in TIPOS_ITEM or 'dur' not in it or 'cat' not in it or not it.get('nome'): return _erro(ef, 'o registro tem de sair do itens.item() (ou ser um núcleo: tipo, cat, nome, dur)')
+        if it['tipo'] == 'arma' and G.viva(E) and (av_ := da_etapa('armas_var')): av_.nasce_do_mundo(E, it)      # (variedade) a arma nova do mundo pode nascer de um tipo fino
         if not _int(it['cat']) or not 0 <= it['cat'] < len(T.CATS): return _erro(ef, f'categoria fora da tabela: {it["cat"]} (vai de 0, Comum, a {len(T.CATS) - 1})')
         e = _item_magia_erro(it, legado_1b(E)) or _item4b_erro(it) or _item_hab_erro(it)
         if e: return _erro(ef, e)

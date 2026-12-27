@@ -6,7 +6,7 @@ script, antes de gastar bloco, prata ou dado: o que o comando não conhece recus
 O que não está aqui confere sozinho, é do Mestre, ou só olha. As da masmorra e da mão na bolsa estão no tabelas_sombra.py; as ordens das únicas, em unica_gente.comando e unica_oficio.ordem."""
 TEXTO = 999
 _CONTRATA = {'contrata': (1, ('conta',), ('dias', 'jeito'), 'contrata ID dias=N [jeito=] [conta]'), 'favor': (TEXTO, (), ('dias',), 'favor ID dias=N "por quê"')}
-_OBRA = ('blocos', 'nucleo', 'molde', 'rancor', 'reforca', 'quarto', 'capricho', 'cobre', 'talhe', 'para', 'fogo', 'runa', 'dente', 'azeda', 'solda', 'carcaca', 'materia', 'trato', 'liga', 'com', 'ligado', 'tom', 'jeito', 'promessa', 'gasta')      # (variedade) da matéria até o gasta (as peças que o jeito come) · (as cinco últimas: unica_oficio.COM_VALOR)
+_OBRA = ('blocos', 'nucleo', 'molde', 'rancor', 'reforca', 'quarto', 'capricho', 'cobre', 'talhe', 'para', 'fogo', 'runa', 'dente', 'azeda', 'solda', 'carcaca', 'materia', 'trato', 'liga', 'com', 'ligado', 'tom', 'jeito', 'promessa', 'gasta', 'tipo')      # (variedade) da matéria até o gasta (as peças que o jeito come) · (as cinco últimas: unica_oficio.COM_VALOR)
 _z = lambda *cs, **k: {c: (0, k.get('fixas', ()), k.get('ops', ()), c + k.get('uso', '')) for c in cs}
 _FALA = ('jeito', 'caminho', 'penhor', 'ate', 'ouvem', 'ensina')
 
@@ -56,6 +56,7 @@ PALAVRAS = {
                    olha=(0, (), (), 'olha'), mostra=(3, (), (), 'mostra CASO N PESSOA'), diz=(2, (), ('a',), 'diz CASO [LETRA a=PESSOA]'), junta=(4, (), (), 'junta CASO N CASO N'), decide=(3, (), (), 'decide CASO LETRA'), ouve=(1, (), (), 'ouve PESSOA'),
                    derruba=(1, ('comprar', 'expor', 'virar', 'quitar'), (), 'derruba PESSOA comprar|expor|virar|quitar')),
     'reinos': dict(_z('brasa'), ver=(TEXTO, (), (), 'ver [REINO]'), servico=(TEXTO, (), (), 'servico [PALAVRAS]'), quebrou=(TEXTO, (), (), 'quebrou N PESSOA'), regente=(TEXTO, (), (), 'regente [pede|entrega ITEM]'), anel=(1, (), (), 'anel [guarda|mostra]'), trato=(1, (), (), 'trato [paga]')),      # (variedade) os outros comandos das terras de fora conferem as palavras deles
+    'armas_var': {'desmonta': (1, (), (), 'desmonta IID'), 'pergunta': (2, (), (), 'pergunta PID PÁGINA'), 'aplaina': (1, (), (), 'aplaina IID'), 'le': (TEXTO, (), (), 'le CORPO [ver]')},      # (variedade)
     'reacoes': dict(_z('marcas'), **{c: (n, (), (), c + ' ' + u) for c, n, u in (      # (variedade) os efeitos e as marcas das peças
         ('ver', 1, 'IID'), ('enxerta', 2, 'DE PARA'), ('mao', 3, 'OBRA PID EFEITO'), ('terra', 1, 'IID'), ('segredo', 3, 'IID PID ["o que ele contou"]'), ('trinca', 1, 'IID'), ('paga', 1, 'IID'), ('dose', 1, 'PID'), ('raspas', 1, 'PID'), ('junta', 1, 'IID|pedra'),
         ('acorda', 1, 'IID'), ('pergunta', 1, 'PID'), ('raspa', 1, 'IID'), ('decreta', 1, 'IID'), ('presenca', TEXTO, 'IID [o que ela pede]'), ('quebrou', 1, 'PID'), ('poupa', 2, 'IID PID'), ('abre', 2, 'IID [SALA|guardado|cela|"o que é"]'), ('reparte', 1, 'IID'),
