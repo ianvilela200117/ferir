@@ -1,0 +1,26 @@
+[
+ {
+  "grave": true,
+  "onde": "forja_saga.py, _bloco (linhas 704-720; a perda está na 717 e a seguinte)",
+  "o_que": "A saga trava com erro cru quando a segunda vigília seguida se perde no mesmo bloco em que ele volta a trabalhar. Provado em memória e pela linha de comando, em mundo temporário: vigília 1 já perdida, a segunda em curso (12 de 63), sem guarda, parado exatamente 3 blocos (`ato.py esperar 3`, o tamanho de comer e dormir). Daí em diante todo `oficio.py continua o0001` responde: evento \"forjar\" recusado, nada mudou, efeito [\"obra\", \"o0001\", \"blocos\", \"soma\", 1]: os blocos da obra ficam entre zero e o que ela pede. Repete igual a cada tentativa. O quadro da saga e o `oficio.py ver` seguem dizendo 12 de 63, como se a segunda vigília ainda valesse. Gastar mais um bloco noutra coisa destrava (a obra então fecha, com o motivo dito), mas a tela não diz isso. A saída que ele conhece é `larga`, que apaga o fogo e perde a matéria e o preço. Causa: o gancho baixa `pede` para os blocos de agora, e o mesmo evento soma +1 em `blocos`. Fere a decisão (c). A S9 passa porque não pára exatamente 3 blocos. É situação incomum: em 10 sagas sorteadas por mim não apareceu nenhuma vez.",
+  "conserto": "Conferir a vigília perdida antes de abrir o evento do bloco (no `continua` ou no `obra.recusa`), fechar a obra como menor e dizer o motivo; ou, quando a perda cai num bloco trabalhado, pôr `pede` em blocos+1. Prova nova pela linha de comando: parar 2, 3, 4 e 7 blocos, na primeira e na segunda vigília, com e sem guarda."
+ },
+ {
+  "grave": false,
+  "onde": "forja_saga.py, _largada (638-650) e c_acende",
+  "o_que": "Largar a saga antes da primeira martelada devolve a matéria, o núcleo e o fogo, e a tela não diz que o preço pago não volta. Ao acender de novo, o preço é cobrado outra vez (rodado: 12 anos a mais no corpo viram 24; a fama cai 10 e depois mais 5). A tela só diz a cobrança depois de feita. Fere a decisão (e), em caso raro.",
+  "conserto": "Na largada, dizer que o preço pago não volta e que acender de novo cobra outro; repetir isso no quadro da saga. Ou guardar o preço como já pago, como se faz com a obra que se soltou."
+ },
+ {
+  "grave": false,
+  "onde": "forja_alta.py:722 (`oficio.py escolhe` de longe)",
+  "o_que": "Com uma pergunta da obra em aberto e ele noutro lugar, `escolhe` diz só \"a obra está noutro lugar: é lá que se responde. Nada mudou.\". Faltam o número da obra, o nome do lugar e a saída por `larga`, que o `continua` já diz.",
+  "conserto": "Usar a mesma frase do `continua`: número da obra, nome do lugar e o comando `larga`."
+ },
+ {
+  "grave": false,
+  "onde": "forja_alta.py, abertura com assenta=na-mao",
+  "o_que": "Sem `com=`, ou com um nome que não existe, a recusa não lista quem está aqui e aceita. Com criança ou com quem recusa, a lista aparece.",
+  "conserto": "Mostrar a mesma lista \"aqui: NOME (com=ID)\" nesses dois casos."
+ }
+]

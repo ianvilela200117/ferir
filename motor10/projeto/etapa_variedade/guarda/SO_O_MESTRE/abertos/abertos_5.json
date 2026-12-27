@@ -1,0 +1,86 @@
+[
+ {
+  "grave": false,
+  "onde": "armas_var.py (machado) com armas_ess.py (essências tempo e vento); provas_armas_forca.py, juntos() (AFO6)",
+  "o_que": "No duelo de um contra um, contra quem não conhece o jeito, machado e essência somados ainda passam do teto. Medido contra espada e escudo, malha, mesmo nível. Machado e tempo, 2.000 lutas por ponto: Épica +20,8 (teto 15), Lendária +24,9 (teto 21). Machado e vento, 2.500 lutas: Épica +18,4 (teto 15), Lendária +20,8 (no limite). Com o inimigo reagindo como no jogo de hoje (mão 5), cai para +10,3 e +15,5 no tempo, +13,2 e +13,8 no vento. Na cena de dois contra dois da própria prova, o tempo dá +16,5 e +20,6, dentro do erro. O AFO6 não mede tempo com arma nenhuma, e só mede o machado em dupla ou contra lança de couro.",
+  "conserto": "Pôr no AFO6 o par machado e tempo, e a cena do machado em duelo contra escudo, com 800 lutas ou mais. Depois segurar a ação a mais do tempo quando a barba já puxou o aparo na mesma rodada, ou baixar um pouco o número da Épica."
+ },
+ {
+  "grave": false,
+  "onde": "armas_ess.py e tabelas_armas_ess.py (vida); provas_armas_forca.py AFO7",
+  "o_que": "A prova da própria área reprova com mais lutas: com 1.000 por medida, `AFO7 ess=vida,sorte,raio` dá FALHA na vida (+2,0 na Épica, +0,8 na Lendária; a meta é 2,5 em uma das duas). A Lendária sai igual ou mais fraca que a Épica. Raio (+2,4 e +4,5) e sorte (+5,7 e +5,7) passam. Com 150 lutas o AFO7 também falha em raio e sorte, só por ruído.",
+  "conserto": "Subir o que a vida devolve na Lendária, ou escrever a exceção (o ganho dela é fora da vitória) e medir esse ganho por outro número. Pôr no AFO7 um mínimo de lutas em que a meta de 2,5 fique maior que o erro."
+ },
+ {
+  "grave": false,
+  "onde": "armas_var.py, Dentro da Guarda (adaga)",
+  "o_que": "A adaga segue muito abaixo das outras contra quem conhece o jeito. Medido com nível 40, Incomum, mão 6, 390 lutas por par: ganha de 15 (montante) a 26 (lança) em cem. As oito armas de guerra ficaram entre 38 e 62 entre si, dentro da faixa. A exceção da adaga está escrita na regra e vem do motor de antes, mas o pedido era 35 a 65.",
+  "conserto": "Manter a exceção escrita e dizer ao jogador, na página da arma, que a adaga em duelo aberto contra gente treinada perde; ou dar a ela uma saída própria contra arma de duas mãos."
+ },
+ {
+  "grave": false,
+  "onde": "oficio.py, `pede` e `forjar` com tipo=",
+  "o_que": "A recusa diz `um feitio que você viu e não sabe: ?` a quem nunca viu feitio nenhum, e também para um tipo inventado (`tipo=inventado`). Não entrega segredo, mas a frase é falsa e quem errou a digitação não entende o erro.",
+  "conserto": "Uma frase só para os dois casos, sem afirmar que ele viu: por exemplo, `você não sabe fazer feitio com esse nome`."
+ },
+ {
+  "grave": false,
+  "onde": "armas_var.py, perto da linha 1227 (opção `conter`)",
+  "o_que": "Quando o conter está ligado, a tela mostra a ordem `não conter o jeito` com o nome `conter o jeito` e a descrição de conter (dá o passo atrás). O jogador lê o contrário do que a ordem faz.",
+  "conserto": "Trocar também o nome e a descrição quando a ordem é a de desligar."
+ },
+ {
+  "grave": false,
+  "onde": "armas_ess.py, linhas da sorte e do tempo no registro da luta",
+  "o_que": "O total sai cru na tela: `a sorte vira: Bo rola de novo (50.0)`, enquanto os outros golpes saem `50` ou `70,25`. E `voltam, e ele faz: atacar` sai no masculino para Ana.",
+  "conserto": "Passar o total pela mesma função de número dos golpes e usar o nome em vez de `ele`."
+ },
+ {
+  "grave": false,
+  "onde": "provas_armas_ess.py, E10 (pomo), linha 262",
+  "o_que": "A condição da prova termina em `and boca == 'pomo'`, então o golpe de corte nunca pode reprovar, embora a prova diga que confere que ele não gasta. Visto na leitura do código; não achei defeito no jogo por causa disso.",
+  "conserto": "Separar as duas condições com parênteses e conferir o corte de verdade."
+ },
+ {
+  "grave": false,
+  "onde": "armas_var.py, linha 947 (p_golpeou, jeito da lança)",
+  "o_que": "A frase 'X fica pregado: não contorna nem passa' sai também de quem acabou de cair ou morrer com aquele golpe. Em 200 lutas (lança atrás de um amigo, contra três): 129 das 371 frases vieram logo depois de '☠ X MORRE' ou '▼ X CAI'. É o mesmo tipo de defeito já apontado na sorte (frase sobre quem já caiu), que ficou nesta linha.",
+  "conserto": "Exigir e['estado'] == 'pe' antes de pôr o 'pregado' e de dizer a frase. Provar que nenhuma frase de efeito sai de quem já caiu."
+ },
+ {
+  "grave": false,
+  "onde": "armas_ess.py, passagem (_passagem, o uso do robô e _porque_nao)",
+  "o_que": "Na mão do mundo, a passagem quase nunca faz nada. Em 640 lutas de 2 contra 2 (categorias 1, 2, 3 e 5, começando perto e longe), o robô não apareceu do outro lado, não atirou a arma e não alcançou longe nenhuma vez. No duelo e no 2 contra 2 o ganho foi +0,0. Só a cena de corredor da prova da área a faz render (+4 e +1). Com o jogador mandando ela funciona: passou para o outro lado em 45 de 60 lutas, e a arma atirada acerta.",
+  "conserto": "Dar ao robô uma razão a mais para usar: atirar a arma em quem está a 2 ou mais casas quando não alcança ninguém, e atravessar quando isso cerca o inimigo com um aliado. Provar com uma contagem mínima de uso fora do corredor."
+ },
+ {
+  "grave": false,
+  "onde": "armas_var.py, linhas 456 a 461 (quando o robô ergue o malho)",
+  "o_que": "O malho erguido rende pouco e custa caro contra quem o conhece. Em 700 lutas por medida (erro 4,5), contra espada e escudo: Incomum +3,3 sem resposta e -10,0 com ela; Rara -1,4 e -6,3; Lendária -0,9 e -8,4. A regra escrita diz +3 e -4. Continua dentro do limite da prova (-10 mais o erro), mas na Rara e na Lendária o robô ergue sem ganhar nada.",
+  "conserto": "O robô deixar de erguer depois da primeira vez que o outro entra por baixo do cabo, e erguer menos quando já está ganhando no golpe comum. Corrigir os números da tabela."
+ },
+ {
+  "grave": false,
+  "onde": "armas_ess.py, terra, vida e elo",
+  "o_que": "Continuam fracas. Medi na Épica em duelo e na Lendária em 2 contra 2 (300 lutas, erro 7): terra +0,0 e +5,7; vida +1,0 e -1,3; elo +0,0 e +1,0. No duelo, terra e elo não escrevem linha nenhuma. O relatório já admite isso, e o efeito aparece em grupo.",
+  "conserto": "Dar a cada uma um efeito pequeno que valha também no duelo, ou dizer na página que ela só serve em grupo."
+ },
+ {
+  "grave": false,
+  "onde": "armas_ess.py, _tempo_volta",
+  "o_que": "`chamar tempo e ORDEM` promete valer 'se o próximo golpe errar', mas o erro na ação a mais do esforço não conta, e a tela não diz nada. Aconteceu em 39 de 264 golpes em que o chamado estava guardado. O chamado não se perde, só espera, mas o jogador vê o golpe falhar e nada acontecer.",
+  "conserto": "Dizer na página e na ordem que a ação a mais não conta, ou escrever uma linha curta quando isso acontece."
+ },
+ {
+  "grave": false,
+  "onde": "oficio.py forjar com tipo=, e a ordem `chamar passagem em NOME`",
+  "o_que": "Dois textos. `forjar ... tipo=xyz` (feitio que não existe) responde 'um feitio que você viu e não sabe: ?', e o personagem nunca viu nada. E a ordem conhecida repete o nome do alvo em minúscula ('chamar passagem em rui').",
+  "conserto": "Usar uma frase neutra, como 'você não sabe fazer esse feitio: ?', igual para o que existe e o que não existe. Montar a frase da ordem com o nome da pessoa, e não com o texto digitado."
+ },
+ {
+  "grave": false,
+  "onde": "provas antigas que a área toca",
+  "o_que": "A provas_leitura.py não terminou aqui: foi cortada aos 590 segundos sem escrever nada, com a máquina cheia. O consertador também não a concluiu. A provas_luta_cli.py passou a primeira parte (LC1), e eu a parei antes do fim. A provas_ganchos.py passou inteira (112 de 112).",
+  "conserto": "O integrador roda as duas inteiras antes de fechar a área."
+ }
+]

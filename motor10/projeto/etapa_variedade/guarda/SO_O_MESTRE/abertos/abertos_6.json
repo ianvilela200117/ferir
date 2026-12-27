@@ -1,0 +1,68 @@
+[
+ {
+  "grave": false,
+  "onde": "vestes_foco.py:212-218 (_zona_viva), :502 (_recusa), :843 (cercar)",
+  "o_que": "`cercar` (foco de espinho, nível 3) não acaba quando o foco quebra, ao contrário do que a tela promete (\"ninguém foge, nem você, até o foco quebrar ou você cair\"). A zona nasce com SEM_FIM e `_zona_viva` só olha se o dono está de pé. Provei pela porta do jogador: `chamar cercar`, durabilidade do foco em 0, mais uma rodada; a zona continua e `fugir` é recusado com \"a cerca de espinho fecha\". O jogador fica preso até o fim da luta por uma regra que já devia ter caído. É raro (pede o foco quebrado no meio da luta), por isso não o dou como grave, mas é o primeiro a consertar.",
+  "conserto": "Em `_zona_viva`, para a cerca, exigir também que o foco do dono esteja inteiro (durabilidade > 0 e ainda na mão), e dizer uma linha quando ela cai. Pôr na prova: cercar, quebrar o foco, `fugir` aceito."
+ },
+ {
+  "grave": false,
+  "onde": "vestes_foco.py ~380 (_feitico, poupar) e _lancou; GASTA_FOCO ('fogo', 3)",
+  "o_que": "`poupar` (foco de fogo, nível 3) diz \"(gasta a peça)\" e está em GASTA_FOCO, mas nunca cobra: três usos seguidos e o foco seguiu em 60/60. Custo dito e não cobrado, numa lei sem limite de usos.",
+  "conserto": "Chamar o gasto quando a lei poupou alguém de fato (uma vez por feitiço). Pôr na prova uma volta por toda entrada de GASTA_FOCO, conferindo que a durabilidade desce depois do uso."
+ },
+ {
+  "grave": false,
+  "onde": "vestes_foco.py:221-231 (_recusa_lugar, no ponto luta.vai_lancar) e agora.py",
+  "o_que": "Dentro do silêncio ou do vazio que o próprio jogador abriu, a tela continua a oferecer `lancar seta`, `faísca` e `escudo` com pode=True. A ordem é aceita e só no turno sai \"Prova não lança seta: ali nenhuma palavra sai\". A Mana fica, mas a ação se perde: com o mesmo dado, 2 golpes no turno contra 3 com `atacar`. Pela leitura do código, o mesmo ponto recusa o salto com foco de terra, o feitiço depois de correr 2 casas com foco de peso, e a bênção com foco de silêncio ou de vazio. É o contrato de `luta.vai_lancar`, que `agora` não consulta.",
+  "conserto": "Na costura final, `agora` perguntar a recusa (sem escrever) antes de oferecer o feitiço, e mostrar pode=False com o porquê. Se o contrato ficar, avisar na própria linha da lei que ali os feitiços dele também calam e custam a ação."
+ },
+ {
+  "grave": false,
+  "onde": "vestes.py, veste de sorte nível 1 e de fome nível 1; tabela GASTA",
+  "o_que": "As duas gastam a durabilidade da peça sem que o texto diga e sem estar na tabela GASTA. É o inverso do `poupar`: custo cobrado e não dito, mesmo a quem tem a página.",
+  "conserto": "Dizer \"gasta a peça\" nas duas linhas e pôr as duas em GASTA, ou tirar a cobrança. Conferir texto, tabela e chamada de gasto numa prova só, nas 24 essências."
+ },
+ {
+  "grave": false,
+  "onde": "provas_vestes_porta.py (git status: ??)",
+  "o_que": "O arquivo não está marcado no git, ao contrário dos outros arquivos novos da área. Não aparece no `git diff`, e `provas_vestes` e outras provas da área o importam: se ficar de fora da junção, elas quebram ao importar.",
+  "conserto": "O integrador deve levar esse arquivo junto com os outros da área."
+ },
+ {
+  "grave": false,
+  "onde": "fora da área 6: fila do turno em agora.py; estados_var.py:981 (área 2); manha",
+  "o_que": "Na varredura da porta, as únicas ordens com pode=True que a luta recusou não são da área 6: `fazer soco seco em X` (pede as mãos nuas), `pôr o corpo em X` (não põe mais o corpo nesta luta), `jogar azeite em X` (sem bilha à mão) e `soltar` (não há o que soltar). Nada se gasta, mas o jogador vê a oferta e leva a recusa. Não pesou na nota.",
+  "conserto": "Para o integrador e as áreas donas: a tela deve perguntar a mesma condição que a ordem pergunta."
+ },
+ {
+  "grave": true,
+  "onde": "vestes_foco.py `antes` (linhas 191-206), vestes.py `_alvos` com n=0 (linha 1090) e a leitura da ordem (linhas 1108-1145); vestes_foco.py `opcoes` (linhas 965-985) sem o campo `com`",
+  "o_que": "As ordens da área engolem calado o que vem depois delas, e as que a tela diz custar \"sem ação\" custam o turno inteiro de quem luta de longe. (1) Com a vírgula, em luta aberta por ato.luta_nova e rodada por ato.luta_roda, `Prova: arriscar, lancar seta em lobo 1` é aceita, a seta some sem uma linha de aviso e o quadro diz `Prova já agiu nesta rodada`: 14 em 14 sementes sem seta. O mesmo com `suspender, lancar seta...`, `chamar repetir, ...`, `chamar dizer, ...` e `chamar correr, ...` (5 em 5 cada). Nenhum verbo `chamar` do foco ou da veste que testei recusou a sobra. O resto do motor recusa: `\"segurar\" não leva nome (veio \"lancar seta em lobo 1\")`. O GUIA promete que `a que não sai o registro diz`. (2) Digitada sozinha, tal qual a tela escreve, `arriscar`, `suspender`, `poupar em Bia`, `chamar repetir` e `chamar dizer` deixam o mago parado o turno todo enquanto os lobos batem (5 em 5). A voz só age no feitiço do turno seguinte. O motor já resolveu isto para a única: leitura.py `_com_o_que` escreve na tela `X` e `lancar ...`, porque `mandada sozinha, ela saía e a vez ficava por usar`. A área não usa esse campo, e na tela cheia `suspender` aparece solto em `também:`, sem dizer que vai junto do feitiço. O que funciona são duas ordens no mesmo comando (5 em 5), como o GUIA manda. A prova da porta não vê o defeito porque só confere se a ordem é aceita, e não se ela age.",
+  "conserto": "1) Recusar a sobra em toda ordem da área: em `antes`, para `suspender` e `arriscar`; em `_alvos`, quando n=0 ou quando sobra nome além de n. Ou separar a sobra e lê-la como segunda ordem. 2) Pôr `com` nas opções `sem ação` da área, como leitura.py faz com a única, para a tela escrever `arriscar` e `lancar seta em lobo 1`. 3) Na prova da porta, digitar cada opção sem ação como a tela a escreve e exigir que o personagem lance no mesmo turno e que a voz aja; e exigir recusa para toda ordem com sobra."
+ },
+ {
+  "grave": false,
+  "onde": "vestes.py `_baixar`, linhas 1169-1175",
+  "o_que": "`baixar ESSÊNCIA` repetida não muda nada e cobra outra ação a cada vez: `Prova fala baixo: a terra um nível abaixo até o fim da luta (custa uma ação)`, duas vezes seguidas. Além disso a tela da luta nunca mostra esta ordem, nem com a página sabida (conferi veste de terra, foco de gelo e coro de terra), embora o desenho a trate como uma decisão do jogador.",
+  "conserto": "Recusar quando a essência já está em `vs_baixo` (`já fala baixo. Nada mudou.`). Com a página sabida, mostrar `baixar X` na lista curta, ou dizê-la em `vestes.py veste`."
+ },
+ {
+  "grave": false,
+  "onde": "vestes.py, veste de vazio nível 3 (`feitiço nenhum o fere`)",
+  "o_que": "Força em grade: 24 essências na categoria 5, 300 duelos por célula. Em mago contra mago o vazio 3 dá +46,5 pontos, com teto de 15. As outras 23 ficam até +7,5 nessa cena, e na luta de três contra três todas ficam no teto (vazio −9, a maior fome +11,5). É o contra-ataque que o desenho quis, e a resposta escrita é o ferro. Mas a regra não traz a medida nem diz que passa do teto nesse par. As cenas de duelo puro e de escuro ficaram incompletas na minha medição.",
+  "conserto": "Decisão do integrador: aceitar por escrito, com a medida na regra, ou deixar passar uma parte do feitiço, como já se fez com o gelo 3 e a fome 3 do foco."
+ },
+ {
+  "grave": false,
+  "onde": "vestes.py e vestes_coro.py, textos de tela",
+  "o_que": "Erros pequenos de português: `o sal vestida`, `o gelo vestida`, `o veneno vestida` em `vestes.py veste`; `1 vezes por semana` no coro da mente. E a linha `o foco responde (o gelo): suspender...` ainda sai numa luta em que a página já era sabida e a voz já tinha sido usada.",
+  "conserto": "Escrever `vestida, com o sal` ou concordar com a essência; `1 vez`; calar o aviso de aprendizado quando a página já está aberta."
+ },
+ {
+  "grave": false,
+  "onde": "tramas.py cela, com veste de passagem 3 sabida",
+  "o_que": "Na cela, a tela que lista as saídas (cumprir, fiador, fugir) não cita `vestes.py atravessa`, mesmo com a página sabida e a força pronta. Só quem abre `vestes.py veste` descobre que pode sair por ali.",
+  "conserto": "Uma linha na tela da cela e na do cativeiro quando a página está aberta e os 28 dias já passaram."
+ }
+]

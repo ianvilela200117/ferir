@@ -1,0 +1,56 @@
+[
+ {
+  "grave": true,
+  "onde": "passivas.py:499 (_depois_do_golpe) e passivas.py:699-701 e 720 (_volta)",
+  "o_que": "A passiva 'cicatriz' nunca nasce nem cresce no jogo. O gancho luta.dano grava f['pas_golpe'] (com a causa da ferida), mas o luta.golpeou, no mesmo golpe, faz e.pop('pas_golpe'). Quando a luta fecha, o _volta lê um registro vazio, a causa é None e marca.passivas.aberta nunca recebe nada. Medido: em 43 golpes que chegaram ao golpeou com causa, nenhum saiu com ela; em 150 lutas de luta.nova(var=True), 87 feridos e todos sem causa; em 16 lutas abertas por ato.luta_nova e fechadas por ato.luta_fecha, 13 com ferida nova e aberta vazia em todas. Numa luta real em que a ferida depois sarou, vida.cicatriz ficou None. Pelo mesmo motivo, o feito que abre 'ferro_pai' (linha 720) também não se registra pelo golpe comum. As provas não pegam porque põem a passiva pronta na ficha.",
+  "conserto": "Guardar a causa por ferida na hora em que ela abre (no luta.golpeou, antes do pop: f.setdefault('pas_feridas', []).append([parte, grave, causa, pai])) e fazer o _volta ler essa lista, uma causa por ferida. Guardar também o pai da arma do último golpe para o feito de 'ferro_pai'. Prova nova: luta aberta e fechada pelo ato, ferida que sara, vida.cicatriz.n sobe; e a queda por arma própria registra o feito."
+ },
+ {
+  "grave": true,
+  "onde": "passivas.py:752-754 e 762-764 (cobra, perda 'peca'); leitura em materiais.py:_como_esta e pessoas._efeitos",
+  "o_que": "A perda 'a melhor peça' da barganha não custa nada. O texto diz que a peça emudece em qualquer mão, mas o campo ['item', iid, 'muda', ...] é recusado pelo gravador, cai no except e some calado. O que fica é peca/IID = {gasto: True, muda: True} no oculto, e materiais._como_esta não lê 'gasto' desse registro. Medido: espada Rara com o efeito gume; depois de P.cobra(E, eu, 'peca'), estado.lutador ainda traz [{'chave': 'gume'}] na mão do dono e na mão de outro, e materiais.vista não mostra gasto. Quem sorteia essa perda escapa da morte de graça. A prova só confere que a cobrança grava.",
+  "conserto": "Fazer a leitura obedecer ao registro: em materiais._como_esta, 'if r.get(\"muda\"): out[\"gasto\"] = True', e na montagem da ficha (gancho ficha.peca da área 9 ou pessoas._efeitos) zerar os efeitos e a voz da peça muda. Tirar o efeito de item que o gravador recusa. Prova: peça com efeito, cobra, estado.lutador do dono e de outro sem efeito, e valida vazia depois de recarregar."
+ },
+ {
+  "grave": true,
+  "onde": "passivas.py:957 (_passiva, surpresa, sono_chao grau 2)",
+  "o_que": "A promessa do grau 2 do Sono de Estrada, de que acampado ninguém o surpreende, nunca age. O código pergunta por marca.viagem.acampa, e esse campo não é gravado em lugar nenhum: viagem.py:135 e 487 só passam acampa=True numa cópia para sortear o encontro. Medido num encontro real por viagem.acampa, nos graus 2 e 3: marca.viagem.acampa = None, unica.mod(..., 'surpresa') = 0 e unica_oficio.surpresa(E, eu, 'A', estrada=True) devolve 'A'. Nenhuma prova cobre.",
+  "conserto": "Gravar no encontro (ou na marca.viagem) que ele nasceu no acampamento, só com o marco, e ler esse campo no _passiva. Limpar ao seguir a estrada. Prova pelo caminho real: viagem.acampa até sair encontro, e a surpresa 'A' vira nada no grau 2 e continua sem a passiva."
+ },
+ {
+  "grave": false,
+  "onde": "passivas.py:300 (sangue_amargo)",
+  "o_que": "Um só dia de duas poções conta para sempre. A linha lê marca.doses.n sem olhar marca.doses.dia, e o contador do dia velho fica na ficha. Medido: duas doses no primeiro dia e nenhuma depois deram n = 6 em 6 dias. A passiva sobe de grau sem o jogador fazer nada. Do outro lado, p.get('veneno') não existe na pessoa do mundo, então o dia em que foi envenenado em luta não é contado por essa linha (visto na leitura; a minha luta de teste terminou em morte e não serve de medida).",
+  "conserto": "Usar estado.hoje(E, p, 'doses') >= 2 e, no luta.volta, contar o dia quando f['veneno'] pegou na luta. Prova: 1 dia de duas poções e 5 sem beber = 1; luta com veneno = +1."
+ },
+ {
+  "grave": false,
+  "onde": "passivas.py:_volta (poupados)",
+  "o_que": "Por leitura, não rodado: todo inimigo 'caido' conta como poupado mesmo quando o personagem perdeu a luta ou fugiu. Isso mexe na contagem da mão que mata ou poupa sem ele ter escolhido nada.",
+  "conserto": "Só contar 'caido' como poupado se o lado dele ficou com o campo (S['fim'] == lado) e ele está de pé."
+ },
+ {
+  "grave": false,
+  "onde": "passivas_renda.py / passivas.py: mete OBRA e a segunda falha da mesma quinzena",
+  "o_que": "Por leitura: 'mete OBRA' ignora qual obra foi pedida e vale para qualquer obra aberta; e o castigo de errar também a segunda (28 dias sem pendurar) grava sem_ate, mas quem lê a trava só olha outra passiva. O jogador lê uma regra que não acontece.",
+  "conserto": "Amarrar o bônus ao id da obra pedida e recusar id que não existe; fazer a trava ler sem_ate de qualquer regra. Uma prova para cada."
+ },
+ {
+  "grave": false,
+  "onde": "passivas.py:1443-1454 (comando) e tabelas_palavras.py:94",
+  "o_que": "A entrada PALAVRAS['passivas'] está escrita, mas o comando não chama sombra.palavras: a tabela é letra morta e uma opção errada passa calada (os outros scripts chamam). A tabela ainda descreve 'sim' como palavra solta, enquanto a tela e o código pedem sim=1.",
+  "conserto": "Chamar sombra.palavras('passivas', ...) no comando, como em ato, oficio e viagem, e acertar a tabela para sim como opção (ou aceitar as duas formas)."
+ },
+ {
+  "grave": false,
+  "onde": "projeto/etapa_variedade/regras/09_passivas.md",
+  "o_que": "A regra escrita está atrás do código: o ferro primeiro aparece como 'fica com 1 PV' num lugar e 'vai ao chão' em outro; o olho perdido está como dano −25% e o código tira 4 do acerto; a voz perdida está como 'o brado chega como antes' e o código corta pela metade; o custo do grau 3 da mão que mata ainda cita um teste que saiu do texto.",
+  "conserto": "Reescrever essas linhas a partir de tabelas_passivas.py depois dos consertos acima."
+ },
+ {
+  "grave": false,
+  "onde": "provas_passivas_renda.py e provas_passivas_forca.py",
+  "o_que": "A medida que o crítico pediu era um ano com 20 sementes; a prova da renda usa 4. A de força levou 177 s de relógio (45 s de CPU) com a máquina carregada, e a geral 68 s, acima do teto de 60 s.",
+  "conserto": "Rodar as 20 sementes uma vez, em segundo plano, e anotar o resultado na regra; deixar a de força fora da prova curta ou com menos pares."
+ }
+]

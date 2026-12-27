@@ -1,0 +1,44 @@
+[
+ {
+  "grave": false,
+  "onde": "nucleos_luta.py, `_cura` e `_boca`; texto do ligado em tabelas_nucleos.py ('serpe-do-lodo') e em regras/03_nucleos.md:243 e 246",
+  "o_que": "A tela promete que 'poção, bênção e encanto a até 2 casas não fazem efeito em ninguém'. Bênção e encanto agora cumprem; a poção só cumpre quando cura. Provado: com a Boca de Lodo acesa, o elixir de fúria bebido pelo próprio dono pegou (est furia 5 rodadas). Pelo código do magia.bebe, antídoto, mana, guarda e os da bancada também passam, porque só a cura pergunta ao luta.cura. O livro (linha 246) lista o que ela bebe e não fala da poção.",
+  "conserto": "Escolher um: um ponto no começo do magia.bebe (depois de gastar a dose) em que a Boca de Lodo responde 'bebe antes: nada acontece'; ou trocar 'poção' por 'poção de cura' no ligado, no livro e na linha 246. O segundo não mexe na força nem pede medida."
+ },
+ {
+  "grave": false,
+  "onde": "feras.py, `_poe` (a linha nova do 'calado', antes de `R = _mod('reacoes')`)",
+  "o_que": "Só aparece quando a área for juntada com a 2, que já está no ramo principal. O magia.perde corre antes de o reacoes.poe dizer se o estado pega. Lá 'calado' está em CALEJA: quem já foi calado antes pode ouvir 'já sabe sair disso: não pega', e mesmo assim já perdeu o feitiço que canalizava. O estados_var.poe da área 2 já corta a canalização sozinho quando pega. Lido no código das duas árvores, não rodado junto.",
+  "conserto": "Pôr o magia.perde só no caminho sem `reacoes`, depois de `if R: return ...`, e deixar o corte com a área 2 quando ela existe."
+ },
+ {
+  "grave": false,
+  "onde": "nucleos_luta.py, `_custa`, `_papo_engole` e `_papo_diz`; regras/03_nucleos.md:244-245",
+  "o_que": "Com PV baixo, o longo no papo sai quase de graça e a tela diz outro número. Provado na Lendária com o raio a 79 de PV: com 60 de PV pagou 59, com 2 pagou 1, com 1 pagou 0, e o raio foi engolido nas três. O Engole do golem, no mesmo caso, recusa. Nem a tela nem o livro dizem que o papo nunca derruba o dono.",
+  "conserto": "Dizer no livro e na frase do Papo Cheio que o preço nunca derruba (deixa 1 de PV), e mostrar na tela min(preço, PV - 1). Se for para custar de verdade, recusar como o golem e medir de novo."
+ },
+ {
+  "grave": false,
+  "onde": "medidas_feras.json e provas_nucleos.py (CENA e ALEM)",
+  "o_que": "A cena que obrigou a criar o papo_longo (serpe-do-lodo contra mago de feitiço longo) não está gravada nem é exigida por prova. Medi com raio, lança de fogo, seta e cura, 3000 pares: Única +8,3 (com fome +7,0; teto 11), Lendária +12,3 (com fome +11,9; teto 15), erro de cerca de 1. Está dentro do teto, mas acima dos +5,4 e +9,1 do relatório, cujo mago não tinha a lança de fogo. Se alguém mexer no papo_longo ou no raio, nada acusa.",
+  "conserto": "Pôr a cena do mago de feitiço longo entre as de ALEM só para a serpe-do-lodo (e o golem), gravar nas três categorias e exigir o teto nela."
+ },
+ {
+  "grave": false,
+  "onde": "a tela da luta (agora.linhas) para o dono da serpe-do-lodo",
+  "o_que": "Com a Boca de Lodo acesa e já conhecida, a tela continua a oferecer ao dono `lançar guarda`, `lançar bênção` e `usar anel em Mago` como possíveis. Provado: a guarda dele e o anel contra o inimigo a 2 casas são bebidos pela própria peça, e a ação se perde (a Mana e a carga ficam). Antes só a bênção com alvo caía nisso; agora também o encanto e a bênção sobre si.",
+  "conserto": "Quando o próprio dono (ou um aliado ao alcance) sabe do ligado, acrescentar à linha da ordem 'a sua peça bebe isto a até 2 casas'."
+ },
+ {
+  "grave": false,
+  "onde": "tabelas_feras.py:51 (lobo, `mas`)",
+  "o_que": "O preparo do lobo promete 'quem uiva fica sem voz no primeiro turno: nem ordem, nem feitiço'. O feitiço agora é barrado; a ordem não. Provado: com o calado posto, 'Ele: atacar Mago' e 'Ele: recuar' são aceitas.",
+  "conserto": "Tirar 'nem ordem' do texto, ou dizer que é a ordem dada aos outros e barrá-la na luta.ordem de quem lidera."
+ },
+ {
+  "grave": false,
+  "onde": "a junção no ramo principal: nucleos_luta.py",
+  "o_que": "O diff da cópia entra limpo em 16 dos 17 arquivos. O nucleos_luta.py dá conflito: no ramo principal `_esta` virou `_esta(S, e, estado)` e a ordem do luta.ordem mudou, e a linha do Sopro da cópia ainda chama `_esta(e, 'encharcado')`. Se a versão da cópia vencer nessa linha, o Sopro quebra a luta.",
+  "conserto": "O integrador resolve à mão, com `_esta(S, e, ...)` no `_sopro`, e roda as três provas e as medidas longas depois, como o 03_INTEGRADOR.md já manda. A provas_leitura.py inteira continua com ele."
+ }
+]

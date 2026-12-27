@@ -1,0 +1,62 @@
+[
+ {
+  "grave": true,
+  "onde": "__SCRATCH__/wt/a11/motor10/cena_fala.py, decide() (linha `if melhor[1] == 'oferta': return ('fala', 'passagem', melhor[2])`) e acao()",
+  "o_que": "A oferta do inimigo ('a carga e vocês passam') nunca acontece, e o bando perde a 1a rodada. O robô devolve o jeito 'passagem', que não existe na tabela FALA. A fala é recusada calada, 'ultima_B' não muda, e ele tenta de novo a cada ação. Condição: índoles na luta, personagem comandado com bolsa que cobre o preço, a até 8 casas, e os dele não são mais numerosos que o bando. Medido em 20 sementes, nível 8, dano que o lado do jogador leva na rodada 1, sem índole -> com índole: 1x1 446 -> 0; 3x3 1479 -> 0; 2x3 1668 -> 0. Pelo caminho real (ato.luta_nova/luta_roda, mundo temporário, personagem com 300 de prata contra 3 salteadores), a rodada 1 mostrou só 'salteador 3 avança', sem golpe e sem proposta. No 3x3 com o personagem comandado, o jogador ganha 66% em vez de 55% (100 lutas). As provas não pegam porque nenhuma confere essa fala com personagem comandado (controla=True).",
+  "conserto": "Devolver o jeito que existe ('oferta', com a passagem como extra) e fazer a proposta chegar à mesa com `falar sim` / `falar nao`. Na recusa do robô, anotar a tentativa e deixar a ação seguir para o golpe. Pôr prova com controla=True e bolsa cheia: a proposta aparece, sim cobra e acaba em acordo, não segue a luta, e o bando bate na rodada 1. Depois, refazer as medidas de força."
+ },
+ {
+  "grave": true,
+  "onde": "__SCRATCH__/wt/a11/motor10/indole.py e tabelas_indole.py (planos e índoles); provas_indole.py IN1 e IN5",
+  "o_que": "A força dos bandos está fora da meta do crítico (até +12 sem resposta, nunca abaixo de -6): vários planos enfraquecem o bando. Medida minha, 120 lutas 3x3, vitórias deles contra a base sem índole: plano 'levar' -38,8 (nível 2) e -39,2 (nível 8); plano 'roda' -21,7 e -18,8; 'chifre' -0,4 e +1,2; 'mao_que_cura' -3,3 e -2,9. No 'levar', parte da queda pode ser o bando que sai com a carga e conta como derrota; a prova não separa isso. A prova da área esconde o desvio: IN1 usa 40 lutas, só limita por cima (o código aceita até +18, o nome diz +12), não tem piso de -6 e na própria saída mostra uma índole em -10; IN5 só confere que o plano roda sem erro. A medida 'com a resposta certa' e a de nível baixo, pedidas antes, não existem.",
+  "conserto": "Medir cada plano e índole com 200 ou mais lutas (modo `grade`, fora da prova rápida), em nível baixo e médio, sem e com a resposta certa, contando à parte 'o bando conseguiu o que queria'. Ajustar 'levar', 'roda' e 'cansar' até caberem entre -6 e +12. Pôr na prova o teto +12 e o piso -6, com a folga estatística escrita."
+ },
+ {
+  "grave": true,
+  "onde": "__SCRATCH__/wt/a11/motor10/cena_fala.py, destino() com 'entrega'",
+  "o_que": "A tela mente e os presos somem. Com 3 rendidos e um só guarda, `destino entrega todos` diz 'Só se leva um para cada um de vocês; o resto fica para decidir', mas o registro fica só com o escolhido e os outros dois voltam ao bando na hora. Rodado: presos depois = ['a 1'], bando da estrada 5 -> 7. O jogador perde a decisão prometida e reforça o inimigo sem saber.",
+  "conserto": "Guardar os que sobraram no mesmo registro, ainda por decidir, e só soltá-los pela regra normal de quem é largado. Prova: 3 rendidos, 1 guarda, entrega, ficam 2 para decidir e o bando não muda."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/tabelas_cena.py e cena.py (força das coisas do cenário)",
+  "o_que": "O cenário quase não pesa. A grade do próprio testador dá entre -3,1 e +2,7 por coisa (lustre +1,4; esteio +0,2; estante +0,1; vagoneta -1,0; vespeiro -1,1; fole -0,2/-3,1), contra a meta de +3 a +8. Números lidos do relatório dele, não remedidos por mim. O objetivo 'passar' também sai do alvo de 50 a 70%: medi 37 de 40 no 3x3, 20 de 40 no 3x5, 10 de 40 no 1x3.",
+  "conserto": "Subir o efeito ou baixar o custo de ação das coisas abaixo de +3 e remedir com pelo menos 200 lutas por coisa. Encarecer o 'passar' em número igual."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/indole.py, plano 'chifre' (_chegam, `n = max(1, (reserva or 2)//2)`)",
+  "o_que": "Sem S['reserva'], o plano ainda traz gente do nada, contra a regra de que ninguém nasce do nada. Confirmado no banco de provas: 2 contra 1 sem reserva, e aparece 'reforço 1'. No mundo, com o bando inteiro já na luta, sortearam-se 8 lutas com esse plano em 120 e em nenhuma apareceu reforço sem reserva: o defeito está no código, mas não o vi acontecer em jogo.",
+  "conserto": "Sem reserva (None ou 0), o chifre toca e ninguém vem, ou o plano não é sorteado. Prova: a soma de gente do bando antes e depois é igual."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/cena.py, preparo ('cena/preparo') e _cobra",
+  "o_que": "A armação preparada não se gasta: com 1 corda, o fardo armado foi derrubado na 1a luta e voltou inteiro na 2a, com o registro ainda guardado (vale 7 dias). Além disso, uma moradora cobrou 3 de prata pela 'roda de velas' que o próprio jogador armou.",
+  "conserto": "Tirar o preparo quando a coisa é usada ou quebrada. Não cobrar dano em coisa preparada pelo jogador nem da oficina dele. Prova: duas lutas seguidas, a segunda sem a armação e sem conta."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/provas_cena.py, CK12",
+  "o_que": "Prova vazia: filtra chaves que começam com 'cena/lustre', mas a chave real é 'cena/{id}' (ex.: 'cena/1'). Passa sem medir nada.",
+  "conserto": "Filtrar pela coisa (k == 'lustre') e exigir antes que haja opções dela na lista em outra posição, para a prova poder falhar."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/leitura.py (fechou) e luta.py (fim de passo)",
+  "o_que": "leitura.fechou roda e grava S['abertura_de'] também sem o marco (sem S['var']), contra 'nada muda sem o marco'. Na prática não achei efeito: em 60 lutas 2x2 sem o marco, as paradas e o fim saíram iguais com e sem a função.",
+  "conserto": "Condicionar a S.get('var'), ou registrar a exceção no CONTRATO.md como conserto de falha antiga."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/provas_leitura.py e provas_ceu.py",
+  "o_que": "Provas antigas mudadas para passar: no teste 'segue', o fôlego é enchido antes de reenviar a ordem e o alvo caído passa a valer None; na CE8, a célula que estoura é remedida com 800 lutas. O contrato diz que prova antiga não se afrouxa. Remedir com amostra maior é defensável; encher o fôlego muda o que se testava.",
+  "conserto": "Manter o caso original e acrescentar o novo ao lado, ou escrever no arquivo por que o antigo media errado e obter o aceite do integrador."
+ },
+ {
+  "grave": false,
+  "onde": "__SCRATCH__/wt/a11/motor10/projeto/etapa_variedade/areas/11_luta.md contra o código",
+  "o_que": "Partes do desenho faltam: duas das voltas de quem foi poupado ('estrada' e 'mao_de_ferro'); os objetivos guardar, tirar, vivo, toque e obra existem, mas nada no mundo os impõe; entrar em ermo com presos solta todos em vez de recusar; não se oferece peça na conversa. Conferido por leitura.",
+  "conserto": "Ligar pelo menos um ponto do mundo a cada objetivo, fazer as duas voltas e a recusa no ermo; o que ficar de fora, declarar no relatório da área."
+ }
+]

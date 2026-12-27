@@ -1,1 +1,0 @@
-Cópia de segurança das áreas ainda em conserto (nada daqui vale no jogo). Cada guarda_X.diff se aplica sobre o commit de guarda_bases.txt. Apagar na onda final.
