@@ -1,0 +1,18 @@
+#!/bin/bash
+# guarda os rascunhos no ramo (sem mexer nas cópias)
+set -e
+S=$(cd "$(dirname "$0")" && pwd); R=/home/user/ferir; G=$R/motor10/projeto/etapa_variedade/guarda/SO_O_MESTRE; cd $R
+refs=""
+for d in $S/wt/a?? $S/wt/c??; do [ -d "$d" ] || continue; a=$(basename $d); [ -f $S/fechada_$a ] && continue
+ I=$(mktemp -u $S/idx.XXXX); cp "$(git -C $d rev-parse --git-path index)" $I
+ T=$(cd $d; GIT_INDEX_FILE=$I git add -A >/dev/null; GIT_INDEX_FILE=$I git write-tree); rm -f $I
+ C=$(git commit-tree $T -p $(git -C $d rev-parse HEAD) -m "rascunho $a"); git update-ref refs/rascunhos/$a $C; refs="$refs refs/rascunhos/$a"; done
+git bundle create -q $G/rascunhos.bundle $refs --not HEAD
+mkdir -p $G/relatorios/volta; cp $S/rel/* $G/relatorios/volta/ 2>/dev/null || true
+sed -i "s#$S#__SCRATCH__#g" $G/relatorios/volta/* 2>/dev/null || true
+cp $S/gen.js $S/copia.sh $G/roteiros/
+git add $G; git commit -qm "Variedade: cópia de segurança dos rascunhos
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01FVsaoQrptQcMYPJWS2TBSX" && git push -q origin HEAD:claude/hopeful-ptolemy-0qwgl8
+git log --oneline -1; du -h $G/rascunhos.bundle
