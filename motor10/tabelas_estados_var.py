@@ -155,7 +155,7 @@ RESPOSTA_RX = {
 }
 QUER = {      # quem no mundo procura armar isto, e o que faz para ter (a fala e a notícia usam a frase; quem faz de verdade é o PREPARA, abaixo, e a escolha do lançador em estados_var)
  'fogo': 'o salteador de estrada, que joga azeite antes da tocha; e quem luta ao lado de um lançador de fogo ou de veneno', 'gelo': 'o caçador de couraça: leva gelo de poço num saco, e o do martelo atrás', 'raio': 'o lançador de tropa, que manda molhar antes com um balde',
- 'água': 'a patrulha com lançador: molha e recua', 'peso': 'quem luta de perto, e põe o corpo inteiro no golpe quando o outro está encharcado', 'impacto': 'o quebrador de linha, que espera o ferro gelar',
+ 'água': 'a patrulha com lançador: molha e recua', 'peso': 'quem luta de perto, e põe o corpo inteiro no golpe quando o outro está encharcado, ou de ferro gelado', 'impacto': 'o quebrador de linha, que espera o ferro gelar',
  'luz': 'ninguém arma de caso pensado: quem traz luz na peça aproveita', 'sombra': 'ninguém arma de caso pensado: o ladrão aproveita', 'som': 'ninguém arma de caso pensado: quem quebra escudo aproveita', 'sal': 'o curandeiro do brejo, na ferida dos seus',
  'vento': 'ninguém arma de caso pensado: quem lança a rajada aproveita o fogo dos outros', 'passagem': 'ninguém: é o que se teme', 'tempo': 'ninguém arma de caso pensado: o cobrador aproveita',
 }
@@ -168,8 +168,10 @@ PREPARA = {
  'gelo':   dict(ess='gelo', nome='gelo de poço num saco', casas=2, poe=('gelado', 1), diz='{f} abre o saco e despeja gelo de poço em {e}', ordem='jogar gelo', rotulo='O gelo de poço', faz='gela por 1 turno: ele não reage', quem='quem luta ao lado do martelo, contra malha ou placa; contra quem anda sem ferro, quem tem um balde do lado, ou a chuva; e, sem martelo contra ferro, quem anda com quem leva tocha'),
  'azeite': dict(ess='fogo', nome='uma bilha de azeite', casas=2, poe=('untado', 2), diz='{f} quebra uma bilha de azeite em {e}', ordem='jogar azeite', rotulo='A bilha de azeite', faz='anda uma casa por vez, por 2 turnos, e o fogo pega mais', quem='o salteador e quem anda na estrada, quando são dois; e quem luta ao lado de um lançador de fogo'),
  'tocha':  dict(ess='fogo', nome='uma tocha', casas=1, toca='fogo', diz='{f} joga a tocha em {e}', ordem='jogar tocha', rotulo='A tocha', faz='põe fogo nele', quem='quem anda com quem leva o azeite, ou o gelo contra o ferro; e quem luta ao lado de quem envenena por feitiço'),
- 'corpo':  dict(ess='peso', nome='o peso do corpo', casas=1, toca='peso', diz='{f} põe o corpo inteiro no golpe', ordem='pôr o corpo', rotulo='O corpo inteiro no golpe', faz='o golpe de sempre, e acerta mais; no molhado: ?', faz_sabe='o golpe de sempre, e acerta mais; se ferir, leva-o ao chão', quem='quem luta de perto'),
+ 'corpo':  dict(ess='peso', nome='o peso do corpo', casas=1, toca='peso', diz='{f} põe o corpo inteiro no golpe', ordem='pôr o corpo', rotulo='O corpo inteiro no golpe', faz='o golpe de sempre, e acerta mais; no molhado, ou no ferro gelado: ?', faz_sabe='o golpe de sempre, e acerta mais; se ferir, leva-o ao chão', faz_gelado='o golpe de sempre, e acerta mais; se ferir, o ferro gelado racha', quem='quem luta de perto'),
 }
+ARMA_GOLPE = 0.6            # só arma quem, com um golpe médio, tira menos que isto do PV que o outro ainda tem: quem está para derrubar, bate
+CASAS_FECHA = 1             # ... e a quantas casas do alvo tem de estar quem vai fechar com a tocha ou com o corpo
 TOCHA = (0.03, 2)           # o filete da tocha: (do PV máximo, rodadas)
 AZEITE = (0.06, 3)          # o que o azeite faz do fogo que o toca
 AZEITE_PINGA = 0.25         # ... e o respingo em quem está encostado: esta parte, por 1 rodada
@@ -177,10 +179,10 @@ DA_ESTRADA = ('salteador', 'ladino', 'bandido')
 DE_FOGO = DA_ESTRADA + ('aventureiro', 'caçador', 'bardo', 'mercador', 'ferreiro', 'aprendiz')      # quem sai de casa com azeite e tocha, e ao lado de quem não lança elemento nenhum os usa sozinho
 PREVENIDO = 6               # na rua, sem quem lance e sem ninguém da estrada: uma turma em cada tantas sai de casa com o que armar
 JEITO = {                   # o que pesa na escolha entre os planos que servem (o que não está aqui pesa 1; None: não leva nada)
- 'água':    {'prende': 4, 'afunda': 20, 'trinca': 80, None: 5},
- 'estrada na água': {'prende': 4, 'afunda': 4, 'trinca': 20, None: 7},
- 'estrada': {'pega': 4, 'afunda': 2, 'prende': 2, 'derrete': 2, None: 2},
- '':        {'trinca': 2, 'pega': 1, None: 0},
+ 'água':    {'prende': 3, 'afunda': 3, 'trinca': 3, None: 1},
+ 'estrada na água': {'prende': 2, 'afunda': 6, 'trinca': 20, None: 7},      # (o salteador quase nunca anda de ferro: o trinco só serve quando há ferro, e aí pesa)
+ 'estrada': {'pega': 3, 'afunda': 2, 'prende': 2, 'trinca': 2, None: 1},
+ '':        {None: 0},
 }
 PREPARA_NIVEL = 5           # daí para cima a pessoa sabe armar
 CORPO_ACERTO = 4            # o corpo inteiro no golpe: acerta mais, e custa 1 de fôlego a mais

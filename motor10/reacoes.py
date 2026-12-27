@@ -145,7 +145,7 @@ def _cenario(E, S, C):
 @G.em('luta.cenario', O + 1)
 def _arma_gente(E, S, C):
     """o que cada um do mundo leva para armar: pela lida dele (o papel), ou pelo nome de quem não tem ficha no mundo (o salteador da estrada)"""
-    EV.leva_preparo(S, lambda f: str((E['gente'].get(f.get('id')) or {}).get('papel') or next((k for k in EV.TX.DA_ESTRADA if k in f['nome'].lower()), '')))
+    EV.leva_preparo(S, lambda f: str((E['gente'].get(f.get('id')) or {}).get('papel') or next((k for k in EV.TX.DA_ESTRADA if k in f['nome'].lower()), '')), f"{E['relogio']['dia']}.{E['relogio'].get('bloco')}")
 
 
 RESPOSTA_VISTA = V.RESPOSTA_VISTA

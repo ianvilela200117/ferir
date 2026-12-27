@@ -995,13 +995,13 @@ def _opcoes(S, f):
     x = f.get('fxv')
     if S.get('fxv') is None: return []
     L = _L(); out = []; ini = L.inimigos(S, f); perto = [e for e in ini if L.dist(e, f) <= 1]
-    def op(k, ordem, faz, preco): out.append(dict(k='fxv_' + k, nome=nome(k), ordem=ordem, faz=faz, preco=preco, pode=True, porque=''))
+    def op(k, ordem, faz, preco): out.append(dict(k='fxv_' + k, nome=nome(k), ordem=ordem, faz=faz, preco=preco, pode=True, porque='', curto=V.CURTO.get(k, '') if S['r'] < 1 else ''))      # (curto: na abertura, o que ele faz e quanto custa, mesmo sem lugar na tela)
     for k in dict.fromkeys(_novos_de(f)) if x else ():
         if NOVOS[k]['cena'] == 'fora' or k in SOZINHOS: continue
         if k in MODOS:
             if fontes(S, f, k) is None or k == 'cai_por_voce' and (usos(f, k) >= n_(k)['luta'] or (x.get('caiu') or 0) >= n_(k)['vida']) or k == 'prende_o_aco' and usos(f, k) >= n_(k)['usos']: continue      # já não há o que escolher nesta luta
             m = (x.get('modo') or {}).get(k, MODO_DE_CASA[k]); outros = [w for w, v in MODOS[k] if v != m]
-            op(k, f"chamar {nome(k).lower()}: {outros[-1]}", f"vale sozinho, e agora é: {_de_casa(k, m)}. Muda para: {' | '.join(outros)}", 'sem ação'); continue
+            op(k, f"chamar {nome(k).lower()}: {outros[-1]}", f"vale sozinho, e agora é: {_de_casa(k, m)}. Muda para: {' | '.join(outros)}", 'sem ação'); out[-1].update(sem_conta=True, curto=f"vale sozinho: {_de_casa(k, m)}" + ''.join(f'; ou `: {w}`' for w in outros[:-1]) if S['r'] < 1 else ''); continue      # calá-lo não é conselho: vai para o fim da tela, com o que vale agora
         if k == 'golpe_guardado' and (x.get('guarda') or [0, 1])[1] == [] or k == 'feitico_que_pensa' and x.get('pensa') or k == 'dose_que_espera' and x.get('acorda'): continue      # já está mandado: a linha dele diz
         al = perto[0] if perto else None; t = al if k == 'guarda_trovao' else next((e for e in ini if L.dist(e, f) <= n_(k)['casas']), None) if k == 'agua_passada' else None
         if k == 'troca_de_casa': t = next((o for o in L.de_pe(S) if o is not f and not porque(S, f, k, o)), None)

@@ -535,7 +535,7 @@ def _golpeou(S, a, e, w, dano, parte):
 @G.em('luta.errou', O)
 def _errou(S, a, e, w):
     if _rx(S, a, 'pesado') and not w.get('area'): a['fol'] -= 1
-    if w.get('rx_corpo') and (S.get('gv') or {}).get('aparado'): toca(S, a, e, 'peso', 1)      # o escudo apara o ferro, e não o corpo que vem atrás: no molhado, o empurrão leva
+    if w.get('rx_corpo') and (S.get('gv') or {}).get('aparado'): toca(S, a, e, w['rx_corpo'], 1, None, 'tronco')      # o escudo apara o ferro, e não o corpo que vem atrás: no molhado, o empurrão leva; no ferro gelado, o peito racha
 
 
 @G.em('luta.feiticou', O)
@@ -633,7 +633,7 @@ def _fixo(S, f, qual, w, alvo):
     if tiro and _rx(S, f, 'encharcado'): v += TX.TIRO_MOLHADO
     if alvo is None: return v
     if tiro and _cruza(S, f, alvo): v += TX.NEVOA_TIRO
-    if not tiro and w.get('golpe') == TX.IMPACTO and _rx(S, alvo, 'gelado'): v += TX.GELADO_ACERTO
+    if not tiro and TX.IMPACTO in (w.get('golpe'), w.get('rx_corpo')) and _rx(S, alvo, 'gelado'): v += TX.GELADO_ACERTO
     m = _rx(S, alvo, 'marcado')
     if m or _rx(S, f, 'marcado'):
         for k in S['tempo']:
@@ -803,12 +803,12 @@ def _ordem_preparo(S, f, txt):
     e = L._quem_e(ini, em) if em else perto[0] if len(perto) == 1 else None
     if em and e is None: sys.exit(f'não há "{em}" de pé do outro lado. De pé: ' + ', '.join(x['nome'] for x in ini))
     if (q := _nao_prepara(S, f, k, e)): sys.exit(f"{TX.PREPARA[k]['ordem']}: {q}")
-    S['ordens'][f['nome']] = dict(acao='var', ac=['rx_prepara', k, e['nome']], diz=f"{TX.PREPARA[k]['ordem']} em {e['nome']}"); return ''
+    S['ordens'][f['nome']] = dict(acao='var', ac=['rx_prepara', k, e['nome'], _emenda(S, f, k, e)], diz=f"{TX.PREPARA[k]['ordem']} em {e['nome']}"); return ''      # (o último: o que a tela disse que ele emendava)
 
 
 @G.em('luta.acao', O)
 def _acao(S, f, ac):
-    if ac[0] == 'rx_prepara': _faz_preparo(S, f, ac[1], _L().por_nome(S, ac[2])); return True
+    if ac[0] == 'rx_prepara': _faz_preparo(S, f, ac[1], _L().por_nome(S, ac[2]), (ac[3:] or [None])[0]); return True
     if ac[0] != 'rx_soltar': return False
     L = _L(); a = L.por_nome(S, ac[1]); fogo = len(ac) > 2 and ac[2]; em = f['nome'] if a is None or a is f else a['nome']
     if a is None or a['estado'] != 'pe' or L.dist(a, f) > 1: m = f"{ac[1]} já não está ao lado de {f['nome']}: não há quem soltar"; L.diz(S, '  ' + m); L._para(S, f, m, so_controlado=True); return True
@@ -875,13 +875,14 @@ def _lancador(f):
     import tabelas_magia as TM
     return bool(f.get('mana_max')) and any((x := TM.FEITICOS.get(k) or {}).get('dado') or x.get('tipo') in ('dano', 'area', 'controle', 'empurra') for k in f.get('feiticos') or ())
 def _elems(f): return {_M().elem_de(k) for k in f.get('feiticos') or ()}
+def _golpe(S, f, e): import unica_luta; return unica_luta._medio(S, f, e)      # o golpe médio dele: o que se deixa de dar para armar
 def _de_ferro(S, e): return _metal(S, e)
 def _de_placa(S, e): return any(p.get('material') == 'placa' and _L().inteiro(S, p['item']) for p in e['partes'].values())
 
 
-def _mania(g):
-    """um número que é sempre o mesmo para a mesma gente com as mesmas armas: o jeito de brigar que ela tem (não é dado: a mesma turma leva sempre o mesmo contra os mesmos)"""
-    import zlib; return zlib.crc32('|'.join(f"{f['nome']} {f['nivel']} {(f.get('arma') or {}).get('nome')}" for f in g).encode())
+def _mania(g, outro, hoje):
+    """o que deu nesta turma levar hoje, contra estes: um número que sai de quem são, com que armas, do dia e do bloco. Não é dado, e reabrir a mesma luta dá o mesmo; mas a mesma turma não leva sempre a mesma coisa"""
+    import zlib; return zlib.crc32('|'.join([hoje] + [f"{f['nome']} {f['nivel']} {(f.get('arma') or {}).get('nome')}" for f in g] + sorted(e['nome'] for e in outro)).encode())
 
 
 def _planos(S, g, maos, outro, lida):
@@ -889,9 +890,9 @@ def _planos(S, g, maos, outro, lida):
     import tabelas_magia as TM
     lanc = [f for f in g if _lancador(f)]; mago = max(lanc, key=lambda f: (f['mana_max'], f['nivel']), default=None); fs = (mago or {}).get('feiticos') or (); el = _elems(mago) if mago else set()
     arde = any(_M().elem_de(k) == 'fogo' and (TM.FEITICOS.get(k) or {}).get('tipo') == 'dano' for k in fs); veneno = any((TM.FEITICOS.get(k) or {}).get('veneno') for k in fs)
-    bate = [f for f in g if f is not mago and (f.get('arma') or {}).get('golpe') == TX.IMPACTO]; peso = [f for f in maos if _pesada(S, f)]; a = min(maos, key=lambda f: (f in bate, _pesada(S, f))); b = next((f for f in maos if f is not a), a if mago else None)      # a coisa vai com quem não bate do jeito que aproveita; b fecha o que a armou (ao lado de quem lança, um só faz as duas)
+    bate = [f for f in g if f is not mago and (f.get('arma') or {}).get('golpe') == TX.IMPACTO]; peso = [f for f in maos if _pesada(S, f)]; a = min(maos, key=lambda f: (f in bate, _pesada(S, f), max(_golpe(S, f, e) for e in outro))); b = next((f for f in maos if f is not a), a if mago else None)      # a coisa vai com quem não bate do jeito que aproveita; b fecha o que a armou (ao lado de quem lança, um só faz as duas)
     ferro = any(_de_ferro(S, e) for e in outro); nu = any(not _de_ferro(S, e) for e in outro); agua = all(_molhado(S, e) for e in outro); P = {}
-    if ferro and bate: P['trinca'] = [(a, 'gelo')]      # o gelo vai com quem não tem o martelo; não havendo outro, quem o tem joga e bate
+    if ferro and (bate or peso): P['trinca'] = [(a, 'gelo')]      # o gelo vai com quem não tem o martelo (nem o corpo para pôr no golpe); não havendo outro, quem o tem joga e bate
     if agua:                                                 # chove, ou a luta é na água: o fogo morre, e o que segura e o que derruba valem mais
         if nu: P['prende'] = [(a, 'gelo')]
         if peso: P['afunda'] = []
@@ -908,8 +909,8 @@ def _planos(S, g, maos, outro, lida):
     return P
 
 
-def leva_preparo(S, lida):
-    """(ao abrir a luta do mundo) cada lado leva o que serve contra o outro, no tempo que faz, e entre o que serve, o que é do jeito dele (_mania); dos dois lados, comandado ou não: lida(f) → a palavra do ofício ('' se não se sabe). Sem dado.
+def leva_preparo(S, lida, hoje=''):
+    """(ao abrir a luta do mundo) cada lado leva o que serve contra o outro, no tempo que faz, e entre o que serve, o que lhe deu hoje (_mania; hoje: o dia e o bloco); dos dois lados, comandado ou não: lida(f) → a palavra do ofício ('' se não se sabe). Sem dado.
     Na rua, sem quem lance e sem ninguém da estrada, só uma turma em cada TX.PREVENIDO sai de casa pronta para isso.
     Quem não tem ordem usa sozinho (_prepara); quem o jogador comanda, pela ordem `jogar COISA em ALVO` ou `pôr o corpo em ALVO`"""
     for lado in ('A', 'B'):
@@ -918,7 +919,7 @@ def leva_preparo(S, lida):
         for f in maos:
             if _pesada(S, f): f['rx_leva'] = ['corpo']
         if not maos or not outro: continue
-        P = _planos(S, g, maos, outro, lida); m = _mania(g); estrada = sum(lida(f) in TX.DA_ESTRADA for f in maos) >= 2; agua = all(_molhado(S, e) for e in outro)
+        P = _planos(S, g, maos, outro, lida); m = _mania(g, outro, hoje); estrada = sum(lida(f) in TX.DA_ESTRADA for f in maos) >= 2; agua = all(_molhado(S, e) for e in outro)
         if not lanc and not estrada and not agua and m // 64 % TX.PREVENIDO: continue
         w = TX.JEITO[('água', 'estrada na água')[estrada] if agua else 'estrada' if estrada else '']; c = [k for k in sorted(P) for _ in range(w.get(k, 1))] + [None] * (w[None] if P else 1); k = c[m % len(c)]
         if k is None: continue
@@ -927,21 +928,35 @@ def leva_preparo(S, lida):
             if c not in f.setdefault('rx_leva', []): f['rx_leva'].append(c)
 
 
-def _aproveita(S, f, e, k):
+def _da_tempo(S, f, o, e, tela=False):
+    """o fecha o que f arma em e antes de e se mexer? f, se lhe sobra outra ação neste turno; um dos seus, se age depois de f e antes de e nesta rodada.
+    tela: f ainda não está na vez dele. Se já agiu nesta rodada, ou ela ainda não começou, ninguém sabe quem age primeiro (_sorte), e vale"""
+    if o is f: return tela or min(f.get('_ra', 2), f.get('_restam', 2)) >= 2
+    if tela and _sorte(S, f): return True
+    q = S['fila']; q = q[q.index(f['nome']) + 1:] if f['nome'] in q else q
+    return o['nome'] in q and (e['nome'] not in q or q.index(o['nome']) < q.index(e['nome']))
+
+
+def _sorte(S, f): return f['nome'] not in (S.get('fila') or ())      # (na tela) a ordem de agir da vez dele ainda não se rolou
+
+
+def _aproveita(S, f, e, k, tela=False):
     """quem, do lado de f, aproveita já o que k arma em e: (quem, a reação), ou None. Sem isso, ninguém gasta a ação"""
-    L = _L(); amigos = [o for o in L.de_pe(S, f['lado']) if not o['chao']]; perto = lambda o: L.dist(o, e) <= max(1, L.arma_de(S, o)['alcance'])
+    L = _L(); amigos = [o for o in L.de_pe(S, f['lado']) if not o['chao'] and _da_tempo(S, f, o, e, tela)]; perto = lambda o: L.dist(o, e) <= max(1, L.arma_de(S, o)['alcance'])
     if k == 'balde':
         raio = None if any(o is not f and L.dist(o, e) <= 1 and esta(S, o, 'encharcado') for o in amigos) else next((o for o in amigos if o is not f and {'raio', 'gelo'} & _elems(o) and o.get('mana', 0) >= 2 and not _est(o, 'mudo') and 1 < L.dist(o, e) <= 8), None)
         if raio: return raio, 'salta' if 'raio' in _elems(raio) else 'prende'
-        o = None if _de_ferro(S, e) else next((o for o in amigos if 'gelo' in (o.get('rx_leva') or ()) and L.dist(o, e) <= 2), None)
+        o = None if _de_ferro(S, e) else next((o for o in amigos if 'gelo' in (o.get('rx_leva') or ()) and L.dist(o, e) <= 2 and any(perto(q) for q in amigos if q is not f or o is not f)), None)
         if o: return o, 'prende'
-        o = next((o for o in amigos if 'corpo' in (o.get('rx_leva') or ()) and L.dist(o, e) <= 3), None) if not e['chao'] and not firme(S, e) else None; return (o, 'afunda') if o else None
-    if k == 'gelo' and not _de_ferro(S, e): return (f, 'prende') if pronta(S, f, e, 'gelo') == 'prende' and not esta(S, e, 'preso') else None
-    if k == 'gelo': o = min((o for o in amigos if L.arma_de(S, o).get('golpe') == TX.IMPACTO and L.dist(o, e) <= TX.GELA_JOGA + max(1, L.arma_de(S, o)['alcance'])), key=lambda o: (o is f, not perto(o)), default=None); o = o and (o, 'trinca') or next(((o, 'derrete') for o in amigos if 'tocha' in (o.get('rx_leva') or ()) and L.dist(o, e) <= 2 and not _molhado(S, e)), None); return o
-    if k == 'azeite': o = next((o for o in amigos if 'tocha' in (o.get('rx_leva') or ()) and L.dist(o, e) <= 3 or 'fogo' in _elems(o) or 'fogo' in _toques(o, L.arma_de(S, o)) and perto(o)), None); return (o, 'pega') if o else None
+        o = next((o for o in amigos if 'corpo' in (o.get('rx_leva') or ()) and L.dist(o, e) <= TX.CASAS_FECHA and o['fol'] > 1 and not o.get('sem_arma')), None) if not e['chao'] and not firme(S, e) else None; return (o, 'afunda') if o else None
+    if k == 'gelo' and not _de_ferro(S, e): return (f, 'prende') if pronta(S, f, e, 'gelo') == 'prende' and not esta(S, e, 'preso') and any(perto(o) for o in amigos) else None      # preso e aberto: só vale a ação se alguém ainda bate nele antes de ele agir
+    if k == 'gelo': o = min((o for o in amigos if (_malha(S, o) or 'corpo' in (o.get('rx_leva') or ()) and o['fol'] > 1) and L.dist(o, e) <= TX.GELA_JOGA + max(1, L.arma_de(S, o)['alcance'])), key=lambda o: (not _malha(S, o), o is f, not perto(o)), default=None); o = o and (o, 'trinca') or next(((o, 'derrete') for o in amigos if 'tocha' in (o.get('rx_leva') or ()) and L.dist(o, e) <= TX.CASAS_FECHA and not _molhado(S, e)), None); return o
+    if k == 'azeite': o = next((o for o in amigos if 'tocha' in (o.get('rx_leva') or ()) and L.dist(o, e) <= TX.CASAS_FECHA or 'fogo' in _elems(o) or 'fogo' in _toques(o, L.arma_de(S, o)) and perto(o)), None); return (o, 'pega') if o else None
     return None
 
 
+def _malha(S, f): return _L().arma_de(S, f).get('golpe') == TX.IMPACTO
+def _gelou(S, e): return bool(_rx(S, e, 'gelado')) and not e.get('bicho')      # no ferro gelado, o corpo atrás do golpe bate como um malho
 def _do_gelo(S, f, e): return not _de_ferro(S, e) and any('gelo' in (o.get('rx_leva') or ()) and _L().dist(o, e) <= 2 for o in _L().de_pe(S, f['lado']))      # o molhado está à espera do gelo de um dos seus: o corpo o derrubaria antes
 
 
@@ -954,11 +969,11 @@ def _prepara(S, f, so=None):
     """('rx_prepara', o quê, em quem): quem leva com que armar, e tem quem aproveite; e quem leva com que tocar, no que já está armado. `so`: só com esta coisa"""
     L = _L(); ini = [e for e in L.inimigos(S, f) if not _tem(e, 'imaterial')]
     for k in f['rx_leva'] if so is None else (so,):
-        P = TX.PREPARA[k]; al = [e for e in ini if L.dist(e, f) <= P['casas'] and e['pv'] > e['pvmax'] * 0.15]
-        if k == 'corpo': al = [e for e in al if L.dist(e, f) <= 1 and pronta(S, f, e, 'peso') and not e['chao'] and not f.get('sem_arma') and f['fol'] > 1 and not _do_gelo(S, f, e) and (_rx(S, e, 'encharcado') or _vale_na_chuva(S, f, e))]
+        P = TX.PREPARA[k]; al = [e for e in ini if L.dist(e, f) <= P['casas'] and (e['pv'] > e['pvmax'] * 0.15 if k == 'corpo' else _golpe(S, f, e) < e['pv'] * (TX.ARMA_GOLPE if P.get('poe') else 1))]
+        if k == 'corpo': al = [e for e in al if L.dist(e, f) <= 1 and not e['chao'] and not f.get('sem_arma') and f['fol'] > 1 and (not _malha(S, f) and pronta(S, f, e, TX.IMPACTO) == 'trinca' if _gelou(S, e) else pronta(S, f, e, 'peso') and not _do_gelo(S, f, e) and (_rx(S, e, 'encharcado') or _vale_na_chuva(S, f, e)))]
         elif k == 'tocha': al = [e for e in al if not esta(S, e, 'encharcado') and pronta(S, f, e, 'fogo') in ('pega', 'estoura', 'derrete')]
         else:
-            est = P['poe'][0]; al = [e for e in al if not esta(S, e, est) and not _est(e, est) and not (e.get('rx_p') or {}).get(est) == S['r'] and _aproveita(S, f, e, k)]
+            est = P['poe'][0]; al = [e for e in al if not esta(S, e, est) and not _est(e, est) and not (e.get('rx_p') or {}).get(est) == S['r'] and _aproveita(S, f, e, k, so is not None)]
             if k == 'azeite': al = [e for e in al if not esta(S, e, 'encharcado') and not _fogo(e)]
         if al: return ('rx_prepara', k, min(al, key=lambda e: (e['pv'] / e['pvmax'], e['nome']))['nome'])
     return None
@@ -971,8 +986,9 @@ def _ate(k): n = TX.PREPARA[k]['casas']; return f"até {n} casa{'s' if n > 1 els
 
 
 def _emenda(S, f, k, e):
-    """o que f, que também o leva, põe em cima do que k armou em e: azeite ou gelo, e a tocha; balde, e o gelo (em quem não está de ferro)"""
-    return next((x for a, x in (('azeite', 'tocha'), ('gelo', 'tocha'), ('balde', 'gelo')) if a == k and x in (f.get('rx_leva') or ()) and not (k == 'gelo' and _molhado(S, e)) and not (x == 'gelo' and _de_ferro(S, e))), None)
+    """o que f põe, no mesmo turno, em cima do que ele mesmo armou com k em e: a tocha no azeite ou no gelo, o corpo no ferro gelado ou no molhado, o gelo no molhado. None: fecha-se com o golpe, ou quem aproveita é outro dos seus, ou ninguém"""
+    q = _aproveita(S, f, e, k, True); x = q and q[0] is f and dict(prende='gelo', derrete='tocha', pega='tocha', trinca='corpo', afunda='corpo').get(q[1])
+    return x if x and x != k and x in (f.get('rx_leva') or ()) and not (x == 'corpo' and (q[1] == 'trinca' and _malha(S, f) or _L().dist(f, e) > 1)) else None
 
 
 def _nao_prepara(S, f, k, e):
@@ -985,23 +1001,23 @@ def _nao_prepara(S, f, k, e):
     if k == 'corpo':
         if f.get('sem_arma'): return f"{f['nome']} está sem a arma na mão"
         if f['fol'] <= 1: return f"{f['nome']} não tem fôlego para isso"
-        return _g(e, f"{e['nome']} já está no chão") if e['chao'] else f"nada tira {e['nome']} do lugar" if firme(S, e) and ('água' not in S['tempo'] or esta(S, e, 'preso')) else None if esta(S, e, 'encharcado') else _g(e, f"{e['nome']} pisa no seco: o corpo só faz mais que o golpe de sempre se ele° estiver molhado")
+        return _g(e, f"{e['nome']} já está no chão") if e['chao'] else None if _gelou(S, e) else f"nada tira {e['nome']} do lugar" if firme(S, e) and ('água' not in S['tempo'] or esta(S, e, 'preso')) else None if esta(S, e, 'encharcado') else _g(e, f"{e['nome']} pisa no seco: o corpo só faz mais que o golpe de sempre se ele° estiver molhado, ou com o ferro gelado")
     if k in ('azeite', 'tocha') and esta(S, e, 'encharcado'): return _g(e, f"{e['nome']} está encharcado: " + ('o azeite escorre' if k == 'azeite' else 'a tocha morre nele°'))
     if k == 'tocha': return None
     est = P['poe'][0]; return f"{e['nome']} já está assim" if esta(S, e, est) or _est(e, est) or (e.get('rx_p') or {}).get(est) == S['r'] else None
 
 
-def _faz_preparo(S, f, k, e):
+def _faz_preparo(S, f, k, e, x=None):
     L = _L(); P = TX.PREPARA[k]; q = _nao_prepara(S, f, k, e)
     if q: m = f"{f['nome']} não faz o que ia fazer: {q}"; L.diz(S, '  ' + m); L._para(S, f, m, so_controlado=True); return      # o que ele levava fica com ele
     if k != 'corpo': _gastou(f, k)
-    if f.get('controla') and (x := _emenda(S, f, k, e)):      # quem leva as duas coisas não espera outra ordem para a segunda: a linha da mesa disse que emendava (quem não tem ordem já faz assim)
+    if x in (f.get('rx_leva') or ()) and L.dist(f, e) <= TX.PREPARA[x]['casas']:      # x: a emenda que a linha da mesa disse, na hora da ordem. O que ela não disse não se gasta (quem não tem ordem escolhe na vez dele)
         era = S['ordens'].get(f['nome'])
         if not era or era.get('acao') != 'var': S['ordens'][f['nome']] = dict(acao='var', ac=['rx_prepara', x, e['nome']], diz=f"{TX.PREPARA[x]['ordem']} em {e['nome']}", antes=era)
     L._conta(S, 'rx_faz_' + k); L.diz(S, '  ' + P['diz'].format(f=f['nome'], e=e['nome']))
-    if k == 'corpo':                                         # é o golpe dele, com o corpo atrás: custa 1 de fôlego a mais, e só se gasta quando derruba
-        w = L.arma_de(S, f); n = (e.get('rx_n') or {}).get('afunda', 0); f['fol'] -= 1; L.golpe(S, f, e, dict(w, rx_corpo=True, acerto=w['acerto'] + TX.CORPO_ACERTO, ess=[['peso', 9]] + list(w.get('ess') or ())))
-        if (e.get('rx_n') or {}).get('afunda', 0) > n: _gastou(f, k)
+    if k == 'corpo':                                         # é o golpe dele, com o corpo atrás: custa 1 de fôlego a mais, e só se gasta quando derruba, ou racha o ferro gelado
+        w = L.arma_de(S, f); toque, r = (TX.IMPACTO, 'trinca') if _gelou(S, e) else ('peso', 'afunda'); n = (e.get('rx_n') or {}).get(r, 0); f['fol'] -= 1; L.golpe(S, f, e, dict(w, rx_corpo=toque, acerto=w['acerto'] + TX.CORPO_ACERTO, ess=[[toque, 9]] + list(w.get('ess') or ())))
+        if (e.get('rx_n') or {}).get(r, 0) > n: _gastou(f, k)
         return
     if k == 'tocha':
         if not toca(S, f, e, 'fogo', 1) and e['estado'] == 'pe' and not esta(S, e, 'encharcado'): L._filete(S, e, max(1, int(e['pvmax'] * TX.TOCHA[0])), TX.TOCHA[1], 'fogo')
@@ -1106,13 +1122,13 @@ def _opcoes(S, f):
 
 def _para_que(S, f, k, e):
     """(a reação que k faria ou prepararia já em e, por quem), ou None: o mesmo que move quem não tem ordem"""
-    if k == 'corpo': return ('afunda', f)
+    if k == 'corpo': return ('trinca' if _gelou(S, e) else 'afunda', f)
     if k == 'tocha': return (pronta(S, f, e, 'fogo'), f)
-    q = _aproveita(S, f, e, k); return (q[1], q[0]) if q else None
+    q = _aproveita(S, f, e, k, True); return (q[1], q[0]) if q else None
 
 
 def _opcao_prepara(S, f):
-    """uma linha por coisa que ele leva. O corpo no golpe só aparece quando há um molhado ao alcance: no seco, é o golpe de sempre"""
+    """uma linha por coisa que ele leva. O corpo no golpe só aparece quando há um molhado (ou de ferro gelado) ao alcance: no seco, é o golpe de sempre"""
     L = _L(); leva = f.get('rx_leva') or ()
     if not leva or f['chao'] or f['fol'] <= 0 or _maos(S, f): return []
     sabe = _sabe(S); ini = sorted(L.inimigos(S, f), key=lambda e: (L.dist(e, f), e['pv'] / e['pvmax'], e['nome'])); ja, so, nao = [], [], []
@@ -1123,12 +1139,12 @@ def _opcao_prepara(S, f):
             if k != 'corpo' and ini: nao.append(dict(linha, faz='', preco='', pode=False, porque=_nao_prepara(S, f, k, ini[0]) or 'não há em quem'))
             continue
         linha['ordem'] = f"{P['ordem']} em {e['nome']}"
-        if k == 'corpo' and 'afunda' in sabe: linha['faz'] = P['faz_sabe']
+        if k == 'corpo' and ('trinca' if _gelou(S, e) else 'afunda') in sabe: linha['faz'] = P['faz_gelado' if _gelou(S, e) else 'faz_sabe']
         if ac:
             r, quem = _para_que(S, f, k, e); nome = REACOES[r]['nome'] if r in sabe else '?'
-            if k != 'corpo': linha['faz'] = f"{'já há em ' + e['nome'] + ' o que ela pegue' if k == 'tocha' or r == 'prende' and k == 'gelo' else f['nome'] + ' emenda' + (' com ' + TX.PREPARA[x]['nome'] if (x := _emenda(S, f, k, e)) else ' com o golpe') if quem is f else quem['nome'] + ' aproveita já'}: {nome}; " + P['faz']      # primeiro o que serve agora: a tela corta o fim
+            if k != 'corpo': linha['faz'] = f"{'já há em ' + e['nome'] + ' o que ela pegue' if k == 'tocha' or r == 'prende' and k == 'gelo' else f['nome'] + (' emenda com ' + TX.PREPARA[x]['nome'] if (x := _emenda(S, f, k, e)) else ' emenda com o golpe' if k == 'azeite' or _malha(S, f) else ' aproveita depois, com o peso do corpo') if quem is f else quem['nome'] + (' aproveita, se agir antes de ' + e['nome'] if _sorte(S, f) else ' aproveita já')}: {nome}; " + P['faz']      # primeiro o que serve agora: a tela corta o fim
             ja.append(linha)
-        else: linha['faz'] = P['faz'] if k in ('corpo', 'tocha') else 'só isto, que ninguém dos seus aproveita agora: ' + P['faz']; so.append(linha)
+        else: linha['faz'] = linha['faz'] if k == 'corpo' else ('só isto, que não há nele o que ela acenda mais: ' if k == 'tocha' else 'só isto, que ninguém dos seus aproveita agora: ') + P['faz']; so.append(linha)
     return ja + so + nao
 
 

@@ -3,7 +3,7 @@
 
 As metas, escritas ANTES de rodar:
   RE1 NA LUTA, cada efeito faz o que diz, cobra o que diz, e a resposta escrita o anula de verdade.
-  RE2 O QUE O CRÍTICO MANDOU MEDIR: Golpe Guardado, Dose, Sombra, Conta Aberta e Feitiço que Pensa na faixa deles; a Conta e a Sombra também em um contra três; a cobrança da conta não se escreve de novo; o Compasso mexe na
+  RE2 O QUE O CRÍTICO MANDOU MEDIR: Golpe Guardado, Dose, Sombra, Conta Aberta e Feitiço que Pensa na faixa deles; a Conta e a Sombra também em um contra três (o Feitiço que Pensa é arma de duelo de magos: ali se mede, e só ali se cobra); a cobrança da conta não se escreve de novo; o Compasso mexe na
       fila e a luta salva e reaberta segue igual; nenhuma luta fica sem fim. (O trinco do granizo, o sangue que volta e o calado que não se rende são de provas_estados_var.py: EV8, EV2, EV4.)
   RE3 AS COMBINAÇÕES: as doze acendem no gatilho, calam os pais marcados, cobram o troco, uma por corpo e por luta; sem a página o jogador vê o sinal, na segunda ela acende sozinha.
   RE4 O QUE NÃO MUDA: sem S['var'] a luta com efeito novo é a de sempre, dado por dado; com S['var'] e sem peça nova, também.
@@ -150,7 +150,7 @@ CENAS = {   # efeito: [(cena, com, sem, inimigos, como a luta é)]; a primeira �
  'arpeu': [('contra atirador que recua', [_n('com', 'arpeu', 'arma')], [_n('com')], [lambda: arqueira('b', 90)], {})],
  'golpe_guardado': [_duelo('golpe_guardado', 'arma')], 'dose_que_espera': [_duelo('dose_que_espera', 'arma')],
  'come_o_nome': [('duelo, com uma Arte comida', [_comeu], [_n('com')], [_n('b')], {})],
- 'passa_por_baixo': [_duelo('passa_por_baixo', 'armadura')], 'prende_o_aco': [_duelo('prende_o_aco', 'armadura')],
+ 'passa_por_baixo': [_duelo('passa_por_baixo', 'armadura')], 'prende_o_aco': [_duelo('prende_o_aco', 'armadura')],      # (no nível 50 o golpe médio dá quase um quinto do PV, no degrau do limiar: +3,6; do 44 ao 60 a média é +8,1. Baixar o limiar o levaria a +11 na média)
  'nada_gruda': [('contra bruxa', [_n('com', 'nada_gruda', 'armadura')], [_n('com')], [lambda: bruxa('b')], {}), ('contra quem fere e queima', [_n('com', 'nada_gruda', 'armadura')], [_n('com')], [_FERE], {})],
  'tocha_viva': [_duelo('tocha_viva', 'armadura'), ('um contra três', [_um('tocha_viva', 'armadura')], [_um()], _tres(), {})],
  'compasso': [('3 contra 3, dono rápido', [_n('com', 'compasso', 'escudo', atributos={'Agilidade': 80}), _n('a2'), _n('a3')], [_n('com', atributos={'Agilidade': 80}), _n('a2'), _n('a3')], _tres(), {})],
@@ -235,7 +235,7 @@ def criticas():
         for c in cs:
             for s in series: d, a, b, e, ct = mede_uma(c, n, s); r.setdefault((k, c[0]), []).append(d); imp += ct['imp']; longa = max(longa, ct['longa'])
     md = lambda x: sum(x) / len(x); tx = lambda q: ' · '.join(f"{V.NOVOS[k]['nome']}, {c} {md(x):+.0f} ({', '.join(f'{y:+.0f}' for y in x)})" for (k, c), x in q.items()); a, b = {k: x for k, x in r.items() if k[1] != SABE}, {k: x for k, x in r.items() if k[1] == SABE}
-    diz(f'RE2 os três apelões, no duelo e em um contra três: 20 a 40 pontos (folga {folga}), em duas séries', all(20 - folga <= md(x) <= 40 + folga and all(20 - 2 * folga <= y <= 40 + 2 * folga for y in x) for x in a.values()), tx(a)); print('       ' + tx(a))
+    diz(f'RE2 os três apelões, no duelo, e a Conta e a Sombra também em um contra três: 20 a 40 pontos (folga {folga}), em duas séries', all(20 - folga <= md(x) <= 40 + folga and all(20 - 2 * folga <= y <= 40 + 2 * folga for y in x) for x in a.values()), tx(a)); print('       ' + tx(a))
     diz(f'RE2 os três contra quem sabe a resposta: não passam de um efeito fraco (até 5; folga {folga}), em duas séries', all(md(x) <= 5 + folga and max(x) <= 5 + 2 * folga for x in b.values()), tx(b)); print('       ' + tx(b))
     diz('RE2 nenhuma luta sem fim', imp <= 0.05 and longa < T.MAX_RODADAS, (imp, longa))
 
@@ -411,6 +411,21 @@ def abertura():
         if k == 'risca_feitico': f['fxv_paginas'] = ['raio']
         e = tenta(S, t, x['nome'], lambda o: o['k'] == 'fxv_' + k, passivo=k in FX.SOZINHOS); n += 1; e and mal.append((k, e))
     diz(f'RE8 A ABERTURA: cada efeito de luta aparece na primeira tela, e a ordem que ela oferece é aceita ({n})', not mal, mal)
+    # muitos juntos: o que só se cala não toma o lugar do que se chama, e o que se chama nunca vai seco para o `também:`
+    nua(); veste_('arma', ['golpe_guardado', 'dose_que_espera']); veste_('armadura', ['prende_o_aco', 'tocha_viva']); veste_('escudo', ['cai_por_voce', 'compasso']); veste_('amuleto', ['sombra_de_pe', 'agua_passada'])
+    S, t = _abre(E, pid, B, meus, **luta_); f = next(f for f in S['L'] if f.get('id') == pid); ls = t.split('\n'); cima = [l for l in ls if l.startswith('  `')]; tam = next((l for l in ls if l.startswith('  também:')), ''); ops = [o for o in G.junta('luta.opcoes', S, f) if o['k'].startswith('fxv_') and o['pode']]
+    cala = [o['ordem'] for o in ops if o['k'][4:] in FX.MODOS]; chama = [o for o in ops if o['k'][4:] not in FX.MODOS]
+    diz('RE8 na abertura, o que só se liga e desliga vai no fim, com o que vale agora, e o que se chama está em cima ou diz em `também:` o que faz e quanto custa', len(cala) >= 2 and len(chama) >= 3 and all(c in tam and not any(c in l for l in cima) for c in cala) and all(any(f"`{o['ordem']}`" in l for l in cima) or f"`{o['ordem']}` ({V.CURTO[o['k'][4:]]})" in tam for o in chama) and '`chamar cai por você: nunca` (vale sozinho: qualquer golpe grande; ou `: mortal`)' in tam, (cala, [o['ordem'] for o in chama], cima, tam))
+    diz('RE8 e todo efeito que se chama tem as poucas palavras e o preço', {k for k, x in V.NOVOS.items() if x['cena'] != 'fora' and k not in FX.MODOS and k not in FX.SOZINHOS} == set(V.CURTO) and all(len(x) <= 50 for x in V.CURTO.values()), sorted(V.CURTO))
+    # o efeito e o núcleo na mesma mão: `chamar` é dos dois, cada um atende ao seu nome, e a recusa traz a lista inteira
+    nua(); i = veste_('arma', ['golpe_guardado', 'dose_que_espera']); E['itens']['itens'][i].update(nucleo_de='serpe', nucleo_cat=3); R_ = {}
+    def nova(): S, t = _abre(E, pid, B, meus, **luta_); return S, next(f for f in S['L'] if f.get('id') == pid), t
+    S, f, t = nova(); era = json.dumps(S, sort_keys=True, default=str); q(L.situacao, S); [G.junta('luta.opcoes', S, x) for x in S['L']]; R_['a tela da abertura não muda a luta'] = json.dumps(S, sort_keys=True, default=str) == era; R_['e mostra os dois'] = '`chamar golpe guardado`' in t and '`chamar núcleo`' in t
+    r = str(ordem(S, f"{f['nome']}: chamar trombeta")); R_['o nome errado: a recusa com a lista inteira'] = r.startswith('SAIU') and all(x in r for x in ('`chamar núcleo`', '`chamar golpe guardado`')); R_['e nada se gasta'] = not S['ordens'].get(f['nome']) and not (f.get('fxv') or {}).get('guarda')
+    r = str(ordem(S, f"{f['nome']}: chamar golpe guardado")); R_['o efeito atende ao nome dele'] = not r.startswith('SAIU') and bool((f.get('fxv') or {}).get('guarda')) and not any(x['armado'] for x in f.get('nuc') or ()) and (S['ordens'].get(f['nome']) or {}).get('ac', [''])[0] != 'nucleo'
+    S, f, t = nova(); r = str(ordem(S, f"{f['nome']}: chamar núcleo")); R_['`chamar núcleo` vai ao núcleo'] = not r.startswith('SAIU') and (S['ordens'].get(f['nome']) or {}).get('ac', [''])[0] == 'nucleo' and not (f.get('fxv') or {}).get('guarda'); L.semente(5); S['r'] = 1; q(G.avisa, 'luta.abre', S); ac = L._decide(S, f, False); q(G.algum, 'luta.acao', S, f, ac); R_['e ele responde na luta'] = ac[0] == 'nucleo' and (S.get('conta') or {}).get('nucleo', 0) == 1
+    nua(); veste_('arma', ['golpe_guardado']); S, f, t = nova(); r = str(ordem(S, f"{f['nome']}: chamar núcleo")); R_['sem núcleo, a recusa é a do efeito'] = r.startswith('SAIU') and 'Golpe Guardado' in r
+    ruins = [(k, v) for k, v in R_.items() if v is not True]; diz('RE8 o efeito e o núcleo no mesmo lutador: `chamar` acha os dois, e recusa com a lista inteira', not ruins, ruins)
     mal, n = [], 0
     for k, c in V.COMB.items():
         if k in ('nada_se_perde', 'feita_para_um', 'teima_da_pedra', 'penhor_de_segredo'): continue
@@ -555,13 +570,13 @@ def cheio(E, n):
 
 
 def chegam():
-    """noventa dias de mundo com a etapa: as peças novas chegam uma por vez, pela fila, à mão de quem o desenho nomeia e à bigorna do mundo; a gente as usa; nenhuma prata nasce; sem o marco, nada"""
+    """noventa dias de mundo com a etapa (e com a das peças, como no save: a bigorna do mundo faz a obra pela Lei do Valor): as peças novas chegam uma por vez, pela fila, à mão de quem o desenho nomeia e à bigorna do mundo; a gente as usa; nenhuma prata nasce; sem o marco, nada"""
     import estado, etapa_variedade, itens
     NOVA = (*V.NOVOS, *V.FERRAMENTA_NOVOS); novas = lambda it: [e['chave'] for e in it.get('efeitos') or () if isinstance(e, dict) and e.get('chave') in NOVA]; ruim = []; usos = set(); tot = []; piores = []
     for s in (1, 2, 3):
-        custo = []; E, pid = mundo(False, s); cheio(E, 1300); q(etapa_variedade.entra, E, frentes=('reacoes',)); seq = E['itens']['seq']; prata = lambda: sum(p.get('moedas') or 0 for p in E['gente'].values()) + sum((l.get('estoque') or {}).get('prata', 0) for l in E['lugares'].values()); p0 = prata()
+        custo = []; E, pid = mundo(False, s); E['mundo']['oculto'][__import__('tabelas_pecas').MARCO] = 1; cheio(E, 1300); q(etapa_variedade.entra, E, frentes=('reacoes',)); seq = E['itens']['seq']; prata = lambda: sum(p.get('moedas') or 0 for p in E['gente'].values()) + sum((l.get('estoque') or {}).get('prata', 0) for l in E['lugares'].values()); p0 = prata()
         meu = json.dumps([E['gente'][pid].get('moedas'), sorted(R.MV._dele(E)), [E['itens']['itens'][i] for i in sorted(R.MV._dele(E))]], sort_keys=True, default=str); antes = E['mundo']['oculto'].get('chegou/pecas'); dias = []
-        oficio = __import__('oficio'); oficio.dist_valor(200, 5); metal = lambda: sum(v for l in E['lugares'].values() for k, v in (l.get('estoque') or {}).items() if k.startswith('metal:')); m0 = metal()
+        metal = lambda: sum(v for l in E['lugares'].values() for k, v in (l.get('estoque') or {}).items() if k.startswith('metal:')); m0 = metal(); __import__('oficio')._MEMO.clear()      # como na abertura de um comando: nenhuma conta do ofício feita
         for _ in range(90):
             E['relogio']['dia'] += 1; c0 = time.process_time(); q(R.virada, E); custo.append(1000 * (time.process_time() - c0)); x = E['mundo']['oculto'].get('chegou/pecas')
             if x != antes: dias.append(x['dia']); antes = x
@@ -578,10 +593,20 @@ def chegam():
     # sem o marco, noventa dias iguais, byte a byte
     E, pid = mundo(False, 1); x = json.dumps(E, sort_keys=True, default=str); [q(R.virada, E) for _ in range(90)]
     diz('RE6 noventa dias: peças novas aos poucos, na mão de quem as quer e saídas da bigorna do mundo; nenhuma prata nasce', not ruim and x == json.dumps(E, sort_keys=True, default=str), ruim or 'sem o marco, mudou'); print('       ' + ' · '.join(tot))
-    c = sorted(x for v in piores for x in v[1:]); diz(f'RE6 o pior dia de {len(c)}, num mundo de 1.300 peças, custa até 10 ms de processador (folga: 20, com a máquina dividida)', c[-1] <= 20 and c[len(c) // 2] <= 2, c[-6:]); print(f'       o pior dia {c[-1]:.1f} ms, o do meio {c[len(c) // 2]:.2f} ms')
+    pico = max(max(v) for v in piores); c = sorted(x for v in piores for x in sorted(v)[:-1])      # nada se prepara antes: a primeira obra de ferreiro de cada comando faz a conta do ofício, uma vez só, e é o pico
+    diz(f'RE6 a virada, num mundo de 1.300 peças, em {len(c) + len(piores)} dias seguidos desde o primeiro: até 10 ms de processador por dia, e até 60 no da primeira obra do comando (folga: o dobro, com a máquina dividida)', c[-1] <= 20 and c[len(c) // 2] <= 2 and pico <= 120, (pico, c[-6:])); print(f'       o dia da primeira obra {pico:.0f} ms; o pior dos outros {c[-1]:.1f} ms; o do meio {c[len(c) // 2]:.2f} ms')
     diz('RE6 e a gente do mundo usa o que recebeu (a palavra, a mão emprestada)', {'u_palavra', 'mao'} <= usos, usos)
 
 
+@contextlib.contextmanager
+def _grava_ligeiro():
+    """o save de teste sem o recuo das linhas (era metade do tempo da varredura): o que se escreve e se relê é o mesmo"""
+    era = json.dump; json.dump = lambda o, f, indent=None, **k: f.write(json.dumps(o, **k))
+    try: yield
+    finally: json.dump = era
+
+
+@_grava_ligeiro()
 def varre(n=int(os.environ.get('N_VARRE', 70)), s=int(os.environ.get('S_VARRE', 1))):
     """COMO O JOGADOR USA: comandos de verdade (`reacoes.main`, que carrega e grava) num mundo em pasta temporária, sorteados, sozinho e acompanhado, em qualquer lugar, com as peças da área na mão, e o tempo passando além do maior prazo.
     Nenhuma exceção, nenhum campo recusado, `estado.valida` vazio, a prata do mundo constante"""

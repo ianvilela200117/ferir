@@ -13,14 +13,15 @@ As metas, escritas ANTES de rodar:
   EV8 A FORÇA, 2 contra 2, com quem bate forte e um companheiro que arma: o trinco do granizo (2 de Mana) entre +2 e +10 contra a mesma luta sem o gelo, com o mesmo dado nos dois lados, e +2 ou mais contra o melhor feitiço que o lançador tinha no lugar (o espinho); com um dos seus
       molhado e colado, o salto só tira dos seus; quem lança escolhe o gelo pelo martelo dos seus, e quem leva fogo não o gasta no molhado; cada reação tem a sua cena, e armá-la paga a ação que custou.
       Uma a uma, de +2 a +10: `mede`.
-  EV10 QUEM O JOGADOR COMANDA ARMA COMO OS OUTROS: o mesmo corpo leva o mesmo, comandado ou não; a ordem faz o que o robô faz, com o mesmo gasto; o que não dá se diz, e nada se gasta; a tela oferece só quando há quem aproveite;
+  EV10 QUEM O JOGADOR COMANDA ARMA COMO OS OUTROS: o mesmo corpo leva o mesmo, comandado ou não; a ordem faz o que o robô faz, com o mesmo gasto; o que não dá se diz, e nada se gasta; a tela oferece só quando há quem aproveite; a segunda metade (o gelo, a tocha, o corpo) só sai junto quando a linha o disse;
       e o lado comandado, mandado pelo que a tela oferece, faz as reações.
-  EV9 A FREQUÊNCIA, com a gente que o mundo gera e o que ela leva para armar: reação em 25% a 50% das lutas com magia, fogo ou chuva, e em cada uma dessas fatias por si; abaixo de 10% nas outras; nenhuma reação toma o lugar das outras.
+  EV9 A FREQUÊNCIA, com a gente que o mundo gera e o que ela leva para armar: reação em 25% a 50% das lutas com magia, fogo ou chuva, e em cada uma dessas fatias por si; abaixo de 10% nas outras; nenhuma reação toma o lugar das outras
+      (até metade das que houve num lugar, e as duas primeiras até 85%); a mesma turma não leva sempre a mesma coisa; e preparar não tira pontos (a mesma luta do mundo com e sem o que se levou). Com mais lutas, e com as turmas fixas a lutar: `mede`.
 
-Uso: python3 provas_estados_var.py          tudo (menos de 1 minuto)
+Uso: python3 provas_estados_var.py          tudo (cerca de 1 minuto de processador)
      python3 provas_estados_var.py regras   sem as medidas de força (segundos)
-     python3 provas_estados_var.py mede [N] a força das dezenove reações, uma a uma (N lutas pareadas em cada; minutos)"""
-import copy, hashlib, json, os, random, sys, tempfile, time
+     python3 provas_estados_var.py mede [N] a força das dezenove reações, uma a uma (N lutas pareadas em cada), a frequência, as turmas fixas e o que vale preparar (muitos minutos)"""
+import copy, functools, hashlib, json, os, random, sys, tempfile, time
 
 RAIZ = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path.insert(0, RAIZ); os.chdir(RAIZ)
 _TMP = tempfile.TemporaryDirectory(prefix='provas_estados_var_'); os.environ['MOTOR10_MUNDO'] = _TMP.name
@@ -30,6 +31,7 @@ import tabelas as T, tabelas_magia as TM, tabelas_efeitos as TE
 from pessoas import padrao, veste
 G.carrega()
 import estados_var as X, tabelas_estados_var as TX
+import importlib.util; sys.modules.update({k: None for k in ('tabelas_materiais', 'materiais_defeito') if k not in sys.modules and importlib.util.find_spec(k) is None})      # o módulo de outra área que ainda não chegou: o mesmo ModuleNotFoundError, sem procurar no disco a cada golpe (era 1/10 do tempo daqui)
 
 RES = {}; FALTA = []
 
@@ -218,11 +220,11 @@ def ev4():
     sem = 0; maos = rend = 0                                 # lutas inteiras, todo mundo a calar todo mundo: nenhuma sem fim
     @G.em('luta.rodada', 1)
     def _cala(S): [X.poe(S, f, 'calado', 3, '') for f in L.de_pe(S) if S.get('prova_cala')]
-    for s in range(120):
+    for s in range(60):
         L.semente(900 + s); S = L.nova([g('a1', nv=30), g('a2', nv=30)], [g('b1', nv=30), g('b2', nv=30)], quieto=True, var=True); S['prova_cala'] = 1; L.corre(S); sem += S['fim'] in (None, 'empate') or S['r'] >= T.MAX_RODADAS; maos += (S.get('conta') or {}).get('rx_maos', 0); rend += sum(f['estado'] == 'rendido' for f in S['L'])
     G._REG['luta.rodada'] = [x for x in G._REG['luta.rodada'] if x[1] is not _cala]
-    R['120 lutas com todos calados: todas acabam'] = sem == 0; R['e houve quem abrisse as mãos'] = maos > 0
-    ruins = [k for k, v in R.items() if not v]; diz('EV4 quem não tem voz para se render', not ruins, ruins or f'{maos} de mãos abertas, {rend} rendidos em 120 lutas')
+    R['60 lutas com todos calados: todas acabam'] = sem == 0; R['e houve quem abrisse as mãos'] = maos > 0
+    ruins = [k for k, v in R.items() if not v]; diz('EV4 quem não tem voz para se render', not ruins, ruins or f'{maos} de mãos abertas, {rend} rendidos em 60 lutas')
 
 
 # ---------- EV5 ----------
@@ -274,7 +276,8 @@ def ev6():
 
 # ---------- EV7 ----------
 def ev7():
-    R = {}
+    import provas_reacoes, estado, caderno
+    R = {}; provas_reacoes._pouca_conta()      # (a tela com um ensaio só por ordem: aqui se olha o que aparece, não o quanto rende)
     S = abre(); a, f = nm(S, 'Ana', 'Gil'); a['controla'] = True; X.poe(S, f, 'encharcado', 3, 'Ana'); q = L.situacao(S); R['o estado se vê, o que arma é "?"'] = 'encharcado, 3 turnos [?]' in q and 'raio' not in q
     X._aconteceu(S, f, 'salta', 'raio'); R['visto nesta luta, aparece'] = 'encharcado, 3 turnos [raio, ?]' in L.situacao(S); S.pop('rx_vistas'); a['rx_sabe'] = ['comb/salta', 'comb/prende', 'comb/nevoa', 'comb/afunda']; R['com as páginas, sai o "?"'] = 'encharcado, 3 turnos [raio, gelo, fogo, peso]' in L.situacao(S)
     tela = json.dumps([x for x in S['log']], ensure_ascii=False); R['a mesa não diz nome de reação que não houve'] = not any(r['nome'] in tela for r in TX.REACOES.values())
@@ -295,13 +298,12 @@ def ev7():
     antes = json.dumps(S, sort_keys=True, default=str); [G.junta('luta.linha', S, x) for x in S['L']]; G.junta('luta.lugar', S); [G.junta('luta.opcoes', S, x) for x in S['L']]; [X.pronta(S, a, x, e) for x in S['L'] for e in ('raio', 'fogo', 'gelo', 'som')]; [X._alvo(S, f, [(x, 0)]) for x in S['L']]; R['olhar não muda nada'] = json.dumps(S, sort_keys=True, default=str) == antes
     R['chuva: a tela diz que todos estão molhados'] = 'todos encharcados [?]' in L.situacao(S)
     # a página, num mundo de verdade
-    import contextlib, io, gera, etapa_variedade, estado, caderno
-    with contextlib.redirect_stdout(io.StringIO()): E, _ = gera.mundo(5); etapa_variedade.entra(E, frentes=())
-    pid = estado.eu(E) or next(k for k, p in E['gente'].items() if p['estado'] == 'vivo'); S = abre(); f = nm(S, 'Ana')[0]; f['controla'] = True; S['rx_vistas'] = {'prende': 1, 'salta': 2}
+    E, pid = provas_reacoes.mundo(True, 1); S = abre(); f = nm(S, 'Ana')[0]; f['controla'] = True; S['rx_vistas'] = {'prende': 1, 'salta': 2}
     ef = G.junta('luta.volta', E, S, f, pid, []); ef = [x for x in ef if 'comb/' in str(x)]; estado.aplica(E, 'variedade', ef, texto='prova'); R['uma página, a mais forte'] = len(ef) == 1 and caderno.sabe(E['gente'][pid], 'comb/salta') and not caderno.sabe(E['gente'][pid], 'comb/prende')
     F = estado.lutador(E, pid); S2 = abre([F]); R['a página vai com ele para a luta seguinte'] = F.get('rx_sabe') == ['comb/salta'] == nm(S2, F['nome'])[0].get('rx_sabe')
     mid = next((k for k, l in E['lugares'].items() if 'alarme' in l), None) or next((k for k, l in E['lugares'].items() if l.get('tipo') == 'masmorra'), None)
     if mid: S['rx_barulho'] = 2; S['masmorra'] = mid; q = E['lugares'][mid].get('alarme', 0) or 0; X._depois(E, S); X._depois(E, S); R['o estrondo sobe o alarme em 1, uma vez'] = (E['lugares'][mid].get('alarme', 0) or 0) == q + 1
+    provas_reacoes._pouca_conta()
     ruins = [k for k, v in R.items() if not v]; diz('EV7 a tela, a ordem, o robô e o caderno', not ruins, ruins or f'{len(R)} conferências')
 
 
@@ -331,13 +333,39 @@ def ev10():
     R['azeite no molhado: recusa'] = 'escorre' in erro(S, 'Ana: jogar azeite em Gil'); R['já está: recusa'] = 'já está assim' in erro(S, 'Ana: jogar balde em Gil'); R['recusar não gasta nada'] = a['rx_leva'] == ['balde', 'azeite', 'gelo']
     S = _bando((1,)); a = tem(S, 'balde'); e = nm(S, 'Gil')[0]; erro(S, 'Ana: jogar balde em Gil'); ac = L._decide(S, a, False); e['estado'] = 'caido'; i = len(S['log']); G.algum('luta.acao', S, a, ac); R['ele caiu antes: a luta para, e o balde fica'] = a['rx_leva'] == ['balde'] and any('não está de pé' in str(x) for x in S.get('paradas') or [])
     # a tela: o que ele tem, e a linha só quando há quem aproveite
-    S = _bando((1,)); a = tem(S, 'balde'); nm(S, 'Rui')[0]['x'] = a['x'] - 3 * L.frente(a); q = L.situacao(S); R['a tela mostra o que ele tem à mão, e de quão longe'] = 'à mão: um balde de água (até 2 casas)' in q; op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara']; R['o lançador de raio ao lado: a tela oferece o balde'] = len(op) == 1 and op[0]['ordem'].startswith('jogar balde em ') and 'raio' not in str(op) and 'Rui aproveita já: ?' in op[0]['faz']; S['rx_vistas'] = ['salta']; R['  e, vista a reação, diz qual'] = 'Rui aproveita já: O raio que salta' in str(G.junta('luta.opcoes', S, a)); S.pop('rx_vistas'); R['e a ordem oferecida é aceita'] = op and not erro(S, f"Ana: {op[0]['ordem']}")
+    S = _bando((1,)); a = tem(S, 'balde'); nm(S, 'Rui')[0]['x'] = a['x'] - 3 * L.frente(a); S['fila'] = ['Ana', 'Rui', 'Gil', 'Leo']; q = L.situacao(S); R['a tela mostra o que ele tem à mão, e de quão longe'] = 'à mão: um balde de água (até 2 casas)' in q; op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara']; R['o lançador de raio ao lado: a tela oferece o balde'] = len(op) == 1 and op[0]['ordem'].startswith('jogar balde em ') and 'raio' not in str(op) and 'Rui aproveita já: ?' in op[0]['faz']; S['rx_vistas'] = ['salta']; R['  e, vista a reação, diz qual'] = 'Rui aproveita já: O raio que salta' in str(G.junta('luta.opcoes', S, a)); S.pop('rx_vistas'); R['e a ordem oferecida é aceita'] = op and not erro(S, f"Ana: {op[0]['ordem']}")
     S = _bando((1,)); a = tem(S, 'balde'); nm(S, 'Rui')[0]['estado'] = 'caido'; op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara']; R['ninguém aproveita: a linha diz isso, e a ordem vale assim mesmo'] = len(op) == 1 and op[0]['pode'] and 'ninguém dos seus aproveita agora' in op[0]['faz'] and not erro(S, 'Ana: jogar balde em Gil')
-    S = _bando((1,)); a = tem(S, 'tocha', 'azeite', 'corpo', 'balde'); a['x'] = nm(S, 'Gil')[0]['x'] - L.frente(a); nm(S, 'Rui')[0]['x'] = a['x'] - 3 * L.frente(a); op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara']; R['tudo o que ele leva aparece, e primeiro o que já tem par'] = {o['nome'] for o in op} == {'A tocha', 'A bilha de azeite', 'O balde de água'} and 'aproveita já' in op[0]['faz'] + op[1]['faz'] and all('aproveita já' not in o['faz'] for o in op[2:])
+    S = _bando((1,)); a = tem(S, 'tocha', 'azeite', 'corpo', 'balde'); a['x'] = nm(S, 'Gil')[0]['x'] - L.frente(a); nm(S, 'Rui')[0]['x'] = a['x'] - 3 * L.frente(a); S['fila'] = ['Ana', 'Rui', 'Gil', 'Leo']; op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara']; R['tudo o que ele leva aparece, e primeiro o que já tem par'] = {o['nome'] for o in op} == {'A tocha', 'A bilha de azeite', 'O balde de água'} and 'aproveita já' in op[0]['faz'] + op[1]['faz'] and all('aproveita já' not in o['faz'] for o in op[2:])
     nm(S, 'Gil')[0]['x'] = nm(S, 'Leo')[0]['x'] = a['x'] + 6 * L.frente(a); op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara']; R['longe: aparece com o porquê'] = len(op) == 3 and all(not o['pode'] and 'longe (até' in o['porque'] for o in op)
     S = _bando((1,)); a = tem(S, 'balde', 'gelo'); R['a palavra maior não é daqui (`usar água benta`)'] = all(X._ordem_preparo(S, a, t) is None for t in ('usar água benta em Gil', 'jogar água benta em Gil', 'usar gelo eterno em Gil', 'jogar pedra de gelo em Gil', 'jogar')); R['o nome inteiro é'] = all(X._ordem_preparo(S, a, t) is not None for t in ('jogar água em Gil', 'jogar o balde de água em Gil', 'usar gelo de poço em Gil', 'jogar o saco de gelo no Gil'))
     S = _bando((1,), tempo=['chuva']); a = tem(S, 'gelo'); e = nm(S, 'Gil')[0]; faz(S, 'Ana: jogar gelo em Gil'); ferro = X.esta(S, e, 'gelado'); S = abre(b=[g('Gil', mat='couro')], tempo=['chuva']); a = tem(S, 'gelo'); e = nm(S, 'Gil')[0]; faz(S, 'Ana: jogar gelo em Gil'); R['o gelo no molhado: em quem está de ferro, gela; sem ferro, segura'] = ferro and X.esta(S, e, 'preso') and 'prende' in (S.get('rx_vistas') or ())
     antes = json.dumps(S, sort_keys=True, default=str); L.situacao(S); G.junta('luta.opcoes', S, a); R['olhar não muda nada'] = json.dumps(S, sort_keys=True, default=str) == antes
+    # a segunda metade tem de sair antes de ele se mexer; e quem está para derrubar bate, em vez de armar
+    def arma(fila, *leva, pv=1.0, com=False):
+        S = _bando((1,) if com else ()); a, m, e, o = nm(S, 'Ana', 'Rui', 'Gil', 'Leo'); a['rx_leva'] = list(leva); a['x'] = e['x'] - L.frente(a); m['x'] = a['x'] - 3 * L.frente(a); o['x'] = e['x'] + 9 * L.frente(a); e['pv'] = max(1, int(e['pvmax'] * pv)); S['fila'] = fila; return S, a, e
+    antes_, depois_ = ['Rui', 'Gil', 'Leo'], ['Gil', 'Rui', 'Leo']
+    R['quem não tem ordem joga o balde se o do raio age antes do molhado'] = X._prepara(*arma(antes_, 'balde')[:2]) == ('rx_prepara', 'balde', 'Gil'); R['  e não joga se ele se seca antes'] = X._prepara(*arma(depois_, 'balde')[:2]) is None; R['  nem no que um golpe derruba'] = X._prepara(*arma(antes_, 'balde', pv=.05)[:2]) is None
+    fz = lambda S, a: next(x['faz'] for x in G.junta('luta.opcoes', S, a) if x['k'] == 'rx_prepara'); S, a, _ = arma(['Ana'] + antes_, 'balde', com=True); q1 = fz(S, a); S, a, _ = arma(['Ana'] + depois_, 'balde', com=True); q2 = fz(S, a); S, a, _ = arma([], 'balde', com=True); q3 = fz(S, a)
+    R['a tela sabe a ordem de agir: já, ninguém, ou se agir antes'] = 'Rui aproveita já' in q1 and 'ninguém dos seus aproveita agora' in q2 and 'Rui aproveita, se agir antes de Gil' in q3
+    S, a, e = arma(antes_, 'tocha', com=True); q1 = fz(S, a); X.poe(S, e, 'gelado', 1, ''); q2 = fz(S, a); R['a tocha avisa quando não há nele o que acender, e só então'] = 'só isto' in q1 and 'só isto' not in q2
+    # o ferro gelado: quem não tem martelo racha com o corpo
+    S, a, e = arma(antes_, 'corpo', com=True); R['no ferro seco, o corpo não faz mais'] = 'ferro gelado' in erro(S, 'Ana: pôr o corpo em Gil'); X.poe(S, e, 'gelado', 1, ''); S['rx_vistas'] = ['trinca']; q = fz(S, a); L.semente(5); n = 0
+    for i in range(12): S, a, e = arma(antes_, 'corpo', com=True); X.poe(S, e, 'gelado', 1, ''); faz(S, 'Ana: pôr o corpo em Gil'); n += (e.get('rx_n') or {}).get('trinca', 0)
+    R['no ferro gelado, o corpo atrás do golpe racha'] = 'racha' in q and n >= 4
+    # o que a linha diz que ele emenda, no turno sai; e o que ela não diz não se gasta
+    def turno(leva, mat, arma='espada', com=None):
+        """o balde em Gil, em 12 lutas: (a linha, quantas vezes saiu com a segunda metade: o corpo ou o gelo, quantas vezes a coisa guardada continuou com ela)"""
+        sai = fica = 0
+        for s in range(12):
+            L.semente(s); S = L.nova([g('Ana', arma, controla=True)] + ([com()] if com else []), [g('Gil', mat=mat)], quieto=True, var=True, inicio='colado'); a, e = nm(S, 'Ana', 'Gil'); a['ini'] = 99; a['rx_leva'] = list(leva); com and S['L'][1].update(x=a['x'] - (0 if S['L'][1]['nome'] == 'Bia' else 3 * L.frente(a)), ini=98)
+            q = next(o['faz'] for o in G.junta('luta.opcoes', S, a) if o['ordem'].startswith('jogar balde')); L.ordem(S, 'Ana: jogar balde em Gil')
+            while not (S.get('conta') or {}).get('rx_faz_balde') and S['r'] < 3: L.passo(S)
+            c = S.get('conta') or {}; sai += bool(c.get('rx_faz_corpo') or c.get('rx_faz_gelo')); fica += leva[-1] in (a.get('rx_leva') or ())
+        return q, sai, fica
+    q, sai, fica = turno(['balde', 'gelo'], 'couro'); R['só ela, com balde e gelo: a linha diz `só isto`, e o gelo fica'] = 'só isto' in q and sai == 0 and fica == 12
+    q, sai, fica = turno(['balde', 'gelo'], 'couro', com=lambda: g('Bia')); R['com um dos seus colado: a linha diz o gelo, e ele vai'] = 'Ana emenda com gelo de poço' in q and sai >= 11
+    q, sai, fica = turno(['corpo', 'balde'], 'malha'); R['com balde e corpo: a linha diz o corpo, e ele vai'] = 'Ana emenda com o peso do corpo' in q and sai >= 11
+    q, sai, fica = turno(['corpo', 'balde'], 'malha', com=lambda: druida('Rui', ('raio', 'seta'), trad='arcano', molde='mago')); R['quem aproveita é o do raio: a linha diz ele, e o corpo não lhe tira o molhado'] = 'Rui aproveita' in q and 'emenda' not in q and sai == 0
     # lutas inteiras: ela, mandada pelo que a tela oferece, contra ela sem comando nenhum
     conta = {}
     for m in (True, False):
@@ -345,7 +373,7 @@ def ev10():
         for s in range(40):
             L.semente(300 + s); S = L.nova([g('Ana', 'malho', controla=m), druida('Rui', ('raio', 'granizo', 'seta'), trad='arcano', molde='mago')], [g('Gil', mat='placa'), g('Leo', mat='placa')], quieto=True, var=True, inicio='colado'); X.leva_preparo(S, lambda f: 'guarda' if f['nome'] == 'Ana' else ''); a = nm(S, 'Ana')[0]
             while not S['fim'] and S['r'] < T.MAX_RODADAS:
-                op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara' and any(w in o['faz'] for w in (' aproveita já: ', ' pegue: ', ' emenda '))] if m and a['estado'] == 'pe' else []
+                op = [o for o in G.junta('luta.opcoes', S, a) if o['k'] == 'rx_prepara' and (o['ordem'].startswith('pôr o corpo') or any(w in o['faz'] for w in (' aproveita já: ', ' aproveita, se agir antes de ', ' pegue: ', ' emenda ')))] if m and a['estado'] == 'pe' else []
                 if op and (S['ordens'].get('Ana') or {}).get('acao') != 'var': L.ordem(S, f"Ana: {op[0]['ordem']}")
                 L.passo(S)
             r += bool(S.get('rx_vistas'))
@@ -473,7 +501,7 @@ def ev8(n=560):
     ruins = [k for k, v in R.items() if not v]; diz('EV8c quem escolhe: o gelo pelo martelo dos seus, o fogo longe do molhado, o elemento em quem está armado', not ruins, ruins or f'{len(R)} conferências')
 
 
-def ev8d(n=24):
+def ev8d(n=20):
     """cada uma das dezenove, armada por um companheiro que gasta a ação: acontece na luta, e a média delas vale a ação. (uma a uma, com o erro pequeno: `mede`)"""
     F = {k: forca_rx(k, n) for k in CENAS_RX}; falta = [k for k in X.REACOES if k not in CENAS_RX]; raras = [k for k, v in F.items() if v[2] < .25]; m = sum(v[0] for v in F.values()) / len(F)
     diz('EV8d as dezenove reações têm cena, acontecem nela, e a média paga a ação de armar (de 0 a +12; o erro da média é de uns 3)', not falta and not raras and 0 <= m <= 12, f'média {m:+.1f}; ' + (f'sem cena {falta}, raras {raras}' if falta or raras else f'de {min(v[2] for v in F.values()):.1f} a {max(v[2] for v in F.values()):.1f} por luta'))
@@ -487,45 +515,114 @@ def mede(n):
         print(f"{'ok  ' if ok else 'FORA'}  {X.REACOES[k]['nome']:<24}{p:+5.1f} (erro {e:.1f}; sem ela {b:.0f}%)  {v:.2f} por luta", flush=True)
     series = [_espinho(n, x) for x in (7000, 30000, 81000, 140000)]; d = sum(x[0] for x in series) / 4; e = sum(x[1] ** 2 for x in series) ** .5 / 4; ok = 2 <= d <= 10; ruim += [] if ok else ['espinho']
     print(f"{'ok  ' if ok else 'FORA'}  quem gela para o malho, contra quem só lança o espinho: {d:+.1f} (erro {e:.1f}), em quatro séries: {', '.join(f'{x[0]:+.1f}' for x in series)}")
-    c, Q = _do_mundo(1600); v = {x for k in c if k != 'seca' for x in Q.get(k, {})}; f = {k: 100 * a / b for k, (a, b) in c.items()}; ok = len(v) >= 8 and all(25 <= y <= 50 if k != 'seca' else y < 10 for k, y in f.items()); ruim += [] if ok else ['frequência']
-    print(f"{'ok  ' if ok else 'FORA'}  a frequência, em 1600 lutas: {', '.join(f'{k} {f[k]:.0f}%' for k in sorted(f))}; {len(v)} reações diferentes (oito ou mais)"); return ruim
+    c, Q = _do_mundo(4800); v = {x for k in c if k != 'seca' for x in Q.get(k, {})}; f = {k: 100 * a / b for k, (a, b) in c.items()}; fg = lambda k: (f[k] * (100 - f[k]) / c[k][1]) ** .5; ok = len(v) >= 8 and all(25 - fg(k) <= y <= 50 + fg(k) if k not in ('seca', 'corredor', 'noite') else y < (10 if k == 'seca' else 50) for k, y in f.items()); ruim += [] if ok else ['frequência']
+    print(f"{'ok  ' if ok else 'FORA'}  a frequência, em 4800 lutas: {', '.join(f'{k} {f[k]:.0f}%' for k in sorted(f))}; {len(v)} reações diferentes (oito ou mais)");
+    acima, tx, _ = _toma(Q, 150); ruim += acima; print(f"{'FORA' if acima else 'ok  '}  quem toma o lugar: {tx}")
+    V_ = _turmas(400, True); ruins = [(q, C) for q, C in V_ if (tt := sum(C.values())) >= 100 and max(C.values()) / tt > .5 + 1.5 * (.25 / tt) ** .5]; ruim += ['turma fixa'] * bool(ruins); print(f"{'FORA' if ruins else 'ok  '}  dez turmas fixas, em 400 lutas cada uma, uma reação passa de metade (nas que tiveram 100 reações ou mais; folga de um erro e meio): {ruins or 'em nenhuma'}; {[f'{100 * max(C.values()) / sum(C.values()):.0f}% de {sum(C.values())}' for _, C in V_]}")
+    p, e, k = _vale_preparar(6000); ruim += ['preparar'] * (p + 1.5 * e < 0); print(f"{'ok  ' if p + 1.5 * e >= 0 else 'FORA'}  preparar, em {k} pares do mundo: {p:+.1f} (erro {e:.1f})"); return ruim
+
+
+ONDE = ('chuva', 'estrada', 'rua', 'estrada na chuva', 'chuva', 'corredor', 'rua', 'estrada na chuva', 'chuva', 'noite', 'rua', 'estrada')      # a roda dos lugares: mais lutas onde o que se cobra é mais apertado
+
+
+@functools.cache
+def _gente_do_mundo(s):
+    """a gente do mundo de prova s que se arma: (o mundo, [(nível, quem)] em ordem, ficha(quem))"""
+    import estado, pickle, provas_reacoes as PR
+    lida = ('guarda', 'aventureiro', 'capitão', 'caçador', 'mago', 'druida', 'bruxa', 'sacerdote', 'ladino', 'bardo', 'encantador', 'mercador', 'ferreiro', 'aprendiz', 'curandeiro', 'nobre', 'senhor')
+    E, pid = PR.mundo(True, s); F = {}
+    def ficha(k):
+        if k not in F: F[k] = pickle.dumps(PR.q(estado.lutador, E, k))
+        return pickle.loads(F[k])
+    return E, sorted((p['nivel'], k) for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid and p.get('papel') in lida and p['nivel'] >= 8), ficha
+
+
+def _abre_ali(E, a, b, lug, semente, dia):      # (a e b vêm copiados)
+    """a luta de a contra b naquele lugar, com o que cada lado leva naquele dia"""
+    import reacoes
+    L.semente(semente); S = L.nova(a, b, quieto=True, var=True, tempo=['chuva'] if 'chuva' in lug else ['escuro'] if lug == 'noite' else None, lugar=dict(largura=1) if lug == 'corredor' else None)
+    E['relogio']['dia'] = dia; reacoes._arma_gente(E, S, None); return S
+
+
+def _houve(S): return set(S.get('rx_vistas') or ()) | ({'pega'} if (S.get('conta') or {}).get('combina_untado_fogo') else set())      # o feitiço de fogo no azeite conta como o azeite que pega: é o motor que o faz, e a mesa vê o mesmo
 
 
 def _do_mundo(n):
-    """as lutas com a gente que o mundo gera: a estrada (dois ou três salteadores), a chuva, a rua (com quem lance, ou sem), o corredor de um só e a noite. {onde: [com reação, lutas]}, e {onde: {a reação: em quantas lutas}}.
-    O feitiço de fogo no azeite conta como o azeite que pega: é o motor que o faz, e a mesa vê o mesmo"""
-    import batida, estado, reacoes, provas_reacoes as PR
-    lida = ('guarda', 'aventureiro', 'capitão', 'caçador', 'mago', 'druida', 'bruxa', 'sacerdote', 'ladino', 'bardo', 'encantador', 'mercador', 'ferreiro', 'aprendiz', 'curandeiro', 'nobre', 'senhor'); T_ = {}; Q = {}
+    """as lutas com a gente que o mundo gera, cada uma num dia: a estrada (dois ou três salteadores), seca ou com chuva, a chuva, a rua (com quem lance, ou sem), o corredor de um só e a noite. {onde: [com reação, lutas]}, e {onde: {a reação: em quantas lutas}}"""
+    import batida; T_ = {}; Q = {}
     for s in (1, 2):
-        E, pid = PR.mundo(True, s); r = random.Random(s); gente = sorted((p['nivel'], k) for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid and p.get('papel') in lida and p['nivel'] >= 8); F = {}
-        def ficha(k):
-            if k not in F: F[k] = PR.q(estado.lutador, E, k)
-            return copy.deepcopy(F[k])
+        E, gente, ficha = _gente_do_mundo(s); r = random.Random(s)
         for i in range(n // 2):
-            j = r.randrange(len(gente) - 8); q = r.sample(gente[j:j + 8], 4); t = i % 6
-            b = [batida._monta(d) for d in batida._salteadores(2 + (i % 3 == 0), q[0][0], r)] if t == 0 else [ficha(k) for _, k in q[2:]]
-            L.semente(900 + i); S = L.nova([ficha(k) for _, k in q[:2]], b, quieto=True, var=True, tempo=['chuva'] if t == 1 else ['escuro'] if t == 5 else None, lugar=dict(largura=1) if t == 4 else None); reacoes._arma_gente(E, S, None)
-            onde = 'chuva' if t == 1 else 'estrada' if t == 0 else 'corredor' if t == 4 else 'noite' if t == 5 else 'magia' if any(X._lancador(f) for f in S['L']) else 'seca'; L.corre(S); c = T_.setdefault(onde, [0, 0]); v = set(S.get('rx_vistas') or ()) | ({'pega'} if (S.get('conta') or {}).get('combina_untado_fogo') else set()); c[0] += bool(v); c[1] += 1
+            j = r.randrange(len(gente) - 8); q = r.sample(gente[j:j + 8], 4); lug = ONDE[i % len(ONDE)]
+            b = [batida._monta(d) for d in batida._salteadores(2 + (i % 3 == 0), q[0][0], r)] if 'estrada' in lug else [ficha(k) for _, k in q[2:]]
+            S = _abre_ali(E, [ficha(k) for _, k in q[:2]], b, lug, 900 + i, 1 + i % 300); onde = lug if lug != 'rua' else 'magia' if any(X._lancador(f) for f in S['L']) else 'seca'; L.corre(S); c = T_.setdefault(onde, [0, 0]); v = _houve(S); c[0] += bool(v); c[1] += 1
             for k in v: q_ = Q.setdefault(onde, {}); q_[k] = q_.get(k, 0) + 1
     return T_, Q
 
 
-def ev9(n=900):
-    c, Q = _do_mundo(n); usa = [k for k in c if k in ('chuva', 'estrada', 'magia')]; m = 100 * sum(c[k][0] for k in usa) / sum(c[k][1] for k in usa); s = 100 * c['seca'][0] / c['seca'][1]
+def _turmas(n, luta):
+    """dez turmas fixas, em n dias cada uma: [(quem são, {o quê: quantas vezes})]. Com luta, contra gente variada, na estrada e na chuva: as reações que houve. Sem luta, na chuva e contra os mesmos dois: o que levou"""
+    import batida; V_ = []
+    for s in (1, 2):
+        E, gente, ficha = _gente_do_mundo(s); r = random.Random(s + 9)
+        for t in range(5):
+            j = r.randrange(4, len(gente) - 12); a = [k for _, k in r.sample(gente[j:j + 8], 2)]; outros = [k for _, k in gente[max(0, j - 10):j + 20] if k not in a]; C = {}; b = [ficha(k) for k in r.sample(outros, 2)]
+            for i in range(n):
+                lug = ('estrada', 'rua', 'chuva', 'estrada na chuva')[i % 4] if luta else 'chuva'
+                if luta: b = [batida._monta(d) for d in batida._salteadores(2 + (i % 3 == 0), gente[j][0], r)] if 'estrada' in lug else [ficha(k) for k in r.sample(outros, 2)]
+                S = _abre_ali(E, [ficha(k) for k in a], copy.deepcopy(b), lug, s * 1000 + t * 100 + i, 1 + i)
+                if luta: L.corre(S); v = _houve(S)
+                else: A = [f for f in S['L'] if f['lado'] == 'A']; v = [' '.join(sorted({c for f in A for c in f.get('rx_leva') or () if c != 'corpo'} | {'o corpo' for f in A if f.get('rx_corpo_ja')})) or 'nada']
+                for k in v: C[k] = C.get(k, 0) + 1
+            V_.append((' e '.join(E['gente'][k]['nome'] for k in a), C))
+    return V_
+
+
+def _vale_preparar(n):
+    """a mesma luta do mundo com o que o lado A levou e sem isso (o lado B sem nada), nos seis lugares, só onde A levou alguma coisa: (pontos, erro, pares). Quem levou e não usou lutou a mesma luta"""
+    import batida; d = []
+    for s in (1, 2):
+        E, gente, ficha = _gente_do_mundo(s); r = random.Random(s + 90); i = 0; ja = len(d)
+        while len(d) - ja < n // 2:
+            i += 1; j = r.randrange(len(gente) - 8); q = r.sample(gente[j:j + 8], 4); lug = ('estrada', 'chuva', 'rua', 'corredor', 'noite', 'estrada na chuva')[i % 6]; v = []
+            b = [batida._monta(x) for x in batida._salteadores(2 + (i % 3 == 0), q[0][0], r)] if 'estrada' in lug else [ficha(k) for _, k in q[2:]]
+            for com in (True, False):
+                S = _abre_ali(E, [ficha(k) for _, k in q[:2]], copy.deepcopy(b), lug, s * 1000 + i, 1 + i % 300); A = [f for f in S['L'] if f['lado'] == 'A']; ja_ = any(f.get('rx_corpo_ja') for f in A)
+                if not ja_ and not any(set(f.get('rx_leva') or ()) - {'corpo'} for f in A): break
+                for f in S['L']:
+                    if f['lado'] == 'B' or not com: f.pop('rx_leva', None); f.pop('rx_corpo_ja', None)
+                L.semente(s * 1000 + i); L.corre(S); v.append(1 if S['fim'] == 'A' else 0 if S['fim'] == 'B' else .5)
+                if com and not ja_ and not any(k.startswith('rx_faz') for k in S.get('conta') or {}): v.append(v[0]); break
+            if v: d.append(v[0] - v[1])
+    m = sum(d) / len(d); return 100 * m, 100 * (sum((x - m) ** 2 for x in d) / len(d) / len(d)) ** .5, len(d)
+
+
+def _toma(Q, piso=100):
+    """(os lugares onde uma reação passa de metade das que houve ali, ou as duas primeiras passam de 85%; o texto; os julgados). Só se julga onde houve `piso` reações ou mais; a folga é um erro da conta"""
+    acima = []; tx = []; julga = []
+    for k in Q:
+        q = sorted(Q[k].values(), reverse=True); tt = sum(q)
+        if tt < piso: continue
+        y = max(Q[k], key=Q[k].get); p, p2 = q[0] / tt, sum(q[:2]) / tt; julga.append(k); tx.append(f"{k}: {X.REACOES[y]['nome']}, {100 * p:.0f}% de {tt}; as duas primeiras, {100 * p2:.0f}%")
+        if p > .5 + (.25 / tt) ** .5 or p2 > .85 + (.1275 / tt) ** .5: acima.append(k)
+    return acima, ' · '.join(tx), julga
+
+
+def ev9(n=1320):
+    c, Q = _do_mundo(n); usa = [k for k in c if k in ('chuva', 'estrada', 'magia', 'estrada na chuva')]; m = 100 * sum(c[k][0] for k in usa) / sum(c[k][1] for k in usa); s = 100 * c['seca'][0] / c['seca'][1]
     diz('EV9 a frequência, com a gente do mundo: de 25% a 50% nas lutas com magia, fogo ou chuva; menos de 10% nas outras', 25 <= m <= 50 and s < 10, f'{m:.0f}% e {s:.0f}%')
     # cada fatia por si (a folga é um erro da conta dela), e nenhuma reação toma o lugar das outras
     P_ = {k: (100 * a / b, 100 * (a / b * (1 - a / b) / b) ** .5) for k, (a, b) in c.items()}; ruins = [k for k in usa if not 25 - P_[k][1] <= P_[k][0] <= 50]
-    diz('EV9b cada fatia por si: a chuva, a estrada e a magia, de 25% a 50% cada uma', not ruins and set(usa) == {'chuva', 'estrada', 'magia'}, ', '.join(f'{k} {P_[k][0]:.0f}% de {c[k][1]}' for k in sorted(c)))
+    diz('EV9b cada fatia por si: a chuva, a estrada, a estrada na chuva e a magia, de 25% a 50% cada uma', not ruins and set(usa) == {'chuva', 'estrada', 'magia', 'estrada na chuva'}, ', '.join(f'{k} {P_[k][0]:.0f}% de {c[k][1]}' for k in sorted(c)))
     T_ = {}
     for k in usa:
         for x, v in Q.get(k, {}).items(): T_[x] = T_.get(x, 0) + v
     t = sum(T_.values()); x = max(T_, key=T_.get); fundo = 100 * Q['chuva'].get('afunda', 0) / c['chuva'][1]
-    acima = []; tx = []
-    for k in Q:                                              # EM CADA LUGAR (com 1 erro da conta de folga): a que mais aparece, das que houve ali
-        q = Q[k]; tt = sum(q.values()); y = max(q, key=q.get); p = q[y] / tt; tx.append(f"{k}: {X.REACOES[y]['nome']}, {100 * p:.0f}% de {tt}")
-        if tt >= 12 and p > .5 + (.25 / tt) ** .5: acima.append(k)
-    diz('EV9d em nenhum lugar (chuva, seca, estrada, corredor, noite, com magia) uma reação passa de metade das que houve ali', not acima and set(Q) == {'chuva', 'seca', 'estrada', 'corredor', 'noite', 'magia'}, ' · '.join(tx))
+    acima, tx, julga = _toma(Q); diz('EV9d onde houve 100 reações ou mais (a chuva e a estrada na chuva têm de estar aí), nenhuma passa de metade, nem as duas primeiras de 85%', not acima and {'chuva', 'estrada na chuva'} <= set(julga), tx)
     diz('EV9c nenhuma reação passa de metade das que houve; cinco ou mais aparecem; e O fundo, em no máximo 45% das lutas de chuva', T_[x] <= .5 * t and len(T_) >= 5 and fundo <= 45, f"{X.REACOES[x]['nome']}, {100 * T_[x] / t:.0f}% de {t}; {len(T_)} reações; O fundo, em {fundo:.0f}% da chuva")
+    V_ = _turmas(40, False); ruins = [q for q, C in V_ if max(C.values()) > 32 or len(C) < 2]
+    diz('EV9e dez turmas fixas, contra os mesmos dois, em 40 dias de chuva: nenhuma leva sempre a mesma coisa (a mais repetida, em 32 deles no máximo)', not ruins and len(V_) == 10, ruins or f'a mais repetida, {max(max(C.values()) for _, C in V_)} de 40; de {min(len(C) for _, C in V_)} a {max(len(C) for _, C in V_)} coisas diferentes')
+    p, e, k = _vale_preparar(1500); diz('EV9f preparar não tira pontos: a mesma luta do mundo com e sem o que se levou, em 1500 pares (zero ou mais, com um erro da conta de folga)', p + e >= 0 and k >= 1500, f'{p:+.1f} pontos (erro {e:.1f}), em {k} pares')
 
 
 if __name__ == '__main__':

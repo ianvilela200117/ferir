@@ -722,7 +722,7 @@ def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
         mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n > 0 else b['curto']); ag = _agiu(S, b['f'])
         if ag: out.append(ag)
         quem = _voce(S, b['f']); cs = [None] + [diz_conta(o, com_outros, quem) for o in mostra]; out += [_linha(o, n, com_outros, quem, c) for o, c in zip(mostra, cs)]
-        tambem = [(f"`{o['ordem']}`" + (' (junto do feitiço)' if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
+        tambem = [(f"`{o['ordem']}`" + (' (junto do feitiço)' if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else f" ({o['curto']})" if o.get('curto') and n > 0 else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0      # (variedade) o efeito de chamar que não coube diz, na abertura, o que faz e quanto custa (`curto`)
         while passa and tam() > cabe and not all(s for _, s in tambem): tambem.pop(max(i for i, (_, s) in enumerate(tambem) if not s)); foram += 1
         if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
         if b['nao'] and avisa: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
