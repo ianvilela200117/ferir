@@ -1,0 +1,42 @@
+{
+ "nota": 8.1,
+ "resumo": "As cinco queixas da volta anterior sumiram; rodei cada uma. O recrutador nomeia e leva só a mais simples (a Comum saiu, a Incomum e a Épica ficaram); o curioso volta pela porta do ladrão, com a, b e c, e a letra nomeia a peça; recusar e calar pesam igual e isso está escrito; o dia do aprendiz diz a fama e a ferramenta que se perde; o gênero dos cantos concorda. As cinco provas da área passam com 0 falhas (cada uma em até 60 s). Vivi três mundos com a vigia ligada e comandos sorteados: dois de 262 dias e um de 300: nenhum aviso da vigia, prata do mundo igual depois de cada comando, save válido no fim dos três. Não repeti a varredura de 8 sementes por 400 dias. As perdas estão ditas antes e as contas da tela batem. O que falta é um buraco só, mas na porta mais usada: `responde` não confere presença, e o jogador conserta, recebe e conversa com quem está noutra vila, no meio de um assalto ou preso. É a mesma família que o integrador mandou fechar (uma função só diz quem está presente). Fechado isso, a área passa de 8,5.",
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "motor10/oficina_viva.py: c_responde (l. 2083), _falta_visita (l. 1506), _vem_ainda (l. 404); marca_viva.py: _falta_custo (l. 1087); legado.py: falta, do dia e dos sonhos",
+   "o_que": "`responde` não pergunta onde ele está nem onde está quem bateu. Rodei pelos comandos de verdade (mundo em pasta temporária): Cosme à porta em Coval Escuro com o escudo amassado; `viagem.py ir atalaia_alta`; na estrada, 2 salteadores fecham o caminho; `oficina_viva.py responde cx0001 a` consertou o escudo ali, 'Recebe 31 de prata... passa o dedo nela antes de agradecer', gastou 2 blocos, e os salteadores continuaram à espera. O mesmo sai com ele preso noutra vila (`marca.cativo`), com ele a 4 trechos de casa, e com quem trouxe a peça levado para outra vila. De longe passaram todas as letras das 13 voltas (também as de 2 a 6 blocos de bancada) e dos 14 dilemas (também `santo` b, `prego` b e `pagina` b, que são obra feita na hora), as do dia do aprendiz ('os dois, a mesma peça, à vista de todos', com o aprendiz a 4 trechos), as dos sonhos e quase todas as visitas ('dorme ao pé da brasa'). Só `ladrao` a e `recruta` a recusaram. Todo outro comando preso à casa diz 'isto se faz na casa, em X', e a `entrega` diz 'quem pediu não está aqui': a porta única de 'quem está presente' (ponto 1 do integrador) ficou sem este caminho. A vigia não pega porque só olha a gente da casa, e as provas respondem sempre no lugar.",
+   "conserto": "Uma pergunta só de presença em `falta`, para volta, dilema, visita e dia: ele no lugar da porta, fora de viagem, masmorra e cativeiro, e quem bateu ali também (os dois por `estado.fora` e `estado.onde`). Letra que pede mão, bancada, peça ou prata na mão: recusar com 'quem espera está em X'. Recusar e deixar passar podem valer por recado, se a tela o disser. Se quem bateu foi levado para longe, a porta fecha com frase. Na prova: cada letra respondida de longe, na estrada com encontro, com ele cativo e com quem bateu fora; na vigia, nenhum bloco, prata ou peça troca de mão entre quem não está junto."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: c_tira (l. 1130)",
+   "o_que": "`casa tira PEÇA` funciona de qualquer lugar: a 4 trechos da casa, 'Saiu da parede', e a peça passa a estar com ele lá longe. É a mesma falta de presença (pôr na parede exige estar na casa).",
+   "conserto": "Usar `_pode_na_casa` também aqui."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: ver (l. 2032)",
+   "o_que": "Com a casa vendida, `casa ver` continua dizendo 'A casa pede: casa canto ...' e 'Subir (casa sobe): 1000 de prata ...', e os dois comandos recusam ('a casa é de Cosme: nela você não sobe, não troca canto'). A tela oferece o que não se pode fazer.",
+   "conserto": "Casa vendida: calar as duas partes e dizer de quem é a casa e o que ficou com ele."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: _casa_e_dele, _comprou",
+   "o_que": "Quem comprou a casa e já pagou as três partes morre: a casa volta a ser dele sem uma palavra. Rodei: paga em 9 semanas, dono morto, e a única linha é 'A casa: 1 semana paga, 14 de prata' (antes era 0). O campo `vendida` continua com o nome do morto.",
+   "conserto": "Na morte de quem comprou, tirar `vendida` por uma porta só e dizer: 'X morreu: a casa volta a ser sua, e a semana também'."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/tabelas_marca_viva.py TIRA e a montagem da letra (marca_viva._tira)",
+   "o_que": "Texto repetido: `cadafalso` b diz 'sem entrega, quem pediu leva a mal; quem pediu leva a mal; depois falam de você na praça...'. `santo` a e `terceiro_golpe` b fazem quase o mesmo. Quem lê acha que é erro ou não sabe qual custo é certo e qual é só se atrasar.",
+   "conserto": "Juntar: 'quem pediu já leva a mal hoje, e outra vez se você não entregar em 7 dias'."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/marca_viva.py: lista do comando `marca`",
+   "o_que": "A lista das peças sai como 'i0787 a sua espada: sem sinal' dez vezes, sem a categoria. Com muitas peças na mão não se sabe qual é a Rara e qual é a Comum, e é ali que se escolhe onde pôr o sinal.",
+   "conserto": "Pôr o nome com a categoria ('espada Rara [i0787]'), como `casa ver` já faz."
+  }
+ ]
+}

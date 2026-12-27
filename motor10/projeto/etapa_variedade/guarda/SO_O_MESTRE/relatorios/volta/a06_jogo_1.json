@@ -1,0 +1,66 @@
+{
+ "nota": 8.0,
+ "resumo": "A luta, o foco, a veste e o coro estão prontos para jogar: joguei pela porta (ato.luta_nova, luta_roda, vestes.py, fala.py, viagem.py) com alma, feras, materiais, reinos, terras, tramas e vestes juntas e sementes que as provas não usam. Em 54 lutas ao acaso, nenhuma ordem da tela foi recusada e nada quebrou. Entrada: 12 sementes novas com as 7 frentes, todas válidas. As cinco provas passam. Força no teto: 7 vestes medidas em 500 pares (maior +11,8 de 15), foco nas 24 (maior +14 de 15), coro nas 24 (de -3 a +5). Dos 11 problemas antigos: 1, 7, 8 e 9 refiz e sumiram (o vazio 3 dá +9,6; teto 15); 3 sumiu no lugar calado, onde o testei; 5 conferi no git; 2, 4 e 11 conferi pela prova da área e pelo código, não por jogo meu; do 10 sobram duas frases novas; o 6 é de outras áreas. O que baixa a nota são os cortes: cinco dos nove não podem ser feitos por ninguém no jogo real.",
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "vestes_coro.py:1604-1610 (_conhece_corte) e tabelas_vestes_coro.py CORTES (copia=False)",
+   "o_que": "Cinco dos nove cortes são impossíveis de obter: Capa de Duas Caras, Manga de Morder, Bota de Feltro, Máscara de Bico e Máscara de Fenda. Para cortar, o código pede a página `hab/corte-X`, ou uma peça desse corte na mão ou com alguém no mesmo lugar. Nenhuma linha do código escreve essa página, e nada no mundo cria peça com corte: só a obra do próprio jogador, que é recusada. Provei em 3 mundos com todas as frentes (sementes 23, 47 e 88): 0 peças com corte, 0 páginas, e em nenhum dos 193, 189 e 217 lugares se conhece um dos cinco; 23 dias depois, ainda 0. Só saem Légua, Avental, Fole e Prego. A tela oferece os cinco na lista de `corta`, e os passos ruins mandam usar Feltro, Bico e Fenda. A serra que escuta nem tem jeito pobre. As provas não pegam porque põem a peça à mão ou testam o Prego. O desenho dizia quem ensina (coureiro e ferreiro da terra do corte; desmontar a peça de outro).",
+   "conserto": "Dar um caminho real a cada um: na entrada, pôr quem use ou saiba (sem segredo na tela), e fazer o coureiro ou o ferreiro ensinar a página por preço ou favor. Provar partindo de um mundo com a entrada feita, sem pôr peça à mão, até a obra aceitar o corte. O que não couber sai da tabela, da lista e dos passos, e isso fica dito (contrato §9.6)."
+  },
+  {
+   "grave": false,
+   "onde": "tabelas_vestes_coro.py CORTES['duascaras']; vestes_coro.py:698-700 (`vira capa`) e :1627 (c_vira)",
+   "o_que": "Virar a Capa de Duas Caras não faz nada. O texto promete que o que cada lado diz (um brasão) se escolhe ao costurar, mas não há comando para escolher os lados: o segundo `brasao` é recusado (\"já traz um brasão\"). Com um brasão gravado, os sinais da pessoa são iguais antes e depois de `vira`, e o brasão da capa nem aparece neles. Na luta, `vira capa` custa uma ação por nada. Ela pede mão 4, não guarda da chuva e tira 3 na fala em Quitânia: é uma Légua pior. Não dei como grave só porque hoje ninguém consegue cortá-la.",
+   "conserto": "Guardar dois brasões (um por lado) e fazer sinais, farda e fala lerem o lado virado, com prova de antes e depois; ou tirar a capa da tabela."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_foco.py:1463 (_aviso) e :1566 (c_caminho)",
+   "o_que": "`vestes.py caminho LUGAR` conta, no Dia 1 e de graça, o perigo de qualquer lugar do mundo nunca visitado, e as essências que o vencem, sem página nenhuma (\"quem passa sem pagar: sal vestido, couro de defunto, ou podridão vestida\"). Provei nos 7 lugares da semente 23. O desenho diz: antes, só o sinal e o custo; a peça, quem é dali conta. Isso esvazia a descoberta e mostra regra de página fechada.",
+   "conserto": "Lugar nunca visto: \"?\" e mandar perguntar a quem é dali. Depois de visto: o sinal, o custo e o jeito pobre. A peça e a essência só com a página, com a peça já usada ali, ou contadas por gente do lugar."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_coro.py:1088 (_custas_fala) e :1151 (_fala_recusa)",
+   "o_que": "A conta da fala conta a página fechada do coro. Com três peças de sombra e sem página, `vestes.py coro` diz \"?\", mas `fala.py conta` escreve \"a sombra comprida: gente honesta desconfia −4\": o nome do coro e o defeito. No silêncio, a recusa também diz a condição (\"tire uma das três peças\") sem abrir a página.",
+   "conserto": "Sem a página, manter o número e trocar o motivo por \"algo na roupa\"; ou, se é ali que se aprende, abrir a página do defeito na mesma hora."
+  },
+  {
+   "grave": false,
+   "onde": "vestes.py:1691 (c_fala)",
+   "o_que": "`vestes.py fala IID baixo` entrega o nível de peça desconhecida: a de nível 1, que a tela mostra como \"?\", responde \"não tem o que baixar\"; a de nível 2 ou 3 aceita. É um jeito grátis de medir a peça.",
+   "conserto": "Sem a página, uma resposta só para toda peça que responde, diga ela o que disser por dentro."
+  },
+  {
+   "grave": false,
+   "onde": "vestes.py:1672 (c_veste)",
+   "o_que": "`vestes.py veste` não mostra os cortes nem a peça de por cima. Com Bota de Prego no pé, ou com a capa posta, diz \"nada nela responde a nada\". O jogador não tem ali onde reler o que a bota faz e cobra. O desenho pedia tudo numa tela: o que diz, o que cala, o que atravessa.",
+   "conserto": "Uma linha por corte vestido e uma para a capa (faz e cobra), e o que a capa está fazendo dormir."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_coro.py:688-708 (faz)",
+   "o_que": "`larga capa`, `vira capa`, `chamar oferece braço` e `chamar soltar manga` são aceitas de quem não tem capa nem manga. A luta anda e só então diz \"Prova não tem capa para largar\"; com o mago sem outra ordem, correram três rodadas com ele parado. O resto da área recusa antes do turno.",
+   "conserto": "Recusar na ordem, com o porquê e \"Nada mudou\", como fazem o foco e o coro."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_coro.py:416-432 (Manga de Morder)",
+   "o_que": "A manga promete que o bote vai para o braço oferecido, mas o golpe segue na parte sorteada: \"lobo 1 golpeia Prova: pernas: 106 · FERIDA em Prova, pernas: vai ao chão · a boca de lobo 1 fica presa na manga\". A metade do dano e a boca presa funcionam.",
+   "conserto": "Mudar a parte do golpe para os braços quando a manga está oferecida, antes da ferida; ou mudar o texto."
+  },
+  {
+   "grave": false,
+   "onde": "textos do foco e da veste",
+   "o_que": "Restos de português: \"nada a menos quando você encharcado\" (foco de sal) e \"antes da fechar\" (veste de tempo 3; o certo é \"antes de a fechar\").",
+   "conserto": "Escrever \"quando você está encharcado\" (e conferir as outras horas más) e \"antes de fechá-la\"."
+  },
+  {
+   "grave": false,
+   "onde": "provas_vestes*.py",
+   "o_que": "As provas passam do tempo do contrato (cerca de 60 s). Com a máquina dividida levaram 123, 115, 161, 122 e 142 s de relógio; o próprio conserto admite 49, 45, 77, 89 e 103 s de processador.",
+   "conserto": "Deixar uma prova curta que caiba em 60 s e mandar o resto para `longa`."
+  }
+ ]
+}
