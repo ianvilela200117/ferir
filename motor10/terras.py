@@ -56,7 +56,7 @@ def _un(n, x): return f"{n} {x}{'' if n == 1 else 's'}"
 def _vb(nome, um, dois):
     """o verbo que concorda com o nome do lugar"""
     return dois if nome[:3] in ('as ', 'os ') else um
-def _nao(x): sys.exit(x.rstrip() + ' Nada mudou.')
+def _nao(x): x = x.rstrip(); sys.exit(x + ('' if x.endswith(('.', '!', '?', '."', '?"')) else '.') + ' Nada mudou.')
 def _mod(n):
     """um módulo de outra área, se já existe (importação protegida)"""
     import importlib
@@ -138,7 +138,7 @@ class Cena:
     def diz(s, x): s.L.append(x)
     def lei(s): return bool(s.t.get('viu'))
     def avisa(s, x=None):
-        if not s.t.get('aviso'): s.t['aviso'] = 1; s.out.append(('aviso',)); s.diz(f"AVISO: {x or s.R['aviso']}. {'Largar tudo e correr' if s.k == 'areia' else 'Subir ao barco' if s.k == 'fundo' else 'Sair'} agora não custa nada{': ' + s.c['sai'] if s.c.get('sai') else ''}.")
+        if not s.t.get('aviso'): s.t['aviso'] = 1; s.out.append(('aviso',)); s.diz(f"AVISO: {x or s.R['aviso']}. " + ('Correr agora não fere ninguém; custa tudo o que vocês carregam: `terras.py faz areia largar`.' if s.k == 'areia' else f"{'Subir ao barco' if s.k == 'fundo' else 'Sair'} agora não custa nada{': ' + s.c['sai'] if s.c.get('sai') else ''}."))
     def teste(s, q, atr, contra, que, mais=0): return s.dado.teste(q, atr, max(5, contra), que, mais)
     def um(s, p, que): return p > 0 and s.dado.um(p, que)
     def sobe(s, n, golpe=None):
@@ -289,6 +289,12 @@ def _r_calada(C, ato, arg):
     for q in cur: C.fere(q, N['pv']); q['curado'] = 0; C.out.append(('ferida', q['id'], True)); C.out.append(('descura', q['id'])); C.diz(f"A ferida de {q['nome']} abre como no dia. `faz calada costurar`: 1 de remédio, 1 bloco.")
 
 
+def _areia_contra(C, f):
+    """o número de correr da maré, da faixa `f`, com a carga, a lua e o preparo de agora (o dado e a tela leem daqui)"""
+    N = TT.AREIA; i = N['faixas'].index(f); x = N['contra'][i] if C.lua != 'cheia' or f == 'quarta' else N['contra'][max(0, i - 1)]
+    return max(5, x + 2 * int(C.c.get('peso', 0) // N['peso']) - C.desc - N['prep'] * len(C.t.get('preparo') or ''))
+
+
 def _r_areia(C, ato, arg):
     t, N = C.t, TT.AREIA
     if ato == 'ir':
@@ -300,8 +306,8 @@ def _r_areia(C, ato, arg):
     elif ato in ('volta', 'sai') and t.get('faixa'):
         f, t['faixa'] = t['faixa'], None
         if t.get('largou'): C.diz('Chegam ao capim com a água nos calcanhares.'); return
-        i = N['faixas'].index(f); contra = N['contra'][i] if C.lua != 'cheia' or f == 'quarta' else N['contra'][max(0, i - 1)]; c = C.chefe(); contra += 2 * int(C.c.get('peso', 0) // N['peso'])
-        r = C.dado.margem(c, 'Agilidade', max(5, contra - C.desc - N['prep'] * len(t.get('preparo') or '')), 'correr da maré')
+        i = N['faixas'].index(f); c = C.chefe()
+        r = C.dado.margem(c, 'Agilidade', _areia_contra(C, f), 'correr da maré')
         if r >= 0: C.diz('A água chega aos joelhos, e o capim também.'); return
         if not C.bate(): return
         C.out.append(('perde', c['id'])); C.diz('A água chega antes. O que vocês levavam vai com ela.')
@@ -309,9 +315,12 @@ def _r_areia(C, ato, arg):
         for q in C.dentro(): C.fere(q, N['pv'][i])
 
 
+def _fundo_tira(C):
+    """o que se abate do número do toque: o afeto de quem está no barco, a cera, o resto do preparo"""
+    t, N = C.t, TT.FUNDO; c = C.chefe(); laco = max([q.get('laco', 0) for q in C.g if q is not c and not q.get('morto')] or [0])
+    return min(N['laco_max'], laco // N['laco']) + (N['cera'] if C.tem('b') else 0) + TT.DESCONTO * ((1 if C.tem('c') else 0) + (1 if C.tem('a') else 0) + bool(t.get('resp')) + bool(t.get('senhor')))
 def _r_fundo(C, ato, arg):
-    t, N = C.t, TT.FUNDO; c = C.chefe(); t.setdefault('toque', 0); t.setdefault('falhou', 0); alto = [q for q in C.g if q is not c and not q.get('morto')]; laco = max([q.get('laco', 0) for q in alto] or [0])
-    tira = min(N['laco_max'], laco // N['laco']) + (N['cera'] if C.tem('b') else 0) + TT.DESCONTO * ((1 if C.tem('c') else 0) + (1 if C.tem('a') else 0) + bool(t.get('resp')) + bool(t.get('senhor')))
+    t, N = C.t, TT.FUNDO; c = C.chefe(); t.setdefault('toque', 0); t.setdefault('falhou', 0); alto = [q for q in C.g if q is not c and not q.get('morto')]; tira = _fundo_tira(C)
     if ato == 'puxar':
         if not C.lei(): C.diz('Ele sobe quando quer: ainda quer.'); return
         C.fere(c, N['puxa'], True); C.solta(c); t['fim'] = 1; C.diz('O barco puxa. Ele sobe, brigando, sem nada.'); return
@@ -335,12 +344,18 @@ def _r_fundo(C, ato, arg):
     if C.bate(): C.prende(c, 'fundo', 'Ele fica. Quem o chama tem de descer: `faz fundo buscar`.')
 
 
+def _posto_teste(C, ato):
+    """(quem fala, o atributo, o número) de cada jeito de passar pelo guarda"""
+    N = TT.POSTO; atr, contra = dict(senha=('Inteligência', N['senha']), verdade=('Empatia', N['verdade']), enganar=('Astúcia', N['enganar'])).get(ato, ('Carisma', 34))
+    return max(C.dentro(), key=lambda x: x['atr'].get(atr, 0)), atr, max(5, contra - C.desc - C.c.get('rendido', 0))
+
+
 def _r_posto(C, ato, arg):
-    t, N = C.t, TT.POSTO; g = C.dentro(); t.setdefault('pediu', 0)
+    t = C.t; t.setdefault('pediu', 0)
     if ato in ('bloco', 'render', 'sai') or t.get('aberta'): return
-    atr, contra = dict(senha=('Inteligência', N['senha']), verdade=('Empatia', N['verdade']), enganar=('Astúcia', N['enganar'])).get(ato, ('Carisma', 34)); q = max(g, key=lambda x: x['atr'].get(atr, 0))
+    q, atr, contra = _posto_teste(C, ato)
     if ato == 'verdade' and C.c.get('calado'): C.diz('Ele olha para a parede. Hoje não fala com ninguém.'); return
-    if C.teste(q, atr, contra - C.desc - C.c.get('rendido', 0), dict(senha='achar a senha nos papéis da casa', verdade='dizer a verdade a um homem bom', enganar='mostrar um selo falso').get(ato, 'pedir passagem')):
+    if C.teste(q, atr, contra, dict(senha='achar a senha nos papéis da casa', verdade='dizer a verdade a um homem bom', enganar='mostrar um selo falso').get(ato, 'pedir passagem')):
         t['aberta'] = ato; C.diz('A tranca corre por dentro. Ele não olha para trás.'); return
     t['pediu'] += 1
     if ato == 'verdade': C.out.append(('cala',))
@@ -553,6 +568,15 @@ def _e_gente(p, x):
                                                         pescador='pesca' in str(p.get('sobre') or ''), barqueiro='barc' in str(p.get('sobre') or '')).get(x, False)
 
 
+def pede_gente(E, eu_, k):
+    """os destinos (ermo ou masmorra) a que `k` vai a soldo de `eu_` por ser quem o lugar pede: o `com:` de um preparo que ele já leu, ou o olho de uma masmorra onde já desceu"""
+    D = []
+    for x in conhece(E, eu_):
+        if grau(E, eu_, x) in ('regra', 'senhor') and lid(E, x) and any(_e_gente(_p(E, k), w) for y in TT.PREPARO[x] if y.startswith('com:') for w in y[4:].split('|')):
+            D += [lid(E, x)] + ([_outra(E, lid(E, x))] if x == 'passo' else [])
+    return D + (_chama('passado', 'pede_olho', None, E, eu_, k) or [])
+
+
 def confere(E, pid, k, letras, com=(), gasta=True):
     """confere os preparos que ele disse: (as letras que valem, [o que falta], os efeitos do que se gasta, quem fica na boca, blocos a mais)"""
     import ceu, gente, estado
@@ -636,6 +660,7 @@ def _abre(E, pid, k, l, letras, com=()):
     t = dict(k=k, lid=l, conta=0, folga=(len(ok) + r + w + s) if k in TT.CONTA else 0, blocos=0, preparo=ok, resp=r, veste=w, senhor=int(s), com=list(com), na_boca=fora, desde=estado.agora(E), limpa=1, fora={})
     if k == 'caldeiras' and _despertar(E) >= segredo('CALDEIRAS').get('um', 999): t['conta'] = 1
     if k == 'caldeiras' and 'a' in ok: t['monte'] = 1
+    if k == 'posto' and lugar(E, k).get('aberta'): t['aberta'] = lugar(E, k)['aberta']
     L = [f"NA BOCA: {T_[k]['nome']}."]; g0 = grau(E, pid, k)
     ef += [['pessoa', pid, 'marca.terra', 'poe', t]] + [y for q in [pid] + list(com) for y in pagina_ef(E, q, k, 'visto')]
     _ap(E, _tipo(E, pid), ef, f"{_nm(E, pid)} chega à boca de um lugar com regra: {T_[k]['nome']}", l, [pid] + list(com))
@@ -649,13 +674,21 @@ def _abre(E, pid, k, l, letras, com=()):
     if fora: L.append(f"Na boca {'fica' if len(fora) == 1 else 'ficam'} {_e(_nm(E, x) for x in fora)}.")
     if r or w: L.append('Ajuda: ' + _e(x for x, y in (('a ferramenta tem a essência certa', r), ('a roupa é a certa', w)) if y) + '.')
     if s: L.append('Ele conhece o lugar: os outros pisam onde ele pisa.')
-    if not grau(E, pid, k) in ('regra', 'senhor'): L.append(f"O que serve de preparo: ? (`terras.py olha {k}`: 1 bloco, sem risco).")
+    if not grau(E, pid, k) in ('regra', 'senhor'): L.append(f"O que serve de preparo: ? (`terras.py olha {k}`: 1 bloco, sem risco{_olha_pct(E, pid)}).")
     at = _atos(k, t); L.append(f"Dá para: `caca.py segue`, `caca.py volta`" + (f", `terras.py faz {k} {'|'.join(at)}`" if at else '') + '.') if _saida(E, pid) else L.append(f"Dá para: `terras.py faz {k} {'|'.join(at)}`.")
     if k == 'areia': L.append(_mare(E))
+    if k == 'posto' and t.get('aberta'): L.append('A porta está aberta. ' + _passagem(E))
+    if k == 'terceiro' and (R := _mod('reinos')) and getattr(R, 'crime', None) and len(_bancada(E, pid)) < 2: L.append('Ninguém da Bancada responde por ele: aqui, o primeiro golpe já é crime de Grundar.')
+    if (x := chances(E, pid)): L.append(x)
     if mais: _passa(E, pid, mais, f"{_nm(E, pid)} {'chega por outro caminho' if k == 'casal' else 'combina com os outros, na boca'}"); L.append(f"{'O outro caminho leva' if k == 'casal' else 'Combinar leva'} {_bl(mais)}.")
     return L
 
 
+def _olha_conta(E, pid):
+    """(o atributo, a mão) do teste de `olha`"""
+    p = _p(E, pid); return max(('Percepção', 'Sabedoria'), key=lambda y: p['atributos'].get(y, 0)), (p.get('maestria') or {}).get('coleta', 0)
+def _olha_pct(E, pid):
+    a, mao = _olha_conta(E, pid); return f'; entender: {_pct(E, pid, a, TT.OLHA, mao)}%'
 def _tipo(E, pid): import estado; return 'cacar' if _saida(E, pid) else 'masmorra' if estado.descida(E, pid) else 'viagem' if estado.viagem(E, pid) else 'esperar'
 def _despertar(E):
     x = _oc(E).get('despertar') or 0; return x if isinstance(x, (int, float)) else x.get('n', 0) if isinstance(x, dict) else 0
@@ -716,14 +749,81 @@ def nao_tira(E, l, nome):
     """(materiais_mundo.pode_tirar) a coisa que só sai de dentro do lugar com regra, ou a do ano que já saiu: a recusa, ou None"""
     if not vale(E): return None
     if (l, nome) in segredo('RECANTO_DE'): return 'não se acha andando ali por cima: só lá de dentro'
+    if l == lid(E, 'cratera') and lugar(E, 'cratera').get('lei'): return 'no buraco tira-se pela lei dele: `terras.py faz cratera tirar MATÉRIA`'      # um caminho só: o teto do que sai dali conta tudo
     return ano_diz(x) if nome in TT.CAT_DA and (x := ano_cheio(E, nome)) is not None else None
 def tirou_ef(E, nome): return ano_ef(E, nome) if vale(E) and nome in TT.CAT_DA else []
+NAO_SABE = 'Está ali, e ele não sabe tirar: ninguém lhe ensinou ainda o que aquilo é.'
+def _ano_nao(E, pid, nome, k=None):
+    """o porquê de o ano não deixar sair mais desta matéria, ou None. No Buraco com a lei fechada dele saem até duas Lendárias ao todo, e elas ocupam a vaga do ano"""
+    if k == 'cratera' and _tudo_dele(E, pid) and _cat(nome) == TT.LENDARIA['cat']:
+        n = lugar(E, k).get('lend', 0)
+        if n >= TT.CRATERA['lendarias']: return 'O buraco já deu as duas que um só leva dali.'
+        if n: return None
+    x = ano_cheio(E, nome); return None if x is None else ano_diz(x)
+def _lei_nao(E, pid):
+    """o porquê de a lei do buraco não o deixar tirar, ou None"""
+    r = lugar(E, 'cratera'); lei = r.get('lei')
+    if not lei: return None
+    if lei[0] == 'fechada': return None if lei[1] == pid else 'A lei é fechada: quem tira, briga. `terras.py faz cratera dividir` quebra a lei, e tudo o que ela segurava.'
+    if pid not in (r.get('levou') or []): return None
+    return 'Uma por grupo, diz a lei, e a dele já saiu.' if lei[1] != pid else 'Uma por grupo: foi ele que o disse, em voz alta, e a dele já saiu.'
+def _sabe_cat(E, pid, m):
+    """sabe de que categoria é? Sem a área 1, sim; com ela, só quem já a riscou, e o número exato a diria aos outros"""
+    M = _mod('materiais_mundo'); return not M or m not in M.TM.MATERIAL or not _bem(E, m) or M._sabe_cat(E, pid, m)
+def _tira_conta(E, pid, m, cat=None):
+    """(o atributo, o número, a mão) do bloco de `tirar` esta matéria"""
+    return 'Percepção' if m in TT.TIRA['planta'] else 'Força', TT.TIRA['contra'][min(7, cat or _cat(m))], (_p(E, pid).get('maestria') or {}).get('coleta', 0)
+def _pct(E, pid, atr, contra, mais=0):
+    """a chance, em %, do teste que o teste.rola vai fazer: os mesmos dados, o mesmo bônus, a mesma pena"""
+    import tabelas as T, corpo, estado
+    p = _p(E, pid); v = p['atributos'][atr]; return round(100 * T.chance_teste(contra - T.bonus(v) - corpo.pena(p, estado.agora(E)) - mais, v))
+def chances(E, pid):
+    """a chance de cada dado que um ato dele pode pedir onde está, dita antes de ele rolar; '' se nenhum (os golpes do lugar não são ato dele)"""
+    import estado
+    t = _t(E, pid)
+    if not t: return ''
+    k = t['k']; L = []
+    if k == 'areia' and not t.get('largou'):
+        C = _cena(E, pid, t); c = C.chefe()['id']; x = lambda f: f"{_pct(E, c, 'Agilidade', _areia_contra(C, f))}%"
+        if t.get('faixa'): L.append(f"Voltar agora, com esta carga (`faz areia volta`): {x(t['faixa'])}.")
+        else: L.append('Voltar a tempo, com esta carga: ' + ', '.join(f"{dict(perto='de perto', meio='do meio', longe='de longe', quarta='da quarta')[f]} {x(f)}" for f in TT.AREIA['faixas'] if f != 'quarta' or C.lua == 'cheia') + '.')
+    if k == 'posto' and not t.get('aberta'):
+        C = _cena(E, pid, t); Q = [(a, *_posto_teste(C, a)) for a in ('senha', 'verdade', 'enganar', 'pedir') if a != 'verdade' or not C.c.get('calado')]
+        L.append('Chance: ' + ' · '.join(f"{a} {_pct(E, q['id'], atr, n)}%" for a, q, atr, n in Q) + '.')
+    def diz(rotulo, q, atr, contra): L.append(f"{rotulo}: {_pct(E, q['id'] if isinstance(q, dict) else q, atr, max(5, contra))}%.")
+    fora = lambda como: [q for q in C.g if C.t['fora'].get(q['id'], [''])[0] == como]
+    if k in ('fundo', 'terceiro', 'lingua', 'colo', 'boca', 'cratera'):
+        C = _cena(E, pid, t); c = C.chefe()
+    if k == 'fundo' and not t.get('fim'):
+        alto = [q for q in C.g if q is not c]
+        if not fora('fundo'): diz('Ouvir o próximo toque (`faz fundo descer`)', c, 'Vontade', TT.FUNDO['toques'][min(2, t.get('toque', 0))] - _fundo_tira(C))
+        elif alto: diz('Descer por ele (`faz fundo buscar`)', max(alto, key=lambda x: (x.get('laco', 0), x['atr'].get('Vontade', 0))), 'Vontade', TT.FUNDO['busca'] - _fundo_tira(C) // 2)
+    if k == 'terceiro' and not t.get('caiu'):
+        q = max(C.dentro(), key=lambda x: x['atr'].get('Percepção', 0) + (10 if x.get('povo') == 'anão' else 0)); diz('Ouvir a pedra (`faz terceiro escutar`)', q, 'Percepção', TT.TERCEIRO['anao' if q.get('povo') == 'anão' else 'escuta'] - C.desc)
+    if k == 'lingua' and fora('preso') and not C.dentro(): diz('Subir a fenda sozinho (`faz lingua descer`)', fora('preso')[0], 'Força', TT.CONTRA - C.desc)
+    if k == 'colo':
+        if fora('enterrado') and not C.dentro(): diz('Cavar de dentro (`faz colo cavar`)', fora('enterrado')[0], 'Força', TT.COLO['cava'] - C.desc)
+        if _noite(E) and t.get('flor') != _dia(E):
+            n = estado.sorte_fixa(E, f'terras|rivais|{_dia(E)}').randint(*TT.COLO['rivais'])
+            diz('Na flor, `gestos vez`', pid, 'Empatia', TT.COLO['gestos'] - C.desc); diz('`gestos metade`', pid, 'Empatia', TT.COLO['gestos'] - C.desc - 4); diz('`gritar`', pid, 'Vontade', TT.COLO['gestos'] + 2 * n)
+    if k == 'boca' and t.get('pat', 0) >= 3 and not fora('poco'): diz('No último patamar, lembrar quem está na corda', _na_corda(C) or c, 'Vontade', TT.BOCA[3]['contra'] - C.desc - (TT.DESCONTO if C.tem('b') else 0))
+    if k == 'cratera' and C.c.get('lei') == 'fechada': diz('Fazer cada grupo que chega dar meia-volta', c, 'Vontade', TT.CRATERA['medo'] - C.desc)
+    if k == 'calada' and (_p(E, pid).get('carga') or {}).get('remédio', 0) >= 1 and any(f.get('grave') for x in _companhia(E, pid) for f in _p(E, x).get('feridas') or []): diz('Costurar (`faz calada costurar`)', pid, 'Inteligência', TT.CALADA['costura'])
+    if k == 'campo' and not lugar(E, k).get('contado') and (E['relogio']['bloco'] in ESC or t.get('perg')): diz('Mentir o empate (`faz campo quem_venceu empate`)', pid, 'Carisma', TT.CAMPO['mente'] - TT.DESCONTO * ('a' in (t.get('preparo') or '')))
+    if k in TIRAM and k != 'colo':
+        V = (E['lugares'].get(t['lid']) or {}).get('veios') or {}; M = [m for m in V if V[m] >= 1 and m in T_[k]['da'] and _bem(E, m)]; nao = {m: (k == 'cratera' and _lei_nao(E, pid)) or _ano_nao(E, pid, m, k) for m in M}
+        P = sorted({_pct(E, pid, a, n, m_) for m in M if not nao[m] for a, n, m_ in ([_tira_conta(E, pid, m)] if _sabe_cat(E, pid, m) else [_tira_conta(E, pid, m, c) for c in (1, 2, 3, 4, 5)])})
+        if P: L.append(f"Tirar daqui (`faz {k} tirar MATÉRIA`): {P[0]}%{f' a {P[-1]}%' if len(P) > 1 else ''} por bloco.")
+        elif M: L.append(f'Tirar daqui, agora não. {nao[M[0]]}')
+    return ' '.join(L)
+
+
 def _tira_ef(E, pid, l, nome, n=1, veio=True):
     """(os efeitos de tirar `n` da matéria de nome deste lugar, a frase). Sem veio ou sem quem saiba tirar, nada sai"""
     import estado
     b = _bem(E, nome); V = (E['lugares'].get(l) or {}).get('veios') or {}
     if veio and ':' not in nome and V.get(nome, 0) < n: return [], 'Não há mais.'
-    if not b: return [], 'Está ali, e ele não sabe tirar: ninguém lhe ensinou ainda o que aquilo é.'
+    if not b: return [], NAO_SABE
     return ([['lugar', l, 'veios.' + nome, 'soma', -n]] if veio and ':' not in nome else []) + [['pessoa', pid, 'carga.' + b, 'soma', n]] + _marca_ef(E, pid, nome, n) + ano_ef(E, nome), f"Fica com {n} de {estado.nome_bem(b, _p(E, pid))}."
 
 
@@ -775,6 +875,7 @@ def _grava(E, pid, C, texto):
     if mort:
         n = _e(_nm(E, m[1]) for m in mort); e = noticias.nova(E, l, f"{n} não {'voltaram' if len(mort) > 1 else 'voltou'} {estado.de_nome(T_[k]['nome'])}", 2, ('morte', 'terras'), quem=pid) if l in E['lugares'] else []; _ap(E, 'variedade', e, 'a notícia de quem não voltou', l)
     for o in depois: L += _depois(E, pid, C, o) or []
+    if (k == 'areia' and (_t(E, pid) or {}).get('faixa') or not C.c.get('saindo') and (k in ('fundo', 'cratera', 'boca') and C.t['blocos'] or k in ('lingua', 'colo') and C.t['fora'] or k == 'campo' and C.t.get('perg'))) and (x := chances(E, pid)): L.append(x)
     return L
 
 
@@ -837,7 +938,7 @@ def sai(E, pid, l):
     if presos and not C.t.get('deixa'):
         C.t['deixa'] = 1; L += _grava(E, pid, C, f'{_nm(E, pid)} para na saída'); como = 'Ele' if presos[0] is eu_ else _e(q['nome'] for q in presos)
         saida_ = dict(lingua='descer', colo='cavar', fundo='buscar', boca='buscar', vela='arrastar').get(k)
-        return dict(L=L + [f"{como} não sai daqui assim." + (f" `terras.py faz {k} {saida_}`" if saida_ else '') + ('' if presos[0] is eu_ else f"; ou `volta` outra vez, e {'fica' if len(presos) == 1 else 'ficam'}: há {PRAZO.get(C.t['fora'][presos[0]['id']][0], 2)} dias para voltar por {'ele' if len(presos) == 1 else 'eles'}.")], fica=True)
+        return dict(L=L + [f"{como} não sai daqui assim." + (f" `terras.py faz {k} {saida_}`" if saida_ else '') + ('' if presos[0] is eu_ else f"; ou `volta` outra vez, e {'fica' if len(presos) == 1 else 'ficam'}: " + (f"há {d} dias para voltar por {'ele' if len(presos) == 1 else 'eles'}." if (d := PRAZO.get(C.t['fora'][presos[0]['id']][0], 2)) else f"quem {'o' if len(presos) == 1 else 'os'} deixa ali agora {'o deixa morto' if len(presos) == 1 else 'os deixa mortos'}."))], fica=True)
     if eu_ in presos: L += _grava(E, pid, C, 'não sai'); return dict(L=L + ['Ele não sai daqui assim.'], fica=True)
     if k == 'mata': mais = max(0, min(TT.MATA['volta'], C.t.get('div', 0) - C.t.get('paga', 0) - 2 * len(C.t.get('preparo') or '')))
     if C.t.get('monte'): L.append('Cada um pega o seu do monte.')
@@ -884,7 +985,7 @@ def _terra(E, pid, ermo, quer, alvo, rec, letras):
     if not vale(E): return None
     m = str(alvo or '').partition(':')[0]
     if (x := nao_parte(E, pid)): return dict(recusa=x)
-    if quer == 'coleta' and m in TT.CAT_DA and not (regra(E, ermo) == 'cratera' and _tudo_dele(E, pid)) and (x := ano_cheio(E, m)) is not None: return dict(recusa=ano_diz(x))
+    if quer == 'coleta' and m in TT.CAT_DA and (x := _ano_nao(E, pid, m, regra(E, ermo))): return dict(recusa=x)
     if rec:
         k = achado(E, pid, rec)
         if k and fim_diz(E, k) and ermo in (lid(E, k), _outra(E, lid(E, k)) if k == 'passo' else None): return dict(recusa=f'{_cap(T_[k]["nome"])}: {fim_diz(E, k)[0].lower() + fim_diz(E, k)[1:]} Vai-se ali como a qualquer ermo.')
@@ -1109,7 +1210,7 @@ def _fim_luta(E, pid, que, S):
     if que == 'guarda':
         c = segredo('CUSTODIO'); q = E['gente'].get(c['pid']) or {}
         if venceu:
-            ef += _posto_vazio(E, 'morte' if q.get('estado') != 'vivo' else 'força'); t['aberta'] = 'luta'
+            ef += _posto_vazio(E, 'morte' if q.get('estado') != 'vivo' else 'força'); t['aberta'] = 'luta'; L.append(_passagem(E))
             if q.get('estado') != 'vivo':
                 L.append(f"{c['nome']} não chega a largar a lança."); v = c['povoado']; ef += noticias.nova(E, v, f"mataram o velho do posto, no Bosque do Urso: foi {_nm(E, pid)}", 3, ('crime', 'morte'), quem=pid)
                 ef += [y for k, x in E['gente'].items() if x['estado'] == 'vivo' and x['lugar'] == v for y in gente.lembra(E, k, pid, 'matou o velho do posto, a quem a gente levava sopa', -4)] + [['pessoa', pid, 'fama', 'soma', -min(20, _p(E, pid).get('fama') or 0)]] * bool(_p(E, pid).get('fama'))
@@ -1153,7 +1254,7 @@ SEM_ESPERA = ('mar', 'encruzilhada', 'fundo')
 DE_FORA = (('fundo', 'ir'), ('lingua', 'entrega'), ('mata', 'dormir'), ('mata', 'deixar'), ('caldeiras', 'sair'), ('caldeiras', 'forja'), ('casal', 'contar'), ('casal', 'cobrar'), ('boca', 'devolver'), ('boca', 'vender'), ('boca', 'buscar'))      # o que se diz ou faz sem estar lá dentro
 def _atos(k, t=None):
     """o que cabe num lugar, como se escreve; com a ida `t` aberta, menos o que ela ainda não deixa (o lado, antes de alguém o perguntar)"""
-    return [v[1] for a, v in ATOS[k].items() if not (t is not None and (k, a) == ('campo', 'lado') and not t.get('perg')) and (k, a) not in (('fundo', 'ir'), ('lingua', 'entrega'), ('caldeiras', 'sair'), ('casal', 'contar'), ('casal', 'cobrar'), ('boca', 'devolver'), ('boca', 'vender'), ('mata', 'dormir'))] + (['tirar MATÉRIA'] if k in TIRAM else []) + (['espera'] if k not in SEM_ESPERA and k != 'passo' else [])
+    return [v[1] for a, v in ATOS[k].items() if not (t is not None and (k, a) == ('campo', 'lado') and not t.get('perg')) and not (k == 'posto' and (t or {}).get('aberta')) and (k, a) not in (('fundo', 'ir'), ('lingua', 'entrega'), ('caldeiras', 'sair'), ('casal', 'contar'), ('casal', 'cobrar'), ('boca', 'devolver'), ('boca', 'vender'), ('mata', 'dormir'))] + (['tirar MATÉRIA'] if k in TIRAM else []) + (['espera'] if k not in SEM_ESPERA and k != 'passo' else [])
 
 
 FEITO = {}
@@ -1206,17 +1307,16 @@ def tirar(E, pid, t, x):
     if not m: q = list(dict.fromkeys(nome_mat(E, pid, y) for y in _a_mao(E, pid, t) if V.get(y, 0) >= 1)); _nao(f'Diga o que tira: `terras.py faz {k} tirar MATÉRIA`.' + (f' À vista: {_e(q)}.' if q else ''))
     nm = nome_mat(E, pid, m)
     if V.get(m, 0) < 1: return ['Não há disso ali, ou não há mais.']
-    if k == 'cratera' and (lei := lugar(E, k).get('lei')):
-        if lei[0] == 'fechada' and lei[1] != pid: _nao('A lei é fechada: quem tira, briga. `terras.py faz cratera dividir` quebra a lei, e tudo o que ela segurava.')
-        if lei[0] != 'fechada' and pid in (lugar(E, k).get('levou') or []): _nao('Uma por grupo, diz a lei, e a dele já saiu.' if lei[1] != pid else 'Uma por grupo: foi ele que o disse, em voz alta, e a dele já saiu.')
-    if not (k == 'cratera' and _tudo_dele(E, pid)) and (x := ano_cheio(E, m)) is not None: _nao(ano_diz(x))
+    if k == 'cratera' and (x := _lei_nao(E, pid)): _nao(x)
+    if (x := _ano_nao(E, pid, m, k)): _nao(x)
+    if not _bem(E, m): _nao(NAO_SABE)
     if k == 'vela' and not any('jarro' in str(i.get('nome', '')).lower() for i in _itens(E, [pid])) and not any(b.startswith('barro') and n >= 1 for b, n in (_p(E, pid).get('carga') or {}).items()): return ['Escorre entre os dedos: só fica em jarro de barro.']
     L = _bloco_la(E, pid, 1, f"{_nm(E, pid)} tira matéria {T_[k]['em']}", fazendo='trabalho', esforco='pesado')
     if not _vivo_la(E, pid): return L
-    p = _p(E, pid); mao = (p.get('maestria') or {}).get('coleta', 0); c = _cat(m); r = teste.rola(E, f'tirar {nm}', 'Percepção' if m in TT.TIRA['planta'] else 'Força', TT.TIRA['contra'][min(7, c)], mais=mao, quem=pid); L.append(teste.diz(E, r))
+    p = _p(E, pid); atr, contra, mao = _tira_conta(E, pid, m); r = teste.rola(E, f'tirar {nm}', atr, contra, mais=mao, quem=pid, oculto=not _sabe_cat(E, pid, m)); L.append(teste.diz(E, r))
     if r['passou']:
-        ef, d = _tira_ef(E, pid, t['lid'], m); L.append(d)
-        if ef: _ap(E, _tipo(E, pid), ef + (_reg_ef(E, k, levou=(lugar(E, k).get('levou') or []) + [pid]) if k == 'cratera' else []), f"{p['nome']} tira {nm}", t['lid'], [pid]); L += [y for y in disputa(E, t['lid'], m) or [] if isinstance(y, str)]
+        ef, d = _tira_ef(E, pid, t['lid'], m); L.append(d); r_ = lugar(E, k); lend = {'lend': r_.get('lend', 0) + 1} if k == 'cratera' and _tudo_dele(E, pid) and _cat(m) == TT.LENDARIA['cat'] else {}
+        if ef: _ap(E, _tipo(E, pid), ef + (_reg_ef(E, k, levou=(r_.get('levou') or []) + [pid], **lend) if k == 'cratera' else []), f"{p['nome']} tira {nm}", t['lid'], [pid]); L += [y for y in disputa(E, t['lid'], m) or [] if isinstance(y, str)]
     else: L.append('Sai lasca, e mais nada.')
     if estado.descida(E, pid): return L
     C = _cena(E, pid, _t(E, pid), picareta=any(i.get('forma') == 'picareta' for i in _itens(E, [pid]))); passo(C, 'arranca' if k == 'mata' else 'bloco'); return L + _grava(E, pid, C, f"tirou matéria {T_[k]['em']}")
@@ -1228,7 +1328,9 @@ def faz(E, pid, pos, op):
     k = achado(E, pid, pos[0] if pos else None)
     if not k: _nao(f'"{pos[0] if pos else ""}"? Ele não conhece nenhum lugar com esse nome (`terras.py` mostra os que conhece).')
     a = (pos[1] if len(pos) > 1 else '').lower().replace('-', '_'); a = dict(voltar='volta', esperar='espera', quem_ganhou='quem_venceu').get(a, a); a = 'esperar' if (k, a) == ('passo', 'espera') else a; r = list(pos[2:])
-    if not a: return f"{_cap(T_[k]['nome'])}: `terras.py faz {k} {' | '.join(_atos(k, _t(E, pid) or {}))}`" + (' | buscar PID' if any(v['k'] == k for v in ficou(E).values()) else '')
+    if not a:
+        t = _viva(E, pid) or {}; x = '' if t.get('k') != k else _passagem(E, t['aberta'] == 'pedir') if k == 'posto' and t.get('aberta') else chances(E, pid)
+        return f"{_cap(T_[k]['nome'])}: `terras.py faz {k} {' | '.join(_atos(k, _t(E, pid) or {}))}`" + (' | buscar PID' if any(v['k'] == k for v in ficou(E).values()) else '') + (f'\n{x}' if x else '')
     if a == 'buscar' and r and r[0] in ficou(E): return buscar(E, pid, k, r[0])
     A = ATOS[k].get(a) or ((1, a) if a == 'espera' and k not in SEM_ESPERA else (0, 'tirar MATÉRIA') if a == 'tirar' and k in TIRAM else None)
     if not A: _nao(f'"{a}" não se faz {T_[k]["em"]}: {" | ".join(_atos(k, _t(E, pid) or {}))}.')
@@ -1447,7 +1549,7 @@ def _atalho(E, pid, t, a, r, op):
     if pid in (x.get('atalho') or []): _nao('Uma vez só, e já foi.')
     if -_liq(t) < TT.MATA['credito']: _nao('A trilha dá sempre no mesmo tronco. A mata não lhe deve nada.')
     con = viagem.conhecidos(E, pid); W = [y for y, l in sorted(E['lugares'].items()) if l.get('habitat') == 'floresta' and l.get('tipo') == 'ermo' and y != t['lid'] and not (isinstance(l.get('regra'), dict) and not grau(E, pid, l['regra'].get('k'))) and any(v in con and E['lugares'][v].get('pop') for v in l.get('vizinhos') or [] if v in E['lugares'])]
-    y = next((y for y in W if r and _raso(r[0]) in (y, _raso(E['lugares'][y]['nome']), _raso(E['lugares'][y]['nome'].split(' ', 1)[-1]))), None) or _nao('Ela o deixa sair por outra floresta que ele conheça: ' + (', '.join(W) or 'não conhece nenhuma') + '.')
+    y = next((y for y in W if r and _raso(r[0]) in (y, _raso(E['lugares'][y]['nome']), _raso(E['lugares'][y]['nome'].split(' ', 1)[-1]))), None) or _nao('Ela o deixa sair por outra floresta que ele conheça: ' + (', '.join(E['lugares'][y]['nome'] for y in W) or 'não conhece nenhuma') + '.')
     casa = next(v for v in E['lugares'][y]['vizinhos'] if v in con and (E['lugares'].get(v) or {}).get('pop')); com = list(s.get('com') or []); g = [pid] + com
     _ap(E, 'viagem', [['pessoa', q, 'lugar', 'poe', casa] for q in g] + [['pessoa', pid, 'marca.caca', 'poe', dict(s, ermo=y, casa=casa, recanto=None)]] + [['pessoa', q, 'marca.caca', 'poe', dict(de=pid, ermo=y)] for q in com] + [['pessoa', pid, 'marca.terra', 'poe', None]] + _reg_ef(E, 'mata', atalho=(x.get('atalho') or []) + [pid]), f'{_nm(E, pid)} sai por outra mata', y, g)
     return [f"Anda cem passos para o lado de sempre, e as árvores são outras: {E['lugares'][y]['nome']}. `caca.py volta` chega {estado.em(E, casa)}."]
@@ -1524,7 +1626,7 @@ def _mare(E):
 def _espera_mare(E, pid, t, a, r, op):
     L = _bloco_la(E, pid, 1, 'espera a maré')
     if not _vivo_la(E, pid): return L
-    C = _cena(E, pid, _t(E, pid)); passo(C); return L + _grava(E, pid, C, 'espera a maré') + [_mare(E)]
+    C = _cena(E, pid, _t(E, pid)); passo(C); return L + _grava(E, pid, C, 'espera a maré') + [y for y in (_mare(E), chances(E, pid)) if y]
 @_faz('areia', 'ir')
 def _vai_areia(E, pid, t, a, r, op):
     N = TT.AREIA; f = (r or [''])[0]; cheia = _lua(E) == 'cheia'
@@ -1581,17 +1683,35 @@ def _posto_vazio(E, como):
 def _rende(E, pid, t, a, r, op):
     q = r[0] if r else None
     if lugar(E, 'posto').get('vazio'): _nao('Não há ninguém para render.')
+    if t.get('aberta') or lugar(E, 'posto').get('aberta'): _nao('A porta já está aberta. ' + _passagem(E))
     if q not in _companhia(E, pid) or q == pid: _nao('Diga quem dos seus fica no lugar dele.')
     s = _saida(E, pid); ef = [['pessoa', q, 'marca.caca', 'poe', None]] + _fica_ef(E, q, 'posto', t['lid'], 'guarda', TT.POSTO['dias']) + [oc_ef('rendido', _dia(E)), ['pessoa', pid, 'marca.terra', 'poe', dict(t, aberta='render')]] + ([['pessoa', pid, 'marca.caca', 'poe', dict(s, com=[c for c in s.get('com') or [] if c != q])]] if s else [])
-    _ap(E, 'cacar', ef + _reg_ef(E, 'posto', aberta='render'), f'{_nm(E, q)} rende o guarda', t['lid'], [pid, q]); return [f'{_nm(E, q)} pega a lança. O velho olha a mão vazia, deita-se ali mesmo no chão, e dorme. A porta está aberta. `terras.py faz posto buscar {q}`, antes de {TT.POSTO["dias"]} dias.']
+    _ap(E, 'cacar', ef + _reg_ef(E, 'posto', aberta='render'), f'{_nm(E, q)} rende o guarda', t['lid'], [pid, q]); return [f'{_nm(E, q)} pega a lança. O velho olha a mão vazia, deita-se ali mesmo no chão, e dorme. A porta está aberta. `terras.py faz posto buscar {q}`, antes de {TT.POSTO["dias"]} dias.', _passagem(E)]
 @_faz('posto', 'senha', 'verdade', 'enganar', 'pedir')
 def _fala_posto(E, pid, t, a, r, op):
-    if t.get('aberta') or lugar(E, 'posto').get('aberta'): _nao('A porta já está aberta.')
+    if t.get('aberta') or lugar(E, 'posto').get('aberta'): _nao('A porta já está aberta. ' + _passagem(E))
     L = _bloco_la(E, pid, ATOS['posto'][a][0], 'lê os papéis da casa') if ATOS['posto'][a][0] else []
     if not _vivo_la(E, pid): return L
     C = _cena(E, pid, _t(E, pid)); passo(C, a); como = C.t.get('aberta'); L += _grava(E, pid, C, f'{a}, no Posto do Último Guarda')
-    if como: _ap(E, 'cacar', _reg_ef(E, 'posto', aberta=como), 'o guarda abre', t['lid'], [pid]); L += _abriu(E, pid, como)
+    if como:
+        if como != 'pedir': _ap(E, 'cacar', _reg_ef(E, 'posto', aberta=como), 'o guarda abre', t['lid'], [pid])      # quem pediu passa só nesta ida
+        L += _abriu(E, pid, como) + [_passagem(E, como == 'pedir')]
     return L
+def _porta_dele(E):
+    """(a masmorra, a boca) para onde a porta do posto dá, ou None se o mundo não a tem"""
+    mid, k = (segredo('ONDE').get('posto') or {}).get('boca') or (None, None); return (mid, k) if k in ((E['lugares'].get(mid) or {}).get('bocas') or {}) else None
+def _passagem(E, so=False):
+    x = _porta_dele(E); k = _mod('estado').eu(E); s = _saida(E, k) if k else None; com = (s or {}).get('com') or []      # quem veio na saída vai, se ele o disser
+    return f"Por ali se passa: `masmorra.py descer {x[0]} boca={x[1]}{' com=' + ','.join(com) if com else ''}`" + (', só nesta ida: depois de `caca.py volta`, a porta torna a fechar.' if so else '.') if x else ''
+def pelo_posto(E, pid, mid, boca):
+    """ele está no posto, na saída, com a porta aberta, e é por ela que quer descer: desce dali mesmo"""
+    t = _t(E, pid); s = _saida(E, pid)
+    return bool(t and t['k'] == 'posto' and s and s['ermo'] == t['lid'] and s.get('fase') in (None, 'procura') and (t.get('aberta') or lugar(E, 'posto').get('aberta')) and (mid, boca) == _porta_dele(E))
+def deixa_o_posto(E, pid):
+    """fecha a ida e a saída sem o caminho de volta: passou pela porta"""
+    import caca
+    s = _saida(E, pid); sai(E, pid, s['ermo']); s = _saida(E, pid) or s
+    _ap(E, 'cacar', [['pessoa', pid, 'marca.caca', 'poe', None]] + caca._soltam(E, s), f'{_nm(E, pid)} passa pela porta do posto', s['ermo'], [pid])
 def _abriu(E, pid, como):
     """o que a palavra faz dele: com a verdade (ou a senha) acabou o posto, e ele vai a pé ver quem deixou; enganado, fica"""
     import gente
@@ -1611,7 +1731,7 @@ def _lei(E, pid, t, a, r, op):
     if n < TT.CRATERA['tres'] or q == 'quinhão' and n < 4: _nao('Lei é de quem tem gente para a dizer: três, e quatro para o quinhão.')
     _ap(E, 'cacar', _reg_ef(E, 'cratera', lei=[q, pid], chegou=None), f'{_nm(E, pid)} dita a lei do buraco: {q}', t['lid'], [pid])
     return [f'Ele diz a lei em voz alta, e ninguém tem mais gente para dizer outra: {q}.', dict(aberta='Uma por grupo, a dele também. Quem chega tira a sua e senta-se longe: há menos mão no cabo.', fechada=f'É tudo dele, enquanto lá estiver. Cada grupo que chega vai olhá-lo na cara: recua, ou briga. Se ele não estiver, em {TT.CRATERA["espera"]} dias servem-se.')
-            .get(q, 'Uma dele, uma de cada grupo que chega, e cada um fica a dever-lhe a parte que levou em paz.')]
+            .get(q, 'Uma dele, uma de cada grupo que chega, e cada um fica a dever-lhe a parte que levou em paz.')] + [y for y in [chances(E, pid)] if y]
 @_faz('cratera', 'dividir')
 def _divide(E, pid, t, a, r, op): C = _cena(E, pid, t); passo(C, 'dividir'); L = ['Conta as unidades em voz alta. Faz-se silêncio, e depois todos falam ao mesmo tempo. Não há mais lei.'] + _grava(E, pid, C, 'a conta em voz alta'); _ap(E, 'cacar', _reg_ef(E, 'cratera', lei=None), 'a lei do buraco se quebra', t['lid'], [pid]); return L
 @_faz('cratera', 'palavra')
@@ -1986,9 +2106,9 @@ def olha(E, pid, pos, op):
     t = _viva(E, pid); g = grau(E, pid, k); x = lugar(E, k)
     if not t or t['k'] != k or t.get('blocos') or k in ('mar', 'encruzilhada'): return pagina(E, pid, k)
     if g in ('regra', 'senhor') and not (k == 'mata' and not x.get('forno') or k == 'lenta' and not x.get('fundo')): return pagina(E, pid, k)
-    p = _p(E, pid); a = max(('Percepção', 'Sabedoria'), key=lambda y: p['atributos'].get(y, 0)); L = []; _passa(E, pid, 1, f"{p['nome']} fica na boca, olhando")
+    p = _p(E, pid); a, mao = _olha_conta(E, pid); L = []; _passa(E, pid, 1, f"{p['nome']} fica na boca, olhando")
     if not _vivo_la(E, pid): return '\n'.join(L)
-    r = teste.rola(E, f"entender {T_[k]['nome']}", a, TT.OLHA, mais=(p.get('maestria') or {}).get('coleta', 0), quem=pid); L.append(teste.diz(E, r))
+    r = teste.rola(E, f"entender {T_[k]['nome']}", a, TT.OLHA, mais=mao, quem=pid); L.append(teste.diz(E, r))
     if not r['passou']: return '\n'.join(L + ['Vê o que já via. Outro bloco pode mostrar mais.'])
     ef = pagina_ef(E, pid, k, 'regra')
     if k == 'mata' and g in ('regra', 'senhor'): ef += _reg_ef(E, k, forno='quente'); L.append('Debaixo de uma raiz grossa o chão está quente, e há tijolo: um forno, coberto há muito, e ainda aceso. `terras.py faz mata apagar`: 3 blocos de água e terra.')
@@ -2037,7 +2157,10 @@ def _mar(E, pid, destino, i, n, puxa, diz):
     if v[1] >= (1 if n <= TT.MAR_CURTA else 2) or s.random() >= (TT.MAR_VENTO if ceu.nome(E, _p(E, pid)['lugar']) == 'vento' else TT.MAR_CHANCE): return None
     r = lugar(E, 'mar'); foi = r.get('foi') or []; k = s.choice([k for k in TT.MAR if k not in foi[-3:]] or list(TT.MAR)); x = TT.MAR[k]
     t = dict(k='mar', lid=destino, com=[], conta=0, blocos=0, fora={}, que=k, i=i, n=n, puxa=bool(puxa), diz=diz); _ap(E, 'viagem', [['pessoa', pid, 'marca.terra', 'poe', t], ['pessoa', pid, 'marca.mar_n', 'poe', [v[0], v[1] + 1]]] + _reg_ef(E, 'mar', foi=(foi + [k])[-6:], aberto=r.get('aberto') or _dia(E)) + pagina_ef(E, pid, 'mar', 'visto'), f'no mar: {x[0]}', None, [pid])
-    return '\n'.join([f'No mar, {_bl(i)} de {n}. {_cap(x[0])}.'] + [f'  {l}) {a}: {b}' for l, (a, b) in x[1].items()] + ['`terras.py responde ' + '|'.join(x[1]) + '`'])
+    return '\n'.join([f'No mar, {_bl(i)} de {n}. {_cap(x[0])}.'] + [f'  {l}) {a}: {b}' + _mar_pct(E, pid, k, l) for l, (a, b) in x[1].items()] + ['`terras.py responde ' + '|'.join(x[1]) + '`'])
+def _mar_pct(E, pid, q, l):
+    c = {('vaga_mae', 'b'): ('Força', TT.MAR_CONTA['vaga'], 0), ('baixio', 'b'): ('Percepção', TT.MAR_CONTA['piloto'], MAR_PILOTO)}.get((q, l)); return f' (chance: {_pct(E, pid, *c)}%)' if c else ''
+MAR_PILOTO = 4      # o que o piloto soma à vista dele
 MEU = [0]
 @G.em('ato.tranca', ordem=40)
 def _no_barco(E):
@@ -2084,7 +2207,7 @@ def responde_mar(E, pid, l):
     elif q == 'baixio':
         if l == 'a': mais = N['baixio']; L.append('Dão a volta larga.')
         else:
-            r = teste.rola(E, 'confiar na vista do piloto', 'Percepção', N['piloto'], quem=pid, mais=4); L.append(teste.diz(E, r))
+            r = teste.rola(E, 'confiar na vista do piloto', 'Percepção', N['piloto'], quem=pid, mais=MAR_PILOTO); L.append(teste.diz(E, r))
             if r['passou']: L.append('Passa com a areia a um palmo.')
             else: mais = 1; ef += pv(N['casco_pv']) + _alivia(E, pid, math.ceil(peso / 2), pesado); L.append('O casco abre num sopro. Tapam com o que há, e metade da carga fica na areia.')
     elif q == 'homem_na_agua':

@@ -18,6 +18,7 @@ As metas, escritas ANTES de rodar:
      Mata, nas respostas do mar e na Vela, onde um comando gasta um bloco; e nenhum ponto tem função do `__main__`, nem a mesma função duas vezes.
   A13 NINGUÉM PASSA POR CIMA: nenhum comando de muitos blocos dá mais de um golpe; o sono nas Caldeiras conta, e para no aviso; o patamar vazio do Eco não oferece o que já foi; o lugar que acabou o diz, na página e na chegada; sem voz e sem letra, por toda porta.
 
+  A15 O ACABAMENTO: o que ele não sabe tirar recusa antes do bloco; a chance se diz antes do dado, pela conta que rola; o `pedir` do Posto vale só naquela ida e a porta aberta diz por onde se passa; a tela não promete chance que o jogo recusa; quem o lugar pede vai até ele pelo contrato de verdade, sem preço para onde não vai e com o limite dito antes da prata; e as frases.
 Nada é gravado no save: mundo gerado, em memória, com a pasta trocada por uma temporária.
 Uso: python3 provas_terras.py [A1 A5 ...]"""
 import concurrent.futures, contextlib, glob, hashlib, io, json, os, pickle, random, re, secrets, shutil, subprocess, sys, tempfile, time
@@ -28,10 +29,10 @@ _R = random.Random(713); secrets.randbelow = lambda n: _R.randrange(n); secrets.
 
 import estado, ato, gera, cria, peso, caca, contrato, masmorra, viagem, regiao, luta, ganchos as G, etapa_variedade as V, tabelas as T, tabelas_mundo as M, tabelas_segredo as TS, classe, reinos as R, reinos_leis as RL
 import terras as Z, tabelas_terras as TT, tabelas_terras_veios as TV
-G.carrega(); contrato.confere = lambda *a, **k: None      # quem vai junto, aqui, vai: o contrato tem a prova dele
+G.carrega(); CONFERE = contrato.confere; contrato.confere = lambda *a, **k: None      # quem vai junto, aqui, vai: o contrato tem a prova dele
 __import__('porta').P.MEDE = 40; VIRA = ato._mundo_vira, classe.fim_do_ato
 def mundo_todo(sim): ato._mundo_vira, classe.fim_do_ato = VIRA if sim else (Z.virada, lambda E, pid: None)
-mundo_todo(False)      # o quadro de missões de perto ensaia cada caça 40 vezes, e não 200: a porta tem a prova dela; e a virada: aqui só vira o mundo dos lugares; nem o reconhecer das classes corre a cada ato; o mundo inteiro vira na A8, no sorteio da A14 e nos processos da A12
+mundo_todo(False)      # o quadro de missões de perto ensaia cada caça 40 vezes, e não 200: a porta tem a prova dela; e a virada: aqui só vira o mundo dos lugares; nem o reconhecer das classes corre a cada ato; o mundo inteiro vira na A8, no sorteio da A14 (30 dias dele) e nos processos da A12
 RES = {}; T0 = time.time(); TELAS = []; PRATA = []
 def diz(nome, ok, mais=''): RES[nome] = bool(ok); print(('ok     ' if ok else 'FALHA  ') + nome + (f'   {mais}' if mais != '' else ''), flush=True)
 def q(fn, *a, **k):
@@ -283,6 +284,20 @@ def A4():
             conta.append((n, le, tenta)); ruim += estado.valida(E)[:1]
     finally: Z._bem = bem
     m = sum(x[0] for x in conta) / len(conta); diz('A4 um ano de `tirar` de verdade, em oito sementes: 3 a 9 de Épica para cima na média, e nunca mais de 1 Lendária', 3 <= m <= 9 and max(x[1] for x in conta) <= 1 and not ruim, f'média {m:.1f}; (unidades, Lendárias, tentativas) {conta}; {recusou} recusas do ano cheio' + ('' if Z._mod('materiais') else ' (sem a área 1: o que cai na carga é suposto)'))
+    # o Buraco com a lei fechada dele: até duas Lendárias ao todo, na vaga da Lendária do ano (sem a área 1, o que cai na carga é suposto)
+    bem = Z._bem
+    if Z._mod('materiais') is None: Z._bem = lambda E, m: m if ':' in m else 'metal:1'
+    X = []
+    try:
+        for cheio in (False, True):
+            E = aberto(); eu = estado.eu(E); l = Z.lid(E, 'cratera'); ap(E, ['pessoa', eu, 'atributos.Força', 'poe', 90], ['pessoa', eu, 'maestria.coleta', 'poe', 8], ['lugar', l, 'veios.ferro-de-estrela', 'poe', 4], *([Z.oc_ef('lendaria', E['relogio']['dia'])] if cheio else []))
+            sair(E, 'cratera', '', E['_F']); cmd(E, 'faz', 'cratera', 'lei', 'fechada'); s = ''
+            for i in range(30):
+                if not Z._t(E, eu) or 'já deu as duas' in s or 'por ano' in s: break
+                larga_luta(E); ap(E, ['pessoa', eu, 'pv', 'soma', estado.pv_max(E['gente'][eu]) - E['gente'][eu]['pv']]); poe(E, aviso=0, conta=0, viu=0, recebeu=1); s = cmd(E, 'faz', 'cratera', 'tirar', 'ferro-de-estrela')
+            X.append((4 - E['lugares'][l]['veios']['ferro-de-estrela'], Z.ano_cheio(E, 'âmbar-de-véspera') is not None, s[-90:]))
+    finally: Z._bem = bem
+    diz('A4 o Buraco com a lei fechada dá até duas Lendárias, e elas enchem o ano; com o ano cheio, nenhuma', X[0][:2] == (2, True) and X[1][0] == 0 and 'já deu as duas' in X[0][2] and 'por ano' in X[1][2], X)
     r = random.Random(4); X = [ida('terceiro', r, 'abc')['sino'] for _ in range(3000)]; m = sum(X) / len(X); diz('A4 o Terceiro Sino, em golpes, para quem escuta', 4.5 <= m <= 6, round(m, 2))
     # o teto do ano, por cada porta: a mão, a areia da lua cheia, o barco, a pessoa mandada; e o ano que passa
     E = aberto(); eu = estado.eu(E); d = E['relogio']['dia']; ap(E, *[Z.oc_ef('lendaria', d)], ['lugar', Z.lid(E, 'areia'), 'veios.âmbar-de-véspera', 'poe', 2]); t0 = Z._t(E, eu); relogio(E, 0); sair(E, 'areia', '', []); lua = Z._lua; Z._lua = lambda E: 'cheia'
@@ -636,9 +651,10 @@ def A14():
         E = aberto(); eu = estado.eu(E); b = E['lugares'][m]['bocas'][k]; de = b['de']; ap(E, *TP.boca_ef(E, eu, m, k), ['lugar', b['sala'], 'armadilhas', 'poe', [dict(tipo='pedra', cat=3, onde='chão')]]); vai(E, de if E['lugares'][de]['tipo'] != 'ermo' else E['lugares'][de]['vizinhos'][0]); pv = E['gente'][eu]['pv']
         s = txt(q(masmorra.descer, E, eu, m, boca=k)); d = estado.descida(E, eu)
         if s.startswith('SAIU'): ok.append((m, k, s[:90])); continue
-        z = d and d['fase'] == 'armadilha' and 'PAROU: ' in s and E['gente'][eu]['pv'] == pv; q(masmorra.sair, E, eu); ok.append((m, k, bool(z and not estado.descida(E, eu) and E['gente'][eu]['pv'] == pv and val(E))))
+        z = d and d['fase'] == 'armadilha' and 'PAROU: ' in s and E['gente'][eu]['pv'] == pv; q(masmorra.sair, E, eu); ok.append((m, k, bool(z and '`masmorra.py sair`' in s and '`voltar`' not in s and not estado.descida(E, eu) and E['gente'][eu]['pv'] == pv and val(E))))
     TP._posto_livre, TP._contrapeso = livre; diz('A14 quem chega por outra boca vê o chão armado antes de pisar, e pode sair dali', len(ok) == len(B_) == 11 and all(x[2] is True for x in ok), [x for x in ok if x[2] is not True] or len(ok))
-    mundo_todo(True)
+    mundo_todo(True); dias_ = [30]      # o mundo inteiro vira nos primeiros 30 dias (um sono de um mês); o segundo mês dormido era a metade do tempo desta parte, e ali vira o dos lugares
+    ato._mundo_vira = lambda *a, **k: (dias_.append(dias_.pop() - 1) or VIRA[0](*a, **k)) if dias_[0] > 0 else Z.virada(*a, **k)
     try: _sorteio()
     finally: mundo_todo(False)
 
@@ -680,8 +696,79 @@ def _sorteio(n=160, base=9000):
     diz('A14 comandos sorteados nos lugares todos: nenhuma exceção, nada recusado pelo estado, a prata igual', not ruim and valeu >= 75, f'{valeu} comandos, {len(feitos)} diferentes · {ruim[:3]}'); diz('A14 e nenhum golpe sem o aviso num comando anterior', not mal, mal[:3])
 
 
+def A15():
+    import corpo, re
+    pct = lambda s, x: int((re.search(x + r' (\d+)%', s) or [0, -1])[1])
+    import teste; R_ = []; rola0 = teste.rola; teste.rola = lambda *a, **k: R_.append(rola0(*a, **k)) or R_[-1]
+    def rolou(E): r = R_.pop() if R_ else None; R_.clear(); return r and round(100 * T.chance_teste(r['contra'] - r['bonus'] - r['pena'] - r['mais'], E['gente'][r['quem']]['atributos'][r['atributo']]))
+    # matéria que ninguém sabe tirar: a recusa vem antes do bloco e do dado
+    E = aberto(); eu = estado.eu(E); ap(E, ['lugar', Z.lid(E, 'cratera'), 'veios.ferro-de-estrela', 'poe', 2]); sair(E, 'cratera'); z = h(E); n = len(E['turno']['dados']); s = cmd(E, 'faz', 'cratera', 'tirar', 'ferro-de-estrela')
+    diz('A15 o que ele não sabe tirar recusa antes do bloco e do dado', bool(Z._mod('materiais')) or ('não sabe tirar' in s and h(E) == z and len(E['turno']['dados']) == n), s)
+    # a chance antes do dado, pela conta que rola: tirar, a areia, o posto
+    bem = Z._bem
+    if Z._mod('materiais') is None: Z._bem = lambda E, m: m if ':' in m else 'metal:1'
+    try:
+        E = aberto(); eu = estado.eu(E); ap(E, ['lugar', Z.lid(E, 'calada'), 'veios', 'poe', {'metal:1': 2}]); Z.T_['calada']['da']['metal:1'] = 'veio'; a = sair(E, 'calada'); cmd(E, 'faz', 'calada', 'tirar', 'metal:1'); X = [(pct(a, r'MATÉRIA`\):'), rolou(E))]
+    finally: Z._bem = bem; Z.T_['calada']['da'].pop('metal:1', None)
+    E = aberto(); eu = estado.eu(E); relogio(E, 0); a = sair(E, 'areia', '', []); s = cmd(E, 'faz', 'areia', 'ir', 'longe'); v = volta(E); X.append((pct(s, r'volta`\):'), rolou(E)))
+    aviso = 'custa tudo o que vocês carregam' in s and 'não custa nada' not in s and 'de longe' in a
+    for ato_ in ('verdade', 'enganar', 'senha', 'pedir'):
+        E = aberto(); a = sair(E, 'posto'); cmd(E, 'faz', 'posto', ato_); X.append((pct(a, ato_), rolou(E)))
+    for k_, a_, x in (('terceiro', 'escutar', r'escutar`\):'),):
+        E = aberto(); a = sair(E, k_); cmd(E, 'faz', k_, a_); X.append((pct(a, x), rolou(E)))
+    grau = Z.grau; Z.grau = lambda E, p, k: ''      # a página ainda em branco: é quando `olha` rola
+    E = aberto(); a = sair(E, 'calada'); cmd(E, 'olha', 'calada'); X.append((pct(a, 'entender:'), rolou(E))); Z.grau = grau
+    E = aberto(); vai(E, Z.lid(E, 'fundo')); a = cmd(E, 'faz', 'fundo', 'ir'); s = cmd(E, 'faz', 'fundo', 'descer'); X.append((pct(a, r'descer`\):'), rolou(E)))
+    E = aberto(); eu = estado.eu(E); sair(E, 'cratera', '', E['_F']); a = cmd(E, 'faz', 'cratera', 'lei', 'fechada'); ap(E, *Z._reg_ef(E, 'cratera', chegou=['um bando', E['relogio']['dia']])); cmd(E, 'faz', 'cratera', 'espera'); X.append((pct(a, 'meia-volta:'), rolou(E)))
+    teste.rola = rola0
+    diz('A15 depois de um toque do sino, a chance do seguinte está dita', 'descer`):' in s or 'buscar`):' in s, s[-200:])
+    # a chance não promete o que o jogo recusa: o ano cheio, e a parte já levada pela lei
+    bem = Z._bem
+    if Z._mod('materiais') is None: Z._bem = lambda E, m: m if ':' in m else 'metal:1'
+    try:
+        E = aberto(); eu = estado.eu(E); ap(E, ['lugar', Z.lid(E, 'cratera'), 'veios', 'poe', {'ferro-de-estrela': 3}]); sair(E, 'cratera', '', E['_F']); antes = cmd(E, 'faz', 'cratera'); ap(E, Z.oc_ef('lendaria', E['relogio']['dia'])); cheio = cmd(E, 'faz', 'cratera')
+        ap(E, Z.oc_ef('lendaria', None), *Z._reg_ef(E, 'cratera', lei=['aberta', eu], levou=[eu])); levou = cmd(E, 'faz', 'cratera')
+    finally: Z._bem = bem
+    diz('A15 a chance de tirar não aparece quando o jogo vai recusar', pct(antes, r'MATÉRIA`\):') >= 0 and all(pct(x, r'MATÉRIA`\):') < 0 for x in (cheio, levou)) and 'por ano' in cheio and 'a dele já saiu' in levou, (antes[-90:], cheio[-120:], levou[-120:]))
+    diz('A15 a chance se diz antes de cada dado, e é a que rola (tirar, a areia, o posto, a pedra, olhar, o sino, o buraco)', all(x == y and x >= 0 for x, y in X), X)
+    diz('A15 o aviso da areia diz o que correr custa', aviso, s)
+    # a porta do posto
+    def abre(como):
+        for sem in range(20):
+            E = aberto(); eu = estado.eu(E); E['relogio']['semente'] = sem; ap(E, *[['pessoa', eu, 'atributos.' + x, 'poe', 95] for x in ('Carisma', 'Astúcia')]); sair(E, 'posto'); s = cmd(E, 'faz', 'posto', como)
+            if Z._t(E, eu).get('aberta'): return E, eu, s
+        raise AssertionError(como)
+    como_ = '`masmorra.py descer ruinas_da_garca boca=c`'; mortos = ('senha', 'verdade', 'enganar', 'pedir', 'render')
+    E, eu, s = abre('pedir'); m = cmd(E, 'faz', 'posto'); r = cmd(E, 'faz', 'posto', 'render', E['_F'][0]); volta(E); E2 = E; f = q(masmorra.descer, E2, eu, 'ruinas_da_garca', boca='c'); a = sair(E2, 'posto')
+    w = [como_ in s and 'só nesta ida' in s, not any(x in m for x in mortos), r.startswith('SAIU A porta já está aberta'), str(f).startswith('SAIU'), 'verdade' in a and not Z._t(E2, eu).get('aberta')]
+    E, eu, s = abre('pedir'); d = txt(q(masmorra.descer, E, eu, 'ruinas_da_garca', boca='c')); w += [(estado.descida(E, eu) or {}).get('boca') == 'c', not E['gente'][eu]['marca'].get('caca') and not Z._t(E, eu), not estado.valida(E)]
+    E, eu, s = abre('enganar'); w += [como_ in s and 'só nesta ida' not in s]; volta(E); a = sair(E, 'posto'); w += [como_ in a and not any(x in a.split('Dá para:')[-1] for x in mortos)]; volta(E); d = txt(q(masmorra.descer, E, eu, 'ruinas_da_garca', boca='c')); w += [(estado.descida(E, eu) or {}).get('boca') == 'c']
+    diz('A15 o Posto: o `pedir` vale só naquela ida; aberta, a tela diz por onde se passa, e os atos mortos saem', all(w), (w, d[:200]))
+    # quem o lugar pede aceita ir até ele, e só até ele (o contrato de verdade)
+    E = aberto(); eu = estado.eu(E); aqui = E['gente'][eu]['lugar']; l = Z.lid(E, 'campo'); vai(E, Z._povoados(E, l)[0]); aqui = E['gente'][eu]['lugar']
+    k = next(k for k, p in sorted(E['gente'].items()) if p['estado'] == 'vivo' and k != eu and k not in E['_F'] and (p.get('idade') or 0) >= 18 and contrato.mao(p) < 2 and not p.get('rival') and not estado.fora(E, k))
+    ap(E, ['pessoa', k, 'lugar', 'poe', aqui], ['pessoa', k, 'papel', 'poe', 'escriba'], ['pessoa', eu, 'moedas', 'soma', 500]); E2 = cru(); q(V.entra, E2, frentes=('terras',))
+    longe_ = str(q(CONFERE, E, eu, [k], 4, onde='pinhal_do_ferro')); perto = str(q(CONFERE, E, eu, [k], 4, onde=l))
+    diz('A15 antes da prata: aonde ele não vai, nenhum preço; aonde vai, o preço com o limite', 'a mais lado nenhum' in longe_ and 'de prata' not in longe_ and 'de prata por dia' in perto and 'é só para' in perto, (longe_, perto))
+    s = txt(q(contrato.contrata, E, eu, k, 4)); c = contrato.contrato(E, k) or {}; contrato.confere = CONFERE
+    try:
+        fora = q(CONFERE, E, eu, [k], 4, onde='pinhal_do_ferro'); dentro = q(CONFERE, E, eu, [k], 4, onde=l); v = txt(q(caca.sair, E, eu, l, blocos='1', com=[k], devagar=True, preparo='a', recanto='campo' if Z.recanto('campo') else None))
+    finally: contrato.confere = lambda *a, **k: None
+    ap(E, ['pessoa', k, 'marca.contrato', 'poe', None])
+    diz('A15 quem tem o papel que o lugar pede aceita ir a ele pelo contrato, e só a ele', l in c.get('so', ()) and 'O contrato é só para' in s and dentro is None and 'a mais lado nenhum' in str(fora) and not v.startswith('SAIU') and contrato._nao_serve(E, eu, k) and contrato._nao_serve(E, eu, k, False) and contrato.so_ali(E, eu, k), (s[-160:], fora, dentro, v[:160]))
+    sem = contrato.so_ali(E2, estado.eu(E2), next(iter(E2['gente']))); ap(E, ['pessoa', k, 'papel', 'poe', 'criança'])
+    diz('A15 sem ler a página, e criança, ninguém entra por esta porta', not sem and not contrato.so_ali(E, eu, k), sem)
+    mid = 'mina_da_nevoa'; ap(E, ['pessoa', k, 'papel', 'poe', 'ferreiro'], ['pessoa', eu, 'marca.desceu', 'poe', [mid]])
+    diz('A15 o olho que uma masmorra já vista pede também entra', mid in contrato.so_ali(E, eu, k), contrato.so_ali(E, eu, k))
+    # textos
+    E = aberto(); eu = estado.eu(E); relogio(E, 2); sair(E, 'colo', '', E['_F']); poe(E, fora={E['_F'][0]: ['enterrado', 0]}, aviso=1, viu=1); cava = Z._cava; Z._cava = lambda C: None; s = volta(E); Z._cava = cava
+    diz('A15 com prazo nenhum, a saída diz que ele morre', 'deixa ali agora o deixa morto' in s and '0 dias' not in s, s)
+    E = aberto(); eu = estado.eu(E); ap(E, ['pessoa', eu, 'marca.terra_fica', 'poe', dict(nome=E['relogio']['dia'] + 5)]); s = cmd(E, 'faz', 'boca', 'buscar'); a = sair(E, 'mata', '', []); poe(E, div=-20); t = cmd(E, 'faz', 'mata', 'atalho'); b = sair(aberto(), 'terceiro')
+    diz('A15 as frases: o ponto na recusa, sem dois-pontos em dobro, a mata pelo nome, o crime do Sino na chegada', '`. Nada mudou.' in s and 'de graça: o que' not in a and 'nada sai de graça, e o que' in a and '_' not in t and 'o primeiro golpe já é crime' in b, (s, t, a[:300], b[:300]))
+
+
 if __name__ == '__main__':
-    quais = sys.argv[1:] or ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14']
+    quais = sys.argv[1:] or ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15']
     for n in quais:
         t = time.time(); c = time.process_time(); _R.seed(713)
         if n == quais[0] != 'A12' in quais: _J12.append(_a12()); next(_J12[0]); _R.seed(713)

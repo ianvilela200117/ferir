@@ -64,7 +64,7 @@ _t('casal', 'o Casal Sem Dízimo', 'no Casal Sem Dízimo', 'ermo', 'floresta', 1
    'própria', 'alguém dormiu na sua pegada', dict(descoberto=True), ('ir sem bicho de carga', 'chegar por caminho diferente', 'não vender o que é de lá'), ('sombra', 'silêncio'), ('calar', 'contar', 'esconder', 'trocar'), {'refúgio': 'para quem ele levar'},
    'cobrador, casa que caça um fugido, bando sem celeiro', ('caçador',))
 CUSTA = {   # o defeito: o que o lugar cobra MESMO quando tudo dá certo (a tela o diz a partir de `visto`)
- 'caldeiras': 'quem entra desarmado está desarmado para o que vier', 'lingua': 'atados, o erro de um é de todos', 'colo': 'três flores, e sempre há mais gente do que flor', 'mata': 'nada sai de graça: o que se tira se deve',
+ 'caldeiras': 'quem entra desarmado está desarmado para o que vier', 'lingua': 'atados, o erro de um é de todos', 'colo': 'três flores, e sempre há mais gente do que flor', 'mata': 'nada sai de graça, e o que se tira se deve',
  'vela': 'dois braços bons ficam fora, soprando', 'calada': 'o curandeiro e o mago dele não valem nada ali', 'areia': 'uma maré por ida: o dia inteiro por um bloco de praia', 'fundo': 'uma vez por ano, e quem o chamou ouve o que o sino disse',
  'mar': 'dias em que ninguém o acha, nem para avisar', 'posto': 'com a porta aberta, o que estava dentro também sai', 'cratera': 'quem escreveu a lei fica até o último ir embora', 'campo': 'o lado que ele recusou não esquece o rosto',
  'passo': 'quem cruza de lá para cá sai no meio da sua gente', 'lenta': 'os dias de todos que ele deixou fora', 'encruzilhada': 'o encontro a que ele não vai', 'terceiro': 'metade é da Bancada, e 14 dias de bomba para quem entrou sem licença',
@@ -101,7 +101,7 @@ CALADA = dict(dias=10, pv=.30, costura=28)
 AREIA = dict(prep=1, janela=(1, 4), faixas=('perto', 'meio', 'longe', 'quarta'), acha=(1 / 6, 1 / 3, 1 / 2, 1 / 2), contra=(22, 30, 38, 38), pv=(.20, .35, .50, .50), peso=4, fica=10)
 FUNDO = dict(toques=(26, 30, 34), laco=8, laco_max=10, cera=4, desce=3, puxa=.30, busca=30)
 POSTO = dict(senha=32, blocos=2, verdade=34, enganar=30, cala=30, dias=40, povo=-20)
-CRATERA = dict(chega={2: 'o dono do pasto', 4: 'um bando', 6: 'anões', 8: 'gente da coroa', 10: 'magos'}, dias=30, unidades=4, tres=3, medo=32, briga=1 / 6, espera=3,
+CRATERA = dict(lendarias=2, chega={2: 'o dono do pasto', 4: 'um bando', 6: 'anões', 8: 'gente da coroa', 10: 'magos'}, dias=30, unidades=4, tres=3, medo=32, briga=1 / 6, espera=3,
                cara={'o dono do pasto': ('camponês', 'pastor', 'ancião'), 'um bando': ('ladino', 'aventureiro', 'taverneiro'), 'anões': ('mineiro', 'ferreiro'), 'gente da coroa': ('capitão', 'guarda'), 'magos': ('mago', 'encantador')})      # briga: o que a lei tira (aberta) ou põe (fechada) na chance de tudo rebentar; espera: os dias que um grupo aguarda por quem fechou o buraco; cara: quem, do povoado, veio com cada grupo
 CAMPO = dict(mortos=(6, 10), contra=2, mente=34, frente=91, enterra=4)
 PASSO = dict(vem=6, pesa=5, sabem=3, pv=.30)
@@ -161,5 +161,5 @@ CAT_DA = {   # a categoria do que se traz (os nomes e as categorias são os da �
  'cobre-de-brasa': 2, 'aço-da-geada': 2, 'ferro-de-ceifa': 2, 'amieiro-afogado': 2, 'flor-da-geada': 3, 'azougue-velho': 3, 'chumbo-mudo': 3, 'erva-andeja': 3, 'ouro-dalva': 3,
  'lírio-cego': 4, 'ferro-da-outra-margem': 4, 'ferro-de-amanhã': 4, 'âmbar-de-véspera': 5, 'ferro-de-estrela': 5, 'bronze-da-maré': 5, 'avô-da-mata': 5, 'cerne-verde': 6,
 }
-LENDARIA = dict(cat=5, dias=364)      # de tudo o que os lugares dão, uma Lendária por ano (13, §16: 4); só escapa dela quem fecha o Buraco da Estrela e encara cada grupo que chega
+LENDARIA = dict(cat=5, dias=364)      # de tudo o que os lugares dão, uma Lendária por ano (13, §16: 4); só escapa dela quem fecha o Buraco da Estrela e encara cada grupo que chega: até TT.CRATERA lendarias ao todo, na vaga da do ano
 TIRA = dict(contra=(32, 32, 46, 56, 62, 68, 74, 80), planta=('flor-da-geada', 'erva-andeja', 'lírio-cego', 'âmbar-de-véspera', 'avô-da-mata'))      # sem a área 1, a mão do lugar tira pelo mesmo número (01, 2.2)

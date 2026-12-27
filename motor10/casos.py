@@ -289,7 +289,7 @@ def _conta_do_rumo(r, F):
         if m == n: continue
         x = re.search(PARTES[v], t) if v in PARTES and m is not None else None
         if x and t[x.end():].startswith(' (seriam'): continue      # duas coisas no mesmo prazo: já está escrito
-        if x: t = t[:x.start()] + (estado.tantos(int(m), 'bloco') if v == 'tarefa' else x.group(0).replace(x.group(1), m)) + f' (seriam {x.group(0) if v == "tarefa" else n})' + t[x.end():]
+        if x: t = t[:x.start()] + (estado.tantos(int(m), 'bloco') if v == 'tarefa' else x.group(0).replace(x.group(1), m)) + f' (seriam {n})' + t[x.end():]
         elif v == 'peso': calado.append(f'por {m} vezes, e não {n}')
         elif v in ('laco', 'opina'): calado.append('a mágoa cai à metade' if m is not None else 'e não fica mágoa')
     return t, list(dict.fromkeys(calado))
@@ -317,7 +317,7 @@ def _falta(E, eu, expr, K, desde):
     def diz(a):
         k, _, x = a.partition(':'); l = x.partition('@')[2] or x
         q, _, j = x.partition(':'); h = _chefe(E, q) if k == 'fim' else None; J = {a.split(':')[2] for r in S_['RUMOS'].get(K, ()) for a in _atomos(r['pede']) if a.startswith(f'fim:{q}:')} if j else ()
-        return T.FALTA.get(k, '?').format(bicho=(h or {}).get('nome') if isinstance(h, dict) and _um(E, eu, f'chefe:{q}') == 'viu' and h.get('nome') else 'o bicho', jeito=' (cada caminho pede o seu, e um fecha o outro: ?)' if len(J) > 1 else ' (e não serve qualquer um: ?)' if J else '', em=_em(E, l), gente=_nm(E, x), papel=x.partition('@')[0], cat=T.CAT[min(int(x), 6)] if k == 'obra' else '', estacao=x)
+        return T.FALTA.get(k, '?').format(a=estado.ao_nome(E['lugares'][l]['nome']) if k == 'lugar' else '', bicho=(h or {}).get('nome') if isinstance(h, dict) and _um(E, eu, f'chefe:{q}') == 'viu' and h.get('nome') else 'o bicho', jeito=' (cada caminho pede o seu, e um fecha o outro: ?)' if len(J) > 1 else ' (e não serve qualquer um: ?)' if J else '', em=_em(E, l), gente=_nm(E, x), papel=x.partition('@')[0], cat=T.CAT[min(int(x), 6)] if k == 'obra' else '', estacao=x)
     alts = [[a for a in alt.split('&') if not _um(E, eu, a, K, desde)] for alt in expr.split('|')]; alt = min(alts, key=len)
     return ' e '.join(dict.fromkeys(diz(a) for a in alt)) if alt else None
 
@@ -459,8 +459,14 @@ def _aceso(E, x):
     K = _K(x); c = caso(E, K) if K else None
     if not c or c['passo'] == 0: _nao(f'"{x}" não é um caso que você conheça (`tramas.py ver`).')      # nunca diz se existe
     return K, c
+def _quem(E, eu, x):
+    """o id da pessoa, pelo id ou pelo nome que a tela mostra (a busca de quedas._acha; de dois com o nome, o vivo que está aqui)"""
+    t = str(x).strip().lower()
+    if x in E['gente'] or not t: return x
+    L = [k for k, p in sorted(E['gente'].items()) if t in ((n := (p.get('nome') or '').lower()), n.split(' ')[0])]
+    return min(L, key=lambda k: (not _vivo(E, k) or k == eu, estado.onde(E, k) != estado.onde(E, eu), _p(E, k)['nome'].lower() != t)) if L else x
 def _gente_aqui(E, eu, x):
-    k = x
+    k = _quem(E, eu, x)
     if not _vivo(E, k) or k == eu: _nao(f'não há "{x}" com quem falar.')
     if estado.onde(E, k) != estado.onde(E, eu): _nao(f'{_nm(E, k)} não está aqui.')
     return k
@@ -790,7 +796,7 @@ def c_derruba(E, eu, a):
     import gente, tabelas_lacos as TL
     if len(a) != 2 or a[1] not in T.COMO_CAI: _nao('é `derruba PESSOA comprar|expor|virar|quitar`.')
     estado.presente(E, eu, 'mexer com quem paga'); j = T.COMO_CAI[a[1]]
-    pid = a[0]
+    pid = _quem(E, eu, a[0])
     if not _vivo(E, pid) or pid == eu: _nao(f'não há "{a[0]}".')
     x = atras(E, pid)
     if not provas(E, eu, pid) or not x: _nao(f'você não sabe de ninguém que pague a {_nm(E, pid)}.')

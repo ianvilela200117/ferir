@@ -334,7 +334,7 @@ def efeitos(E, mid, pid, d, m=None, ja=(), f=None):
     if d.get('rende') and eu: ef.append(['pessoa', pid, 'carga.' + d['rende'][0], 'soma', d['rende'][1]])      # a coisa desfeita na bigorna: a matéria que havia nela
     if d.get('comida') and eu: ef.append(['pessoa', pid, 'carga.comida', 'soma', -d['comida']])
     if d.get('ganha'):
-        x = int(_bolsa(E, q) * d['ganha'])
+        x = _ganho(E, q, d, sum(f[-1] for f in ja if list(f[:4]) in (['pessoa', q, 'moedas', 'soma'], ['estoque', q, 'prata', 'soma'])))      # sobre o que sobra na bolsa depois do que o mesmo evento já tirou dela
         if x > 0: ef += [_do_bolso(E, q, x), ['pessoa', suj if f == 'dono' and _vivo(E, suj) else pid, 'moedas', 'soma', x]]
     if d.get('favor') and eu: ef += alma.paga_ef(E, q, ja + ef)
     if d.get('sabe'):
@@ -347,6 +347,11 @@ def efeitos(E, mid, pid, d, m=None, ja=(), f=None):
     if d.get('ferida') and eu and estado.sorte(E, f'tramas|ferida|{mid}').random() < d['ferida']: ef.append(['ferida', pid, 'abre', 'pernas', False])
     if d.get('devolve'): i = _coisa_dele(E, pid, 'osso-de-alba'); ef += [i] if i else []
     return ef
+
+
+def _ganho(E, q, d, saiu=0):
+    """o que se ganha da bolsa de quem pediu (`ganha`): a parte do que sobra nela (`saiu` é o que já saiu, negativo)"""
+    return int(max(0, _bolsa(E, q) + saiu) * d['ganha'])
 
 
 def _cansa(E, pid, n): c = _p(E, pid)['corpo']['cansaco']; x = max(0, min(10, c + n)) - c; return [['pessoa', pid, 'cansaco', 'soma', x]] if x else []
@@ -434,6 +439,26 @@ def _paga(E, m, x):
     a = min(m['paga'], _bolsa(E, de)); return a, max(0, min(n - m['paga'], int(_bolsa(E, q) * T.BOLSA_TETO)))
 
 
+def _adianta(E, m, x, a):
+    """a paga dita diante de alguém: o que a bolsa já não tem, o lugar adianta"""
+    v = int(m['paga'] * min(1, x)); return _prata_de(E, m['onde'], v - a) if m.get('cl') == 'testemunha' and x and a < v else 0
+
+
+def _quem_fica(E, pid, m, f, d):
+    """num fim sem paga, quem fica grato e quem guarda mágoa: é por isso que se escolhe"""
+    alvo = dict(de=quem(m), suj=(m.get('trama') or {}).get('q'), seg=m.get('seg'), recebe=m['de']); peso = {k: d.get(k) or 0 for k in (*alvo, 'rua')}; fp = d.get('farpa')
+    if SEM_CASTIGO(m, f): peso['de'] = max(0, peso['de']); fp = None if fp and fp[1] == 'de' else fp
+    if fp: peso[fp[1]] = -max(3, -peso[fp[1]])
+    if not any(peso.values()): return ''
+    if not sabe(m): return 'quem fica grato: ?'
+    S = {}
+    for k, v in peso.items():
+        w = 'a gente daqui' if k == 'rua' else alvo[k]
+        if v and (k == 'rua' or _vivo(E, w) and w != pid): S[w] = S.get(w, 0) + v
+    L = [(t, [_nome(E, w, w) for w, v in S.items() if v * s > 0]) for t, s in (('fica grato', 1), ('guarda mágoa', -1))]
+    return '; '.join(f"{t}: {', '.join(n)}" for t, n in L if n)
+
+
 def preco(E, pid, mid, m, f, d):
     """o preço de um fim, em palavras: a consequência longa, só o tamanho dela"""
     import porta
@@ -441,7 +466,12 @@ def preco(E, pid, mid, m, f, d):
     if m.get('troca') and x and f != 'aperta': L.append(porta.paga_diz(E, m))
     elif x != (T.FINS[f]['ef'].get('paga') or 0) and f not in ('feito', 'aperta') and not sabe(m): L.append('a paga: ?')      # o preço que contaria o segredo
     elif f == 'aperta': L.append(f"a paga vai a {_nova_paga(E, m, d)} de prata, se {_nome(E, quem(m))} ceder a um pedido médio; não cedendo, a paga fica, e fica a mágoa")
-    else: L.append(f'{a + b} de prata' if a + b else 'sem paga')
+    else:
+        n = a + b + (_adianta(E, m, x, a) if d.get('est') == 'cumprida' else 0); L.append(f'{n} de prata' if n else 'sem paga')
+        if not n and f != 'feito' and (t := _quem_fica(E, pid, m, f, d)): L.append(t)
+    if d.get('ganha') and f != 'dono' and (sabe(m) or d.get('n')):      # o nome do fim já diz que há o que ganhar; sem ele, o valor contaria o segredo
+        g = _ganho(E, quem(m), d, -(b + (a if m['de'] == quem(m) else 0)))
+        if g: L.append(f'e mais {g} de prata da sobra' if d.get('n') else f'e mais {g} de prata')
     if _forja(f, d) and not m.get('obra'): L.append(f"{_metal(d)} de metal e {estado.tantos(d.get('blocos') or 1, 'bloco')}" + (f", {_acerta(E, pid):.0%} de sair" if f == 'oficio' else ''))
     elif d.get('blocos') and f != 'feito': L.append(estado.tantos(d['blocos'], 'bloco'))
     if d.get('bolso'): L.append(f"{d['bolso']} de prata seus")
@@ -479,9 +509,7 @@ def _var(E, m, d, pid):
     if d.get('frente') == 0: v['frente'] = None
     if d.get('sem') or (m.get('fl') or {}).get('sem'): v['sem'] = True
     if b: ef += [_do_bolso(E, quem(m), b), ['pessoa', pid, 'moedas', 'soma', b]]
-    if m.get('cl') == 'testemunha' and x and a < int(m['paga'] * min(1, x)):
-        c = _prata_de(E, m['onde'], int(m['paga'] * min(1, x)) - a)      # a paga dita diante de alguém: o que a bolsa já não tem, o lugar adiantou
-        if c: ef += [['estoque', m['onde'], 'prata', 'soma', -c], ['pessoa', pid, 'moedas', 'soma', c]]
+    if (c := _adianta(E, m, x, a)): ef += [['estoque', m['onde'], 'prata', 'soma', -c], ['pessoa', pid, 'moedas', 'soma', c]]
     return v, ef
 
 
@@ -687,7 +715,9 @@ def _revista(E, pid, m):
 
 def _letra_cp(E, pid, m, t, d):
     """a letra como se lê: a frase, o que a lei diz (na revista), e se ela acaba a missão ou pode voltar"""
-    k = _revista(E, pid, m) if '{lei}' in t else None; return _fmt(E, m, t.replace('{lei}', T.REVISTA[k][0] if k else '')) + _aviso(E, d if k in (None, 'belogar') else {**{x: y for x, y in d.items() if x != 'sorte'}, **({} if k == 'limpo' else {'est': 'falhou'})}, m, pid)      # onde a lei responde, não há sorte
+    k = _revista(E, pid, m) if '{lei}' in t else None
+    if 'a paga sobe um quarto' in t and not m.get('troca') and _entra(E, dict(m, paga=_px(E, m, '', 1.25)[0][-1])) <= _entra(E, m): t = re.sub(r'[:,] a paga sobe um quarto', '', t)      # a bolsa não alcança: ela não sobe, e a letra não diz que sobe
+    return _fmt(E, m, t.replace('{lei}', T.REVISTA[k][0] if k else '')) + _aviso(E, d if k in (None, 'belogar') else {**{x: y for x, y in d.items() if x != 'sorte'}, **({} if k == 'limpo' else {'est': 'falhou'})}, m, pid)      # onde a lei responde, não há sorte
 def _ouve(m): return quem(m) if m['trama']['c'] in ('outro_pedido', 'ouvido_na_porta') else None      # a quem se faz o pedido de uma letra
 def _custo(d):
     """o que uma letra tira dele na hora, tirado do efeito dela: a letra nunca cobra calada"""
@@ -756,12 +786,17 @@ def passo(E, pid, mid, letra, so=False):
 def _px_diz(E, m, x):
     """em quanto fica a paga, com o número que o `_px` vai gravar"""
     import porta
-    v = _px(E, m, '', x)[0][-1]; return 'fica sem paga' if not v else 'a paga fica em ' + (porta.paga_diz(E, dict(m, troca=v)) if isinstance(v, dict) else f'{v} de prata')
+    v = _px(E, m, '', x)[0][-1]
+    if isinstance(v, dict): return 'a paga fica em ' + porta.paga_diz(E, dict(m, troca=v))
+    n = _entra(E, dict(m, paga=v)) if v else 0; return f'a paga fica em {n} de prata' if n else 'fica sem paga'      # o que entra, e não o que fica escrito: a bolsa pode não alcançar
+def _entra(E, m):
+    """a prata que entra se a missão se cumpre como está no papel"""
+    a = _paga(E, m, 1)[0]; return a + _adianta(E, m, 1, a)
 def _px(E, m, mid, x):
     """a paga da missão que segue, vezes x: a prata, os dias de casa ou as unidades"""
     if isinstance(m.get('troca'), dict):
         t = dict(m['troca']); k = 'dias' if t['k'] == 'casa' else 'n'; n = t[k] * x; t[k] = max(1, math.ceil(n) if x > 1 else math.floor(n)); return [_mis(mid, 'troca', t if x else None)]
-    return [_mis(mid, 'paga', max(0, int(m['paga'] * x) if x <= 1 else _paga(E, m, x)[0]))]      # sobe até onde a bolsa de quem paga aguenta, e é esse o número que a letra diz
+    return [_mis(mid, 'paga', max(0, int(m['paga'] * x) if x <= 1 else max(m['paga'], _paga(E, m, x)[0])))]      # sobe até onde a bolsa de quem paga aguenta, e é esse o número que a letra diz
 
 
 def _entrega_antes(E, pid, mid, m, d):
@@ -1010,6 +1045,7 @@ def c_ver(E, eu, pos, op):
     if pos and pos[0] in _todas(E):
         mid = pos[0]; m = _missao(E, mid); L = [f"{mid} · {missoes.texto(E, m)} · {porta.paga_diz(E, m)} · até o Dia {m['prazo']} · de {_nome(E, quem(m))}"]
         if m.get('cl'): L.append(f"Está combinado: {T.CLAUSULAS[m['cl']][0]}.")
+        if (a := m.get('aposta')): L.append(f"Aposta pendente: {a['n']} de prata com {_nome(E, a['r'])}, em quem volta primeiro.")
         if m['onde'] == _p(E, eu)['lugar'] and not estado.fora(E, eu): L += _le(E, eu, mid)
         m = _todas(E)[mid]; r = _mo(mid, m)
         if r and sei(m): L.append('Você sabe: ' + ' · '.join({'voz': _fmt(E, m, r['diz']), 'rua': _fmt(E, m, r['rua']), 'mao': _fmt(E, m, r['mao'])}[x] for x in sei(m)))

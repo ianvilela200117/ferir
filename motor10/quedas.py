@@ -33,7 +33,8 @@ def _poe(pid, campo, v): return ['pessoa', pid, 'marca.' + campo, 'poe', v]
 def _oc(E): return (E.get('mundo') or {}).get('oculto') or {}
 def _ocp(k, v): return ['mundo', 'oculto', k, 'poe', v]
 def _ap(E, tipo, ef, pid, texto, onde=None): return estado.aplica(E, tipo, ef, onde=onde or (estado.onde(E, pid) if pid else None), quem=[pid] if pid else [], texto=texto) if ef else None
-def _nota(E, t): E['turno'].setdefault('notas', []).append(t)
+def _nota(E, t): E['turno'].setdefault('notas', []).append(t); _DITAS.append(t)
+_DITAS = []      # as notas da queda desde que o módulo abriu: o comando que passa dias mostra na hora as dele
 def _prata(E, pid, n): return [['pessoa', pid, 'moedas', 'soma', int(n)]] if int(n) else []
 def _caixa_de(E, lid, n): return [['estoque', lid, 'prata', 'soma', int(n)]] if int(n) else []
 def _itens(E, pid): return [(i, it) for i, it in sorted(E['itens']['itens'].items()) if it.get('dono') == pid]
@@ -181,20 +182,21 @@ def _cativo_diz(E, pid):
     if c.get('com'): return [f"{_nm(E, pid)} está preso com {_nm(E, c['com'])}: as portas abrem juntas."]
     if c.get('livre'): return [f"**A porta está aberta**: {c['livre']} `tramas.py cativo sai`"]
     L.append(f"**Cativo** {_dos(E, c)}, {estado.em(E, c['onde'])}, {'desde hoje' if d == c['d'] else 'há ' + estado.tantos(d - c['d'], 'dia')}. " + (f"O preço: {c['preco']} de prata" + (f" (pagos {c['pago']}, faltam {_falta(c)})" if c['pago'] else '') + '.' if c['preco'] else
-             f"O que ele quer: {_jurado_t(E, c)}." if c['por'] == 'jurado' else 'Não se compra a saída.') + (f" No Dia {fim} " + ('há um rito: começa solto e sem arma.' if c['por'] == 'culto' else 'soltam-no de qualquer jeito.')))
+             f"O que querem em troca: {_jurado_t(E, c)}." if c['por'] == 'jurado' else 'Não se compra a saída.') + (f" No Dia {fim} " + ('há um rito: começa solto e sem arma.' if c['por'] == 'culto' else 'soltam-no de qualquer jeito.')))
     if c.get('espera'): L.append(f"Pago, e disseram: só mais uma semana (Dia {c['espera']}).")
     if c['disse'] is None: a, b = _preco(E, pid, c['por'], True, c['de']), _preco(E, pid, c['por'], False, c['de']); L.append(f"Primeira noite: `cativo diz` (quem é: comida boa, mais um homem à porta{f', e o preço inteiro, {a} de prata' if a else ''}) ou `cativo cala` ({f'{b} de prata, e quem o reconhecer dobra' if b else 'menos um homem à porta'}).")
     if c.get('peca'): L.append(f"Pela peça tomada ({E['itens']['itens'][c['peca']]['nome']}), mais {_meia(E, c)}" + (f': {_falta(c) + _meia(E, c)} ao todo.' if c['preco'] else '.'))
     t = c.get('tentou'); pode = t is None or d - t >= Q.FREIO['tenta']
     L.append('A fuga' + ('' if pode else f" (só no Dia {t + Q.FREIO['tenta']})") + ': ' + ' · '.join(f"{a} contra {_fuga(E, pid, a)} ({round(100 * _chance(E, pid, a, _fuga(E, pid, a)))}%)" for a in ('Agilidade', 'Astúcia', 'Força')) + (f"; e {Q.FUGA['ferido']} menos se for só (`so`): quem veio junto fica" if _pesa(E, c) else '') + '.')
-    if not _sem_forja(E, pid, c): k, m = _torto(E, pid); L.append(f"Rachar por dentro o fio da arma deles (`cativo torto`): Astúcia contra {k} ({round(100 * _chance(E, pid, 'Astúcia', k, m))}%); descoberto, ferida leve, mais guarda, e longe do fogo.")
+    if not _sem_forja(E, pid, c) and not _rachada(c): k, m = _torto(E, pid); L.append(f"Rachar por dentro o fio da arma deles (`cativo torto`): Astúcia contra {k} ({round(100 * _chance(E, pid, 'Astúcia', k, m))}%); descoberto, ferida leve, mais guarda, e longe do fogo.")
     if c.get('guarda'): L.append(f"Quem o guarda à noite: {c['guarda']['nome']}. Quer {Q.GUARDA_QUER[c['guarda']['quer']][0]}{' (já tem)' if c['guarda'].get('feito') else f" (`cativo atende`; custa: {Q.GUARDA_QUER[c['guarda']['quer']][2]})"}; {estado.tantos(c['guarda']['n'], 'dia')} de conversa, de 3.")
     if c.get('cartas'): L.append('Cartas na estrada: ' + ', '.join(f"{_nm(E, x['a'])} (Dia {x['d']})" for x in c['cartas']) + '.')
-    if d - c['d'] <= 1: L.append('Cada verbo é um dia: ' + ' · '.join(f'`{k}` {v[0]}' + ('' if v[1] in ('o dia', 'a prata') else f' (custa: {v[1]})') for k, v in Q.CATIVO.items() if k not in ('diz', 'cala') and (k != 'aceita' or c['por'] == 'jurado') and (k != 'paga' or c['preco']) and (k not in ('conversa', 'atende') or not _mudos(E, c)) and (k != 'atende' or c.get('guarda')) and (k not in ('forja', 'torto') or not _sem_forja(E, pid, c))) + '.')
+    if d - c['d'] <= 1: L.append('Cada verbo é um dia: ' + ' · '.join(f'`{k}` {v[0]}' + ('' if v[1] in ('o dia', 'a prata') else f' (custa: {v[1]})') for k, v in Q.CATIVO.items() if k not in ('diz', 'cala') and (k != 'aceita' or c['por'] == 'jurado') and (k not in ('paga', 'carta') or c['preco']) and (k != 'torto' or not _rachada(c)) and (k not in ('conversa', 'atende') or not _mudos(E, c)) and (k != 'atende' or c.get('guarda')) and (k not in ('forja', 'torto') or not _sem_forja(E, pid, c))) + '.')
     return L
 def _sem_forja(E, pid, c):
     """por que não há forja nem fio torto para ele ali, ou None (a tela oferece o que o comando aceita: os dois perguntam aqui)"""
     return 'não o deixam mais perto do fogo' if c.get('sem_fogo') else 'ali não há fogo nem preço que o trabalho abata' if not c['preco'] and c['por'] != 'casa' else f'{_nm(E, pid)} não tem mão de forja' if _mao(_p(E, pid)) < 1 else None
+def _rachada(c): return c.get('torto') == c['fez'] // Q.FORJA['cada']      # a arma da vez já foi rachada por dentro
 def _torto(E, pid): return Q.FORJA['torto'], Q.FORJA['mao'] * _mao(_p(E, pid))      # rachar o fio por dentro: a dureza e o que a mão soma (o dado e a tela leem daqui)
 def _mudos(E, c): return 'quem vai ao rito não tem quem o ouça: ali ninguém fala com você' if c['por'] == 'culto' else 'já lhes fugiu um pela mão da guarda: quem guarda não abre a boca' if _avisados(E, c['por']) and not c.get('guarda') else None
 def _jurado_t(E, c): k, i = c['quer']; return Q.JURADO[k].format(peca=(E['itens']['itens'].get(i) or {}).get('nome', ''))
@@ -330,6 +332,7 @@ def _c_cativo(E, pid, a):
     elif v == 'cala': L.append('Não disse nada. ' + (f"Para eles é um diarista: {c['preco']} de prata." if c['preco'] else ''))
     elif v == 'carta':
         if len(a) < 2: sys.exit('a quem? `cativo carta PESSOA [nao_venha]`. Nada mudou.')
+        if not c['preco'] and not {'nao_venha', 'não_venha'} & set(a[2:]): sys.exit('não há preço a pedir: a carta só serve para dizer que não venham (`cativo carta PESSOA nao_venha`). Nada mudou.')
         q = _acha(E, a[1])
         if q == pid: sys.exit('a carta é para outra pessoa. Nada mudou.')
         if c.get('carta') and d - c['carta'] < Q.FREIO['carta']: sys.exit(f"uma carta a cada {Q.FREIO['carta']} dias: a próxima, no Dia {c['carta'] + Q.FREIO['carta']}. Nada mudou.")
@@ -346,7 +349,7 @@ def _c_cativo(E, pid, a):
     elif v == 'aceita': return _aceita(E, pid, c)
     elif v in ('forja', 'torto'):
         if (t := _sem_forja(E, pid, c)): sys.exit(t + '. Nada mudou.')
-        if v == 'torto' and c.get('torto') == c['fez'] // Q.FORJA['cada']: sys.exit('esta arma já está rachada por dentro: a próxima, depois dela. Nada mudou.')
+        if v == 'torto' and _rachada(c): sys.exit('esta arma já está rachada por dentro: a próxima, depois dela. Nada mudou.')
         pes = Q.FORJA['blocos']
         if v == 'torto':
             ok, t = _rola(E, 'rachar o fio por dentro', 'Astúcia', _torto(E, pid)[0], mais=_torto(E, pid)[1], quem=pid); L.append(t); c['torto'] = c['fez'] // Q.FORJA['cada']
@@ -391,12 +394,13 @@ def _c_cativo(E, pid, a):
     elif v == 'espera': dias = min(_num(a[1] if len(a) > 1 else '1', 'dias'), Q.FREIO['dias'])
     L = [x for x in L if x]
     ef.append(_poe(pid, 'cativo', c)); _ap(E, 'viagem', ef, pid, texto + f': {Q.CATIVO[v][0].split(" (")[0].split(":")[0]}', c['onde'])
+    n0 = len(_DITAS)
     for i in range(dias):
         _passa(E, pid, M.BLOCOS_DIA, texto, pesado=pes, com=c.get('junto') or ())
         x = _cativo(E, pid)
         if not _vivo(E, pid) or not x or x.get('livre') or x.get('rito'): break
     x = _cativo(E, pid)
-    return '\n'.join([y for y in L if y] + (_cativo_diz(E, pid) if x and _vivo(E, pid) else []))
+    return '\n'.join([y for y in L if y] + _DITAS[n0:] + (_cativo_diz(E, pid) if x and _vivo(E, pid) else []))
 
 
 def _viagem_dias(E, onde, lid):
@@ -448,16 +452,16 @@ def _aceita(E, pid, c):
     import dons
     if c['por'] != 'jurado': sys.exit('não há o que aceitar. Nada mudou.')
     k, i = c['quer']; de = c['de']; ef = []; L = []; p = E['gente'][pid]; lv = estado.da_etapa('lacos_var')
-    if k == 'publico': ef += dons.fama(E, pid, -min(3, p.get('fama') or 0)) if p.get('fama') else []; L.append(f"Disse alto, diante dos homens dele, que {_nm(E, de)} venceu. Ele ouviu até o fim.")
+    if k == 'publico': ef += dons.fama(E, pid, -min(3, p.get('fama') or 0)) if p.get('fama') else []; L.append(f"Disse alto, diante da gente de {_nm(E, de)}, quem venceu. {_nm(E, de)} ouviu até o fim.")
     elif k == 'peca':
         it = E['itens']['itens'].get(i)
         if not it or it.get('dono') != pid: sys.exit('a peça já não está com você. Nada mudou.')
         ef += [['item', i, 'dono', 'poe', de]]; L.append(f"{_nm(E, de)} pesa {it['nome']} na mão, e não sorri.")
-    elif k == 'forja': ef.append(_poe(pid, 'desforra', dict(a=de, ate=_d(E) + Q.DESFORRA))); L.append(f"A palavra está dada: a melhor peça da sua mão, posta na dele, até o Dia {_d(E) + Q.DESFORRA} (`tramas.py entrega {de} ITEM`).")
-    else: L.append('Ele o leva a ver, e não diz nada. (É cena do Mestre.)')
+    elif k == 'forja': ef.append(_poe(pid, 'desforra', dict(a=de, ate=_d(E) + Q.DESFORRA))); L.append(f"A palavra está dada: a melhor peça da sua mão, posta nas mãos de {_nm(E, de)}, até o Dia {_d(E) + Q.DESFORRA} (`tramas.py entrega {de} ITEM`).")
+    else: L.append(f'{_nm(E, de)} o leva a ver, e não diz nada. (É cena do Mestre.)')
     if k in ('publico', 'peca') and lv: ef += lv.porta_ef(E, de, 'cansou'); x = _m(E, de, 'desafeto'); ef += [_poe(de, 'desafeto', dict(x, fim='desistiu'))] if isinstance(x, dict) and not x.get('fim') else []
-    _ap(E, 'viagem', ef + [_poe(pid, 'cativo', dict(c, livre='ele teve o que queria.'))], pid, f"{p['nome']} dá a {_nm(E, de)} o que ele quer", c['onde'])
-    return '\n'.join(L + _sai(E, pid, 'ele teve o que queria.'))
+    _ap(E, 'viagem', ef + [_poe(pid, 'cativo', dict(c, livre='o que se pedia foi dado.'))], pid, f"{p['nome']} dá a {_nm(E, de)} o que ele quer", c['onde'])
+    return '\n'.join(L + _sai(E, pid, 'o que se pedia foi dado.'))
 
 
 # ---------- a luta que nasce daqui: o rito, e o pouso do bando ----------
@@ -560,10 +564,10 @@ def _c_entrega(E, pid, a):
         _ap(E, 'viagem', ef, pid, f"{_nm(E, pid)} entrega a {_nm(E, k)} a peça da desforra"); return f"{_nm(E, k)} fica com {it['nome']}. A conta entre os dois fechou."
     c = _cativo(E, k)
     if not c or not c.get('meu') or c['de'] != pid: sys.exit(f'{_nm(E, k)} não está preso com você. Nada mudou.')
-    if a[1] == 'solta': _ap(E, 'viagem', [_poe(k, 'cativo', None)] + _lembra(E, k, pid, 'me soltou sem cobrar', 3), pid, f"{_nm(E, pid)} solta {_nm(E, k)}"); return f'{_nm(E, k)} esfrega os pulsos, e vai. Sem cobrar: isso ele leva.'
+    if a[1] == 'solta': _ap(E, 'viagem', [_poe(k, 'cativo', None)] + _lembra(E, k, pid, 'me soltou sem cobrar', 3), pid, f"{_nm(E, pid)} solta {_nm(E, k)}"); return f'{_nm(E, k)} esfrega os pulsos, e vai. Sem cobrar: isso vai junto.'
     if a[1] != 'casa': sys.exit(f'"{a[1]}": é `casa` ou `solta`. Nada mudou.')
     q = max([x for x in _sangue(E, k) if x != pid and _p(E, x)['moedas'] > Q.CARTA['fica']], key=lambda x: (_p(E, x)['moedas'], x), default=None); ps = q or k; n = min(c['preco'], max(0, _p(E, ps)['moedas'] - Q.CARTA['fica']))
-    _ap(E, 'viagem', [_poe(k, 'cativo', None)] + _prata(E, ps, -n) + _prata(E, pid, n) + _lembra(E, k, pid, 'me vendeu de volta à minha casa', -2), pid, f"{_nm(E, pid)} devolve {_nm(E, k)} à casa dele por {n} de prata")
+    _ap(E, 'viagem', [_poe(k, 'cativo', None)] + _prata(E, ps, -n) + _prata(E, pid, n) + _lembra(E, k, pid, 'me vendeu de volta à minha casa', -2), pid, f"{_nm(E, pid)} devolve {_nm(E, k)} à casa de onde veio por {n} de prata")
     return f"{_nm(E, ps)} paga {n} de prata." if n else f'Ninguém tinha com que pagar: {_nm(E, k)} vai de graça.'
 
 
@@ -820,7 +824,7 @@ def _c_cela(E, pid, a):
     if v == 'ferro':
         s = dict(_m(E, pid, 'sinal_pele') or {}); s['ferro'] = dict(d=d, onde=lid); return '\n'.join(_solta_cela(E, pid, 'o ferro, a palma, e a porta aberta.', extra=[_poe(pid, 'sinal_pele', s)]))
     if v == 'troca':
-        s = _senhor(E, lid); return '\n'.join(_solta_cela(E, pid, f"a pena virou degredo: {Q.BANE['troca']} dias fora, e {Q.BANE['sai']} para arrumar a casa.", extra=bane_ef(E, pid, lid, s, Q.BANE['troca'])) + ['Quem fica com a oficina? `tramas.py degredo guarda PESSOA fechada|aberta`'])
+        s = _senhor(E, lid); return '\n'.join(_solta_cela(E, pid, f"a pena virou degredo: {Q.BANE['troca']} dias fora, e {Q.BANE['sai']} para arrumar a casa.", extra=bane_ef(E, pid, lid, s, Q.BANE['troca'])) + ['Quem fica com a oficina? `tramas.py degredo guarda PESSOA fechada|aberta`'] * bool(_m(E, pid, 'oficina_propria')))
     if v == 'nomeia':
         cs = _crimes(E, pid); k = _acha(E, a[1]) if len(a) > 1 else sys.exit(f"quem? Você conhece o que esconde {', '.join(_nm(E, c) for c in cs)}. Nada mudou.")
         if k not in cs: sys.exit(f'de {_nm(E, k)} você não sabe nada que valha. Nada mudou.')
@@ -990,7 +994,7 @@ def _executa(E, pid, i):
         _ap(E, 'variedade', ef + [['item', k, 'dono', 'poe', de]] + _prata(E, de, -troco) + _prata(E, pid, troco), pid, f"{_nm(E, de)} leva {it['nome']} pela dívida"); return [f"{_nm(E, de)} veio com dois homens e levou {it['nome']}, que vale {v}." + (f' Ainda faltam {r}.' if r else ' A dívida acabou.') + (f' De troco, {troco} de prata' + ('.' if troco == sobra else f', que é o que tinha: eram {sobra}.') if sobra else '')]
     if _m(E, pid, 'oficina_propria'):
         _ap(E, 'variedade', _com_no(E, pid, i, None), pid, f"{_nm(E, de)} executa a dívida"); return tira_oficina(E, pid, 'penhora', de)
-    _ap(E, 'variedade', _com_no(E, pid, i, dict(n, recusou=0, chamou=_d(E))) + _lembra(E, de, pid, 'deve, e não tem o que se tome', -3), pid, f"{_nm(E, de)} não acha o que levar"); return [f'{_nm(E, de)} veio, olhou em volta, e não achou o que levar. Isso ele não esquece.']
+    _ap(E, 'variedade', _com_no(E, pid, i, dict(n, recusou=0, chamou=_d(E))) + _lembra(E, de, pid, 'deve, e não tem o que se tome', -3), pid, f"{_nm(E, de)} não acha o que levar"); return [f'{_nm(E, de)} veio, olhou em volta, e não achou o que levar. Isso não se esquece.']
 
 
 def _c_servico(E, pid, a):
@@ -1024,7 +1028,7 @@ def _c_servico(E, pid, a):
             ab = max(1, round(_valor(it))); ef += [['item', x[0], 'dono', 'poe', de], _ocp(f'tramas/lamina/{x[0]}', d + Q.SERVICO['lamina'])]; L.append(f"{it['nome']} fica com {_nm(E, de)}. Para quem: ?")
         elif k == 'ensina':
             pg = [z for z, v in sorted((_m(E, pid, 'caderno') or {}).items()) if v and z.split('/')[0] in ('liga', 'comb') and not _sabe(E, de, z)]
-            z = x[0] if x and x[0] in pg else sys.exit(f"qual página? {', '.join(pg) or 'não há nada que ele não saiba'}. Nada mudou.")
+            z = x[0] if x and x[0] in pg else sys.exit(f"qual página? {', '.join(pg) or 'não há nada de novo para mostrar'}. Nada mudou.")
             ef += _aprende(E, de, z, _m(E, pid, 'caderno')[z].get('t', '')) ; ab = Q.SERVICO['ensina'][min(3, max(0, _mao(p) // 2 - 1))]; L.append(f'{_nm(E, de)} repete o gesto até acertar. Deixa de ser só seu.')
         elif k == 'leva':
             import regiao; S = [l for l, m in sorted(regiao.saltos(E, p['lugar']).items()) if 1 <= m <= 2 and regiao.povoado(E, l) and l not in _degredos(E, pid)]
@@ -1042,7 +1046,7 @@ def _c_servico(E, pid, a):
             if q: ef += _lembra(E, q, pid, 'ficou contra mim na praça', -3); L.append(f'{_nm(E, q)} perde a causa, e viu de que lado você estava.')
         elif k == 'vergonha':
             import dons, ato; ato.passa(E, pid, 1, 'esperar', texto=f"{p['nome']} serve a mesa de {_nm(E, de)}", para=False); n = _nos(E, pid)[i]; ef += dons.fama(E, pid, -min(3, p.get('fama') or 0)) if p.get('fama') else []; L.append(f'A taverna inteira olhou. {_nm(E, de)} pediu mais vinho duas vezes.')
-            for q in [q for q in sorted(E['gente']) if _vivo(E, q) and _p(E, q)['lugar'] == p['lugar'] and _afeto(E, q, pid)[0] >= 30 and q != de][:4]: ef += [['pessoa', q, 'memoria', 'junta', dict(dia=d, de=de, o_que=f"fez {p['nome']} servir a mesa dele", peso=-3)]]
+            for q in [q for q in sorted(E['gente']) if _vivo(E, q) and _p(E, q)['lugar'] == p['lugar'] and _afeto(E, q, pid)[0] >= 30 and q != de][:4]: ef += [['pessoa', q, 'memoria', 'junta', dict(dia=d, de=de, o_que=f"fez {p['nome']} servir à mesa da casa", peso=-3)]]
     e2, resta = _abate(E, pid, i, min(_devido(n), ab)); _ap(E, 'servico', ef + e2, pid, f"{p['nome']} faz o serviço de {_nm(E, de)}: {k.replace('_', ' ')}")
     return '\n'.join(L + [f"Abateu {min(_devido(n), ab)}. " + (f'Restam {resta}.' if resta else 'O papel é rasgado.')])
 def _calou(E, pid):

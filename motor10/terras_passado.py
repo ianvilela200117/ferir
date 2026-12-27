@@ -57,6 +57,9 @@ def _vilas(E, mid):
 def tem_olho(E, q, k):
     O = T.OLHO[k]; p = _p(E, q); of, g = O['maestria']
     return (p.get('maestria') or {}).get(of, 0) >= g or p.get('papel') in O['papel'] or (p.get('povo') or 'humano') in O['povo']
+def pede_olho(E, pid, q):
+    """as masmorras onde `pid` já desceu e que têm marca para o olho de `q`"""
+    return [m for m in (_p(E, pid).get('marca') or {}).get('desceu') or [] if any(tem_olho(E, q, x[1]) for x in _marcas(m))]
 def _marca_da(mid, sid): return next(((n, m) for n, m in enumerate(_marcas(mid), 1) if f'{mid}_{m[0]}' == sid), None)
 def _quanto(p, mid, n): return 1 if caderno.sabe(p, _pag(mid, n)) else T.MEIA if caderno.sabe(p, _pag(mid, f'{n}-meia')) else 0
 def _so_la(k): return Z.segredo('PASSADO')[k]
@@ -227,7 +230,10 @@ def sabe_boca(E, pid, mid, k):
     b = _b(E, mid, k)
     if not b or not _passo_ha(E, b): return False
     return caderno.sabe(_p(E, pid), _pag(mid, f'boca-{k}')) or k in (leva(E, pid, mid, 'boca') or {}).get('ks', ()) or b.get('guarda') == 'posto' and _posto_livre(E)
-def _posto_livre(E): r = Z.lugar(E, 'posto'); return bool(r.get('aberto') and (r.get('vazio') or r.get('aberta') or r.get('fim')))
+def _posto_livre(E):
+    import estado
+    r = Z.lugar(E, 'posto'); k = estado.eu(E); t = Z._t(E, k) if k else None      # quem pediu passagem a tem nesta ida, e só nela
+    return bool(r.get('aberto') and (r.get('vazio') or r.get('aberta') or r.get('fim') or t and t['k'] == 'posto' and t.get('aberta')))
 def _guardada(E, b, g):
     """o porquê de a boca não deixar passar este grupo, ou None"""
     if b.get('guarda') == 'posto': return None if _posto_livre(E) else _so_la('guarda')['posto']

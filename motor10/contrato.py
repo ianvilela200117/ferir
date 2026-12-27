@@ -91,12 +91,25 @@ def de_graca(E, eu, k):
     return 'faria tudo por você' if gente.opiniao(E, k, eu)[0] >= C.CONTRATO_GRACA else ''
 
 
-def _nao_serve(E, eu, k):
+def so_ali(E, eu, k):
+    """os lugares a que `k` aceita ir só por ser quem eles pedem (o olho, o papel): quem não larga o que faz, ou não tem mão de ermo, vai até lá e a mais lado nenhum"""
+    q = E['gente'][k]; t = estado.da_etapa('terras')
+    return t.pede_gente(E, eu, k) if q.get('papel') != 'criança' and (q.get('idade') or 30) >= 14 and t and t.vale(E) else []
+
+
+def _nomes_de(E, L): return ' e '.join(E['lugares'][x]['nome'] for x in L)
+def _so(E, eu, k):
+    """os lugares a que o contrato de `k` ficaria preso se ele só entra por ser quem eles pedem; [] se vai a qualquer um"""
+    return so_ali(E, eu, k) if _nao_serve(E, eu, k) else []
+
+
+def _nao_serve(E, eu, k, ali=False):
     """por que esta pessoa não se contrata por ninguém (o ofício, a corrida dele, a mão que não tem), ou '' (o ferimento e a opinião são à parte)"""
     q = E['gente'][k]
     if q.get('rival'): return f"{q['nome']} corre a própria corrida: aventureiro não vai a soldo de outro"
-    if q.get('papel') in C.CONTRATO_NAO: return f"{q['nome']} não larga o que faz por diária de ermo"
-    if mao(q) < 2: return f"{q['nome']} não tem mão de coleta, de caça nem de arma: não é coletor nem escolta"
+    nao = q.get('papel') in C.CONTRATO_NAO or mao(q) < 2; ali = ali and nao and so_ali(E, eu, k)
+    if q.get('papel') in C.CONTRATO_NAO and not ali: return f"{q['nome']} não larga o que faz por diária de ermo"
+    if mao(q) < 2 and not ali: return f"{q['nome']} não tem mão de coleta, de caça nem de arma: não é coletor nem escolta"
     c = vivo(E, k)
     return f"{q['nome']} já tem contrato com {E['gente'][c['de']]['nome']}, até o {_quando(c['ate'])}" if c and c['de'] != eu else ''
 
@@ -130,7 +143,7 @@ def _dias(n): return estado.tantos(n, 'dia', 'dias')
 
 
 # ---------- contratar ----------
-def _confere(E, eu, k, dias, o_que='contratar'):
+def _confere(E, eu, k, dias, o_que='contratar', ali=False):
     """as recusas comuns do contrato, antes de qualquer prata ou dado: (quem paga, quem vai, os dias)"""
     import caca
     p = estado.presente(E, eu, o_que); q = E['gente'].get(k) or sys.exit(estado.falta_pessoa(k))
@@ -140,7 +153,7 @@ def _confere(E, eu, k, dias, o_que='contratar'):
     try: n = int(dias)
     except (TypeError, ValueError): n = 0
     if not 1 <= n <= C.CONTRATO_DIAS: sys.exit(f'contrata-se por 1 a {C.CONTRATO_DIAS} dias de cada vez (veio "{dias}")')
-    ns = _nao_serve(E, eu, k)
+    ns = _nao_serve(E, eu, k, ali)
     if ns: sys.exit(ns)
     estado.em_cena(E, k); q = E['gente'][k]
     if q['feridas'] or q['pv'] < estado.pv_max(q) * M.INTEIRO_PV: sys.exit(f"ferido, ninguém vai a soldo para o ermo. {caca.nao_inteiro(E, k)}")      # (o cansaço, não: esse passa em casa, e a mesa avisa na saída)
@@ -151,10 +164,12 @@ def _assina(E, eu, k, n, preco, tipo='servico', porque=''):
     """o contrato num evento só: a prata muda de bolso e o prazo fica escrito em quem vai (renovar soma os dias ao que falta)"""
     p, q = E['gente'][eu], E['gente'][k]; agora = estado.agora(E); v = vivo(E, k, eu); velho = contrato(E, k) or {}
     c = dict(de=eu, desde=v['desde'] if v else E['relogio']['dia'], ate=(v['ate'] if v else agora) + n * M.BLOCOS_DIA, paga=(v['paga'] if v else 0) + preco, casa=velho.get('casa') or q['lugar'])
+    so = _so(E, eu, k)      # só entrou por ser quem o lugar pede: o contrato é para lá
+    if so: c['so'] = so
     ef = ([['pessoa', eu, 'moedas', 'soma', -preco], ['pessoa', k, 'moedas', 'soma', preco]] if preco else []) + [['pessoa', k, 'marca.contrato', 'poe', c]]
     txt = f"{p['nome']} {'renova o contrato de' if v else 'contrata'} {q['nome']} por {_dias(n)} ({preco} de prata)" if preco else f"{q['nome']} vai com {p['nome']} sem soldo por {_dias(n)}: {porque}"
     estado.aplica(E, tipo, ef, onde=p['lugar'], quem=[eu, k], texto=txt)
-    t = f"{txt}, até o {_quando(c['ate'])}. Sabe: {sabe(q)}. Leva-se com `com={k}`"
+    t = f"{txt}, até o {_quando(c['ate'])}. Sabe: {sabe(q) or 'nada de ermo'}. Leva-se com `com={k}`" + (f". O contrato é só para {_nomes_de(E, so)}" if so else '')
     return t + (f"; e tira por você com `tira={k}` (`caca.py coletar BEM ERMO tira={k}`)." if _mao(q, 'coleta') >= 2 else '.')
 
 
@@ -167,7 +182,7 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     passos: `so_conta` mostra a chance; sem ela, rola): ganhou bem, a diária desce um passo; ganhou por pouco, meio passo; e o contrato se assina na hora. Não ganhou, nada se assina."""
     if (x := G.primeiro('contrato.recusa', E, eu, k)): sys.exit(x)      # (variedade)
     if da_oficina(E, k): sys.exit(f"{E['gente'][k]['nome']} já trabalha para a sua oficina: mais uma semana é `contrato.py coletor {k} MATÉRIA`")
-    p, q, n = _confere(E, eu, k, dias); gr = de_graca(E, eu, k)
+    p, q, n = _confere(E, eu, k, dias, ali=True); gr = de_graca(E, eu, k)
     if gr: sys.exit(f"{q['nome']} {gr}: vai sem soldo (`com={k}`" + (f", `tira={k}`)" if _mao(q, 'coleta') >= 2 else ')'))
     dia = pede(E, eu, k); surdo = ((p.get('marca') or {}).get('surdo') or {}).get(k) == E['relogio']['dia']
     if dia is None: sys.exit(f"{q['nome']} {'guarda rancor de' if __import__('gente').degrau(E, k, eu)[0] == 'inimigo' else 'odeia'} {p['nome']}: não vai por prata nenhuma, enquanto for assim (" + (f"um presente e o tempo a mudam: `gente.py presente {k} PRATA`)" if __import__('gente')._vale(E) else 'um favor e o tempo a mudam)'))
@@ -181,7 +196,7 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     jeito = jeito or 'firme'; chave = f'contrata|{k}|{n}|{jeito}'; como = f'contrato.py contrata {k} dias={n} jeito={jeito} conta'
     if so_conta:
         fala._presentes(E, eu, k, C.CONTRATO_FALA); c = fala.conta(E, eu, k, C.CONTRATO_FALA, jeito, 'negocio')
-        return fala.mostra(E, eu, chave, c, fala.diz_conta(E, c) + f"\n  hoje {q['nome']} pede {dia} por dia; passou bem, vai por {bem}; passou por pouco, por {meio}; não passou, não se fala mais em preço hoje")
+        return fala.mostra(E, eu, chave, c, fala.diz_conta(E, c) + f"\n  hoje {q['nome']} pede {dia} por dia; passou bem, vai por {bem}; passou por pouco, por {meio}; não passou, não se fala mais em preço hoje" + (f"\n  O contrato é só para {_nomes_de(E, so)}." if (so := _so(E, eu, k)) else ''))
     nq = len(E['turno']['perguntas'])
     R, txt = fala.pede(E, eu, k, C.CONTRATO_FALA, f"ir ao ermo por menos ({_dias(n)})", jeito, caminho='negocio', chave=chave, como=como)
     if R['faixa'] == 'preco' and len(E['turno']['perguntas']) > nq:      # o preço da vitória por pouco já está dito (o meio passo na diária): a pergunta geral do teste de fala não fica aberta
@@ -193,7 +208,7 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
 def favor(E, eu, k, dias, porque):
     """SÓ O MESTRE: a cena decidiu que ele vai sem soldo (deve um favor, quer a mesma coisa): o contrato fica escrito, de graça, com o porquê"""
     if not (porque or '').strip(): sys.exit('diga por que ele vai sem soldo: `contrato.py favor ID dias=N "por quê"`')
-    _, _, n = _confere(E, eu, k, dias); return _assina(E, eu, k, n, 0, tipo='mestre', porque=porque)
+    _, _, n = _confere(E, eu, k, dias, ali=True); return _assina(E, eu, k, n, 0, tipo='mestre', porque=porque)
 
 
 # ---------- O COLETOR DA OFICINA (o jogador, Dia 402; REGRAS 38.8) ----------
@@ -311,7 +326,7 @@ def para_descer(E, eu):
     return '' if not n else f"; para descer à masmorra daqui, {_dias(n[0])}" if len(n) == 1 else f"; para descer às masmorras daqui, de {n[0]} a {_dias(n[-1])}"
 
 
-def confere(E, pid, com, blocos, tira=None, desce=False):
+def confere(E, pid, com, blocos, tira=None, desce=False, onde=None):
     """quem o personagem leva ao ermo ou à masmorra: recusa, com a frase e o preço, o estranho sem contrato (só no mundo novo: a vila de prova não tem opinião nem laço), o contrato que
     acaba antes da volta (`blocos`: a ida, o que se faz lá e a volta), e o `tira=` de quem não vai a soldo nem é dos seus. `desce`: na masmorra não há "menos blocos" para escolher"""
     p = E['gente'][pid]
@@ -320,9 +335,11 @@ def confere(E, pid, com, blocos, tira=None, desce=False):
         if da_oficina(E, c): sys.exit(f"{q['nome']} trabalha para a sua oficina até o {_quando(v['ate']) if v else 'fim da semana'}: não vai com você ao ermo")
         if v and v['ate'] - estado.agora(E) < blocos and not de_graca(E, pid, c):
             sys.exit(f"o contrato de {q['nome']} acaba no {_quando(v['ate'])}, antes da volta ({estado.tantos(blocos, 'bloco', 'blocos')} fora{', contando um dia lá embaixo' if desce else ''}): renove antes (`caca.py contrata {c} dias={math.ceil((blocos - v['ate'] + estado.agora(E)) / M.BLOCOS_DIA)}`)" + ('' if desce else ' ou saia por menos blocos'))
+        if v and v.get('so') and onde not in v['so'] and not de_graca(E, pid, c): sys.exit(f"{q['nome']} veio a soldo só para {_nomes_de(E, v['so'])}, e a mais lado nenhum")
         if v or not (p.get('jogador') and mundo_novo(E) or c == tira) or de_graca(E, pid, c): continue
-        ns = _nao_serve(E, pid, c); dia = pede(E, pid, c)
-        sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: ' + _porque_nao(E, pid, c) if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias={math.ceil(blocos / M.BLOCOS_DIA)}`); se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
+        ns = _nao_serve(E, pid, c, True); dia = pede(E, pid, c); so = [] if ns else _so(E, pid, c)
+        if so and onde not in so: sys.exit(f"{q['nome']} só vai até {_nomes_de(E, so)}, e a mais lado nenhum")      # sem preço: paga-se e não serve
+        sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: ' + _porque_nao(E, pid, c) if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias={math.ceil(blocos / M.BLOCOS_DIA)}`)" + (f", num contrato que é só para {_nomes_de(E, so)}" if so else '') + f"; se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
 
 
 # ---------- a virada: o contrato que acaba ----------

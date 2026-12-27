@@ -204,14 +204,14 @@ def q5():
     pr = K._preco(E, EU, 'bando', True); cmd(E, 'cativo', 'cala'); c = eu(E, 'cativo'); ok['cala'] = c['preco'] in (56, 112) and c['vigia'] == 1; ok['diz só na primeira noite'] = 'SAIU' in cmd(E, 'cativo', 'diz')
     a, b, z = [k for k, p in sorted(E['gente'].items()) if p['estado'] == 'vivo' and p['lugar'] == LID and k != EU and p.get('papel') not in ('criança',) and not K._laco(E, k, EU)][:3]; af(E, a, 20, 0); prata(E, 60, a); af(E, b, 40, 0); prata(E, 300, b); af(E, z, 0, 0); mx = {k: max(E['gente'][k]['maestria'].values(), default=0) for k in (a, b)}
     [ap(E, ['pessoa', k, 'maestria.' + f, 'poe', 0]) for k in (a, b, z) for f in list(E['gente'][k]['maestria']) if f in T.FAMILIAS]      # nenhum dos três luta: ninguém vem buscar por enquanto
-    cmd(E, 'cativo', 'carta', z); ok['uma carta a cada 3'] = 'SAIU' in cmd(E, 'cativo', 'carta', a); cmd(E, 'cativo', 'espera', 2); ok['0 não responde'] = eu(E, 'cativo')['pago'] == 0; cmd(E, 'cativo', 'carta', a); cmd(E, 'cativo', 'espera', 4); ok['20 manda a terça parte'] = eu(E, 'cativo')['pago'] == 20
+    cmd(E, 'cativo', 'carta', z); ok['uma carta a cada 3'] = 'SAIU' in cmd(E, 'cativo', 'carta', a); r = cmd(E, 'cativo', 'espera', 2); ok['o espera mostra na hora a resposta da carta'] = f"{E['gente'][z]['nome']} não respondeu" in r; ok['0 não responde'] = eu(E, 'cativo')['pago'] == 0; cmd(E, 'cativo', 'carta', a); cmd(E, 'cativo', 'espera', 4); ok['20 manda a terça parte'] = eu(E, 'cativo')['pago'] == 20
     cmd(E, 'cativo', 'carta', b); cmd(E, 'cativo', 'espera', 12); c = eu(E, 'cativo'); ok['40 paga tudo'] = bool(c.get('livre')); ok['e vira dívida'] = sorted(n['tipo'] for n in K._nos(E, EU).values()) == ['resgate', 'resgate'] and all(n['juro'] == 0 for n in K._nos(E, EU).values())
     cmd(E, 'cativo', 'sai'); ok['solto'] = not eu(E, 'cativo') and not estado.fora(E, EU) and K._tranca(E) is None; ok['prata igual'] = mercado.prata_do_mundo(E) == P0
     # a forja, armou, o torto, a guarda, a fuga
     E = mundo(); mao(E, 'forja', 4); ap(E, ['pessoa', EU, 'fama', 'soma', 30]); tomba(E); c = eu(E, 'cativo'); ok['com fama 25, ninguém cala'] = c['disse'] is True; p0 = c['preco']
     for _ in range(3): cmd(E, 'cativo', 'forja')
     c = eu(E, 'cativo'); ok['a forja abate'] = c['pago'] == 3 * K._diaria(E, EU); ok['armou'] = K._oc(E)['tramas/armou'][EST]['n'] == 1; ok['a ferida não repousa no dia de forja'] = eu(E)['corpo']['cansaco'] >= 0
-    ap(E, ['pessoa', EU, 'atributos.Astúcia', 'poe', 90]); cmd(E, 'cativo', 'forja', 'torto'); ok['o torto uma vez por arma'] = 'já está rachada' in cmd(E, 'cativo', 'torto'); cmd(E, 'cativo', 'forja'); cmd(E, 'cativo', 'forja'); A = K._oc(E)['tramas/armou'].get(EST); ok['o fio na arma'] = A['n'] == 2 and A['fio'] == 1 or eu(E, 'cativo').get('sem_fogo') or bool(eu(E, 'cativo').get('livre'))
+    ap(E, ['pessoa', EU, 'atributos.Astúcia', 'poe', 90]); cmd(E, 'cativo', 'forja', 'torto'); ok['o torto uma vez por arma'] = 'já está rachada' in cmd(E, 'cativo', 'torto'); ok['rachada a arma da vez, a tela não oferece o torto'] = 'cativo torto' not in cmd(E, 'cativo') and '`torto`' not in cmd(E, 'cativo'); cmd(E, 'cativo', 'forja'); cmd(E, 'cativo', 'forja'); A = K._oc(E)['tramas/armou'].get(EST); ok['o fio na arma'] = A['n'] == 2 and A['fio'] == 1 or eu(E, 'cativo').get('sem_fogo') or bool(eu(E, 'cativo').get('livre'))
     # a guarda: cada querer custa o que a tela diz, e a saída por ela tem volta
     fim = set(); P1 = None
     for quer in Q.GUARDA_QUER:
@@ -277,7 +277,8 @@ def q6():
     E = mundo(); s = K._senhor(E, LID); f = outro(E, menos=(s,)); prata(E, 150, f); af(E, f, 40, 0); ap(E, *K.prende(E, EU, LID, 2, 'x')); cmd(E, 'cela', 'fiador', f); ok['o fiador'] = not eu(E, 'detido'); dias(E, 3); ef = K.prende(E, EU, LID, 2, 'de novo'); ap(E, *ef); ok['entra o fiador'] = not eu(E, 'detido') and bool(K._cela(E, f)) and sao(E); dias(E, 8); ok['e sai'] = not K._cela(E, f)
     # a obra, a troca, a fuga e a portaria
     E = mundo(); mao(E, 'forja', 4); ap(E, *K.prende(E, EU, LID, 2, 'x')); l0 = eu(E, 'detido')['ate']; ap(E, ['estoque', LID, 'metal:0', 'soma', 6]); t = cmd(E, 'cela', 'obra', 'comum'); ok['a obra abate'] = 'SAIU' not in t and (eu(E, 'detido') or {}).get('ate', l0 - 1) < l0
-    E = mundo(); ap(E, *K.prende(E, EU, LID, 3, 'x')); cmd(E, 'cela', 'troca'); ok['a troca é degredo'] = not eu(E, 'detido') and LID in K._degredos(E, EU)
+    for of in (None, LID):
+        E = mundo(); poe(E, oficina_propria=of); ap(E, *K.prende(E, EU, LID, 3, 'x')); t = cmd(E, 'cela', 'troca'); ok[f'a troca é degredo, oficina {bool(of)}'] = not eu(E, 'detido') and LID in K._degredos(E, EU) and ('Quem fica com a oficina' in t) == bool(of)
     E = mundo(); P0 = mercado.prata_do_mundo(E); prata(E, 30); i = peca(E); ap(E, *K.prende(E, EU, LID, 2, 'x'), *[['pessoa', EU, 'atributos.Agilidade', 'poe', 99]]); t = ''
     for _ in range(3):
         cmd(E, 'cela', 'olha')
@@ -311,6 +312,8 @@ def q6():
                 if (f'`{v}`' in t or f'`cativo {v}`' in t) and recusa or v in ('forja', 'torto') and (f'`{v}`' in t) == recusa: ok[f'{por}, forja {g}: a tela oferece {v}, e o comando diz {x[:60]}'] = False
             ok[f'primeira noite, {por}'] = 'sem preço' not in t and ('preço inteiro' in t) == bool(K._preco(E, EU, por, True, K._cativo(E, EU)['de']))
     ok['a tela do cativo e o comando dizem o mesmo'] = all(ok.values())
+    E = mundo(); tomba(E, 'culto'); k = outro(E); f0 = foto(E); ok['sem preço, não se oferece carta'] = '`carta`' not in cmd(E, 'cativo'); ok['nem o comando a aceita'] = 'Nada mudou' in cmd(E, 'cativo', 'carta', k) and foto(E) == f0; ok['mas proíbe que venham'] = 'SAIU' not in cmd(E, 'cativo', 'carta', k, 'nao_venha') and k in eu(E, 'cativo')['proibiu']
+    pron = [x for x in [*Q.JURADO.values(), *Q.OLHA.values(), *(v for x in Q.CATIVO.values() for v in x), *(v[k] for v in Q.SERVICOS.values() for k in ('o_que', 'custo'))] if re.search(r'\b(ele|dele|nele)\b', x, re.I)]; ok[f'do captor e de quem tem o papel, nenhuma frase com pronome {pron or ""}'] = not pron
     # quem divide a cela conta sempre a mesma história: a mesma pessoa, a mesma; história nova, gente nova
     E = mundo(); H = {}; nov = 0; viu = []
     for i in range(6):

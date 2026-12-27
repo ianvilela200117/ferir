@@ -407,7 +407,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     for c in com:
         q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
         if c == pid or q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('caca') or estado.fora(E, c): sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída aberta)")
-    if com: __import__('contrato').confere(E, pid, com, 2 * longe(E, ermo) + n, tira)      # (a etapa do Dia 310) o estranho não vai de graça, e o contrato tem de cobrir a volta
+    if com: __import__('contrato').confere(E, pid, com, 2 * longe(E, ermo) + n, tira, onde=ermo)      # (a etapa do Dia 310) o estranho não vai de graça, e o contrato tem de cobrir a volta
     estado.sem_luta(E)
     for c in [pid] + com: estado.em_cena(E, c)                 # quem não é o personagem volta à cena: ANTES de mais nada, o tempo que passou em casa (comeu, dormiu, sarou)
     p = E['gente'][pid]; cansados = [x for x in (nao_inteiro(E, c) for c in com) if x]

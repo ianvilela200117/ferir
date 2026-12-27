@@ -29,9 +29,9 @@ CATIVO = {      # verbo: (o que faz, o que custa)
  'diz': ('dizer quem é: comida boa, preço inteiro', 'a vigia sobe 1; só na primeira noite'), 'cala': ('calar quem é: preço de diarista', 'quem o reconhecer dobra o preço; só na primeira noite'),
  'carta': ('pedir o resgate a alguém (`carta PESSOA [nao_venha]`)', 'o que ela pagar vira dívida com ela'), 'forja': ('trabalhar para eles: abate uma diária por dia', 'a cada 3 dias, uma arma a mais na estrada; a ferida não repousa'),
  'torto': ('forjar com o fio rachado por dentro', 'se descobrirem; a chance e o preço, acima'), 'olha': ('aprender o turno da guarda: a fuga fica 3 mais fácil, até 3 dias', 'o dia'),
- 'conversa': ('falar com quem o guarda, e saber o que ele quer', 'o dia'), 'atende': ('dar a quem guarda o que ele quer: no terceiro dia de conversa ele dorme', 'o que ele quer, e o que lhe farão por isso'),
+ 'conversa': ('falar com quem o guarda, e saber o que quer em troca', 'o dia'), 'atende': ('dar a quem guarda o que pede: no terceiro dia de conversa vem o sono', 'o que se pede, e o que lhe farão por isso'),
  'foge': ('tentar sair (`foge agilidade|astucia|forca [so]`), uma vez a cada 3 noites', 'se falhar, ferida leve na perna e mais guarda; se sair, a prata, a dívida e a peça tomada ficam para trás'),
- 'paga': ('pagar do próprio bolso (`paga N`)', 'a prata'), 'aceita': ('dar ao jurado o que ele quer', 'o que ele pede'), 'espera': ('deixar passar N dias (`espera N`)', 'os prazos correm'),
+ 'paga': ('pagar do próprio bolso (`paga N`)', 'a prata'), 'aceita': ('dar o que a jura pede', 'o que se pede'), 'espera': ('deixar passar N dias (`espera N`)', 'os prazos correm'),
 }
 CARTA = dict(volta=2, paga=30, parte=15, fica=10, nos=91)    # volta: o mínimo de dias; paga: o afeto de quem paga tudo; parte: de quem manda um terço; fica: a prata com que a pessoa sempre fica
 FORJA = dict(blocos=3, cada=3, torto=30, mao=3, teto=3)      # torto: a dureza de rachar por dentro sem que vejam; mao: quanto vale cada degrau da mão de forja
@@ -44,14 +44,14 @@ GUARDA_QUER = {      # o que quem guarda quer: (a frase, o que ele faz)
 }
 GUARDA = dict(metal=1, ferro=5, forja=1, licoes=2, juntos=4, volta=28, avisa=182, vigia=1, cobra=20, prazo=56)      # ferro: o que o metal deles põe no preço; volta: em quantos dias se sabe o que houve com quem dormiu; avisa: por quanto tempo aquele captor não deixa a guarda falar; cobra: o que pede quem perdeu o soldo por ele
 JURADO = {      # o que o jurado quer, se cabe (sorte fixa)
- 'publico': 'que você diga em público que ele venceu (−3 de fama)', 'peca': 'a peça de que mais gosta: {peca}', 'forja': 'a peça da desforra: a melhor que a sua mão der, posta na mão dele em 14 dias',
+ 'publico': 'que você diga em público que perdeu (−3 de fama)', 'peca': 'a peça de que mais gosta: {peca}', 'forja': 'a peça da desforra: a melhor que a sua mão der, entregue em mãos em 14 dias',
  'assiste': 'nada. Quer que você assista a uma coisa',
 }
 DESFORRA = 14
 JURA_CASA = 91                                               # os dias sem forjar contra a casa que o soltou
 OLHA = {      # o que se aprende preso, no segundo dia de olhar (o caderno, capítulo lugar)
  'bando': 'O pouso do bando {em}: por onde se chega sem que o cão ladre, e a hora em que metade dorme.', 'casa': 'A senha do posto {em}: a primeira palavra é sempre o nome de um cavalo.',
- 'jurado': 'Onde ele dorme {em}, e quem lhe leva comida.', 'dono': 'O porão do credor {em}: o que está ali não está no livro dele.', 'culto': 'O lugar deles {em}: a porta de trás dá para a água.',
+ 'jurado': 'Onde dorme quem o prendeu {em}, e quem leva a comida.', 'dono': 'O porão da dívida {em}: o que está ali não está em livro nenhum.', 'culto': 'O lugar deles {em}: a porta de trás dá para a água.',
 }
 GUARDA_BICHO = 'bicho e morto não prendem ninguém'
 
@@ -91,10 +91,10 @@ PAPEL = {      # a quem o papel vai: a primeira linha que existe, com prata
  'ofício': ('gente do ofício', 'pede ensino ou mão', ('ensina', 'mao_livre')), 'mercado': ('mercador', 'aceita bem no lugar da prata, a 90% do preço', ('leva', 'cobra')), 'amigo': ('quem lhe quer bem', 'rasga, ou guarda calado', ()),
 }
 SERVICOS = {      # abate: a prata que sai da dívida (None: a conta está no código) · pede: os papéis do credor que o pedem
- 'mao_livre': dict(o_que='3 dias na bancada dele, sem paga (9 blocos)', pede=('ferreiro', 'aprendiz'), abate=None, custo='as peças saem com o nome do outro'), 'lamina': dict(o_que='uma arma sua, para alguém que você não conhece (`servico NÓ ITEM`)', pede=('senhor', 'ladino', 'capitão', 'nobre'), abate=None, custo='para quem: ?'),
+ 'mao_livre': dict(o_que='3 dias na bancada de quem tem o papel, sem paga (9 blocos)', pede=('ferreiro', 'aprendiz'), abate=None, custo='as peças saem com o nome do outro'), 'lamina': dict(o_que='uma arma sua, para alguém que você não conhece (`servico NÓ ITEM`)', pede=('senhor', 'ladino', 'capitão', 'nobre'), abate=None, custo='para quem: ?'),
  'ensina': dict(o_que='mostrar uma liga ou uma combinação do caderno (`servico NÓ PÁGINA`)', pede=('ferreiro',), abate=80, custo='deixa de ser só sua'), 'leva': dict(o_que='entregar um pacote fechado em outro povoado, sem abrir', pede=('mercador', 'ladino'), abate=60, custo='pode abrir (`servico NÓ abre`): o selo quebrado se nota'),
  'cobra': dict(o_que='cobrar de outro devedor (`servico NÓ PESSOA`)', pede=('mercador', 'taverneiro'), abate=None, custo='o outro lembra de você, não do credor'), 'calar': dict(o_que='não falar de uma coisa que viu, por 91 dias', pede=('sacerdote', 'escriba', 'capitão'), abate=100, custo='o segredo passa a ter você dentro'),
- 'voto': dict(o_que='ficar do lado dele numa causa da praça', pede=('senhor', 'nobre', 'ancião'), abate=80, custo='quem perde a causa lembra'), 'vergonha': dict(o_que='servir a mesa dele, na taverna, uma noite', pede=(), abate=10 ** 6, custo='−3 de fama, e o lugar todo vê'),
+ 'voto': dict(o_que='ficar do mesmo lado numa causa da praça', pede=('senhor', 'nobre', 'ancião'), abate=80, custo='quem perde a causa lembra'), 'vergonha': dict(o_que='servir à mesa de quem tem o papel, na taverna, uma noite', pede=(), abate=10 ** 6, custo='−3 de fama, e o lugar todo vê'),
 }
 SERVICO = dict(mao=9, diarias=3, cobra=(30, 60), cobra_cd=27, calar=91, ensina=(40, 80, 140, 200), lamina=28)
 
@@ -133,7 +133,7 @@ VOLTA = dict(pergunta=2, pergunta_cd=26, rancor=30, mesa=5, compra=150, desafio=
 # ---------- o degredo ----------
 DEGREDO = {
  'tempo': 'a data', 'perdao': 'alguém com cargo pede ao senhor por você (`degredo perdao PESSOA`): fica um favor devido', 'feito': 'cumprir de fora uma missão do lugar, com a notícia na boca de outro', 'senhor_novo': 'quem baniu caiu: os banidos voltam no mesmo mês',
- 'culpa': 'outro assume a culpa (`degredo culpa PESSOA`): é crime, funciona, e ele sai pela porta',
+ 'culpa': 'outro assume a culpa (`degredo culpa PESSOA`): é crime, funciona, e quem assume sai pela porta',
 }
 BANE = dict(troca=364, sai=7, guarda=20, entra=22, abre=30, olha=7, culpa=60, avisa=3, folga=3)      # sai: os dias para arrumar a casa; folga: os dias de quem é solto dentro do muro que o baniu; entra: a dureza do muro à noite; abre: o afeto de quem abre a porta
 ACOLHE = dict(estradas=3, bancada=56)

@@ -15,7 +15,7 @@ As metas, escritas ANTES de rodar (as das quedas e dos casos estão em provas_qu
   T10 O SILÊNCIO E O PESO: sem o marco, o mundo fica igual, byte a byte; a virada custa até 0,03 s e 2,5 KB por dia; a MESA da área cabe em 250 bytes; o que é do arquivo do Mestre não sai em `ver`, `mesa` nem `voce`.
   T12 NADA PENDURADO: cada uma das 4 cenas abre sozinha, pelo caminho do jogo, e passa se ele não responde; toda função aberta das três partes tem quem a chame, e todo ponto em que elas se penduram existe; rodado como comando, cada ponto se pendura uma vez só.
   T11 A LUTA: a missão não dá força a ninguém: o que muda numa luta é o alvo (já ferido, mãe de ninhada); medido em luta.duelos(var=True).
-  T15 A LETRA CUMPRE O QUE DIZ: todo custo de uma letra (bloco, prata, comida, matéria, cansaço) está na linha dela; a chance e o número escritos são os do dado, e o que saiu se diz depois; a prata oferecida (o segundo pedido, o dobro, a aposta) é a que entra, com quem oferece rico e pobre; a viagem para na escolha e `segue` chega.
+  T15 A LETRA CUMPRE O QUE DIZ: todo custo de uma letra (bloco, prata, comida, matéria, cansaço) está na linha dela; a chance e o número escritos são os do dado, e o que saiu se diz depois; a prata oferecida (o segundo pedido, o dobro, a aposta) é a que entra, com quem oferece rico e pobre; a paga, a sobra e o adiantamento da testemunha ditos antes são os que entram, com o pagador pobre; o fim sem paga diz quem fica grato, a quem já sabe, e o `ver` mostra a aposta; a viagem para na escolha e `segue` chega.
 
 Nada é gravado no save. Uso: python3 provas_tramas.py [T1 ...] [-v] (uns 20 s de processador; as três provas da área juntas, cerca de 60) · `python3 provas_tramas.py ano` roda, à parte, 2 anos do mundo inteiro em 6 sementes, com e sem personagem (de 2 a 7 minutos cada; `ano 2 4` só essas; `ano com` só com ele)"""
 import collections, contextlib, copy, io, json, os, pickle, random, re, secrets, sys, tempfile, time
@@ -607,6 +607,25 @@ def t15():
             E['gente'][EU]['corpo'].update({k: 0 for k in E['gente'][EU]['corpo']}); q(viagem.anda, E, EU)
         ok['e o `segue` chega'] = lugar(E) == b and not valida(E)
     finally: viagem._chance = ch
+    def bolsa(E, k, n): tem = E['gente'][k]['moedas']; rico(E, k, n - tem) if n > tem else ap(E, ['pessoa', k, 'moedas', 'soma', n - tem], ['estoque', lugar(E), 'prata', 'soma', tem - n]) if n < tem else None
+    def cumpre(E, mid, l):
+        m0 = E['gente'][EU]['moedas']
+        with feito(): s = sai(X.comando, E, ['passo', mid, l]) if l is None else sai(X.fim, E, EU, mid, l)
+        return s, E['gente'][EU]['moedas'] - m0
+    for c, l in (('hora_marcada', 'b'), ('saiu_na_frente', 'a'), ('porta_de_luto', 'b'), ('mora_ali', 'c'), ('ninhada', 'b')):      # o pagador pobre: o número da letra é o que entra, e o que não sobe não se anuncia
+        for tem in (6, 100):
+            E, mid, _ = na_mesa(c, s=30); bolsa(E, X.quem(E['mundo']['missoes'][mid]), tem); y = letra(E, mid, l); q(X.comando, E, ['passo', mid, l]); s, g = cumpre(E, mid, 'a'); d = re.search(r'a paga fica em (\d+) de prata', y)
+            ok[f'{c}.{l}, bolsa {tem}: entra {g}, dito {d and d.group(1)}'] = not s and bool(d) and g == int(d.group(1)) and ('sobe um quarto' in y) == (tem == 100 and c in ('mora_ali', 'ninhada'))
+    def fim_de(E, mid, f): l = next(l for l, x, _ in X.fins_de(mid, E['mundo']['missoes'][mid]) if x == f); return l, next(y for y in X.fins(E, mid, EU) if y.startswith(f'  {l}) '))
+    for t, tem in (('colhe', 22), ('colhe', 100), ('leva', 100)):      # a sobra sai do que resta na bolsa depois da paga, e o valor está dito antes
+        E = mundo(); provido(E); mid = missao(E, t, 'a_sobra'); pronta(E, mid); m = E['mundo']['missoes'][mid]; bolsa(E, X.quem(m), tem); l, y = fim_de(E, mid, 'fica'); s, g = cumpre(E, mid, l); D = sum(map(int, re.findall(r'(\d+) de prata', y)))
+        ok[f'a sobra em {t}, bolsa {tem}: entra {g}, dito {D} {s or ""}'] = not s and g == D and ('da sobra' in y) == (tem == 100)
+    E = mundo(); provido(E); mid = missao(E, 'colhe', 'a_sobra'); pronta(E, mid, cl='testemunha'); bolsa(E, X.quem(E['mundo']['missoes'][mid]), 5); y = X.preco(E, EU, mid, E['mundo']['missoes'][mid], 'feito', X.fins_de(mid, E['mundo']['missoes'][mid])[0][2]); s, g = cumpre(E, mid, 'a'); ok[f'a testemunha adianta: entra {g}, dito {y}'] = not s and g == 20 and y.startswith('20 de prata')
+    for sei in ((), ('voz', 'rua')):                             # o fim sem paga diz quem fica grato e quem guarda mágoa, a quem já sabe; e a aposta pendente aparece
+        E = mundo(); provido(E); mid = missao(E, 'colhe', 'a_sobra'); pronta(E, mid, sei=sei, aposta=dict(r=gentes(E)[2], n=7, dia=E['relogio']['dia'] + 3)); m = E['mundo']['missoes'][mid]; y = X._quem_fica(E, EU, m, 'conta', dict(de=-3, rua=1)); nm = E['gente'][X.quem(m)]['nome']
+        ok[f'quem fica, sabendo {len(sei)}'] = y == ('quem fica grato: ?' if not sei else y) and (not sei or f'guarda mágoa: {nm}' in y and 'a gente daqui' in y)
+        v = q(X.comando, E, ['ver', mid]); ok[f'a aposta no ver {len(sei)}'] = 'Aposta pendente: 7 de prata' in v
+        E2 = mundo(); mid = missao(E2, 'colhe', 'ultimo_gosto'); pronta(E2, mid, sei=sei); z = X.preco(E2, EU, mid, E2['mundo']['missoes'][mid], 'poupa', dict(est='falhou', suj=4, de=-2)); ok[f'no preço do fim {len(sei)}'] = z.startswith('sem paga, ') and ('quem fica grato: ?' in z if not sei else 'fica grato: ' in z)
     conta('T15', ok, 'a letra cumpre o que diz')
 
 

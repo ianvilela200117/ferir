@@ -263,7 +263,7 @@ def _minha(E, pid, vivo=True, fases=None):
     if fases and d.get('fase') not in fases:
         if d.get('fase') == 'luta': sys.exit(f"há uma luta aberta: `masmorra.py luta \"{p['nome']}: ordem\"` (acabada, as contas)")
         if d.get('fase') == 'encontro': sys.exit(__import__('sombra').ha_gente(E, pid, d))      # (a equipe, sombra) a recusa só diz o que o grupo sabe: no escuro, que há gente, nunca quantos
-        if d.get('fase') == 'armadilha': sys.exit(f"há uma armadilha achada à frente: `masmorra.py desarmar`, `contornar` ou `disparar` (ou `voltar`)")
+        if d.get('fase') == 'armadilha': sys.exit(f"há uma armadilha achada à frente: `masmorra.py desarmar`, `contornar` ou `disparar` (ou {_volta_diz(E, d)})")
         sys.exit('não há ninguém à frente agora, e isto se faz diante de quem apareceu. Para andar, `masmorra.py ir SALA`; para voltar, `masmorra.py voltar`. Nada mudou.')
     return p, d
 
@@ -704,6 +704,12 @@ def _oculta(o_que):
     return f"rolagem oculta ({o_que})"
 
 
+def _soleira(E, d):      # (variedade)
+    """quem chegou por outra boca e não passou dela"""
+    return bool(d.get('boca')) and d.get('caminho') == [d['sala']] == [estado.boca(E, d)]
+def _volta_diz(E, d): return '`masmorra.py sair`' if _soleira(E, d) else '`voltar`'      # (variedade)
+
+
 def _de_passagem(E, pid, d, sid, onde, L):
     """quem vai na frente olha, de graça, ao entrar na sala (o chão) ou ao chegar à porta (6 mais difícil; oculta, e sem linha na tela: ela só diz o que ele viu, que uma linha a cada armadilha não vista a denunciava). Devolve [(índice, armadilha)] das achadas agora"""
     f = _frente(E, pid, d); mh = _manha(); achou = []; arms = json.loads(json.dumps(_sala(E, sid).get('armadilhas') or []))
@@ -727,6 +733,10 @@ def _passado(E):      # (variedade)
 
 def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_=None, escondido=False, boca=None):      # (variedade) boca
     """a ida: o grupo sai de casa para a masmorra vizinha (os blocos de caminho) e chega à entrada. `escondido`: chega a ela como o `ir SALA escondido` chega à sala (1 lance a mais)"""
+    B = None
+    if boca not in (None, '', 'a') and _passado(E) and estado.da_etapa('terras').pelo_posto(E, pid, mid, boca):      # (variedade) está no posto, com a porta aberta: desce dali mesmo, com quem veio
+        B = _passado(E).desce_pela(E, pid, mid, boca, com); B['n'] = max(0, B['n'] - _passado(E)._longe(E, E['lugares'][mid]['bocas'][boca]['de']))
+        estado.da_etapa('terras').deixa_o_posto(E, pid)
     p = estado.presente(E, pid, 'descer'); aqui = p['lugar']
     if (p.get('marca') or {}).get('masmorra') is not None: sys.exit(f"{p['nome']} já está numa descida")
     if isinstance((p.get('marca') or {}).get('caca'), dict): sys.exit(f"{p['nome']} tem uma saída ao ermo aberta: feche-a antes (`caca.py volta`)")
@@ -743,8 +753,8 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
         q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
         if q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('masmorra') is not None or isinstance((q.get('marca') or {}).get('caca'), dict) or estado.fora(E, c):
             sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída nem descida aberta)")
-    B = _passado(E).desce_pela(E, pid, mid, boca, com) if boca else None; nb = B['n'] if B else _longe(E, mid)      # (variedade) a sala, os blocos e os efeitos da outra boca
-    if com: __import__('contrato').confere(E, pid, com, 2 * nb + M.BLOCOS_DIA, desce=True)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta (variedade)
+    B = B or (_passado(E).desce_pela(E, pid, mid, boca, com) if boca else None); nb = B['n'] if B else _longe(E, mid)      # (variedade) a sala, os blocos e os efeitos da outra boca
+    if com: __import__('contrato').confere(E, pid, com, 2 * nb + M.BLOCOS_DIA, desce=True, onde=mid)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta (variedade)
     g = [pid] + com
     o = list(dict.fromkeys(ordem or g))
     if set(o) != set(g): sys.exit(f"a ordem de marcha tem de ter o grupo inteiro, cada um uma vez ({', '.join(g)})")
@@ -840,7 +850,7 @@ def _entra(E, pid, sid, L, escondido=False, porta_fechada=False):
     if achou:
         d = json.loads(json.dumps(descida(E['gente'][pid]))); d.update(fase='armadilha', armadilha=dict(sala=sid, escondido=escondido, porta=False))
         _marca(E, pid, d, f"o grupo para {_em(E, sid)}: há armadilha achada no chão")
-        L.append(f"PAROU: {_pn(E, _frente(E, pid, d))} viu {_e(_arm_nome(a) + ' ' + _arm_onde(E, sid, a) for _, a in achou)}. `masmorra.py desarmar` (a gazua), `contornar` ({_lances(K.CUSTO['contornar'])}), `disparar` de longe ({_lances(K.CUSTO['disparar'])}), ou `voltar`.")
+        L.append(f"PAROU: {_pn(E, _frente(E, pid, d))} viu {_e(_arm_nome(a) + ' ' + _arm_onde(E, sid, a) for _, a in achou)}. `masmorra.py desarmar` (a gazua), `contornar` ({_lances(K.CUSTO['contornar'])}), `disparar` de longe ({_lances(K.CUSTO['disparar'])}), ou {_volta_diz(E, d)}.")
         return dict(fase='armadilha', texto='\n'.join(_txt(x) for x in L))
     return _depois_do_chao(E, pid, sid, L, escondido, porta_fechada)
 
@@ -1127,7 +1137,7 @@ def _resolve(E, pid, L):
         info = d.get('armadilha') or {}; d2 = json.loads(json.dumps(d)); d2.update(fase='anda', armadilha=None)
         _marca(E, pid, d2, f"o grupo segue {_em(E, d['sala'])}")
         return _depois_do_chao(E, pid, d['sala'], L, info.get('escondido', False), info.get('porta', False))
-    R = _fecha_blocos(E, pid, L); mais = ['O grupo segue PARADO diante do que achou: `masmorra.py desarmar`, `contornar` ou `disparar` (ou `voltar`).'] if d.get('fase') == 'armadilha' else []
+    R = _fecha_blocos(E, pid, L); mais = [f'O grupo segue PARADO diante do que achou: `masmorra.py desarmar`, `contornar` ou `disparar` (ou {_volta_diz(E, d)}).'] if d.get('fase') == 'armadilha' else []
     return R or dict(fase=d.get('fase', 'anda'), texto='\n'.join(_txt(x) for x in L + _aqui(E, pid) + mais))
 
 
@@ -1798,7 +1808,7 @@ def ver(E, pid):
         L += le_encontro(E, pid)
         if d.get('fase') == 'anda':
             L.append(f"Daqui: `ir SALA [escondido]` ({K.CUSTO['ir']}; escondido {K.CUSTO['escondido']}; no escuro, o dobro) · `escutar SALA` ({K.CUSTO['escutar']}) · `procurar` ({K.CUSTO['procurar']}) · `abrir SALA|guardado` ({K.CUSTO['tenta']} por tentativa) · "
-                     f"`desarmar` · `contornar` · `disparar` ({K.CUSTO['tenta']}) · `pegar` ({K.CUSTO['pegar']}) · `descansar N` · `voltar` ({K.CUSTO['voltar']} por sala) · `sair`")
+                     f"`desarmar` · `contornar` · `disparar` ({K.CUSTO['tenta']}) · `pegar` ({K.CUSTO['pegar']}) · `descansar N`" + ('' if _soleira(E, d) else f" · `voltar` ({K.CUSTO['voltar']} por sala)") + " · `sair`")
         return [_txt(x) for x in L]
     for mid in masmorras(E, p['lugar']):
         m = E['lugares'][mid]; mp = ((p.get('marca') or {}).get('mapa') or {}).get(mid) or {}

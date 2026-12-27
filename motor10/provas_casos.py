@@ -419,10 +419,13 @@ def c13():
 
 def c14():
     r = []; muda = igual = dividas = 0
+    E, eu = mundo(20); k = next(x for x, p in sorted(E['gente'].items()) if x != eu and p['estado'] == 'vivo'); E['gente'][k]['lugar'] = E['gente'][eu]['lugar']; nm = E['gente'][k]['nome']
+    r += [('pelo nome', n) for n in (k, nm, nm.lower(), nm.split(' ')[0]) if casos._gente_aqui(E, eu, n) != k]
+    l = 'pedra_verde' if 'pedra_verde' in E['lugares'] else next(iter(E['lugares'])); E['gente'][eu]['lugar'] = next(x for x in E['lugares'] if x != l); y = casos._falta(E, eu, f'lugar:{l}', next(iter(T.CASOS)), 0); r += [('ir em', y)] * (y != 'ir ' + estado.ao_nome(E['lugares'][l]['nome']))
     for K in T.CASOS:
         E, eu = mundo(20); E['gente'][eu]['moedas'] = 700; pronto(E, K, 3); estado.aplica(E, 'variedade', [casos._grava(K, dict(casos.caso(E, K), passo=4, conta=E['relogio']['dia'] + 28, cedo=True))], texto='x'); tela = casos._rumos(E, eu, K)
         for i, x in enumerate(S['RUMOS'][K]):
-            F = casos.metade(x['faz'], bool(x['cedo'])); m = F != list(x['faz']); so_gente = [f for f in x['faz'] if f.startswith('some:') and f.rpartition(':')[0] not in {y.rpartition(':')[0] for y in F}]; diz = bool(re.search(r'seriam|e não \d|cai à metade|não fica mágoa', tela[i])); muda += m; igual += not m; r += [('a frase', K, x['k'])] * (diz != (m and len(so_gente) < sum(f not in F for f in x['faz'])))
+            F = casos.metade(x['faz'], bool(x['cedo'])); m = F != list(x['faz']); so_gente = [f for f in x['faz'] if f.startswith('some:') and f.rpartition(':')[0] not in {y.rpartition(':')[0] for y in F}]; diz = bool(re.search(r'seriam|e não \d|cai à metade|não fica mágoa', tela[i])); r += [('a unidade', K, x['k'])] * bool(re.search(r'\(seriam (?!\d+\))', tela[i])); muda += m; igual += not m; r += [('a frase', K, x['k'])] * (diz != (m and len(so_gente) < sum(f not in F for f in x['faz'])))
             for f in [f for f in x['faz'] if f not in F and f not in so_gente and f.split(':')[0] not in ('laco', 'opina')]:      # o número da tela é o que se paga; o de antes, só ao lado de "seriam" ou de "e não"
                 v, n, y = f.split(':')[0], f.rpartition(':')[2], next(z.rpartition(':')[2] for z in F if z.rpartition(':')[0] == f.rpartition(':')[0]); r += [('o número', K, x['k'], f)] * (not re.search(rf'\b{y}\b', tela[i]) or bool(re.search(rf'(?<!seriam )(?<!e não )\b{n}\b', tela[i])))
             for f in x['faz']:
