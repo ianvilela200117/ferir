@@ -63,7 +63,8 @@ PONTOS = {
     'luta.dado': ('passa', 'j, S, a, e, w, df, bon', 'o dado do golpe (dict: total, já com o bônus; crit; falha), antes de se saber se acerta: df = a Defesa contra ele, bon = o que já entrou em j["total"]. Rolar de novo é devolver outro dict; S["gv"] já diz livre e extra'),      # S["gv"], o golpe aberto, do dado ao fim dele: dict(crit, falha, livre, extra, aparado, falta (o que faltou para acertar), prot (a proteção antes do luta.protecao)); o módulo põe chaves suas; o golpe dentro de outro tem o seu
     'luta.errou': ('avisa', 'S, a, e, w', 'o golpe errou ou foi aparado'),
     'luta.feitico': ('passa', 'dano, S, a, e, k, elemento', 'o dano de um feitiço, antes de descontar; k = a chave do feitiço ou da Arte, "frasco-fogo"/"frasco-ácido", ou (na única que fere sem golpe) o texto do que fere; elemento ou None'),
-    'luta.vai_lancar': ('primeiro', 'S, f, k, alvo', 'o porquê (texto) de o feitiço k não sair, ou None (a ação vai, a Mana fica); alvo = o lutador, ou None (na casa, em roda)'),
+    'luta.vai_lancar': ('primeiro', 'S, f, k, alvo', 'o porquê (texto) de o feitiço k não sair, ou None (a ação vai, a Mana fica); alvo = o lutador, ou None (na casa, em roda); na luta com núcleo (S["nuc"]), f["var_lance"][k] = [a peça de onde sai ou None, se é o cheio, a casa]'),
+    'luta.solta': ('primeiro', 'S, f, k, alvo', 'o porquê (texto) de o feitiço longo k, que f canalizava e ia sair agora, não acontecer, ou None (a Mana dele já foi). Quem o olha no começo é o luta.vai_lancar'),
     'luta.lancou': ('avisa', 'S, f, k, alvo', 'o feitiço saiu (o longo, quando se solta); alvo = o lutador, ou None'),
     'luta.feiticou': ('avisa', 'S, a, e, dano, k, elemento', 'o feitiço feriu e (dano > 0); k e elemento como no luta.feitico'),
     'luta.cai': ('algum', 'S, e, dano', 'True se e NÃO cai (fica com 1 de PV)'),

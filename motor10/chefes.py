@@ -352,7 +352,7 @@ def _bate_e_volta(S, f):
     if _preso(S, f) or L._nao_anda(S, f): _resp(S, f"    {f['nome']} quer se afastar, e não consegue"); return
     dx = -L.frente(f); n = 0
     while n < C.FOGE_CASAS and L._livre(S, f, f['x'] + dx, False) == 'sim': f['x'] += dx; n += 1
-    if n: _diz(S, 'volta', f"    {f['nome']} bate e já está a {n} casas: não há golpe que a pegue na volta")
+    if n: _diz(S, 'volta', f"    {f['nome']} bate e já está a {n} casa{'s' if n > 1 else ''}: não há golpe que a pegue na volta")
 
 
 def _seca(S, e): S['cv']['seco'] = S['r'] + C.SECO; _resp(S, f"    O fogo seca o que {e['nome']} solta")
@@ -1457,12 +1457,23 @@ def _junto(E, pid, lid):
     o = _st().onde(E, pid); return o == lid or (E['lugares'].get(o) or {}).get('masmorra') == lid or any(c['lid'] == lid and c['la'][0] == _agora(E) and pid in c['la'][1] for c in (_o(E).get('feras/carcaca') or {}).values()) or any((reg(E, k).get('la') or [0])[0] == _agora(E) and reg(E, k)['lugar'] == lid for k in NOMES if reg(E, k))
 
 
+def _como_chega(E, de, lid):
+    """o que fazer para ir ter com ele, em palavras: o povoado (ou posto) mais perto de onde se vai até lá, por onde se passa e o primeiro passo; à masmorra, desce-se"""
+    import masmorra, regiao, viagem
+    L = E['lugares']; m = L[lid].get('tipo') == 'masmorra'
+    P = [lid] if L[lid].get('pop') else [k for k, l in L.items() if l.get('pop') and (lid in masmorra.masmorras(E, k) if m else lid in (l.get('vizinhos') or []) or k in (L[lid].get('vizinhos') or []))]
+    C_ = {k: sum(L[e]['longe'] for e, _ in c) for k in P if (c := [] if k == de else regiao.caminho(E, de, k)) is not None}
+    if not C_: return 'não há estrada aberta que leve até lá'
+    k = min(C_, key=C_.get); passo = [] if k == de else [f"vá{'' if k == lid else ' antes'} para {L[k]['nome']}, {viagem.rota(E, de, k)}"]
+    return ', e dali '.join(passo + ([f'desça com `masmorra.py descer {lid}`'] if m else []))
+
+
 def _vai(E, pid, lid, com=()):
     """a ida e a volta, se ele não está ali: os blocos do caminho, de uma vez. Recusa o que é longe demais"""
     import ato
     if _junto(E, pid, lid): return ''
     p = _st().presente(E, pid, 'ir até lá'); l = E['lugares'][lid]
-    if p['lugar'] not in (l.get('vizinhos') or []) and lid not in (E['lugares'][p['lugar']].get('vizinhos') or []): sys.exit(f"{_cap(l['nome'])} não fica perto de {E['lugares'][p['lugar']]['nome']}: vá antes para um povoado vizinho ({', '.join(E['lugares'][v]['nome'] for v in l.get('vizinhos') or [] if (E['lugares'].get(v) or {}).get('pop')) or 'nenhum'}). Nada mudou.")
+    if p['lugar'] not in (l.get('vizinhos') or []) and lid not in (E['lugares'][p['lugar']].get('vizinhos') or []): sys.exit(f"{_cap(l['nome'])} não fica perto de {E['lugares'][p['lugar']]['nome']}: {_como_chega(E, p['lugar'], lid)}. Nada mudou.")
     n = 2 * int(l.get('longe') or 1); feitos, pq = ato.passa(E, pid, n, 'cacar', esforco='leve', texto=f"{p['nome']} vai {_st().em(E, lid)}", com=list(com), uso='estrada')
     if feitos < n or E['gente'][pid]['estado'] != 'vivo': sys.exit(_grava(E, f"Não chegou: {pq or 'o corpo não deu'}. {feitos} de {n} blocos andados."))
     return f"O caminho: {_st().tantos(n, 'bloco', 'blocos')} de ida e volta. "

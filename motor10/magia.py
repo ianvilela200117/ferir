@@ -420,6 +420,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     (Fase 1b) Com o DOMÍNIO (uma vez por luta): sem Mana, sem ser longo, e os dados rolados duas vezes ((fase 5b) e TE.DOMINIO_CONJ na Conjuração).
     (Fase 5b) O GRAU 5: nunca forçado, um por luta, nunca pelo Domínio nem pelo encanto; o PREÇO (`preco`: nucleo, anos ou mana) é pago ao lançar, fora da Mana da luta.
     (A equipe, MAGIA) O CHEIO (`cheio`): a Mana dele, o turno todo; o de grau 2 passa a longo."""
+    if S.get('nuc'): f.setdefault('var_lance', {})[k] = [fonte, bool(cheio and fonte is None and cheio_de(k)), casa]      # (variedade) como ele lança k agora: quem o olha antes de sair faz a conta certa
     if S.get('var') and (pq := G.primeiro('luta.vai_lancar', S, f, k, L.por_nome(S, alvo) if alvo else None)): L.diz(S, f"  {f['nome']} não lança {nome(k)}: {pq}"); return      # (variedade) a ação vai, a Mana fica
     f['lancou'] = True                                      # (a equipe, MAGIA) daqui em diante se vê que ele lança (a mordaça e o nó sabem em quem ir)
     g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = nome_c(k, cheio)
@@ -671,7 +672,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             if refl: dano = int(dano * TE.REFLETORA_DANO)                   # (fase 5b) o feitiço que a Refletora devolve volta mais fraco (uma fração do dano)
             dano = int(dano * vz * (S.get('_todos') or 1)); fere(S, f, e, dano, j['crit'], k, c, qm, sp.get('atordoa', 0)); dano -= fere.corte if S.get('var') else 0; tirou = min(dano, pv0)      # (variedade)
             if dano > 0: _deixa(S, e, dx, fl, dano)
-            if sp.get('tira_turno') and dano > 0 and tira_turno(S, e) and TM.RAIO.get('expoe'): e['exposto'] = max(e['exposto'], S['r'] + TM.RAIO['expoe'])      # (fase 5b) o raio que tira PV tira o turno inteiro (a família cabeça, com os freios dela); o botão: e o exposto
+            if sp.get('tira_turno') and dano > 0 and not _teima(S, e, sp.get('elem')) and tira_turno(S, e) and TM.RAIO.get('expoe'): e['exposto'] = max(e['exposto'], S['r'] + TM.RAIO['expoe'])      # (fase 5b) o raio que tira PV tira o turno inteiro (a família cabeça, com os freios dela); o botão: e o exposto
             if tirou > 0 and sp.get('rouba') and f['estado'] == 'pe' and f['pv'] < f['pvmax']:
                 g = min(f['pvmax'] - f['pv'], int(tirou * sp['rouba'])); g = L._cura(S, f, g, f, 'magia', k); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")      # (variedade)
             if tirou > 0 and sp.get('veneno') and e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
@@ -728,7 +729,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             if dano > 0: _deixa(S, e, dx, fl, dano)
             if tirou > 0 and sp.get('rouba'): _rouba(S, f, tirou, sp['rouba'], k)      # (variedade)
             if tirou > 0 and sp.get('veneno'): _envenena(S, e, tirou, sp['veneno'], c)
-            if sp.get('derruba') and dano > 0 and not e['chao'] and e['estado'] == 'pe':
+            if sp.get('derruba') and dano > 0 and not _teima(S, e, sp.get('elem')) and not e['chao'] and e['estado'] == 'pe':
                 if L._derruba(S, f, e): e['chao'] = True; e['calejo_f']['pernas'] += 1; L.diz(S, f"    {e['nome']} vai ao chão"); L._para(S, e, f"{e['nome']} foi ao chão", so_controlado=True); apanhou(S, e, 0, False)
         return
     if t in TIPOS5: return resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm)      # (fase 5b) o grau 5 (nunca forçado)
@@ -829,7 +830,13 @@ def _combina(S, e, sp):
         if not c or not _esta(S, e, est): continue
         v = c.get('vezes', 1); vz = max(vz, v) if vz >= 1 and v >= 1 else vz * v; qm = c.get('queima', qm); dx = ([dx] if dx else []) + [c['deixa']] if c.get('deixa') else dx; fl = c.get('filete', fl); L.diz(S, f"    {e['nome']} está {_gen(e, c['diz'])}"); conta(S, f'combina_{est}_{el}')
         if c.get('gasta'): e['est'].pop(c['gasta'], None)
+    if _teima(S, e, el): qm, dx, fl = False, None, None
     return vz, qm, dx, fl
+
+
+def _teima(S, e, el):
+    """(variedade) a fera é da mesma essência do feitiço: ele entra pela metade (feras), e o efeito a mais (arder, prender, derrubar, tirar o turno) não pega"""
+    return bool(el and S.get('var') and (e.get('fera') or {}).get('ess') == el)
 
 
 def combina_diz(S, e, k):
@@ -870,9 +877,9 @@ def empurra(S, f, e, k, sp):
     L.diz(S, f"    {e['nome']} é {'jogado' if n > 0 else 'arrastado'} {foi} casa{_s(foi)}" if foi else f"    {e['nome']} não sai do lugar")
     if foi: L._para(S, e, f"{e['nome']} foi {'jogado' if n > 0 else 'arrastado'} {foi} casa{_s(foi)}", so_controlado=True)
     if S.get('var'): habilidade._bateu(S, f, e, dx, q, foi)      # (variedade)
-    if foi and sp.get('derruba') and not e['chao'] and L._derruba(S, f, e): e['chao'] = True; e['calejo_f']['pernas'] += 1; L.diz(S, f"    {e['nome']} vai ao chão"); L._para(S, e, f"{e['nome']} foi ao chão", so_controlado=True); apanhou(S, e, 0, False)
+    if foi and sp.get('derruba') and not _teima(S, e, sp.get('elem')) and not e['chao'] and L._derruba(S, f, e): e['chao'] = True; e['calejo_f']['pernas'] += 1; L.diz(S, f"    {e['nome']} vai ao chão"); L._para(S, e, f"{e['nome']} foi ao chão", so_controlado=True); apanhou(S, e, 0, False)
     elif e.get('canaliza') and foi: concentra(S, e, False)
-    _deixa(S, e, sp.get('deixa'))
+    if not _teima(S, e, sp.get('elem')): _deixa(S, e, sp.get('deixa'))
 
 
 def salta(S, f, k, sp, casa=None):
@@ -1124,7 +1131,7 @@ def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
         L.diz(S, f"  {f['nome']} lança {nome(k)} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, " + ('PEGA' if pega else 'pega pela metade') + f" (a dívida: {d})")
         fere(S, f, e, int(e['pvmax'] * sp['por_ponto'] * d * (1 if pega else 0.5)), False, k, c)
         f['divida'] = -(f.get('divida0') or 0); e['divida'] = (e.get('divida') or 0) + d; conta(S, k + '_acertos')
-        if pega and e['estado'] == 'pe':
+        if pega and e['estado'] == 'pe' and not (S.get('var') and fere.corte and (e.get('fera') or {}).get('pb') == 'come-magia'):
             e.setdefault('est', {})['olhado'] = TM.PRAZO_SEM_FIM; e['calejo'] = e.get('calejo', 0) + 1
             if sp.get('expoe'): e['exposto'] = max(e['exposto'], S['r'] + sp['expoe'])
             L.diz(S, f"    {e['nome']} fica com o MAU-OLHADO e com a dívida")
@@ -1257,7 +1264,10 @@ def comeco(S, f):
         if f['chao'] or f['atordoado'] or f.get('perde_turno') or L._agarrado(S, f): perde(S, f, 'sem teste'); return
         c['r'] -= 1
         if c['r'] <= 0:
-            f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {nome_c(c['nome'], c.get('cheio'))}"); resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo'), cheio=c.get('cheio', False)); G.avisa('luta.lancou', S, f, c['nome'], L.por_nome(S, c['alvo']) if c['alvo'] else None) if S.get('var') else None; L._fim(S)      # (variedade)
+            f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {nome_c(c['nome'], c.get('cheio'))}"); av = L.por_nome(S, c['alvo']) if c['alvo'] else None; pq = G.primeiro('luta.solta', S, f, c['nome'], av) if S.get('var') else None      # (variedade)
+            if pq: L.diz(S, f"    e o feitiço não chega: {pq}")      # (variedade)
+            else: resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo'), cheio=c.get('cheio', False)); G.avisa('luta.lancou', S, f, c['nome'], av) if S.get('var') else None      # (variedade)
+            L._fim(S)      # (variedade)
             o = S['ordens'].get(f['nome'])
             if isinstance(o, dict) and o.get('solta') and not S.get('fim'): o['solta'] = False; L._para(S, f, SEM_ORDEM.format(n=f['nome'], q=nome_c(c['nome'], c.get('cheio'))), so_controlado=True)      # (a equipe, MAGIA) o feitiço longo saiu, e não há outra ordem
 

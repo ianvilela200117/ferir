@@ -579,6 +579,8 @@ def acorda(E, pid, *ids):
     if not 1 <= len(ids) <= TN.ACORDADOS: sys.exit(f'até {TN.ACORDADOS} acordam no mesmo corpo')
     L = [_peca_de(E, pid, i) for i in ids]
     if len({N.especie_de(x['nucleo_de']) for x in L}) < len(L): sys.exit('dois do mesmo bicho são um só')
+    cal = [x['nome'] for x in L if N.grau(E, x['id']) >= 4]
+    if cal: sys.exit(f"{cal[0]} está calada: três agrados, em dias diferentes, a acordam")
     f, por = _passa(E, pid, 1, 'esperar', 'escolhe quem acorda')
     if f < 1: return _parou(por)
     _aplica(E, [['pessoa', pid, 'marca.nucleos', 'poe', list(ids)]], f"{_nm(E, pid)} acorda: {', '.join(x['nome'] for x in L)}", quem=[pid]); return 'Acordam em você, quando vestidas: ' + ' e '.join(x['nome'] for x in L) + '. As outras calam.'
@@ -749,22 +751,34 @@ def quebrou(E, i):
 
 
 # ---------- ver
+def _calada(E, pid, it, ac):
+    """a peça vestida que não acorda: a tela o diz (calada, o mesmo bicho de outra acordada, a escolha do dono, ou o corpo só leva duas)"""
+    if not it.get('uso'): return ''
+    N = _N()
+    if N.grau(E, it['id']) >= 4: return ', não acorda em você: três agrados, em dias diferentes, a acordam'
+    if N.especie_de(it['nucleo_de']) in {N.especie_de(_I(E)[i]['nucleo_de']) for i in ac}: return ', não acorda: já há uma deste bicho acordada em você'
+    if set(ac) & set((E['gente'][pid].get('marca') or {}).get('nucleos') or []): return ', calada: você escolheu outras (`acorda PEÇA PEÇA`)'
+    return ', não acorda: só duas por corpo (`acorda PEÇA PEÇA`)' if len(ac) == TN.ACORDADOS else ''
+
+
 def ver(E, pid, i=None):
     N = _N(); p = E['gente'][pid]; I = _I(E)
     if i is None:
         L = [f"{x['id']} {x['nome']} ({T.CATS[x['cat']]}): {'calou na mochila' if N._reg(E, x['id']).get('cala') else humor_diz(E, x['id'])}, há {_dia(E) - N._reg(E, x['id']).get('dia', _dia(E))} dias com você" for x in N.soltos(E) if x.get('dono') == pid]; ac = [x['id'] for x in N.acordados(E, pid)]
-        L += [f"{x['id']} {x['nome']}: {TN.GRAUS[N.grau(E, x['id'])]}" + (', acordada em você' if x['id'] in ac else '') + f"; quer {N._ou(p, x['nucleo_de'], 'quer', N.quer_diz(x['nucleo_de']))}" for x in N.pecas_de(E, pid)]
+        L += [f"{x['id']} {x['nome']}: {TN.GRAUS[N.grau(E, x['id'])]}" + (', acordada em você' if x['id'] in ac else _calada(E, pid, x, ac)) + f"; quer {N._ou(p, x['nucleo_de'], 'quer', N.quer_diz(x['nucleo_de']))}" for x in N.pecas_de(E, pid)]
         return '\n'.join(L) if L else 'Nenhum núcleo, e nenhuma peça que tenha um.'
     it = I.get(i) or sys.exit(f'não há a coisa "{i}"'); nu = it.get('tipo') == 'nucleo'; k = N.chave_do(E, i); e = N.especie_de(k)
     if it.get('dono') != pid and it.get('onde') != _st().onde(E, pid) and (E['gente'].get(it.get('dono')) or {}).get('lugar') != p['lugar']: sys.exit('ele não está aqui')
     if not e: return f"{it['nome']}: vale pela categoria; não tem vontade nem poder." if nu else f"{it['nome']} não tem núcleo."
     d = NC[e]; w = lambda q, t: N._ou(p, k, q, t); cena = lambda t, x: f' ({TN.DA_CENA})' if e in t and N.sabe(p, k, x) else ''; L = [f"{it['nome']} [{i}] ({T.CATS[it['cat']]})", f"  o sinal: {d['sinal']}", f"  essência: {w('ess', N.essencia_de(k))} · quer: {w('quer', N.quer_diz(k))}", f"  faz: {w('ligado', d['ligado'])}{cena(TN.CENA_LIGADO, 'ligado')}", f"  chamado: {w('ativo', d['ativo'])}", f"  o que o desfaz: {w('ativo', d['resposta'])}"]
     if nu:
-        c = max(3, min(7, it['cat'])); r = N._reg(E, i); L += [f"  humor: {humor_diz(E, i)}" + (' · calou: vale uma categoria a menos para obra' if r.get('cala') else ''), '  as portas:', f"    forjar: na obra, `nucleo={i}` (nunca se gasta sem ser dito)", f"    vender: `oferece {i}`, 1 bloco. Loja não compra", f"    estudar: `olha` 1 bloco · `abre` {TN.ESTUDA[c]} blocos, contra {TN.ABRE_CD[c]} · `desfaz` {TN.ESTUDA[c]} blocos, e ele acaba", f"    dar a um lugar: `da {i}`, {TN.LUGAR_BLOCOS} blocos: {w('quer', d['dado'] + '; em troca, ' + d['paga'])}", f"    devolver: `devolve {i}`: {w('quer', d['devolve'])}"]
+        c = max(3, min(7, it['cat'])); r = N._reg(E, i); falta = lambda q: f" (falta{'m' if TN.ESTUDA[c] - r[q] > 1 else ''} {TN.ESTUDA[c] - r[q]})" if r.get(q) else ''; L += [f"  humor: {humor_diz(E, i)}" + (' · calou: vale uma categoria a menos para obra' if r.get('cala') else ''), '  as portas:', f"    forjar: na obra, `nucleo={i}` (nunca se gasta sem ser dito)", f"    vender: `oferece {i}`, 1 bloco. Loja não compra", f"    estudar: `olha` 1 bloco · `abre` {TN.ESTUDA[c]} blocos{falta('lido')}, contra {TN.ABRE_CD[c]} · `desfaz` {TN.ESTUDA[c]} blocos{falta('gasto')}, e ele acaba", f"    dar a um lugar: `da {i}`, {TN.LUGAR_BLOCOS} blocos: {w('quer', d['dado'] + '; em troca, ' + d['paga'])}", f"    devolver: `devolve {i}`: {w('quer', d['devolve'])}"]
         if it.get('dono') == pid and not r.get('cala'): L.append(f"  na mochila há {_dia(E) - r.get('dia', _dia(E))} dias (aos {TN.BRUTO['noticia']} corre a notícia; aos {TN.BRUTO['cala']} ele cala)")
     else:
         v = N.vontade(E, i); P = N.prazo(E, i, v); q = N.quer_de(k); L += [f"  está {TN.GRAUS[v['grau']]}" + ('' if P is None else f"; o próximo passo da fome, no Dia {v['dia'] + P}" if v['grau'] < 3 and N.sabe(p, k, 'quer') else '') + (f"; {['', 'há um acordo entre vocês', 'ela escolheu o dono dela, e é você'][v.get('acordo', 0)]}" if v.get('acordo') else '')]
         if N.sabe(p, k, 'quer'): L.append(f"  atende-se assim: {TN.ALIMENTA.get(q) or TN.SOZINHO.get(q, '')}" + (f"; ou {TN.SOZINHO[q]}" if q in TN.ALIMENTA and q in TN.SOZINHO else '')); L.append(f"  com fome, cobra: {d['cobra']}. À beira, toma: {d['toma']}")
+        cl = it.get('dono') == pid and i not in [x['id'] for x in N.acordados(E, pid)] and _calada(E, pid, it, [x['id'] for x in N.acordados(E, pid)])
+        if cl: L.append('  ' + cl.lstrip(', '))
         if it['tipo'] == 'ferramenta': L.append(f"  na bancada: {w('ligado', d['ferr'])}{cena(TN.CENA_FERR, 'ligado')}")
     return '\n'.join(L)
 

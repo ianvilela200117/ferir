@@ -31,7 +31,7 @@ _R = random.Random(11); secrets.randbelow = lambda n: _R.randrange(n); secrets.c
 import luta, bichos, feras, chefes, itens, ganchos as G, tabelas_criaturas as TC, tabelas_chefes as C, tabelas_segredo as SG, medidas_feras as MF
 from pessoas import padrao, veste
 
-FE = SG.FERAS; FALHAS = []; T0 = time.time(); K = chefes.NOMES
+FE = SG.FERAS; FALHAS = []; K = chefes.NOMES; CPU = lambda: sum(os.times()[:4]); T0 = CPU()      # o tempo que conta é o de processador (com o dos filhos): o do relógio mede a máquina cheia
 
 
 def confere(ok, texto):
@@ -458,6 +458,12 @@ def casas():
     E3, _, ap = abre(k); b = 'lobo'; ap([['mundo', 'oculto', 'feras/carcaca', 'poe', {k: dict(lid=lid, ate=chefes._agora(E3) + 6, partes={'olho': 1}, la=[chefes._agora(E3), [eu]], vem=[b, 1])}]])
     t = _quieto(chefes._abre, E3, eu, [eu], [dict(bicho=b, nome='lobo 1')], lid, 'carcaca', dict(carcaca=k), None, 'O corpo.'); t = luta_ate(E3, t); out['o corpo volta a ser seu'] = not estado.luta_aberta(E3) and 'vem' not in ((E3['mundo']['oculto'].get('feras/carcaca') or {}).get(k) or {'vem': 1})
     confere(all(out.values()), f'e ali também: {out}')
+    # de longe, a recusa diz o que fazer, e o que ela diz serve: a masmorra atrás de um ermo, o ermo, e o posto que não tem vizinho com gente
+    import masmorra, regiao, viagem; E = copy.deepcopy(E0); L = E['lugares']; p = E['gente'][eu]; mid, er, v = next((m, e, x) for m, l in L.items() if l['tipo'] == 'masmorra' and l.get('entrada') in L for e in L if L[e]['tipo'] == 'ermo' for x in L[e].get('vizinhos') or [] if L[x].get('pop') and regiao.caminho(E, x, casa)); out = {}
+    for x in L.values(): x['vizinhos'] = [y for y in x.get('vizinhos') or [] if y not in (mid, er)]
+    L[mid]['vizinhos'] = [er]; L[er]['vizinhos'] = [mid, v]; L[v]['vizinhos'].append(er); vai = lambda lid: str(_quieto(chefes._vai, E, eu, lid)); de = max((x for x in L if L[x].get('pop') and regiao.caminho(E, x, v)), key=lambda x: len(regiao.caminho(E, x, v))); p['lugar'] = de; passo = f'`viagem.py ir {regiao.caminho(E, de, v)[0][1]}`'; desce = f'`masmorra.py descer {mid}`'
+    t = vai(mid); u = vai(er); w = vai(v); out['de longe'] = all(L[v]['nome'] in x and passo in x for x in (t, u, w)) and desce in t and 'descer' not in u + w and viagem._destino(E, de, regiao.caminho(E, de, v)[0][1])[0] is not None; p['lugar'] = v; t = vai(mid); out['ao pé dela, desce-se'] = desce in t and 'viagem.py' not in t and vai(v) == '' and 'recusa' not in str(_quieto(masmorra.descer, E, eu, mid)) and vai(mid) == ''
+    confere(all(out.values()), f'e a recusa de longe manda pelo caminho certo: {out}')
 
 
 # ---------- o que liga um dos que têm nome ao resto do motor: o par do Rescaldo, a ferramenta no conjunto, a morte que alguém paga, as duas filas, o ato que se vê
@@ -544,4 +550,4 @@ if __name__ == '__main__':
     if a and a[0] not in F_: sys.exit(__doc__)
     for n, f in F_.items():
         if not a or n in a: t = time.time(); f(); print(f'      ({n}: {time.time() - t:.0f} s)')
-    print(f'{"TUDO PASSA" if not FALHAS else str(len(FALHAS)) + " FALHA(S)"} em {time.time() - T0:.0f} s'); sys.exit(bool(FALHAS))
+    print(f'{"TUDO PASSA" if not FALHAS else str(len(FALHAS)) + " FALHA(S)"} em {CPU() - T0:.0f} s de processador'); sys.exit(bool(FALHAS))

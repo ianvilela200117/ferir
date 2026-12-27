@@ -5,7 +5,8 @@ Tudo abaixo só vale no mundo com o marco da etapa da variedade. O que o jogador
 
 ## 1. A quebra
 - Cada espécie tem uma essência e **uma** outra que a quebra. A essência que quebra, na arma, rende +10%, +15% ou +20% (nível 1, 2, 3); no feitiço, ×1,15, ×1,25 ou ×1,35. A oposta da essência dela também rende, mas não quebra.
-- Feitiço da mesma essência do bicho faz metade do dano, e o efeito a mais não pega.
+- Feitiço da mesma essência do bicho faz metade do dano, e o efeito a mais (arder, prender, derrubar, tirar o turno) não pega.
+- Quem fica sem voz por um preparo ou por uma quebra não lança, e o que canalizava se perde.
 - Além de render, a quebra **acontece**: cala um traço, põe um estado, assusta, racha a couraça ou põe fogo. O corpo pede um nível: 1 até o Raro, 2 no Épico e no Lendário, 3 no Mítico. Abaixo dele, só rende.
 - Dura o nível, em rodadas, menos as vezes que já aconteceu nesta luta. No máximo três vezes. Depois, só rende.
 - **Dois juntos:** dois do mesmo lado que tocam o mesmo bicho com a mesma essência na mesma rodada valem um nível a mais, até o 2.
@@ -24,7 +25,7 @@ Tudo abaixo só vale no mundo com o marco da etapa da variedade. O que o jogador
 | escuro | sombra | nada | apaga a própria luz: vale para os seus também |
 | nome | mente | nada | só com o hábito dele no caderno |
 
-Quando o meio quebra um bicho comum, ele perde **2 ações** no turno seguinte (não vale nas espécies novas nem em bicho de chefe). Longe demais, a tela diz a ordem inteira e a distância ("não agora: `quebrar X com sal`, chegue a 2 casas"). Outras ordens, só quando cabem: `bater chão`, `velar luz`, `fincar ARMA`.
+Quando o meio quebra um bicho comum, ele perde **2 ações** no turno seguinte (não vale nas espécies novas nem em bicho de chefe). Longe demais, a tela diz a ordem inteira e a distância, e só do meio que você tem e que ali serve ("não agora: `quebrar X com sal`, chegue a 2 casas"). Outras ordens, só quando cabem: `bater chão`, `velar luz`, `fincar ARMA`.
 Companheiro sem ordem usa o meio sozinho, se alguém do grupo sabe a página e ele tem o bem na carga.
 
 ## 3. Como se descobre

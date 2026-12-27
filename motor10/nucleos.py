@@ -344,8 +344,8 @@ _cad().soma_total('nuc', paginas)
 
 # ---------- a ficha e a luta
 def acordados(E, pid):
-    """os dois que valem: os de `marca.nucleos`, se ele os usa; senão os dois primeiros que veste. Dois da mesma espécie são um só"""
-    L = [it for it in pecas_de(E, pid) if it.get('uso')]; quer = [i for i in (E['gente'][pid].get('marca') or {}).get('nucleos') or []]; L.sort(key=lambda it: (quer.index(it['id']) if it['id'] in quer else 9, it['id'])); out = []; ja = set()
+    """os que valem, até dois: os de `marca.nucleos` que ele veste, e só eles (escolher um cala o outro); se não veste nenhum desses, os dois primeiros que veste. Dois da mesma espécie são um só, e o calado não ocupa vaga"""
+    L = [it for it in pecas_de(E, pid) if it.get('uso') and grau(E, it['id']) < 4]; quer = [i for i in (E['gente'][pid].get('marca') or {}).get('nucleos') or []]; L = [it for it in L if it['id'] in quer] or L; L.sort(key=lambda it: (quer.index(it['id']) if it['id'] in quer else 9, it['id'])); out = []; ja = set()
     for it in L:
         e = especie_de(it['nucleo_de'])
         if e not in ja: ja.add(e); out.append(it)

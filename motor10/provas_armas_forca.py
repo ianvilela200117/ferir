@@ -90,8 +90,9 @@ CORREDOR = lambda: ([F('alabarda', 'A', 55), F('arco', 'A1', 55, linha='trás')]
 
 
 def _junto(f, c, x, z):
-    """a arma f com a essência x: na cena certa do jeito, ou na errada (couro, um só, sem escudo)"""
+    """a arma f com a essência x: na cena certa do jeito, ou na errada (couro, um só, sem escudo), ou em duelo contra escudo"""
     v = NIVEL[c]; k = dict(cat=c, mao=5)
+    if z == 'duelo': return [F(f, 'A', v, ess=x, **k)], [_e('B', nivel=v, **k)]
     if z == 'errada': return [F(f, 'A', v, ess=x, **k)], [F('lança', 'B', v, arm='couro', esc=False, **k)]
     if f == 'machado': return [F(f, 'A', v, ess=x, **k), _e('A1', nivel=v, **k)], [_e('B', nivel=v, **k), _e('B1', nivel=v, **k)]
     if f == 'adaga': return [F(f, 'A', int(v * 1.3), ess=x, **k)], [F('malho', 'B', v, **k)]
@@ -223,9 +224,25 @@ def juntos():
                 b = r['junto', f, c, None, 0, z]; s = r['junto', f, c, x, 0, z] - b; d = r['junto', f, c, x, 1, z] - b; print(f'   {f:9} {x:8} cat {c} {z:6} sem nada {b:5.1f} | essência {s:+5.1f} | jeito e essência {d:+5.1f}')
                 if s > TETO[c] + e or d > TETO[c] + 6 + e: fora.append((f, x, c, z, round(s, 1), round(d, 1)))
     diz(f'AFO6 a essência sozinha até 9 / 15, com o jeito até 15 / 21 (Épica / Lendária; erro {e:.0f})', not fora, fora)
+    if not SO_ESS or {'tempo', 'vento', 'machado'} & set(SO_ESS): machado()
+
+
+def machado():
+    """o machado com o tempo e com o vento em duelo contra escudo, onde a barba e a vez a mais se somavam (800 lutas ou mais)"""
+    global N; n0 = N; N = max(N, 800)
+    try: r = mede([('junto', 'machado', c, x, j, 'duelo') for c in (3, 5) for x in (None, 'tempo', 'vento') for j in (0, 1)]); e = erro(N)
+    finally: N = n0
+    g = {(x, c): round(r['junto', 'machado', c, x, 1, 'duelo'] - r['junto', 'machado', c, None, 0, 'duelo'], 1) for c in (3, 5) for x in ('tempo', 'vento')}
+    diz(f'AFO6 machado com tempo e com vento, em duelo contra escudo: até 15 / 21 (erro {e:.0f})', all(v <= TETO[c] + 6 + e for (x, c), v in g.items()), g)
 
 
 def essencias_():
+    global N; n0 = N; N = max(N, 2400)      # o erro (2 desvios) tem de ficar menor que a meta de 2,5
+    try: _essencias()
+    finally: N = n0
+
+
+def _essencias():
     ks = list(TE.E_ORDEM) + ['sombra/placa', 'silêncio/mago', 'terra/grupo', 'fome/peça', 'podridão/peça']; ks = [k for k in ks if not SO_ESS or k.split('/')[0] in SO_ESS]; r = mede([('ess', k, c, x) for k in ks for c in (3, 5) for x in (0, 1)]); e = erro(N); alto = []; menos = []; zero = []; d = {}
     for k in ks:
         g = [r['ess', k, c, 1][0] - r['ess', k, c, 0][0] for c in (3, 5)]; d.setdefault(k.split('/')[0], []).extend(g)

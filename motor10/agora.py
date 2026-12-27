@@ -283,6 +283,7 @@ def opcoes(S, f):
     """o que este lutador pode mandar fazer agora, em dados; a ordem que o luta.ordem recusaria sai como "não pode", com o porquê dele"""
     if S.get('fim') or f['estado'] != 'pe': return []
     al = _perto(S, f); out = _unicas(S, f) + (_habs(S, f, al) + _artes(S, f, al) if S.get('hab') and f.get('hab') else []) + _magia(S, f, al) + (G.junta('luta.opcoes', S, f) if S.get('var') else [])      # (variedade)
+    if S.get('nuc'): __import__('nucleos_luta').nas_ordens(S, f, out)      # (variedade)
     for o in out:
         if o['pode'] and o['ordem']:                        # (a junção da etapa) a única também: a ordem dela sai exata do unica_luta.agora, e confere-se aqui como as outras
             x = re.sub(r' em (o|a|os|as) (?=\S)', lambda m: f' n{m[1]} ', o['ordem']); q = recusa(S, f, x)      # (a junção) "na corça", como se fala, e não "em a corça"

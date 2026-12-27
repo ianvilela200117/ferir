@@ -455,10 +455,10 @@ def p_robo(S, f):
             if not motivo_tomar(S, f, e) and familia(S, L.arma_de(S, e)) not in (None, 'punho') and (e['chao'] or not f['arma'].get('cat')): return ('av', 'tomar', e['nome'], 'arma')
     if k == 'malho' and not a.get('malho') and not _dentro_dele(S, f):
         for e in perto:
-            if (e['chao'] or e['preso'] or e['atordoado'] or e['fol'] <= 0) and not (e.get('av') or {}).get('gelo') and e['pv'] > e['pvmax'] * .3: return ('av', 'erguer', e['nome'])      # no que não revida já; o preso no gelo leva o golpe agora, que trinca
+            if (e['chao'] or e['preso'] or e['atordoado'] or e['fol'] <= 0) and not _passou_por_baixo(f, e) and not (e.get('av') or {}).get('gelo') and e['pv'] > e['pvmax'] * .3: return ('av', 'erguer', e['nome'])      # no que não revida já; o preso no gelo leva o golpe agora, que trinca
         if len(perto) == 1 and f['fol'] > w['folego'] + 1 and f['pv'] > f['pvmax'] * .35 and not _gelo_dos_seus(S, f):      # e no que apara com escudo, um só: a guarda dele é o que o malho no alto passa por cima
             e = perto[0]
-            if e.get('escudo') and not _contido(S, f, e, 'malho') and L.guarda_de(S, e)[1] is e['escudo'] and e['pv'] > e['pvmax'] * .35 and not (e.get('av') or {}).get('gelo'): return ('av', 'erguer', e['nome'])
+            if e.get('escudo') and not _passou_por_baixo(f, e) and L.guarda_de(S, e)[1] is e['escudo'] and e['pv'] > e['pvmax'] * .35 and not (e.get('av') or {}).get('gelo'): return ('av', 'erguer', e['nome'])
     if k == 'alabarda' and S['r'] <= 12 and guarda_alguem(S, f) and a.get('firme') and not any(L.dist(f, e) <= w['alcance'] for e in L.inimigos(S, f)):
         tras = -L.frente(f)      # com gente de tiro ou de feitiço atrás dele, e inimigo que ainda vem de perto, finca o pé: quem anda, abre
         if any((o['x'] - f['x']) * tras > 0 and (L.arma_de(S, o)['distancia'] or o.get('feiticos')) for o in _aliados(S, f)) and any(not L.arma_de(S, e)['distancia'] and not e.get('feiticos') for e in L.inimigos(S, f)): return ('espera',)
@@ -489,6 +489,11 @@ def _dentro_dele(S, f):
 def _contido(S, f, e, k):
     """e conhece o jeito k de f e o conteve há pouco: quem não é comandado não insiste"""
     return any(k_ == f['nome'] + '|' + k and S['r'] - r_ <= 4 for k_, r_ in ((e.get('av') or {}).get('nega') or {}).items())
+
+
+def _passou_por_baixo(f, e):
+    """e já entrou por baixo do cabo do malho de f nesta luta: quem não é comandado não o ergue mais contra ele"""
+    return f['nome'] + '|malho' in ((e.get('av') or {}).get('nega') or {})
 
 
 def _boca(S, f, e):
@@ -563,7 +568,7 @@ def p_ordem(S, f, txt):
     w = L.arma_de(S, f); k = jeito(S, f, w); a = f.get('av') or {}; frase = ' '.join([v, *r])
     def precisa(j):
         if k != j and not (j == 'martelo' and k == 'martelo-de-dois-oficios'): sys.exit(f"{f['nome']}: a mão ainda não sabe: ?")
-    def alvo(i=1): return _quem(S, f, ' '.join(r[i:]))['nome'] if r[i:] else sys.exit(f'em quem? `{f["nome"]}: {v} em NOME`')
+    def alvo(i=1): return _quem(S, f, ' '.join(r[i:]))['nome'] if r[i:] else sys.exit(f'em quem? `{f["nome"]}: {v} em {_um_nome(S, f)}`')
     if v == 'sacar' and not r:
         if not f.get('arma2'): sys.exit(f"{f['nome']} não tem arma de reserva")
         if a.get('laco'): sys.exit(f"{f['nome']} laçou a arma no pulso: não larga nem saca outra nesta luta")
@@ -621,7 +626,7 @@ def p_ordem(S, f, txt):
         return _acao(S, f, ['av', 'erguer', alvo(2) if r[1:2] == ['em'] else None], 'erguer o malho') + f". 1 de fôlego; −{-J['malho']['n']['defesa']} na Defesa até cair"
     if v == 'esticar' and r:
         precisa('arco')
-        if len(r) < 4 or r[0] != 'em' or r[-2] != 'se' or r[-1] not in ('lanca', 'anda'): sys.exit(f'`{f["nome"]}: esticar em NOME se lança` (ou `se anda`)')
+        if len(r) < 4 or r[0] != 'em' or r[-2] != 'se' or r[-1] not in ('lanca', 'anda'): sys.exit(f'`{f["nome"]}: esticar em {_um_nome(S, f)} se lança` (ou `se anda`)')
         e = _quem(S, f, ' '.join(r[1:-2]))
         return _acao(S, f, ['av', 'esticar', e['nome'], r[-1]], f"esticar em {e['nome']} se {'lança' if r[-1] == 'lanca' else 'anda'}") + '. 1 de fôlego; se ele fizer outra coisa, foi-se'
     if v == 'gatilho' and r in (['preso'], ['solto']):
@@ -657,9 +662,14 @@ def _pct(x):
     import leitura; return leitura.pct(x)
 
 
+def _um_nome(S, f):
+    """o exemplo de uma ordem que pede alguém: o nome de quem está do outro lado, nunca a palavra no lugar dele"""
+    L = _L(); return min(L.inimigos(S, f), key=lambda e: (L.dist(f, e), e['nome']), default=f)['nome']
+
+
 def ordens_da_etapa(S, f, dito=''):
     k = jeito(S, f); o = J.get(k, TP.get(k) or {}).get('ordem') if k else None
-    return ', sacar, livrar, laçar a arma, largar o escudo' + (f"; com a arma na mão: {o}" if o else '') + ('; tomar a arma de NOME' if f['punho'].get('mao', 0) >= 2 else '')
+    return ', sacar, livrar, laçar a arma, largar o escudo' + (f"; com a arma na mão: {o.replace('NOME', _um_nome(S, f))}" if o else '') + (f'; tomar a arma de {_um_nome(S, f)}' if f['punho'].get('mao', 0) >= 2 else '')
 
 
 # ---------- as ações ----------
@@ -889,7 +899,7 @@ def _peca_malhada(S, a, e, w):
 
 def _malha(S, a, e, w):
     L = _L(); r = _peca_malhada(S, a, e, w)
-    if not r: return
+    if not r or e['estado'] != 'pe': return      # quem já caiu não leva efeito nem frase
     if (o_ := _mod('armas_olho')) and o_.nega(S, e, a, 'martelo'): return      # quem conhece gira o corpo na batida
     q, pc, k = r; it = S['itens'][k]; n = J['martelo']['n']; M = S.setdefault('martelada', {})
     antes = M.get(k); vezes = (antes[1] if antes else 0) + 1
@@ -918,7 +928,7 @@ def p_golpeou(S, a, e, w, dano, parte):
     if dano >= J['malho']['n']['quebra'] * e['pvmax'] and ea.pop('malho', None): L.diz(S, f"    o golpe derruba o malho dos braços de {e['nome']}: a ação e o fôlego se foram")
     if dano >= .10 * e['pvmax'] and ea.get('gola'): _solta_gola(S, e)
     if livre == 'o arremesso':
-        if dano > 0 and _ferro(S, e, a, w, 'azagaia'): import reacoes; reacoes.poe(S, e, 'lento', 2, a['nome']); L.diz(S, f"    a azagaia fica na carne de {e['nome']}: lento até `livrar`")
+        if dano > 0 and e['estado'] == 'pe' and _ferro(S, e, a, w, 'azagaia'): import reacoes; reacoes.poe(S, e, 'lento', 2, a['nome']); L.diz(S, f"    a azagaia fica na carne de {e['nome']}: lento até `livrar`")
         return
     if proprio and k in ('espada', 'montante'): viu(S, 'jeito-' + k, a['nome'])
     if proprio and dano > 0 and not livre:
@@ -944,7 +954,7 @@ def p_golpeou(S, a, e, w, dano, parte):
     if k == 'espada' and modo(a, 'espada') == 'pomo': _pomo_gasta(S, a, w)
     if k in ('martelo', 'martelo-de-dois-oficios'): _malha(S, a, e, w)
     if tipo(S, w) == 'martelo-de-dois-oficios': av(a)['bateu_boca'] = w.get('item')
-    if k == 'lança' and dano > 0 and not livre and gv.get('nega') != 'lança' and _ombro(S, a, e): av(e)['pregado'] = S['r'] + 1; viu(S, 'jeito-lança', a['nome']); L.diz(S, f"    {e['nome']} fica pregado: não contorna nem passa até o fim da rodada {S['r'] + 1}")
+    if k == 'lança' and dano > 0 and e['estado'] == 'pe' and not livre and gv.get('nega') != 'lança' and _ombro(S, a, e): av(e)['pregado'] = S['r'] + 1; viu(S, 'jeito-lança', a['nome']); L.diz(S, f"    {e['nome']} fica pregado: não contorna nem passa até o fim da rodada {S['r'] + 1}")
     if k == 'bico-de-corvo' and dano > 0 and e['estado'] == 'pe':
         pc = e['partes'].get(parte)
         if pc and pc['material'] in ('malha', 'placa') and L.inteiro(S, pc['item']) and _ferro(S, e, a, w, 'bico'):
@@ -999,7 +1009,10 @@ def p_errou(S, a, e, w):
     if k == 'machado' and ap:
         av(a)['barba'] = [e['nome'], a['turnos_n']]; viu(S, 'jeito-machado', a['nome'])
         if (o_ := _mod('armas_olho')) and o_.nega(S, e, a, 'machado'): pass      # quem conhece a barba gira o braço e a solta: a guarda fica, e o machado ficou preso ali do mesmo jeito
-        else: av(e)['guarda_tira'] = [J['machado']['n']['teto'], S['r']]; L.diz(S, f"    a barba do machado prende e puxa: a guarda de {e['nome']} não conta até o fim da rodada")
+        else:
+            fl = _mod('armas_ess').fala_de(S, a, w) or ('', 0)      # o tempo e, da voz para cima, o vento já dão a vez a mais
+            q = J['machado']['n']['teto_voz' if fl[0] == 'tempo' or (fl[0] == 'vento' and fl[1] >= 2) else 'teto']
+            av(e)['guarda_tira'] = [q, S['r']]; L.diz(S, f"    a barba do machado prende e puxa: a guarda de {e['nome']} cai até {q} até o fim da rodada")
     if ap and jeito(S, e) == 'quebra-lâmina' and L.guarda_de(S, e)[1] is L.arma_de(S, e):
         we = L.arma_de(S, e); x = av(e); fam = familia(S, w)
         if w['maos'] == 1 and w['golpe'] in ('corte', 'ponta') and fam and T.FAMILIAS.get(fam, {}).get('peso') != 'pesada':
@@ -1224,7 +1237,8 @@ def p_opcoes(S, f):
     elif k in ('adaga', 'lança', 'montante', 'alabarda', 'machado'): out.append(dict(_op(k, J[k]['nome'], '', J[k]['faz'].split(':')[0].split('. ')[0], 'sozinho'), pode=False, porque='age sozinho'))
     elif k is None and familia(S, w) in J and (w.get('mao') or 0) < 2: out.append(dict(_op('?', '?', '', J[familia(S, w)]['sinal'], ''), pode=False, porque='a mão ainda não sabe: ?'))
     if (o_ := _mod('armas_olho')) and (q := o_.contem(S, f)):
-        sim = modo(f, 'conter') == 'conter'; out.append(_op('conter', 'conter o jeito', 'não conter o jeito' if sim else 'conter o jeito', f"contra {q[0]['nome']}: {o_.O.CONTRA.get(q[1] + '-golpe', o_.O.CONTRA[q[1]])[1]}", 'sem ação' if sim else '1 de fôlego por rodada, quando ele vier'))
+        sim = modo(f, 'conter') == 'conter'; nm = 'não conter o jeito' if sim else 'conter o jeito'
+        out.append(_op('conter', nm, nm, 'guarda o fôlego: não contém jeito nenhum' if sim else f"contra {q[0]['nome']}: {o_.O.CONTRA.get(q[1] + '-golpe', o_.O.CONTRA[q[1]])[1]}", 'sem ação' if sim else '1 de fôlego por rodada, quando o golpe vier'))
     if f.get('arma2') and not a.get('laco') and (f['sem_arma'] or k is None): out.append(_op('sacar', 'sacar', 'sacar', 'a reserva vem à mão', '1 ação'))
     return out
 
@@ -1306,7 +1320,7 @@ def _sabe(E, pid, chave):
     import caderno; return caderno.sabe(E['gente'][pid], chave)
 
 
-NAO_SABE = 'um feitio que você viu e não sabe: ?'
+NAO_SABE = 'você não sabe fazer feitio com esse nome: ?'      # a mesma para o que existe e o que não existe
 
 
 def na_peca(E, pid, pc, op):

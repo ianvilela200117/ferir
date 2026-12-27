@@ -74,7 +74,7 @@ def _surdo(S, x):
 def ligado(S, f, esp):
     """o núcleo desta espécie que f leva, com o ligado aceso; None"""
     n = next((n for n in f.get('nuc') or () if n['esp'] == esp), None)
-    return n if n and n['grau'] < 2 and not _surdo(S, f['x']) else None
+    return n if n and n['grau'] < 2 and not _surdo(S, f['x']) and not _estorva(f, n) and not segunda(f, n) else None
 
 
 def cobra(f, esp): return next((n for n in f.get('nuc') or () if n['esp'] == esp and n['grau'] in (2, 3)), None)
@@ -96,6 +96,10 @@ def _molhado(S): return any(k in S['tempo'] for k in ('chuva', 'água'))
 def _lanca(e): return bool(e.get('feiticos')) and not e.get('nuc_so_ferro')
 
 
+CALAM = ('golem-de-barro', 'serpe-do-lodo', 'fiandeira')      # os que calam o feitiço do outro: no mesmo corpo se estorvam: na luta, nenhum dos dois tem o ligado, e falam uma vez só, um ou o outro
+def _estorva(f, n): return n['esp'] in CALAM and any(m is not n and m['esp'] in CALAM for m in f['nuc'])
+
+
 def nega(S, f, n):
     """o porquê de o ativo não poder sair agora, ou None"""
     if n['grau'] >= 4: return 'o núcleo dorme'
@@ -105,6 +109,10 @@ def nega(S, f, n):
     if ja and ja != n['ess']:
         import essencias
         if essencias.oposta(ja) == n['ess']: return f"o outro núcleo já falou, e este é o contrário dele"
+    if f.get('nuc_usou') and _estorva(f, n): return 'os dois núcleos calam feitiço e são uma voz só: ela já falou nesta luta'
+    if n['esp'] == 'cavaleiro-da-cova' and segunda(f, n): return 'o outro núcleo já é a voz do corpo nesta luta, e na queda não há sangue para pagar a segunda'
+    q = int(f['pvmax'] * U['segunda_voz']) if segunda(f, n) else 0
+    if q and f['pv'] <= q: return f"é a segunda voz do corpo, e custa {q} de PV: não há sangue para ela"
     p = PODE.get(n['esp']); return p(S, f, n) if p else None
 
 
@@ -116,7 +124,14 @@ def gasta(S, f, n, diz=None):
             o['nuc_contra_foi'] = (o.get('nuc_contra_foi') or []) + [n['esp']]
             L.diz(S, f"  {f['nome']} chama {nome_ativo(n['esp'])}, e a peça de {o['nome']} responde antes: não acontece nada"); return False
     if diz: L.diz(S, f"  {f['nome']}: {diz}")
+    if segunda(f, n): _custa(S, f, U['segunda_voz'], 'a segunda voz no mesmo corpo')
     return True
+
+
+def segunda(f, n):
+    """dois núcleos no mesmo corpo: o primeiro que age na luta, chamado ou pelo ligado (n['lig']), é a voz dele. O outro é a segunda voz: o ligado cala, e cada vez que fala sai do sangue do dono; sem PV para pagar, não fala"""
+    v = next((m for m in f['nuc'] if m['lig']), None); ja = f.get('nuc_usou'); v = (v['iid'] or v['k']) if v else ja[0] if ja else None
+    return v is not None and v != (n['iid'] or n['k'])
 
 
 def _poe(e, k, turnos): s = e.setdefault('nuc_st', {}); s[k] = max(s.get(k) or 0, turnos)
@@ -151,9 +166,10 @@ def _meu(f, L_): return [o for o in L_ if o['lado'] == f['lado'] and o is not f]
 
 
 def _bafo_casas(n): return 3 if n['n'] >= 3 else 2
+def _poucos(S, f, d): return len(d) < 2 and any(e['arma']['distancia'] or _lanca(e) for e in _L().inimigos(S, f))      # contra quem atira ou lança, quem não tem ordem só gasta a ação no sopro e no bafo quando pegam dois ou mais
 def _bafo_quando(S, f, n):
     if 'vento' in S['tempo']: return None
-    q = _na_linha(S, f, _bafo_casas(n)); d = [e for e in _dele(f, q) if not _sem_vida(e) and not e.get('veneno')]; return True if d and len(d) > len(_meu(f, q)) else None
+    q = _na_linha(S, f, _bafo_casas(n)); d = [e for e in _dele(f, q) if not _sem_vida(e) and not e.get('veneno')]; return True if d and len(d) > len(_meu(f, q)) and not _poucos(S, f, d) else None
 
 
 def _bafo(S, f, n, alvo):
@@ -176,16 +192,16 @@ def _nevoa(S, o):
 
 def _sopro_quando(S, f, n):
     if S['lugar'].get('cobertura') == _L().outro(f['lado']) or _molhado(S): return None
-    q = _na_linha(S, f, U['sopro_casas']); return True if _dele(f, q) and not _meu(f, q) else None
+    q = _na_linha(S, f, U['sopro_casas']); d = _dele(f, q); return True if d and not _meu(f, q) and not _poucos(S, f, d) else None
 
 
 def _sopro(S, f, n, alvo):
     q = _na_linha(S, f, U['sopro_casas'])
     if not gasta(S, f, n, f"o Sopro, em {U['sopro_casas']} casas de linha"): return
     corta = .5 if _molhado(S) or _ess_do_outro(S, f, 'água') or S['lugar'].get('cobertura') == _L().outro(f['lado']) else 1
-    for e in q:
+    for i, e in enumerate(sorted(q, key=lambda e: _L().dist(f, e))):
         if e['estado'] != 'pe' or f['estado'] != 'pe': continue
-        d = _medio(S, f, e) * _u('sopro', n) * _forca(n) * (U['sopro_fome'] if n['grau'] in (2, 3) else 1) * (.5 if _esta(S, e, 'encharcado') else corta)
+        d = _medio(S, f, e) * (_u('sopro_mais', n) if i else 1) * _u('sopro', n) * _forca(n) * (U['sopro_fome'] if n['grau'] in (2, 3) else 1) * (.5 if _esta(S, e, 'encharcado') else corta)
         if ligado(S, e, 'dragão-da-serra'): _mostra(ligado(S, e, 'dragão-da-serra')); _L().diz(S, f"    o fogo não pega em {e['nome']}"); continue
         if _apanha(S, f, e, d, 'o fogo', corta == 1) and e['estado'] == 'pe' and corta == 1: _filete(S, f, e)
 
@@ -230,7 +246,10 @@ def _de_pe(S, f, n, alvo):
     if _nao_deita(S, f): L.diz(S, '    o sal (ou a palavra) do outro lado o deita de novo'); return
     import copy
     x = copy.deepcopy(o); o['estado'] = 'morto'; o['nuc_po'] = True
-    for k in ('id', 'controla', 'lider', 'guarda', 'gastou', 'elixires_gastos', 'venenos_gastos', 'encantos_gastos', 'maldicoes_postas', 'marcas', 'dom_fez', 'erguido', 'estavel', 'moral_r', 'avisou_fol', 'avisou_mana', 'fase', 'nuc', 'nuc_po', 'nuc_st', 'nuc_usou'): x.pop(k, None)
+    for k in ('id', 'controla', 'lider', 'guarda', 'gastou', 'elixires_gastos', 'venenos_gastos', 'encantos_gastos', 'maldicoes_postas', 'marcas', 'dom_fez', 'erguido', 'estavel', 'moral_r', 'avisou_fol', 'avisou_mana', 'fase', 'nuc'): x.pop(k, None)
+    for w in (x.get('arma'), x.get('arma2')):
+        if w and w.pop('nuc_alc', None): w['alcance'] -= 1      # o Cresce de quem caiu não passa ao erguido
+    for k in [k for k in x if k.startswith('nuc_')]: x.pop(k)      # nem o que o núcleo dele deixou por fazer: sem o núcleo, a luta quebrava
     nm = f"{o['nome']}, de pé"; i = 1
     while L.por_nome(S, nm): i += 1; nm = f"{o['nome']}, de pé ({i})"
     x.update(nome=nm, feridas=[], pv=max(1, int(x['pvmax'] * min(.8, U['de_pe'] * _forca(n)))), moral='firme', papel='frente', est={}, calejo=0, canaliza=None, feiticos=[], mana=0, mana_max=0, carga={}, elixires=[], encantos=[], fases=[],
@@ -286,6 +305,7 @@ def _faixa(S, f, n, alvo):
     if not gasta(S, f, n, f"a Faixa enrola {e['nome']}"): return
     if _queima(S, e): L.diz(S, '    o fogo queima a faixa'); return
     if _tem_ess(L.arma_de(S, e), 'passagem') or ligado(S, e, 'espectro'): L.diz(S, '    a faixa escorre, sem ter no que pegar'); return
+    if n['cat'] < 4 and not _pega(S, f, e, n, 'cabeca', U['faixa_mais']): return      # na Épica, a faixa se aguenta
     t = 1; _poe(e, 'preso', t); _poe(e, 'calado', t); _perde_feitico(S, e); L.diz(S, f"    {e['nome']} fica preso e calado")
 
 
@@ -484,7 +504,9 @@ def _turno(S, f):
             else: st[k] -= 1
         if not st: f.pop('nuc_st')
     x = f.pop('nuc_extra', None)
-    if x and not f['perde_turno']: f['_uni_mais'] = f.get('_uni_mais', 0) + x; f['nuc_seco'] = f['turnos_n']; L.diz(S, f"  a ferida de {f['nome']} brota: {'um golpe' if x == 1 else 'dois golpes'} a mais"); _brota_carne(S, f)
+    if x is not None and not f['perde_turno']:
+        if x: f['_uni_mais'] = f.get('_uni_mais', 0) + x; f['nuc_seco'] = f['turnos_n']; L.diz(S, f"  a ferida de {f['nome']} brota: {'um golpe' if x == 1 else 'dois golpes'} a mais")
+        _brota_carne(S, f)
     if f.get('nuc_fera') and not f['perde_turno']:
         if f.get('controla'): f['controla'] = False; f['nuc_fera']['controla'] = True; S['ordens'].pop(f['nome'], None); L.diz(S, f"  {f['nome']} não ouve ordem nenhuma: é a fera (`{f['nome']}: calma`)")
         f['_uni_mais'] = f.get('_uni_mais', 0) + 1
@@ -500,7 +522,7 @@ def _turno(S, f):
 
 def _brota_carne(S, f):
     """a carne que brota devolve um tanto do PV (o começo do turno seguinte à ferida)"""
-    n = next((n for n in f['nuc'] if n['esp'] == 'hidra'), None); q = min(f['pvmax'] - f['pv'], int(f['pvmax'] * _u('brota_pv', n))) if n else 0
+    n = next((n for n in f.get('nuc') or () if n['esp'] == 'hidra'), None); q = min(f['pvmax'] - f['pv'], int(f['pvmax'] * _u('brota_pv', n))) if n else 0
     if q > 0: q = _L()._cura(S, f, q, f, 'corpo', 'brota'); f['pv'] += q; S['dano_r'] -= q / f['pvmax']
 
 
@@ -626,7 +648,7 @@ def _pilha(S, a, e, w):
 @G.em('luta.dano')
 def _dano(dano, S, a, e, w):
     if not S.get('nuc') or dano <= 0: return None
-    L = _L(); d = dano
+    L = _L(); d = dano * _peso(a, e)
     if e.get('nuc_passa') and _comum(w): e['nuc_passa'] -= 1; e['nuc_passa'] <= 0 and e.pop('nuc_passa'); L.diz(S, f"    o golpe passa por dentro de {e['nome']}"); return 0
     if e.get('nuc_contra') and a.get('bicho') and _especie(a) in e['nuc_contra'] and _especie(a) not in (e.get('nuc_contra_foi') or []) and (w.get('area') or d >= e['pvmax'] * .25):
         e['nuc_contra_foi'] = (e.get('nuc_contra_foi') or []) + [_especie(a)]; L.diz(S, f"    a peça de {e['nome']} conhece este bicho, e responde: não acontece nada"); return 0
@@ -637,6 +659,9 @@ def _dano(dano, S, a, e, w):
     return d if d != dano else None
 
 
+def _peso(a, e): return 1 + U['engole_peso'] if a.get('nuc_pesado') and a['nome'] != e['nome'] else 1      # o que engoliu com fome: o golpe e o feitiço dele, cortados no dano até o fim
+
+
 def _especie(a): b = a.get('bicho'); return (b.get('especie') if isinstance(b, dict) else b) or None      # em S, o `bicho` do lutador é o nome da espécie (pessoas.ficha)
 
 
@@ -645,7 +670,7 @@ def _golpeou(S, a, e, w, dano, parte):
     if not S.get('nuc'): return
     L = _L(); a.pop('nuc_cheio', None) if dano > 0 else None
     if e.get('nuc'): e.setdefault('nuc_bateu', {})[a['nome']] = S['r']
-    _anota(S, a, e, dano)
+    _anota(S, a, e, dano, tiro=bool(w.get('distancia')))
     if dano <= 0: return
     if e['estado'] == 'pe': _brota(S, a, e, w)
     n = armado(S, a, 'vampiro')
@@ -656,7 +681,7 @@ def _golpeou(S, a, e, w, dano, parte):
 
 def _bebe(S, a, e, n, dano):
     L = _L(); teto = max(0, int(a['pvmax'] * T.CURA_TETO) - a.get('curado', 0)); g = min(a['pvmax'] - a['pv'], teto, int(min(dano, a['pvmax'] * U['bebe'] * min(1, _forca(n)))))
-    if g <= 0 or not gasta(S, a, n): return
+    if g <= (int(a['pvmax'] * U['segunda_voz']) if segunda(a, n) else 0) or not gasta(S, a, n): return      # em segundo, só bebe o que passa do que a voz lhe custa: o uso espera um golpe que valha
     if _tem_ess(L.arma_de(S, e), 'sal'): L.diz(S, '    e o sal corta a boca'); return
     g = L._cura(S, a, g, a, 'peça', 'vampira', teto)
     if g > 0: a['pv'] += g; a['curado'] = a.get('curado', 0) + g; S['dano_r'] -= g / a['pvmax']; L.diz(S, f"  {a['nome']} BEBE (+{g}: {a['pv']}/{a['pvmax']})")
@@ -684,13 +709,14 @@ def _brota(S, a, e, w):
         if p == 'braços' and not any(x[0] == 'braços' for x in outras): e['sem_arma'] = False
         if p == 'pernas' and not any(x[0] == 'pernas' for x in outras): e['preso'] = False
         if p == 'cabeça': e['atordoado'] = min(e['atordoado'], 1); e.pop('turno_cabeca', None)
-    e['nuc_extra'] = _u('brota', n); _L().diz(S, f"  {e['nome']}: onde abriu uma, brotam duas" + (' (a ferida não fica grave)' if g else ''))
+    x = _u('brota_tiro' if w.get('distancia') else 'brota', n); e['nuc_extra'] = max(x, e.get('nuc_extra') or 0)
+    _L().diz(S, f"  {e['nome']}: " + ('onde abriu uma, brotam duas' if x else 'a carne fecha o furo do tiro, e não brota golpe') + (' (a ferida não fica grave)' if g else ''))
 
 
 @G.em('luta.feiticou')
 def _feiticou(S, a, e, dano, k, elemento):
     if not S.get('nuc'): return
-    _anota(S, a, e, dano)
+    _anota(S, a, e, dano, True)
     if e['estado'] == 'pe' and dano > 0: _brota(S, a, e, dict(queima=elemento == 'fogo'))
     if elemento in ('fogo', 'gelo') and S.get('nuc_area') and a['lado'] != e['lado']:
         q = {'fogo': ('névoa', 'canteiro'), 'gelo': ('lama',)}[elemento]; n = len(S['nuc_area']); foi = [x for x in S['nuc_area'] if x['k'] in q and e['x'] in x['casas']]
@@ -707,14 +733,14 @@ def _errou(S, a, e, w):
 @G.em('luta.feitico')
 def _feitico(dano, S, a, e, k, elemento):
     if not S.get('nuc') or dano <= 0: return None
-    d = dano; L = _L()
+    d = dano * _peso(a, e); L = _L()
     if _st(e, 'pedra'): d *= _u('pedra', next((n for n in a.get('nuc') or () if n['esp'] == 'basilisco'), 3))
     if k in _magias():
         n = ligado(S, e, 'golem-de-barro')
-        if n and not e.get('nuc_escorreu'): e['nuc_escorreu'] = True; _mostra(n); d = min(d * U['escorre'], e['pvmax'] * U['escorre_teto']); L.diz(S, f"    a magia escorre de {e['nome']}: conta quatro quintos")
+        if n and not e.get('nuc_escorreu'): e['nuc_escorreu'] = True; _mostra(n); d = min(d * U['escorre'], e['pvmax'] * U['escorre_teto']); L.diz(S, f"    a magia escorre de {e['nome']}: conta um vigésimo a menos")
         if _foco_dorme(S, a): d *= .5
     n = ligado(S, e, 'dragão-da-serra')
-    if n and elemento == 'fogo' and a['nome'] != e['nome']: _mostra(n); d *= .5 if k in _magias() else 1
+    if n and elemento == 'fogo' and a['nome'] != e['nome']: _mostra(n); d *= 1 - _u('sangue_quente', n) if k in _magias() else 1
     return int(d) if d != dano else None
 
 
@@ -738,7 +764,7 @@ def _cura(g, S, e, de, tipo, k):
         if de is not None and _foco_dorme(S, de): return int(g * .5)
 
 
-BENCAO = ('bênção', 'escudo', 'guarda', 'arma-acesa', 'fúria', 'pele-de-pedra')
+BENCAO = ('bênção', 'escudo', 'guarda', 'círculo-santo', 'arma-acesa', 'fúria', 'pele-de-pedra')
 
 
 @G.em('luta.vai_lancar', ordem=40)
@@ -748,19 +774,93 @@ def _vai_lancar(S, f, k, alvo):
     if _muda(S): return 'nenhum som sai da boca'
     if _st(f, 'calado'): return 'está sem voz'
     for o in L.inimigos(S, f):                              # o papo e o engole, de quem está contra ele
-        pp = o.get('nuc_papo')
-        if pp and pp['ate'] >= S['r'] and L.dist(o, f) <= _forte(o, 'papo_casas', 'serpe-do-lodo'):
-            pp['q'] += 1; _custa(S, o, _forte(o, 'papo_custa', 'serpe-do-lodo'), 'engolir')
-            if pp['q'] >= U['papo_estoura']: _estoura(S, o)
-            return f"cai na peça de {o['nome']}, que o engole ({pp['q']})"
-        if alvo is not None and (alvo is o or alvo['lado'] == o['lado'] and L.dist(alvo, o) <= 1):
-            n = armado(S, o, 'golem-de-barro')
-            if n and (T.FEITICOS.get(k) or {}).get('grau', 1) <= _u('engole_grau', n) and gasta(S, o, n): return f"a peça de {o['nome']} o engole"
-    if k in BENCAO and alvo is not None:
-        for o in L.de_pe(S):
-            n = ligado(S, o, 'serpe-do-lodo')
-            if n and L.dist(o, alvo) <= U['lodo']: _mostra(n); return f"a peça de {o['nome']} bebe a bênção no ar"
+        if x := _papo_engole(S, f, o, k) or _engole(S, f, o, k, alvo): return x
+    return _boca(S, f, k, alvo)
+
+
+@G.em('luta.solta', ordem=40)
+def _solta(S, f, k, alvo):
+    """o feitiço longo sai agora: o papo aberto e quem se armou enquanto o outro canalizava ainda o engolem, e a Boca de Lodo que chegou perto o bebe (o engolido no começo nem chega aqui)"""
+    if not S.get('nuc'): return None
+    import magia; sp = magia.TM.FEITICOS.get(k) or {}; casa = _lance(f, k)[2]; no = alvo; perto = True
+    if alvo is None or alvo['lado'] != f['lado']:      # como no magia.resolve: o alvo que caiu ou saiu do alcance passa ao mais perto; sem ninguém ao alcance, o golem não tem o que engolir
+        if sp.get('tipo') == 'area' and casa is not None: no = None; perto = abs(casa - f['x']) <= sp['alc']
+        elif alvo is not None: no = magia._inimigo(S, f, alvo['nome'], sp.get('alc') or 0)
+    for o in _L().inimigos(S, f):      # o papo pega o que se lança ao alcance dele, vá aonde for
+        if x := _papo_engole(S, f, o, k) or (perto and _engole(S, f, o, k, no)): return x
+    return _boca(S, f, k, no)
+
+
+def _papo_engole(S, f, o, k):
+    """o Papo Cheio de o, aberto e com f ao alcance, engole o feitiço: a mesma conta no começo e na saída do longo. A frase, ou None"""
+    pp = o.get('nuc_papo')
+    if not pp or pp['ate'] < S['r'] or _L().dist(o, f) > _forte(o, 'papo_casas', 'serpe-do-lodo'): return None
+    pp['q'] += 1; _custa(S, o, _papo_custo(S, f, o, k), 'engolir')
+    if pp['q'] >= U['papo_estoura']: _estoura(S, o)
+    return f"cai na peça de {o['nome']}, que o engole ({pp['q']})"
+
+
+def _papo_custo(S, f, o, k):
+    """o que o feitiço k de f custa a o quando cai no papo, em fração do PV máximo: o de cada um e, no longo (grande demais para a boca), mais uma parte do que ele lhe faria"""
+    return _forte(o, 'papo_custa', 'serpe-do-lodo') + (U['papo_longo'] * _doi(S, f, o, k) if _longo(f, k) else 0)
+
+
+def _longo(f, k):
+    """o feitiço k de f leva o turno todo e só sai no seguinte (o de grau 3, e o cheio de grau 2)"""
+    import magia; g = (T.FEITICOS.get(k) or {}).get('grau', 1); return bool(magia.TM.LONGO.get(g) or _lance(f, k)[1] and magia.TM.ACOES[g] >= T.ACOES)
+
+
+def _boca(S, f, k, alvo):
+    """a Boca de Lodo: a bênção, e o encanto (o feitiço que sai de uma peça), que chegariam a até 2 casas dela não acontecem. A frase, ou None"""
+    fonte, _, casa = _lance(f, k)
+    if fonte is None and k not in BENCAO: return None
+    import magia; L = _L(); e = alvo if alvo is not None else dict(f, x=casa) if casa is not None and (magia.TM.FEITICOS.get(k) or {}).get('tipo') == 'area' else f
+    for o in L.de_pe(S):
+        n = ligado(S, o, 'serpe-do-lodo')
+        if n and L.dist(o, e) <= U['lodo']: _mostra(n); return f"a peça de {o['nome']} bebe {'a bênção' if k in BENCAO else 'o encanto'} no ar"
     return None
+
+
+def _lance(f, k): return (f.get('var_lance') or {}).get(k) or [None, False, None]      # (a peça de onde o feitiço sai, se é o cheio, a casa) da última vez que ele o lançou
+def _chega(S, f, o, k, alvo):
+    """o feitiço vai em o, ou em quem está colado a ele? O que se joga numa casa, em quem ele pega"""
+    L = _L(); perto = lambda e: e is o or e['lado'] == o['lado'] and L.dist(e, o) <= 1
+    if alvo is not None: return perto(alvo)
+    import magia; sp = magia.TM.FEITICOS.get(k) or {}; casa = _lance(f, k)[2]
+    return sp.get('tipo') == 'area' and casa is not None and any(abs(e['x'] - casa) <= sp.get('lado', 0) and perto(e) for e in L.de_pe(S))
+
+
+def _engole(S, f, o, k, alvo):
+    """o golem de o engole o feitiço k de f, se pode, se paga e (sem ordem) se vale a pena: a frase, ou None"""
+    n = armado(S, o, 'golem-de-barro') if _chega(S, f, o, k, alvo) else None
+    if not n: return None
+    L = _L(); g = (T.FEITICOS.get(k) or {}).get('grau', 1); q = _preco(S, f, o, k, n); tudo = q + (U['segunda_voz'] if segunda(o, n) else 0)
+    if g > _u('engole_grau', n) or o['pv'] <= _total(S, f, o, k, n) or not (n['armado'] or _doi(S, f, alvo or o, k) > tudo) or not gasta(S, o, n): return None
+    _custa(S, o, q, 'engolir ' + T.nome_feitico(k)); f['lado'] == 'B' and k not in S.setdefault('mostrou', {}).setdefault(f['nome'], []) and S['mostrou'][f['nome']].append(k)      # o engolido também se viu: a tela diz o preço do próximo
+    if n['grau'] in (2, 3) and not o.get('nuc_pesado'): o['nuc_pesado'] = True; L.diz(S, f"    o engolido pesa no braço de {o['nome']}: até o fim, o golpe e o feitiço saem mais fracos")
+    return f"a peça de {o['nome']} o engole"
+
+
+def _doi(S, f, e, k):
+    """o que o feitiço k de f faz a e se pegar, em fração do PV máximo, no dado médio: a conta do magia._dano (o foco da mão ou o da peça de onde ele sai, a guarda, a couraça, a combinação), o ligado do golem de quem o recebe,
+    o que ele queima ou envenena nas duas rodadas seguintes, e um quarto a mais no que tira o turno. É o que o dono do golem paga em parte, e o que o robô compara"""
+    import magia; fonte, cheio, _ = _lance(f, k); sp = magia.ficha(k, cheio) if k in magia.TM.FEITICOS else {}; d = sp.get('dado'); mal = magia.maldito(S, e) or magia.sem_vida(e)
+    if not d or k not in T.FEITICOS or sp['tipo'] not in ('dano', 'area') or sp.get('so_maldito') and not mal: return 0
+    nd, fd = map(int, (d if not sp.get('dado_outro') or mal else sp['dado_outro']).split('d')); _, c, vezes, _, fm = magia.conj(S, f, k, fonte); gm = _L().efeito(S, e, 'guarda_magica')
+    vz, queima, *_ = magia._combina(dict(S, log=[], conta={}, quieto=True), dict(e, est=dict(e.get('est') or {})), sp)
+    q = nd * (fd + 1) / 2 * magia.TM.K * T.MULT[c] * vezes / magia.guarda(S, e)[0] * fm * vz * (1 - (TE.curva(gm) if gm else 0)) / e['pvmax']
+    if ligado(S, e, 'golem-de-barro') and not e.get('nuc_escorreu'): q = min(q * U['escorre'], U['escorre_teto'])
+    return q * (1 + 2 * max(T.SANGRA if queima and q >= T.FERIDA else 0, sp['veneno'][0] if sp.get('veneno') and not magia.sem_vida(e) else 0)) * (1.25 if sp.get('tira_turno') else 1)
+
+
+def _preco(S, f, o, k, n):
+    """o que engolir o feitiço k de f custa a o, em fração do PV máximo dele: uma parte do que o feitiço lhe faria (maior no longo), até o teto; o que não fere, um pouco por grau"""
+    q = _doi(S, f, o, k); return min(U['engole_teto'], q * (_u('engole_custa', n) + (U['engole_longo'] if _longo(f, k) else 0))) if q else U['engole_minimo'] * (T.FEITICOS.get(k) or {}).get('grau', 1)
+
+
+def _total(S, f, o, k, n):
+    """o PV que engolir o feitiço k de f tira de o, ao todo: o preço e, se ele é a segunda voz do corpo, o dela"""
+    return int(o['pvmax'] * _preco(S, f, o, k, n)) + (int(o['pvmax'] * U['segunda_voz']) if segunda(o, n) else 0)
 
 
 def _custa(S, f, q, que):
@@ -771,7 +871,7 @@ def _custa(S, f, q, que):
 
 def _estoura(S, o):
     L = _L(); o.pop('nuc_papo'); d = max(1, int(o['pvmax'] * U['papo_pv'])); o['pv'] -= d; S['dano_r'] += d / o['pvmax']
-    for n in o['nuc']:
+    for n in o.get('nuc') or ():
         if n['esp'] == 'serpe-do-lodo': n['usos'] = 0
     L.diz(S, f"  a peça de {o['nome']} estoura de farta: {d} ({max(o['pv'], 0)}/{o['pvmax']})")
     if o['pv'] <= 0: L._cai(S, o, 0)
@@ -801,11 +901,11 @@ def _agarra(S, a, e):
 
 
 # ---------- o Desdiz: o maior dano único da rodada, por corpo
-def _anota(S, a, e, dano):
+def _anota(S, a, e, dano, feit=False, tiro=False):
     if dano <= 0 or not any(n['esp'] == 'garça-velha' for o in S['L'] for n in o.get('nuc') or ()): return
     m = S.setdefault('nuc_maior', {}).get(e['nome']); 
     if S.get('nuc_maior_r') != S['r']: S['nuc_maior'] = {}; S['nuc_maior_r'] = S['r']; m = None
-    if m is None or dano > m['d']: S['nuc_maior'][e['nome']] = dict(d=dano, fer=len(e['feridas']) if len(e['feridas']) > e.get('nuc_fer_d', e.get('feridas_antes', 0)) else 0, caiu=e['estado'] in ('caido', 'morto'), de=a['nome'])
+    if m is None or dano > m['d']: S['nuc_maior'][e['nome']] = dict(d=dano, fer=len(e['feridas']) if len(e['feridas']) > e.get('nuc_fer_d', e.get('feridas_antes', 0)) else 0, caiu=e['estado'] in ('caido', 'morto'), de=a['nome'], feit=feit, tiro=tiro)
     e['nuc_fer_d'] = len(e['feridas'])
 
 
@@ -821,11 +921,11 @@ def _desdiz(S):
         if not meus: continue
         o = max(meus, key=lambda o: (S['nuc_maior'][o['nome']]['caiu'], S['nuc_maior'][o['nome']]['d'])); m = S['nuc_maior'].pop(o['nome'])
         if not gasta(S, f, n): continue
-        q = int(min(m['d'] * U['desdiz'][min(5, n['cat'])] * min(1, _forca(n)), o['pvmax'] - max(o['pv'], 0)))
+        q = int(min(m['d'] * U['desdiz'][min(5, n['cat'])] * min(1, _forca(n)) * (_u('desdiz_feitico', n) if m['feit'] else 1) * (_u('desdiz_tiro', n) if m['tiro'] else 1), o['pvmax'] - max(o['pv'], 0)))
         if m['caiu']: o['estado'] = 'pe'; o['morte'] = [0, 0]; o['pv'] = max(0, o['pv']); o['chao'] = False
         o['pv'] = max(1, min(o['pvmax'], o['pv'] + q)); S['dano_r'] -= q / o['pvmax']
         if m['fer'] and len(o['feridas']) >= m['fer']:
-            p, g = o['feridas'].pop(m['fer'] - 1); o['sangra'] = None if len(o['feridas']) <= o['feridas_antes'] else o['sangra']; o['nuc_fer'] = o['nuc_fer_d'] = len(o['feridas'])
+            p, g = o['feridas'].pop(m['fer'] - 1); o['sangra'] = None if len(o['feridas']) <= o['feridas_antes'] and not (m['feit'] and n['cat'] < 4) else o['sangra']; o['nuc_fer'] = o['nuc_fer_d'] = len(o['feridas'])
             if p == 'pernas' and not any(x == ['pernas', True] for x in o['feridas']): o['preso'] = False; o['chao'] = False
             if p == 'braços': o['sem_arma'] = False
             if p == 'cabeça': o['atordoado'] = 0
@@ -910,6 +1010,50 @@ def _ordem(S, f, txt):
     S['ordens'][f['nome']] = dict(acao='var', ac=['nucleo', n['esp'], e['nome'] if e else None], diz=f"chamar {nome_ativo(n['esp']) if n in vis else 'núcleo'}" + (f" em {e['nome']}" if e else '')); return ''
 
 
+def _voz(f, n):
+    """dois núcleos no mesmo corpo: o que custa falar em segundo, dito antes da escolha de quem fala primeiro e na hora de pagar"""
+    if len(f['nuc']) < 2: return ''
+    if _estorva(f, n): return '' if f.get('nuc_usou') else ', e é a única vez dos dois nesta luta (os dois calam feitiço, e juntos nenhum tem o ligado)'
+    so1 = lambda x: x['esp'] == 'cavaleiro-da-cova'; o = next(x for x in f['nuc'] if x is not n)
+    if segunda(f, n): return '' if so1(n) else f", e {U['segunda_voz']:.0%} do PV: é a segunda voz"
+    if segunda(f, o): return ''
+    return (', e se o outro agir antes, chamado ou pelo ligado, este não segura a queda' if so1(n) else '') + ', e fica a voz do corpo: nesta luta o ligado do outro cala, e ' + ('o outro não fala' if so1(o) else f"chamar o outro custa {U['segunda_voz']:.0%} do PV")
+
+
+def _precos(S, f, n):
+    """(a tela) o preço, em PV, de cada feitiço que o outro lado já mostrou, ou canaliza agora, e que cabe no Engole de f"""
+    L = _L(); out = []
+    for e in L.inimigos(S, f):
+        for k in dict.fromkeys([*((S.get('mostrou') or {}).get(e['nome']) or ()), *([e['canaliza']['nome']] if e.get('canaliza') else ())]):
+            if (T.FEITICOS.get(k) or {}).get('grau', 1) <= _u('engole_grau', n): q = _total(S, e, f, k, n); out.append(f"{T.nome_feitico(k)} de {e['nome']}, {q} de PV" + (' com a segunda voz' if segunda(f, n) else '') + (' (não há PV para isso)' if f['pv'] <= q else ''))
+    return '; '.join(out)
+
+
+def _papo_diz(S, f, n, voz=False):
+    """(a tela) o PV que custa o feitiço longo que o outro lado canaliza agora, se cair no papo de f; voz=True: com a segunda voz, que se paga ao chamar"""
+    mais = int(f['pvmax'] * U['segunda_voz']) if voz and segunda(f, n) else 0; out = []
+    for e in _L().inimigos(S, f):
+        c = e.get('canaliza')
+        if c and _papo_custo(S, e, f, c['nome']) > _forte(f, 'papo_custa', 'serpe-do-lodo'):
+            q = max(0, min(int(f['pvmax'] * _papo_custo(S, e, f, c['nome'])), f['pv'] - mais - 1))      # o papo nunca derruba (_custa)
+            out.append(f"{T.nome_feitico(c['nome'])} de {e['nome']}, {q + mais} de PV" + (' com a segunda voz' if mais else ''))
+    return '; '.join(out)
+
+
+def _engole_diz(S, f, n): x = _precos(S, f, n); return f"; engolir custa {_u('engole_custa', n):.0%} do que o feitiço faria a você{f" ({_u('engole_custa', n) + U['engole_longo']:.0%} no longo)" if _u('engole_grau', n) > 1 else ''}, até {U['engole_teto']:.0%} do seu PV (o que não fere, {U['engole_minimo']:.0%} por grau)" + (f': {x}' if x else '')
+
+
+def nas_ordens(S, f, out):
+    """(a tela, chamada pelo agora.opcoes) a ordem que a Boca de Lodo de alguém do mesmo lado beberia diz isso, quando o ligado já se conhece"""
+    if not S.get('nuc'): return
+    for o in _L().de_pe(S, f['lado']):
+        n = ligado(S, o, 'serpe-do-lodo')
+        if not n or not (n['lig'] or 'ligado' in n['sabe']): continue
+        for x in out:
+            if x['pode'] and (x['k'] == 'encanto' or x['k'].split()[0] in BENCAO or x['ordem'].startswith('beber cura')): x['preco'] += f"; {'a sua peça' if o is f else 'a peça de ' + o['nome']} bebe isto a até {U['lodo']} casas"
+        return
+
+
 @G.em('luta.opcoes')
 def _opcoes(S, f):
     if 'nuc_ok' not in S: S, f = G.de_lado(S, f)            # a tela da abertura vem antes do luta.abre: só olha
@@ -920,7 +1064,7 @@ def _opcoes(S, f):
         v = 'ativo' in n['sabe'] or n['visto']; q = nega(S, f, n); nm = nome_ativo(n['esp']) if v else 'núcleo'; al = None
         if v and not q and n['esp'] in PEDE_ALVO: al, q = alvo_de(S, f, n)      # a ordem sai com o nome de alguém: a tela confere cada ordem antes de a dar por possível
         out.append(dict(k='nucleo:' + n['esp'], nome=nm if v else 'o núcleo', ordem='chamar ' + nm + (f' em {al}' if al else ''), faz=TN.NUCLEOS[n['esp']]['ativo'].partition(':')[2].strip() if v else '?',
-                        preco=('sem ação' if n['esp'] in ARMADOS else 'o turno todo' if n['esp'] in TURNO_TODO else '1 ação') + f"; {n['usos']} por luta", pode=not q and not n['armado'], porque=q or ('já está armado' if n['armado'] else '')))
+                        preco=('sem ação' if n['esp'] in ARMADOS else 'o turno todo' if n['esp'] in TURNO_TODO else '1 ação') + (_engole_diz(S, f, n) if v and n['esp'] == 'golem-de-barro' else f'; no papo: {x}' if v and n['esp'] == 'serpe-do-lodo' and (x := _papo_diz(S, f, n, True)) else '') + _voz(f, n) + (', já contada no total' if segunda(f, n) and v and ((n['esp'] == 'golem-de-barro' and _precos(S, f, n)) or (n['esp'] == 'serpe-do-lodo' and _papo_diz(S, f, n, True))) else '') + f"; {n['usos']} por luta", pode=not q and not n['armado'], porque=q or ('já está armado' if n['armado'] else '')))
     return out
 
 
@@ -939,11 +1083,11 @@ def _linha(S, f):
     if f.get('nuc_cresce', -1) >= r: out.append(f"cresceu (até a rodada {f['nuc_cresce']})")
     if f.get('nuc_fera'): out.append(f"a fera solta (até a rodada {f['nuc_fera']['ate']})")
     if f.get('nuc_acende', -1) >= r: out.append(f"aceso (até a rodada {f['nuc_acende']})")
-    if f.get('nuc_papo'): out.append(f"o papo aberto ({f['nuc_papo']['q']} engolido{'s' if f['nuc_papo']['q'] != 1 else ''})")
+    if f.get('nuc_papo'): out.append(f"o papo aberto ({f['nuc_papo']['q']} engolido{'s' if f['nuc_papo']['q'] != 1 else ''}" + (f"; no papo: {x}" if f['lado'] == 'A' and (x := _papo_diz(S, f, next(n for n in f['nuc'] if n['esp'] == 'serpe-do-lodo'))) else '') + ')')
     if f.get('nuc_cheio'): out.append('o próximo golpe leva o que ela engoliu')
     if f.get('nuc_fim', -1) >= r: out.append('de pé pela jura')
     if f.get('nuc_passa'): out.append('o próximo aço comum passa por ele')
-    if f['lado'] == 'A': out += [f"{nome_ativo(n['esp']) if 'ativo' in n['sabe'] or n['visto'] else 'o núcleo'} armado" for n in f.get('nuc') or () if n['armado']]
+    if f['lado'] == 'A': out += [f"{nome_ativo(n['esp']) if 'ativo' in n['sabe'] or n['visto'] else 'o núcleo'} armado" + (f' ({x})' if n['esp'] == 'golem-de-barro' and 'ativo' in n['sabe'] + ['ativo'] * n['visto'] and (x := _precos(S, f, n)) else '') for n in f.get('nuc') or () if n['armado']]
     return out
 
 

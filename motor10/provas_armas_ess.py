@@ -259,7 +259,7 @@ def pomo():
             S, f = _abre(None, 3, False); S['r'] = 1; e = next(o for o in S['L'] if o['nome'] == 'Bo'); f['x'], e['x'] = 3, 4; armas_var.av(f).setdefault('modo', {})['espada'] = boca; f['arma']['golpe'] = 'impacto' if boca == 'pomo' else 'corte'
             w = luta.arma_de(S, f); it = S['itens'][w['item']]; era = it['dur'][0]; semente(s); pv = e['pv']; luta.golpe(S, f, e, w); feriu = e['pv'] < pv or e['estado'] != 'pe'; gastou = era - it['dur'][0]
             foi[0 if boca == 'corte' else 1 if feriu else 2] += 1
-            if boca == 'pomo' and feriu and gastou < 1 or (boca == 'corte' or not feriu) and gastou and 'aparado' not in '\n'.join(S['log']) and boca == 'pomo': ruins.append((s, boca, feriu, gastou))
+            if (boca == 'pomo' and feriu and gastou < 1) or ((boca == 'corte' or not feriu) and gastou and 'aparado' not in '\n'.join(S['log'])): ruins.append((s, boca, feriu, gastou))
     diz('E10 o pomo que acerta gasta a espada, em golpe de verdade', not ruins and foi[1] > 10 and foi[2] > 10, ruins[:3] or f'{foi[1]} acertos, {foi[2]} erros')
 
 
@@ -283,7 +283,7 @@ def consertos():
     diz('E14 nenhuma essência diz que "não pega" em quem já caiu', not ruins and calou == 24, ruins[:3] or '')
     fala = {}
     for cat in (3, 5):
-        for s in range(40): fala[cat] = fala.get(cat, 0) + any('batem melhor' in x for x in luta_(500 + s, 'elo', cat, dois=True, A_=lambda: [P('Ana', cat, 'elo', nv=40), P('Alt', cat, nv=40)], B_=lambda: [P('Bo', cat, nv=60), P('Bia', cat, nv=60)])['log'])
+        for s in range(40): fala[cat] = fala.get(cat, 0) + any('batem melhor' in x for x in luta_(500 + s, 'elo', cat, dois=True, A_=lambda: [P('Ana', cat, 'elo', nv=40), P('Alt', cat, nv=40)], B_=lambda: [P('Bo', cat, nv=75), P('Bia', cat, nv=75)])['log'])      # alvos que duram: a frase só sai de quem ficou de pé
     S, f = _abre(None, 5, False); S.pop('av_elo', None); f['arma']['ess_fala'] = ['elo', 3]; A.p_turno(S, f)
     diz('E14 o elo fala na Épica e na Lendária, e na arma que acorda no meio da luta', all(v > 5 for v in fala.values()) and S.get('av_elo'), fala)
     caiu = []
@@ -323,6 +323,93 @@ def mundo():
     ruins = [k for k, v in R.items() if not v]; diz('E12 a fiação do mundo (ficha, exame, sono, conserto)', not ruins, ruins or f'{len(R)} conferências')
 
 
+# ---------------------------------------------------------------- o arremate (E16 a E22): cada uma falha sem o conserto
+def _para(S, n='Bo'): return next(o for o in S['L'] if o['nome'] == n)
+
+
+def caidos():
+    """E16 nenhuma frase de efeito sai de quem já caiu: cada essência em cada nível, e cada jeito, num golpe em quem está no chão morto"""
+    ruins = []
+    def golpe(S, f, e, fn):
+        e['estado'] = 'caido'; e['pv'] = 0; e['chao'] = True; S['gv'] = dict(crit=True, falha=False, livre=''); n = len(S['log']); fn()
+        return [x.strip() for x in S['log'][n:] if 'Bo' in x and 'cai' not in x.lower()]
+    for k in TE.E_ORDEM:
+        for m in (1, 2, 3):
+            S, f = _abre(k, 5, True); e = _para(S); S['r'] = 1; f['turnos_n'] = 1; f['x'], e['x'] = 3, 4; f['controla'] = True; A.aess(f)['atravessa'] = True; e['av'] = dict(ferido={'Alt': 1})
+            if r := golpe(S, f, e, lambda: A.LEI[k](S, f, e, luta.arma_de(S, f), 20, 'tronco', m, 5)): ruins.append((k, m, r))
+    for fam, tf in (('lança', None), ('martelo', None), ('azagaia', 'azagaia'), ('bico', 'bico-de-corvo'), ('adaga', None), ('machado', None)):
+        semente(3); a = P('Ana', 3, fam=dict(azagaia='lança', bico='martelo').get(fam, fam)); a['controla'] = True
+        if tf: a['equip']['arma']['tipo_fino'] = tf
+        S = luta.nova([a, P('Alt', 3)], [P('Bo', 3)], var=True); f, o, e = S['L']; S['r'] = 1; f['turnos_n'] = 1; f['x'], o['x'], e['x'] = 2, 3, 4
+        if fam == 'martelo': armas_var.av(f).setdefault('modo', {})['martelo'] = ['tronco', None]
+        def bate_():
+            if tf == 'azagaia': S['gv']['livre'] = 'o arremesso'
+            armas_var.p_golpeou(S, f, e, luta.arma_de(S, f), 20, 'tronco')
+        if r := golpe(S, f, e, bate_): ruins.append((fam, r))
+    diz('E16 nenhuma frase de efeito sai de quem já caiu (24 essências nos 3 níveis e os jeitos que marcam o alvo)', not ruins, ruins[:5])
+
+
+def frases():
+    """E17 os números e os nomes das linhas da sorte e do tempo; o chamado do tempo diz que a ação a mais não conta"""
+    S, f = _abre('tempo', 5, True); f['controla'] = True; S['r'] = 1; armas_var.refaz(S, f); luta.ordem(S, 'Ana: chamar tempo e atacar bo'); r = ' '.join(S['log'][-2:])
+    diz('E17 o tempo diz o nome da pessoa (não o digitado) e que a ação a mais não conta', 'Ana faz: atacar Bo' in r and 'a ação a mais não conta' in r and ' ele ' not in r, r)
+    S, f = _abre('passagem', 3, True); f['controla'] = True; S['r'] = 1; armas_var.refaz(S, f); luta.ordem(S, 'Ana: chamar passagem em bo'); diz_ = S['ordens']['Ana']['diz']
+    diz('E17 a ordem repetida leva o nome da pessoa', diz_ == 'chamar passagem em Bo', diz_)
+    vistos = []
+    for s in range(40):
+        S, f = _abre('sorte', 3, True); semente(s); S['r'] = 1; armas_var.refaz(S, f); A.aess(f)['sorte'] = True; e = _para(S); f['x'], e['x'] = 3, 4; luta.golpe(S, f, e, luta.arma_de(S, f)); vistos += [x for x in S['log'] if 'rola de novo' in x]
+    diz('E17 o dado da sorte sai como os outros números (sem ".0")', vistos and not any(re.search(r'\d\.\d', x) for x in vistos), vistos[:2])
+
+
+def mao_do_mundo():
+    """E18 quem o jogador não comanda usa a passagem (atravessa no nível baixo, atira no alto) fora do corredor; e não ergue o malho em quem já entrou por baixo"""
+    uso = {}
+    for cat, k in ((2, 'aparece do outro lado'), (3, 'a arma atirada')):
+        for s in range(30):
+            semente(900 + s); S = luta.nova([P('Ana', cat, 'passagem', nv=30), P('Alt', cat, nv=30)], [P('Bo', cat, nv=30), P('Bia', cat, nv=30)], var=True, inicio='longe' if s % 2 else 'perto'); luta.corre(S)
+            uso[k] = uso.get(k, 0) + sum(k in x for x in S['log'])
+    diz('E18 a passagem na mão do mundo é usada no 2 contra 2 (10 ou mais em 30 lutas, por nível)', len(uso) == 2 and min(uso.values()) >= 10, uso)
+    semente(4); b = veste(padrao('Bo', 30, maestria=6), arma=('espada', 3), escudo=3, armadura=('malha', 3)); S = luta.nova([P('Ana', 3, fam='malho', nv=30)], [b], var=True); f, e = S['L']; f['x'], e['x'] = 3, 4; antes = armas_var.p_robo(S, f); e.setdefault('av', {})['nega'] = {'Ana|malho': -20}; S['r'] = 30; depois = armas_var.p_robo(S, f)
+    diz('E18 o malho não sobe mais contra quem já entrou por baixo dele', antes and antes[1] == 'erguer' and not (depois and depois[1] == 'erguer'), (antes, depois))
+
+
+def paginas():
+    """E19 a vida devolve mais na Lendária que na Épica; terra e elo dizem que servem em grupo"""
+    diz('E19 a vida devolve mais na Lendária que na Épica', A.val('vida', 2, 5) >= 1.5 * A.val('vida', 2, 3), (A.val('vida', 2, 3), A.val('vida', 2, 5)))
+    diz('E19 a página da terra e a do elo dizem que servem em grupo', all('Serve em grupo' in A.pagina_txt(k, n) for k in ('terra', 'elo') for n in (1, 2, 3)) and 'Serve em grupo' not in A.pagina_txt('fogo', 1))
+
+
+def tela():
+    """E20 a tela de verdade: a luta aberta como o mundo abre (ato.luta_nova, r=0) e lida por agora.linhas: o que está como possível é aceito digitado tal qual, o "não agora" não serve, NOME não aparece"""
+    import gera, cria, peso, etapa_variedade, itens, ato, estado, agora, json
+    q = io.StringIO()
+    with contextlib.redirect_stdout(q):
+        E0 = gera.mundo(5)[0]; cria.nasce(E0, 'humano', 2, 'fio', 'Prova'); peso.entrada(E0); etapa_variedade.entra(E0, frentes=('materiais', 'armas_var'))
+    eu = estado.eu(E0); lug = E0['gente'][eu]['lugar']; ruins = []; n = 0; conter = 0
+    cen = os.path.join(_TMP.name, 'tela.json'); arq = os.path.join(_TMP.name, 'tela_luta.json')
+    json.dump(dict(A=[dict(id='eu'), dict(nome='Alt', nivel=12, veste=dict(arma=['espada', 'Raro']))], B=[dict(nome='Bo', nivel=10, veste=dict(arma=['espada', 'Raro'], escudo='Raro', armadura=['malha', 'Raro'])), dict(nome='Bia', nivel=10, veste=dict(arma=['arco', 'Raro']))]), open(cen, 'w'))
+    for fam, mais in (('espada', {}), ('malho', {}), ('lança', dict(tipo_fino='azagaia')), ('espada', dict(nucleo_de='x', nucleo_essencia='passagem')), ('espada', dict(nucleo_de='x', nucleo_essencia='sorte')), ('espada', dict(nucleo_de='x', nucleo_essencia='vida'))):
+        E = copy.deepcopy(E0); E['gente'][eu]['maestria'] = {fam: 6, 'punho': 6}; antes = set(E['itens']['itens'])
+        estado.aplica(E, 'variedade', [['item', 'nasce', itens.item('arma', 3, familia=fam, dono=eu, **mais)]], onde=lug, texto='nasce')
+        with contextlib.redirect_stdout(q): ato.vestir(E, eu, (set(E['itens']['itens']) - antes).pop(), None)
+        if os.path.exists(arq): os.remove(arq)
+        with contextlib.redirect_stdout(q): ato.luta_nova(E, cen, arq)
+        S = json.load(open(ato._arq_luta(arq), encoding='utf-8')); f = next(x for x in S['L'] if x.get('controla'))
+        for ligado in (False, True):
+            if ligado:
+                if not any(o['k'] == 'av/conter' for o in agora.opcoes(S, f)): break
+                luta.ordem(S, f"{f['nome']}: conter o jeito")
+            txt = '\n'.join(agora.linhas(S))
+            if re.search(r'\bNOME\b', txt): ruins.append((fam, 'NOME'))
+            if ligado: conter += '`não conter o jeito` não conter o jeito: guarda o fôlego' in txt
+            for o in agora.opcoes(S, f):
+                if not o['k'].startswith('av') or not o['ordem']: continue
+                n += 1; r = tenta(copy.deepcopy(S), f"{f['nome']}: {o['ordem']}")
+                if bool(r) == o['pode']: ruins.append((fam, o['ordem'], o['pode'], r or o['porque']))
+    diz('E20 a tela aberta como o mundo abre: possível é aceito, "não agora" não serve, NOME não aparece', not ruins and n > 8, ruins[:4] or f'{n} ordens')
+    diz('E20 o `conter` ligado diz, no nome e na descrição, que desliga', conter > 0, conter)
+
+
 # ---------------------------------------------------------------- E7
 def medir(n):
     print('essência  nível  duelo(sem->com)  2x2(sem->com)  ganho médio  teto')
@@ -347,5 +434,5 @@ def medir(n):
 if __name__ == '__main__':
     if sys.argv[1:2] == ['medir']: medir(int((sys.argv[2:] or [200])[0]))
     else:
-        for fn in (forma, calada, matriz, resposta, defeito, defeitos, ordens, opcoes, laco, pomo, consertos, mundo): fn()
+        for fn in (forma, calada, matriz, resposta, defeito, defeitos, ordens, opcoes, laco, pomo, consertos, mundo, caidos, frases, mao_do_mundo, paginas, tela): fn()
         print(f"{sum(RES.values())}/{len(RES)} em {time.time() - T0:.0f} s"); sys.exit(0 if all(RES.values()) else 1)

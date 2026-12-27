@@ -21,7 +21,7 @@ _R = random.Random(11); secrets.randbelow = lambda n: _R.randrange(n); secrets.c
 import luta, bichos, feras, ganchos as G, tabelas as T, tabelas_feras as F
 from pessoas import padrao, veste
 
-FALHAS = []; T0 = time.time()
+FALHAS = []; CPU = lambda: sum(os.times()[:4]); T0 = CPU()      # o tempo que conta é o de processador (com o dos filhos): o do relógio mede a máquina cheia
 
 
 def confere(ok, texto):
@@ -108,15 +108,14 @@ def tela():
     """o que a tela da luta escreve se copia: o meio que pode, a luta aceita; o que não pode agora diz a ordem inteira e a que distância ela vale, e ali ela vale mesmo"""
     print('FE4b · a ordem da tela'); luta.semente(3); import agora; ruim = []; n = longe = 0
     for k in list(F.FERAS)[:8] + list(F.NOVAS):
-        for sab in (False, True):
-            for d in (1, 5):
-                S = luta.nova([P('a', nv=60, c=2)], bichos.bando(k, n=1), var=True, quieto=False, inicio='colado', tempo=['lama']); feras._veste(S); a, b = S['L'][0], S['L'][1]; a['controla'] = True; a['fera_carga'] = {b_: 3 for m in F.MEIOS.values() for b_ in m['gasta']}; b['x'] = a['x'] + d
-                if sab: sabe(k)(S)
-                if (b.get('fera') or {}).get('enterrado'): continue
-                for o in [o for o in agora.opcoes(S, a) if o['k'].startswith('fera/')]:
-                    n += 1; S2 = copy.deepcopy(S); luta.por_nome(S2, b['nome'])['x'] = a['x'] + min(d, 2); r = str(_quieto(luta.ordem, S2, f"a: {o['ordem']}"))
-                    if r.startswith('recusa') or o['pode'] != (d <= 2) and o['k'] not in ('fera/chao', 'fera/velar'): ruim.append((k, o['ordem'], r)); continue
-                    if not o['pode']: longe += 1; t = f"não agora: `{o['ordem']}`, chegue a 2 casas ({b['nome']} está a {d})"; t in '\n'.join(agora.linhas(S)) or ruim.append((k, t))
+        for sab, d, tem in ((False, 1, 3), (False, 5, 3), (True, 1, 3), (True, 5, 3), (False, 4, 0), (True, 4, 0)):      # `tem`: a carga cheia ou vazia. De longe, a tela só manda andar por um meio que ele tem
+            S = luta.nova([P('a', nv=60, c=2)], bichos.bando(k, n=1), var=True, quieto=False, inicio='colado', tempo=['lama']); feras._veste(S); a, b = S['L'][0], S['L'][1]; a['controla'] = True; a['fera_carga'] = {b_: tem for m in F.MEIOS.values() for b_ in m['gasta']}; b['x'] = a['x'] + d
+            if sab: sabe(k)(S)
+            if (b.get('fera') or {}).get('enterrado'): continue
+            for o in [o for o in agora.opcoes(S, a) if o['k'].startswith('fera/')]:
+                n += 1; S2 = copy.deepcopy(S); luta.por_nome(S2, b['nome'])['x'] = a['x'] + min(d, 2); r = str(_quieto(luta.ordem, S2, f"a: {o['ordem']}"))
+                if r.startswith('recusa') or o['pode'] != (d <= 2) and o['k'] not in ('fera/chao', 'fera/velar'): ruim.append((k, o['ordem'], r)); continue
+                if not o['pode']: longe += 1; t = f"não agora: `{o['ordem']}`, chegue a 2 casas ({b['nome']} está a {d})"; t in '\n'.join(agora.linhas(S)) or ruim.append((k, t))
     confere(not ruim and n > 60 and longe > 20, f'{n} ordens de fera copiadas da tela, a luta aceita todas; {longe} que esperam a distância dizem a ordem inteira ({ruim[:2] or "nenhuma torta"})')
     r = [str(_quieto(luta.ordem, luta.nova([P('a')], bichos.bando('lobo', n=1), quieto=True, **x), 'a: sal')) for x in (dict(var=True), {})]; confere(all(x in r[0] for x in ('quebrar ALVO com MEIO', 'bater chão', 'velar luz')) and 'quebrar' not in r[1], 'a ação desconhecida lembra as três ordens de fera, só no mundo da etapa')
 
@@ -265,4 +264,4 @@ if __name__ == '__main__':
     ARG = sys.argv[1:]
     for n, f in (('quebra', quebra), ('tela', tela), ('mundo', mundo), ('forca', forca)):
         if not ARG or n in ARG: t = time.time(); f(); print(f'         ({n}: {time.time() - t:.0f} s)')
-    print(f"\n{'TUDO PASSA' if not FALHAS else str(len(FALHAS)) + ' FALHARAM: ' + ' | '.join(FALHAS)} · {time.time() - T0:.0f} s"); sys.exit(1 if FALHAS else 0)
+    print(f"\n{'TUDO PASSA' if not FALHAS else str(len(FALHAS)) + ' FALHARAM: ' + ' | '.join(FALHAS)} · {CPU() - T0:.0f} s de processador"); sys.exit(1 if FALHAS else 0)

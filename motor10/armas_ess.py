@@ -6,7 +6,7 @@ QUAL essência a arma fala já vem contado em w['ess_fala'] (essencias.poe_na_fi
 das leis (`fala`), o defeito genérico (parte de chefe e núcleo; o da matéria de nome é da área 1) e as ordens `chamar`, `calar`, `baixar` e `acordar`.
 
 Nada aqui escreve em quem não tem essência na arma: a luta sem ela é a de antes. Dado: só luta.D, por quem tem a coisa. Nada em variável de módulo."""
-import sys, math
+import sys, math, re
 
 import ganchos as G
 import tabelas as T
@@ -281,10 +281,11 @@ def _vento(S, a, e, w, dano, parte, m, cat):
 
 def _peso(S, a, e, w, dano, parte, m, cat):
     L = _L()
+    if e['estado'] != 'pe': return
     if m >= 2:      # a lei não desaprende a voz: o aço dele gasta do mesmo jeito
         pc = e['partes'].get(parte)
         if pc and L.inteiro(S, pc['item']): L._gasta_armadura(S, e, pc['nome'], pc['item'], val('peso', 2, cat)); _diz(S, 'peso', f"a peça de {e['nome']} perde {val('peso', 2, cat)} de durabilidade")
-    if m == 3 and dano > 0 and e['estado'] == 'pe':
+    if m == 3 and dano > 0:
         if e['chao']: e.setdefault('av', {})['fica'] = e['turnos_n'] + 1; _diz(S, 'peso', f"{e['nome']} não se levanta no próximo turno")
         else: _poe1(S, e, 'pesado', val('peso', 3, cat), a['nome'])
 
@@ -363,7 +364,7 @@ def _vida(S, a, e, w, dano, parte, m, cat):
 
 def _podridao(S, a, e, w, dano, parte, m, cat):
     L = _L(); pc = e['partes'].get(parte)
-    if pc and L.inteiro(S, pc['item']):
+    if e['estado'] == 'pe' and pc and L.inteiro(S, pc['item']):
         q = val('podridão', 1, cat) * (2 if pc.get('material') == 'couro' else 1); L._gasta_armadura(S, e, pc['nome'], pc['item'], q); _diz(S, 'podridão', f"a peça de {e['nome']} perde {q} de durabilidade")
     if dano <= 0 or e['estado'] != 'pe': return
     if m >= 2:      # a couraça amolece: cada golpe que fere faz tudo o que ele veste proteger menos, até três vezes (p_fator)
@@ -405,14 +406,19 @@ def _sorte(S, a, e, w, dano, parte, m, cat): return      # a sorte mexe nos dado
 
 def _passagem(S, a, e, w, dano, parte, m, cat):
     L = _L()
-    if m != 1 or dano <= 0 or w.get('distancia') or L.dist(a, e) > 2 or L._nao_anda(S, a) or a['chao']: return
-    if not (aess(a).get('atravessa') if a.get('controla') else any(o['x'] == e['x'] + L.frente(a) for o in L.inimigos(S, a))): return
+    if m != 1 or dano <= 0 or e['estado'] != 'pe' or w.get('distancia') or L.dist(a, e) > 2 or L._nao_anda(S, a) or a['chao']: return
+    if not (aess(a).get('atravessa') if a.get('controla') else any(o['x'] == e['x'] + L.frente(a) for o in L.inimigos(S, a)) or _cerca(S, a, e)): return
     u = aess(a); q = u.get('passou') or 0
     if q >= val('passagem', 1, cat): return
     import reacoes
     nx = e['x'] + L.frente(a)
     if reacoes.pode_saltar(S, a, nx) or L._livre(S, a, nx, False) != 'sim': return
     u['passou'] = q + 1; de = a['x']; a['x'] = nx; _diz(S, 'passagem', f"{a['nome']} aparece do outro lado de {e['nome']}"); L._pisou(S, a, de, anda=a['nome'])
+
+
+def _cerca(S, a, e):
+    """(o robô) um dos seus está colado em e do lado de cá: atravessando, e fica entre os dois"""
+    L = _L(); return any(o is not a and L.dist(o, e) <= 1 and (o['x'] - e['x']) * L.frente(a) <= 0 for o in L.de_pe(S, a['lado']))
 
 
 def _espinho(S, a, e, w, dano, parte, m, cat):
@@ -441,7 +447,7 @@ def _vazio(S, a, e, w, dano, parte, m, cat):
 
 
 def _elo(S, a, e, w, dano, parte, m, cat):
-    if m < 2 or dano <= 0: return
+    if m < 2 or dano <= 0 or e['estado'] != 'pe': return
     d = e.setdefault('av', {}).setdefault('ferido', {})
     outro = next((n for n, r in d.items() if n != a['nome'] and r >= S['r'] - 1), None)
     if outro: e['av']['elo'] = [a['nome'], outro, S['r'] + 1]; _diz(S, 'elo', f"{a['nome']} e {outro} batem melhor em {e['nome']}")
@@ -637,18 +643,18 @@ def p_dado(j, S, a, e, w, df, bon):
     if _dono(S) and u:
         if u.get('sorte') and not w.get('area'):
             aess(a).pop('sorte')
-            if not passa(j): j = rola(); L.diz(S, f"    a sorte vira: {a['nome']} rola de novo ({j['total']})")
+            if not passa(j): j = rola(); L.diz(S, f"    a sorte vira: {a['nome']} rola de novo ({L._n(j['total'])})")
             else: L.diz(S, "    a sorte estava guardada à toa: o golpe já acertava")
         if (q := u.get('troca')) and q[1] is not None and not u.get('dar') is None:
-            d = aess(a).pop('dar'); j = dict(total=d[0] + bon, crit=d[1], falha=d[2]); aess(a).pop('troca', None); L.diz(S, f"    o dado trocado: {a['nome']} rola o que era dele ({j['total']})")
+            d = aess(a).pop('dar'); j = dict(total=d[0] + bon, crit=d[1], falha=d[2]); aess(a).pop('troca', None); L.diz(S, f"    o dado trocado: {a['nome']} rola o que saiu para {q[0]} ({L._n(j['total'])})")
         aess(a)['ultimo'] = [j['total'] - bon, bool(j['crit']), bool(j['falha'])]
     # a sorte dos outros contra este golpe
     for o in ([e] if e.get('av') else []):
         q = _le(o)
         if q.get('sorte_em') == a['nome'] and passa(j) and not w.get('area'):
-            aess(o).pop('sorte_em'); j = rola(); L.diz(S, f"    a sorte de {o['nome']} faz {a['nome']} rolar de novo ({j['total']})")
+            aess(o).pop('sorte_em'); j = rola(); L.diz(S, f"    a sorte de {o['nome']} faz {a['nome']} rolar de novo ({L._n(j['total'])})")
         if q.get('troca') and q['troca'][0] == a['nome'] and q['troca'][1] is not None and q.get('dar') is None:
-            meu = q['troca'][1]; aess(o)['dar'] = [j['total'] - bon, bool(j['crit']), bool(j['falha'])]; j = dict(total=meu[0] + bon, crit=meu[1], falha=meu[2]); L.diz(S, f"    o dado trocado: {a['nome']} rola o de {o['nome']} ({j['total']})")
+            meu = q['troca'][1]; aess(o)['dar'] = [j['total'] - bon, bool(j['crit']), bool(j['falha'])]; j = dict(total=meu[0] + bon, crit=meu[1], falha=meu[2]); L.diz(S, f"    o dado trocado: {a['nome']} rola o de {o['nome']} ({L._n(j['total'])})")
     if _dono(S) and j['crit'] and not w.get('area') and (y := defeito(S, a, 'sorte', w)) and _num(4 * y[2]):
         q = aess(a); q['deve4'] = True; q['pagou'] = q.get('pagou', 0) + 1; cobrei(S, a, y, f"=sorte{q['pagou']}", 0, f"a sorte se paga: o próximo golpe tem -{_num(4 * y[2])}")
     return j
@@ -961,14 +967,14 @@ def p_ordem(S, f, txt):
     if alvo:
         o = L._quem_e([q for q in S['L'] if q['estado'] == 'pe'], alvo)
         if not o: sys.exit(f'não há de pé quem se chame "{alvo}"')
-    if quer and not o: sys.exit(f"{f['nome']}: chamar {nm} em quem? (`chamar {nm} em NOME`)")
+    if quer and not o: sys.exit(f"{f['nome']}: chamar {nm} em quem? (`chamar {nm} em {f['nome'] if k == 'vida' else _A()._um_nome(S, f)}`)")
     if quer is False and o: sys.exit(f"{f['nome']}: esse chamado não pede alvo")
     if o is not None and k != 'vida' and o['lado'] == f['lado']: sys.exit(f"{f['nome']}: {o['nome']} é dos seus")
     if o is not None and k == 'vida' and o['lado'] != f['lado']: sys.exit(f"{f['nome']}: essa voz só vai para os seus")
     pq = _porque_nao(S, f, k, nivel, o)
     if pq: sys.exit(f"{f['nome']}: {pq}")
     if not acao: return _chama_livre(S, f, k, nivel, o)
-    diz_ = ' '.join(pal) if sabe(f, k) else 'chamar a arma' + (f" em {o['nome']}" if o else '')
+    diz_ = f"chamar {nm}" + (f" em {o['nome']}" if o else '')      # o nome da pessoa, não o digitado
     S['ordens'][f['nome']] = dict(acao='var', ac=['av_ess', 'chama', k, o['nome'] if o else None, nivel], diz=diz_); return f"{f['nome']}: {diz_} (1 ação)"
 
 
@@ -1043,8 +1049,8 @@ def _chama_livre(S, f, k, nivel, o):
     if k == 'sorte':
         _usa(S, f, k)
         if o is None: u['sorte'] = True; return diz_('guarda a sorte para o próximo golpe (rola de novo se errar)')
-        if nivel == 2: u['sorte_em'] = o['nome']; return diz_(f"chama a sorte contra {o['nome']}: o próximo golpe dele que acertar rola de novo")
-        u['troca'] = [o['nome'], u['ultimo']]; u.pop('dar', None); return diz_(f"troca o dado: {o['nome']} rola o dele ({u['ultimo'][0]}), e ele o de {o['nome']}")
+        if nivel == 2: u['sorte_em'] = o['nome']; return diz_(f"chama a sorte contra {o['nome']}: o próximo golpe de {o['nome']} que acertar rola de novo")
+        u['troca'] = [o['nome'], u['ultimo']]; u.pop('dar', None); return diz_(f"troca o dado: {o['nome']} rola o que foi de {n_} ({_L()._n(u['ultimo'][0])}), e {n_} o de {o['nome']}")
     return None
 
 
@@ -1058,10 +1064,11 @@ def _chama_tempo(S, f, txt):
     pq = _porque_nao(S, f, 'tempo', 3)
     if pq: sys.exit(f"{f['nome']}: {pq}")
     if _sem_acento(resto.lower()).startswith('chamar'): sys.exit(f"{f['nome']}: um chamado não chama outro")
+    for x in S['L']: resto = re.sub(rf"(?i)(?<!\w){re.escape(x['nome'])}(?!\w)", x['nome'], resto)      # o nome da pessoa, não o digitado
     if f['lado'] == 'A':
         c, o = G.de_lado(S, f); _L().ordem(c, f"{o['nome']}: {resto}")
     aess(f)['tempo'] = resto
-    return f"{f['nome']}: " + ('se o próximo golpe errar, volta a ação e ele faz' if sabe(f, 'tempo') else 'a arma guarda a ordem') + f": {resto} (dito antes, de graça)"
+    return f"{f['nome']}: " + (f"se o próximo golpe errar, volta a ação e {f['nome']} faz" if sabe(f, 'tempo') else 'a arma guarda a ordem') + f": {resto} (dito antes, de graça; a ação a mais não conta)"
 
 
 def _tempo_volta(S, a, w):
@@ -1070,7 +1077,7 @@ def _tempo_volta(S, a, w):
     x = fala_de(S, a, w)
     if not x or x[0] != 'tempo' or x[1] < 3: return
     L = _L(); aess(a).pop('tempo'); _usa(S, a, 'tempo'); a['fol'] += w['folego']; a['_uni_mais'] = a.get('_uni_mais', 0) + 1; u = aess(a); u['uni'] = a['turnos_n']
-    L.diz(S, f"  o golpe não houve: a ação e o fôlego de {a['nome']} voltam, e ele faz: {t}")
+    L.diz(S, f"  o golpe não houve: a ação e o fôlego de {a['nome']} voltam, e {a['nome']} faz: {t}")
     if not a.get('controla'): u['agora'] = t; return
     era = S['ordens'].get(a['nome'])
     try: L.ordem(S, f"{a['nome']}: {t}")
@@ -1150,7 +1157,7 @@ def p_robo(S, f):
     if k == 'elo' and _le(f).get('feitico'):
         o = next(iter(L.inimigos(S, f)), None)
         if o and L.dist(f, o) <= 8: return ('av_ess', 'chama', k, o['nome'], 3)
-    if k == 'passagem' and not colados and not L._livre(S, f, f['x'] + L.frente(f), True) and not w.get('distancia') and not (n == 2 and par(S, f, w, k)):
+    if k == 'passagem' and not colados and not L.alvos(S, f, w) and not w.get('distancia') and not (n == 2 and par(S, f, w, k)):
         o = next((o for o in sorted(L.inimigos(S, f), key=lambda o: (o.get('mana') or 0) <= 0) if L.dist(f, o) <= val('passagem', n, _peca(S, w).get('cat'))), None)
         if o and _le(f).get('atirou') != S['r']: return ('av_ess', 'chama', k, o['nome'], n)
     return None
@@ -1197,7 +1204,7 @@ def p_opcoes(S, f):
         elif quer:
             if k == 'vida': o = min([q for q in L.de_pe(S, f['lado'])], key=lambda q: (q['pv'] / q['pvmax'], q['nome']), default=None)
             else: o = min(L.inimigos(S, f), key=lambda q: (L.dist(f, q), q['nome']), default=None)
-            ordem += f" em {o['nome'] if o else 'NOME'}"
+            ordem += f" em {o['nome']}" if o else ''
         pq = 'ninguém ao alcance' if quer and not o else _porque_nao(S, f, k, nv, o, tela=True)
         out.append(dict(k='av_ess_chamar', nome=f'chamar {nm}' if s else 'a arma pede alguma coisa: ?', ordem=ordem, faz=ESS[k][f'f{nv}'].replace('`', '') if s else '?',
                         preco=('1 ação' if acao else 'de graça') if s else '?', pode=not pq, porque=pq))
@@ -1212,7 +1219,7 @@ def p_linha(S, f):
     u = _le(f); a = f.get('av') or {}; L_ = []
     if a.get('calada'): L_.append('arma calada')
     if u.get('baixa'): L_.append('voz baixa')
-    for tem, k, txt in ((u.get('sorte'), 'sorte', 'sorte guardada'), (u.get('troca') and u['troca'][1], 'sorte', f"dado guardado: {(u.get('troca') or [0, [0]])[1][0]}"),
+    for tem, k, txt in ((u.get('sorte'), 'sorte', 'sorte guardada'), (u.get('troca') and u['troca'][1], 'sorte', f"dado guardado: {_L()._n((u.get('troca') or [0, [0]])[1][0])}"),
                         (u.get('tempo'), 'tempo', f"tempo chamado: {u.get('tempo')}"), (u.get('sombra_em'), 'sombra', f"a sombra de {u.get('sombra_em')}")):
         if tem: L_.append(txt if sabe(f, k) else 'a arma guarda alguma coisa')
     if u.get('mente') and (al := _L().inimigos(S, f)): L_.append(f"vê o fraco de {al[0]['nome']}: {fraca(S, al[0])}")
@@ -1232,7 +1239,7 @@ def p_esconde(S, o):
 
 # ==================== O MUNDO ====================
 def pagina_txt(k, n):
-    r = ESS[k]; return f"{k} na arma, {X.PAGINA_NIVEL[n]}: {r[f'f{n}']}. O preço: {r['defeito']}."
+    r = ESS[k]; return f"{k} na arma, {X.PAGINA_NIVEL[n]}: {r[f'f{n}']}. O preço: {r['defeito']}." + (f" {r['grupo']}." if r.get('grupo') else '')
 
 
 def p_ficha(E, p, F):
@@ -1315,7 +1322,7 @@ def p_mostra(E, it, pid):
             if not it.get('dada'): L.append(f"O núcleo na lâmina cobra de quem a empunha: {ESS[k]['defeito']}." if caderno.sabe(p, f'ess/{k}@arma') else 'O núcleo na lâmina cobra alguma coisa: ?')
             continue
         if caderno.sabe(p, f'ess/{k}@arma'):
-            L.append(f"Na arma: {ESS[k][f'f{n if n == 1 or caderno.sabe(p, f'ess/{k}@arma{n}') else 1}']}.")
+            L.append(f"Na arma: {ESS[k][f'f{n if n == 1 or caderno.sabe(p, f'ess/{k}@arma{n}') else 1}']}." + (f" {ESS[k]['grupo']}." if ESS[k].get('grupo') else ''))
         else: L.append('A lâmina quer alguma coisa: ?')
     if ps and not it.get('uso') == 'arma' and it.get('dono') == pid:
         todas = [x for x in (E['itens'].get('itens') or {}).values() if x.get('dono') == pid and x.get('uso') and x.get('tipo') != 'arma' and (x.get('dur') or [1])[0] > 0]

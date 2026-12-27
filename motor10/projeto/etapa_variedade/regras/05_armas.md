@@ -26,7 +26,7 @@ As essências na arma estão em `05_armas_essencias.md`; o que o inimigo faz ao 
 ### Dentro da Guarda (adaga)
 - Sinal: ele não para na distância certa: continua.
 - Faz: o golpe de adaga que fere alguém colado deixa o dono DENTRO da guarda dele. Enquanto dura, aquele inimigo o golpeia com -4 se a arma é pesada, de haste ou de duas mãos, e com -3 se é média (bicho grande: -3); com ele ali, o malho não sobe.
-- Ruim: quem está dentro de um está de costas para o resto: todo OUTRO inimigo colado o golpeia com +3.
+- Ruim: quem está dentro de um está de costas para o resto: todo OUTRO inimigo colado o golpeia com +3. Em duelo aberto contra gente treinada, a adaga perde.
 - O que a cala: `livrar`: a adaga fica 3 turnos do dono sem entrar. Acaba também se alguém muda de casa, cai, ou o dono fere outro.
 ### As Três Bocas (espada)
 - Sinal: a outra mão desce e segura a própria lâmina.
@@ -42,7 +42,7 @@ As essências na arma estão em `05_armas_essencias.md`; o que o inimigo faz ao 
 - O que a cala: não disputar o fim; quem conhece sai do ritmo do braço cansado (1 de fôlego): o golpe sem fôlego volta a errar como o de qualquer um.
 ### a Barba do Machado (machado)
 - Sinal: o golpe parou no escudo, e o machado não voltou.
-- Faz: golpe de machado APARADO não se perde: a barba prende na borda do escudo ou na arma, e puxa. Até o fim da rodada, a guarda dele não conta contra ninguém (sai da Defesa o que ela dava, até 8). O machado abre; quem vem depois entra.
+- Faz: golpe de machado APARADO não se perde: a barba prende na borda do escudo ou na arma, e puxa. Até o fim da rodada, a guarda dele cai contra todos (sai da Defesa o que ela dava, até 8; até 4 se a lâmina traz o tempo, ou o vento da Épica para cima, que já dão a vez a mais). O machado abre; quem vem depois entra.
 - Ruim: o machado ficou preso ali: até o fim do turno, o dono golpeia qualquer outro com -4. Contra quem não apara, não faz nada.
 - O que a cala: largar o escudo; ou lutar sem aparar; quem conhece gira o braço (1 de fôlego) e a guarda fica.
 ### Malhar a Peça (martelo)
@@ -144,7 +144,7 @@ As essências na arma estão em `05_armas_essencias.md`; o que o inimigo faz ao 
 - `hab/tipo-CHAVE`: desmontando uma peça (1 bloco; perde um terço da durabilidade), perguntando a quem é dono ou mestre, vendo em luta. O martelo de dois ofícios também vem ao forjar um martelo.
 
 ## A forja, o mercado, a porta
-- `forjar arma FAMÍLIA CATEGORIA tipo=CHAVE`: pede a página, 1 bloco a mais e a matéria do tipo. Sem a página: "um feitio que você viu e não sabe: ?", antes de gastar.
+- `forjar arma FAMÍLIA CATEGORIA tipo=CHAVE`: pede a página, 1 bloco a mais e a matéria do tipo. Sem a página: "você não sabe fazer feitio com esse nome: ?" (a mesma para o que existe e o que não existe), antes de gastar.
 - Uma arma nova do mundo em cada cinco nasce de um tipo fino que serve ao dono.
 - O martelo de dois ofícios conta, na bancada, como martelo de forja de uma categoria abaixo, sem efeito; depois de luta em que acertou alguém, a próxima obra com ele leva a pena na TÉCNICA até `aplaina`.
 
@@ -204,3 +204,11 @@ Tipo contra a arma comum da família: bico de corvo +8 (contra malha; contra pla
 - Com um mangual na mão do lado que ia surpreender, não há surpresa.
 - SAIU o que não tinha regra nem quem chamasse: a revista na porta e o "serve a quem" do freguês, e as frases que os prometiam.
 - CORTADO desta etapa (não há no jogo): o aviso "o seu está perto"; o robô tentar tomar a arma antes de matar; o duelo por respeito; os pares lança+elo, gola+fogo ou veneno, martelo+gelo, mangual+som e malho+silêncio.
+
+## O arremate
+
+- Nenhuma frase de efeito nem efeito de jeito ou de essência pega em quem já caiu (lança que prega, azagaia que fica, peça malhada, gasto de peso e de podridão, elo, passagem de atravessar).
+- O malho: quem não é comandado não o ergue mais contra quem já entrou por baixo do cabo dele nesta luta.
+- Machado com o tempo ou o vento: a barba tira até 4 da guarda (e não 8). Medido em duelo contra escudo, 1.200 lutas: Épica +14, Lendária +18 (tempo) e +15 (vento).
+- Ligado, o `conter` se oferece como `não conter o jeito`, com a descrição do que faz. Onde uma ordem pedia alguém de exemplo, sai o nome de quem está do outro lado.
+- A adaga fica como está: a página diz que perde em duelo aberto contra gente treinada.

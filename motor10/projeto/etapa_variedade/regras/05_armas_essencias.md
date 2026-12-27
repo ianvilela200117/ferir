@@ -73,7 +73,7 @@ Tetos: a essência sozinha até 9 na Épica e 15 na Lendária; com o jeito, até
 | fogo | 3 contra 3 | +2 | +4 |
 | gelo | com um malho dos seus | +4 | +3 |
 | raio | 3 contra 3 (num duelo, a Lendária soma +11 contra malha e +19 contra placa) | 0 | +3 |
-| terra | corredor, contra três mais fracos | 0 | +3 (400 lutas) |
+| terra | corredor, contra três mais fracos | -2 | 0 (2.400 lutas) |
 | vento | duelo | +9 | +10 |
 | peso, água | placa contra placa | +4, +3 | +7, +4 |
 | sal | contra morto-vivo ou trasgo | +4 | +6 |
@@ -81,14 +81,14 @@ Tetos: a essência sozinha até 9 na Épica e 15 na Lendária; com o jeito, até
 | sombra | contra três mais fracos; contra placa | +6; 0 | 0; +12 |
 | som | contra placa | +6 | +8 |
 | silêncio | contra placa; contra mago com um guarda | +10; +2 | +10; -2 |
-| vida | 3 contra 4 | +2 | 0 |
+| vida | 3 contra 4 | +2 | +3 |
 | podridão | couro; peça com efeito | 0; +2 | +4; +6 |
 | tempo | 2 contra 2 | +4 | +12 |
 | sorte | duelo | +4 | +4 |
 | passagem | de trás dos seus, em corredor | +4 | +1 |
 | espinho | contra arqueiro | +9 | +12 |
 | vazio | contra clérigo | +4 | +4 |
-| elo | 2 contra 2 | +1 | +4 |
+| elo | 2 contra 2 | +1,5 | +2 |
 | veneno | duelo | +7 | +9 |
 | sangue | duelo | +1 | +7 |
 | fome | contra três mais fracos; peça com efeito | +3; 0 | 0; +6 |
@@ -106,3 +106,11 @@ luz e som surpreendidos -6 e -4, -4 e 0; fome e vazio até -2; as outras ficam n
 - O fogo no escuro: metade da pena do escuro, e não a pena inteira.
 - Silêncio: quem está sem voz não ouve o golpe vir (+4 no acerto contra ele). Vazio: cada ponto de Mana arrancado tira 1% do PV. Terra, na lei: quem cai perde 12% do PV. Raio: na voz salta até 2 casas para outro inimigo, e só pega um dos seus se não há inimigo ao alcance.
 - A lei que não achou o que fazer deixa falar a voz.
+
+## O arremate
+
+- A vida: o golpe que fere fecha 35% do que feriu na Épica, 70% na Única e 100% na Lendária (até dois golpes). Na cena dela (3 contra 4, 2.400 lutas): Épica +2, Lendária +3; a cura por luta dobra (8% para 16% do PV máximo).
+- A página da terra e a do elo dizem: serve em grupo; num duelo quase não muda nada.
+- Passagem na mão do mundo: atira a arma quando não alcança ninguém (a voz e a lei); no sussurro, também atravessa quando isso deixa o inimigo entre ele e um dos seus.
+- Sorte e tempo: os números saem como os dos golpes; a linha e a ordem levam o nome da pessoa; o chamado do tempo diz que o erro na ação a mais não conta.
+- A prova longa (`provas_armas_forca.py`): o AFO6 mede o machado com tempo e com vento em duelo contra escudo (800 lutas ou mais); o AFO7 roda com 2.400 lutas ou mais.

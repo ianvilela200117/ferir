@@ -84,7 +84,7 @@ Conta a peça em uso feita da parte dele, ou temperada no sangue dele; e a ferra
 | o Credor de Sangue | emprestado (sem ação, uma vez por luta): uma ação a mais agora, e uma a menos no seu turno seguinte; até lá, −4 de defesa | uma vez por luta, quem você feriu testa coragem: rende-se, ou sangra (não na luta em que o seu núcleo de hidra já brotou) | dívida vencida sua faz o conjunto dormir | bater nele no turno em que deve; quem não tem sangue não se rende à dívida |
 | a Fiandeira Cega | você luta de ouvido: escuro, névoa e sombra não pesam contra quem fez barulho na rodada (golpeou, lançou, falou, andou de placa) | quem erra um golpe de perto em você fica preso 1 turno (teia), uma vez por inimigo e um por rodada | na luta, a sua ordem só chega a quem está a até 3 casas | ficar parado e quieto; atacar de longe; fogo na teia |
 
-**A soma num corpo só** (matéria + par + trio + núcleo) não passa de 1,6 vez a melhor peça. Mede-se com `provas_chefes.py soma [N]`, que sai com erro se passar: rodar de novo quando a área 1 der número à matéria (é condição para ligar a frente: `03_INTEGRADOR.md`). O que quatro deles dão só aparece na cena própria (peça no fim da vida, inimigo de placa, aliado guardado, mago de fogo ou de raio), e é ali que a prova os mede.
+**A soma num corpo só** (matéria + par + trio + núcleo) não passa de 1,6 vez a melhor peça. Mede-se com `provas_chefes.py soma [N]` (e a de dois núcleos, com `provas_nucleos.py pares CAT N`), que sai com erro se passar: rodar de novo quando a área 1 der número à matéria (é condição para ligar a frente: `03_INTEGRADOR.md`). O que quatro deles dão só aparece na cena própria (peça no fim da vida, inimigo de placa, aliado guardado, mago de fogo ou de raio), e é ali que a prova os mede.
 
 O trio de Mestre Ontem devolve só o que a obra perdida ainda deve: o que o recobro, a Têmpera Certa ou a ferramenta de hidra já devolveram não volta outra vez.
 
@@ -106,6 +106,7 @@ A página de cada um abre quando ele acorda (o boato). O resto:
 | curar | a página do porquê, e a **coisa** pronta | o atributo que a coisa pede |
 | aliar | estar curado, ou ter sido enganado e voltado, ou estar preso | Empatia |
 
+- **Ir ter com ele** (enfrentar, seguir, enganar, curar): só do povoado ou posto ao lado do lugar dele, ou de dentro. De longe, a recusa diz para onde ir, por onde e o primeiro passo; se ele mora em masmorra, também o `masmorra.py descer` que o alcança.
 - O número: 31 (Raro), 37 (Épico), 43 (Único), 49 (Lendário). Menos 3 por página além da exigida; menos 6 se está preso; mais 3 se guarda rancor.
 - Enganar deixa uma parte dele com você em três deles, e **só da primeira vez**: enganado de novo, ele se vai igual, e não larga nada.
 - Falhou: a coisa se gasta, e de novo só em 10 dias. Por 8 ou mais, ele ataca e age primeiro.

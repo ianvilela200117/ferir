@@ -122,6 +122,7 @@ def _poe(S, e, est, n, de, casas=2):
     if any(est in F.NAO_PEGA.get(t, ()) for t in e.get('tracos') or ()): return False
     R = _mod('reacoes')
     if R: return bool(R.poe(S, e, est, n, de, casas))      # casas: só o ancorado (99: quem o segura fica livre)
+    if est == 'calado' and S.get('magia') and e.get('canaliza'): import magia; magia.perde(S, e, 'a voz não sai')      # sem voz, o que se canalizava cai
     m = e.setdefault('fera_est', {}); ate = e['turnos_n'] + n; ja = m.get(est); m[est] = [max(ate, ja[0] if ja else 0), ja[1] if ja else est in ('preso', 'enraizado') and not e.get('preso')]
     if m[est][1]: e['preso'] = True
     if est == 'lento' and isinstance(e.get('est'), dict) and not e['est'].get('lento'): e['est']['lento'] = 9; m[est][1] = True
@@ -274,6 +275,10 @@ def _corta(dano, S, a, e, w):
     if _pb(e, 'muralha') and not e['chao'] and not _aberto(S, e): _diz1(S, e, 'muralha', f"    a testa de {e['nome']} é pedra: de frente e de pé, só um quarto passa"); dano = max(1, int(dano * F.PB['muralha']['corta']))
     if _pb(e, 'trança'): dano = _nos_ratos(S, e, dano)
     return dano
+
+
+@G.em('luta.vai_lancar', 30)
+def _sem_voz(S, f, k, alvo): return 'está sem voz' if 'calado' in (f.get('fera_est') or {}) else None      # o preparo e a quebra que tiram a voz (com a área 2, é ela que o diz)
 
 
 @G.em('luta.feitico')
@@ -717,7 +722,6 @@ def _bate_chao(S, f): w = _L().arma_de(S, f); return bool(w.get('golpe') == 'imp
 def _recusa_meio(S, f, e, meio):
     """o porquê de f não poder usar este meio em e agora, ou None"""
     m = F.MEIOS[meio]; L = _L(); carga = f.get('fera_carga') or {}
-    if L.dist(f, e) > 2: return f"chegue a 2 casas ({e['nome']} está a {L.dist(f, e)})"
     for b, n in m['gasta'].items():
         if carga.get(b, 0) < n: return f"{f['nome']} não tem {b} na carga"
     if meio == 'tocha' and 'chuva' in S['tempo']: return 'na chuva a tocha não pega'
@@ -725,6 +729,7 @@ def _recusa_meio(S, f, e, meio):
     if meio == 'água' and not ({'chuva', 'água', 'lama'} & set(S['tempo']) or S.get('fera_brejo')): return 'não há água aqui'
     if meio == 'escuro' and 'escuro' in S['tempo']: return 'já está escuro'
     if meio == 'nome' and not _sabe(S, _d(e).get('k', ''), 'habito'): return 'ninguém aqui sabe quem ele é'
+    if L.dist(f, e) > 2: return f"chegue a 2 casas ({e['nome']} está a {L.dist(f, e)})"      # a distância por último: a tela só manda andar por um meio que, chegando, serve
     return None
 
 
