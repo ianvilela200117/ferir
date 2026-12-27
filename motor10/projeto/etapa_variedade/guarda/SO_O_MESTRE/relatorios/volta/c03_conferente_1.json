@@ -1,0 +1,42 @@
+{
+ "nota": 9.0,
+ "resumo": "Os seis detalhes que eram desta cópia estão consertados, conferidos com casos meus ou pela prova da área: a tela avisa o elixir de cura e não o de fúria (que a prova bebe e pega); o Papo Cheio engole raio, inverno e queda-de-estrela na saída e cobra o que a tela disse (79, 28 e 37 de PV); com a segunda voz o golem diz 185 e cobra 185; quem uiva perde só o primeiro turno de voz. Provas de núcleos, feras e chefes: tudo passa; ganchos, magia, magia5, feitiços, luta_cli, criaturas e dragões: tudo passa. Estrago novo: nenhum. 480 lutas sem núcleo (com e sem a etapa) saíram idênticas às de antes, log por log; 792 lutas com os 22 núcleos, nos graus 0, 2 e 4, sem erro nem PV impossível. O preço novo do longo não muda as cenas que não foram medidas de novo (15 comparações iguais, 5 casas da grade do Engole iguais ao gravado). Nada escrito no save, nenhuma prata criada no diff. provas_leitura.py não rodada (é do integrador).",
+ "restam": [
+  {
+   "grave": false,
+   "onde": "nucleos_luta.py, `_voz` e `_precos`/`_papo_diz` na linha do `luta.opcoes`",
+   "o_que": "Com o golem em segunda voz, a linha diz o total e logo repete a parte: 'raio de Ele, 185 de PV com a segunda voz, e 20% do PV: é a segunda voz'. Paguei 185 (61 da voz e 124 do raio): o número está certo, mas a frase lê-se como 185 mais 20%. A do Papo Cheio, pelo código, junta as mesmas duas frases.",
+   "conserto": "Em `_voz`, quando a linha já traz um total 'com a segunda voz', calar o ', e 20% do PV' (ou escrever 'já contado')."
+  },
+  {
+   "grave": false,
+   "onde": "nucleos_luta.py, `_engole_diz`; tabelas_nucleos.py ('golem-de-barro', ativo); regras/03_nucleos.md ('80% do que faria a você na Épica')",
+   "o_que": "Na Épica a tela e o livro dão o preço do feitiço longo (80%), mas ali o golem só engole grau 1, e nenhum de grau 1 é longo (conferido na tabela toda). É um preço que nunca se paga e faz crer que o raio cabe. A mesma linha ainda diz a regra inteira duas vezes (no que faz e no preço).",
+   "conserto": "Só escrever o '(no longo)' da Única para cima, tirar os 80% da Épica do livro, e deixar no preço só o número dos feitiços já vistos."
+  },
+  {
+   "grave": false,
+   "onde": "medidas_feras.json, nucleos/4 e nucleos/5, `longo`",
+   "o_que": "Medido por mim com outras sementes (1500 pares): serpe na Única +10,7 ±1,4 (gravado +7,8, teto 11) e golem na Lendária +15,5 ±1,8 (gravado +13,1, teto 15). Cabem no erro e a média das duas medidas fica abaixo do teto, mas são as duas linhas mais perto da borda. O erro delas não é gravado.",
+   "conserto": "Na medida depois da junção, fazer essas duas com 4500 pares e gravar também o erro do `longo`; se passar, subir `papo_longo` ou `engole_longo`."
+  },
+  {
+   "grave": false,
+   "onde": "tabelas_nucleos.py ('serpe-do-lodo', ativo): 'o preço do papo nunca derruba (deixa 1 de PV)'",
+   "o_que": "O preço não derruba, mas o estouro do quinto engolido derruba: provado, com 5 de PV o dono caiu. O texto diz o custo do estouro logo depois, sem dizer que esse pode derrubar, e parece prometer o contrário.",
+   "conserto": "Acrescentar 'e esse derruba' à frase do estouro, na tabela e no livro."
+  },
+  {
+   "grave": false,
+   "onde": "nucleos_luta.py, `BENCAO`",
+   "o_que": "Lido no código, não rodado: muralha-de-luz (escudo da fé), casca, fio-aceso, amparo e seiva não estão na lista e passam pela Boca de Lodo, que bebe escudo, guarda e círculo-santo. O livro lista só os quatro, então não se contradiz; a linha da tela diz só 'bênção' e o jogador pode esperar que a muralha-de-luz seja bebida.",
+   "conserto": "Pôr muralha-de-luz na lista e no livro, ou dizer no livro que os outros escudos passam."
+  },
+  {
+   "grave": false,
+   "onde": "a junção no ramo principal: nucleos_luta.py (`_esta`)",
+   "o_que": "Não é desta cópia, e continua por fazer: no ramo principal `_esta` recebe (S, e, estado), e aqui três chamadas (filete, Sopro, Acende Tudo) ainda usam (e, estado). O 03_INTEGRADOR.md avisa do Sopro e do Acende Tudo; a do `_filete` só aparece pelo grep que ele manda fazer.",
+   "conserto": "O integrador junta com `S` nas três, roda as três provas e as medidas longas depois."
+  }
+ ]
+}
