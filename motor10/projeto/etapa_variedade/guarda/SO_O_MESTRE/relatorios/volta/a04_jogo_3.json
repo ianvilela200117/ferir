@@ -1,0 +1,36 @@
+{
+ "nota": 8.3,
+ "resumo": "Os cinco problemas da volta 2 estão resolvidos, conferidos jogando em mundo de teste: o fogo morto da saga agora vai a 243 blocos, diz a chance de verdade e pode falhar (saiu Épica vazia, núcleo perdido, tudo dito); o com= abre com o núcleo na mão; a chance que desce pelo corpo se explica; os problemas 3 e 4 só li no código e nas provas. Decisões: (a) os três jeitos de assentar saem em número no pede, na abertura, na obra e em nucleos.py ver (a ficha da peça, só pela prova F24b); (b) quem segura o núcleo morreu no meio e a tela disse quem podia assumir; (c) 1.067 obras sorteadas perdendo uma de 17 coisas: nenhuma ficou sem saída; (d) uma peça, uma obra: segura no reforço contra ajuste. Falta (e): o reforço de uma peça que já tem núcleo, com núcleo novo, apaga o antigo sem uma palavra na tela, e a regra escrita diz que o núcleo segue. Isso é perda sem volta na arma que o jogador criou, e por isso a nota fica abaixo de 8,5; é conserto pequeno. Provas rodadas: saga, outros, oficio (57 de 57) e materiais (37 de 37) passam; alta passou em 11 de 12 rodadas (3 inteiras e 8 só do grupo F16 com ordens de hash fixas, e 1 falha na rodada sem ordem fixa). Não rodei a bateria inteira, nem joguei à mão encomenda, reforja, gravação e o fazer dos outros ofícios (destes só vi o custo e a chance).",
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "bancada.cresceu (NASCENCA só preenche o que falta) + oficio.pede/forjar com reforca= e nucleo= + forja_alta.destino_diz",
+   "o_que": "Reforçar uma peça que já tem núcleo pondo um núcleo novo apaga o antigo calado. Reproduzido duas vezes: espada Épica de aço anzol com núcleo de lobisomem, laço 3, `forjar arma espada unica materia=cobre-irmão trato=b reforca=i0720 nucleo=i0716`. O reforço pega e a peça nova tem só a hidra e o cobre irmão; o lobisomem, a vontade e o poder dele somem e não voltam à mochila. Nem o pede, nem a abertura, nem o fechamento citam o antigo; o fechamento diz só 'com os efeitos que tinha'. Fere a decisão (e), nenhuma perda fora da tela, e contradiz regras/04_obra.md: 'A peça reforçada ou reforjada continua a mesma: nome, matéria, núcleo e história seguem'. Subir com núcleo novo é um caminho normal de crescimento da arma.",
+   "conserto": "Escolher uma regra e escrevê-la: ou recusar o núcleo novo em peça que já tem um, ou o novo tomar o lugar do antigo. Se tomar, dizer no pede, na abertura e no fechamento, com o nome do antigo e da matéria antiga, o que se perde ou volta; o pede deve ler o reforca=. Acertar a linha do 04_obra.md e pôr uma prova com peça que já tem núcleo."
+  },
+  {
+   "grave": false,
+   "onde": "forja_alta.virada (núcleo que desfaz bloco parado) + materiais.leva",
+   "o_que": "Ferro da outra margem, trato=a, com núcleo de hidra: a obra para na metade (40 de 81) e o caminho até a outra oficina, de mais de um dia, desfaz blocos. Lá, `materiais.py leva` recusa com 38 de 40 e manda voltar; repetiu-se com 39 de 40. Tem fim, porque o desfazer para em 3, mas custa até duas viagens à toa sem aviso, e a recusa não diz saída nem largar.",
+   "conserto": "Não desfazer enquanto a obra espera a outra oficina, ou aceitar a metade que já foi feita uma vez; e a recusa dizer a saída."
+  },
+  {
+   "grave": false,
+   "onde": "provas_forja_alta.py F16c",
+   "o_que": "A prova não é de semente fixa: a ordem dos conjuntos muda com o hash. Numa rodada a forma 'gravar' não caiu nenhuma vez e a prova falhou; em 11 rodadas com hash fixo passou. É defeito da prova, não do jogo.",
+   "conserto": "Ordenar os conjuntos antes de sortear (sorted) ou garantir a vez de cada forma."
+  },
+  {
+   "grave": false,
+   "onde": "materiais_defeito.nasceu, cobre irmão trato=a",
+   "o_que": "A pessoa a quem a outra metade ficaria ligada morreu no meio da obra: gastou-se o dobro da matéria e a tela do fim não disse nada sobre a outra metade. Não comparei com a pessoa viva; é regra da área 1.",
+   "conserto": "No fim da obra, dizer o que houve com a outra metade quando a pessoa já não está."
+  },
+  {
+   "grave": false,
+   "onde": "forja_alta.muda_mao e oficio (a história da peça)",
+   "o_que": "Duas frases: 'abaixo da épica' em minúscula; e a história diz 'a obra era de matéria Rara e núcleo Único' numa obra com matéria de nome Única.",
+   "conserto": "Trocar o .capitalize() por só a primeira letra; e pôr a matéria de nome na história."
+  }
+ ]
+}

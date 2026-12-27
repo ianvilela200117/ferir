@@ -1,6 +1,6 @@
 // node gen.js area_06.js FASE VOLTA -> escreve o pedido em ped/ ; FASE: conserto | jogo | codigo   (arremate: conserto | conferente)
 const fs=require('fs'),S=__dirname,[,,arq,fase,vs]=process.argv,v=+vs
-let src=fs.readFileSync(`${S}/${arq}`,'utf8').replace(/export const meta/,'const meta')
+let src=fs.readFileSync(`${S}/${arq}`,'utf8').replace(/export const meta/,'const meta').replace('v < 3','v < 9').replace('i <= 2','i <= 9')
 const AR=/arremate/.test(arq)
 const id=(AR?'c':'a')+arq.match(/\d+/)[0]
 const jf=(k,i)=>`${S}/rel/${id}_${k}_${i}.json`, rf=i=>`${S}/rel/${id}_conserto_${i}.md`
