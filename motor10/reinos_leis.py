@@ -759,6 +759,8 @@ def _penhor_teto(E, pid, ph):
     if any((n.get('penhor') or '').split(':')[0] == k for n in (_m(E, pid).get('nos') or {}).values()): _nao('isso já está empenhado noutro nó.')
     if k == 'braco': return TL.PENHOR_ATE['braco'] * diaria(E, pid)
     if k == 'oficina' and not _oficina(E, pid): _nao('ele não tem oficina para empenhar.')
+    import estado      # (variedade)
+    if k == 'oficina' and estado.G.vale(E) and (v := estado.da_etapa('oficina_viva')) and v.tem_lado(E, 'pedra_viva', pid): return 500      # (variedade) a bigorna na pedra viva
     return TL.PENHOR_ATE.get(k) or _nao('o penhor é: ' + ' · '.join(TL.PENHOR) + ' (peca:ID).')
 def _penhor_diz(E, ph): k, _, i = str(ph).partition(':'); return (E['itens']['itens'].get(i) or {}).get('nome', 'uma peça') if k == 'peca' else {'braco': 'o braço', 'marca': 'a marca', 'oficina': 'a oficina', 'palavra': 'a palavra'}.get(k, k)
 def _loja_paga(it): import mercado; return math.floor(mercado.valor(it) * TL.NO['leilao'])      # por quanto se conta a peça levada, ou a que cumpre a palavra

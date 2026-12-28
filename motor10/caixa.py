@@ -53,6 +53,7 @@ def responde(E, xid, letra):
     if letra not in x['opcoes']: sys.exit(f'o pedido {xid} não tem a opção "{letra}" (tem: {", ".join(x["opcoes"])})')
     if __import__('porta').dela(E, xid):                   # (a equipe, porta) o pedido do fio e o de quem bate à porta
         out = __import__('porta').responde(E, xid, letra); quita(E); return out
+    if (v := estado.da_etapa('oficina_viva') if estado.G.vale(E) else None) and v.da_caixa(E, xid): return v.responde_caixa(E, xid, letra)      # (variedade) quem bate à porta da oficina: a letra vale onde ele espera
     if (nao := __import__('materiais_mundo').carta_recusa(E, x, letra)): sys.exit(f'{nao.rstrip(".")}. A carta continua de pé até o Dia {x["prazo"]}. Nada mudou.')      # (variedade)
     import io, contextlib
     try:

@@ -86,3 +86,8 @@ PALAVRAS.setdefault('tramas', {}).update({     # (variedade) as quedas (quedas.p
        prende='prende PESSOA', entrega='entrega PESSOA casa|solta|ITEM', mede='mede PESSOA', requebra='requebra PARTE', servico='servico [NÓ ...]', paga='paga NÓ [N]', papel='papel NÓ PESSOA', oficina='oficina [compra [fiado]|desafio [ITEM]|metade N|prova PÁGINA|espera|refaz|alheia N]', avisa='avisa',
        degredo='degredo [guarda PESSOA fechada|aberta] [perdao PESSOA] [culpa PESSOA]', entra='entra LUGAR', acolhida='acolhida [bancada|cor]', pouso='pouso ESTRADA', resgata='resgata PESSOA', solta='solta PESSOA ["por quê"]', bane='bane PESSOA LUGAR DIAS', fogo='fogo PESSOA').items()},
     'arrimo': (TEXTO, (), ('em', 'por'), 'arrimo [PARTE] [em=PESSOA] [por=PRATA]'), 'preso': (TEXTO, (), ('por', 'de', 'onde', 'g', 'motivo'), 'preso PESSOA por=bando|casa|jurado|dono|culto|cela [de=PESSOA] [onde=LUGAR] [g=2|3]')})
+
+# (variedade) a oficina viva, área 16
+PALAVRAS['oficina_viva'] = dict(marca=(0, (), (), 'marca'), sinal=(TEXTO, (), (), 'sinal ITEM poe|tira|costura|segundo|muda [sim]'), olha=(1, (), (), 'olha ITEM'), refaz=(1, ('sim',), (), 'refaz ITEM [sim]'), imitador=(3, (), (), 'imitador [caminho|ferro|medida ITEM|olho PESSOA [sim]|RESPOSTA]'),      # (variedade)
+    entrega=(2, ('assim',), ('como',), 'entrega [ITEM [ITEM]] como=PALAVRA [assim]'), confessa=(0, (), (), 'confessa'), ver=(0, (), (), 'ver'), responde=(2, (), (), 'responde XID LETRA'),      # (variedade)
+    casa=(TEXTO, (), ('fiado', 'metal:0', 'metal:1', 'metal:2', 'metal:3', 'metal:4', 'madeira:0', 'madeira:1', 'madeira:2', 'couro:0', 'couro:1', 'carvão', 'comida'), 'casa [ver|sobe|desce|canto|posto|solta|vende|tira|licao|porta|escola|publica|cuida|escreve|conta|testa ...]'))      # (variedade)

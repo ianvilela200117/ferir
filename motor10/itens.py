@@ -496,6 +496,8 @@ def _no_mundo(estado, a, op, pos):
 def _janela_mundo(E, it):
     """a janela do item com os nomes de quem é e de quem fez (o Livro do mundo guarda os ids), e onde está"""
     v = dict(it); nome = lambda x: E['gente'][x]['nome'] if x in E['gente'] else x
+    try: import marca_viva; it = marca_viva.vista(E, it); v = dict(it)      # (variedade) como o personagem a vê
+    except ImportError: pass
     if v.get('dono'): v['dono'] = nome(v['dono']) + (' (em uso)' if it.get('uso') else ' (na guarda)' if it['tipo'] != 'nucleo' else '')
     if v.get('feito_por'): v['feito_por'] = nome(v['feito_por'])
     if v.get('sinete'): v['sinete'] = nome(v['sinete'])

@@ -77,6 +77,7 @@ def _com_artigo(E, it):
 
 def diz_peca(E, it, eu=None, cat=False):
     """"a sua alabarda" para quem a fez (eu); "a alabarda de Ferord" para os outros. `cat`: com a categoria"""
+    if 'mundo' in E: import marca_viva; it = marca_viva.vista(E, it)      # (variedade) a cópia que ninguém reconheceu passa por obra do imitado
     a, n, proprio = _partes_nome(E, it); c = T.CATS[it['cat']]; q = (' ' + (_CATS[c] if a == 'a' else c)) if cat else ''; f = it.get('feito_por')
     if proprio: return f"{_com_artigo(E, it)} ({q.strip() + ', ' if q else ''}{'da sua mão' if f == eu and eu else 'da mão de ' + _nome(E, f)})"
     return f"{a} {'sua' if a == 'a' else 'seu'} {n}{q}" if f == eu and eu else f"{a} {n}{q} de {_nome(E, f)}"
@@ -240,7 +241,7 @@ def _compra(E):
     hoje = _dia(E); G = {}
     for it in obras(E):
         if it['tipo'] == 'arma' and it.get('onde') and not it.get('dono') and not it.get('solto') and regiao.povoado(E, it['onde']): G.setdefault(it['onde'], []).append(it['id'])
-    lugares = sorted(G); rs = estado.sorte(E, 'lamina|compra'); rs.shuffle(lugares); n = 0; casa = _da_casa(E)
+    lugares = sorted(G); rs = estado.sorte(E, 'lamina|compra'); rs.shuffle(lugares); v = estado.da_etapa('oficina_viva') if estado.G.vale(E) else None; n = v.vendeu_na_semana(E) if v else 0; casa = _da_casa(E)      # (variedade) a venda do balcão conta no teto da semana
     for lid in lugares:
         if n >= N.COMPRA_SEMANA: break
         if rs.random() >= N.COMPRA_CHANCE: continue
@@ -300,14 +301,15 @@ def da(E, eu, k, iid):
     if dm: sys.exit(f"{q['nome']} luta com as duas mãos ({dm['nome']}): não usa escudo")
     naoserve = next((t for t in (m.pode_vestir(dict(E, itens=dict(E['itens'], itens={**E['itens']['itens'], iid: dict(it, dono=k)})), k, iid) for m in estado.modulos('pode_vestir')) if t), None)
     if naoserve: sys.exit(naoserve)
-    hoje = _dia(E); val = mercado.valor(it); r = (q.get('afeto') or {}).get(eu) or {}; nova = hoje - (r.get('presente') or -99) >= M.SEMANA * TL.PRESENTE_SEMANA; minha = mestre(E, it.get('feito_por')); f, a, b = muda(E, k, iid)
+    hoje = _dia(E); val = mercado.valor(it); r = (q.get('afeto') or {}).get(eu) or {}; nova = hoje - (r.get('presente') or -99) >= M.SEMANA * TL.PRESENTE_SEMANA; import marca_viva; visto = marca_viva.vista(E, it).get('feito_por'); minha = mestre(E, visto); f, a, b = muda(E, k, iid)      # (variedade) vista: a cópia passa por dele
     peso = next(w for lim, w in N.DAR if val <= lim) if nova else 0; ar, n, _ = _partes_nome(E, it); cat = T.CATS[it['cat']]; que = diz_peca(E, it, eu, cat=True) if minha else f"{ar} {n} {_CATS[cat] if ar == 'a' else cat}"; serve = _serve(E, k, it, a, b); ve = _veste(E, k, dict(it, dono=None)) if serve else None; no = _no_lugar(E, k, it); presa = next((t for t in (__import__('ato').presa_diz(E, k, o) for o in no) if t), None) if serve and not ve else None
     ef = [['item', iid, 'dono', 'poe', k], ['item', iid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} deu a {q['nome']} {estado.em(E, q['lugar'])}"]] + (ve or []) + (gente.lembra(E, k, eu, f"me deu {it['nome']}", peso) if peso else []) + [['pessoa', k, f'afeto.{eu}', 'presente', hoje]]
     if minha: ef.append(_poe(iid, dict({x: y for x, y in _rec(E, iid).items() if x not in ('contra', 'antes', 'depois', 'pagou')}, dia=hoje, onde=q['lugar'], como='dada', de=eu, quem=k, **(dict(contra=list(f), antes=round(a, 3), depois=round(b, 3)) if ve else {}))))
     estado.aplica(E, 'laco', ef, onde=q['lugar'], quem=[eu, k], texto=f"{p['nome']} dá {it['nome']} a {q['nome']}")
+    if nova and minha and estado.G.vale(E): marca_viva._ap(E, marca_viva.fato_ef(E, iid, 'obra_dada', q['lugar'], k), 'uma obra dada', q['lugar'], [eu, k])      # (variedade) a obra dada corre na praça (uma por semana e pessoa, como o presente)
     L = [f"{q['nome']} recebe {que}" + (', e põe em uso na hora.' + diz_muda(dict(contra=f, antes=a, depois=b)) if ve else ', e guarda: ' + (presa[:1].lower() + presa[1:] if presa else f"a que tem em uso serve melhor n{'ela' if _oa(q) == 'a' else 'ele'} (contra {N.FERA_DIZ[f]}, a sós, vence {fracao(a)}; com esta, {fracao(b)})." if no and fracao(a) != fracao(b) else 'a que tem em uso já serve igual.' if no else 'luta melhor sem.'))
          + (f" {_mai(gente.gesto(E, k, eu) or 'agradece')}." if peso else ' (outro presente na mesma semana não pesa mais)')]
-    if ve and minha: L.append('Daqui em diante, o que fizer com ela leva o ' + ('seu nome.' if it.get('feito_por') == eu else f"nome de {_nome(E, it.get('feito_por'))}.") if not dons.calado(E, it['feito_por']) else 'Quem a forjou jurou o Nome Calado: o nome não anda com ela.')
+    if ve and minha: L.append('Daqui em diante, o que fizer com ela leva o ' + ('seu nome.' if visto == eu else f"nome de {_nome(E, visto)}.") if not dons.calado(E, visto) else 'Quem a forjou jurou o Nome Calado: o nome não anda com ela.')
     return '\n'.join(L)
 
 
@@ -341,6 +343,10 @@ def feito(E, ids, que, onde, txt):
         ef += xp + dons.fama(E, m[0], N.FEITO_FAMA) + [_marca(E, 'fama')]
     estado.aplica(E, 'rival', ef, onde=onde, quem=[k for k in ids if _vivo(E, k)], texto='o nome na lâmina: ' + (f"{_nome(E, quem[0][1])} {txt}{leva(E, quem[0][1])}" if quem else txt))
     for i in dict.fromkeys(x[1] for x in ef if x[0] == 'item' and x[2] == 'historia'): __import__('ganchos').avisa('peca.feito', E, i, que, onde)      # (variedade)
+    if que != 'ronda' and 'mundo' in E and estado.G.vale(E):      # (variedade) o feito de quem a usa também é fato da obra: ela pode voltar à porta
+        import marca_viva
+        for k in ids:
+            for it in em_uso(E, k) if _vivo(E, k) else []: marca_viva._ap(E, marca_viva.fato_ef(E, it['id'], 'salvou', onde, k), 'a obra num feito', onde, [k])
     if fr: _nota(E, 'o nome dele na lâmina' + (f" ({_nome(E, m[1])} {txt})" if chegou(E, onde, hoje, estado.onde(E, m[0])) else ', longe daqui (quem foi e onde, a notícia traz)') + f": +{N.FEITO_FAMA} de fama; {fr}", mestre=False)
 
 

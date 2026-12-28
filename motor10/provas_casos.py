@@ -382,7 +382,7 @@ def c11():
     p0 = E['mundo']['frentes'][ff]['passo']; d = 0
     while not any('chave' in x['pede'] for _, x in caixa.abertos(E)) and d < 40: dia(E); d += 1
     x = next((k for k, x in caixa.abertos(E) if 'chave' in x['pede']), None); E['gente'][eu]['moedas'] = 900; x and q(caixa.responde, E, x, 'b'); dia(E, 2); r += ['a escolha'] * (not (x and m().get('escolheu') and E['gente'][eu]['moedas'] == 500))
-    F = abre(foto(E)); her = 'nara'; F['gente'][eu].setdefault('lacos', {})[her] = 'aprendiz'; h1 = G.junta('heranca', F, eu, her); F['gente'][eu]['lacos'][her] = 'amigo'; h2 = G.junta('heranca', F, eu, her); r += ['a herança'] * (not (len(h1) == 2 and h1[1][4]['v'] == 3 and len(h2) == 1))
+    F = abre(foto(E)); her = 'nara'; F['gente'][eu].setdefault('lacos', {})[her] = 'aprendiz'; da_marca = lambda: [f for f in G.junta('heranca', F, eu, her) if str(f[2]).startswith('tramas/marca/')]; h1 = da_marca(); F['gente'][eu]['lacos'][her] = 'amigo'; h2 = da_marca(); r += ['a herança'] * (not (len(h1) == 2 and h1[1][4]['v'] == 3 and len(h2) == 1))      # (variedade) só os efeitos da marca: outras áreas também penduram na herança
     # os três fins, com o que cada um pede
     fins = []
     bord = S['ITENS']['bordao']; cov = next(a.split(':')[1] for y in S['FINS_PEDE'].values() for a in casos._atomos(y) if a.startswith('dragao:'))

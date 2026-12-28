@@ -307,16 +307,21 @@ def _do_reino(x, bem):
 
 
 FATOR = (0.6, 1.8); PRATA_MAIS = 1.10                       # Orvália e Grundar põem 10% em quem paga em prata (a moeda da terra sai sem eles: reinos_leis, `compra`)
-@G.em('materia.preco')
-def _preco(preco, E, lid, bem):
-    if not vale(E): return None
+def fator_de(E, lid, bem):                                      # (variedade) o miolo do preço do reino: a área 16 (oficina) põe o vento sobre ele, sem somar os dois
     r = (E['lugares'].get(lid) or {}).get('reino'); f = 1.0
     if r in IDS:
         F = TR.FORA[r]; f = _do_reino(F['compra'], bem) * _do_reino(F['vende'], bem) * (PRATA_MAIS if r in ('r_orvalia', 'r_grundar') else 1.0)
     for m in _partes():
         if hasattr(m, 'fatores'):
             for x in m.fatores(E, lid, bem) or (): f *= x
-    return preco * min(FATOR[1], max(FATOR[0], f)) if f != 1.0 else None
+    return min(FATOR[1], max(FATOR[0], f)) if f != 1.0 else 1.0
+
+
+@G.em('materia.preco')
+def _preco(preco, E, lid, bem):
+    if not vale(E): return None
+    f = fator_de(E, lid, bem)                                   # (variedade)
+    return preco * f if f != 1.0 else None
 
 
 @G.em('viagem.chega')

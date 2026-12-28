@@ -236,7 +236,22 @@ ALMA = dict(
     CHAMADO={'acima': 60, 'cada': 91, 'onde': 'charneca_dos_sinos', 'conta': 'despertar'},
 )
 TRAMAS = {}
-OFICINA = {}
+OFICINA = {
+    'oficina/fora': ['herarina', 'vesanado', 'simao', 'tome', 'taskar'],
+    'oficina/quer': dict(imitador='eulalia', cara='devoto', vestigios=('golpe', 'cuidado'), primeira='varzea_da_nevoa', segundo='valora', segundo_cara='fome', segundo_vestigios=('pressa', 'peso'), quebrador='davi', salvou=['i1267', 'i1158'], inocente='i1218', do_mestre='i0892'),
+    'oficina/casa_fora': ['vesanado', 'herarina', 'taskar', 'gilanado'],
+    'oficina/casa_quer': dict(sonho={'hugo': 'ficar', 'adelaide': 'passar', 'gilo': 'nao_quer', 'joaquim': 'nome_limpo', 'danano': 'obra', 'quiteria': 'arado'}, comprador=['zozzo', 'cofre:r_quitania'], dorme={'coval_do_vento': 'resgate', 'penha_das_rosas': 'deposito', 'ponte_da_cruz': 'pedagio'}, ditado={'eu': 'refaz', 'eu_2': 'mata'}),
+    'chances': dict(nao_mata=(1 / 3, 1 / 3, 1 / 3), ferros=(.4, .3, .3), terceiro_golpe=.5, cadafalso=.5, do_menino=2 / 3, fumaca=1 / 3),
+}
+# o que se ouve quando ele pergunta à porta (a ordem segue OFICINA['chances'], onde houver) e o erro de `olha` de um falsário só
+OFICINA_RESPOSTAS = {
+    'nao_mata': ('"Vendo os vivos."', '"Há um filho meu do outro lado, e não o quero morto."', '"Quero que contem o que viram."'),
+    'ferros': ('O preso é o que dizem dele.', 'O preso deve prata, e só.', 'O preso viu uma coisa que não devia.'),
+    'cadafalso': ('O condenado não nega.', 'O condenado diz que não foi ele, e diz quem viu.'),
+    'do_menino': ('[Ele|Ela] conta a metade: tem medo de alguém.', '[Ele|Ela] conta a metade: é para ninguém rir [dele|dela].'),
+    'do_marido': ('a solda era fria.', 'um golpe por trás, de arma melhor.', 'ferrugem de meses: ele não cuidava.'),
+    'olha_erro': {'eulalia': 'Você vira a peça na mão, devagar: podia ser sua.'},
+}
 
 # ---------- REINOS: a mesa dos cinco (área 12, parte da mesa)
 REINOS['CAMADA_EF'] = {'caravana': (('mot', 'teto'),), 'casamento': (('mot', 'leito'), ('morre',)), 'emprestimo': (('livra',),), 'entrega': (('alivia',),), 'fecho': (('dura', 7), ('raiva',)), 'espia': (('avisa',),),

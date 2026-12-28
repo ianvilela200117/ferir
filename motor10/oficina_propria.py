@@ -43,6 +43,8 @@ def virada(E):
     if not eu or E['gente'][eu]['estado'] != 'vivo': return
     m = _m(E, eu); lid = m.get('oficina_propria'); ate = m.get('oficina_paga'); p = E['gente'][eu]; hoje = E['relogio']['dia']
     if not lid or not isinstance(ate, int) or hoje < ate: return
+    v = estado.da_etapa('oficina_viva') if estado.G.vale(E) else None      # (variedade) a casa que cresceu cobra a sua paga, e atrasada desce em vez de sumir
+    if v and v.paga_semana(E): return      # (variedade)
     n = min((hoje - ate) // M.SEMANA + 1, p['moedas'] // SEMANA)
     if n > 0: estado.aplica(E, 'servico', [['pessoa', eu, 'moedas', 'soma', -SEMANA * n], ['estoque', lid, 'prata', 'soma', SEMANA * n], ['pessoa', eu, 'marca.oficina_paga', 'poe', ate + n * M.SEMANA]], onde=lid, quem=[eu], texto=f"{p['nome']} paga {SEMANA * n} de prata pela oficina, {estado.em(E, lid)}")
     elif hoje - ate >= PERDE: estado.aplica(E, 'servico', [['pessoa', eu, 'marca.oficina_propria', 'poe', None], ['pessoa', eu, 'marca.oficina_paga', 'poe', None]], onde=lid, quem=[eu], texto=f"{p['nome']} perde a oficina {estado.de(E, lid)}: {PERDE} dias sem pagar")
@@ -55,6 +57,10 @@ def mesa(E):
     if o: return [f"**A sua oficina, em obra** {estado.em(E, o['lid'])}: {o['feitos']} de {BLOCOS} blocos (`oficina_propria.py ergue N`)"]
     if not lid: return []
     a = m.get('oficina_paga'); at = isinstance(a, int) and E['relogio']['dia'] >= a
+    v = estado.da_etapa('oficina_viva') if estado.G.vale(E) and isinstance(m.get('oficina_x'), dict) else None      # (variedade)
+    if v:      # (variedade)
+        n = v.nivel(E, eu) or 1; x = v.T.NIVEL[n]; c = v.custo_semana(E, eu)['total']      # (variedade)
+        return [f"**A sua oficina** {estado.em(E, lid)}, {x['nome']}" + (f": {v.atraso_diz(E, eu)} ({c} de prata por semana)" if at else f": {c} de prata no Dia {a}" if isinstance(a, int) else '')]      # (variedade)
     return [f"**A sua oficina** {estado.em(E, lid)}" + (f": ATRASADA desde o Dia {a}; perde-se no Dia {a + PERDE}" if at else f": {SEMANA} de prata no Dia {a}" if isinstance(a, int) else '')]
 
 

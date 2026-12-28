@@ -1100,7 +1100,7 @@ def _um(E, ef):
         it = E['itens']['itens'].get(ef[1]) if isinstance(ef[1], str) else None
         if not it: return _erro(ef, f'não há o item "{ef[1]}" no Livro de Itens')
         _, _, campo, op, val = ef
-        if campo in ('dono', 'uso') and op == 'poe' and it.get(campo) and val != it.get(campo) and _presa(E, it):
+        if campo in ('dono', 'uso') and op == 'poe' and it.get(campo) and val != it.get(campo) and _presa_mal(E, it):      # (variedade) só a maldição prende o Livro
             return _erro(ef, f'a mão não larga {it["nome"]}: a maldição que veio dela anda em {E["gente"][it["dono"]]["nome"]} (quebre-a antes, no mesmo evento)')
         if campo == 'encanto': return _encanto(E, it, op, val, ef)
         if campo in ('tecnica', 'legado') and op == 'poe':     # (a parte 2, fase 2) o escrito da técnica; a peça, o caderno ou a ferramenta de um mestre morto
@@ -2308,7 +2308,11 @@ def _campos_faixa_erro(it, legado=True):
     return None
 
 
-def _presa(E, it):
+def _presa(E, it):      # (variedade) a que ficou na casa dele, longe dele (a parede, a guarda, a arca), também não a leva quem o prende, o rouba ou aposta com ele
+    return _presa_mal(E, it) or (it.get('dono') == eu(E) and bool(it.get('dono')) and bool(__import__('oficina_viva').fora_da_mao(E, it['dono'], it.get('id'))))
+
+
+def _presa_mal(E, it):
     """o dono desta peça tem uma maldição andando que veio dela? (a peça maldita não sai de uso nem muda de dono enquanto a maldição dura)"""
     d = E['gente'].get(it.get('dono')) if it.get('dono') else None
     return isinstance(d, dict) and any(isinstance(m, dict) and m.get('de') == 'peça' and m.get('fonte') == it.get('id') for m in d.get('maldicoes') or [])
@@ -2809,7 +2813,7 @@ def valida(E):
         if not 0 <= it['dur'][0] <= it['dur'][1]: P.append(f'{n} tem durabilidade fora da faixa')
         if it.get('onde') is not None and it['onde'] not in E['lugares']: P.append(f'{n} está num lugar que não existe: {it["onde"]}')
         if it.get('onde') is not None and dono: P.append(f'{n} tem dono e está largada num lugar ao mesmo tempo')
-        if it.get('onde') is None and dono is None: P.append(f'{n} não tem dono nem lugar: não está em parte nenhuma')
+        if it.get('onde') is None and dono is None and not (G.vale(E) and da_etapa('oficina_viva') and da_etapa('oficina_viva').em_arca(E, iid)): P.append(f'{n} não tem dono nem lugar: não está em parte nenhuma')      # (variedade)
         if it.get('solto') and (dono or it.get('onde') is None): P.append(f'{n} consta no chão (sem dono) e tem dono, ou não tem lugar')
         if it.get('uso') and it.get('uso') not in PARTES_VESTE: P.append(f'{n} tem uso desconhecido: {it["uso"]}')
         if it.get('tipo') == 'nucleo' and (it['dur'][0] != it['dur'][1] or it.get('uso')): P.append(f'{n} é núcleo e está gasto ou em uso')

@@ -780,7 +780,8 @@ def _visita(E, pid, x, ja=()):
     L = [k for k in sorted(E['gente']) if vem(k)]; k = next((k for k in sorted(L, key=lambda k: -_afeto(E, k, pid)[0]) if _afeto(E, k, pid)[0] >= Q.VISITA['grato'] or lv and (lv.vinc(E, k)['grato'] or {}).get('n')), None)
     if k:
         m = _m(E, pid); ef = []; t = ''; a = m.get('oficina_paga'); of = m.get('oficina_propria')
-        if of and isinstance(a, int) and a <= d + 3 and _p(E, k)['moedas'] >= Q.VISITA['oficina']: n = Q.VISITA['oficina']; ef += _prata(E, k, -n) + _caixa_de(E, of, n) + [_poe(pid, 'oficina_paga', a + 7)]; t = ' Pagou a semana da oficina.'
+        v = estado.da_etapa('oficina_viva') if estado.G.vale(E) else None; n = v.semana(E, pid) if v else Q.VISITA['oficina']      # (variedade) a semana da casa que cresceu
+        if of and isinstance(a, int) and a <= d + 3 and _p(E, k)['moedas'] >= n: ef += _prata(E, k, -n) + _caixa_de(E, of, n) + [_poe(pid, 'oficina_paga', a + 7)]; t = ' Pagou a semana da oficina.'
         elif _p(E, pid)['feridas']: ef.append(_poe(pid, 'tratado_dia', d)); t = ' Trouxe pano limpo e tratou a ferida.'
         else: t = ' Leva o recado que você quiser.'
         return fim(k, ef, T_['grato'].format(n=_nm(E, k), x=t))
