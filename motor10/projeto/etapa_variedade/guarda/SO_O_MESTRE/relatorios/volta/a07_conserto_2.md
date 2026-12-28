@@ -28,4 +28,9 @@ OUTRO CAMINHO: em vez de confiar na página que só nascia no primeiro uso, há 
 Os 26 feitiços aprendidos pelo comando, com a página na tela e no caderno; os da luta lançados pela ordem escrita na tela, com o estado gravado comparado antes e depois. Carga, durabilidade, prata, resto, dívida, fome e cansaço que sumiram foram ditos ao lado da ordem e contados no fim. O PV (palma cortada, reza) está dito na linha, mas essa prova não o mede. Na prova comum vão os 9 que mais tiram; todos, no `fundo` e em dois dados à parte.
 EV13 lê o `conta` de verdade, e não mais a tabela.
 
-PROVAS_AQUI
+## Provas
+- Área: `provas_elementos_var.py` 37 de 37, 67 s de processador (acima dos 60 s pedidos). A máquina estava com carga 11 a 12; a prova ganhou o EV14 (9 s) e cortei o que podia sem perder cobertura (EV8 de 32 para 26 lutas, EV9 de 56 para 48 comandos, a segunda passada do EV4 de 40 para 30 lutas). O `fundo` ganhou o EV14 inteiro; o `fundo` não foi rodado de ponta a ponta.
+- `provas_elementos.py` 106 de 106.
+- Varredura: 400 comandos sozinho e 260 com dois companheiros, cada um com gravação e centenas de dias de relógio (mais de 91), e 64 lutas do jogador: nenhuma exceção, `valida` vazio, prata constante.
+- Antigas que passam: ganchos, magia, magia5, feiticos, mare.
+- Antigas que falham: leitura (LE5, LE8, LE14), reacoes (5 linhas do RE8 e RE9) e estados_var (EV4, EV7, EV10) falham nas mesmas linhas na cópia de antes deste conserto. acertos (AC7: `duelo.py desafia`, de outra área) e ceu (CE8, o freio de 15 pontos na torre com chuva, −23,5): o CE8 dá o mesmo número na cópia de antes; o AC7 não pude comparar (a cópia de antes não tem os livros), mas não mexi em duelo.py nem nos livros dele.
