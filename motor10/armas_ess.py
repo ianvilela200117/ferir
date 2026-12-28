@@ -70,7 +70,10 @@ def _antes(S, f):
 def fala_de(S, f, w=None):
     """(essência, nível) que a arma de f fala AGORA, ou None. Pura (a tela também pergunta): conta a voz baixada, a arma calada, a que dorme, a liga com virtude, o sol e a casa surda"""
     w = w or arma(S, f)
-    x = _gv(S).get('fora') or w.get('ess_fala')
+    if f.get('fa_flecha') or f.get('fa_bainha') and _gv(S).get('quem') == f['nome']:      # a flecha de nome e a bainha: UMA essência, no lugar da da arma, só no golpe delas (a arma calada ou adormecida não cala o que não é dela)
+        import forja_outros
+        if (v := forja_outros.do_golpe(S, f, w)): return tuple(v)
+    x = w.get('ess_fala')
     if not x or w.get('fera_nua') or calada(f, w) or _dorme(S, f, w): return None
     k, n = x
     if _peca(S, w).get('liga') in X.LIGA_VIRTUDE or _peca(S, w).get('materia_de') in X.LIGA_VIRTUDE: return None      # lei 9

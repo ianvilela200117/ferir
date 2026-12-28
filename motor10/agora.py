@@ -291,6 +291,7 @@ def opcoes(S, f):
             elif not q: o['ordem'] = x
             if q: o.update(pode=False, porque=q)
     if f.get('evolui'): __import__('evolui').nas_ordens(S, f, out)      # (a equipe, evolui) a técnica com jeito sai com o nome inteiro
+    if S.get('var'): out = G.passa('luta.opcoes_prontas', out, S, f)      # (variedade) quem precisa das outras ordens para acabar a sua (o feitiço que vai junto da voz que não gasta ação)
     return out
 
 
@@ -306,7 +307,7 @@ def linhas(S):
         out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes{uma}):")
         for o in os_:
             if o['pode'] and o.get('unica'): o = dict(o, preco=sem_dobro(o['faz'], o['preco']))
-            if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}` {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))
+            if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('junto') else '') + f" {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))      # (variedade) a voz que não gasta ação e a ordem que vai junto dela
         nao = [o for o in os_ if not o['pode']]
         for o in nao: out.append(f"  não agora: {o['nome']}, {o['porque'] or 'a luta não deixa'}")
         if soz: out.append('  valem sozinhas: ' + ' · '.join(f"{_nm(HB.nome(k))} ({TB.faz(k, HB.g(f, k))})" if k in TB.FAZ else _nm(HB.nome(k)) for k in soz))

@@ -72,6 +72,7 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     if dono != pid:
         q = E['gente'][dono]
         if q['estado'] != 'vivo' or q['lugar'] != lid or estado.fora(E, dono): sys.exit(f"{q['nome']} não está aqui com a peça")
+    if __import__('tabelas_vestes_coro').sem_efeito(it): sys.exit(f"{it['nome']} vai por cima: não leva efeito nem encanto")      # (variedade)
     if it['tipo'] not in estado.COM_ENCANTO: sys.exit(f"{it['nome']} não leva encanto (só arma, armadura e escudo: o foco e o amuleto já são magia)")
     if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes")
     if len(it.get('encantos') or []) >= M.encantos_max(it['cat']): sys.exit(f"{it['nome']} já tem os encantos que cabem numa peça {T.CATS[it['cat']]} ({M.encantos_max(it['cat'])})")

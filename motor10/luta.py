@@ -608,7 +608,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if a.get('bicho') and not w.get('area'): a['golpes'] += 1; a['andou_t'] = 0
     if S.get('unicas'): j = unica_luta.dado(S, a, e, w, j, df, bon)      # (a parte 10) a única que rola o dado de novo
     if S.get('var'):                                        # (variedade) o golpe aberto, e o dado que um módulo muda (no luta.dado, S['gv'] já diz livre e extra)
-        gv = S['gv'] = dict(crit=bool(j['crit']), falha=bool(j['falha']), livre=livre, extra=extra, aparado=False, falta=0, prot=None)      # (variedade)
+        gv = S['gv'] = dict(quem=a['nome'], crit=bool(j['crit']), falha=bool(j['falha']), livre=livre, extra=extra, aparado=False, falta=0, prot=None)      # (variedade)
         j = G.passa('luta.dado', j, S, a, e, w, df, bon); gv.update(crit=bool(j['crit']), falha=bool(j['falha']))      # (variedade)
     if j['falha']:
         diz(S, f"{cab}: dois 1, erra feio"); _gasta(S, a, w, 1)
@@ -649,6 +649,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     parte = T.ONDE[D.d(10)]; pc = e['partes'].get(parte); vestida = bool(pc and inteiro(S, pc['item']))
     if S.get('var') and gv.get('parte'): parte = gv['parte']; pc = e['partes'].get(parte); vestida = bool(pc and inteiro(S, pc['item']))      # (variedade) o golpe que escolhe onde bate
     if a.get('_arte'): parte = habilidade.novas.onde(a, parte)      # (a equipe, novas) a técnica que diz onde bate (na perna, no elmo): a ferida é a de lá (a peça que protege segue a do dado)
+    if S.get('var') and e.get('vs_manga') == 'oferecida' and a.get('bicho') and not w.get('area'): parte = 'braços'; pc = e['partes'].get(parte); vestida = bool(pc and inteiro(S, pc['item']))      # (variedade) a Manga de Morder: o bote vai ao braço que se ofereceu
     prot = pc['rd'] * (1 if w.get('area') else T.MATRIZ[w['golpe']][pc['material']]) / (2 if j['crit'] and not tem(e, 'couraça') else 1) if vestida else T.NU
     if vestida and _raro(e) == 'couro_bigorna': prot *= TD.COURO                                # (fase 3) o COURO DE BIGORNA: a armadura protege um décimo a mais
     prot_novo = prot
@@ -2169,12 +2170,15 @@ def _solta_artigo(S, txt, f=None):
         if lig == 'em' and prox in ('si', 'mim') and f is not None:                                # em si, em mim
             out += [] if direta else ['em', 'si'] if v == 'fazer' else ['em', f['nome']]; i = j + 1; i += i < len(pal) and pal[i].lower() in ('mesmo', 'mesma'); continue
         solto = lig is not None or w in _ARTIGOS and not (i == 1 and v in ('fazer', 'lancar')) or direta and i == 1 or ja and out[-1] == 'e' or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i])) and not da_arte(1, i + 1)
-        for k in range(len(pal), j, -1) if solto else ():
+        if not solto and v not in ('fazer', 'lancar') and (k := next((k for k in range(len(pal), i + 1, -1) if any(y['nome'].lower() == ' '.join(pal[i:k]).lower() for y in aqui)), None)): out += pal[i:k]; i = k; ja = True; continue      # (variedade) `coro Rui o Coxo`: o nome certo, sem o `em`, passa inteiro
+        for k, todo in [(k, t) for t in (True, False) for k in range(len(pal), j, -1)] if solto else ():      # (variedade) o nome inteiro, do mais comprido para o mais curto, antes do pedaço de nome (`em guarda da ponte e Rui`, com um "guarda da ponte e do rio" na luta)
             x = _quem_e(aqui, ' '.join(pal[j:k]))
+            if x and (_raso(x['nome']) != _raso(' '.join(pal[j:k])) if todo else all(y.lower() in _ARTIGOS or y.lower() == 'e' for y in pal[j:k])): x = None      # (variedade) e o artigo sozinho não é pedaço do nome de ninguém (`soltar o chão`, com o Rui o Coxo na luta)
             if x and lig == 'de' and da_arte(i - 1, k): x = None
             if x: break
         if x is None and lig == 'em' and w != 'em' and prox and (direta and i == 1 or v == 'lancar' and i > 1 or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i]))): out += [] if direta else ['em']; i += 1; continue      # `lancar seta no goblin` com dois goblins: a recusa é "em quem?", e não "feitiço desconhecido"
-        if x is None or lig is None and x['nome'].lower() == ' '.join(pal[j:k]).lower(): out.append(pal[i]); i += 1; ja = ja or x is not None; continue
+        if x is not None and lig is None and x['nome'].lower() == ' '.join(pal[j:k]).lower(): out += pal[j:k]; i = k; ja = True; continue      # (variedade) o nome certo passa inteiro (de "Rui o Coxo", o "o Coxo" era lido outra vez como outro nome)
+        if x is None: out.append(pal[i]); i += 1; continue
         out += [x['nome']] if direta or ja and out[-1] == 'e' or magia._sem_acento(out[-1]) == 'ate' else [lig or 'em', x['nome']]; ja = True; i = k
     return ' '.join(out)
 

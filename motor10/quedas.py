@@ -192,6 +192,7 @@ def _cativo_diz(E, pid):
     if c.get('guarda'): L.append(f"Quem o guarda à noite: {c['guarda']['nome']}. Quer {Q.GUARDA_QUER[c['guarda']['quer']][0]}{' (já tem)' if c['guarda'].get('feito') else f" (`cativo atende`; custa: {Q.GUARDA_QUER[c['guarda']['quer']][2]})"}; {estado.tantos(c['guarda']['n'], 'dia')} de conversa, de 3.")
     if c.get('cartas'): L.append('Cartas na estrada: ' + ', '.join(f"{_nm(E, x['a'])} (Dia {x['d']})" for x in c['cartas']) + '.')
     if d - c['d'] <= 1: L.append('Cada verbo é um dia: ' + ' · '.join(f'`{k}` {v[0]}' + ('' if v[1] in ('o dia', 'a prata') else f' (custa: {v[1]})') for k, v in Q.CATIVO.items() if k not in ('diz', 'cala') and (k != 'aceita' or c['por'] == 'jurado') and (k not in ('paga', 'carta') or c['preco']) and (k != 'torto' or not _rachada(c)) and (k not in ('conversa', 'atende') or not _mudos(E, c)) and (k != 'atende' or c.get('guarda')) and (k not in ('forja', 'torto') or not _sem_forja(E, pid, c))) + '.')
+    L += V.diz_atravessa(E, pid) if (V := estado.da_etapa('vestes')) is not None else []      # (variedade) a veste que atravessa parede
     return L
 def _sem_forja(E, pid, c):
     """por que não há forja nem fio torto para ele ali, ou None (a tela oferece o que o comando aceita: os dois perguntam aqui)"""
@@ -732,6 +733,7 @@ def _cela_diz(E, pid):
     if _senhor(E, x['onde']): n = _p(E, pid).get('moedas') or 0; L.append('Quem foge deixa na portaria as peças' + (f' e {n} de prata' if n else '') + ', e fica na lista dos procurados. Cumprir a pena ali, um dia, devolve tudo.')
     o = x.get('oferta')
     if o: L.append({'credor': f"{_nm(E, o['quem'])} paga a fiança de {o.get('n')} e soma ao que você deve: `cela aceita`", 'fregues': f"{_nm(E, o['quem'])} espera a resposta: `cela verdade` ou `cela desculpa`"}[o['k']])
+    L += V.diz_atravessa(E, pid) if (V := estado.da_etapa('vestes')) is not None else []      # (variedade) a veste que atravessa parede
     return L
 
 

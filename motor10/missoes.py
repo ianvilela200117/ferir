@@ -45,6 +45,11 @@ def toca(E, m):
 
 
 def texto(E, m):
+    boca = m.get('vs_boca')      # (variedade) quem pede diz, do jeito dele, o que quer na roupa de quem vai
+    return _texto(E, m) + (f" (quem pede resmunga: {boca.partition(': ')[2] or boca}; quem for vestido do que ele pede ganha um quarto a mais)" if boca else '')
+
+
+def _texto(E, m):
     a = m.get('alvo'); t = m['tipo']
     if t == 'caça': return f"matar {estado.tantos(m['n'], (estado.especie(a) or {}).get('nome', a), (estado.especie(a) or {}).get('plural'))}" + (f" {estado.em(E, m['ermo'])}" if m.get('ermo') in E['lugares'] else '')
     if t == 'entrega' and m.get('colhe'): return f"colher no mato {m['n']} de {estado.nome_bem(a)} para {_quem(E, m['de'])} (a da loja não serve)"      # (a junção) dizia "trazer", e quem comprava na loja ouvia "colheu 0 de 2"
@@ -187,13 +192,13 @@ def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None, diz=None, var=
         ef += [['pessoa', pid, f"carga.{m['alvo']}", 'soma', -m['n']]] + ([['pessoa', de, f"carga.{m['alvo']}", 'soma', m['n']]] if de in E['gente'] else [['estoque', de, m['alvo'], 'soma', m['n']]])
     if de in E['gente']: ef += gente.lembra(E, de, pid, f"cumpriu a missão que eu paguei ({texto_curto(E, m)})", 3, ajudou=True)
     lev = __import__('nome_lamina').leva(E, pid) if m['tipo'] in ('caça', 'limpar', 'matar') else ''      # (a equipe, nome) a missão de sangue sai na notícia com o nome de quem forjou a peça
-    ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {texto(E, m).replace(' (a da loja não serve)', '')}{lev}", 1, ('missão',), quem=pid)
+    ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {_texto(E, m).replace(' (a da loja não serve)', '')}{lev}", 1, ('missão',), quem=pid)
     xp = nivel.feito(E, pid, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef); ef += xp      # (a parte 2, fase 3) a missão cumprida é feito: 10, dobrado a cada categoria do alvo
     junto = [k for k in (grupo or []) if k != pid and E['gente'].get(k, {}).get('estado') == 'vivo']      # (a conferência do Dia 59) o grupo do rival (REGRAS 31.1: "para cada um do grupo"): a experiência a cada um, no mesmo evento
     for k in junto: ef += nivel.feito(E, k, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef)
     ef += G.junta('missao.fim', E, mid, pid, ef)      # (variedade)
     fr_n = nivel.frase(E, pid, xp) if E['gente'][pid].get('jogador') else ''      # (o conserto) a frase da subida e do dom que acordou vai às notas do turno (a saída da missão é do chamador)
-    estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({__import__('porta').paga_diz(E, m, paga)})")
+    estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {_texto(E, m)} ({__import__('porta').paga_diz(E, m, paga)})")
     if tipo_ev == 'rival' and m['tipo'] in ('caça', 'limpar', 'matar'): __import__('nome_lamina').feito(E, [pid] + junto, 'missao', m['onde'], f"cumpriu a missão {estado.de(E, m['onde'])}: {texto_curto(E, m)}")      # (a equipe, nome)
     if fr_n and isinstance(E.get('turno'), dict) and isinstance(E['turno'].get('notas'), list): E['turno']['notas'].append(f"a missão {mid}: {fr_n}")
     if fr_n and diz is not None: diz.append(fr_n)           # (o jogador de guerra) a subida de nível só ia às notas: a tela da entrega calava

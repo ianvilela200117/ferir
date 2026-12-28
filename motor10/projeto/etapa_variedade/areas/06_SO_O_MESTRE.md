@@ -1,6 +1,6 @@
 # 06 · EQUIPAMENTOS · SÓ O MESTRE
 O jogador não lê. O que ele descobre, descobre em cena, com três pistas de fontes diferentes antes de cada virada. Nada aqui dá força acima do teto: muda o que as coisas querem.
-**No código** (`tabelas_segredo.py`, bloco `VESTES`): só os números das três viradas (§2), `ar_falso` (§4), as três pessoas de §5 e a lista de nomes do martelo (§7). O resto é da mesa e não vira tabela. `vestes.py` lê dali e só escreve em `oculto` e em `so_mestre`.
+**No código** (`tabelas_segredo.py`, bloco `VESTES`): só os papéis, as essências e o nível de quem entra no mundo já com coro (§5), que `vestes.efeitos_entrada` põe; e, em `vestes_coro._reparte`, quem ensina os cortes (`marca.vs_ensina`). **Todo o resto é da mesa**, e o motor não o faz: as três viradas (§2) e os números delas, o que os conjuntos escondem (§3), as vestes (§4), os coros por terra (§6) e o martelo (§7). As chaves `vestes/...` e os ganchos escritos abaixo são sugestão para o Mestre anotar; nenhum código os lê (a vontade da peça de núcleo é da área dos núcleos).
 
 ## 1. O que o coro é
 - **Nenhuma peça canta sozinha porque cada essência foi uma coisa inteira antes de ser partida em matérias.** Três pedaços bastam para ela se lembrar. O coro é a lembrança; o defeito em dobro é o que ela era antes de haver gente. É por isso que o defeito não se cala, e a regra sim.
@@ -25,7 +25,6 @@ O jogador não lê. O que ele descobre, descobre em cena, com três pistas de fo
 - **O Remendado:** o cobrador da Casa-Mãe é o único que não passa por ele. Olha o remendo, conta os pontos e anota. Quem conserta três vezes não vende: é bom pagador.
 
 ## 4. O que ninguém vê nas vestes
-- **Capa de Duas Caras:** existe uma com três lados. É de quem carrega cartas do Selo. Vira-se e ninguém lembra do rosto; quem a usa há muito tempo também não.
 - **Máscara de Bico:** o ar parado de um dos ermos (escolher o que ele menos visita; `oculto['vestes/ar_falso']=LID`) não é ar ruim: é gente que não quer visita e queima erva molhada. Quem entra de cara limpa e respira devagar percebe que não dói.
 - **O branco:** nas salinas das Marés, com a Máscara de Fenda e a maré baixa, veem-se telhados. É pista do sétimo porto; não dizer o que são.
 - **A serra que escuta:** a do Vento não está caindo. Quem passa em silêncio inteiro (feltro em todos) ouve que ela responde. Degrau 40 do despertar.

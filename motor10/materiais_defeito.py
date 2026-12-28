@@ -1040,6 +1040,9 @@ def cuida(E, pid, iid, solta=False, com=None, da=None):
     if MAT[n]['vivo']: return _cuida_viva(E, pid, it, r, com, faz, bloco)
     if n in CUIDA:
         q, gasta, dias, junto = CUIDA[n]; c = r.get('calma')
+        if n == 'ferro-ouriço':
+            import vestes_coro      # (variedade) a Luva de Fole já é a forra: não se gasta a luva de couro
+            if 'fole' in vestes_coro.cortes_de(E, pid): q, gasta = 'pega a peça com a Luva de Fole', {}
         if c and (c[0] is None or c[0] > hoje + 1): sys.exit('já está feito. Nada mudou.')
         return faz(_paga(E, pid, gasta) + [A.pe(iid, 'calma', [None if dias is None else hoje + dias, int(junto)])], f"{p['nome']} {q}: ela se cala" + (f' por {dias} dias' if dias else ' até ele desfazer (`solta`)') + (', no que cobra e no que dá.' if junto else ', no que cobra.'))
     if n == 'aço-da-geada': return faz(_paga(E, pid, {'couro:1': 1}) + [A.pe(iid, 'forro', True)], 'Forrada de couro: metade do que se perdia.')

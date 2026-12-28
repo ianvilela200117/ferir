@@ -559,6 +559,9 @@ def estuda(E, pid, bem, uso):
     p = _pede_marco(E, pid); n = _bem(E, pid, bem); r = MAT[n]; uso = next((u for u in USOS if raso(u) == raso(uso)), None) or sys.exit(f"estuda-se um uso: {', '.join(USOS)} (veio \"{uso}\"). Nada mudou.")
     if pagina(p, f'mat/{n}@{uso}'): sys.exit('esse uso ele já estudou. Nada mudou.')
     if uso == 'foco' and 'foco' in r['nega'] or uso == 'veste' and 'veste' in r['nega']: sys.exit('esta matéria não serve para isso: não há o que estudar. Nada mudou.')
+    import vestes      # (variedade) o que o código FAZ neste uso (a área das vestes); sem regra, recusa antes de gastar matéria e bloco
+    da_area = vestes.texto_uso(r['essencia'], uso, ES.nivel(r['cat'])) if uso in ('veste', 'foco', 'ferramenta') else None
+    if da_area == '': sys.exit('nisso esta matéria não mostra nada: não há o que estudar. Nada mudou.')
     b = atributos.estudo(E, pid, TM.ESTUDA_BLOCOS * r['cat']); m = mm(p, 'estudo') or {}; ja = m.get(f'{n}@{uso}', 0); falta = max(1, b - ja)
     ef0 = lambda i: [_gasta(n, 1, pid)] if i == 0 and not ja else []
     fez, pq = ato.passa(E, pid, falta, 'estudar', esforco='leve', texto=f"{p['nome']} estuda uma matéria", mais=ef0, uso='estudo')
@@ -566,7 +569,7 @@ def estuda(E, pid, bem, uso):
     if fez < falta:
         if fez: est[f'{n}@{uso}'] = ja + fez; _aplica(E, pid, 'estudar', [mef(pid, 'estudo', est)], f"{p['nome']} para o estudo no meio")
         return f"{fez + ja} de {b} blocos de estudo" + (f'. PAROU: {pq}' if pq else '')
-    est.pop(f'{n}@{uso}', None); e = r['essencia']; fr = _da('frase_coleta'); txt = fr(e, ES.nivel(r['cat'])) if uso == 'coleta' and fr else TE.E[e][uso][ES.nivel(r['cat']) - 1]      # na coleta, a frase do que a ferramenta faz de verdade
+    est.pop(f'{n}@{uso}', None); e = r['essencia']; fr = _da('frase_coleta'); txt = fr(e, ES.nivel(r['cat'])) if uso == 'coleta' and fr else da_area or TE.E[e][uso][ES.nivel(r['cat']) - 1]      # na coleta, a frase do que a ferramenta faz de verdade
     ef = [mef(pid, 'estudo', est)] * bool(ja) + pag(E, pid, f'mat/{n}@{uso}', txt); L = [f"{'No' if uso == 'foco' else 'Na'} {uso}, {_chama(E, pid, n)}: {txt}"]
     feitos = sum(1 for u in USOS if pagina(p, f'mat/{n}@{u}')) + 1
     if r.get('segunda') and feitos >= 3 and not pagina(p, f'mat/{n}@dica'):

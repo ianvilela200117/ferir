@@ -120,6 +120,7 @@ def _a_mais(E, p, teste, mais=0, pedra=False):
     import arvore, atributos, tabelas_atributos as TA       # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
     if teste == 'escondido': mais += __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) quem usa título é reconhecido: −2 onde o nome já chegou
     if teste == 'escondido' and (x := estado_q()): mais += x.range_(E, p)      # (variedade) a perna de mola range
+    import ganchos as G; mais += G.soma('manha.mais', E, p, teste) if G.vale(E) else 0      # (variedade)
     return ((grau(p) if TM.TESTES[teste][1] else 0) + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + _gato(p, teste) + mais + (__import__('magia_cena').acha(E, p) if teste == 'achar' else 0)
             + __import__('catalogo').passo(p, teste)      # (a equipe, catálogo) o Passo Manso
             + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0))

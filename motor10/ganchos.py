@@ -138,6 +138,11 @@ PONTOS = {
     'fala.recusa': ('primeiro', 'E, pid, ouvinte, caminho, jeito', 'o porquê (texto) de pid não conseguir falar por este caminho (negocio, oficio, sermao, mentira ou None), ou None; ouvinte None é a loja'),
     'fala.depois': ('junta', 'E, pid, ouvinte, ok, jeito', 'linhas depois do pedido rolado (pid é quem pede: pode ser a gente do mundo; ouvinte None é a loja)'),
     # ---- o corpo e a pessoa
+    'luta.feitico_ordem': ('primeiro', 'S, f, k, alvo', 'o porquê (texto) de a ORDEM de lançar k ser recusada já, antes do turno, ou None. É pergunta: a tela também a faz (é por ela que a opção sai em "não agora"). alvo = o lutador, ou None (na casa, em roda)'),      # (variedade)
+    'luta.opcoes_prontas': ('passa', 'ops, S, f', 'todas as opções da tela, já conferidas (pode, porque): devolver a lista. Uma ordem que não gasta ação pode levar a que vai junto: o["com"] = a ordem, o["junto"] = True'),      # (variedade)
+    'luta.feitico_alvo': ('passa', 'e, S, f, k', 'em quem o feitiço de um alvo só (k, de f) vai pegar, já escolhido: devolver outro lutador o desvia'),      # (variedade)
+    'luta.lance': ('passa', 'j, S, f, e, k, bon', 'o dado do lance de um feitiço contra e (dict: total, crit, falha), antes de se saber se pega: bon = o que já entrou em j["total"]. Rolar de novo é devolver outro dict (o irmão do luta.dado)'),      # (variedade)
+    'manha.mais': ('soma', 'E, p, teste', 'o que soma (ou tira) num teste do ladino, na chance que a mesa mostra e no dado: a mesma conta'),      # (variedade)
     'teste.rolou': ('passa', 'r, E', 'o teste fora da luta, já rolado e ainda não escrito no turno: devolver outro dict é refazê-lo (nunca o da obra nem o oculto)'),      # (variedade)
     'passiva': ('soma', 'E, p, gancho, ctx', 'o que soma no gancho de única passiva (unica.mod): coleta, rastro, fuga, fala, venda, compra, prumo... (ctx: dict; em venda, o que vem negativo desconta por fora do maior; em fome, sintonia e ferida_leve o E vem None: aí o quadro não sabe calar, e o gancho só lê o que está na pessoa)'),
     'bloco.passou': ('junta', 'E, pid, esforco, dorme, para', 'depois do bloco gravado: os porquês (textos) de o ato parar aqui, como o corpo cansado o para; aqui se pode aplicar evento próprio. para = falso: o ato não para no meio'),

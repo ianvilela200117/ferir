@@ -177,6 +177,7 @@ def na_luta():
     estado.aplica(E, 'mestre', [e for e in ef if e[0] in ('pessoa', 'mundo')], texto='prova: a volta')
     m = F.miudo(E['gente']['eu']); ok(m['flechas'][fl] == 5 and m['gole']['vida:1'] == 1, f'gasto: {m}')
     era = F.ressaca_vale; vestes = estado.da_etapa('vestes') is not None
+    F.miudo(E['gente']['eu']).pop('ressaca', None); (E['gente']['eu'].get('marca') or {}).get('oo', {}).pop('ressaca', None)      # a volta de cima já a cobrou (com as vestes no jogo)
     try:      # a ressaca só cobra quando o gole rende (as vestes no jogo): as duas metades, e a tela diz a mesma coisa que a conta
         for ha in (False, True):
             F.ressaca_vale = lambda ha=ha: ha; ef = G.junta('luta.volta', E, S, f, 'eu', []); x = next((e[-1] for e in ef if e[0] == 'pessoa' and e[2] == 'marca.oo'), {}); t = F._gole_diz()
@@ -233,7 +234,7 @@ def teto(E):
         def f():
             p = pessoas.padrao('a', 12); pessoas.veste(p, arma=('arco', 'Raro'), armadura=('couro', 'Raro'))
             w = p['equip']['arma'] if 'equip' in p else p['arma']
-            if 'arco' in partes: w['ess'] = [('fogo', 2)]
+            if 'arco' in partes: w['materia_de'] = next(x for q in (2, 3, 1) if (x := next((n for n, m in sorted(TM.MATERIAL.items()) if m['cat'] == q and m['essencia'] == 'fogo'), None)))
             extra = dict(flecha=dict(fa_flecha=['água', 2]), gole=dict(fa_gole=[('vida', 2)]), bainha=dict(fa_bainha=['gelo', 2]))
             for k in partes: p.update(extra.get(k, {}))
             p['da_var'] = ['fa_' + k for k in partes if k != 'arco']

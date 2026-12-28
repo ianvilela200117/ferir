@@ -123,7 +123,8 @@ def efeito_erro(it, e, novo=False, legado=True):
     nasceu, nasceu), o `sangra` na peça acima da Comum (a Sangria Comum de antes: a entrada só converte o da Comum, que vira a Sangria igual), e, enquanto `legado` (até o
     evento de entrada da 1b), o `sangra` da Comum e o `devolve N` fixo (de 1 ao teto da categoria). Nenhum de antes ENTRA em peça (`novo`), antes ou depois da entrada: as peças
     novas seguem o catálogo (a resposta 2a). O Crítico não entra na peça que tem o critico_19 (um efeito só). `novo`: o efeito está entrando."""
-    import tabelas_efeitos as TE, tabelas_oficio as O
+    import tabelas_efeitos as TE, tabelas_oficio as O, tabelas_vestes_coro as TVC
+    if novo and TVC.sem_efeito(it): return f"{it.get('nome', 'a peça')} vai por cima: {TVC.SEM_EFEITO}"      # (variedade)
     k = e.get('chave'); cat = it['cat'] if isinstance(it.get('cat'), int) and not isinstance(it.get('cat'), bool) else 0; tipo = it.get('tipo')
     if k in TE.LEGADO:
         if tipo not in TE.LEGADO[k]['pecas']: return f'o efeito "{k}" não vale em {tipo}'
@@ -382,6 +383,7 @@ def janela(it):
     elif it['tipo'] == 'arma':
         f = FAMILIAS[it['familia']]; m = MULT[c] * (DUAS_MAOS if f['maos'] == 2 and not f.get('distancia') else 1)       # o arco e a besta não ganham o das duas mãos (2.4)
         L.append(f"Ataque: {f['dado']} × {str(round(m, 2)).rstrip('0').rstrip('.').replace('.', ',')} ({f['golpe']})      Acerto: +{BON[c]}      Alcance: {'à distância' if f.get('distancia') else str(f['alcance']) + (' casa' if f['alcance'] == 1 else ' casas')}")
+    elif __import__('tabelas_vestes_coro').sem_efeito(it): L.append(f"Vai por cima ({it['material']}): não protege, e não leva efeito")      # (variedade)
     elif it['tipo'] == 'armadura':
         mat = MATERIAIS[it['material']]; prot = f"{RD[c] * mat['rd']:g}".replace('.', ',')        # a vírgula da mesa: 0,7
         L.append(f"Proteção: {prot} ({it['material']})      Cobre: {', '.join(it['cobre'])}" + (f"      Defesa: {mat['defesa']:+d}" if 'tronco' in it['cobre'] and mat['defesa'] else '') + ('      Talhe: miúdo (não serve em gente grande)' if it.get('talhe') == 'miúdo' else ''))

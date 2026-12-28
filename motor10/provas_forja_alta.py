@@ -1621,7 +1621,7 @@ def f23():
 # ---------- F26: a peça pronta que volta à bancada é a mesma ----------
 MUDA26 = dict(      # o que cada obra pode mudar na peça, e que a tela tem de dizer antes: o resto segue
     reforço={'cat', 'dur', 'efeitos_livres', 'cheios_livres', 'feito_por', 'historia', 'id', 'obra_levou', 'teto_efeitos', 'oc.antes', 'laco_eu', 'oc.sing', 'oc.dec', 'oc.calada', 'oc.lembra'},
-    gravação={'encantos', 'historia'}, runa={'efeitos', 'historia'}, ajuste={'sob_medida', 'historia'}, conserto={'dur', 'historia', 'oc.conserto'}, bainha={'oc.bainha', 'historia'}, avesso={'oc.mao2', 'historia'},
+    gravação={'encantos', 'historia'}, runa={'efeitos', 'historia'}, ajuste={'sob_medida', 'historia'}, conserto={'dur', 'historia', 'oc.conserto', 'oc.remendos'}, bainha={'oc.bainha', 'historia'}, avesso={'oc.mao2', 'historia'},
     reforja={'efeitos', 'familia', 'id', 'laco_eu', 'oc.antes', 'oc.bainha', 'oc.viradas', 'historia', 'efeitos_livres'}, saga={'cat', 'dur', 'id', 'oc.antes', 'teto_efeitos', 'historia'}, dia={'cat', 'dur', 'id', 'oc.antes', 'teto_efeitos', 'historia', 'oc.tardia'})
 GANHA26 = {'materia': {'materia_de', 'trato', 'liga', 'liga_de', 'defeito_de', 'oc.mao'}, 'nucleo': {'nucleo_de', 'nucleo_cat', 'nucleo_essencia', 'nucleo_humor', 'assenta', 'oc.vontade'}}
 LEVA26 = {'materia': GANHA26['materia'] | {'tom', 'jeito', 'ligado', 'conjunto', 'oc.assobia', 'oc.conhece'}, 'nucleo': GANHA26['nucleo']}

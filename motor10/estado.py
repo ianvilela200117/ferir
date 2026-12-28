@@ -1181,6 +1181,7 @@ def _um(E, ef):
         if campo == 'efeitos_livres' and op in ('poe', 'soma'):     # os efeitos que a faixa (ou a obra-prima) ainda deixa escolher
             q = (val if op == 'poe' else (it.get('efeitos_livres') or 0) + val) if _int(val) else None
             if q is None or q < 0: return _erro(ef, 'os efeitos por escolher são um número inteiro, de zero para cima')
+            if q and __import__('tabelas_vestes_coro').sem_efeito(it): return _erro(ef, f'{it["nome"]} vai por cima: não leva efeito')      # (variedade)
             if q < (it.get('cheios_livres') or 0): return _erro(ef, f'{it["nome"]} ficaria com mais cheios ({it.get("cheios_livres")}) do que efeitos por escolher ({q}): tire os cheios antes, no mesmo evento')
             if (len(it.get('efeitos') or []) + q) > _teto_ef(it): return _erro(ef, f'{it["nome"]} passaria do teto de efeitos dela ({_teto_ef(it)})')
             if q: it['efeitos_livres'] = q

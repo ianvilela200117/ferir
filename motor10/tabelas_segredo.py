@@ -63,7 +63,10 @@ ARMAS = {}
 ARMAS.update(erguer=dict(frase='onde você aprendeu a ter medo do teto?', idade=100, povo='anão', nomes=('Taskar',)),
              dente=dict(linha='no fundo do corte, marca de dente', despertar=40, passa=6, cada=90),
              raspado='Debaixo do couro do cabo há um nome raspado a faca: não se lê. O couro foi trocado há menos de um ano, e quem trocou viu o que estava embaixo.')
-VESTES = {}
+VESTES = dict(coros=(      # área 6, a entrada: (a chave do sorteio, os papéis, a essência, a categoria das três peças)
+    ('1', ('guarda', 'porteiro', 'vigia'), 'terra', 2),
+    ('2', ('bandido', 'capitão', 'salteador'), 'sangue', 2),
+    ('3', ('curandeiro', 'curandeira', 'parteira'), 'vida', 3)), nivel=25)
 ELEMENTOS = {}
 ATIVAS = {}
 PASSIVAS = {}

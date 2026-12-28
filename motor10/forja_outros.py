@@ -758,6 +758,7 @@ def _abre(S):
 def _veste_voz(S, f):
     """a voz de empréstimo entra na conta do corpo (essencias.no_corpo), como peça a mais. É o que feras._fala faz, com o `corpo`"""
     if f.get('bicho'): return
+    if (V := estado.da_etapa('vestes')) is not None: return V.refaz(S, f)      # com a área 6 no jogo a porta é uma só (peça quebrada, coberta ou sem sintonia não fala)
     ws = [(w['item'], w) for w in (f.get('arma'), f.get('arma2')) if w and w.get('item') in S['itens']]
     ks = dict.fromkeys([k for k, _ in ws] + [(f.get('escudo') or {}).get('item')] + [x.get('item') for x in (f.get('partes') or {}).values() if x] + [x.get('item') for x in f.get('fontes') or []])
     pecas = [(k, S['itens'][k]) for k in ks if isinstance(k, str) and k in S['itens'] and (S['itens'][k].get('dur') or [1])[0] > 0]
