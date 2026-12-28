@@ -11,6 +11,8 @@ Cópia: __SCRATCH__/wt/a04/motor10. Sem commit; `mundo/` intocado.
 - O teste de passar só faz nascer uma categoria acima com o núcleo no fogo, como já era na forja (`oficio.passa_acima`): sem isso, a porta da matéria daria de graça o que na arma só o núcleo dá.
 - F26c corrigida: o reforço do foco sem pagar tem de ser RECUSADO; com matéria de nome, abre e o núcleo segue.
 
+OUTRO CAMINHO: antes, cada ofício tinha a sua porta (a forja numa função, a leva e a gravação noutra, a runa em nenhuma). Agora há uma função só, e a prova é a matriz de todas as formas, por comando.
+
 ### A matriz (F27, por comando): 19 formas × Rara a Mítica × 6 pagamentos
 Ordem das casas: sem nada, matéria comum, de nome certa, de nome de categoria abaixo, núcleo, núcleo abaixo. A = abre, - = recusa, . = não há matéria dessa. Agora / antes da área.
 
@@ -38,6 +40,8 @@ Ordem das casas: sem nada, matéria comum, de nome certa, de nome de categoria a
 - O pedido cuja peça sumiu ou mudou de mão: `manda PESSOA busca` diz o que houve com o sinal, a matéria e o resto, antes e depois da virada.
 - Prova F28: 65 casas (livre, ajuste, gravação, reforço, encomenda × cada boca).
 
+OUTRO CAMINHO: nos consertos de antes, "uma peça, uma obra" valia só onde se ABRE obra. Agora a pergunta está também onde a peça se GASTA, e a F28 cruza as bocas com os estados da peça.
+
 ## 3. A gravação ao abrir não dizia chance nem risco: consertado
 - Diz pega, grau abaixo, se perde, durabilidade e MALDITA, e o que some pelo nome. Conta única: `catalogo.conta_da_gravacao`, a do `conta`. A ajuda do encanto.py e a da alquimia.py dizem a matéria de nome.
 
@@ -57,4 +61,13 @@ Ordem das casas: sem nada, matéria comum, de nome certa, de nome de categoria a
 - `regras/04_obra.md`: as portas (dizia "Obra Rara"), o foco, a runa, a peça que se gasta.
 
 ## Provas
-@@PROVAS@@
+- Área: provas_forja_alta 0 falhas, uns 32 s de processador (novas: F27 porta, F28 gasto de peça, F29 chance dita e rolada, F30 varredura da mesa de runas e da botica).
+- Antigas, todas com saída 0: forja_outros, forja_saga, materiais, materiais_mundo, oficio, bancada, catalogo, marcas_var, reacoes, chefes, casos, lacos_var, reinos, reinos_conserto, reinos_leis, reinos_vida, terras, magia, magia5, feiticos, unicas_oficio.
+- provas_nucleos: só as 3 linhas da medida longa (do integrador). Não rodei provas_unicas nem a bateria inteira.
+- Varredura longa: 1.200 obras sorteadas em 4 sementes (cerca de 2.300 comandos com gravação) na mesa de runas e na botica, e 2.400 comandos de reforço: nenhuma exceção, nenhum campo recusado, `estado.valida` vazio, prata constante, nada some sem aviso num comando anterior.
+- Fora do marco: 32 mundos de comandos de foco, amuleto, leva, gravação e runa iguais ao código de antes da área, letra a letra; e 25 mundos de forja, reforço e ajuste iguais aos de antes deste conserto.
+- symtable nos arquivos mexidos: nenhum nome inexistente.
+
+## Fica dito
+- `gravar` em peça até a Rara ignora um `nucleo=` a mais, sem o gastar e sem o dizer: já era assim antes da área, e não está na lista. Não mexi.
+
