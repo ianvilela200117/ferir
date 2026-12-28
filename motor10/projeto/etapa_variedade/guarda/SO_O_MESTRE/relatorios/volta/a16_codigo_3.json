@@ -1,0 +1,36 @@
+{
+ "nota": 8.2,
+ "resumo": "Os 6 problemas antigos sumiram. Rodei `responde` a cada letra de 11 dilemas abertos em 9 situações (outro povoado, estrada, salteadores, cela, cativo, masmorra, caça, luta, morto): nenhuma mexeu em prata, carga ou peça. Perto, 43 letras de dilema e as de visita, com 60 dias depois: prata do mundo conservada, sem recusa do gravador nem texto quebrado. Duas varreduras de 400 dias com sementes novas (11 e 12) limpas; 38 comandos com lixo recusados sem mudar nada; mundo sem o marco recusa tudo; a virada custa cerca de 2 ms. As provas da área passam todas, e também nome, oficio, casos, quedas, reinos, reinos_leis, ganchos e mercado; não vi o fim de tramas e pecas. Fica abaixo de 8,5 por uma ponta da mesma família, na virada da semana: o senhor e o aprendiz tiram metal da carga dele a trechos de distância, preso ou na masmorra. É conserto curto. Três dilemas (do_menino, santo, para_quebrar) e duas visitas (ladrao, selo) não abriram no meu mundo: não os medi à parte.",
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "motor10/legado.py: _requisicao_semana (l. 1211) com _leva_metal (l. 1187); e o ramo do 'malho' em semana (l. 325-331)",
+   "o_que": "Metal ainda atravessa trechos na virada da semana: é a mesma família do defeito antigo (agir sem estar junto), agora fora do `responde`. Rodei: (1) requisição aberta na casa, ele na masmorra com 400 de metal Comum na carga (480 contando os outros): passados 9 dias, 'O senhor não esperou resposta e levou 48 de metal Comum da sua casa', e a CARGA que está com ele desceu a 352. Igual com ele noutro povoado e na cela (40 -> 28 de metal Comum). A frase é falsa (saiu da mochila, não da casa) e ele não tem como responder: `casa publica preco esconder` de lá é recusado. (2) aprendiz com a lição do malho, ele a trechos, na cela, na masmorra ou nas mãos de um captor: a cada semana saem 2 de metal da carga dele ('fez espada de Helena com 2 de metal comum da sua carga') e a espada aparece como dele ali mesmo: vendi-a na loja de Cruz Negra por 11 de prata, com a casa em Coval Escuro. O próprio código já recusa isto no sonho ('o seu ferro anda com você, longe dali'). A Vigia não olha a semana, por isso as provas passam.",
+   "conserto": "Nos dois, só mexer na carga se ele está junto (a mesma pergunta de `_longe_da_porta`/`_junto`). Longe: a requisição leva só o que está na casa (a arca não, pois ninguém sabe dela) ou espera ele voltar, com uma semana para responder; o malho espera, com uma linha dita uma vez. Estender a Vigia: nenhuma matéria da carga muda na virada com ele fora. Prova com ele longe, na cela, na masmorra e cativo."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/legado.py: _escola_semana e _escola_dia (l. 1079)",
+   "o_que": "A escola só olha o lugar do mestre-escola, não se ele está livre. Com o professor na cela, 190 dias: a turma formou 2 alunos ('A turma da escola saiu: 2 com ofício na mão') e a escola seguiu cobrando 9 de prata de pão.",
+   "conserto": "Usar a pergunta única de presença (`estado.fora`): sem mestre livre a turma para, não cobra e a tela diz."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: a parede do balcão (c_vende, x['parede']); ato.vestir e mercado.vender_peca",
+   "o_que": "Peça pendurada na parede da casa segue na mão dele: pus uma espada no balcão, fui a outro povoado, e `ato.vestir` deixou-a empunhar lá, ainda com lugar ocupado na parede; as peças do oficial, penduradas em casa com ele fora, vendi-as na loja de Cruz Negra. Em uso ela não se vende em casa (não há venda dupla).",
+   "conserto": "Peça na parede só se veste, vende ou dá com ele em casa; ou ao vestir/vender ela sai da parede e a tela o diz."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/legado.py: c_publica (l. 967) e c_escola (l. 1041); oficina_viva.py: _trabalha/anda",
+   "o_que": "Se ele é preso ou levado no meio dos blocos, só a lição para. Forcei a cela no 1º bloco: `casa publica poco sim` e `casa canto patio sim` andaram mais 4 blocos com ele na cela (idem levado a outro povoado). Forçado por mim: a guarda comum já para o ato, por isso é raro. E a lição diz 'Helena já não está aqui' quando quem saiu foi ele.",
+   "conserto": "`vale()` de `anda` pergunta também se ELE está ali e livre; `c_publica` passa a usar `anda`; a frase diz quem saiu."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: comando (a recusa para `casa publica preco`)",
+   "o_que": "Na masmorra, `casa publica preco esconder` responde 'não pode levantar uma obra': a frase é de outro ato. E várias recusas (`sinal i1 poe`, `olha`, `refaz`, `entrega`, `imitador`, `confessa`) não terminam com 'Nada mudou', ao contrário das demais.",
+   "conserto": "Frase própria para responder à requisição; acrescentar 'Nada mudou.' às recusas."
+  }
+ ]
+}
