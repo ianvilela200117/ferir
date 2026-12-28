@@ -59,3 +59,7 @@ Caminhos provados: esperar, dormir, trabalhar e viajar para cada família; saíd
 elementos_var, tabelas_elementos_var, ato (uma linha), luta (2), magia (3), magia_cena, encanto, provas_elementos_var, provas_elementos_grade; regras 07_magia_var.md e 07_grade_SO_O_MESTRE.txt.
 
 ## Provas
+- Área: `provas_elementos_var.py` 40 de 40, 48 s de processador. `provas_elementos.py` 106 de 106.
+- Antigas tocadas, todas certas: ganchos 112, luta_cli 7, magia 17, magia5 3, feiticos 18, mare 11, estrada 24.
+- Antigas com falha, as MESMAS que o relatório do conserto 2 já registrava: leitura (LE5, LE8, LE14; as três linhas com os mesmos números de antes: 2382 bytes em média, 2854 a maior), reacoes (5 linhas do RE8 e RE9: "a tela mexeu na luta"), estados_var (EV4, EV7, EV10), ceu (CE8, −23,5), acertos (AC7, `duelo.py desafia`, de outra área). Nenhuma falha nova.
+- `provas_mundo.py`: NÃO TERMINADA. Ela roda a bateria inteira por dentro, que é do integrador; parei-a depois de uns 27 minutos. Até ali, 115 linhas passaram e nenhuma falhou (o corpo e o relógio, o alicerce, o mercado, o ofício); a caça em diante não foi vista por ela.
