@@ -18,7 +18,34 @@ Cópia: `v/wt/a08/motor10`. Nada foi escrito em `mundo/`; nenhum comando rodou s
 Nota (d), nada se gasta sem efeito: a página do Forjar Contra e a deixa `vivo` voltam se a obra se perde ou nasce sem efeito; o fôlego e a vez do Bater no Dois voltam se a conta cai; o balde não se gasta em quem não tem corpo; a conta diz qual deixa se gasta. Uma ordem `chamar` apagava a que valia antes: agora a devolve.
 
 ## Força medida (800 lutas por caso, sementes fixas, erro de uns 2 pontos, personagem comandado)
-@@TAB@@
+```
+ok    a conta: conta_tres sozinha  [53.0→55.2% (+2.2; de +0 a +15)]
+ok    a conta: bate_dois sozinha  [53.0→63.5% (+10.5; de +0 a +15)]
+ok    a conta: o par, Adepto  [53.0→66.2% (+13.2; de +4 a +15)]
+ok    a conta: o par, Grão-Mestre  [53.0→67.0% (+14.0; de +4 a +15)]
+ok    a leitura: canta_golpe sozinha  [50.6→53.1% (+2.5; de +0 a +15)]
+ok    a leitura: o par, Adepto  [50.6→55.2% (+4.6; de +4 a +15)]
+ok    a leitura: o par, Grão-Mestre  [50.6→57.8% (+7.1; de +4 a +15)]
+ok    a corda: o par, grau 2  [50.1→50.2% (+0.1; de +0 a +15)]
+ok    a corda: o companheiro morre menos, grau 2  [33.4→31.8%]
+ok    a corda: o par, grau 5  [50.1→50.5% (+0.4; de +0 a +15)]
+ok    a corda: o companheiro morre menos, grau 5  [33.4→31.6%]
+ok    a têmpera, contra placa: o par, Adepto  [63.4→67.8% (+4.4; de +4 a +15)]
+ok    a têmpera, contra placa: o par, Grão-Mestre  [63.4→67.7% (+4.3; de +4 a +15)]
+ok    a têmpera, contra couro  [75.9→75.9% (+0.0; de +0 a +2)]
+ok    o balde sozinho, no aliado em chamas  [57.2→63.9% (+6.6; de +0 a +15)]
+ok    o ferro, em duelo, com outra arma no cinto: deixa_ferro sozinha  [50.6→55.0% (+4.4; de +0 a +15)]
+ok    o ferro, em duelo, com outra arma no cinto: o par, Adepto  [50.6→63.6% (+13.0; de +4 a +15)]
+ok    o ferro, em duelo, com outra arma no cinto: o par, Grão-Mestre  [50.6→64.8% (+14.1; de +4 a +15)]
+ok    o ferro, em duelo, o par sem outra arma  [50.6→52.1% (+1.5; de +0 a +15)]
+ok    arrancar sozinho, a seta que ele já traz  [50.6→53.0% (+2.4; de +0 a +15)]
+ok    o mal: toma_mal sozinha  [43.0→46.9% (+3.9; de +0 a +15)]
+ok    o mal: o par, Adepto  [43.0→47.2% (+4.2; de +4 a +15)]
+ok    o mal: o par, Grão-Mestre  [43.0→49.5% (+6.5; de +4 a +15)]
+ok    cobrar sozinho, dois males no alvo  [60.6→65.1% (+4.5; de +0 a +15)]
+ok    cobrar sozinho, dois males, Grão-Mestre  [60.6→66.9% (+6.2; de +0 a +15)]
+ok    o rebite, contra placa de mão conhecida  [29.1→34.1% (+5.0; de +0 a +15)]
+```
 
 As metas passam, mas várias por pouco (têmpera +4,3 a +4,4; mal +4,2 no Adepto; leitura +4,6). Os números foram ajustados nas mesmas sementes em que são medidos: com outras sementes, um caso no limite pode cair um ou dois pontos abaixo da meta.
 

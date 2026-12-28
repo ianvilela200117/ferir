@@ -1,0 +1,42 @@
+{
+ "nota": 8.2,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "elementos_var.py: _transborda (1985-2012), voce (2456), _volta (conta do fim da luta), V.PAGINA['resto']",
+   "o_que": "PERDA CALADA (lição 3), do mesmo gênero da anterior, no lugar que o conserto não varreu: o resto que passa da conta. Quem passa da conta na família do véu (dobra, hora-surda, volta-para-casa e o resto do véu) perde a carga INTEIRA e muda de povoado à meia-noite, mesmo acordado. Joguei: mago de mão 4, já com 4 de resto (posto à mão), uma `dobra` na luta; o fim dela diz só `carrega 6, e aguenta 4`. `elementos.py` diz `PASSOU DA CONTA: esta noite acontece alguma coisa`; a página, `alguma coisa ruim`. Depois `ato.py esperar 2` duas vezes: a saída foi só `Prova espera 2 blocos`, e o estado passou de Ribeira Partida para Fonte Funda, com a carga {comida 9, metal:1 12, sal 3} em {}. Nenhum texto anterior diz que é a carga que se perde. O comando em que se perde também não diz nada; a notícia só sai no `turno.py abre` (vista num segundo mundo, com 6 de resto posto à mão), e o recado vale até o dia seguinte. O EV14 não passa da conta em nenhum caso.",
+   "conserto": "No fim da luta e em `voce`, dizer o que está em jogo pela família que vai transbordar: `se dormir assim: a carga toda fica, e você acorda noutro povoado` (no véu, com o nome da carga; nas outras, a estrada, os 10% do PV, o cansaço, a página). No comando em que a noite chega, parar e dizer o que aconteceu, com a lista do que se foi. Prova: as seis famílias acima da conta, por ato.py, lendo a tela de antes e a do próprio comando."
+  },
+  {
+   "grave": false,
+   "onde": "elementos_var.py _resto_de e perde (1436-1447), _pagina_custa; o real em _lancou (269); provas_elementos_var.py rico() usa sempre mão 8",
+   "o_que": "O número novo da tela está errado para o mago comum. A linha diz `lancar dobra ... (custa 1 de resto no corpo)`, e quem tem mão menor que a que o feitiço pede recebe 2, porque o lance forçado soma 1. Medi pela tela de ato.luta_nova: mão 2, 3, 4 e 5 dizem 1 e deixam 2; mão 6 e 8 dizem 1 e deixam 1. A página do APRENDEU também diz 1 e não fala do forçado. Pelo código, a nódoa da família soma mais 1 no fim da luta e `perde` também não a conta. Alimenta o problema grave: foi este ponto a mais que levou 4 a 6. A prova não vê porque só usa mão 8.",
+   "conserto": "`perde` tirar o número da mesma conta do lance (forçado, osso, nódoa) e, quando a soma passa do que cabe, dizer `passa da conta`. Repetir a prova com mão 2, 4 e 6, e com `osso`."
+  },
+  {
+   "grave": false,
+   "onde": "elementos_var.py 1730 (marca.el_obra) e tabelas_elementos_var.py, página da ferrugem",
+   "o_que": "Duas cobranças prometidas na página, agora mostradas no APRENDEU, não existem. (1) `O santuário cobra uma obra` e, no fim da luta, `O santuário espera uma obra de quem chamou`: a marca el_obra é escrita e nenhum módulo a lê; não há comando para pagar, prazo nem consequência. (2) `nenhum ferreiro perdoa quem o viu lançar`: não há código que mexa na opinião de ferreiro nenhum.",
+   "conserto": "Ligar as duas (a obra entregue no santuário, com prazo e o que acontece sem ela; a opinião dos ferreiros presentes), ou tirar as duas frases."
+  },
+  {
+   "grave": false,
+   "onde": "elementos_var.py _divida_de (1439) e custa_fora; magia_mundo.py lancar ... conta; maldicao.py rito",
+   "o_que": "A conta única da perda só olha a dívida dos feitiços novos. `lancar sonho-emprestado alvo=roque conta` diz `Custa 4 de Mana`; o lance somou 1 de dívida, e nem o `conta` nem a tela do lance o dizem. Na tela da luta, medo, sangria e mau-olhado também saem sem dívida ao lado. E a página diz que magia de grau 3 para cima deixa resto, mas pelo código o rito de quebrar-maldição (grau 3) não passa por fora_ef e não deixa.",
+   "conserto": "Tirar o filtro `k in N` de _divida_de; ligar o rito ao resto, ou dizer na página que rito não deixa."
+  },
+  {
+   "grave": false,
+   "onde": "trovoada, `nível 50, 2x2, placa, longe, com arcos, chuva`, mão `oferta`; provas_elementos_grade.py",
+   "o_que": "Um pouco acima do teto com dado novo: +22,8 (erro 2,4; 800 lutas), +21,5 (2,0; 1200) e +23,9 (2,0; 1200). As três juntas dão +22,7 (erro 1,2), fora dos dois erros; somando a medida da volta anterior (+18,8, 1000 lutas), +21,8 (1,1), no limite. Cada medida sozinha passa, e por isso a prova não vê. Na mão do robô, +17,0. As outras medidas novas cabem: risco-de-sal +13,2 e +15,1; parede contra quatro arqueiras +12,1; dobra +10,9; voz +14,1; sombra +10,7; sino +12,7; ferrugem +8,8.",
+   "conserto": "Tirar cerca de 2 pontos pela regra (o primeiro raio um pouco menor) e medir essa célula com 3000 lutas."
+  },
+  {
+   "grave": false,
+   "onde": "elementos_var.py _pergunta (375) e el_leva em _cenario; tabelas: provas_elementos_var.py",
+   "o_que": "Miudezas. A pergunta da volta-para-casa lista a carga da abertura: bebi uma poção, e ela seguiu dizendo 2 de cura (o fim contou 1, certo). A ordem que ela devolve perde o `e depois ORDEM` que se escreveu. A prova da área gastou 67,5 s de processador, acima dos 60.",
+   "conserto": "Descontar o que se gastou na luta; repetir a ordem inteira; aliviar a prova."
+  }
+ ],
+ "resumo": "Os cinco problemas anteriores foram conferidos jogando e sumiram: aprendi chama-mão com roque pelo comando e a página veio inteira no APRENDEU e no caderno; volta-para-casa e ferrugem param e perguntam com o nome do que se perde, e a conta do fim bate com o estado, também quando a ferrugem é do inimigo; a raiz-mestra diz os 6 de prata; a voz mostra os seis motivos e a chance em 4 de 4 telas; o que não paga vai em grupo próprio; o texto do chão está limpo. Em 80 lutas sorteadas pelo comando, nenhum nome desconhecido escapou e nenhuma tela saiu torta. Provas: 37 de 37 e 106 de 106. Falta um grave do mesmo gênero: quem passa da conta de resto na família do véu perde a carga inteira e muda de povoado à noite, sem que nada antes, nem o próprio comando, o diga. E o resto escrito ao lado da ordem é metade do que se cobra de quem tem mão abaixo de 6. Não refiz a grade inteira nem o `fundo`."
+}
