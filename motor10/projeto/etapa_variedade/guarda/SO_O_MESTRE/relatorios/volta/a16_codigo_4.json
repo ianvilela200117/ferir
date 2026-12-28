@@ -1,0 +1,42 @@
+{
+ "nota": 8.7,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: _volta_casa (com `marca`, que põe o lid de agora na parede)",
+   "o_que": "A peça da parede atravessa trechos quando a casa perdida volta noutro lugar. Rodei: espada na parede em Coval Escuro, casa perdida com ele longe (a tela: \"espada Incomum ficou lá, em Coval Escuro, até você passar\"); com oficina própria nova em Barca Escura, no dia seguinte \"A casa volta, um degrau abaixo\" e a espada aparece \"Na parede (1 de 9)\" em Barca Escura, sem ele ter passado em Coval Escuro. Nada nasce nem some; a frase dita é que fica falsa.",
+   "conserto": "Se o lugar novo é outro, as peças continuam registadas no lugar velho (um registro {peça: lugar} que sobreviva à volta) até ele passar lá, ou a linha da volta diz que alguém as trouxe. Pôr a cena na M9."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/oficina_viva.py: morte dele longe de casa (ponto da morte; estado, largar as peças no corpo)",
+   "o_que": "Ele morre em Barca Escura com duas peças na parede de Coval Escuro: as duas passam a \"solto, onde: barca_escura\", junto do corpo, onde quem passa as pode levar; a casa que o herdeiro recebe fica com a parede vazia. É a mesma família (o bem sai de onde está), no único estado que a M9 não olha.",
+   "conserto": "No ponto da morte, as peças de `_pecas_da_casa` ficam no lugar da casa (onde = lid) e vão ao herdeiro com ela. Prova: morto longe, com parede e guarda."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/legado.py: c_vento, resposta `forjado` parada no meio",
+   "o_que": "A resposta grava-se antes dos blocos. Preso no 2º bloco: \"Parou no meio: você está preso. Nada foi entregue.\", o metal volta, e repetir o comando dá \"você já respondeu a este\". O pedido some sem o senhor levar nada e a tela não o diz. Só acontece se o tiram dali no meio (cansaço não para), por isso é raro e não se explora.",
+   "conserto": "Parado antes do fim, tirar o `resp` (a requisição volta a contar uma semana) ou dizer na frase que o homem do senhor foi embora sem o metal e não volta."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/legado.py: _requisicao_semana",
+   "o_que": "Prometeu e calou: vento com 12 dias, ele longe na 1ª semana (\"terá então uma semana para responder\"), em casa no Dia 10; a semana seguinte cai depois do fim do vento, a requisição acaba e nada se diz. A frase \"passou\" só sai com ele longe.",
+   "conserto": "Dizer uma linha também quando o vento acaba com `espera` gravado e ele já em casa."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/marca_viva.py: _pedem (l. 1432)",
+   "o_que": "O conserto da concordância ficou a meio: a porta do `nao_mata`, aceita, diz \"1 peça sua (arma, de categoria Raro ou melhor)\".",
+   "conserto": "Usar o feminino da categoria, \"de categoria Rara ou melhor\" (nome_lamina já tem _CATS no feminino)."
+  },
+  {
+   "grave": false,
+   "onde": "motor10/terras.py: _paga_mata e enterrar; alma.py: a paga `cofre` (fora da área)",
+   "o_que": "Portas de outras áreas que tiram a peça dele sem perguntar `venda.recusa`: `_paga_mata` aceitou, longe, a espada que estava na parede da casa (rodei a função); `enterrar` e o cofre leem-se do mesmo jeito (só li).",
+   "conserto": "Uma linha em cada uma: G.primeiro(\"venda.recusa\", ...) antes de tirar a peça. É do integrador, pois o dono é outra área."
+  }
+ ],
+ "resumo": "Os 11 problemas anteriores: 10 sumiram, conferidos por casos meus; o da concordância ficou a meio ('categoria Raro'). O grave sumiu: 20 dias longe, com requisição e malho, o metal da carga não muda (40 e 40), a tela diz uma vez por quê, e na volta ele tem a semana prometida; o mesmo em 45 dias com o mundo inteiro virando, indo e voltando. De longe, vestir, vender, dar, olhar, marcar, cuidar e entregar recusam a peça da parede e dizem onde ela está; em casa ela sai da parede na hora; o ladrão com ele longe só leva o que está na casa. Escola com mestre preso para, não cobra e retoma. Preso no meio da obra pública, do canto e da lição, o trabalho para no bloco certo e fica guardado. Casa vendida não desce; `ver` diz o lugar da porta e a letra que vale. Varredura minha: 4 sementes de 260 dias, comandos sorteados com viagem, cela e gente fora: save válido, nenhum campo recusado, carga parada com ele longe, prata do mundo igual (menos a que ele próprio pôs na arca), virada de 3 a 4 ms por dia. As seis provas da área passam, sem falha. Antigas que rodei e passaram: quedas, mercado, nome, ganchos, tramas, pecas, reinos_leis. O que sobra é de casos raros (morrer longe, mudar a casa de lugar, ser preso no meio de um ato): nada nasce, nem trava o jogo. Não medi: a prova longa com a vigia, `provas_unicas`, `provas_dons` e o duelo."
+}
