@@ -31,5 +31,10 @@ Também por desenho: `lutas` abertas não contam como "fora" na virada (ele cont
 ## Provas
 Novas: M8 (a virada: 9 estados dele × 35 dias, com a volta para casa; 6 estados do mestre da escola) e M9 (a peça na casa e os leves), em `provas_casa_presenca.py`; a `Vigia` ganhou a virada (nada da carga muda com ele fora, e o que a casa fez fica nela). Com `em_casa` desligada, a M8 e a Vigia acusam; com a pergunta da parede desligada, a M9 acusa.
 Prova mudada: `provas_legado` 11 espera 192 dias em vez de 180, porque a turma agora perde os dias em que ficou sem mestre.
-@@RES@@
+Área, na versão final, 0 falhas: presença 20 s, oficina_viva 59 s, marca_viva 50 s, legado 41 s, portas 36 s, letras 26 s (segundos de processador; oficina_viva está no limite dos 60 s).
+Varredura longa (comandos de verdade, `estado.valida`, prata constante): 8 sementes × 400 dias sem erro; depois do último retoque, repetidas as sementes 1 e 5, sem erro.
+Antigas, passam: casos, nome, quedas, oficio, reinos, reinos_leis, ganchos, pecas, mercado, bancada, tramas, materiais, estrada, boca, unicas_oficio, e duelo com N=30 (18 de 18; com N=300 passou do tempo de 15 minutos e não acabou). Correram antes de um retoque final de uma linha em `oficina_viva.py`, menos as que terminaram depois dele.
+Não acabaram no tempo: `provas_unicas` e `provas_dons` (15 minutos cada); no que imprimiram, a única falha é a abaixo.
+FALHA que já existia: `provas_unicas` CU7, a passiva `fogo_certo` não entra na conta. Dá igual no commit HEAD desta cópia, sem as mudanças da área.
+`symtable`: nenhum nome inexistente. `mundo/`: sem mudança.
 Regras escritas em dia: `16_oficina_viva.md` ("Quem está presente") e `16_legado.md`. `16_marca.md` não precisou mudar.
