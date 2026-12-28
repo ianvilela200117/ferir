@@ -22,7 +22,21 @@ Os 9 problemas procediam. O conserto interrompido já tinha posto no código boa
 - A tela não mostra mais um segundo sinal cuja notícia ainda não chegou.
 
 ## Provas
-@@PROVAS@@
+**Da área, última rodada: todas passam.** `provas_passivas` (22 s de CPU), `provas_passivas_dons` (11 s), `provas_passivas_caminho` (24 s), `provas_passivas_renda` (33 s).
+- **Acima do teto**: somam cerca de 90 s de CPU, contra os 60 s pedidos, medidos com outras provas correndo na máquina. Sem a `caminho` são 66 s.
+- Para baixar o tempo, a amostra encolheu: a varredura de `provas_passivas` faz 150 comandos (até o Dia 606), o acampamento tem 5 noites por grau, e na conferência de presença o mundo não é revalidado no caso "noutra vila".
+- Longas, rodadas uma vez antes destes últimos retoques, que só mexeram em provas e regras: força (TUDO PASSOU) e o ano de 20 sementes (tudo passou).
+
+**Velhas tocadas, inteiras e passando:** catálogo, árvore, evolui, magia, matérias, matérias no mundo, sombra, ganchos, luta_cli, dons.
+
+**Velhas em versão reduzida e passando** (a inteira não terminou; fica para a bateria do integrador):
+- duelo com 12: 18 de 18.
+- habilidades com 200, HB3 a HB16: 24 de 24. Ficaram de fora B0, HB1 e HB2.
+- classes com 60, CL5 a CL10, CL12 e MO: 10 de 10. Ficaram de fora CL1 a CL4, CL11 e B3.
+
+**Com falha:** `provas_estrada`, 23 de 24. Cai a ET22, em `oficio escolhe`. A mesma falha aparece no código do ramo sem o diff da área 9, então não vem daqui; não mexi.
+
+**Sem resultado:** `provas_caca`. Nem com 40 terminou em mais de 20 min de CPU, e parei a minha. A área 9 chega a ela só pelos ganchos de `viagem.py` e `estado.py`.
 
 ## Sabido e não mexido
 - Feitiço lançado com a lâmina não conta como golpe de arma para os dons de arma.
