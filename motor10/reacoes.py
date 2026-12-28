@@ -525,6 +525,7 @@ def c_raspas(E, a):
 def _enxerto_erro(E, pid, de, para):
     import oficio, itens, tabelas_efeitos as TE, tabelas_oficio as TO
     if de is para: return 'são a mesma peça'
+    if (x := next((x for x in (de, para) if __import__('forja_alta').ocupada_nao(E, x['id'])), None)): return __import__('forja_alta').ocupada_nao(E, x['id'])      # a peça numa obra ou na bancada de outro não se gasta nem se muda
     if de['tipo'] != para['tipo'] or de['tipo'] not in TE.PECAS_LUTA: return 'o enxerto passa de uma peça de luta para outra do mesmo tipo'
     if de['cat'] >= 4 or de.get('nucleo_de'): return f"{de['nome']} não serve de doadora (peça com núcleo, Única ou acima)"
     if (x := next((x for x in (de, para) if _r(E, x['id']).get('fiado')), None)): return f"{x['nome']} está em penhor de {_nm(E, _r(E, x['id'])['fiado']['credor'])}: a palavra dada pesa nela, e a força não passa (paga-se antes)"

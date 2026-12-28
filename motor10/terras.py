@@ -1396,7 +1396,7 @@ def _forja(E, pid, t, a, r, op):
         if not t or t['k'] != 'caldeiras' or not s: _nao('Ele não está nas Caldeiras. ' + _como_ir(E, 'caldeiras'))
         com = list(s.get('com') or []); g = [pid] + com; _ap(E, 'viagem', [['pessoa', q, 'marca.caca', 'poe', None] for q in g] + [['pessoa', q, 'lugar', 'poe', l] for q in g] + [['pessoa', pid, 'marca.terra', 'poe', dict(t, mora=s['casa'])]], f"{p['nome']} arma a bancada nas Caldeiras Mansas", l, g)
         return ['Arma a bancada na pedra quente. O chão é forno até o Único, sem gastar carvão; a bigorna alcança o que alcança.', 'Abra a obra com `oficio.py forjar PEÇA CATEGORIA blocos=0`, e trabalhe com `terras.py faz caldeiras forja N`. `terras.py faz caldeiras sair` desce a serra.']
-    O = [k for k, o in (E['itens'].get('obras') or {}).items() if o.get('quem') == pid and o.get('lugar') == l and o['blocos'] < o['pede']]
+    O = [k for k, o in (E['itens'].get('obras') or {}).items() if o.get('quem') == pid and o.get('lugar') == l and (o['blocos'] < o['pede'] or o.get('forca'))]      # (variedade) a obra que fecha como está (a vigília perdida) já não pede bloco, e ainda sai do fogo aqui
     if not O: return ['Não há obra dele aberta aqui: `oficio.py forjar PEÇA CATEGORIA blocos=0` abre uma.']
     L = []; n = int(r[0]) if r else 1
     if not t: _ap(E, 'viagem', [['pessoa', pid, 'marca.terra', 'poe', dict(k='caldeiras', lid=l, conta=0, folga=0, blocos=0, preparo='', com=[], limpa=1, fora={}, mora=next(iter(E['lugares'][l].get('vizinhos') or []), None))]], 'volta ao calor', l, [pid])
@@ -1427,7 +1427,7 @@ def _calor_conta(E, pid, esforco, dorme, para_):
 @G.em('obra.recusa')
 def _la_em_cima(E, pid, o):
     l = lid(E, 'caldeiras') if vale(E) else None
-    if l and _p(E, pid)['lugar'] == l and o.get('id') in (E['itens'].get('obras') or {}) and pid not in TRABALHA: return 'Nas Caldeiras a obra se abre com `blocos=0`, e anda com `terras.py faz caldeiras forja N`: o lugar conta cada bloco. Nada mudou.'
+    if l and _p(E, pid)['lugar'] == l and o.get('id') in (E['itens'].get('obras') or {}) and pid not in TRABALHA and o['blocos'] < o['pede']: return 'Nas Caldeiras a obra se abre com `blocos=0`, e anda com `terras.py faz caldeiras forja N`: o lugar conta cada bloco. Nada mudou.'      # (variedade) a que só falta tirar do fogo não gasta bloco
     return None
 @_faz('caldeiras', 'sair')
 def _desce(E, pid, t, a, r, op):
@@ -1614,6 +1614,7 @@ def _peca_calada(E, pid, t, a, r, op):
         if not it.get('encanto'): _nao('Não há encantamento nela para desfazer.')
         L = _bloco_la(E, pid, 1, 'desfaz um encantamento'); aplica([['item', it['id'], 'encanto', 'poe', None], ['item', it['id'], 'historia', 'junta', f'Dia {_dia(E)}: o encantamento se desfez na Terra Calada']], f"o encantamento de {it['nome']} se desfaz", 'mestre'); return L + ['Sai como poeira, e não queima a mão de ninguém. A essência também se foi.']
     M_ = [(q, m) for q in g for m in maldicao.minhas(_p(E, q)) if it['id'] in (m.get('item'), m.get('peca'), (m.get('condicao') or {}).get('item'))]
+    if (x := __import__('forja_alta').ocupada_nao(E, it['id'])): sys.exit(x)      # numa obra, ou na bancada de outro
     if not (it.get('maldita') or M_): _nao('Essa peça não está amaldiçoada: quebrar por quebrar, qualquer pedra serve.')
     L = _bloco_la(E, pid, 1, 'quebra uma peça', esforco='pesado'); aplica([y for q, m in M_ for y in maldicao.quebra(E, q, m['id'], 'a peça se quebrou na Terra Calada')] + [['item', it['id'], 'some']], f"{it['nome']} se quebra na Terra Calada", 'mestre'); return L + [f"{it['nome']} parte em duas, e é só matéria. Ninguém grita."]
 

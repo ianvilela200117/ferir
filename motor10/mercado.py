@@ -371,7 +371,7 @@ def vender_cesta(E, pid, cesta=None):
 # ---------- as peças da loja ----------
 def valor(it):
     """o valor de uma peça do Livro de Itens (antes de arredondar): a categoria, menos o desgaste; quebrada, a sucata; sob medida, uma categoria abaixo"""
-    return C.valor_peca(it['cat'], it['dur'][0], it['dur'][1], sob_medida=bool(it.get('sob_medida')), peso=M.peso_do_item(it))
+    return C.valor_peca(it['cat'], it['dur'][0], it['dur'][1], sob_medida=bool(it.get('sob_medida')), peso=min(M.peso_do_item(it), it.get('vale_peso') or 99))      # (variedade) a reforjada maior vale pela que foi
 
 
 def preco_peca(it): return max(1, math.ceil(round(valor(it), 6)))                                         # o que a loja pede por ela

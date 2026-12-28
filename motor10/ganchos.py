@@ -99,6 +99,8 @@ PONTOS = {
     'obra.valor': ('passa', 'c, E, pid, o', 'a conta do valor (dict de oficio.valor), antes da soma e das chances: oficio.na_parte(c, parte, nome, n) soma, c["teto"] muda o teto, c["fx_mais"] = dict(prumo=1, tempera=1), c["un_d"] = (("fixo", (("tecnica", 18),)),) põe o dado daquela parte, na tela e na rolagem'),
     'obra.materia': ('passa', 'mat, E, pid, peca', 'a matéria que a obra gasta ({bem: quanto}), antes de se conferir a carga e de abrir: devolver outro dict (é pergunta: a tela também a faz)'),      # (variedade)
     'obra.abre': ('avisa', 'E, pid, o, ef', 'a obra vai abrir, já aceita: mudar o["pede"] (blocos) e juntar a `ef` os efeitos do que se paga ao abrir (o ainda não tem id)'),      # (variedade)
+    'presenca.recusa': ('primeiro', 'E, pid, iid, k', 'o porquê de a presença da Mítica não poder agora, ou None'),      # (variedade)
+    'presenca.cada': ('passa', 'dias, E, pid, iid', 'de quantos em quantos dias esta Mítica faz presença'),      # (variedade)
     'obra.ate': ('passa', 'n, E, pid, o', 'quantos blocos a obra pode andar AGORA (a hora, o céu, a espera): devolver menos, até zero; a obra fica aberta, e obra.mostra diz o que falta'),      # (variedade)
     'obra.bloco': ('junta', 'E, pid, o, i', 'efeitos no evento de cada bloco que a obra andou (i = 0, 1, 2... desde que este trabalho começou; a obra ainda sem ele)'),      # (variedade)
     'obra.pesos': ('passa', 'pesos, E, o, it', 'o peso de cada efeito no sorteio da peça: {chave: peso}, tudo 1.0 na entrada'),

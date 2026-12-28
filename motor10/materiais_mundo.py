@@ -910,7 +910,7 @@ def casa_recusa(E, pid, peca, nucleo=None, of='forja', previa=False):
     if sei is not None and sei < corpo['cat'] - 1: return f"a alma tem de ser no máximo uma categoria abaixo do corpo ({_tela(E, peca['materia_de'], p)})"
     if previa and not all(caderno.sabe(p, 'mat/' + x) for x in (a, _nome_de(peca['materia_de']))): return None
     r = relacao(corpo['essencia'], alma['essencia']); c = W.CASAMENTO[r]
-    if r != 'igual' and (peca.get('cat') or 0) >= 3: return 'da Épica para cima a obra pede núcleo, e com núcleo dentro a alma não cabe: casa-se até a Rara (duas iguais, em qualquer uma)'
+    if r != 'igual' and (peca.get('cat') or 0) >= 3 and nucleo: return 'da Épica para cima a obra pede núcleo, e com núcleo dentro a alma não cabe: casa-se até a Rara (duas iguais, em qualquer uma)'
     if nucleo and r != 'igual': return 'duas vozes e um bicho não cabem num ferro só: ou o núcleo, ou a alma'
     if _mao(p, of) < c['mao']: return f"juntar estas duas pede mão de {T.MAESTRIAS[c['mao']]} em {of}"
     return None
@@ -1250,10 +1250,11 @@ def _obra_saiu(E, pid, iid, o):
     L_ = []; f = fiado(E, pid); it = E['itens']['itens'].get(iid) if iid else None; ef = []
     if o.get('fiado') and f and f.get('obra') == o['id'] and f.get('ate') is None: f = dict(f, iid=iid or '-', ate=_dia(E) + W.PENHOR['dias']); ef.append(_poe(f'penhor/{pid}', f)); L_.append(_diz_divida(f))
     if e := _dado_fecha(E, o): ef += e; L_.append(f"O dado do martelo está pronto: {_diz_guardado(e[0][4]['dado'])} (`materiais.py dado usa`).")
-    if it and it.get('liga') == 'ferro-gêmeo':
+    if it and it.get('liga') == 'ferro-gêmeo' and not _r(E, f'gêmeo/{iid}'):
         par = next((k for k, x in sorted(E['itens']['itens'].items(), key=lambda z: -int(''.join(c for c in z[0] if c.isdigit()) or 0)) if k != iid and x.get('liga') == 'ferro-gêmeo' and x.get('feito_por') == pid and not _r(E, f'gêmeo/{k}')), None)
         if par: ef += [_poe(f'gêmeo/{iid}', par), _poe(f'gêmeo/{par}', iid)]; L_.append(f"{it['nome']} e {E['itens']['itens'][par]['nome']} se encostam na bancada: são um par.")
-    if it and str(it.get('liga') or '').startswith('casa-'): L_.append(f"O CASAMENTO: {W.CASAMENTO[it['liga'][5:]]['regra']}")
+    if it and o.get('liga_segue'): pass
+    elif it and str(it.get('liga') or '').startswith('casa-'): L_.append(f"O CASAMENTO: {W.CASAMENTO[it['liga'][5:]]['regra']}")
     elif it and o.get('peca', {}).get('alma') and not it.get('materia_de'): L_.append('Eram duas matérias, e nenhuma fala: juntou-se às cegas o que não se sabia trabalhar.')
     elif it and o.get('peca', {}).get('alma'): L_.append('A alma não coube: a peça nasceu sem efeito nenhum, e fala só o corpo.')
     if ef: estado.aplica(E, 'servico', ef, onde=E['gente'][pid]['lugar'], quem=[pid], texto='(segredo do Mestre) o que a obra deixou preso')

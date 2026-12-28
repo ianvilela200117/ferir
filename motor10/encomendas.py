@@ -196,6 +196,7 @@ def serve(E, pid, alvo, so_pede=False):      # (variedade) so_pede: só o que a 
     """a peça (ou o bem) serve à encomenda aberta? (None, ou o porquê que não)"""
     x = aberta(E, pid)
     if not x: return 'não há encomenda com história aberta'
+    if isinstance(alvo, str) and ((E.get('mundo') or {}).get('oculto') or {}).get(f'peca/{alvo}', {}).get('com'): return 'essa peça está na mão de outro: busque-a antes'      # (variedade)
     q = x['pede']; p = E['gente'][pid]
     if alvo is None: return f"{p['nome']} não tem o que {_nome(E, x['de'])} pede: {diz_peca(q)}, obra da própria mão, guardada (o que está em uso guarda-se antes: `ato.py tirar ITEM`)"
     if q.get('bem'):
@@ -210,6 +211,7 @@ def serve(E, pid, alvo, so_pede=False):      # (variedade) so_pede: só o que a 
     if it.get('uso'): return f"{it['nome']} está em uso: guarde-a antes"
     if it.get('feito_por') != pid: return f"a encomenda pede obra da mão de {p['nome']}"
     if __import__('unica_gente').ja_vendida(it): return 'a peça já passou por uma prateleira: a encomenda pede peça nova'
+    if it.get('vale_peso'): return 'a peça voltou ao fogo e mudou de forma: a encomenda pede peça forjada assim desde o começo'      # (variedade) a volta ao fogo não vende tamanho
     if it['tipo'] != q['tipo'] or it['cat'] < q['cat'] or (q.get('familia') and it.get('familia') != q['familia']) or (q.get('material') and it.get('material') != q['material']) or (q.get('cobre') and not set(q['cobre']) <= set(it.get('cobre') or [])): return f"{_nome(E, x['de'])} pede {diz_peca(q)}"
     nao = None if so_pede else __import__('ganchos').primeiro('venda.recusa', E, pid, alvo, x['alvo'] if x['mod'] == 'filho' and _vivo(E, x.get('alvo')) else x['de'])      # (variedade)
     return nao.rstrip('.') if nao else None      # (variedade)

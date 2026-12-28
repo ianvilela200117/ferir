@@ -19,12 +19,12 @@ def entra():
         return False
     except AttributeError: return False                    # uma tabela de mentira, de prova
     if LINHO not in MAT:
-        _p(LINHO, 'linho-de-jura', 'erva', 2, 'sangue', 'linho pardo', 'escurece no dia em que alguém promete perto dele', 'pede uma gota: o primeiro golpe que você acerta em cada luta lhe custa 2% do PV máximo', ('luta.golpeou',),
+        _p(LINHO, 'linho de jura', 'erva', 2, 'sangue', 'linho pardo', 'escurece no dia em que alguém promete perto dele', 'pede uma gota: o primeiro golpe que você acerta em cada luta lhe custa 2% do PV máximo', ('luta.golpeou',),
            'lavar em água corrente: cala o defeito e a essência até o dia seguinte', _t('mão', 'importa quem fia', ('fiado com quem vai usar', dict(pede=dict(com='dono'), da=dict(soma=4))), ('fiado por mão alheia: depressa', dict(custa=dict(blocos=-.2), da=dict(defeito=2)))),
            ('campo de Quitânia',), 'escrivã, cobrador, noiva com medo', ('escriba', 'sacerdote'), 1.2, 'Amarra acordo como quem amarra saco.', lei={'r_quitania': 'taxado'},
            tira=dict(teto=4, volta=30, preparo=('não prometer nada no dia', 'luva', 'foice sem ferrugem'), perigo='corta a mão: ferida leve'), na_mao='é o que a Jura de linho gasta, em Juramento')
     if BARBA not in MAT:
-        _p(BARBA, 'barba-do-fundo', 'erva', 1, 'mente', 'musgo pálido', 'vira-se para quem fala', 'lembra o que você não quer: a cada 28 dias em uso, a sua mágoa mais velha sobe 1', ('virada',),
+        _p(BARBA, 'barba do fundo', 'erva', 1, 'mente', 'musgo pálido', 'vira-se para quem fala', 'lembra o que você não quer: a cada 28 dias em uso, a sua mágoa mais velha sobe 1', ('virada',),
            'um bloco ao sol: cala o defeito e a essência até a noite', _t('escuro', 'a luz a mata', ('sem lume nenhum', dict(pede=dict(escuro=1), da=dict(soma=3))), ('ao clarão da forja', dict(da=dict(defeito=2)))),
            ('caverna de Grundar',), 'quem interroga preso; taverneiro de mina', ('curandeiro', 'bruxa'), 1.1, 'A horta escuta.', lei={'r_grundar': 'taxado'},
            tira=dict(teto=5, volta=20, preparo=('vir sem lume', 'vir calado', 'saco de couro'), perigo='você diz em voz alta o que calava, e quem está perto ouve'), na_mao='é o que faz a sopa de três dias, em Candeia')

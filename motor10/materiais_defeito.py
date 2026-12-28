@@ -960,10 +960,11 @@ def nasceu(E, pid, iid, o, n, da):
             if m == 'mana_seca' and (E['gente'][k].get('mana') or 0) >= 2: ef.append(['pessoa', k, 'mana', 'soma', -(E['gente'][k]['mana'] // 2)])
     elif m == 'porta_aberta': ef.append(A.pe(iid, 'porta', [lid, hoje + 30]))
     elif m == 'par':
-        o2 = A._irma(E, com)
+        q2 = E['gente'].get(com) or {}; o2 = A._irma(E, com) if q2.get('estado') == 'vivo' else None
         if o2: ef.append(A.pe(iid, 'par', o2)); L.append(f"A outra metade entrou em {E['itens']['itens'][o2]['nome']}, de {E['gente'][com]['nome']}: o que uma sente, a outra sente.")
+        else: L.append(f"A outra metade não entrou em peça nenhuma: {q2.get('nome', 'quem a levaria')} " + ('já não tem uma peça de uso que sirva' if q2.get('estado') == 'vivo' else 'morreu antes do fim') + f". Ela se perde, e {it['nome']} fica sem irmã.")
     elif m == 'irmão_solto': ef.append(A.pe(iid, 'solto_doi', True))
-    elif m == 'mordida' and com: ef.append(['ferida', com, 'abre', 'braços', False]); L.append(f"O ouro mordeu a mão de {E['gente'][com]['nome']}.")
+    elif m == 'mordida' and com and E['gente'][com]['estado'] == 'vivo': ef.append(['ferida', com, 'abre', 'braços', False]); L.append(f"O ouro mordeu a mão de {E['gente'][com]['nome']}.")
     elif m == 'letras' and p.get('jogador'): ef += A.pag(E, pid, f'mat/{n}@letras', f"{A._chama(E, pid, n)}: há letras na casca dela, de mão nenhuma, e ficaram na peça")
     elif m == 'mãos_rachadas': ef.append(A.mef(pid, 'rachadas', hoje + 3))
     elif m in ('assobia', 'parda', 'repete', 'gravada', 'fala_só'): ef.append(A.pe(iid, m, True))
@@ -1056,6 +1057,7 @@ def cuida(E, pid, iid, solta=False, com=None, da=None):
         return faz([['pessoa', pid, 'moedas', 'soma', -x], ['pessoa', q, 'moedas', 'soma', x], A.pe(iid, 'calma', [hoje + 7, 0])], f"Ele perde {x} de prata de propósito para {E['gente'][q]['nome']}. O azar está pago por 7 dias.")
     if n == 'ouro-dormido':
         x = E['itens']['itens'].get(da) or sys.exit('ele quer uma peça Incomum ou melhor: da=ITEM. Nada mudou.')
+        if nao := __import__('forja_alta').ocupada_nao(E, da): sys.exit(nao)
         if x.get('dono') != pid or x.get('uso') or x['cat'] < 1 or x['tipo'] not in ('arma', 'armadura', 'escudo', 'foco', 'amuleto', 'ferramenta') or da == iid.rstrip('~'): sys.exit('essa ele não come: uma peça sua, guardada, Incomum ou melhor. Nada mudou.')
         return faz([['item', da, 'some'], A.pe(iid, 'calma', [hoje + 30, 0])], f"{x['nome']} some no ouro, devagar, como neve. 30 dias de sossego.")
     if n == 'osso-de-alba':

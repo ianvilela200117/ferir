@@ -515,6 +515,10 @@ def _r_forja(E, pid, ids, pl):
         it = itens.item('arma', novo_cat, f"{(usa or {}).get('familia', 'espada').capitalize()} de {p['nome']}", dono=pid, historia=[f"Dia {E['relogio']['dia']}: forjada na capital com um núcleo, para {p['nome']}"], **kw)
         if foco: it = itens.item('foco', novo_cat, f"{(foco.get('forma') or 'foco').capitalize()} de {p['nome']}", dono=pid, forma=foco.get('forma'), historia=[f"Dia {E['relogio']['dia']}: forjado na capital com um núcleo, para {p['nome']}"])
         if nu.get('de') and G.viva(E): it.update(nucleo_de=nu['de'], nucleo_cat=min(nu['cat'], novo_cat))      # (variedade) de que núcleo a peça veio, como na oficina
+        if G.vale(E) and (ma or 0) >= 8:      # (variedade) a mão de mestre do mundo põe na peça a matéria de nome que o freguês leva
+            import tabelas_materiais as TM_
+            fa_k = next((k for k, q in sorted((p.get('carga') or {}).items()) if q and k.partition(':')[0] in TM_.MATERIAL and k.partition(':')[2] == str(novo_cat)), None)      # (variedade)
+            if fa_k: it['materia_de'] = fa_k.partition(':')[0]; ef.append(['pessoa', pid, 'carga.' + fa_k, 'soma', -1])      # (variedade)
         if lei is not None:                                  # a faixa: os efeitos por escolher (o mundo escolhe sozinho, abaixo), os cheios, o teto; a peça tosca
             it['teto_efeitos'] = lei['teto']
             if lei['livres']: it['efeitos_livres'] = lei['livres']

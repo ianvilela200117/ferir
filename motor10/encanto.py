@@ -3,10 +3,10 @@
 
   O OFÍCIO DO ENCANTO trabalha na MESA DE RUNAS do lugar (o campo `runas`, 0 a 4), com a maestria de encanto (sobe pela tabela da forja: 50, 150, 375, 1.000).
   FAZ O FOCO E O AMULETO como a forja faz a adaga: a matéria da peça (a varinha, 2 de madeira e 1 de osso; o cajado, 4 e 1; o símbolo, 3 de metal; o talismã, 2 de osso
-    e 1 de couro; o amuleto, 1 de osso; do Épico para cima, matéria Rara e um NÚCLEO), 3^k blocos pesados e o teste da forja (falhar por pouco: uma categoria abaixo; por 5
+    e 1 de couro; o amuleto, 1 de osso; do Épico para cima, matéria Rara e um NÚCLEO; no mundo da variedade, um núcleo OU matéria de nome da categoria, materia=NOME), 3^k blocos pesados e o teste da forja (falhar por pouco: uma categoria abaixo; por 5
     ou mais, a matéria some).
   GRAVA UM FEITIÇO numa arma, armadura ou escudo: quem grava sabe o feitiço (ou tem ao lado quem sabe); a ESSÊNCIA da categoria da peça (até o Raro, 4 de osso e 2 de erva;
-    do Épico para cima, um núcleo); um terço dos blocos da forja (Comum e Incomum 1, Raro 3, Épico 9); e o teste da forja contra 28 + 6 por categoria da peça.
+    do Épico para cima, um núcleo, nucleo=ID; no mundo da variedade, ou 1 de matéria de nome da categoria, nucleo=NOME); um terço dos blocos da forja (Comum e Incomum 1, Raro 3, Épico 9); e o teste da forja contra 28 + 6 por categoria da peça.
     Falhou por 1 a 4: grava um grau abaixo. Por 5 ou mais: a essência some (o núcleo também) e a peça perde 5 de durabilidade. POR 10 OU MAIS A PEÇA SAI MALDITA
     (é de onde vêm as peças malditas do mundo): quem a puser em uso pega a maldição, e ela só quebra devolvendo a peça à mesa de runas onde se gravou.
   Uma peça leva um encanto; do Único para cima, dois. Na luta, o dono solta o feitiço uma vez (a peça vale foco um degrau abaixo) e ela volta a carregar 1 bloco depois.
@@ -14,10 +14,11 @@
 Uso (o personagem do jogador, ou quem=ID):
   python3 encanto.py ver                                       a mesa de runas daqui, a sua mão, as obras abertas
   python3 encanto.py pede foco FORMA CATEGORIA | amuleto CATEGORIA       o que a peça pede e a chance, sem abrir nada
-  python3 encanto.py fazer foco FORMA CATEGORIA ["Nome"] [blocos=N] [nucleo=ID] [reforca=ITEM, o foco que cresce com o dono] · fazer amuleto CATEGORIA ["Nome"] ...
-  python3 encanto.py gravar ITEM FEITICO [para=DONO] [com=QUEM_SABE] [blocos=N] [nucleo=ID]    grava um feitiço numa peça (sua, ou de quem está aqui)
+      (no mundo da variedade, no `pede` e no `fazer`: materia=NOME [trato=a|b|meu] · nucleo=ID [assenta=no-fogo|frio|na-mao] [com=PESSOA] · reforca=ITEM [troca=materia|nucleo]. Da Épica à Lendária, uma das duas abre a obra)
+  python3 encanto.py fazer foco FORMA CATEGORIA ["Nome"] [blocos=N] [nucleo=ID] [materia=NOME] [reforca=ITEM, o foco que cresce com o dono] · fazer amuleto CATEGORIA ["Nome"] ...
+  python3 encanto.py gravar ITEM FEITICO [para=DONO] [com=QUEM_SABE] [blocos=N] [nucleo=ID, ou o NOME da matéria]    grava um feitiço numa peça (sua, ou de quem está aqui); com `conta` no fim, só mostra o que pede e a chance
   python3 encanto.py pedra FEITICO CATEGORIA [conta] [com=QUEM_SABE] [blocos=N] [fogo=brando|alto]      (a bancada inteira) a PEDRA DE FEITIÇO: grava o feitiço em pedras de gastar (duas do grau 1, uma do 2 e do 3); `conta` só mostra o que pede e a chance
-  python3 encanto.py runa ITEM EFEITO [conta]                (o turno 77) a RUNA DE OFÍCIO: um efeito de ferramenta a mais na ferramenta própria, fora do teto (uma por ferramenta); `conta` só mostra a chance
+  python3 encanto.py runa ITEM EFEITO [conta] [nucleo=ID, ou o NOME da matéria: da Épica para cima]                (o turno 77) a RUNA DE OFÍCIO: um efeito de ferramenta a mais na ferramenta própria, fora do teto (uma por ferramenta); `conta` só mostra a chance
   python3 encanto.py continua [OBRA] [blocos=N] · python3 encanto.py larga OBRA
   python3 encanto.py jornal N                                  N blocos a serviço da mesa de runas do lugar (o salário da sua mão, até a jornada)
   (só quem tem a única: `unica.py ver quem=ID`) gravar ... remendo | tinta | jura="a palavra" · arranca de=PEÇA para=PEÇA · verniz ITEM FEITICO · brota ITEM FEITICO · retoca ITEM · penhora OBRA (a que falhou)
@@ -74,6 +75,7 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     if it['tipo'] not in estado.COM_ENCANTO: sys.exit(f"{it['nome']} não leva encanto (só arma, armadura e escudo: o foco e o amuleto já são magia)")
     if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes")
     if len(it.get('encantos') or []) >= M.encantos_max(it['cat']): sys.exit(f"{it['nome']} já tem os encantos que cabem numa peça {T.CATS[it['cat']]} ({M.encantos_max(it['cat'])})")
+    if x_ := __import__('forja_alta').ocupada_nao(E, iid): sys.exit(x_)      # (variedade) uma peça, uma obra; e a que está com outro, nenhuma
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está numa obra aberta")
     import unica_gente; dq = unica_gente.decalcado(p, f)     # (a etapa 310, a parte 10) o Decalque: a mão segue o traço, e ninguém precisa saber o feitiço
     sabe = pid if dq else _quem_sabe(E, pid, f, com); s = E['gente'][sabe]; grau = dq['grau'] if dq else min(4, magia_mundo.mao(s, magia_mundo.trad_de(s, f)) // 2); cat = it['cat']
@@ -84,19 +86,39 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     if so_conta: import catalogo; return catalogo.conta_gravar(E, pid, it, f, grau, mat, pede, A, dq)      # (a equipe, catálogo) a chance antes do dado (`gravar ITEM FEITICO conta`)
     carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta essência para gravar: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in falta.items())} (pede {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())})")
-    nid = oficio._nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) else None
+    nid, alta_ = __import__('forja_alta').essencia_alta(E, pid, cat, nucleo) if O.pede_nucleo(cat) else (None, {})      # (variedade) um núcleo, ou 1 de matéria de nome da categoria
+    if alta_: mat = {k: mat.get(k, 0) + alta_.get(k, 0) for k in {**mat, **alta_}}      # (variedade) a matéria de nome entra na matéria da obra
     nome = f"a gravação de {_nf(f)} em {it['nome']}"
     reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome, **(dict(un=A['un']) if A else {}), **({'decalque': dq['soma']} if dq else {}))
     if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade) antes de a essência sair da carga
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + (A['ef'] if A else []) + [['obra', 'abre', reg]] + unica_gente.leva()
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
-    R = oficio.continua(E, pid, oid, blocos)
+    R = oficio.continua(E, pid, oid, __import__('forja_alta').abre_parada(E, E['itens']['obras'][oid], blocos))      # (variedade)
     R['texto'] = f"Obra {oid} aberta: {nome} (grau {grau}, de quem sabe o feitiço)." + (f" Entrou a essência: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())}." if mat else f" Entrou o núcleo {nid}." if nid else '') + (A['diz'].replace('; ', ' Com ', 1) + '.' if A else '') + '\n' + R['texto']
     return R
 
 
-def runa(E, pid, iid, chave, blocos=None, so_conta=False):
+def conta_runa(E, pid, cat, lid):
+    """a conta da runa de ofício, com as quatro saídas: (a conta, passa, falha sem estrago, perde durabilidade, maldita). A MESMA no `conta` e ao abrir"""
+    import catalogo
+    k = oficio.conta(E, pid, cat, 'encanto', lid); n4 = k.get('d4', 0); catalogo.folga_na_conta(E['gente'][pid], k, 'traco_fiel')      # (a equipe, catálogo)
+    passa = oficio.chance_de(k['contra'] - k['soma'] - k.get('folga', 0), n4); estraga = 1 - oficio.chance_de(k['contra'] - k['soma'] - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - k['soma'] - (W.MALDITA_FALHA - 1), n4)
+    return k, passa, 1 - passa - estraga, estraga - maldita, maldita
+
+
+def risco(E, pid, o):      # (variedade)
+    """(variedade) a chance da gravação ou da runa aberta, hoje: a mesma conta do `conta`"""
+    import catalogo
+    d = catalogo.estrago(E['gente'][pid], W.ESTRAGO)
+    if o.get('runa'):
+        _, passa, sem, dur, mal = conta_runa(E, pid, o['cat'], o['lugar'])
+        return f"passa {oficio._pct(passa)} · falha sem estrago {oficio._pct(sem)} · falha e a peça perde {d} de durabilidade {oficio._pct(dur)} · falha e a peça sai MALDITA {oficio._pct(mal)}"
+    k, mal = catalogo.conta_da_gravacao(E, pid, o['cat'], o.get('un'), o.get('decalque'), o['lugar'])
+    return f"pega {oficio._pct(k['acerta'])} · sai um grau abaixo {oficio._pct(k['pouco'])} · se perde {oficio._pct(k['perde'])}" + (f", e a peça perde {d} de durabilidade" if d else '') + f"; dentro disso, falhar por {W.MALDITA_FALHA} ou mais ({oficio._pct(mal)}) a deixa MALDITA"
+
+
+def runa(E, pid, iid, chave, blocos=None, so_conta=False, nucleo=None):
     """(o turno 77, o pedido do jogador) A RUNA DE OFÍCIO: a mesa de runas grava na FERRAMENTA própria um efeito de ferramenta a mais, da força que a categoria dela abre,
     fora do teto de efeitos (uma por ferramenta). Não pede feitiço: é a mão de encanto de quem grava. A essência e os blocos da gravação; o teste da gravação.
     Falhou: a essência some; por 5 ou mais, a peça perde 5 de durabilidade; por 10 ou mais, sai MALDITA."""
@@ -111,23 +133,25 @@ def runa(E, pid, iid, chave, blocos=None, so_conta=False):
     if any(e.get('chave') == chave for e in it.get('efeitos') or []): sys.exit(f"{it['nome']} já tem {chave}: a runa grava um efeito que ela não tem")
     x = estado._efeito_erro(it, {'chave': chave, 'runa': True}, novo=True)
     if x: sys.exit(f"a runa não pega em {it['nome']}: {x}")
+    if x_ := __import__('forja_alta').ocupada_nao(E, iid): sys.exit(x_)      # (variedade) uma peça, uma obra; e a que está com outro, nenhuma
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está numa obra aberta")
-    cat = it['cat']; mat = essencia(cat); k = oficio.conta(E, pid, cat, 'encanto', lid); soma = k['soma']; n4 = k.get('d4', 0)
-    import catalogo; catalogo.folga_na_conta(p, k, 'traco_fiel')      # (a equipe, catálogo) 
-    passa = oficio.chance_de(k['contra'] - soma - k.get('folga', 0), n4); estraga = 1 - oficio.chance_de(k['contra'] - soma - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - soma - (W.MALDITA_FALHA - 1), n4)
-    conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {estado.tantos(W.blocos_gravar(cat), 'bloco')} na mesa de runas; a essência: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items())}; "
+    cat = it['cat']; mat = essencia(cat); import catalogo; k, passa, sem_, dur_, maldita = conta_runa(E, pid, cat, lid); soma = k['soma']
+    ess_ = ', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items()) or (__import__('forja_alta').essencia_diz(E, cat) if G.vale(E) else '')      # (variedade) da Épica para cima, as duas portas
+    conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {estado.tantos(W.blocos_gravar(cat), 'bloco')} na mesa de runas; a essência: {ess_}; "
                  f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')}) contra {k['contra']} · passa {oficio._pct(passa)} · "
-                 f"falha sem estrago {oficio._pct(1 - passa - estraga)} · perde {catalogo.estrago(p, W.ESTRAGO)} de durabilidade {oficio._pct(estraga - maldita)} · MALDITA {oficio._pct(maldita)}")
+                 f"falha sem estrago {oficio._pct(sem_)} · perde {catalogo.estrago(p, W.ESTRAGO)} de durabilidade {oficio._pct(dur_)} · MALDITA {oficio._pct(maldita)}")
     if so_conta: return dict(texto=conta_txt)
     carga = p.get('carga', {}); falta = {kk: n - carga.get(kk, 0) for kk, n in mat.items() if carga.get(kk, 0) < n}
     if falta: sys.exit(f"falta essência para a runa: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in falta.items())}")
+    nid, alta_ = __import__('forja_alta').essencia_alta(E, pid, cat, nucleo) if G.vale(E) and O.pede_nucleo(cat) else (None, {}); mat = {**mat, **alta_}      # (variedade) um núcleo, ou 1 de matéria de nome da categoria: nenhuma runa sai de graça
+    if nucleo and G.vale(E) and not O.pede_nucleo(cat): sys.exit(f'a runa em peça {FEM[cat]} não leva núcleo nem matéria de nome (só da {FEM[M.MATERIA_ATE + 1]} para cima). Nada mudou.')      # (variedade)
     nome = f"a runa de ofício ({chave}) em {it['nome']}"
-    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=pid, runa=chave, cat=cat, blocos=0, pede=W.blocos_gravar(cat), materia=mat, nucleo=None, nome=nome)
+    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=pid, runa=chave, cat=cat, blocos=0, pede=W.blocos_gravar(cat), materia=mat, nucleo=nid, nome=nome)      # (variedade) nid
     if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade)
     estado.aplica(E, 'encantar', [['pessoa', pid, 'carga.' + kk, 'soma', -n] for kk, n in mat.items()] + [['obra', 'abre', reg]], onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
-    R = oficio.continua(E, pid, oid, blocos)
-    R['texto'] = f"Obra {oid} aberta: {nome}.\n" + R['texto']
+    R = oficio.continua(E, pid, oid, __import__('forja_alta').abre_parada(E, E['itens']['obras'][oid], blocos))      # (variedade)
+    R['texto'] = f"Obra {oid} aberta: {nome}." + (f" Entrou {', '.join([f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items()] + ([L[nid]['nome']] if nid else []))}." if G.vale(E) else '') + '\n' + R['texto']      # (variedade)
     return R
 
 
@@ -135,6 +159,8 @@ def _remata_runa(E, o):
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; lid = o['lugar']; L = E['itens']['itens']; iid = o['item']; dia = E['relogio']['dia']; ch = o['runa']
     it = L.get(iid)
     if not it or it.get('dono') != pid: sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a runa não fecha (largue-a com `larga`)")
+    nid = o.get('nucleo')      # (variedade)
+    if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a runa não fecha (largue-a com `larga`)')      # (variedade)
     k = oficio.conta(E, pid, cat, 'encanto', lid)
     r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; fr_n = ''
@@ -147,7 +173,7 @@ def _remata_runa(E, o):
         if nivel.primeira_obra(p, cat): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [cat]))])
         fim = 'acertou'; txt = f"{p['nome']} grava a runa de ofício ({ch}) em {it['nome']} ({teste.total_visto(r)} contra {r['contra']}): o efeito fica, fora do teto" + (catalogo.traco_diz(margem) if tf else '')
     else:
-        fim = 'perdeu'; txt = f"a runa de ofício ({ch}) falha ({teste.total_visto(r)} contra {r['contra']}): some a essência"
+        fim = 'perdeu'; txt = f"a runa de ofício ({ch}) falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" ({', '.join([f'{n} de {estado.nome_bem(b)}' for b, n in (o.get('materia') or {}).items()] + ([L[nid]['nome']] if nid else []))})" if G.vale(E) and (o.get('materia') or nid) else '')      # (variedade)
         if margem <= -W.ESTRAGO:
             import dons, tabelas_dons as TD
             estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))
@@ -155,8 +181,11 @@ def _remata_runa(E, o):
             if estrago: ef.append(['item', iid, 'dur', 'soma', -min(estrago, it['dur'][0])]); txt += f", e {it['nome']} perde {estrago} de durabilidade"
         if margem <= -W.MALDITA_FALHA:
             rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
-            ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))]); fim = 'maldita'
-            txt += f". FALHOU POR {-margem}: a peça sai MALDITA (quem a puser em uso pega a maldição; quebra devolvendo-a {estado.em(E, lid)})"
+            ja_ = oficio.G.vale(E) and it.get('maldita')      # (variedade) a maldição que a peça já tinha segue: outra não toma o lugar dela
+            if not ja_: ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))])
+            fim = 'maldita'
+            txt += f". FALHOU POR {-margem}: a peça já era maldita, e segue com a maldição que tinha" if ja_ else f". FALHOU POR {-margem}: a peça sai MALDITA (quem a puser em uso pega a maldição; quebra devolvendo-a {estado.em(E, lid)})"
+    if nid: ef.append(['item', nid, 'some'])      # (variedade)
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=txt)
@@ -201,11 +230,13 @@ def remata(E, o, fecha=False):
         estrago = catalogo.estrago(p, estrago)      # (a equipe, catálogo) o Traço Fiel: a que se perde estraga menos a peça
         if estrago: ef.append(['item', iid, 'dur', 'soma', -estrago])
         fim = 'perdeu'
-        txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" e o núcleo" if nid else '') + (f", e {it['nome']} perde {estrago} de durabilidade" if estrago else '')
+        txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" ({', '.join(f'{n} de {estado.nome_bem(b)}' for b, n in o['materia'].items())})" if G.vale(E) and o.get('materia') else '') + (f" e o núcleo" if nid else '') + (f", e {it['nome']} perde {estrago} de durabilidade" if estrago else '')
         if margem <= -W.MALDITA_FALHA and not po:
             rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
-            ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))]); fim = 'maldita'
-            txt += f". FALHOU POR {-margem}: a peça sai MALDITA (quem a puser em uso pega a maldição; quebra devolvendo-a {estado.em(E, lid)})"
+            ja_ = oficio.G.vale(E) and it.get('maldita')      # (variedade) a maldição que a peça já tinha segue: outra não toma o lugar dela
+            if not ja_: ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))])
+            fim = 'maldita'
+            txt += f". FALHOU POR {-margem}: a peça já era maldita, e segue com a maldição que tinha" if ja_ else f". FALHOU POR {-margem}: a peça sai MALDITA (quem a puser em uso pega a maldição; quebra devolvendo-a {estado.em(E, lid)})"
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
@@ -244,12 +275,14 @@ def mesa(E):
     return ['## O encanto'] + L if L else []
 
 
+@oficio.recusa_diz      # (variedade)
 @G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     import unica_oficio; ordens = unica_oficio.ORDENS['encanto']      # (a etapa 310, a parte 10) as ordens das únicas da mesa de runas
     cmds = ('ver', 'pede', 'fazer', 'gravar', 'pedra', 'runa', 'continua', 'larga', 'jornal', 'runas', 'quebra') + tuple(ordens)
+    if pos and pos[0] not in cmds + ('ajuda', '-h', '--help') and G.vale(estado.carrega()): sys.exit(f'comando desconhecido: "{pos[0]}" (os que há: {", ".join(cmds)}). Nada mudou.')      # (variedade)
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 encanto.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit(estado.falta_pessoa(None))
@@ -270,8 +303,11 @@ def main(a=None):
     if pos[0] != 'pedra': pos = __import__('sombra').palavras('encanto', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de mesa de runas aqui.'); return
     if pos[0] in ('pede', 'fazer', 'gravar', 'runa'): __import__('bancada').fogo_fora(op)      # (a bancada inteira) o fogo brando é da botica e das pedras
-    if pos[0] == 'pede': print(oficio.pede(E, pid, peca(1))); return
-    if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca(1), blocos=num('blocos'), nucleo=op.get('nucleo'), reforca=op.get('reforca'))['texto']      # (a bancada inteira) reforca=ITEM: o foco que cresce com o dono volta à mesa de runas
+    da_porta = ('materia', 'trato', 'nucleo', 'assenta', 'com', 'ligado', 'tom', 'promessa', 'gasta', 'liga', 'jeito', 'troca')      # (variedade) o que a obra de peça aceita em qualquer ofício (tabelas_palavras.OBRA_PORTA)
+    if pos[0] in ('pede', 'fazer') and not G.vale(E) and (x_ := next((k for k in da_porta if k in op and not (k == 'nucleo' and pos[0] == 'fazer')), None)): sys.exit(f'não entendi "{x_}={op[x_]}": `encanto.py {pos[0]} foco FORMA CATEGORIA (ou amuleto CATEGORIA)`. Nada mudou.')      # (variedade)
+    peca_ = lambda: __import__('forja_alta').na_peca(E, pid, peca(1), op)      # (variedade) materia=, trato=, nucleo=, assenta=, troca=: como no oficio.py
+    if pos[0] == 'pede': print(oficio.pede(E, pid, peca_(), reforca=op.get('reforca'))); return
+    if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca_(), blocos=num('blocos'), nucleo=op.get('nucleo'), reforca=op.get('reforca'))['texto']      # (a bancada inteira) reforca=ITEM: o foco que cresce com o dono volta à mesa de runas
     elif pos[0] == 'pedra':                                # (a bancada inteira) a pedra de feitiço
         import bancada
         conta = bool(op.get('conta')) or 'conta' in pos; pos = bancada.junta_nome([x for x in pos if x != 'conta'], {f: f'pedra de {f}' for f in T.FEITICOS}); pos = __import__('sombra').palavras('encanto', pos, op)
@@ -287,7 +323,7 @@ def main(a=None):
     elif pos[0] == 'runa':
         if len(pos) < 3: falta('diga a ferramenta e o efeito', 'runa i1010 prumo [conta]')
         if len(pos) > 3 and pos[3] == 'conta': print(runa(E, pid, pos[1], pos[2], so_conta=True)['texto']); return
-        out = runa(E, pid, pos[1], pos[2], blocos=num('blocos'))['texto']
+        out = runa(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']      # (variedade) nucleo
     elif pos[0] == 'continua': out = oficio.continua(E, pid, pos[1] if len(pos) > 1 else None, blocos=num('blocos'))['texto']
     elif pos[0] == 'larga': out = oficio.larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual obra largar', 'larga o0001'))['texto']
     elif pos[0] == 'jornal':

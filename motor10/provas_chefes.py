@@ -150,7 +150,9 @@ def materia():
         R = _quieto(oficio.forjar, E, eu, dict(oficio.molde('arma', 2, familia='espada'), materia_de=mat, trato='a'), blocos=1)
         for _ in range(40):
             q = E['gente'][eu]; q['corpo'].update(fome=0, sono=0, cansaco=0); oid = R.get('obra') if isinstance(R, dict) else None
-            if oid in E['itens']['obras']: R = _quieto(oficio.continua, E, eu, oid)
+            if oid in E['itens']['obras']:
+                if E['itens']['obras'][oid].get('apuro'): import forja_alta; _quieto(forja_alta.c_escolhe, E, eu, [oid, 'pressa' if 'pressa' in forja_alta.saidas(E['itens']['obras'][oid]['apuro']['k']) else 'b'])      # (variedade) a obra que pergunta: a pressa (ou b, onde a pressa não se oferece), e segue
+                R = _quieto(oficio.continua, E, eu, oid)
         it = next((i for i in E['itens']['itens'].values() if i.get('materia_de') == mat), {})
         confere(tem == 1 and it.get('conjunto') == 'coroa-rasa' and ES.da_peca(it)[:1] == [('elo', ES.nivel(min(it.get('cat', 0), 3)), 'matéria')], f"guardada na carga como toda matéria, vira {it.get('nome', R)}: fala {ES.da_peca(it)} e conta no conjunto")
         # na luta, a peça da parte não é a comum: contra o que ela quebra

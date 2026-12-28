@@ -401,6 +401,8 @@ def luta_nova(E, arq_cenario, arq_luta):
     try: C = json.load(open(arq_cenario, encoding='utf-8'))
     except ValueError as x: sys.exit(f'o cenário "{arq_cenario}" não é JSON: {x}')
     if not isinstance(C, dict) or not isinstance(C.get('A'), list) or not isinstance(C.get('B'), list) or not C['A'] or not C['B']: sys.exit('o cenário pede os dois lados: "A": [...] e "B": [...], cada um com alguém')
+    if (fo := estado.da_etapa('forja_outros')) and (nao := fo.tregua_nega(E, C)): sys.exit(nao)      # (variedade) a panela de trégua (cobre também o duelo, que abre por aqui)
+    C, tregua_ = fo.tregua_fora(E, C) if fo else (C, '')     # (variedade) quem comeu da panela com alguém do outro lado fica de fora; a luta abre com os demais
     for x in C['A'] + C['B']:                               # (a conferência) "eu", no cenário como nas ordens, é o personagem, mesmo quando o primeiro do save já morreu
         if isinstance(x, dict) and x.get('id') == 'eu': x['id'] = estado.eu(E) or 'eu'
     def peca(x, tipo):
@@ -440,7 +442,7 @@ def luta_nova(E, arq_cenario, arq_luta):
     if S.get('var'): G.avisa('luta.cenario', E, S, C)      # (variedade)
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
-    return (leva + '\n' if leva else '') + luta.situacao(S)
+    return (tregua_ + '\n' if tregua_ else '') + (leva + '\n' if leva else '') + luta.situacao(S)      # (variedade) tregua_
 
 
 def _ermo_da_luta(E, C):

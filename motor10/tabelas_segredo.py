@@ -42,7 +42,23 @@ EFEITOS = dict(
     conta=dict(nasce=1, presenca=2),
     raio_onde='vale_do_corvo')
 FERAS = {}
-OFICIOS = {}
+OFICIOS = {}      # área 4 (ofícios): o código da seção 1 do 04_SO_O_MESTRE.md
+MITICAS_ENTRADA = {'i0655': dict(fogo='dragao', lugar='trancada', saber=None, preco=None, palavra='contra', alvo='dragão', presenca=['porta'], modo='uma', muda=False, dado=False, quem=None, d=None)}   # vai em peca/IID.mitica (o item já nasceu); se o IID não existir mais, nada
+GASTOS_ENTRADA  = {'fogo': {'dragao': 'i0655'}, 'lugar': {}}      # a trancada NÃO entra como gasta: seção 4
+DESPERTA_OF = {      # sempre por nucleos.desperta_ef(E, feito, n), com a chave `feito/ID` (a obra, a peça ou o chefe), separador sempre `/`: o mesmo feito não soma duas vezes, venha da área que vier
+ 'nega_ele_pede': 1, 'fria': 2, 'fugiu_foi_embora': -2, 'fugiu_reforjado': 1,             # a obra (seção 2)
+ 'mitica_muda': 6, 'mitica_acorda': 15, 'mitica_solta': 4, 'mitica_desfaz': -12,      # a saga. As duas primeiras usam a chave 'nasce/IID', que só soma a diferença (6, depois mais 9). Nascer (15; de chefe, 16) é só da 3, na mesma chave; presença usada (2) é só da 2, feito 'presenca/IID/DIA': aqui não se dispara nenhum dos dois
+ 'caca_chefe_que_pensa': 1, 'tambor_de_dragao': 2, 'urko_ajudado': -1}                    # os outros ofícios
+ATOS_TETO = {3: 2, 4: 4, 5: 7}                     # atos contados na entrada: um a menos que a virada
+RIVAL = dict(mao=6, fora_de='povoado do eu', exclui='quem tem laço 40+ com o eu')      # o de maior mão; empate, sorte_fixa('SAGA|rival|PID')
+VELHO = dict(papel='ferreiro', mao_min=4)          # o mais velho que casar, fora do povoado do eu; não havendo, o boato vem na estrada
+BOATOS_FOGO = {'raio': 'penhascos_das_aguas', 'frio': 'brejo_do_ferro'}     # um na entrada, o outro na vez seguinte da fila
+MANIA_FIXA = {'urko': 'some', 'herinada': 'troca', 'feroria': 'corrige', 'ferorada': 'mede', 'jorano': 'quem', 'lucinda': 'boca', 'joranina': 'jura', 'eloi': 'ponto', 'erorino': 'retalho', 'droggash': 'fundo'}     # vence o sorteio; se a alma (14) de alguém disser o contrário, vale a alma
+FALHA_DA_ARCA_LEMBRA = 2                           # na 2ª falha da arca de passagem vem a ficha do cais
+COMPRA_BORRA = dict(cada_dias=(20, 40), preco='metade da matéria do lacre, do caixa do peçonheiro', por=('jarro', 1), muda_umbral_dias=7)
+TARDIA = (200, 201)                                # o dia: 200 + sorte_fixa % 201; se o dono morrer antes, ela sobe no dia da morte
+OFICIOS.update(MITICAS_ENTRADA=MITICAS_ENTRADA, GASTOS_ENTRADA=GASTOS_ENTRADA, ATOS_TETO=ATOS_TETO, RIVAL=RIVAL, VELHO=VELHO, BOATOS_FOGO=BOATOS_FOGO, MANIA_FIXA=MANIA_FIXA, FALHA_DA_ARCA_LEMBRA=FALHA_DA_ARCA_LEMBRA, COMPRA_BORRA=COMPRA_BORRA, TARDIA=TARDIA, DESPERTA_OFICIOS=DESPERTA_OF)
+OFICIOS.update(SAGA_LUGARES=dict(rocha='penhascos_das_aguas', sinos='charneca_dos_sinos', brejo='brejo_do_ferro'))      # a saga (parte 2): onde ficam os lugares que o jogo não diz antes da hora
 ARMAS = {}
 ARMAS.update(erguer=dict(frase='onde você aprendeu a ter medo do teto?', idade=100, povo='anão', nomes=('Taskar',)),
              dente=dict(linha='no fundo do corte, marca de dente', despertar=40, passa=6, cada=90),

@@ -17,7 +17,7 @@ A luta: nucleos_luta.py. Os números e as frases: tabelas_nucleos.py. O segredo:
   python3 nucleos.py mestre · volta ESPÉCIE "o que houve" · quebrou ID      SÓ O MESTRE (o último: a promessa do núcleo dado se quebrou)
 
 O QUE O MUNDO GUARDA (mundo.oculto)
-  'nucleo/IID'   dict(humor, k (a chave, se é de chefe com nome), lid (onde o bicho morreu), dia (desde quando está nesta mão), dono, cala, ofertas, visto, noticia, tentou, fim)
+  'nucleo/IID'   dict(humor, k (a chave, se é de chefe com nome), lid (onde o bicho morreu), dia (desde quando está nesta mão), dono, cala, ofertas, visto, noticia, tentou, forno (o dia em que foi ao ferro de uma obra: a conta dos dias parou ali), fim)
   'peca/IID'     .vontade = dict(grau, dia, agrado, acordo, dono, ult (o último agrado), toma (quantas vezes), avisa, sabe, h (o humor), lug, mortos...) · .mudo · .jurada · .longe · .fechada · .presa
   'nucleos/mortos' {LID|ESP: n} · 'nucleos/comeu' {LID: dict(esp, k, cat)} · 'nucleos/volta' {ESP: dia} · 'nucleos/paz' {ESP: até o dia} · 'nucleos/odio' · 'nucleos/recado' [dia, texto] · 'nucleos/sonho' [dia, quais]
   'despertar' e 'despertar/...'   só `desperta_ef` escreve
@@ -94,8 +94,29 @@ def cat_de(E, iid):
     return c - 1 if it.get('tipo') == 'nucleo' and _reg(E, iid).get('cala') else c
 
 
+CAT_OBRA = 3      # abaixo da Épica o núcleo não entra em obra
+
 def com_vontade(E, it): return bool(it.get('tipo') in AVULSOS and it.get('nucleo_de') and min(it.get('nucleo_cat') or it['cat'], it['cat']) >= TN.CAT_MIN and especie_de(it['nucleo_de']) and not _peca(E, it['id']).get('mudo'))
 def pecas_de(E, pid): return [it for it in _I(E).values() if it.get('nucleo_de') and it.get('dono') == pid and com_vontade(E, it)]
+def na_obra(E, nid, fogo=False):
+    """a obra aberta em que este núcleo está, ou None. `fogo`: só a que já teve bloco (antes do primeiro ele ainda está na mochila, e os dias contam)"""
+    return next((k for k, o in (E['itens'].get('obras') or {}).items() if o.get('nucleo') == nid and (not fogo or o.get('blocos', 0) > 0)), None)
+
+
+def dias_mochila(E, nid):
+    """há quantos dias ele está na mochila: os que passou no ferro não contam"""
+    r = _reg(E, nid); return max(0, (r.get('forno') or _dia(E)) - r.get('dia', _dia(E)))
+
+
+def faltam_cala(E, nid): return max(0, TN.BRUTO['cala'] - dias_mochila(E, nid))
+
+
+def entra_diz(E, nid):
+    """(oficio.forjar) o núcleo que vai direto ao ferro: quanto lhe faltava para calar, e que a conta parou"""
+    if nid not in _I(E) or _I(E)[nid]['cat'] < TN.CAT_MIN: return ''
+    import estado; return f" (faltavam {estado.tantos(faltam_cala(E, nid), 'dia', 'dias')} para ele calar na mochila; no ferro os dias dele não contam)"
+
+
 def soltos(E): return [it for it in _I(E).values() if it.get('tipo') == 'nucleo' and it['cat'] >= TN.CAT_MIN]
 
 
@@ -250,7 +271,7 @@ def _batiza(E, ef):
     for it in sorted(soltos(E), key=lambda x: x['id']):
         i = it['id']; r = _o(E).get('nucleo/' + i)
         if r is not None:
-            if r.get('dono') != it.get('dono'): ef.append(_poe('nucleo/' + i, {**{k: v for k, v in r.items() if k not in ('noticia', 'tentou', 'ofertas')}, 'dono': it.get('dono'), 'dia': hoje}))
+            if r.get('dono') != it.get('dono'): ef.append(_poe('nucleo/' + i, {**{k: v for k, v in r.items() if k not in ('noticia', 'tentou', 'ofertas', 'forno')}, 'dono': it.get('dono'), 'dia': hoje}))
             continue
         serve = [] if it.get('humor') else [x for x in pia if x['esp'] == especie_de(it.get('de'))]
         u = next((x for x in serve if x['cat'] == it['cat'] and x.get('dono') == it.get('dono')), None) or next((x for x in serve if x['cat'] == it['cat']), None) or (serve[0] if serve else {})
@@ -268,13 +289,25 @@ def _obra_recusa(E, pid, o):
     nid = o.get('nucleo')
     if nid in _I(E):
         if o.get('rancor'): return 'duas fomes na mesma lâmina: com a Sede no aço, o núcleo a parte'
-        if _reg(E, nid).get('cala') and o.get('cat', 0) >= _I(E)[nid]['cat']: return f'{_I(E)[nid]["nome"]} calou na mochila: já não segura uma obra desta categoria (serve a estudo e a elixir)'
+        if _reg(E, nid).get('cala') and not (o.get('id') and o.get('blocos')):      # calou na mochila: para obra vale uma categoria a menos (no ferro volta a servir)
+            hoje = cat_de(E, nid); cat = o.get('cat', 0); elixir = o.get('tipo') == 'leva' and cat == 3 == _I(E)[nid]['cat']
+            menor = hoje < cat and (o.get('tipo') == 'forjar' and not (o.get('peca') or {}).get('materia_de'))
+            if not elixir and (hoje < max(CAT_OBRA, cat - 1) or menor): return f'{_I(E)[nid]["nome"]} calou na mochila e hoje vale uma categoria a menos: não basta para esta obra' + (' (ainda serve a estudo, à venda e ao elixir Épico)' if _I(E)[nid]['cat'] == 3 else ' (serve a uma obra um degrau abaixo' + (', por cima de matéria de nome' if o.get('tipo') == 'forjar' else '') + ', e a estudo)')
     for it in pecas_de(E, pid):
         e = especie_de(it['nucleo_de']); r = _peca(E, it['id'])
         if e == 'cavaleiro-da-cova' and grau(E, it['id']) in (2, 3) and not o.get('id') and not o.get('blocos') and _atrasada(E, pid): return f'{it["nome"]} não deixa abrir obra nova: há uma palavra sua atrasada'
         if r.get('presa') == _dia(E) and o.get('id'): return 'o fogo não pega: apagou sozinho esta noite, e não há de acender hoje'
     if any(_peca(E, it['id']).get('presa') == _dia(E) for it in _I(E).values() if it.get('nucleo_de') and especie_de(it['nucleo_de']) == 'dragão-das-grutas' and (E['gente'].get(it.get('dono')) or {}).get('lugar') == E['gente'][pid]['lugar']) and o.get('id'): return 'as forjas do lugar amanheceram apagadas: hoje nada anda na bancada'
     return None
+
+
+@G.em('obra.mostra', 50)
+def _obra_mostra(E, pid, o):
+    """o prazo do núcleo que ainda não foi ao ferro: quantos dias faltam para ele calar, e que no ferro não calam mais"""
+    nid = o.get('nucleo') or (o.get('peca') or {}).get('nucleo') if o.get('previa') or not o.get('blocos') else None
+    if nid not in _I(E) or _I(E)[nid].get('cat', 0) < TN.CAT_MIN or _reg(E, nid).get('cala'): return []
+    falta = faltam_cala(E, nid); import estado
+    return [f"{_I(E)[nid]['nome']} cala na mochila daqui a {estado.tantos(falta, 'dia', 'dias')}. Do primeiro bloco em diante os dias dele param, até a obra fechar ou ser largada."]
 
 
 def _atrasada(E, pid):
@@ -306,7 +339,7 @@ def _obra_fechou(E, pid, iid, o):
         mat = {b: int(n) for b, n in (o.get('materia') or {}).items() if int(n) > 0}; quer = mat if o['fim'] == 'perdeu' else oficio.recobro(mat); falta = {b: n - int((o.get('volta') or {}).get(b, 0)) for b, n in quer.items()}; falta = {b: n for b, n in falta.items() if n > 0}      # o que o recobro (ou a Têmpera Certa) já devolveu não volta outra vez
         if f and falta:
             _aplica(E, [['pessoa', pid, 'carga.' + b, 'soma', n] for b, n in falta.items()], f"a matéria da obra que falhou volta: {f['nome']}", quem=[pid]); o['volta'] = {b: (o.get('volta') or {}).get(b, 0) + falta.get(b, 0) for b in {**(o.get('volta') or {}), **falta}}; L.append(f"{f['nome']} não deixa perder: {'a matéria' if o['fim'] == 'perdeu' else 'metade da matéria'} da obra voltou" + (' (o núcleo, não)' if o.get('nucleo') else ''))
-    if not it or not it.get('nucleo_de') or not com_vontade(E, it): return L
+    if not it or not it.get('nucleo_de') or o.get('nucleo_segue') or not com_vontade(E, it): return L      # o reforço de peça que já tinha núcleo: a vontade é a de antes
     q = _vale('nasce').get(cat_de(E, iid), 0) + (1 if _chefe(it['nucleo_de']) else 0)
     v = vontade(E, iid); v.update(dono=it.get('dono') or pid, h=it.get('nucleo_humor') or 'desperto', dia=_dia(E)); ef = [_vef(iid, v)] + (desperta_ef(E, f'{_mundo_(E, pid)}nasce/{iid}', q) if not (it.get('mitica') or {}) else [])
     if (o.get('pediu') or {}).get('feito') if isinstance(o.get('pediu'), dict) else o.get('pediu'): v['primeiro'] = True
@@ -499,6 +532,7 @@ def _nao_anda(E, pid, estrada, destino):
 
 @G.em('venda.recusa')
 def _fechada(E, pid, iid, a_quem):
+    if (oid := na_obra(E, iid)): return f'ele está na obra {oid} (`oficio.py larga {oid}` o solta)'
     i = next((it for it in pecas_de(E, pid) if (_peca(E, it['id']).get('fechada') or 0) > _dia(E)), None)
     return f"a mochila não abre: {i['nome']} a fechou até o Dia {_peca(E, i['id'])['fechada']}" if i else None
 

@@ -179,6 +179,7 @@ def _paginas(E):
 
 def livre(E, pid, iid):
     """a peça pode sair da mão dele? Empenhada, ou no meio de um pedido aberto: não (sys.exit). Todo ato da área que entrega, funde ou dá uma peça passa por aqui; a venda e o presente, pelo mesmo ponto (venda.recusa)"""
+    if (x := __import__('forja_alta').ocupada_nao(E, iid)): sys.exit(x)      # a peça numa obra, ou na bancada de outro
     if (x := G.primeiro('venda.recusa', E, pid, iid, 'r_quitania')): sys.exit(f"{E['itens']['itens'][iid]['nome']} {x}. Nada mudou.")
 
 

@@ -2102,6 +2102,7 @@ def entrega(E, pid, peca=None, **x):
     m = next((y for y in L if y['tipo'] == it['tipo'] and it['cat'] >= y['cat'] and (not y.get('familia') or y['familia'] == it.get('familia')) and (not y.get('cobre') or set(y['cobre']) <= set(it.get('cobre') or [])) and y['lugar'] == lid), None) or sys.exit('nenhuma encomenda daqui pede esta peça (o tipo, a família, o que a armadura cobre, a categoria, o lugar). Nada mudou.')
     if it.get('dono') != pid or it.get('uso') or it.get('feito_por') != pid: sys.exit('entrega-se o que é dele, guardado, e que ele fez. Nada mudou.')
     if ja_vendida(it): sys.exit(f"{it['nome']} já passou por uma prateleira (a história dela o diz): a encomenda pede peça nova, saída da bigorna dele. Nada mudou.")
+    if it.get('vale_peso'): sys.exit(f"{it['nome']} voltou ao fogo e mudou de forma: a encomenda pede peça forjada assim desde o começo. Nada mudou.")      # (variedade)
     nao_passa(E, pid, peca, m['de'] if (E['gente'].get(m['de']) or {}).get('estado') == 'vivo' else lid)      # (variedade) só o ponto: o resto do vendavel não valia para a encomenda
     sen = m['de'] if (E['gente'].get(m['de']) or {}).get('estado') == 'vivo' else None; bolsa = _p(E, sen)['moedas'] if sen else E['lugares'][lid]['estoque'].get('prata', 0); v = min(m['prata'], int(bolsa))
     ef = [['item', peca, 'dono', 'poe', sen]] + ([] if sen else [['item', peca, 'onde', 'poe', lid]]) + [['pessoa', sen, 'moedas', 'soma', -v] if sen else ['estoque', lid, 'prata', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], _poe(pid, 'obra', dict(L=[y for y in L if y is not m]) if len(L) > 1 else None), ['pessoa', pid, 'fama', 'soma', 1]] + (_lembra(E, sen, pid, 'entregou a encomenda no prazo', 2) if sen else [])
@@ -2462,9 +2463,14 @@ def _v_nomes(E, pid, p):
     """a peça com nome não esquece a forma que tinha"""
     m = _u(p, 'nomes')
     if not m or _dia(E) % m['cada']: return
-    I = E['itens']['itens']; ef = [['item', i, 'dur', 'soma', min(m['q'], I[i]['dur'][1] - I[i]['dur'][0])] for i in m['L'] if i in I and I[i].get('dono') == pid and 0 < I[i]['dur'][0] < I[i]['dur'][1]]
-    ef = [y for y in ef if not __import__('oficio').recusa_conserto(E, pid, I[y[1]], y[4])]      # (variedade) a peça que não se deixa consertar não recobra o fio
-    if ef: _ap(E, pid, ef, f"o fio volta às peças que respondem por {p['nome']}"); _consertou(E, pid, ef)      # (variedade) _consertou
+    I = E['itens']['itens']; ef = [['item', i, 'dur', 'soma', min(m['q'], __import__('oficio').falta_solta(E, I[i]))] for i in m['L'] if i in I and I[i].get('dono') == pid and 0 < I[i]['dur'][0] < I[i]['dur'][1]]      # (variedade) falta_solta
+    ef = [y for y in ef if y[4] > 0 and not __import__('oficio').recusa_conserto(E, pid, I[y[1]], y[4])]      # (variedade) a peça que não se deixa consertar não recobra o fio
+    if ef: _ap(E, pid, ef, f"o fio volta às peças que respondem por {p['nome']}" + next((x for y in ef if (x := _para_ai(E, pid, y[1], y[4], m['q']))), '')); _consertou(E, pid, ef)      # (variedade) _consertou
+
+
+def _para_ai(E, pid, i, v, q):      # (variedade)
+    """(variedade) o que se diz quando a peça de matéria de nome parou nos três quartos, e recobrou menos do que podia"""
+    it = E['itens']['itens'][i]; x = __import__('oficio').solta_diz(E, pid, it, True) if v < min(q, it['dur'][1] - it['dur'][0]) else ''; return f" ({it['nome']}: {x})" if x else ''      # (variedade)
 
 
 def _consertou(E, pid, ef):      # (variedade)
@@ -2811,9 +2817,9 @@ def _r_tiro(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'tiro', v=n['soma'])],
 def _r_forja(E, pid, p, n, a, x):
     """uma peça do grupo recobra durabilidade: a mais gasta"""
     g = _grupo_dele(E, pid, x); L = [(i, it) for i, it in E['itens']['itens'].items() if it.get('dono') in g and isinstance(it.get('dur'), list) and 0 < it['dur'][0] < it['dur'][1]]
-    if L and __import__('ganchos').ha('obra.recusa'): L = [(i, it) for i, it in L if not __import__('oficio').recusa_conserto(E, pid, it, min(n['durabilidade'], it['dur'][1] - it['dur'][0]))]      # (variedade)
+    if L and __import__('ganchos').ha('obra.recusa'): L = [(i, it) for i, it in L if not __import__('oficio').recusa_solta(E, pid, it, min(n['durabilidade'], it['dur'][1] - it['dur'][0]))]      # (variedade)
     if not L or _rem(E, p, 'forja'): return [], ''
-    i, it = min(L, key=lambda y: y[1]['dur'][0] / y[1]['dur'][1]); v = min(n['durabilidade'], it['dur'][1] - it['dur'][0]); return [['item', i, 'dur', 'soma', v], _rem_poe(E, pid, 'forja')], f"{it['nome']} recobra {v} de durabilidade"
+    i, it = min(L, key=lambda y: y[1]['dur'][0] / y[1]['dur'][1]); v = min(n['durabilidade'], __import__('oficio').falta_solta(E, it)); return [['item', i, 'dur', 'soma', v], _rem_poe(E, pid, 'forja')], f"{it['nome']} recobra {v} de durabilidade" + _para_ai(E, pid, i, v, n['durabilidade'])      # (variedade) falta_solta, _para_ai
 
 
 @unica.faz('remate:couro', onde='fora')

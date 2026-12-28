@@ -57,7 +57,7 @@ def reg(b): return MAT.get(str(b).partition(':')[0])
 def chave(n): return f"{n}:{MAT[n]['cat']}"
 def familia(n): return ES.familia(MAT[n]['essencia'])
 def tetos(n): return (3, 5, 9, 11, 15, 20)[MAT[n]['cat'] - 1]          # quantos pontos de duelo a peça dela pode dar, por categoria
-def _fem(nome): w = nome.split()[0]; return w in FEMININAS or w.endswith('a')
+def _fem(nome): w = nome.replace('-', ' ').split()[0]; return w in FEMININAS or w.endswith('a')
 def _artigo(nome): return 'a' if _fem(nome) else 'o'
 def cat_diz(nome, c):
     from itens import FEM
@@ -258,6 +258,7 @@ def _como_esta(E, it):
     out['d'] = 0 if out.get('outra') else dose(dict(it, **out)) if n else 0
     if n == 'ferro-ouriço' and out['d'] and r.get('conhece') and it.get('dono') and r['conhece'] != it['dono']: out['d'] = 2      # ele conhece outra mão
     if r.get('forro'): out['d'] = out['d'] / 2
+    if (a := r.get('mao2')) and a.get('k') == 'avesso' and a.get('op') and (it.get('dur') or [1])[0] > 0: out['d'] = 0; out['cat'] = {6: 4, 5: 4, 4: 2, 3: 2}.get(it.get('cat', 0), 0)      # (variedade) o Avesso: o defeito se cala, o poder desce um nível
     q = r.get('calma')
     if q and (q[0] is None or q[0] >= hoje):
         out['d'] = 0
@@ -620,6 +621,7 @@ def na_peca(E, pid, peca, op):
     if op.get('gasta'):
         ids = list(dict.fromkeys(x for x in op['gasta'].split(',') if x)); d['gasta'] = ids
         if not _tr(d)[1].get('pecas_raras'): sys.exit('gasta= é do jeito que come peça sua, e este não come. Nada mudou.')
+        if nao := next((f"{x} é a peça que o reforço pega: não se come a si mesma. Nada mudou." if x == op.get('reforca') else y for x in ids if x == op.get('reforca') or E['itens']['itens'].get(x, {}).get('dono') == pid and (y := _presa(E, x))), None): sys.exit(nao)
         if ruim := [x for x in ids if x not in _vao(E, pid, d)]: sys.exit(f'gasta=: {", ".join(ruim)} não serve para isto (`oficio.py pede` diz as que servem). Nada mudou.')
     if op.get('liga'):
         f = _da('na_peca') or sys.exit('o casamento de duas matérias ainda não existe neste mundo. Nada mudou.'); d = f(E, pid, d, op)
@@ -630,6 +632,7 @@ def _tr(peca):
     """(pede, custa, da) do lado do trato que a obra leva; vazios às cegas, sem trato, e na liga com nome"""
     r = MAT.get(peca.get('materia_de')) or {}; t = r.get('trato'); s = peca.get('trato')
     x = t[s][1] if t and s in ('a', 'b') else {}
+    if s == 'meu': x = peca.get('meu') or {}      # (variedade) o terceiro jeito, escrito por ele (forja_alta.c_jeito)
     return x.get('pede') or {}, x.get('custa') or {}, x.get('da') or {}
 
 
@@ -669,11 +672,11 @@ def _presente(E, pid, q): import estado; return q in E['gente'] and q != pid and
 
 def _nao_pode(E, pid, o):
     """o que falta para abrir, e que o tempo não resolve sozinho: o porquê, ou None"""
-    import estado, oficio
+    import estado, itens, oficio
     pc = o['peca']; n = pc['materia_de']; p = E['gente'][pid]; pede, cu, da = _tr(pc); hoje = E['relogio']['dia']; lid = o['lugar']; l = E['lugares'].get(lid) or {}
     sei = cat_sabida(E, pid, n) if p.get('jogador') and (o.get('previa') or not o.get('id') and o.get('quem')) else pc['cat']      # a pergunta não conta a categoria de graça; e a obra não abre com matéria que ele não riscou
     if sei is None and not o.get('previa'): return 'ele não sabe de que categoria é esta matéria, e na obra errada ela se perde: risque antes (`materiais.py risca`, 1 bloco leve)'
-    if sei is not None and sei != pc['cat']: return f"pelo que ele sabe, esta matéria é {cat_diz(MAT[n]['visto'], sei)}: não assenta numa obra desta categoria"
+    if sei is not None and sei != pc['cat']: return f"pelo que ele sabe, esta matéria é {itens.FEM[sei]}: não assenta numa obra desta categoria"
     x = nega(pc, n, cat=not o.get('previa'))
     if x and pc['cat'] != MAT[n]['cat'] and not o.get('previa'): return 'no fogo ela não assenta como a categoria que lhe disseram: quem contou errou, ou mentiu. A pedra de risco diz a certa'
     if x: return x
@@ -706,8 +709,8 @@ def _nao_pode(E, pid, o):
     if pede.get('preparado'):
         b = (_oc(E).get(f'banho/{pid}') or {}).get(n)
         if not b or hoje - b[0] > 3 or b[1] == lid: return 'o banho se faz noutra oficina, até 3 dias antes: `materiais.py prepara`'
-    if cu.get('pecas_raras') and len(_raras(E, pid)) < cu['pecas_raras']: return f"o jeito come {cu['pecas_raras']} peças Raras suas (guardadas, fora de uso): há {len(_raras(E, pid))}"
-    if o.get('id') is None and cu.get('pecas_raras') and len(_vao(E, pid, pc)) != cu['pecas_raras']: return f"o jeito come {cu['pecas_raras']} peças Raras suas, e elas não voltam. Diga quais: gasta=ID,ID,ID (servem: {_nomeia(E, _raras(E, pid))})"
+    if cu.get('pecas_raras') and len(_raras(E, pid, o.get('reforca'))) < cu['pecas_raras']: return f"o jeito come {cu['pecas_raras']} peças Raras suas (guardadas, fora de uso e de outra obra): há {len(_raras(E, pid, o.get('reforca')))}"
+    if o.get('id') is None and cu.get('pecas_raras') and len(_vao(E, pid, pc, o.get('reforca'))) != cu['pecas_raras']: return f"o jeito come {cu['pecas_raras']} peças Raras suas, e elas não voltam. Diga quais: gasta=ID,ID,ID (servem: {_nomeia(E, _raras(E, pid, o.get('reforca')))})"
     if cu.get('bigorna') and not (l.get('preparo') or {}).get('bigorna'): return 'o jeito racha a bigorna boa da oficina: aqui não há uma'
     if cu.get('pv') and p['pv'] <= cu['pv'] * estado.pv_max(p) + 1: return 'ele não tem sangue para isto hoje'
     if da.get('escolhe') == 'tom' and raso(pc.get('tom') or '') not in TONS: return 'escolha a nota da peça: tom=aviso, tom=medo ou tom=chamado'
@@ -717,17 +720,20 @@ def _nao_pode(E, pid, o):
 
 def _irma(E, q): return next((k for k, it in sorted(E['itens']['itens'].items(), key=lambda x: (-x[1]['cat'], x[0])) if q and it.get('dono') == q and it.get('uso') and it['tipo'] in ('arma', 'armadura', 'escudo') and it['dur'][0] > 0), None)
 def gente_perto(E, pid): lid = E['gente'][pid].get('lugar'); return [k for k, q in E['gente'].items() if k != pid and q.get('lugar') == lid and q['estado'] == 'vivo']
-def _vao(E, pid, pc):
+def _presa(E, i): return __import__('forja_alta').ocupada_nao(E, i)      # a peça numa obra (ajuste, gravação, reforço) ou na bancada de outro não se gasta: o porquê, ou None
+
+
+def _vao(E, pid, pc, fora=None):
     """as peças que o jeito desta obra come: as ditas (gasta=ID,ID), das que servem"""
-    v = _raras(E, pid) if _tr(pc)[1].get('pecas_raras') else []; return [i for i in pc.get('gasta') or [] if i in v]
+    v = _raras(E, pid, fora) if _tr(pc)[1].get('pecas_raras') else []; return [i for i in pc.get('gasta') or [] if i in v]
 
 
-def _encantada(E, pid): return next((it for _, it in sorted(E['itens']['itens'].items()) if it.get('dono') == pid and it.get('encantos')), None)      # a peça de cujo encanto o lírio se serve: é ele que escolhe, e a tela diz qual
+def _encantada(E, pid, fora=None): return next((it for k, it in sorted(E['itens']['itens'].items()) if it.get('dono') == pid and it.get('encantos') and k != fora and not _presa(E, k)), None)      # a peça de cujo encanto o lírio se serve: é ele que escolhe, e a tela diz qual
 def _encanto_diz(it): return f"o encanto {T.nome_feitico(it['encantos'][0]['feitico'])} de {it['nome']} ({it['id']}), para sempre"
 def _nomeia(E, ids): return ', '.join(f"{E['itens']['itens'][i]['nome']} ({i})" for i in ids)
 
 
-def _raras(E, pid): return sorted((k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and not it.get('uso') and it['cat'] == 2 and it['tipo'] in ('arma', 'armadura', 'escudo', 'foco', 'amuleto', 'ferramenta')), key=lambda k: E['itens']['itens'][k]['dur'][0])
+def _raras(E, pid, fora=None): return sorted((k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and k != fora and not it.get('uso') and it['cat'] == 2 and it['tipo'] in ('arma', 'armadura', 'escudo', 'foco', 'amuleto', 'ferramenta') and not _presa(E, k)), key=lambda k: E['itens']['itens'][k]['dur'][0])
 
 
 @G.em('obra.recusa')
@@ -809,13 +815,14 @@ def _abre(E, pid, o, ef):
     pede, cu, da = _tr(o['peca']); p = E['gente'][pid]; n = o['peca']['materia_de']; o['mat_ini'] = o['mat_ult'] = estado.agora(E)
     if cu.get('blocos'): o['pede'] = max(1, math.floor(o['pede'] * (1 + cu['blocos']) + .5))
     if pede.get('duas_oficinas'): o['pede'] = max(2, o['pede'])
-    foi = []; vao = _vao(E, pid, o['peca'])      # o que o jeito cobra ao abrir, dito na mesma tela em que se cobra
+    foi = []; vao = _vao(E, pid, o['peca'], o.get('reforca'))      # o que o jeito cobra ao abrir, dito na mesma tela em que se cobra
     if cu.get('pv'): x = _pv_do_jeito(p, cu['pv']); ef.append(['pessoa', pid, 'pv', 'soma', -x]); foi.append(f"{x} de PV (de {p['pv']}, ficam {p['pv'] - x})")
     if cu.get('pecas_raras'): ef += [['item', i, 'some'] for i in vao]; foi.append(_nomeia(E, vao))
     if cu.get('bigorna'): foi.append('a bigorna boa da oficina'); ef.append(['lugar', o['lugar'], 'preparo.bigorna', 'poe', 0])
     if cu.get('anos'): foi.append(estado.tantos(cu['anos'], 'ano de vida', 'anos de vida')); ef.append(['pessoa', pid, 'marca.anos_a_mais', 'poe', ((p.get('marca') or {}).get('anos_a_mais') or 0) + cu['anos']])
     if cu.get('encanto'):
-        x = _encantada(E, pid); foi.append(_encanto_diz(x) if x else f"a Mana, até o Dia {E['relogio']['dia'] + 30}"); ef += [['item', x['id'], 'encanto', 'apaga', 0]] if x else [mef(pid, 'sem_mana', E['relogio']['dia'] + 30), ['pessoa', pid, 'mana', 'poe', 0]]      # sem_mana: a estado.mana_max a lê
+        x = _encantada(E, pid, o.get('reforca')); foi.append(_encanto_diz(x) if x else f"a Mana, até o Dia {E['relogio']['dia'] + 30}"); ef += [['item', x['id'], 'encanto', 'apaga', 0]] if x else [mef(pid, 'sem_mana', E['relogio']['dia'] + 30), ['pessoa', pid, 'mana', 'poe', 0]]      # sem_mana: a estado.mana_max a lê
+    if x := foi[1 if cu.get('pv') else 0:]: o['comeu'] = '; '.join(x)      # o que não volta, para quem larga a obra ler
     if foi: o['cobrou'] = 'O jeito cobrou: ' + '; '.join(foi)
     if pede.get('preparado'): ef.append(['mundo', 'oculto', f'banho/{pid}.{n}', 'poe', None])
 
@@ -873,7 +880,7 @@ def lado_diz(E, pid, n, x):
 def _pede_diz(E, o, s):
     """o que um lado pede, custa e dá, em palavras curtas"""
     import estado
-    pid = o['quem']; p = E['gente'][pid]; pc = dict(o['peca'], trato=s); vao = _vao(E, pid, pc); serve = _raras(E, pid); enc = _encantada(E, pid)
+    pid = o['quem']; p = E['gente'][pid]; pc = dict(o['peca'], trato=s); rf = o.get('reforca'); vao = _vao(E, pid, pc, rf); serve = _raras(E, pid, rf); enc = _encantada(E, pid, rf)
     x = MAT[o['peca']['materia_de']]['trato'][s][1]; pd, cu, da = x.get('pede') or {}, x.get('custa') or {}, x.get('da') or {}; P = []; K = []; D = []
     nm = {'rio': 'água corrente', 'fora': 'a céu aberto', 'caverna': 'debaixo da terra', 'sem_runa': 'longe de runa e de quem lança', 'sem_forja': 'com a fornalha apagada', 'sem_ajudante': 'sozinho', 'calado': 'sem pedir nada a ninguém até acabar',
           'seguido': 'sem largar a obra por mais de 2 blocos', 'duas_oficinas': 'metade noutra oficina, a um dia ou mais', 'preparado': 'com o banho feito noutra oficina', 'dado': 'só se foi dada', 'ultimo': 'só no último bloco', 'escuro': 'no escuro'}
@@ -885,7 +892,8 @@ def _pede_diz(E, o, s):
     if b: K.append(f"{'+' if b > 0 else '−'}{abs(b):.0%} dos blocos")
     for k, v in cu.items():
         if k != 'blocos': K.append({'materia': f'mais {v} dela' if isinstance(v, int) else f'o {v} dela' if v == 'dobro' else f'só {v} dela', 'pv': f"{_pv_do_jeito(p, v)} de PV ao abrir ({v:.0%} do total; ele tem {p['pv']})" if k == 'pv' else '', 'pv_bloco': f"{max(1, round(v * estado.pv_max(p)))} de PV por bloco ({v:.0%} do total; ele tem {p['pv']})" if k == 'pv_bloco' else '', 'cansaco': f'+{v} de cansaço por bloco', 'receita': f'mais {v} de cada coisa da receita', 'pecas_raras': f"{v} peças Raras suas, para sempre: " + (f'vão {_nomeia(E, vao)}' if vao else f'diga quais com gasta=ID,ID,ID (servem: {_nomeia(E, serve) or "nenhuma das suas"})') if k == 'pecas_raras' else '', 'bigorna': 'a bigorna boa', 'anos': f'{v} ano de vida', 'encanto': _encanto_diz(enc) if enc else 'um encanto de peça sua; não há nenhum, e então são 30 dias sem Mana'}.get(k) or f"{v} de {k.replace('_bloco', '')}" + (' por bloco' if k.endswith('_bloco') else ''))
-    if da.get('soma'): D.append(f"{da['soma']:+d} no Processo".replace('-', '−'))
+    passa = o['peca'].get('tipo') in ('foco', 'amuleto')      # quem não tem Processo, tem o teste de passar: entra um quarto, até 3 (forja_alta.conta_passar)
+    if da.get('soma') and (x := max(-3, min(3, int(da['soma'] / 4))) if passa else da['soma']): D.append(f"{x:+d} no {'teste' if passa else 'Processo'}".replace('-', '−'))
     d = da.get('defeito')
     if d is not None and d != 1: D.append({0: 'sem o defeito', .5: 'metade do defeito', 2: 'o defeito em dobro'}[d])
     if da.get('dur'): D.append(f"{da['dur']:+.0%} de durabilidade".replace('-', '−'))
@@ -893,7 +901,7 @@ def _pede_diz(E, o, s):
     if da.get('dorme'): D.append('a essência dorme ' + (f"{da['dorme']} dias" if isinstance(da['dorme'], int) else da['dorme']))
     if da.get('fere'): D.append('uma ferida leve')
     if da.get('risco'): D.append(f"{da['risco'][0]:.0%} por bloco: {da['risco'][1]}")
-    if da.get('marca') == 'às_escuras': D.append('no Processo, de −6 a +12: só se sabe no fim')
+    if da.get('marca') == 'às_escuras': D.append('no teste, de −1 a +3: só se sabe no fim' if passa else 'no Processo, de −6 a +12: só se sabe no fim')
     return MAT[o['peca']['materia_de']]['trato'][s][0] + (f" · pede: {', '.join(P)}" if P else '') + (f" · custa: {', '.join(K)}" if K else '') + (f" · dá: {', '.join(D)}" if D else '')
 
 
@@ -948,11 +956,12 @@ def _nasce(E, pid, o, it):
 def _fechou(E, pid, iid, o):
     if not _tem(o): return []
     import materiais_defeito as X
+    velha = E['itens']['itens'].get(iid) if iid and o.get('materia_segue') else None      # o reforço de peça que já era de matéria de nome: nada nasce outra vez
     n = o['peca']['materia_de']; p = E['gente'][pid]
     if o['peca'].get('trato') == 'cego':
         _aplica(E, pid, 'estudar', pag(E, pid, f'mat/{n}@a', f"{_chama(E, pid, n)}, o jeito que o erro ensinou: {MAT[n]['trato']['a'][0]}"), f"{p['nome']} aprende com o erro")
-        return [f"A matéria entrou e não falou: a peça é só do metal, da madeira ou do couro que se vê. Mas agora ele sabe: {MAT[n]['trato']['a'][0]}."]
-    if not iid or iid not in E['itens']['itens']: return []
+        return [f"A matéria entrou e não falou: {'a peça segue sendo de ' + _chama(E, pid, velha['materia_de']) if velha else 'a peça é só do metal, da madeira ou do couro que se vê'}. Mas agora ele sabe: {MAT[n]['trato']['a'][0]}."]
+    if not iid or iid not in E['itens']['itens'] or velha: return []
     return X.nasceu(E, pid, iid, o, n, _tr(o['peca'])[2])
 
 
@@ -972,10 +981,10 @@ def leva(E, pid, oid):
     import estado, oficio
     p = _pede_marco(E, pid); o = (E['itens'].get('obras') or {}).get(oid) or sys.exit(f'não há a obra "{oid}". Nada mudou.')
     if o.get('quem') != pid or not _tem(o) or not _tr(o['peca'])[0].get('duas_oficinas'): sys.exit('só a obra que pede duas oficinas muda de bancada. Nada mudou.')
-    if o['blocos'] < o['pede'] // 2: sys.exit(f"a primeira metade se faz onde ela está ({estado.em(E, o['lugar'])}): {o['blocos']} de {o['pede'] // 2} blocos. Nada mudou.")
-    if p['lugar'] == o['lugar'] or estado.agora(E) - o.get('mat_ult', 0) < M.BLOCOS_DIA: sys.exit('a outra oficina tem de estar a um dia de caminho, ou mais. Nada mudou.')
-    if oficio.banca(E, p['lugar'], o['oficio']) is None: sys.exit('aqui não há oficina que a receba. Nada mudou.')
-    _aplica(E, pid, 'forjar', [['obra', oid, 'lugar', 'poe', p['lugar']], ['obra', oid, 'mat_la', 'poe', True], ['obra', oid, 'mat_ult', 'poe', estado.agora(E)]], f"{p['nome']} leva a obra para outra oficina")
+    if o['blocos'] < o['pede'] // 2: sys.exit(f"a primeira metade se faz onde ela está ({estado.em(E, o['lugar'])}): {o['blocos']} de {o['pede'] // 2} blocos. Volte lá e trabalhe o que falta (`oficio.py continua {oid}`). Ou largue a obra, de onde estiver: `oficio.py larga {oid}`. Nada mudou.")
+    if p['lugar'] == o['lugar'] or estado.agora(E) - o.get('mat_ult', 0) < M.BLOCOS_DIA: sys.exit(f"a outra oficina tem de estar a um dia de caminho, ou mais, {estado.de(E, o['lugar'])}. Ou largue a obra, de onde estiver: `oficio.py larga {oid}`. Nada mudou.")
+    if oficio.banca(E, p['lugar'], o['oficio']) is None: sys.exit(f'aqui não há oficina que a receba: leve-a a um lugar que tenha. Ou largue a obra, de onde estiver: `oficio.py larga {oid}`. Nada mudou.')
+    _aplica(E, pid, 'forjar', [['obra', oid, 'lugar', 'poe', p['lugar']], ['obra', oid, 'mat_la', 'poe', True], ['obra', oid, 'mat_ult', 'poe', estado.agora(E)]] + ([['obra', oid, 'ult', 'poe', E['relogio']['dia']]] if o.get('ult') is not None else []), f"{p['nome']} leva a obra para outra oficina")
     return f'A obra {oid} agora está aqui: `oficio.py continua {oid}`.'
 
 

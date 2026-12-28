@@ -552,7 +552,7 @@ def truque(E, pid, f, alvo=None, paga_=None):
     else: q = conta = _junto(E, pid, alvo)
     b = E['gente'][q]; feitos = (E['gente'][conta].get('marca') or {}).get('truques'); feitos = dict(feitos) if isinstance(feitos, dict) else {}
     if feitos.get(f) == dia: sys.exit(f"{E['gente'][conta]['nome']} já {'fez' if f == 'remendar' else 'teve'} {_nf(f)} hoje: um por dia")
-    if f == 'remendar' and (nao := __import__('oficio').recusa_conserto(E, pid, it, min(N['dur'], it['dur'][1] - it['dur'][0]))): sys.exit(nao)      # (variedade) antes de gastar
+    if f == 'remendar' and (nao := __import__('oficio').recusa_solta(E, pid, it, min(N['dur'], it['dur'][1] - it['dur'][0]))): sys.exit(nao)      # (variedade) antes de gastar
     preco = preco_servico(E, q, pid, W.SERVICO['truque'], paga_); ef = []
     if f == 'acender':
         ate = t + N['dura']; ef.append(['pessoa', q, 'marca.fogo', 'poe', ate]); txt = f"{p['nome']} acende o fogo com a mão" + ('' if q == pid else f" para {b['nome']}") + ': até amanhã a esta hora, dormir no chão ao pé dele descansa como a cama'
@@ -568,7 +568,7 @@ def truque(E, pid, f, alvo=None, paga_=None):
         if (b.get('carga') or {}).get('comida', 0) < 1: sys.exit(f"{b['nome']} não leva comida: não há o que conservar")
         ef.append(['pessoa', q, 'marca.conserva', 'poe', t + N['dura']]); txt = f"{p['nome']} conserva a comida de {b['nome']}: a próxima refeição da carga, até amanhã a esta hora, não gasta nada dela"
     elif f == 'remendar':
-        n = min(N['dur'], it['dur'][1] - it['dur'][0]); ef.append(['item', alvo, 'dur', 'soma', n]); txt = f"{p['nome']} remenda {it['nome']}: +{n} de durabilidade ({it['dur'][0] + n}/{it['dur'][1]})"
+        n = min(N['dur'], __import__('oficio').falta_solta(E, it)); ef.append(['item', alvo, 'dur', 'soma', n]); txt = f"{p['nome']} remenda {it['nome']}: +{n} de durabilidade ({it['dur'][0] + n}/{it['dur'][1]})" + (f"; {__import__('oficio').solta_diz(E, pid, it, True)}" if n < min(N['dur'], it['dur'][1] - it['dur'][0]) else '')      # (variedade) falta_solta
     else:                                                   # aquietar
         l = E['lugares'].get(estado.onde(E, q)) or {}
         if estado.fora(E, q) or not l.get('pop'): sys.exit('o bicho de casa só há onde há gente: aqui não vem nenhum (o bicho do ermo não ouve este truque)')

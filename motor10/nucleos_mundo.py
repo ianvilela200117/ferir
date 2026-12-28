@@ -255,6 +255,11 @@ def _paga_arranca(E, it): import tabelas_oficio as O; return O.conserto_pago(it[
 def _bruto(E, it, ef):
     N = _N(); hoje = _dia(E); i = it['id']; r = dict(N._reg(E, i))
     if not r or r.get('fim'): return
+    oid = N.na_obra(E, i, fogo=True)
+    if oid and E['itens']['obras'][oid]['quem'] == it.get('dono'):      # no ferro não envelhece: não cala, não corre a notícia, ninguém o leva. `forno`: o dia em que a conta parou
+        if not r.get('forno') or r.get('cala'): cala = r.pop('cala', None); ef.append(_poe('nucleo/' + i, dict(r, forno=max(hoje - 1, r.get('dia', hoje - 1)), **({'dia': max(r.get('dia', hoje), hoje - TN.BRUTO['cala'] + 1)} if cala else {}))))      # o que calou já dentro da obra não estava na mochila: volta a servir
+        return
+    if r.get('forno'): r['dia'] = r.get('dia', hoje) + hoje - r.pop('forno'); ef.append(_poe('nucleo/' + i, dict(r)))      # a obra largada (ou perdida, com ele na mão): os dias voltam a correr de onde estavam
     dono = it.get('dono'); d = hoje - r.get('dia', hoje); p = E['gente'].get(dono)
     if not p:
         l = E['lugares'].get(it.get('onde')) or {}
@@ -481,6 +486,7 @@ def volta(E, esp, o_que):
 def _meu_nucleo(E, pid, i):
     it = _I(E).get(i)
     if not it or it.get('tipo') != 'nucleo' or it.get('dono') != pid: sys.exit(f'"{i}" não é um núcleo que está com {_nm(E, pid)}')
+    if (oid := _N().na_obra(E, i)): sys.exit(f"{it['nome']} está na obra {oid}: enquanto ela durar, é dela. `oficio.py larga {oid}` o solta" + (', e a matéria que já foi ao fogo se perde' if E['itens']['obras'][oid].get('blocos') else ', com a matéria de volta') + '. Nada mudou.')
     return it
 
 
@@ -560,6 +566,7 @@ def arranca(E, pid, i):
     _st().presente(E, pid, 'arrancar um núcleo'); m = oficio.mao(p)
     if m < mao: sys.exit(f'pede mão de forja {mao}, e você tem {m}')
     if not (E['lugares'][p['lugar']].get('oficina')): sys.exit('pede uma bancada de forja')
+    if (x := __import__('forja_alta').ocupada_nao(E, i)): sys.exit(x)      # a peça numa obra, ou na bancada de outro, não se abre
     c = O.conserto_pago(it['cat'], 1) if dono == pid else 0
     if p['moedas'] < c: sys.exit(f'faltam as miudezas: {c} de prata')
     f, por = _passa(E, pid, bl, 'trabalhar', f"arranca o núcleo de {it['nome']}", 'leve', ('bancada', 'forja'))
@@ -589,6 +596,7 @@ def acorda(E, pid, *ids):
 def alimenta(E, pid, i, *r):
     N = _N(); it = _peca_de(E, pid, i); q = N.quer_de(it['nucleo_de']); p = E['gente'][pid]; car = p.get('carga') or {}; r = [x for x in r if x]; aqui = _st().onde(E, pid); n = TN.N[max(3, min(7, N.cat_de(E, i)))]; ef = []; bl = 0; I = _I(E); H = N._hab(E, pid); v = N.vontade(E, i); extra = {}
     x = r[0] if r else None; val = lambda k: k in I and I[k].get('dono') == pid and k != i or sys.exit('diga a peça que lhe dá, das que estão com você')
+    if x in I and I[x].get('dono') == pid and q in ('morto', 'encanto', 'oferta') and (nao := __import__('forja_alta').ocupada_nao(E, x)): sys.exit(nao)      # a peça numa obra, ou na bancada de outro, não se gasta
     if q == 'morto':
         val(x)
         if not N._cat_serve(E, it, I[x]): sys.exit('é pouco: o despojo que se larga é da categoria dela, ou uma abaixo')
@@ -764,7 +772,7 @@ def _calada(E, pid, it, ac):
 def ver(E, pid, i=None):
     N = _N(); p = E['gente'][pid]; I = _I(E)
     if i is None:
-        L = [f"{x['id']} {x['nome']} ({T.CATS[x['cat']]}): {'calou na mochila' if N._reg(E, x['id']).get('cala') else humor_diz(E, x['id'])}, há {_dia(E) - N._reg(E, x['id']).get('dia', _dia(E))} dias com você" for x in N.soltos(E) if x.get('dono') == pid]; ac = [x['id'] for x in N.acordados(E, pid)]
+        L = [f"{x['id']} {x['nome']} ({T.CATS[x['cat']]}): {'calou na mochila' if N._reg(E, x['id']).get('cala') else humor_diz(E, x['id'])}, {f'na obra {o_}' if (o_ := N.na_obra(E, x['id'])) else f"há {_st().tantos(N.dias_mochila(E, x['id']), 'dia', 'dias')} com você"}" for x in N.soltos(E) if x.get('dono') == pid]; ac = [x['id'] for x in N.acordados(E, pid)]
         L += [f"{x['id']} {x['nome']}: {TN.GRAUS[N.grau(E, x['id'])]}" + (', acordada em você' if x['id'] in ac else _calada(E, pid, x, ac)) + f"; quer {N._ou(p, x['nucleo_de'], 'quer', N.quer_diz(x['nucleo_de']))}" for x in N.pecas_de(E, pid)]
         return '\n'.join(L) if L else 'Nenhum núcleo, e nenhuma peça que tenha um.'
     it = I.get(i) or sys.exit(f'não há a coisa "{i}"'); nu = it.get('tipo') == 'nucleo'; k = N.chave_do(E, i); e = N.especie_de(k)
@@ -772,8 +780,9 @@ def ver(E, pid, i=None):
     if not e: return f"{it['nome']}: vale pela categoria; não tem vontade nem poder." if nu else f"{it['nome']} não tem núcleo."
     d = NC[e]; w = lambda q, t: N._ou(p, k, q, t); cena = lambda t, x: f' ({TN.DA_CENA})' if e in t and N.sabe(p, k, x) else ''; L = [f"{it['nome']} [{i}] ({T.CATS[it['cat']]})", f"  o sinal: {d['sinal']}", f"  essência: {w('ess', N.essencia_de(k))} · quer: {w('quer', N.quer_diz(k))}", f"  faz: {w('ligado', d['ligado'])}{cena(TN.CENA_LIGADO, 'ligado')}", f"  chamado: {w('ativo', d['ativo'])}", f"  o que o desfaz: {w('ativo', d['resposta'])}"]
     if nu:
-        c = max(3, min(7, it['cat'])); r = N._reg(E, i); falta = lambda q: f" (falta{'m' if TN.ESTUDA[c] - r[q] > 1 else ''} {TN.ESTUDA[c] - r[q]})" if r.get(q) else ''; L += [f"  humor: {humor_diz(E, i)}" + (' · calou: vale uma categoria a menos para obra' if r.get('cala') else ''), '  as portas:', f"    forjar: na obra, `nucleo={i}` (nunca se gasta sem ser dito)", f"    vender: `oferece {i}`, 1 bloco. Loja não compra", f"    estudar: `olha` 1 bloco · `abre` {TN.ESTUDA[c]} blocos{falta('lido')}, contra {TN.ABRE_CD[c]} · `desfaz` {TN.ESTUDA[c]} blocos{falta('gasto')}, e ele acaba", f"    dar a um lugar: `da {i}`, {TN.LUGAR_BLOCOS} blocos: {w('quer', d['dado'] + '; em troca, ' + d['paga'])}", f"    devolver: `devolve {i}`: {w('quer', d['devolve'])}"]
-        if it.get('dono') == pid and not r.get('cala'): L.append(f"  na mochila há {_dia(E) - r.get('dia', _dia(E))} dias (aos {TN.BRUTO['noticia']} corre a notícia; aos {TN.BRUTO['cala']} ele cala)")
+        c = max(3, min(7, it['cat'])); r = N._reg(E, i); falta = lambda q: f" (falta{'m' if TN.ESTUDA[c] - r[q] > 1 else ''} {TN.ESTUDA[c] - r[q]})" if r.get(q) else ''; L += [f"  humor: {humor_diz(E, i)}" + (' · calou: vale uma categoria a menos para obra' if r.get('cala') else ''), '  as portas:', f"    forjar: na obra, `nucleo={i}` (nunca se gasta sem ser dito)", "      três jeitos (assenta=): no-fogo, o destino dele é o da obra (a chance de o perder é a de ela cair: `oficio.py pede PEÇA CATEGORIA nucleo=ID` diz em número); frio (só com matéria de nome), 0% de o perder, o prazo da vontade cai a dois terços e um crítico tem 1 em 4 de o soltar; na-mao com=PESSOA (só com matéria de nome, ela de acordo e presente no último terço), 0% de o perder, prazo em dobro, e ferida grave nela se a peça sair abaixo da Épica", f"    vender: `oferece {i}`, 1 bloco. Loja não compra", f"    estudar: `olha` 1 bloco · `abre` {TN.ESTUDA[c]} blocos{falta('lido')}, contra {TN.ABRE_CD[c]} · `desfaz` {TN.ESTUDA[c]} blocos{falta('gasto')}, e ele acaba", f"    dar a um lugar: `da {i}`, {TN.LUGAR_BLOCOS} blocos: {w('quer', d['dado'] + '; em troca, ' + d['paga'])}", f"    devolver: `devolve {i}`: {w('quer', d['devolve'])}"]
+        if it.get('dono') == pid and (oid := N.na_obra(E, i, fogo=True)): L.append(f"  no ferro da obra {oid}: ali os dias não contam")
+        elif it.get('dono') == pid and not r.get('cala'): L.append(f"  na mochila há {_st().tantos(N.dias_mochila(E, i), 'dia', 'dias')} (aos {TN.BRUTO['noticia']} corre a notícia; aos {TN.BRUTO['cala']} ele cala)")
     else:
         v = N.vontade(E, i); P = N.prazo(E, i, v); q = N.quer_de(k); L += [f"  está {TN.GRAUS[v['grau']]}" + ('' if P is None else f"; o próximo passo da fome, no Dia {v['dia'] + P}" if v['grau'] < 3 and N.sabe(p, k, 'quer') else '') + (f"; {['', 'há um acordo entre vocês', 'ela escolheu o dono dela, e é você'][v.get('acordo', 0)]}" if v.get('acordo') else '')]
         if N.sabe(p, k, 'quer'): L.append(f"  atende-se assim: {TN.ALIMENTA.get(q) or TN.SOZINHO.get(q, '')}" + (f"; ou {TN.SOZINHO[q]}" if q in TN.ALIMENTA and q in TN.SOZINHO else '')); L.append(f"  com fome, cobra: {d['cobra']}. À beira, toma: {d['toma']}")
@@ -879,4 +888,7 @@ def main(a=None):
     if t: sys.exit(t)
     estado.sem_luta(E)
     if c == 'pergunta': r = [r[0], ' '.join(r[1:]).replace(' ', '-') if ' '.join(r[1:]).replace(' ', '-') in NC else ' '.join(r[1:])]
+    import inspect
+    try: inspect.signature(f).bind(E, pid, *r)
+    except TypeError: sys.exit(f'sobrou palavra em "{c} {' '.join(r)}" (python3 nucleos.py ajuda). Nada mudou.')
     out = f(E, pid, *r); estado.grava(E); print(out)

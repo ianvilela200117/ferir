@@ -527,7 +527,11 @@ def _golpeou(S, a, e, w, dano, parte):
     _fecha_maos(S, e); _levanta_mao(S, e) if e.get('rx_maos') else None
     if dano <= 0: return
     _sai(S, e, 'confuso')                                    # a dor o traz de volta (antes do toque: o que o golpe põe agora fica)
-    for ess in _toques(a, w):
+    t_ = _toques(a, w)
+    if a.get('fa_flecha') or a.get('fa_bainha'):      # (variedade) a flecha de nome e a bainha: UMA essência, no lugar da da arma
+        import forja_outros
+        if (v_ := forja_outros.do_golpe(S, a, w)): t_ = [v_[0]]
+    for ess in t_:      # (variedade)
         if toca(S, a, e, ess, dano, w, parte): break
     if _rx(S, e, 'gelado'): _guarda(S, e)
 

@@ -294,15 +294,21 @@ def gravou(E, pid, r, ok):
     if _tem(E['gente'][pid], 'traco_fiel'): usou(E, pid, 'traco_fiel', _chance_obra(E['gente'][pid], r, 'traco_fiel'), ok, 'gravou uma letra difícil')
 
 
+def conta_da_gravacao(E, pid, cat, un=None, soma=None, lid=None):
+    """(a conta da gravação, a chance de falhar por MALDITA_FALHA ou mais): a do `conta`, e a que se diz ao abrir"""
+    import oficio, unica_oficio, tabelas_magia_mundo as W
+    k = oficio.conta(E, pid, cat, 'encanto', lid or E['gente'][pid]['lugar'])
+    if un: unica_oficio.soma_dita(E, dict(quem=pid, un=un), k)
+    if soma: k['mais'] += soma; k['soma'] += soma
+    k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra']); folga_na_conta(E['gente'][pid], k, 'traco_fiel')
+    return k, 1 - oficio.chance_de(k['contra'] - k['soma'] - (W.MALDITA_FALHA - 1))
+
+
 def conta_gravar(E, pid, it, f, g, mat, pede, A, dq):
-    """`encanto.py gravar ITEM FEITICO conta`: o que a gravação pede e a chance dela, sem abrir nada"""
+    """`encanto.py gravar ITEM FEITICO conta`: o que a gravação pede e a chance dela, sem abrir nada (a mesma conta de `conta_da_gravacao`)"""
     import estado, oficio, unica_oficio, tabelas_magia_mundo as W
-    p = E['gente'][pid]; k = oficio.conta(E, pid, it['cat'], 'encanto', p['lugar'])
-    if A: unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k)
-    if dq: k['mais'] += dq['soma']; k['soma'] += dq['soma']
-    k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra']); folga_na_conta(p, k, 'traco_fiel')
-    mal = 1 - oficio.chance_de(k['contra'] - k['soma'] - (W.MALDITA_FALHA - 1)); d = estrago(p, W.ESTRAGO); carga = p.get('carga', {})
-    ess = 'a essência: ' + ', '.join(f"{n} de {estado.nome_bem(x)} (você tem {carga.get(x, 0)})" for x, n in mat.items()) if mat else f"um núcleo {T.CATS[it['cat']]}"
+    p = E['gente'][pid]; k, mal = conta_da_gravacao(E, pid, it['cat'], A['un'] if A else None, dq['soma'] if dq else None); d = estrago(p, W.ESTRAGO); carga = p.get('carga', {})
+    ess = 'a essência: ' + ', '.join(f"{n} de {estado.nome_bem(x)} (você tem {carga.get(x, 0)})" for x, n in mat.items()) if mat else __import__('forja_alta').essencia_diz(E, it['cat'])      # (variedade) as duas portas
     return dict(texto=f"gravar {T.nome_feitico(f)} (grau {g}) em {it['nome']}: {estado.tantos(pede, 'bloco pesado', 'blocos pesados')} na mesa de runas; {ess}.\nO teste, hoje e aqui: {oficio.diz_conta(k, pouco='sai um grau abaixo', perde='se perde', banca='runas')}\n"
                       f"A que se perde " + (f"tira {d} de durabilidade da peça" if d else 'não estraga a peça') + f"; falhar por {W.MALDITA_FALHA} ou mais ({_pc(mal)}) a deixa MALDITA.")
 

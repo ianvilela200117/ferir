@@ -1754,8 +1754,8 @@ def _de_metal(it): return it.get('tipo') == 'escudo' or it.get('tipo') == 'arma'
 @G.em('obra.fechou', 45)
 def _obra_fechou(E, pid, iid, o):
     p = E['gente'].get(pid) or {}; ef = []; out = []; it = E['itens']['itens'].get(iid) or {}
-    if it.get('liga', '').startswith('sangue-') and _m(p, 'sangue').get('k') == it['liga'][7:]: ef.append(_marca(pid, 'sangue', None)); out.append(f"O sangue {_st().de_nome(nome(it['conjunto']))} entrou na têmpera: ela conta no conjunto dele.")
-    if it.get('dada'): d = _m(p, 'dadas'); m = it['materia_de']; ef.append(_marca(pid, 'dadas', {a: q - (a == m) for a, q in d.items() if q - (a == m) > 0} or None)); out.append('Foi dada, e não tirada: a essência dela não cobra nada.')
+    if it.get('liga', '').startswith('sangue-') and not o.get('liga_segue') and _m(p, 'sangue').get('k') == it['liga'][7:]: ef.append(_marca(pid, 'sangue', None)); out.append(f"O sangue {_st().de_nome(nome(it['conjunto']))} entrou na têmpera: ela conta no conjunto dele.")
+    if it.get('dada') and not o.get('materia_segue'): d = _m(p, 'dadas'); m = it['materia_de']; ef.append(_marca(pid, 'dadas', {a: q - (a == m) for a, q in d.items() if q - (a == m) > 0} or None)); out.append('Foi dada, e não tirada: a essência dela não cobra nada.')
     _aplica(E, ef, 'a obra e o que era dele', onde=p.get('lugar'), quem=[pid]); return out
 
 

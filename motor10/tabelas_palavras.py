@@ -6,7 +6,8 @@ script, antes de gastar bloco, prata ou dado: o que o comando não conhece recus
 O que não está aqui confere sozinho, é do Mestre, ou só olha. As da masmorra e da mão na bolsa estão no tabelas_sombra.py; as ordens das únicas, em unica_gente.comando e unica_oficio.ordem."""
 TEXTO = 999
 _CONTRATA = {'contrata': (1, ('conta',), ('dias', 'jeito'), 'contrata ID dias=N [jeito=] [conta]'), 'favor': (TEXTO, (), ('dias',), 'favor ID dias=N "por quê"')}
-_OBRA = ('blocos', 'nucleo', 'molde', 'rancor', 'reforca', 'quarto', 'capricho', 'cobre', 'talhe', 'para', 'fogo', 'runa', 'dente', 'azeda', 'solda', 'carcaca', 'materia', 'trato', 'liga', 'com', 'ligado', 'tom', 'jeito', 'promessa', 'gasta', 'tipo')      # (variedade) da matéria até o gasta (as peças que o jeito come) · (as cinco últimas: unica_oficio.COM_VALOR)
+_OBRA = ('blocos', 'nucleo', 'molde', 'rancor', 'reforca', 'quarto', 'capricho', 'cobre', 'talhe', 'para', 'fogo', 'runa', 'dente', 'azeda', 'solda', 'carcaca', 'materia', 'trato', 'liga', 'com', 'ligado', 'tom', 'jeito', 'promessa', 'gasta', 'assenta', 'troca', 'tipo', 'vara')      # (variedade) da matéria até o gasta (as peças que o jeito come) · (as cinco últimas: unica_oficio.COM_VALOR)
+OBRA_PORTA = ('materia', 'trato', 'nucleo', 'assenta', 'com', 'ligado', 'tom', 'promessa', 'gasta', 'liga', 'jeito', 'troca')      # (variedade) o que abre a obra alta e o que o jeito dela pede: também no foco e no amuleto
 _z = lambda *cs, **k: {c: (0, k.get('fixas', ()), k.get('ops', ()), c + k.get('uso', '')) for c in cs}
 _FALA = ('jeito', 'caminho', 'penhor', 'ate', 'ouvem', 'ensina')
 
@@ -19,10 +20,15 @@ PALAVRAS = {
                  coletar=(TEXTO, (), ('blocos', 'com', 'tira', 'recanto', 'preparo', 'escora'), 'coletar MATÉRIA [ERMO] [blocos=N] [com=ID,ID] [tira=ID] [escora=N] [arranca] [conta]'), fugir=(0, ('quebra',), (), 'fugir [quebra]'), conta=(1, (), (), 'conta [LUGAR]'), **_CONTRATA),      # (variedade) coletar: escora, arranca e conta
     'contrato': dict(_z('ver', 'pega'), coletor=(2, ('conta',), ('ermo',), 'coletor ID MATÉRIA [ermo=ERMO] [conta]'), **_CONTRATA),
     'mercado': dict(_z('ver'), preco=(2, (), (), 'preco BEM [N]'), comprar=(2, (), (), 'comprar BEM N (ou o id de uma peça)'), vender=(2, ('quebra',), (), 'vender BEM N|tudo (ou o id de uma peça)')),
-    'oficio': dict(_z('ver'), pede=(TEXTO, (), _OBRA, 'pede PEÇA CATEGORIA [EFEITO]'), forjar=(TEXTO, (), _OBRA, 'forjar PEÇA CATEGORIA [EFEITO] [blocos=N] [nucleo=ID]'), **{'continua': (1, ('vigilia',), ('blocos', 'junto'), 'continua [OBRA] [blocos=N] [junto=ID]')},
-                   larga=(1, (), (), 'larga OBRA'), consertar=(1, ('pago', 'pedra'), ('pontos', 'junto'), 'consertar ITEM [pago] [pontos=N]'), ajustar=(1, (), ('para', 'blocos'), 'ajustar ITEM [para=ID]'),
+    'oficio': dict(_z('ver'), pede=(TEXTO, (), _OBRA, 'pede PEÇA CATEGORIA [EFEITO]'), forjar=(TEXTO, (), _OBRA, 'forjar PEÇA CATEGORIA [EFEITO] [blocos=N] [nucleo=ID]'), **{'continua': (1, ('vigilia',), ('blocos', 'junto', 'com', 'assenta'), 'continua [OBRA] [blocos=N] [junto=ID] [com=ID] [assenta=frio]')},
+                   larga=(1, (), (), 'larga OBRA'), consertar=(1, ('pago', 'pedra'), ('pontos', 'junto'), 'consertar ITEM [pago] [pontos=N]'), ajustar=(1, (), ('para', 'blocos', 'troca'), 'ajustar ITEM [para=ID] [troca=medida]'),
                    jornal=(1, (), ('oficio', 'junto'), 'jornal N [oficio=]'), efeito=(2, ('cheio', 'emprestado', 'perde', 'vidro'), ('contra', 'valor'), 'efeito ITEM EFEITO [cheio] [contra=]'), receita=(2, (), (), 'receita [ITEM] [EFEITO]'),
-                   fecha=(1, (), (), 'fecha [OBRA]')),
+                   fecha=(1, (), (), 'fecha [OBRA]'),
+                   escolhe=(2, ('a', 'b', 'pressa'), (), 'escolhe OBRA a|b|pressa'), falha=(TEXTO, (), (), 'falha [OBRA|ITEM] [ATO]'), jeito=(TEXTO, (), ('bens',), 'jeito MATERIAL "NOME"')),      # (variedade)
+    'forja_alta': {      # (variedade)
+        'ver': (0, (), ('quem',), 'ver'), 'cresce': (TEXTO, (), ('quem',), 'cresce ITEM [RUMO ...] [sim]'), 'entrega': (1, (), ('quem',), 'entrega ITEM'),      # (variedade)
+        'saga': (TEXTO, (), ('paga', 'quem'), 'saga [PASSO]'), 'manda': (TEXTO, (), ('mat', 'prazo', 'olho', 'marca', 'para', 'quando', 'oque', 'quem'), 'manda PESSOA COISA mat=MATÉRIA [sim] | busca | desiste [sim]'), 'da': (TEXTO, (), ('mat', 'quem'), 'da'),      # (variedade)
+        'quebra': (TEXTO, (), ('quem',), 'quebra'), 'abre': (TEXTO, (), ('quem',), 'abre'), 'faz': (TEXTO, (), ('mat', 'em', 'quando', 'oque', 'feitico', 'quem'), 'faz')},      # (variedade)
     'magia_mundo': dict(_z('pacto', 'prece'), ver=(1, (), (), 'ver [PESSOA]'), estudar=(1, ('santuario', 'ermo', '#'), ('com', 'escrito', 'tumulo', 'blocos'), 'estudar FEITIÇO [com=ID|escrito=ITEM|santuario|ermo] [blocos=N]'),
                         voto=(1, (), (), 'voto VOTO'), laco=(1, (), (), 'laco ERMO'), licao=(1, (), (), 'licao FEITIÇO'), paga=(2, (), (), 'paga N [pv]'), divida=(2, (), (), 'divida N [pv]'),
                         lancar=(1, (), ('alvo', 'paga', 'com', 'pergunta', 'coisa'), 'lancar FEITIÇO [alvo=ID]'), ler=(2, (), ('paga',), 'ler O_QUÊ [ALVO]'), praga=(2, (), ('tipo',), 'praga PESSOA ["o nome"] [tipo=]'),
@@ -31,9 +37,9 @@ PALAVRAS = {
     'alquimia': dict(_z('ver'), pede=(TEXTO, (), ('jura', 'dono', 'fio', 'fogo'), 'pede POÇÃO CATEGORIA [fogo=]'), fazer=(TEXTO, (), ('blocos', 'nucleo', 'fogo', 'jura', 'dono', 'fio'), 'fazer POÇÃO CATEGORIA [blocos=N] [fogo=]'),
                      **{'continua': (1, (), ('blocos',), 'continua [OBRA] [blocos=N]')}, larga=(1, (), (), 'larga OBRA'), beber=(1, (), ('alvo', 'maldicao', 'atributo'), 'beber POÇÃO [alvo=ID]'), lamina=(1, (), ('cat', 'dono'), 'lamina [ITEM]'),
                      oleo=(TEXTO, (), ('cat',), 'oleo ÓLEO [ARMA]'), jornal=(1, (), (), 'jornal N')),
-    'encanto': dict(_z('ver'), pede=(TEXTO, (), ('fogo',), 'pede foco FORMA CATEGORIA (ou amuleto CATEGORIA)'), fazer=(TEXTO, (), ('blocos', 'nucleo', 'reforca', 'fogo'), 'fazer foco FORMA CATEGORIA (ou amuleto CATEGORIA) [blocos=N]'),
+    'encanto': dict(_z('ver'), pede=(TEXTO, (), ('fogo', 'reforca') + OBRA_PORTA, 'pede foco FORMA CATEGORIA (ou amuleto CATEGORIA)'), fazer=(TEXTO, (), ('blocos', 'reforca', 'fogo') + OBRA_PORTA, 'fazer foco FORMA CATEGORIA (ou amuleto CATEGORIA) [blocos=N]'),
                     gravar=(TEXTO, (), ('para', 'com', 'conta', 'blocos', 'nucleo', 'jura', 'dono', 'fio', 'fogo'), 'gravar ITEM FEITIÇO [com=ID] [conta]'), pedra=(2, ('conta',), ('com', 'blocos', 'fogo', 'conta'), 'pedra FEITIÇO CATEGORIA [conta]'),
-                    runa=(2, ('conta',), ('blocos', 'fogo'), 'runa ITEM EFEITO [conta]'), **{'continua': (1, (), ('blocos',), 'continua [OBRA] [blocos=N]')}, larga=(1, (), (), 'larga OBRA'), jornal=(1, (), (), 'jornal N')),
+                    runa=(2, ('conta',), ('blocos', 'fogo', 'nucleo'), 'runa ITEM EFEITO [conta]'), **{'continua': (1, (), ('blocos',), 'continua [OBRA] [blocos=N]')}, larga=(1, (), (), 'larga OBRA'), jornal=(1, (), (), 'jornal N')),
     'materiais': {      # (variedade)
         **{k: (TEXTO, (), ('com', 'quem'), f'{k} BEM') for k in ('olha', 'prova', 'prepara', 'usa')}, 'risca': (TEXTO, (), ('com', 'quem'), 'risca BEM [outra vez]'), 'confronta': (TEXTO, (), (), 'confronta BEM CONHECIDO'), 'pergunta': (TEXTO, (), (), 'pergunta PESSOA BEM [paga|favor]'),      # (variedade)
         'estuda': (TEXTO, (), (), 'estuda BEM USO'), 'cuida': (1, ('solta',), ('com', 'da'), 'cuida ITEM [solta] [com=ID] [da=ITEM]'), 'face': (TEXTO, (), (), 'face ITEM ESSÊNCIA'), 'leva': (1, (), (), 'leva OBRA'), 'queimada': (1, (), (), 'queimada ERMO'), 'peca': (1, (), (), 'peca ITEM'),      # (variedade)

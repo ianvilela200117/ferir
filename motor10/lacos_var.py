@@ -385,6 +385,7 @@ def _cobra_custo(E, eu, pid, c, op, f=None, longe=False):
         i = op.get('peca') or (f or {}).get('peca'); it = E['itens']['itens'].get(i or '')
         if not it: sys.exit('diga qual peça: `peca=ITEM`. Nada mudou.')
         if it.get('dono') != eu: sys.exit(f"{it['nome']} não está com {p['nome']}: primeiro é preciso tê-la na mão. Nada mudou.")
+        if nao := __import__('forja_alta').ocupada_nao(E, i): sys.exit(nao)      # a peça numa obra, ou na bancada de outro
         if (f or {}).get('peca') and c['peca'] == 'some' and i != f['peca']: sys.exit('a peça tem de ser aquela, a que matou. Nada mudou.')
         if c.get('a_coisa') and (f or {}).get('peca') and i != f['peca']: sys.exit('tem de ser a coisa dela, e não outra. Nada mudou.')
         if c.get('acima') and it.get('cat', 0) < 1: sys.exit('a coisa igual tem de ser Incomum ou melhor. Nada mudou.')

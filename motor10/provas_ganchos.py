@@ -388,7 +388,7 @@ def obra():
                 L += [y['dado'] for x in E['turno']['dados'] for y in x.get('partes') or [] if y['parte'] == 'tecnica']
         diz(f"obra.valor: o dado fixado {'é o que cai' if m else 'não entra no mundo velho'}", len(L) == 3 and (all(x == [13] for x in L) if m else any(x != [13] for x in L)), L)
         V = []
-        with modulo('forja_alta', ate_marco=lambda E, o, n: V.append(n) or 1, chegou=lambda E, p, oid: V.append((oid, E['itens']['obras'][oid]['blocos']))):
+        with modulo('forja_alta', abre_parada=lambda E, o, b: b, ate_marco=lambda E, o, n: V.append(n) or 1, chegou=lambda E, p, oid: V.append((oid, E['itens']['obras'][oid]['blocos']))):
             E, pid = mundo(m); _oficina(E, pid); descansa(E, pid); r = q(oficio.forjar, E, pid, oficio.molde('arma', 1, familia='espada')); o = E['itens']['obras'].get(r.get('obra')) if isinstance(r, dict) else None
         diz(f"os marcos da obra {'param no bloco dito, e avisam' if m else 'calam sem o marco'}", (o and o['blocos'] == 1 and len(V) == 2 and V[1] == (r['obra'], 1)) if m else not V and (o is None or o['blocos'] > 1), (r, V))
         E, pid = mundo(m); p = E['gente'][pid]; p['maestria'].update(forja=6, couro=6); p['lugar'] = vilas(E)[0]; E['lugares'][p['lugar']].pop('oficina', None); i = poe(E, 'armadura', 0, dono=pid, material='malha')

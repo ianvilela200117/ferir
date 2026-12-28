@@ -282,7 +282,8 @@ EVENTO_OFICIO = dict(encanto='encantar', alquimia='alquimia', fé='rito')       
 
 def oficio_da(tipo, material=None): return 'encanto' if tipo in PECAS_ENCANTO else 'couro' if tipo == 'armadura' and material in OFICIO_COURO else 'forja'
 def cat_materia(cat): return min(cat, M.MATERIA_ATE)        # a categoria da matéria que a obra gasta
-def pede_nucleo(cat): return cat > M.MATERIA_ATE
+def pede_nucleo(cat, E=None): return cat > (5 if E is not None and __import__('ganchos').vale(E) else M.MATERIA_ATE)      # (variedade) no mundo da variedade, da Rara para cima a matéria de nome abre a porta: o núcleo só é obrigatório na Mítica
+def aceita_nucleo(cat): return cat > M.MATERIA_ATE      # (variedade)
 
 
 def materia(tipo, cat, familia=None, material=None, cobre=None):

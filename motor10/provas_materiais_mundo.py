@@ -611,7 +611,9 @@ def acaba(E, pid, antes, vira=False):
     n = 0; ult = ''
     with parado(not vira):
         while E['itens'].get('obras') and n < 60:
-            o = next(iter(E['itens']['obras'].values())); b = o['blocos']; n += 1; p = E['gente'][pid]; p['corpo'].update(fome=0, sono=0, cansaco=0); p['pv'] = estado.pv_max(p); ult = q(oficio.continua, E, pid, o['id'])
+            o = next(iter(E['itens']['obras'].values())); b = o['blocos']; n += 1; p = E['gente'][pid]; p['corpo'].update(fome=0, sono=0, cansaco=0); p['pv'] = estado.pv_max(p)
+            if o.get('apuro'): import forja_alta; q(forja_alta.c_escolhe, E, pid, [o['id'], 'pressa' if 'pressa' in forja_alta.saidas(o['apuro']['k']) else 'b']); continue      # (variedade) a obra que pergunta: a pressa (ou b, onde a pressa não se oferece), e segue
+            ult = q(oficio.continua, E, pid, o['id'])
             if E['itens'].get('obras') and next(iter(E['itens']['obras'].values()))['blocos'] == b: q(ato.passa, E, pid, 1, 'esperar', texto='espera')
     return next((x for i, x in E['itens']['itens'].items() if i not in antes and x.get('dono') == pid and x['tipo'] in ('arma', 'armadura')), None), ult
 

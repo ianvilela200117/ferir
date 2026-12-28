@@ -10,7 +10,8 @@ Mora em `marca.caderno = {chave: {'d': dia, 't': texto}}`; morre com a pessoa, e
 import sys
 
 CAPITULOS = [('mat', 'OS MATERIAIS'), ('ess', 'AS ESSÊNCIAS'), ('seg', 'O QUE SE ESCONDE'), ('liga', 'AS LIGAS'), ('comb', 'O QUE COMBINA'), ('esp', 'OS BICHOS'), ('chefe', 'OS QUE TÊM NOME'),
-             ('nuc', 'OS NÚCLEOS'), ('lugar', 'OS LUGARES'), ('reino', 'AS TERRAS DE FORA'), ('hab', 'O QUE SE FAZ COM AS MÃOS'), ('gente', 'AS PESSOAS'), ('obra', 'AS OBRAS'), ('lado', 'OS CAMINHOS')]
+             ('nuc', 'OS NÚCLEOS'), ('lugar', 'OS LUGARES'), ('reino', 'AS TERRAS DE FORA'), ('hab', 'O QUE SE FAZ COM AS MÃOS'), ('gente', 'AS PESSOAS'), ('obra', 'AS OBRAS'), ('lado', 'OS CAMINHOS'),
+             ('apuro', 'O QUE A OBRA PERGUNTA'), ('falha', 'AS OBRAS FALHADAS'), ('jeito', 'OS JEITOS DELE'), ('fogo', 'OS FOGOS'), ('mao', 'AS OUTRAS MÃOS')]      # (variedade)
 TOTAL = {}          # {capítulo: [função(E) → quantas páginas há]}: cada módulo põe a sua com `soma_total`, para o "faltam N"
 
 

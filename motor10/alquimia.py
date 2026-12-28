@@ -4,7 +4,7 @@
   A LEVA é uma obra no molde da forja (oficio.py): a matéria da receita entra quando ela abre, 3^k blocos PESADOS de bancada numa BOTICA (o campo `botica` do lugar,
     0 a 4), e no fim UM teste: 2d20 + maestria de alquimia + Afinidade ÷ 10 + a botica + o preparo (receita, ajudante, fogo, vidraria: +2 cada; com o dom, até +8),
     contra 28 + 6 por categoria. Rende 2 doses do Comum ao Raro (bens, na carga: "cura:0") e 6 elixires do Épico para cima (itens do Livro, contados no mundo; a leva
-    pede matéria Rara e um NÚCLEO da categoria). Falhar por 1 a 4: sai uma categoria abaixo (a Comum sai aguada: 1 dose). Por 5 ou mais: a matéria some, e o núcleo também.
+    pede matéria Rara e um NÚCLEO da categoria; no mundo da variedade, ou 1 de matéria de nome dela). Falhar por 1 a 4: sai uma categoria abaixo (a Comum sai aguada: 1 dose). Por 5 ou mais: a matéria some, e o núcleo também.
   AS RECEITAS: cura, antídoto, veneno de lâmina (peçonha), Mana, guarda, fúria, vigília, quebra-maldição (água benta e osso) e o remédio (3 de erva Comum);
     e as da bancada inteira: fôlego, cinza, sapo e coruja (de beber), brasa e fera (os ÓLEOS da arma), fogo, ácido, visgo e fumo (os FRASCOS de atirar, até o Raro), e o elixir de sangue (só do Épico para cima).
   BEBER (fora da luta; na luta é a ordem `beber`): Vigor ÷ 30 doses por dia (no mínimo 1); cada uma além disso pede Vigor contra 24 + 4 por dose a mais (falhou: a poção não faz
@@ -16,7 +16,7 @@
 Uso (o personagem do jogador, ou quem=ID):
   python3 alquimia.py ver                                  a botica daqui, a sua mão, as poções que leva, o que bebeu e o que curou hoje
   python3 alquimia.py pede POCAO CATEGORIA                 o que a leva pede (matéria, núcleo, blocos) e a chance, sem abrir nada
-  python3 alquimia.py fazer POCAO CATEGORIA [blocos=N] [nucleo=ID]     abre a leva (a matéria entra) e trabalha N blocos (sem N: até fechar)
+  python3 alquimia.py fazer POCAO CATEGORIA [blocos=N] [nucleo=ID, ou o NOME da matéria]     abre a leva (a matéria entra) e trabalha N blocos (sem N: até fechar; no mundo da variedade, da Épica para cima, só abre: diz a chance e o que se perde)
   python3 alquimia.py fazer POCAO CATEGORIA fogo=brando|alto     (a bancada inteira) o fogo da leva, dito ao abrir: brando, metade a mais dos blocos e +4 no teste; alto, um terço a menos e −4 (a leva de um
                                                            bloco só não tem como encurtar). As doses são as mesmas; o `pede` mostra a chance de cada um
   python3 alquimia.py continua [OBRA] [blocos=N]           mais blocos na leva aberta · python3 alquimia.py larga OBRA
@@ -80,7 +80,7 @@ def pede(E, pid, pocao, cat, un=None):
     rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'frasco') if pocao in W._TB.FRASCO else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
     import catalogo; rende += catalogo.medida_rende(p, pocao, c, q, W.DOSES)      # (a equipe, catálogo) a Medida Certa: a dose a mais de quem passa bem
     L = [f"leva de {nome_pocao(pocao, c)} · {tantos(O.blocos(c), 'bloco pesado', 'blocos pesados')} de botica · rende {rende}",
-         'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f' · e um núcleo {T.CATS[c]}' if O.pede_nucleo(c) else '')]
+         'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f" · e {__import__('forja_alta').essencia_diz(E, c)}" if O.pede_nucleo(c) else '')]      # (variedade) essencia_diz
     if v is None: L.append(f"{E['lugares'][p['lugar']]['nome']} não tem botica: a leva não abre.")
     else:
         k = oficio.conta(E, pid, c, 'alquimia'); import bancada; bancada.soma_receita(p, k, 'leva', pocao)      # (a bancada inteira) a receita própria
@@ -92,6 +92,15 @@ def pede(E, pid, pocao, cat, un=None):
     return '\n'.join(L)
 
 
+def risco(E, pid, o):      # (variedade)
+    """(variedade) a chance da leva aberta, hoje: a mesma conta do `pede` e do remate"""
+    import bancada, unica_oficio
+    k = bancada.soma_receita(E['gente'][pid], oficio.conta(E, pid, o['cat'], 'alquimia', o['lugar']), 'leva', o['pocao'])
+    if o.get('un'): unica_oficio.soma_dita(E, o, k); k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'], folga=k.get('folga', 0))
+    if o.get('fogo'): k = bancada.fogo_na_conta(k, o['fogo'])
+    return f"acerta {k['acerta']:.0%} · " + ('por pouco, coalha e se perde' if o['pocao'] in W._TB.SO_DO_EPICO and o['cat'] - 1 <= M.POCAO_ATE else 'sai uma abaixo') + f" {k['pouco']:.0%} · perde tudo {k['perde']:.0%}"
+
+
 def fazer(E, pid, pocao, cat, blocos=None, nucleo=None, un=None, fogo=None):
     """abre a leva (a matéria sai da carga e entra nela) e trabalha `blocos` blocos (None: até fechar, ou até o corpo parar; 0: só abre)"""
     c = confere(pocao, cat); p = oficio._vivo(E, pid); lid = p['lugar']
@@ -99,8 +108,9 @@ def fazer(E, pid, pocao, cat, blocos=None, nucleo=None, un=None, fogo=None):
     mat = materia_leva(pocao, c); import unica_oficio; A = unica_oficio.abre_teste(E, pid, un, dict(tipo='leva', pocao=pocao, cat=c, mat=dict(mat), pede=O.blocos(c))); mat = A['mat'] if A else mat      # (a etapa 310, a parte 10) as únicas ditas
     carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta matéria para a leva de {nome_pocao(pocao, c)}: {_mat(falta)} (a leva pede {_mat(mat)})")
-    nid = oficio._nucleo(E, pid, c, nucleo) if O.pede_nucleo(c) else None
-    if nucleo and not nid: sys.exit(f'uma leva {FEM[c]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
+    nid, alta_ = __import__('forja_alta').essencia_alta(E, pid, c, nucleo, elixir=True) if O.pede_nucleo(c) else (None, {})      # (variedade)
+    if alta_: mat = {k: mat.get(k, 0) + alta_.get(k, 0) for k in {**mat, **alta_}}      # (variedade) a matéria de nome entra na matéria da obra: dita ao abrir e ao perder, e devolvida com ela
+    if nucleo and not O.pede_nucleo(c): sys.exit(f'uma leva {FEM[c]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     nome = f"a leva de {nome_pocao(pocao, c)}"
     reg = dict(quem=pid, lugar=lid, tipo='leva', oficio='alquimia', pocao=pocao, cat=c, blocos=0, pede=__import__('bancada').blocos_fogo(O.blocos(c), fogo), materia=mat, nucleo=nid, nome=nome, **({'fogo': fogo} if fogo else {}), **(dict(un=A['un']) if A else {}))
     if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade) antes de a matéria sair da carga
@@ -108,7 +118,7 @@ def fazer(E, pid, pocao, cat, blocos=None, nucleo=None, un=None, fogo=None):
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou n{nome[1:]}"])
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}; entram {_mat(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else ''))
     oid = f"o{E['itens']['oseq']:04d}"
-    R = oficio.continua(E, pid, oid, blocos)
+    R = oficio.continua(E, pid, oid, __import__('forja_alta').abre_parada(E, E['itens']['obras'][oid], blocos))      # (variedade)
     R['texto'] = f"Obra {oid} aberta: {nome}. Entraram {_mat(mat)}" + (f" e o núcleo {nid}" if nid else '') + (A['diz'] if A else '') + '.\n' + R['texto']
     return R
 
@@ -344,12 +354,14 @@ def mesa(E):
 
 
 # ---------- a linha de comando ----------
+@oficio.recusa_diz      # (variedade)
 @G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     import unica_oficio; ordens = unica_oficio.ORDENS['alquimia']      # (a etapa 310, a parte 10) as ordens das únicas da botica
     cmds = ('ver', 'pede', 'fazer', 'continua', 'larga', 'beber', 'lamina', 'oleo', 'jornal', 'botica') + tuple(ordens)
+    if pos and pos[0] not in cmds + ('ajuda', '-h', '--help') and G.vale(estado.carrega()): sys.exit(f'comando desconhecido: "{pos[0]}" (os que há: {", ".join(cmds)}). Nada mudou.')      # (variedade)
     if not pos or pos[0] not in cmds: print(__doc__); return
     if pos[0] in ('pede', 'fazer', 'gota'): import bancada; pos = bancada.junta_nome(pos, {r: M.POCAO_NOME.get(r, r) for r in RECEITAS + W._TB.SO_DO_EPICO})      # (a bancada inteira) o nome da receita como se fala
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 alquimia.py {exemplo}`')

@@ -221,7 +221,7 @@ def _fechou(E, pid, iid, o):
             if r.get('sing'): L.append(f"{it['nome']} espera um nome: `reacoes.py nome {iid} \"O NOME\"`. O que ela faz: ?")
             elif r.get('calada'): L.append(f"{it['nome']} saiu bonita e calada: há nela um lugar vazio.")
             elif r.get('dec'): d = X.DECRETOS[r['dec']]; L.append(f"{it['nome']} traz um decreto: {d['nome']} ({d['faz']}; 1 ação, uma vez por dia, {X.DEC_RODADAS} rodadas, para os dois lados: `chamar decreto`)")
-        m = it.get('materia_de')
+        m = it.get('materia_de') if not o.get('materia_segue') else None
         if m and ES._material(m):                           # três peças da mesma matéria escrevem a página do que ela chama
             c = dict(_oc(E).get(f'chama/{pid}') or {}); c[m] = c.get(m, 0) + 1; import caderno; e = ES._material(m)['essencia']; ef = [_m(f'chama/{pid}', c)]
             if c[m] == 3: q = caderno.aprende(E, pid, f'ess/{e}', f'{ES.nome(e)}: três peças da mesma matéria, e o fogo deu para o mesmo lado: ela puxa o sorteio'); ef += q; L += ['O caderno: a terceira peça desta matéria, e o fogo puxou para o mesmo lado. Agora ele sabe para onde ela puxa.'] if q else []
@@ -859,7 +859,9 @@ def _presenca_nao(E, pid, iid, k):
     it = _it(E, iid); p = E['gente'][pid]; lid = p['lugar']; m = mitica(E, it)
     if m.get('muda'): return f"{it['nome']} está calada: ainda não cumpriu o que se disse na forja"
     if dorme(E, iid): return f"{it['nome']} dorme até o Dia {_r(E, iid)['dorme']}"
-    if not _pode(E, iid, 'presenca', X.PRESENCA_CADA): return f"ela já agiu: de novo em {_falta(E, iid, 'presenca', X.PRESENCA_CADA)} dias"
+    if (nao := G.primeiro('presenca.recusa', E, pid, iid, k)): return nao      # (variedade)
+    cada = int(G.passa('presenca.cada', X.PRESENCA_CADA, E, pid, iid))      # (variedade)
+    if not _pode(E, iid, 'presenca', cada): return f"ela já agiu: de novo em {_falta(E, iid, 'presenca', cada)} dias"
     if E['lugares'][lid].get('tipo') not in ('capital', 'cidade', 'vila', 'aldeia', 'posto'): return 'a presença é de um lugar com gente: esteja nele'
     if _muda(E, lid, it): return 'há outra Mítica nesta praça: uma cala a outra'
     if (_oc(E).get(f'presenca/{k}') or {}).get('ate', 0) > _dia(E): return f"{X.PRESENCAS[k]['nome']} já está de pé em algum lugar"

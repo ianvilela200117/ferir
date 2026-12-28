@@ -575,6 +575,13 @@ def escolha_ok(quarto=None, capricho=None):
     return q, c
 
 
+def _parcela(E, cat, peca, w):      # (variedade)
+    """(variedade) (matéria, núcleo): as duas portas da área 4 (forja_alta.parcela); sem o marco, ou sem o módulo, a conta de sempre"""
+    f = getattr(estado.da_etapa('forja_alta'), 'parcela', None) if G.vale(E) else None      # (variedade)
+    if f: return f(E, cat, peca, w)      # (variedade)
+    return O.VALOR_MATERIA[min(cat, M.MATERIA_ATE)], O.VALOR_NUCLEO.get(cat, 0) if not w or w['nucleo'] is None else w['nucleo']      # (variedade)
+
+
 def partes_da_obra(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, peca=None, w=None):
     """AS QUATRO PARTES da obra desta pessoa, hoje e aqui: uma lista de {parte, nome, atributos: [(qual, o valor, o bônus)], mais: [(o que é, quanto)], soma, treina, seco, duas}.
     A soma de cada uma é tudo o que se junta ao dado dela, parcela por parcela: a mesa mostra todas (o dom que a pessoa ainda não viu fica de fora: valor()['oculto']).
@@ -585,7 +592,8 @@ def partes_da_obra(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capric
     for k, onde in O.PREPARO_DA_PARTE.items():
         if tem.get(k) is not None and tem[k] >= cat: prep.setdefault(quarto if onde == 'quarto' else onde, []).append((k, O.PREPARO_CADA))
     n_prep = sum(x for l in prep.values() for _, x in l); dom = min(O.PREPARO_MAX, n_prep + talento.dom_visto(p, oficio)) - n_prep; pv = _povo(p, oficio, de_metal(peca, oficio))
-    dela = dict(materia=[('matéria', O.VALOR_MATERIA[min(cat, M.MATERIA_ATE)]), ('núcleo', O.VALOR_NUCLEO.get(cat, 0) if w.get('nucleo') is None else w['nucleo'])] + prep.get('materia', []),
+    pm_, pn_ = _parcela(E, cat, peca, w)      # (variedade) as duas portas: a matéria de nome, da Rara para cima, vale a soma inteira
+    dela = dict(materia=[('matéria', pm_), ('núcleo', pn_)] + prep.get('materia', []),
                 processo=[('oficina', v)] + prep.get('processo', []),
                 tecnica=[('faca' if couro else 'martelo de forja', vm), ('sovela' if couro else 'tenaz', vt)] + prep.get('tecnica', [])
                         + [('o seu dom', dom), ('árvore', arvore.mod(p, 'soma', oficio=oficio)), ('o corpo', corpo.pena(p, estado.agora(E)))])
@@ -636,7 +644,7 @@ def valor(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, 
     P = partes_da_obra(E, pid, cat, oficio, lid, quarto, capricho, peca, w); un_d = unica_oficio.dados_un(w) if w else ()
     c = dict(partes=P, un=w, un_d=un_d, quarto=quarto, capricho=capricho, blocos=O.blocos_da_obra(cat, quarto, capricho), oficio=oficio,
              maestria=mao(p, oficio), oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)),
-             materia=O.VALOR_MATERIA[min(cat, M.MATERIA_ATE)], nucleo=O.VALOR_NUCLEO.get(cat, 0) if not w or w['nucleo'] is None else w['nucleo'], martelo=vm, tenaz=vt, ferramenta=vm + vt, ferramenta_cat=fc,
+             materia=_parcela(E, cat, peca, w)[0], nucleo=_parcela(E, cat, peca, w)[1], martelo=vm, tenaz=vt, ferramenta=vm + vt, ferramenta_cat=fc,
              pena=corpo.pena(p, estado.agora(E)), teto=O.teto(cat, mao(p, oficio), fc), cat=cat, contra=O.VALOR_CD[min(cat, len(O.VALOR_CD) - 1)])
     c['porta'] = cat <= M.MATERIA_ATE and c['maestria'] < O.PORTA_DEGRAU             # a porta do degrau: sem a mão de Treinado, a peça não passa da matéria
     c['oculto'] = min(O.PREPARO_MAX, prep + talento.dom(p, oficio)) - c['preparo']
@@ -801,7 +809,7 @@ def _diz_bonus(c): return ' e '.join(c.get('bonus_de') or ('Afinidade',))      #
 def _diz_resto(c, junto=' + '):
     """as parcelas do teste de passar que nem toda conta tem: a ferramenta, a Inteligência (a alquimia), a árvore, o povo (o encanto do gnomo e o do meio-orc), a mão de medida
     (a conta escrita fecha com o dado)"""
-    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('receita', 'a sua receita'), ('titulo', 'o seu título'), ('fogo', 'o fogo'), ('medida', 'mão de medida')) if c.get(k))
+    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('receita', 'a sua receita'), ('jeito', 'o jeito da matéria'), ('titulo', 'o seu título'), ('fogo', 'o fogo'), ('medida', 'mão de medida')) if c.get(k))
 def diz_conta(c, pouco='sai uma abaixo', perde='perde tudo', banca='oficina'):
     partes = f"maestria {c['maestria']} + {_diz_bonus(c)} {c['afinidade']} + {banca} {c['oficina']} + preparo {c['preparo']}{_diz_resto(c)}" + (f" − {-c['pena']} do corpo" if c['pena'] else '')
     return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}" + (f" (quem falha por até {c['folga']} ainda acerta: {c['folga_de']})" if c.get('folga') else '')
@@ -870,12 +878,14 @@ def _nucleo(E, pid, cat, nid=None):
     if nid:
         it = L.get(nid) or sys.exit(f'não há o item "{nid}" no Livro de Itens')
         if it['tipo'] != 'nucleo': sys.exit(f"{it['nome']} ({nid}) não é um núcleo")
-        if it['cat'] != cat: sys.exit(f"{it['nome']} é um núcleo {T.CATS[it['cat']]}: a obra {FEM[cat]} pede um núcleo {T.CATS[cat]}")
+        hoje = __import__('nucleos').cat_de(E, nid) if G.vale(E) else it['cat']      # (variedade) o que calou na mochila vale uma categoria a menos
+        if hoje != cat and not (G.vale(E) and max(3, cat - 1) <= hoje < cat): sys.exit(f"{it['nome']} é um núcleo {T.CATS[it['cat']]}" + (f" que calou na mochila, e para obra vale {T.CATS[hoje]}" if hoje != it['cat'] else '') + f": a obra {FEM[cat]} pede um núcleo {T.CATS[cat]}" + (f" (ainda serve a estudo, `nucleos.py olha|abre|desfaz {nid}`, a venda" + (', e ao elixir Épico, `alquimia.py fazer`' if it['cat'] == 3 else '') + ')' if hoje != it['cat'] else ''))
         if it.get('dono') != pid: sys.exit(f"{it['nome']} não está na mão de quem forja")
+        if nid in ocupados and G.vale(E): k_ = __import__('nucleos').na_obra(E, nid); sys.exit(f"{it['nome']} já está dentro da obra {k_} (`oficio.py continua {k_}`, ou `oficio.py larga {k_}`). Nada mudou.")      # (variedade)
         if nid in ocupados: sys.exit(f"{it['nome']} já está dentro de outra obra aberta")
         return nid
     for iid, it in L.items():
-        if it['tipo'] == 'nucleo' and it['cat'] == cat and it.get('dono') == pid and iid not in ocupados: return iid
+        if it['tipo'] == 'nucleo' and (__import__('nucleos').cat_de(E, iid) if G.vale(E) else it['cat']) == cat and it.get('dono') == pid and iid not in ocupados: return iid
     sys.exit(f'uma obra {FEM[cat]} pede um núcleo {T.CATS[cat]} na mão de quem forja (item do Livro de Itens, tipo "nucleo"). Não há nenhum livre.')
 
 
@@ -897,7 +907,7 @@ def materia_da_obra(E, pid, peca):
 
 def _nucleo_diz(E, pid, cat):
     """(a equipe, o jogador de ofício) os núcleos desta categoria que ele leva, livres; sem nenhum, de onde vêm: a loja não os vende, e a tela pedia um sem dizer onde se acha"""
-    presos = {o.get('nucleo') for o in E['itens'].get('obras', {}).values()}; n = sum(1 for i, x in E['itens']['itens'].items() if x['tipo'] == 'nucleo' and x.get('dono') == pid and x['cat'] == cat and i not in presos)
+    presos = {o.get('nucleo') for o in E['itens'].get('obras', {}).values()}; n = sum(1 for i, x in E['itens']['itens'].items() if x['tipo'] == 'nucleo' and x.get('dono') == pid and (__import__('nucleos').cat_de(E, i) if G.vale(E) else x['cat']) == cat and i not in presos)
     return f'você tem {n}' if n else f'você não tem: fica no corpo da fera ou do chefe de masmorra de categoria {FEM[cat]}, e quem o matou o tira'
 
 
@@ -925,7 +935,7 @@ def a_prata_leva(E, pid, mat, bem, n):
             + f"; a loja paga {mercado.paga(E, pid, bem, n, vista=True)} pela leva que sai certa."]
 
 
-def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
+def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None, reforca=None):
     """o que a obra pede e a conta de hoje, sem abrir nada (na forja e no couro, com o quarto e o capricho ditos: o padrão é o acaso, sem capricho)"""
     p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca_dele(E, pid, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})      # (variedade) banca_dele, e na linha de baixo o materia_de
     poupa = _poupou(E, pid, peca); lei = of in O.VALOR_OFICIOS; q, cap = escolha_ok(quarto, capricho) if lei else _sem_escolha(of, quarto, capricho)      # (variedade)
@@ -933,7 +943,7 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     if A: mat = A['muda'](mat); un = A['un']
     L = [f"{_peca(peca)} · ofício: {of} · {tantos(max(1, O.blocos_da_obra(cat, A['quarto_paga'] if A else q, cap) + (A['blocos'] if A else 0)) if lei else O.blocos(cat), 'bloco pesado', 'blocos pesados')} de bancada" + (_diz_escolha(q, cap) if lei else ''),
          'Matéria: ' + ', '.join(f"{n} de {_mat(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items())
-         + (' (o poupa-ferro da sua ferramenta tira 1 do metal)' if poupa else '') + (f' · e um núcleo {T.CATS[cat]} ({_nucleo_diz(E, pid, cat)})' if O.pede_nucleo(cat) else '')]
+         + (' (o poupa-ferro da sua ferramenta tira 1 do metal)' if poupa else '') + (f' · e um núcleo {T.CATS[cat]} ({_nucleo_diz(E, pid, cat)})' if O.pede_nucleo(cat, E) else '')]
     if v is None or not lei: L += _a_prata(E, pid, peca, mat)
     if v is None and not (A and A['sem_banca']): L.append(_sem_banca(E, p['lugar'], of) + ': a obra não abre.')
     elif lei:
@@ -942,10 +952,14 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
         L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca, E)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
         L += unica_oficio.rende(E, pid, peca, of, q, cap, un, c)
         L += __import__('catalogo').talho_pede(E, pid, peca, of, molde, FEM[cat]) if not (A and 'molde' in A['un']) else []      # (a equipe, catálogo) o livro de talhos, na conta de antes
-    else: L.append('O teste final, hoje e aqui: ' + diz_conta(__import__('bancada').soma_receita(p, conta(E, pid, cat, of), peca['tipo'], peca.get('forma')), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
+    else: L.append('O teste final, hoje e aqui: ' + diz_conta(__import__('forja_alta').conta_passar(E, pid, dict(obra_dita(E, pid, cat, of, peca), quem=pid)), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
     if mao(p, of) < O.MAO_DA_OBRA[cat]:
         L.append(f"AVISO: a obra {FEM[cat]} pede mão de {T.MAESTRIAS[O.MAO_DA_OBRA[cat]]}; a sua é de {T.MAESTRIAS[mao(p, of)]}. Pode tentar; o que entra na obra não volta.")
-    if G.ha('obra.mostra') or G.ha('obra.recusa'): od = dict(obra_dita(E, pid, cat, of, peca, None, q, cap, un), materia=mat); L += _nao_abre(E, pid, od) + G.junta('obra.mostra', E, pid, od)      # (variedade)
+    if G.ha('obra.mostra') or G.ha('obra.recusa'): 
+        od = dict(obra_dita(E, pid, cat, of, peca, None, q, cap, un), materia=mat); rv = E['itens']['itens'].get(reforca) if reforca and G.vale(E) else None      # (variedade)
+        if reforca and G.vale(E): nao = _reforca_nao(E, pid, peca, rv, valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un)['teto'] if lei else None) if rv else f'não há o item "{reforca}" no Livro de Itens'; L += [f'O reforço não abre: {nao}'] if nao else []      # (variedade)
+        if rv and not nao: od.update(reforca=reforca, reforca_nome=rv['nome'])      # (variedade)
+        L += _nao_abre(E, pid, od) + G.junta('obra.mostra', E, pid, od)      # (variedade)
     return '\n'.join(L)
 
 
@@ -1028,6 +1042,20 @@ def _molde_ok(E, pid, peca, chave, ferramenta=True):
     return k
 
 
+def _reforca_nao(E, pid, peca, rv, teto=None):
+    """por que esta peça não vai a este reforço, ou None (teto: o da conta inteira da obra, na Lei do Valor da variedade)"""
+    p = E['gente'][pid]; cat = peca['cat']; of = oficio_de(peca); reforca = rv['id']
+    if rv.get('dono') != pid: return f"{rv['nome']} não é de {p['nome']}: só se reforça a peça própria"
+    if rv['tipo'] != peca['tipo'] or rv['tipo'] != 'ferramenta' and not __import__('bancada').reforca_ok(E, pid, rv): return 'o reforço é da ferramenta (o martelo de forja, a tenaz, o jogo) e da peça de luta que CRESCE com o dono (o laço no grau 3: a mesa mostra os pontos): a obra tem de ser da mesma peça'      # (a bancada inteira)
+    if _fam(rv) != _fam(peca): return f"o reforço pede a obra da mesma peça: {rv['nome']} é {_fam(rv)}, e a obra é {_fam(peca)}"
+    if not __import__('bancada').reforca_mesma(rv, peca): return f"o reforço pede a obra da mesma peça: {rv['nome']} é de {rv.get('material')} e cobre {', '.join(rv.get('cobre') or [])} (`forjar armadura {rv.get('material')} CATEGORIA cobre={','.join(rv.get('cobre') or [])} reforca={reforca}`)"      # (a bancada inteira)
+    if rv['dur'][0] <= 0: return f"{rv['nome']} está quebrada: conserte antes de reforçar"
+    if rv['cat'] >= (O.teto(cat, mao(p, of), valor_ferramentas(E, pid, of)[2]) if teto is None else teto): return f"{rv['nome']} já está no teto desta obra: o reforço não a sobe"      # (variedade) o teto da conta inteira: a obra só de matéria de nome não passa da categoria dela
+    if x_ := __import__('forja_alta').ocupada_nao(E, reforca): return x_      # (variedade) uma peça, uma obra; e a que está com outro, nenhuma
+    if any(x.get('reforca') == reforca for x in E['itens'].get('obras', {}).values()): return f"{rv['nome']} já está num reforço aberto"
+    return None
+
+
 def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, reforca=None, quarto=None, capricho=None, un=None):
     """abre a obra (a matéria sai da carga e entra nela) e trabalha `blocos` blocos (None: até fechar, ou até o corpo parar; 0: só abre).
     (fase 1a) Com o POUPA-FERRO de uma ferramenta em uso, a obra gasta 1 a menos da matéria principal (se a peça leva 3 ou mais dela); com o MOLDE DE MESTRE, molde=CHAVE.
@@ -1044,24 +1072,22 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     if falta: sys.exit(f"falta matéria para {_peca(peca)}: {_lista(falta)} (a obra pede {_lista(mat)})")
     import catalogo; ta = catalogo.talho_abre(E, pid, peca, of, molde) if molde and not (A and 'molde' in A['un']) else None      # (a equipe, catálogo) o efeito do LIVRO DE TALHOS, dito ao abrir
     km = _molde_ok(E, pid, peca, molde) if molde and not ta and not (A and 'molde' in A['un']) else None
-    nid = _nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) and not (A and A.get('sem_nucleo')) else None      # (a parte 10) a carcaça do ser faz a vez do núcleo
+    nucleo = nucleo or peca.get('nucleo')      # (variedade)
+    nid = _nucleo(E, pid, cat, nucleo) if (O.pede_nucleo(cat, E) or nucleo and G.vale(E) and O.aceita_nucleo(cat)) and not (A and A.get('sem_nucleo')) else None      # (a parte 10) a carcaça do ser faz a vez do núcleo
     if nucleo and not nid: sys.exit(f'uma obra {FEM[cat]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     reg = dict(quem=pid, lugar=lid, tipo='forjar', oficio=of, peca=dict(peca), cat=cat, blocos=0, pede=O.blocos_da_obra(cat, q, cap) if lei else O.blocos(cat), materia=mat, nucleo=nid)
     if A: reg.update(un=A['un'], pede=max(1, O.blocos_da_obra(cat, A['quarto_paga'], cap) + A['blocos']), **({'sem_banca': True} if A['sem_banca'] else {}))
     if lei: reg['quarto'] = q
+    if nid and peca.get('assenta'): reg['assenta'] = peca['assenta']      # (variedade)
+    if A and A.get('sem_nucleo'): reg['sem_nucleo'] = True      # (variedade)
     if cap: reg['capricho'] = cap
     if km: reg['molde'] = km
     if ta: reg['talho'] = ta      # (a equipe, catálogo) ocupa um dos lugares da peça (não é a mais, como o molde)
     if reforca:                                             # (o turno 77, o pedido do jogador) O REFORÇO: a ferramenta volta à bigorna com a matéria da obra; a soma é a da obra nova
         rv = E['itens']['itens'].get(reforca) or sys.exit(f'não há o item "{reforca}" no Livro de Itens')
-        if rv.get('dono') != pid: sys.exit(f"{rv['nome']} não é de {p['nome']}: só se reforça a peça própria")
-        if rv['tipo'] != peca['tipo'] or rv['tipo'] != 'ferramenta' and not __import__('bancada').reforca_ok(E, pid, rv): sys.exit('o reforço é da ferramenta (o martelo de forja, a tenaz, o jogo) e da peça de luta que CRESCE com o dono (o laço no grau 3: a mesa mostra os pontos): a obra tem de ser da mesma peça')      # (a bancada inteira)
-        if _fam(rv) != _fam(peca): sys.exit(f"o reforço pede a obra da mesma peça: {rv['nome']} é {_fam(rv)}, e a obra é {_fam(peca)}")
-        if not __import__('bancada').reforca_mesma(rv, peca): sys.exit(f"o reforço pede a obra da mesma peça: {rv['nome']} é de {rv.get('material')} e cobre {', '.join(rv.get('cobre') or [])} (`forjar armadura {rv.get('material')} CATEGORIA cobre={','.join(rv.get('cobre') or [])} reforca={reforca}`)")      # (a bancada inteira)
-        if rv['dur'][0] <= 0: sys.exit(f"{rv['nome']} está quebrada: conserte antes de reforçar")
-        if rv['cat'] >= O.teto(cat, mao(p, of), valor_ferramentas(E, pid, of)[2]): sys.exit(f"{rv['nome']} já está no teto desta obra: o reforço não a sobe")
-        if any(x.get('reforca') == reforca for x in E['itens'].get('obras', {}).values()): sys.exit(f"{rv['nome']} já está num reforço aberto")
+        if nao := _reforca_nao(E, pid, peca, rv, valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=A['un'] if A else None)['teto'] if lei and G.vale(E) else None): sys.exit(nao)
         reg['reforca'] = reforca
+        if G.vale(E): reg['reforca_nome'] = rv['nome']      # (variedade) para a tela a chamar pelo nome, se ela sumir do Livro no meio
         if ta: catalogo.talho_reforco(rv, ta, cat)      # (a equipe, catálogo) a peça que já tem o efeito, ou já está cheia, não leva o talho: diz antes de gastar o mês
     if rancor:                                              # (fase 5a, 4.6) A OBRA COM RANCOR (rancor=QUEM: a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima nasce com a Sede, maldita
         if rancor not in E['gente'] or rancor == pid: sys.exit(f'rancor= pede alguém com nome (o id de uma pessoa, viva ou morta, que não seja quem forja): "{rancor}" não serve')
@@ -1076,16 +1102,16 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     poupa = ' (o poupa-ferro poupou 1 de metal)' if (_poupou(E, pid, peca) if G.vale(E) else mat != materia_de(peca)) else ''; diz_molde = f'; o molde: {km}' if km else ''      # (variedade)
     if reforca: diz_molde += f"; o REFORÇO de {E['itens']['itens'][reforca]['nome']} ({reforca})"
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre a obra: {_peca(peca)}; entram {_lista(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else '') + poupa + diz_molde + _diz_escolha(q, cap) + (A['diz'] if A else '') + fiou)      # (variedade)
-    oid = f"o{E['itens']['oseq']:04d}"
-    R = continua(E, pid, oid, blocos)
-    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + fiou + '.\n' + R['texto']      # (variedade)
+    oid = f"o{E['itens']['oseq']:04d}"; ferro_ = __import__('nucleos').entra_diz(E, nid) if nid and G.vale(E) else ''      # (variedade)
+    R = continua(E, pid, oid, __import__('forja_alta').abre_parada(E, E['itens']['obras'][oid], blocos)); ferro_ = ferro_ if R['feitos'] else ''      # (variedade)
+    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}{ferro_}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + fiou + '.\n' + R['texto']      # (variedade)
     return R
 
 
 def _obra(E, pid, oid=None):
     minhas = obras_de(E, pid)
     if oid:
-        if oid not in minhas: sys.exit(f'não há a obra "{oid}" aberta em nome de {E["gente"][pid]["nome"]}' + (f' (abertas: {", ".join(minhas)})' if minhas else ''))
+        if oid not in minhas: sys.exit(f'não há a obra "{oid}" aberta em nome de {E["gente"][pid]["nome"]}' + (f' (abertas: {", ".join(minhas)})' if minhas else '') + ('. Nada mudou.' if G.vale(E) else ''))
         return minhas[oid]
     if len(minhas) == 1: return next(iter(minhas.values()))
     sys.exit('não há obra aberta.' if not minhas else f'há mais de uma obra aberta: diga qual ({", ".join(minhas)})')
@@ -1098,19 +1124,39 @@ def _nome_obra(E, o):
     it = E['itens']['itens'].get(o['item']); return f"o ajuste de {it['nome'] if it else o['item']}"
 
 
+def _sem_dono(E, pid, o, feitos, pq):      # (variedade)
+    """quem forjava morreu no meio dos blocos: a obra saiu do mundo com ele (estado: a morte), e o comando diz isso e grava o que aconteceu, em vez de cair"""
+    p = E['gente'][pid]; txt = f"{p['nome']} trabalha {tantos(feitos, 'bloco')} na obra {o['id']}, {_nome_obra(E, o)}, e " + ('morre com ela por fechar' if p['estado'] != 'vivo' else 'ela já não está na bancada')
+    return dict(obra=o['id'], feitos=feitos, parou=pq, fim=None, item=None, rolagem=None, morreu=p['estado'] != 'vivo', texto=txt + (f'. PAROU: {pq}' if pq else '.'))
+
+
+def _com_saida(E, oid, nao):
+    """toda recusa de uma obra em curso diz a saída: nenhuma fica presa sem fim na tela"""
+    if not G.vale(E): return nao
+    nao = nao.rstrip()
+    if nao.endswith('Nada mudou.'): nao = nao[:-len('Nada mudou.')].rstrip()
+    nao = nao.rstrip('.')
+    if 'larga' not in nao: nao += f". Ou largue a obra, de onde estiver: `oficio.py larga {oid}`"
+    return nao + '. Nada mudou.'
+
+
 def continua(E, pid, oid=None, blocos=None, vigilia=False, junto=None):
     """trabalha na obra aberta. Para quando os blocos fecham (e aí sai o teste), quando acabam os blocos pedidos, ou quando o corpo cruza um limiar."""
     p = _vivo(E, pid); o = _obra(E, pid, oid); oid = o['id']; of = o['oficio']
-    if p['lugar'] != o['lugar']: sys.exit(f"a obra {oid} está {_em(E, o['lugar'])}: é lá que se trabalha nela")
-    if banca_dele(E, pid, o['lugar'], of) is None and not o.get('sem_banca'): sys.exit(_sem_banca(E, o['lugar'], of) + f": a obra {oid} não anda")      # (variedade)
+    if p['lugar'] != o['lugar']: sys.exit(_com_saida(E, oid, f"a obra {oid} está {_em(E, o['lugar'])}: é lá que se trabalha nela"))
+    if banca_dele(E, pid, o['lugar'], of) is None and not o.get('sem_banca'): sys.exit(_com_saida(E, oid, _sem_banca(E, o['lugar'], of) + f": a obra {oid} não anda"))      # (variedade)
     import unica_oficio
     if o.get('dados'): return dict(obra=oid, feitos=0, parou=None, fim=None, item=None, rolagem=o['dados'], rubra=True, texto=unica_oficio.mesa_rubra(E, o) + '\n' + _diz_larga_rubra(o))      # (a etapa 310, a parte 10) os dados já caíram e estão guardados: não se rola outra vez
-    if blocos != 0 and (nao := G.primeiro('obra.recusa', E, pid, o)): sys.exit(nao)      # (variedade) blocos=0 só abre: a recusa já foi perguntada antes de a matéria sair
-    if vigilia: unica_oficio.vela(E, pid, o); o = E['itens']['obras'][oid]
-    if o.get('nucleo') and E['itens']['itens'].get(o['nucleo'], {}).get('dono') != pid: sys.exit(f"o núcleo da obra {oid} não está mais na mão de quem forja: a obra não anda (largue-a com `larga`)")
-    if o['tipo'] in ('ajustar', 'gravar') and _ajuste_solto(E, o): sys.exit(f"{_ajuste_solto(E, o)}: a obra {oid} não anda (largue-a com `larga`)")       # a gravação, como o ajuste, trabalha na peça de alguém que está ali
+    if blocos != 0 and (nao := G.primeiro('obra.recusa', E, pid, o)): sys.exit(_com_saida(E, oid, nao))      # (variedade) blocos=0 só abre: a recusa já foi perguntada antes de a matéria sair
+    if vigilia:      # (variedade)
+        unica_oficio.vela(E, pid, o)      # (variedade)
+        if oid not in E['itens']['obras']: return _sem_dono(E, pid, o, 0, None)      # (variedade) morreu velando
+        o = E['itens']['obras'][oid]      # (variedade)
+    if o.get('nucleo') and E['itens']['itens'].get(o['nucleo'], {}).get('dono') != pid: sys.exit(_com_saida(E, oid, f"o núcleo da obra {oid} não está mais na mão de quem forja: a obra não anda"))
+    if o['tipo'] in ('ajustar', 'gravar') and _ajuste_solto(E, o): sys.exit(_com_saida(E, oid, f"{_ajuste_solto(E, o)}: a obra {oid} não anda"))       # a gravação, como o ajuste, trabalha na peça de alguém que está ali
     falta = max(0, o['pede'] - o['blocos']); n = falta if blocos is None else max(0, min(int(blocos), falta)); nome = _nome_obra(E, o)
     fa = estado.da_etapa('forja_alta') if G.vale(E) else None      # (variedade) os marcos da obra (a área 4): ate_marco(E, o, n) -> quantos blocos até a pergunta; chegou(E, pid, oid), depois dos blocos, grava a pergunta
+    if blocos != 0 and hasattr(fa, 'atrasada'): fa.atrasada(E, pid, oid); o = E['itens']['obras'][oid]      # (variedade) o marco que a obra já passou sem perguntar (aberta antes da etapa, ou andada por outra mão) pergunta agora
     if hasattr(fa, 'ate_marco'): n = max(0, min(n, fa.ate_marco(E, o, n)))      # (variedade)
     n = max(0, min(n, int(G.passa('obra.ate', n, E, pid, o))))      # (variedade)
     import habilidade
@@ -1120,6 +1166,7 @@ def continua(E, pid, oid=None, blocos=None, vigilia=False, junto=None):
     feitos, pq = ato.passa(E, pid, n, evento_de(of, o['tipo']), esforco='pesado', texto=f"{p['nome']} trabalha na obra: {nome}",
                            mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -calma]] if calma else []) + (por_bloco(i) if por_bloco else []) + (por_junto(i) if por_junto else []) + G.junta('obra.bloco', E, pid, o, i), uso=('bancada', of),      # (variedade) obra.bloco
                            para=not unica_oficio.vela_aberta(o))
+    if oid not in E['itens']['obras'] or E['gente'][pid]['estado'] != 'vivo': return _sem_dono(E, pid, o, feitos, pq)      # (variedade) morreu trabalhando, e a obra foi com ele
     if feitos and hasattr(fa, 'chegou'): fa.chegou(E, pid, oid)      # (variedade)
     o = E['itens']['obras'][oid]; p = E['gente'][pid]
     if feitos and o['tipo'] == 'forjar': habilidade.esquenta(E, pid, oid, calor0, feitos)
@@ -1162,6 +1209,7 @@ def _remata_valor(E, o, fecha=False):
     estado.em_cena(E, o['quem'])                            # quem não é o personagem descansou em casa antes de voltar à bancada: a pena do corpo é a de agora
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; peca = o['peca']; lid = o['lugar']; of = o['oficio']; nid = o.get('nucleo'); L = E['itens']['itens']
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a obra não fecha (largue-a com `larga`)')
+    if nid: o['nuc_antes'] = dict(de=L[nid].get('de'), cat=L[nid]['cat'])      # (variedade)
     c = valor(E, pid, cat, of, lid, o.get('quarto') or 'acaso', o.get('capricho'), peca, o.get('un'))
     if o.get('rubra'): c.update(teto=o['rubra']['teto'], ferramenta_cat=o['rubra']['fc'], fx=o['rubra']['fx'])      # (a parte 10) a conta é a da hora em que os dados caíram
     nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca); fc = -1 if c['ferramenta_cat'] is None else c['ferramenta_cat']
@@ -1195,7 +1243,10 @@ def _remata_valor(E, o, fecha=False):
         nome = None if sai != cat and peca['nome'] == padrao else peca['nome']           # a peça sem nome próprio ganha o nome da categoria em que nasceu
         forma = {'oficio': peca.get('oficio'), 'forma': peca.get('forma') or 'jogo'} if peca['tipo'] == 'ferramenta' else {} if peca['tipo'] in ('amuleto', 'gazua') else dict(familia=peca.get('familia'), material=peca.get('material'), cobre=peca.get('cobre'), **({'talhe': peca['talhe']} if peca.get('talhe') else {}))
         it = item(peca['tipo'], sai, nome, dono=pid, feito_por=pid, dia=dia, **forma)
-        como = f"Dia {dia}: {p['nome']} forjou {_em(E, lid)}" + (f', com {nuc}' if nuc else '') + f" (a soma: {teste.total_visto(r)}; a obra era de matéria {FEM[min(cat, M.MATERIA_ATE)]}" + (f" e núcleo {T.CATS[cat]}" if cat > M.MATERIA_ATE else '') + ')'
+        era = f"matéria {FEM[min(cat, M.MATERIA_ATE)]}" + (f" e núcleo {T.CATS[cat]}" if cat > M.MATERIA_ATE else '')
+        if cat > M.MATERIA_ATE and not nuc and peca.get('materia_de') and G.vale(E): era = f"categoria {FEM[cat]} só pela matéria, {estado.nome_bem(__import__('materiais').chave(peca['materia_de']), p)}"      # (variedade) a porta usada
+        elif cat > M.MATERIA_ATE and nuc and peca.get('materia_de') and G.vale(E): era = f"categoria {FEM[cat]}, de {estado.nome_bem(__import__('materiais').chave(peca['materia_de']), p)} e núcleo {T.CATS[L[nid]['cat']]}"      # (variedade) as duas coisas que entraram
+        como = f"Dia {dia}: {p['nome']} forjou {_em(E, lid)}" + (f', com {nuc}' if nuc else '') + f" (a soma: {teste.total_visto(r)}; a obra era de {era})"
         if x['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * O.TOSCA)); como += '; a peça saiu tosca'
         it['teto_efeitos'] = ce['teto']                      # (fase 1a) o teto de efeitos, gravado ao nascer: o da categoria, mais a obra-prima no teto e o molde
         do_molde, livres, cheios, perdidos = _guarda(peca['tipo'], sai, ce, km, degrau, peca.get('forma'))     # o MOLDE DE MESTRE (fora do teto; o de número leva o primeiro cheio); os cheios que a peça guarda
@@ -1227,7 +1278,8 @@ def _remata_valor(E, o, fecha=False):
             vpad = molde('ferramenta', velho['cat'], oficio=velho.get('forma') if velho.get('forma') in ('martelo', 'tenaz') + tuple(O.FERRAMENTA_COLETA) else velho.get('oficio'))['nome'] if velho['tipo'] == 'ferramenta' else None
             if velho['nome'] != vpad: it['nome'] = velho['nome']
             it['efeitos'] = [dict(e) for e in velho.get('efeitos') or []] + [e for e in it['efeitos'] if e.get('chave') not in {x.get('chave') for x in velho.get('efeitos') or []}]
-            if velho['tipo'] != 'ferramenta': import bancada; ef += bancada.cresceu(E, pid, velho, it)      # (a bancada inteira) a peça de luta que cresce: o sob medida, os encantos, o laço
+            if velho['tipo'] != 'ferramenta': import bancada; ef += bancada.cresceu(E, pid, velho, it, o)      # (a bancada inteira) a peça de luta que cresce: o sob medida, os encantos, o laço
+            elif G.vale(E): ef += __import__('forja_alta').segue(E, o, velho, it)      # (variedade) a ferramenta também é a mesma
             cabe = max(0, it['teto_efeitos'] - sum(1 for e in it['efeitos'] if not e.get('runa')))
             if (it.get('efeitos_livres') or 0) > cabe: it['efeitos_livres'] = cabe
             if not it.get('efeitos_livres'): it.pop('efeitos_livres', None); it.pop('cheios_livres', None)
@@ -1235,16 +1287,16 @@ def _remata_valor(E, o, fecha=False):
             it['historia'] = list(velho.get('historia') or []) + [h + f"; REFORÇADA: era {velho['nome']} ({ref}, {T.CATS[velho['cat']]})" for h in it['historia']]
             ef.append(['item', ref, 'some'])
             ef += __import__('bancada').no_lugar(E, velho)      # (a bancada inteira) a peça de luta volta para a mão, ou para o corpo, de quem a usava
-            ref_txt = f"o REFORÇO pega: {velho['nome']} volta da bigorna {FEM[sai]}, com os efeitos que tinha"
+            ref_txt = f"o REFORÇO pega: {velho['nome']} volta da bigorna {FEM[sai]}, com os efeitos que tinha" + ('. ' + __import__('forja_alta').reforco_diz(E, pid, o, velho, feito=True).rstrip('.') if G.vale(E) else '')      # (variedade)
         else:
             ef = [e for e in ef if not (e[0] == 'item' and e[1] == 'nasce') and not (e[0] == 'pessoa' and str(e[2]).startswith('marca.feito_'))]
-            ref_txt = f"o REFORÇO não pega (a peça sairia {FEM[sai] if sai is not None else 'perdida'}): {velho['nome'] if velho else ref} fica como estava, e a matéria se gasta"
+            ref_txt = f"o REFORÇO não pega (a peça sairia {FEM[sai] if sai is not None else 'perdida'}): {velho['nome'] if velho else o.get('reforca_nome') or ref} fica como estava, e a matéria se gasta" + (f": {_lista(o['materia'])}" if G.vale(E) and o.get('materia') else '')      # (variedade) o que se gastou, com o número
             it = None
     volta = recobro(o.get('materia') or {}) if sai is None and fx.get('recobro') else {}       # o RECOBRO: a obra perdida devolve metade da matéria (para cima, no total)
     salvou = sai is None and not volta and bool(c['hab'].get('salva'))      # (a equipe, catálogo) a Têmpera Certa do dia: sem o recobro da ferramenta, é ela que salva parte da matéria
     if salvou: import catalogo; volta = catalogo.devolve(o.get('materia') or {}, c['hab']['salva'])
     ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in volta.items()]
-    if nid: ef.append(['item', nid, 'some'])
+    if nid: ef += __import__('forja_alta').destino(E, o, it)      # (variedade) o núcleo vai conforme o jeito de assentar; a frase dele se lê dos efeitos, depois das únicas (nd_txt)
     rf = __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('familia') or peca.get('material') or peca.get('forma') or peca.get('oficio'), ja=ef) if it is not None else []; ef += rf      # (a bancada inteira) a receita própria
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
@@ -1258,17 +1310,18 @@ def _remata_valor(E, o, fecha=False):
     ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=salvou or bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
     dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if it is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
     conta_txt = f"soma {teste.total_visto(r)}"
-    if sai is None: txt = (('o reforço: ' if ref else '') + f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
+    if sai is None: txt = (('o reforço: ' if ref else '') + f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nid and not G.vale(E) else '')      # (variedade) nd_txt vem depois
                            + (f"; {'a Têmpera Certa' if salvou else 'o recobro'} devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
     elif it is None: txt = f"{p['nome']} tenta o reforço: {conta_txt}; " + ref_txt
     else:
         txt = f"{p['nome']} forja {it['nome'] if ref else peca['nome'] if nome else _peca(it)}: {conta_txt}, a peça sai {FEM[sai]}" + (' (tosca)' if x['tosca'] else '')
         txt += (f"; {faixa_txt}" if faixa_txt else '') + (f"; {x['como']}" if x['como'] else '')
         if talho_txt: txt += f'; {talho_txt}'
-        if it.get('sinete'): txt += '; leva o seu sinete'
+        if it.get('sinete') and (it['sinete'] == pid or not G.vale(E)): txt += '; leva o seu sinete'      # (variedade) a reforçada segue com o de quem a fez
         if ref_txt: txt += '; ' + ref_txt
         txt += __import__('bancada').receita_diz(E, pid, rf)      # (a bancada inteira) a receita que cresceu
     un_txt = unica_oficio.nasce(E, o, c, r, it, ef)
+    if nid and G.vale(E): fa_ = __import__('forja_alta'); fa_.rebaixou(E, o, it, ef); un_txt += fa_.destino_diz(E, o, it, ef, nuc)      # (variedade) o que houve com o núcleo e com a mão que o segurava, em todo fim
     if it is not None: dons_txt = '\n'.join(t for t in (dons_txt, __import__('nome_lamina').orgulho(E, pid, it, r, x, ef, ref, c['partes'])) if t)      # (a equipe, nome) O ORGULHO DA OBRA: a primeira de cada categoria fica no corpo (depois da única: a runa que racha na brasa ainda baixa a categoria)
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt + un_txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
@@ -1402,17 +1455,22 @@ def _diz_faixa(x, ce, teto, prumo=0, it=None, perdidos=0, molde_cheio=False):
     return f"{inicio}, {', '.join(partes)} = {total}: {fim}"
 
 
+def passa_acima(E, o, peca, fc):
+    """o teste de passar pode fazer a peça nascer uma categoria acima da obra? (variedade) da Épica para cima, só com o núcleo no fogo, como na Lei do Valor"""
+    if G.vale(E) and o['cat'] >= 3 and not __import__('forja_alta').do_fogo(dict(peca, nucleo=o.get('nucleo') or peca.get('nucleo'), assenta=o.get('assenta') or peca.get('assenta'))): return False      # (variedade)
+    return fc >= O.ACIMA_DO_FERRO and o['cat'] < O.FORJA_ATE
+
+
 def _remata_forja(E, o, fecha=False):
     if o.get('oficio') in O.VALOR_OFICIOS: return _remata_valor(E, o, fecha)       # a forja e o couro: a Lei do Valor (o encanto segue com a categoria escolhida)
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; peca = o['peca']; lid = o['lugar']; of = o['oficio']; nid = o.get('nucleo'); L = E['itens']['itens']
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a obra não fecha (largue-a com `larga`)')
-    c = conta(E, pid, cat, of, lid); nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca)
-    __import__('bancada').soma_receita(p, c, peca['tipo'], peca.get('forma'))      # (a bancada inteira) a receita própria do foco e do amuleto
+    c = __import__('forja_alta').conta_passar(E, pid, o); nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca)      # (variedade) a conta, com a receita própria do foco e do amuleto (a bancada inteira) e o jeito da matéria: a mesma da tela
     r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(p, c), **({'dom': c['oculto']} if c['oculto'] else {}))
     margem = r['total'] - r['contra']; fc = c.get('ferramenta_cat'); fc = -1 if fc is None else fc        # o poder da ferramenta que a pessoa tem (a categoria dela)
     por_pouco = O.POR_POUCO_RARA if fc >= 2 else O.POR_POUCO
     sai = cat if margem >= 0 else cat - 1 if (margem > -por_pouco or fc >= O.NADA_SE_PERDE) else None; ef = []; it = None
-    acima = margem >= O.ACIMA_MARGEM and fc >= O.ACIMA_DO_FERRO and cat < O.FORJA_ATE      # a ferramenta Lendária: a peça que passa muito nasce uma categoria acima
+    acima = margem >= O.ACIMA_MARGEM and passa_acima(E, o, peca, fc)      # a ferramenta Lendária: a peça que passa muito nasce uma categoria acima
     if acima: sai = cat + 1
     _faixa_do_dom(r, c, margem)
     fim = 'acertou' if margem >= 0 else 'abaixo' if sai is not None else 'perdeu'
@@ -1432,9 +1490,9 @@ def _remata_forja(E, o, fecha=False):
         it['historia'].append(como); ef.append(['item', 'nasce', it])
         for grau, quer in sorted(O.FEITO_OBRA.items()):                     # o feito: uma obra nascida da categoria certa (ou melhor)
             if it['cat'] >= quer and p.get('marca', {}).get(f'feito_{of}', 0) < grau: ef.append(['pessoa', pid, f'marca.feito_{of}', 'poe', grau])
-    if nid: ef.append(['item', nid, 'some'])
     ref_txt = ''
     if o.get('reforca'): it, ef, ref_txt = __import__('bancada').reforca_foco(E, o, it, ef); ref_txt = '; ' + ref_txt      # (a bancada inteira) o REFORÇO do foco
+    nd_ef = __import__('forja_alta').destino(E, o, it) if nid else []; ef += nd_ef; nd_txt = __import__('forja_alta').destino_diz(E, o, it, nd_ef, nuc) if nid and G.vale(E) else ''      # (variedade) depois do reforço: o que não pegou não leva o núcleo posto a frio ou na mão
     if it is not None: rf = __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('forma'), ja=ef); ef += rf; ref_txt += __import__('bancada').receita_diz(E, pid, rf)      # ... e a receita própria que cresceu
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)                    # o dom escondido fez a diferença: a pessoa vê que tem
@@ -1447,9 +1505,9 @@ def _remata_forja(E, o, fecha=False):
         fr_n = '\n'.join(t for t in (fr_n, __import__('nome_lamina').orgulho(E, pid, it, r, {}, ef)) if t)      # (a equipe, nome) O ORGULHO DA OBRA, no amuleto e no foco (um dado só)
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} forja {_peca(peca)}: {conta_txt}" + (f"; a ferramenta Lendária a fez nascer {FEM[sai]}" if acima else '') + (f"; OBRA-PRIMA: {it['efeitos_livres']} efeito{'s' if it['efeitos_livres'] > 1 else ''} por escolher" if it and it.get('efeitos_livres') else '')
-    elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco ({conta_txt}): {peca['nome']} sai " + (f'{FEM[sai]}, uma categoria abaixo' if sai >= 0 else 'Comum e tosca') + (f'; {nuc} se gasta nela' if nuc else '')
-    else: txt = f"a obra de {_peca(peca)} se perde ({conta_txt}): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
-    txt += ref_txt
+    elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco ({conta_txt}): {peca['nome']} sai " + (f'{FEM[sai]}, uma categoria abaixo' if sai >= 0 else 'Comum e tosca') + (f'; {nuc} se gasta nela' if nuc and not G.vale(E) else '')      # (variedade) nd_txt vem depois, em todo fim
+    else: txt = f"a obra de {_peca(peca)} se perde ({conta_txt}): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nid and not G.vale(E) else '')      # (variedade)
+    txt += ref_txt + nd_txt      # (variedade)
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     escolhas = _escolhe_ao_nascer(E, pid, iid, o) if iid and p.get('jogador') and sorteio_vale(E) else ''      # (o Dia 323) o foco e o amuleto também sorteiam      # (variedade)
@@ -1489,10 +1547,13 @@ def _cola(txt, *gr):
     return txt
 
 
+def _fogo_leva(o): return bool(o.get('nucleo')) and (o.get('assenta') or 'no-fogo') == 'no-fogo'      # (variedade) largada com os dados caídos, a obra só leva o núcleo que foi ao fogo
+
+
 def _diz_larga_rubra(o):
     """(a mesa diz ANTES) o que custa largar a obra cujos dados já caíram: a linha que vai com a obra que pára (`remata`) e com a que se retoma (`continua`); a oficina (`ver`) o diz curto"""
     if o['tipo'] in ('leva', 'gravar'): return f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) é o mesmo que fechar assim: o dado já caiu, e a falha acontece inteira."
-    return (f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) não devolve nada: os dados já caíram, a obra aconteceu, e " + ('a matéria e o núcleo se perdem' if o.get('nucleo') else 'a matéria se perde') + ' com ela.')
+    return (f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) não devolve nada: os dados já caíram, a obra aconteceu, e " + ('a matéria e o núcleo se perdem' if _fogo_leva(o) else 'a matéria se perde') + ' com ela.')      # (variedade)
 
 
 def larga(E, pid, oid):
@@ -1505,20 +1566,69 @@ def larga(E, pid, oid):
         except SystemExit: F = None                          # a peça mudou de mão, ou o núcleo saiu do Livro: a obra não fecha mais; fica o largar de baixo (sem devolver nada)
         if F: F['texto'] = f"{p['nome']} larga a obra com o dado já caído: ela fecha como ele mandou.\n" + F['texto']; return F
     ef = [['obra', o['id'], 'fecha']]; leva_materia = o['tipo'] in ('forjar', 'leva', 'gravar', 'pedra') or o['tipo'] == 'outro' and bool(o.get('materia')); volta = leva_materia and o['blocos'] == 0 and not caiu      # (variedade)
-    nid = o.get('nucleo') if caiu else None; nuc = E['itens']['itens'].get(nid) if nid else None
+    nid = o.get('nucleo') if caiu and _fogo_leva(o) else None; nuc = E['itens']['itens'].get(nid) if nid else None      # (variedade)
     if volta: ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in o['materia'].items()]
     if nuc: ef.append(['item', nid, 'some'])
-    txt = f"{p['nome']} larga a obra: {_nome_obra(E, o)}" + ('' if not leva_materia else f" (a matéria volta: {_lista(o['materia'])})" if volta else f" (a matéria se perde: {_lista(o['materia'])})")
+    txt = f"{p['nome']} larga a obra: {_nome_obra(E, o)}" + ('' if not leva_materia or G.vale(E) and not o.get('materia') else f" (a matéria volta: {_lista(o['materia'])})" if volta else f" (a matéria se perde: {_lista(o['materia'])})")
     if caiu: txt += f"; os dados já tinham caído: a obra aconteceu" + (f", e o núcleo se perde com ela ({nuc['nome']})" if nuc else ', e nada volta')
+    if o.get('comeu'): txt += f"; o que o jeito cobrou ao abrir não volta: {o['comeu']}"      # (variedade)
     if o.get('un'): import unica_oficio; ef += unica_oficio.larga(E, o)      # (a etapa 310, a parte 10) a única de uma de cada vez se solta
+    volta_nuc = o.get('nucleo') if G.vale(E) and not nuc and (E['itens']['itens'].get(o.get('nucleo')) or {}).get('dono') == pid else None
     estado.aplica(E, evento_de(o.get('oficio', 'forja'), o['tipo']), ef, onde=p['lugar'], quem=[pid], texto=txt)
+    if volta_nuc:
+        import nucleos
+        it = E['itens']['itens'][volta_nuc]; txt += f"; o núcleo {it['nome']} volta à mochila" + ('' if nucleos.cat_de(E, volta_nuc) < it['cat'] or it['cat'] < 3 else f", e cala daqui a {tantos(nucleos.faltam_cala(E, volta_nuc), 'dia', 'dias')}")
     return dict(obra=o['id'], fim='largada', item=None, rolagem=None, texto=txt + '.' + ''.join('\n' + x for x in G.junta('obra.largada', E, pid, dict(o, volta=volta))))      # (variedade)
 
 
 # ---------- consertar ----------
+def falta_solta(E, it):      # (variedade)
+    """(variedade) os pontos que um remendo fora do `consertar` (o feitiço, a única, o fio que volta) pode devolver a esta peça: não leva matéria de nome, e por isso, na peça que é dela, para nos três quartos"""
+    d = it['dur']
+    if not G.vale(E) or it.get('materia_de') not in __import__('materiais').MAT: return max(0, d[1] - d[0])      # (variedade)
+    return max(0, __import__('forja_alta').tres_quartos(it) - d[0])      # (variedade)
+
+
+def solta_diz(E, pid, it, curto=False):      # (variedade)
+    """(variedade) por que o remendo solto não passa dali, ou '' na peça que não é de matéria de nome"""
+    if not G.vale(E) or it.get('materia_de') not in __import__('materiais').MAT: return ''      # (variedade)
+    nm = estado.nome_bem(__import__('materiais').chave(it['materia_de']), E['gente'][pid]).partition(' (')[0]; lim = __import__('forja_alta').tres_quartos(it)      # (variedade)
+    return f"o último quarto pede 1 de {nm}, em `oficio.py consertar`" if curto else f"{it['nome']} já está em {it['dur'][0]} de {it['dur'][1]}: fora da oficina ela só volta até {lim}, e o último quarto pede 1 de {nm} (`oficio.py consertar {it['id']}`)"      # (variedade)
+
+
+def recusa_solta(E, pid, it, q):      # (variedade)
+    """(variedade) recusa_conserto, para o remendo que não leva a matéria de nome"""
+    return recusa_conserto(E, pid, it, q) or (solta_diz(E, pid, it) if falta_solta(E, it) <= 0 < it['dur'][1] - it['dur'][0] else None)      # (variedade)
+
+
 def recusa_conserto(E, pid, it, q, pago=False):      # (variedade)
     """(variedade) o porquê de esta peça não ir ao conserto de pid (o ponto obra.recusa, com o['tipo'] = 'conserto'), ou None. Pergunta-se antes de gastar"""
     return G.primeiro('obra.recusa', E, pid, dict(tipo='conserto', quem=pid, lugar=E['gente'][pid]['lugar'], oficio=oficio_de(it), item=it['id'], iid=it['id'], cat=it['cat'], pontos=q, pago=bool(pago), blocos=0, materia={}, nucleo=None))      # (variedade)
+
+
+def peso_preco(it): return min(M.peso_do_item(it), it.get('vale_peso') or 99)      # (variedade) o tamanho que a praça paga nesta peça (a que voltou ao fogo maior vale pela que foi): o conserto cobra por ele, como a venda
+
+
+def conta_conserto(E, pid, it, pontos=None, pago=False):      # (variedade)
+    """a conta do conserto de uma peça, a mesma que o comando cobra e que a oficina e a ficha dizem antes: o que falta, até onde ela volta (`ate`; a de matéria de nome, sem 1 dela, só até três quartos),
+    os pontos deste conserto (`q`), se ele passa dos três quartos e gasta 1 da matéria dela (`entra`, `bem`), o `aviso` de antes, e o porquê de não se fazer (`nao`)"""
+    fa = __import__('forja_alta'); tem, cheia = it['dur']; ate = fa.teto_conserto(E, it['id']); marco = G.vale(E); MT = __import__('materiais') if marco else None
+    bem = MT.chave(it['materia_de']) if marco and it.get('materia_de') in MT.MAT else None; nm = estado.nome_bem(bem, E['gente'][pid]).partition(' (')[0] if bem else ''; lim = fa.tres_quartos(it)
+    gasto = max(0, ate - tem); q = gasto if pontos is None else min(int(pontos), gasto); segue = bem and fa.segue_conserto(E, it)
+    entra = bool(bem and tem + q > lim and not segue); nao = aviso = None
+    if ate <= 0: nao = f"{it['nome']} se partiu para sempre: não se conserta"
+    elif gasto <= 0 and tem < cheia: nao = f"sem 1 de {nm} ela não sobe mais que isto"
+    elif gasto <= 0: nao = f"{it['nome']} não precisa de conserto"
+    elif pago and marco and (x := banca(E, E['gente'][pid]['lugar'], oficio_de(it))) is not None and it['cat'] > x + O.OFICINA_CONSERTA: nao = 'esta oficina não conserta'
+    elif marco and (x := recusa_conserto(E, pid, it, q, pago)): nao = str(x).replace(' Nada mudou.', '').rstrip('.')
+    if bem and not nao:
+        so = f"`oficio.py consertar {it['id']}{' pago' if pago else ''} pontos={lim - tem}` para aí, sem gastar" if tem < lim else ''
+        if entra: aviso = (f"passar de {lim} gasta também 1 de {nm}, uma vez ({so})" if so else f"gasta também 1 de {nm}, uma vez")
+        elif segue: aviso = f"a unidade de {nm} deste conserto já entrou"
+        elif ate < cheia: aviso = f"sem 1 de {nm}, só até {ate}"
+    tarda = fa.tarda(E, it['id'])
+    if tarda and not nao: aviso = (aviso + '; ' if aviso else '') + 'consertada, ela deixa de esperar o dia que lhe falta'
+    return dict(ate=ate, lim=lim, gasto=gasto, q=q, bem=bem, nome=nm, entra=entra, nao=nao, aviso=aviso, tarda=tarda)
 
 
 def consertar(E, pid, iid, pontos=None, pago=False, junto=None):
@@ -1530,37 +1640,48 @@ def consertar(E, pid, iid, pontos=None, pago=False, junto=None):
     if v is None: sys.exit(_sem_banca(E, lid, of) + ': não se conserta aqui')
     gasto = it['dur'][1] - it['dur'][0]
     if gasto <= 0: sys.exit(f"{it['nome']} não precisa de conserto ({it['dur'][0]}/{it['dur'][1]})")
+    K_ = conta_conserto(E, pid, it, pontos, pago); teto_ = K_['ate']; fa_txt = ''      # (variedade) a peça de nome pede a matéria dela para voltar inteira
+    if K_['gasto'] < gasto:      # (variedade)
+        fa_txt = f" Sem 1 de {K_['nome']}, ela só volta até {teto_}." if teto_ else ' Ela se partiu para sempre.'
+        gasto = K_['gasto']
+        if gasto <= 0: sys.exit(f"{it['nome']} não sobe mais que isto ({it['dur'][0]}/{it['dur'][1]}).{fa_txt}")
     q = gasto if pontos is None else min(int(pontos), gasto)
     if q < 1: sys.exit('diga quantos pontos consertar (1 ou mais)')
+    entra_ = [['pessoa', pid, 'carga.' + K_['bem'], 'soma', -1]] if K_['entra'] else []; entrou_ = f" Passou dos três quartos ({K_['lim']}): entrou nela 1 de {K_['nome']}." if entra_ else ''; tarda_ = ' Ela deixou de esperar: o dia que lhe faltava não vem mais.' if K_['tarda'] else ''      # (variedade) passou dos três quartos: 1 da matéria dela sai, e se diz
+    segue_ = lambda ate: [__import__('forja_alta').poe(f'peca/{iid}.conserto', ate)] if K_['bem'] and ate > K_['lim'] else []      # (variedade) parou depois dos três quartos: enquanto ela não se gastar, é o mesmo conserto, e não paga outra unidade
     cat = it['cat']; sobra = f" Pediu {pontos}; a peça só tinha {tantos(gasto, 'ponto gasto', 'pontos gastos')}." if pontos is not None and int(pontos) > gasto else ''
     if nao := recusa_conserto(E, pid, it, q, pago): sys.exit(nao)      # (variedade)
     if pago:
         if cat > v + O.OFICINA_CONSERTA: sys.exit(f"a {nb[v]} {estado.de(E, lid)} só conserta até o {T.CATS[min(v + O.OFICINA_CONSERTA, len(T.CATS) - 1)]}; {it['nome']} é {T.CATS[cat]}")
-        custo = O.conserto_pago(cat, q, M.peso_do_item(it))
+        custo = O.conserto_pago(cat, q, peso_preco(it))      # (variedade) peso_preco
         if p['moedas'] < custo: sys.exit(f"consertar {tantos(q, 'ponto')} de {_peca(it)} custa {custo} de prata; {p['nome']} tem {p['moedas']}")
-        estado.aplica(E, 'consertar', [['pessoa', pid, 'moedas', 'soma', -custo], ['estoque', lid, 'prata', 'soma', custo], ['item', iid, 'dur', 'soma', q]], onde=lid, quem=[pid],
-                      texto=f"{p['nome']} paga {custo} de prata à {nb[v]} pelo conserto de {it['nome']} ({tantos(q, 'ponto')})")
+        estado.aplica(E, 'consertar', [['pessoa', pid, 'moedas', 'soma', -custo], ['estoque', lid, 'prata', 'soma', custo], ['item', iid, 'dur', 'soma', q]] + entra_ + segue_(it['dur'][0] + q), onde=lid, quem=[pid],      # (variedade) entra_, segue_
+                      texto=f"{p['nome']} paga {custo} de prata à {nb[v]} pelo conserto de {it['nome']} ({tantos(q, 'ponto')})" + (f"; entra nela 1 de {K_['nome']}" if entra_ else ''))      # (variedade) a matéria
         n, pq = ato.passa(E, pid, math.ceil(q / O.PAGO_BLOCO), 'consertar', esforco='nada', texto=f"{p['nome']} espera o conserto", para=False)
         G.avisa('conserto', E, pid, iid, q)      # (variedade)
-        it = E['itens']['itens'][iid]
-        return dict(pontos=q, custo=custo, feitos=n, parou=pq, texto=f"A {nb[v]} conserta {it['nome']}: {tantos(q, 'ponto')} por {custo} de prata, em {tantos(n, 'bloco')}. Durabilidade {it['dur'][0]}/{it['dur'][1]}.{sobra}")
-    pede_mao = O.MAO_DA_OBRA[cat] if cat < len(O.MAO_DA_OBRA) else None
+        it = E['itens']['itens'].get(iid) or it      # (variedade) .get
+        return dict(pontos=q, custo=custo, feitos=n, parou=pq, texto=f"A {nb[v]} conserta {it['nome']}: {tantos(q, 'ponto')} por {custo} de prata, em {tantos(n, 'bloco')}. Durabilidade {it['dur'][0]}/{it['dur'][1]}.{sobra}" + fa_txt + entrou_ + tarda_)      # (variedade) fa_txt, entrou_
+    pede_mao = 8 if cat == 6 and G.vale(E) else O.MAO_DA_OBRA[cat] if cat < len(O.MAO_DA_OBRA) else None      # (variedade)
     if pede_mao is None or mao(p, of) < pede_mao:
-        sys.exit(f"consertar uma peça {FEM[cat]} pede mão de {T.MAESTRIAS[pede_mao] if pede_mao is not None else 'quem ainda não existe'} em {of}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, of)]}. Pago à oficina: {O.conserto_pago(cat, q, M.peso_do_item(it))} de prata.")
+        sys.exit(f"consertar uma peça {FEM[cat]} pede mão de {T.MAESTRIAS[pede_mao] if pede_mao is not None else 'quem ainda não existe'} em {of}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, of)]}. Pago à oficina: {O.conserto_pago(cat, q, peso_preco(it))} de prata.")      # (variedade) peso_preco
     chave = _materia_conserto(it) or sys.exit(f"{it['nome']} não é peça que a bancada saiba consertar"); unidades = math.ceil(q / O.CONSERTO_MATERIA)
     if p.get('carga', {}).get(chave, 0) < unidades: sys.exit(f"consertar {tantos(q, 'ponto')} de {it['nome']} gasta {unidades} de {_mat(chave)}; {p['nome']} carrega {p.get('carga', {}).get(chave, 0)}")
     pb = conserto_bloco(E, pid, of)                         # (fase 1a) o REMENDO de uma ferramenta em uso: 8 por bloco, não 5
     import dons; tb = 0.5 if dons.raro(p) == 'mao_ourives' else 1      # (a parte 2, fase 3) o fardo da Mão de Ourives: o conserto conta metade dos blocos para a maestria
+    antes0 = it['dur'][0]      # (variedade)
     def mais(i):
         antes = i * pb; agora = min(pb, q - antes); un = math.ceil((antes + agora) / O.CONSERTO_MATERIA) - math.ceil(antes / O.CONSERTO_MATERIA)
-        return [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', tb]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
+        ja_ = antes0 + antes; md_ = (entra_ if ja_ + agora > K_['lim'] and (i == 0 or ja_ <= K_['lim']) else []) + segue_(ja_ + agora)      # (variedade) a matéria sai no bloco que passa dos três quartos
+        return md_ + [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', tb]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
     import unica_oficio; por_junto, diz_junto = unica_oficio.junto(E, pid, junto, (iid,)) if junto else (None, None)      # (a etapa 310, a parte 10) Dois Ferros no Fogo: as outras peças no mesmo bloco
     antes = it['dur'][0]; tinha = p.get('carga', {}).get(chave, 0)
     n, pq = ato.passa(E, pid, math.ceil(q / pb), 'consertar', esforco='pesado', mais=(lambda i: mais(i) + por_junto(i)) if por_junto else mais, texto=f"{p['nome']} conserta {it['nome']}", uso=('bancada', of))
-    it = E['itens']['itens'][iid]; p = E['gente'][pid]; feito = it['dur'][0] - antes
+    it = E['itens']['itens'].get(iid) or it; p = E['gente'][pid]; feito = it['dur'][0] - antes      # (variedade) .get
+    if p['estado'] != 'vivo' and G.vale(E): return dict(pontos=feito, custo=0, feitos=n, parou=pq, texto=f"{p['nome']} morre na bancada, com {it['nome']} por consertar ({it['dur'][0]}/{it['dur'][1]}). PAROU: {pq}")      # (variedade)
     if feito > 0: G.avisa('conserto', E, pid, iid, feito); it = E['itens']['itens'][iid]; p = E['gente'][pid]      # (variedade)
+    fim_ = sobra + fa_txt + (entrou_ if it['dur'][0] > K_['lim'] else '') + (tarda_ if feito > 0 else ''); ponto_ = '.' if pq and fim_ and G.vale(E) and not str(pq).endswith('.') else ''      # (variedade) fa_txt, entrou_, tarda_; o ponto entre a parada e o que vem depois
     return dict(pontos=feito, custo=0, feitos=n, parou=pq, texto=f"{p['nome']} conserta {it['nome']}: {tantos(feito, 'ponto')} em {tantos(n, 'bloco')}, com {tinha - p.get('carga', {}).get(chave, 0)} de {_mat(chave)}" + (f" (o remendo: {pb} por bloco)" if pb != O.CONSERTO_BLOCO else '') + f". Durabilidade {it['dur'][0]}/{it['dur'][1]}"
-                + (diz_junto() if diz_junto else '') + sobe(E, pid, of) + (f'. PAROU: {pq}' if pq else '.') + sobra)
+                + (diz_junto() if diz_junto else '') + sobe(E, pid, of) + (f'. PAROU: {pq}' if pq else '.') + ponto_ + fim_)      # (variedade) ponto_, fim_
 
 
 def conserto_bloco(E, pid, oficio='forja'):
@@ -1588,7 +1709,16 @@ def _ajuste_solto(E, o):
     return None
 
 
-def ajustar(E, pid, iid, para=None, blocos=None):
+def _medida_perde(E, pid, it, alvo):      # (variedade)
+    """o que a peça perde se este ajuste pegar: (a medida de outra pessoa, o corpo para que foi feita), em frase, ou ''"""
+    a = E['gente'][alvo]; sm = it.get('sob_medida'); L = []
+    if isinstance(sm, dict) and sm.get('id') != alvo: L.append(f"o sob medida de {sm.get('dono') or 'outra pessoa'} (grau {sm.get('grau')})")
+    corpo = estado.corpo_de(a); era = it.get('talhe') or 'gente'
+    if it['tipo'] == 'armadura' and era != corpo: L.append(f"o talhe {'de gente' if era == 'gente' else era}, e deixa de servir em quem tem esse corpo")
+    return ', e '.join(L)
+
+
+def ajustar(E, pid, iid, para=None, blocos=None, troca=None):
     """sob medida: abre o ajuste de uma peça para alguém que está aqui (sem `para`: para quem ajusta) e trabalha nele; no fim, um teste"""
     p = _vivo(E, pid); lid = p['lugar']; alvo = para or pid; a = _vivo(E, alvo); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it['tipo'] not in PECAS: sys.exit(f"{it['nome']} não é peça que se ajuste")
@@ -1597,7 +1727,13 @@ def ajustar(E, pid, iid, para=None, blocos=None):
     if it.get('dono') not in (pid, alvo): sys.exit(f"{it['nome']} não é de {p['nome']}" + (f" nem de {a['nome']}" if alvo != pid else ''))
     of = oficio_de(it)
     if O.ajuste_grau(mao(p, of)) < T.SOB_MEDIDA_GRAUS[0]: sys.exit(f"ajustar pede pelo menos mão de {T.MAESTRIAS[2]} em {of}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, of)]}")
+    if x_ := __import__('forja_alta').ocupada_nao(E, iid): sys.exit(x_)      # (variedade)
     if any(o['tipo'] == 'ajustar' and o['item'] == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está num ajuste aberto")
+    if G.vale(E):      # (variedade) o que se perde se diz antes, e só se perde com a palavra dita
+        perde = _medida_perde(E, pid, it, alvo); sm = it.get('sob_medida'); meu = O.ajuste_grau(mao(p, of))
+        if isinstance(sm, dict) and sm.get('id') == alvo and (sm.get('grau') or 0) > meu and not perde: sys.exit(f"{it['nome']} já está sob medida para {a['nome']}, grau {sm.get('grau')}: a mão de {p['nome']} a deixaria pior (grau {meu}). Nada mudou.")
+        if perde and troca != 'medida': sys.exit(f"se o ajuste para {a['nome']} pegar, {it['nome']} perde para sempre {perde}. Se é isso, diga troca=medida: `oficio.py ajustar {iid} para={alvo} troca=medida`. Nada mudou.")
+        if troca and not perde: sys.exit(f"troca=: neste ajuste não há o que trocar, nada nela se perde. Tire o troca=. Nada mudou.")
     reg = dict(quem=pid, lugar=lid, tipo='ajustar', oficio=of, item=iid, para=alvo, cat=it['cat'], blocos=0, pede=ajuste_blocos(E, pid, it['cat'], of))
     if nao := G.primeiro('obra.recusa', E, pid, reg): sys.exit(nao)      # (variedade)
     estado.aplica(E, 'ajustar', [['obra', 'abre', reg]], onde=lid, quem=[pid, alvo] if alvo != pid else [pid], texto=f"{p['nome']} abre o ajuste de {it['nome']} para {a['nome']}")
@@ -2086,6 +2222,39 @@ def virada(E):
 
 
 # ---------- a mesa ----------
+def _gasta(E, pid, it):      # (variedade)
+    """a peça gasta que a oficina lista; a de matéria de nome entra seja qual for o tipo (o foco, o amuleto): o conserto dela pode gastar matéria, e isso se diz antes"""
+    return it.get('dono') == pid and it['tipo'] in (FORJA if G.vale(E) and it.get('materia_de') else PECAS + O.PECAS_LADINO) and it['dur'][0] < it['dur'][1]
+
+
+def _gastas(E, pid):      # (variedade)
+    """as quatro primeiras gastas, e todas as de matéria de nome"""
+    L = [(i, it) for i, it in E['itens']['itens'].items() if _gasta(E, pid, it)]; return [x for n, x in enumerate(L) if n < 4 or G.vale(E) and x[1].get('materia_de')]
+
+
+def _paga_diz(E, pid, it, v):      # (variedade)
+    """o conserto pago desta peça, curto: o preço do que o comando faz hoje, e a matéria que ele gasta"""
+    if not G.vale(E): return f" {O.conserto_pago(it['cat'], it['dur'][1] - it['dur'][0], M.peso_do_item(it))} de prata" if it['cat'] <= v + O.OFICINA_CONSERTA else ' esta oficina não conserta'
+    K = conta_conserto(E, pid, it, pago=True); return f" {K['nao']}" if K['nao'] else f" {O.conserto_pago(it['cat'], K['q'], peso_preco(it))} de prata" + (f" ({K['aviso']})" if K['aviso'] else '')
+
+
+def diz_conserto(E, pid, it):      # (variedade)
+    """o que o conserto desta peça pede hoje e aqui, com a mão dele e pago, pela mesma conta do comando (a oficina e a ficha da peça)"""
+    of = oficio_de(it); lid = E['gente'][pid]['lugar']; K = conta_conserto(E, pid, it); Q = conta_conserto(E, pid, it, pago=True); cat = it['cat']
+    if K['nao'] and K['nao'] == Q['nao']: return K['nao']
+    chave = _materia_conserto(it); pede = 8 if cat == 6 else O.MAO_DA_OBRA[cat] if cat < len(O.MAO_DA_OBRA) else 99; pb = conserto_bloco(E, pid, of)
+    eu_pode = False
+    if K['nao']: eu = f"você: {K['nao']}"
+    elif banca_dele(E, pid, lid, of) is None: eu = f"você: {_sem_banca(E, lid, of)}"
+    elif not chave or mao(E['gente'][pid], of) < pede: eu = 'você não tem a mão'
+    else: eu_pode = True; eu = f"você, {tantos(math.ceil(K['q'] / pb), 'bloco')} e {math.ceil(K['q'] / O.CONSERTO_MATERIA)} de {_mat(chave)}" + (f' (o remendo: {pb} por bloco)' if pb != O.CONSERTO_BLOCO else '')
+    if Q['nao']: pago = Q['nao'] if Q['nao'] == 'esta oficina não conserta' else f"pago: {Q['nao']}"
+    elif banca(E, lid, of) is None: pago = f"pago: {_sem_banca(E, lid, of)}"
+    else: pago = f"pago, {O.conserto_pago(cat, Q['q'], peso_preco(it))} de prata e {tantos(math.ceil(Q['q'] / O.PAGO_BLOCO), 'bloco')} de espera"
+    av = K['aviso'] if eu_pode else Q['aviso'] if pago.startswith('pago, ') else None
+    return f'{eu}; {pago}' + (f'; {av}' if av else '')
+
+
 def _diz_preparos(E, pid): return ' · '.join(f"{k}: {'não há' if v is None else 'até o ' + T.CATS[min(v, len(T.CATS) - 1)]}" for k, v in preparos(E, pid).items())
 
 
@@ -2116,37 +2285,40 @@ def ver(E, pid, mesa=False):
         L.append(f"Efeitos por escolher em {i} {_peca(it)}: {it['efeitos_livres']}" + (f" ({tantos(it['cheios_livres'], 'cheio')})" if it.get('cheios_livres') else '') + f" (`oficio.py efeito {i}` mostra o que cabe)")
     if len(por_escolher) > 4: L.append(f"... e mais {tantos(len(por_escolher) - 4, 'peça', 'peças')} com efeitos por escolher (a linha das peças mostra todas)")
     for oid, o in obras_de(E, pid).items():
-        L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (f" · RUBRA: os dados caíram e esperam por ele (`oficio.py fecha {oid}` fecha como está; " + ('largar agora é o mesmo que fechar' if o['tipo'] in ('leva', 'gravar') else f"largar agora perde a matéria{' e o núcleo' if o.get('nucleo') else ''}") + ')' if o.get('dados') else ''))
+        L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (f" · RUBRA: os dados caíram e esperam por ele (`oficio.py fecha {oid}` fecha como está; " + ('largar agora é o mesmo que fechar' if o['tipo'] in ('leva', 'gravar') else f"largar agora perde a matéria{' e o núcleo' if _fogo_leva(o) else ''}") + ')' if o.get('dados') else ''))      # (variedade)
         L += G.junta('obra.mostra', E, pid, o)      # (variedade)
     mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[0] in M.MATERIAS and M.le_materia(k)[1] is not None and n > 0}; na = {o['nucleo']: oid for oid, o in obras_de(E, pid).items() if o.get('nucleo')}; nuc = [f"{i} {it['nome']}" + ('' if T.CATS[it['cat']] in it['nome'] else f" ({T.CATS[it['cat']]})") + (f" (já na obra {na[i]})" if i in na else '') for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]      # (a equipe, o jogador de ofício) o que já entrou numa obra não está livre
     if p.get('classe') or p.get('classe2'): import unica_oficio; L += unica_oficio.oficina_a_vista(E, pid)      # (a parte 10) o Olho de Oficina
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
     if v is None: return L
     if not (mao(p, 'forja') or mao(p, 'couro') or bancada(p, 'forja') or bancada(p, 'couro') or any(M.le_materia(k)[0] not in M.SO_DA_BOTICA for k in mat) or nuc or obras_de(E, pid)):      # (o Dia 310: a MESA cresceu) quem nunca pegou no martelo lê a porta do ofício, e não a tabela dele
-        gasta = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
+        gasta = _gastas(E, pid)      # (variedade)
         if mesa:                                             # (as pequenas coisas) quem não é do ofício lê, na MESA, o lugar e o que dá para pedir: duas linhas
             tem = [k for k in ('martelo', 'tenaz') if f[k]]
             return [L[0] + ' (`oficio.py ver`: a mão, o preparo e as ferramentas)'] + [x for x in L[1:] if not x.startswith(('Mão: ', 'Preparo (', 'Ferramentas ('))] + ([x for x in L if x.startswith('Ferramentas (')] if tem else []) + [
-                f"O conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto" + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + (f" {O.conserto_pago(it['cat'], it['dur'][1] - it['dur'][0], M.peso_do_item(it))} de prata" if it['cat'] <= v + O.OFICINA_CONSERTA else ' esta oficina não conserta') for i, it in gasta[:4]) if gasta else '')
+                f"O conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto" + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + _paga_diz(E, pid, it, v) for i, it in gasta) if gasta else '')      # (variedade) _paga_diz
                 + f" · jornal, {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco (hoje: {ato.jornada(E, pid)} de {M.JORNADA}) (`oficio.py jornal N`) · forjar: `oficio.py pede arma espada Comum` diz a matéria e a chance"]
         return L + ['', '**Na bancada**, com a mão de Leigo: `oficio.py pede arma espada Comum` diz a matéria, as quatro partes e a chance de qualquer obra antes de abrir (a prateleira vende a peça pronta) · '
                     + f"o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, e um bloco de espera a cada {O.PAGO_BLOCO} pontos ou parte"
-                    + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + (f" {O.conserto_pago(it['cat'], it['dur'][1] - it['dur'][0], M.peso_do_item(it))} de prata" if it['cat'] <= v + O.OFICINA_CONSERTA else ' esta oficina não conserta') for i, it in gasta[:4]) if gasta else '')
+                    + (': ' + ' · '.join(f"{it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]})" + _paga_diz(E, pid, it, v) for i, it in gasta) if gasta else '')      # (variedade) _paga_diz
                     + f" · jornal: {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco, até a jornada ({M.JORNADA} blocos pagos por dia; hoje: {ato.jornada(E, pid)}) (`oficio.py jornal N`)"]
     if curta('ferreiro'):                                   # (as pequenas coisas) quem já leu a Lei do Valor lê os quatro dados de hoje, as peças gastas e as ordens
         L.append('Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} {_sinal(x['soma'])}" for x in partes_da_obra(E, pid, 0)))
     else: L += ['', '**Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria, as quatro partes, a chance e as escolhas antes de abrir):',
           '- forjar (a LEI DO VALOR): escolhe-se a peça e a matéria; os blocos vêm dela (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1))
-          + f'); do {T.CATS[M.MATERIA_ATE + 1]} para cima, a matéria Rara e um núcleo (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1, O.FORJA_ATE + 1)) + ' blocos). '
+          + (f'); da {FEM[M.MATERIA_ATE + 1]} para cima há duas portas, e basta uma: matéria de nome da categoria (`materia=NOME`) ou um núcleo (`nucleo=ID`) (' if G.vale(E) else f'); do {T.CATS[M.MATERIA_ATE + 1]} para cima, a matéria Rara e um núcleo (') +      # (variedade) as duas portas
+           ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1, O.FORJA_ATE + 1)) + ' blocos). '
           + 'Quatro dados: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} {_sinal(x['soma'])}" for x in partes_da_obra(E, pid, 0)) + ' (obra Comum, hoje). '
-          + 'A soma dá a categoria (' + ' · '.join(f'{T.CATS[c]} {O.VALOR_CD[c]}' for c in range(len(O.VALOR_CD))) + f'), até o teto (sem núcleo, ' + (f'a da matéria: subir uma pede a mão de {T.MAESTRIAS[O.PORTA_DEGRAU]}' if mao(p, 'forja') < O.PORTA_DEGRAU else f'uma acima da matéria e nunca acima do {T.CATS[M.MATERIA_ATE]}') + f'); abaixo de {O.VALOR_CD[0]}, a matéria se perde.']      # (a revisão do Dia 310) a quem não tem a mão de Treinado a mesa não promete "uma acima da matéria" (a porta do degrau); a frase é curta: a linha vai à MESA, que tem teto de tamanho
-    gastas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
-    for i, it in gastas[:4]:
+          + 'A soma dá a categoria (' + ' · '.join(f'{T.CATS[c]} {O.VALOR_CD[c]}' for c in range(len(O.VALOR_CD))) + f'), até o teto (' + (f'com matéria de nome, da {FEM[M.MATERIA_ATE + 1]} para cima, a categoria dela, e acima disso só com um núcleo no fogo; sem uma nem outro, ' if G.vale(E) else 'sem núcleo, ') +      # (variedade)
+           (f'a da matéria: subir uma pede a mão de {T.MAESTRIAS[O.PORTA_DEGRAU]}' if mao(p, 'forja') < O.PORTA_DEGRAU else f'uma acima da matéria e nunca acima do {T.CATS[M.MATERIA_ATE]}') + f'); abaixo de {O.VALOR_CD[0]}, a matéria se perde.']      # (a revisão do Dia 310) a quem não tem a mão de Treinado a mesa não promete "uma acima da matéria" (a porta do degrau); a frase é curta: a linha vai à MESA, que tem teto de tamanho
+    gastas = _gastas(E, pid); todas_ = sum(1 for it in itens.values() if _gasta(E, pid, it))      # (variedade)
+    for i, it in gastas:      # (variedade)
+        if G.vale(E): L.append(f"- consertar {it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]}): {diz_conserto(E, pid, it)}"); continue      # (variedade)
         q = it['dur'][1] - it['dur'][0]; of = oficio_de(it); chave = _materia_conserto(it); pode = chave and it['cat'] < len(O.MAO_DA_OBRA) and mao(p, of) >= O.MAO_DA_OBRA[it['cat']]
         pb = conserto_bloco(E, pid, of); eu_txt = f"você, {tantos(math.ceil(q / pb), 'bloco')} e {math.ceil(q / O.CONSERTO_MATERIA)} de {_mat(chave)}" + (' (o remendo: 8 por bloco)' if pb != O.CONSERTO_BLOCO else '') if pode else 'você não tem a mão'
         pago = f"pago, {O.conserto_pago(it['cat'], q, M.peso_do_item(it))} de prata e {tantos(math.ceil(q / O.PAGO_BLOCO), 'bloco')} de espera" if it['cat'] <= v + O.OFICINA_CONSERTA else 'esta oficina não conserta'
         L.append(f"- consertar {it['nome']} ({i}, {it['dur'][0]}/{it['dur'][1]}): {eu_txt}; {pago}")
-    if len(gastas) > 4: L.append(f"- ... e mais {tantos(len(gastas) - 4, 'peça gasta', 'peças gastas')}")
+    if todas_ > len(gastas): L.append(f"- ... e mais {tantos(todas_ - len(gastas), 'peça gasta', 'peças gastas')}")      # (variedade) todas_
     if curta('ferreiro'):
         return L + [f"Outras ordens: `oficio.py forjar arma espada Comum` · `consertar ITEM` (ou `consertar ITEM pago`) · " + (f'`ajustar ITEM` (grau {O.ajuste_grau(mao(p))}) · ' if O.ajuste_grau(mao(p)) else '') + f"`jornal N`, {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco (hoje: {ato.jornada(E, pid)} de {M.JORNADA})"]
     L.append(f"- o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, em prata inteira (arredonda para cima: um ponto de uma espada Comum custa {O.conserto_pago(0, 1)} de prata), "
@@ -2167,21 +2339,55 @@ def mesa(E):
 
 
 # ---------- a linha de comando ----------
+def recusa_diz(main):      # (variedade)
+    """(variedade) o `main` de um comando: a recusa que sai antes de gravar diz sempre que nada mudou, venha de que função vier. Se o comando já gravou alguma coisa, a frase fica como veio"""
+    import functools
+    import os
+    marca = lambda: (lambda a: os.stat(a).st_mtime_ns if os.path.exists(a) else None)(os.path.join(estado.pasta(), 'relogio.json'))
+    @functools.wraps(main)
+    def g(*a, **k):
+        antes = marca()
+        try: return main(*a, **k)
+        except SystemExit as x:
+            if isinstance(x.code, str) and x.code and 'ada mudou' not in x.code and antes is not None and marca() == antes and G.vale(estado.carrega()): x.code = x.code.rstrip() + ('' if x.code.rstrip().endswith(('.', '!', '?')) else '.') + ' Nada mudou.'; x.args = (x.code,)
+            raise
+    return g
+
+
+AJUDA_MAIS = """
+  A obra com matéria de nome (no `pede` e no `forjar`):
+    materia=NOME [trato=a|b|meu]     a matéria de nome da categoria, e o jeito de a tratar
+    reforca=ITEM [troca=materia|nucleo]     sobe a peça que você já tem: nome, matéria, núcleo e história seguem (no `pede`, diz o que fica e o que entra); troca= só quando a obra não abre sem tirar um deles
+    nucleo=ID [assenta=no-fogo|frio|na-mao] [com=PESSOA]     o núcleo, como ele assenta, e quem o segura (na-mao; a peça é de quem a forja)
+  A obra em curso:
+    escolhe OBRA a|b|pressa          responde o que a obra perguntou
+    continua OBRA com=ID             a mão do núcleo que morreu, partiu ou recusou passa a outra pessoa
+    continua OBRA assenta=frio       ou o núcleo passa a entrar a frio
+  Depois dela:
+    falha [OBRA|ITEM] [ATO]          o que uma obra falhada deixou, e o que se faz
+    jeito MATERIAL "NOME" [bens=X,Y] escreve o seu próprio jeito de uma matéria"""
+
+
+@recusa_diz      # (variedade)
 @G.na_tela      # (variedade)
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a: print(__doc__); return
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    cmds = ('ver', 'pede', 'forjar', 'continua', 'larga', 'consertar', 'ajustar', 'jornal', 'preparo', 'oficina', 'efeito', 'receita', 'fecha', 'batiza', 'entrega') + tuple(__import__('unica_oficio').ORDENS_OFICIO)
-    if not pos or pos[0] not in cmds: print(__doc__); return
+    cmds = ('ver', 'pede', 'forjar', 'continua', 'larga', 'consertar', 'ajustar', 'jornal', 'preparo', 'oficina', 'efeito', 'receita', 'fecha', 'batiza', 'entrega', 'escolhe', 'falha', 'jeito') + tuple(__import__('unica_oficio').ORDENS_OFICIO)
+    if pos and pos[0] not in cmds + ('ajuda', '-h', '--help') and G.vale(estado.carrega()): sys.exit(f'comando desconhecido: "{pos[0]}" (os que há: {", ".join(cmds)}). Nada mudou.')      # (variedade)
+    if not pos or pos[0] not in cmds:
+        print(__doc__)
+        if G.vale(estado.carrega()): print(AJUDA_MAIS)      # (variedade)
+        return
     pos = __import__('sombra').palavras('oficio', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1):       # uma frase por erro, em vez do uso inteiro
         sys.exit("diga quantos blocos de jornal, em número inteiro (1 ou mais): `python3 oficio.py jornal 2`" + (f' (veio "{pos[1]}")' if len(pos) > 1 else '') + '. Um bloco são 4 horas.')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     inteiro = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro, de zero para cima (veio "{op[k]}")') if k in op else None
-    def peca(i):      # (variedade) materia=, trato=, com=, tipo=...
-        da = getattr(estado.da_etapa('materiais'), 'na_peca', None); x = _peca_dita(i); x = da(E, pid, x, op) if da else x; av_ = estado.da_etapa('armas_var'); return av_.na_peca(E, pid, x, op) if av_ else x
+    def peca(i):      # (variedade) materia=, trato=, com=, nucleo=, assenta=, tipo=...
+        da = __import__('forja_alta').na_peca if G.vale(E) else getattr(estado.da_etapa('materiais'), 'na_peca', None); x = _peca_dita(i); x = da(E, pid, x, op) if da else x; av_ = estado.da_etapa('armas_var'); return av_.na_peca(E, pid, x, op) if av_ else x
     def _peca_dita(i):      # (variedade)
         if pos[i:i + 1] and pos[i] in T.FAMILIAS and pos[i] not in FORJA: pos.insert(i, 'arma')      # (a equipe, o jogador de ofício) "espada Comum" é "arma espada Comum": é assim que a MESA o escreve
         if pos[i:i + 1] and pos[i] in ('elmo', *O.MATERIA_ARMADURA):      # (o jogador de ofício) e "elmo Comum", "elmo de couro Comum" e "malha Comum" são a armadura: assim a MESA e a loja os chamam
@@ -2201,20 +2407,28 @@ def main(a=None):
         c = estado.corpo_de(q); return None if c == 'gente' else c
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 oficio.py {exemplo}`')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
+    if pos[0] in ('escolhe', 'falha', 'jeito'):      # (variedade) a obra que pergunta, o que a falhada deixou, o jeito próprio
+        fa_ = __import__('forja_alta')
+        out = fa_.c_escolhe(E, pid, pos[1:]) if pos[0] == 'escolhe' else fa_.c_falha(E, pid, pos[1:]) if pos[0] == 'falha' else fa_.c_jeito(E, pid, pos[1:], op)
+        estado.grava(E); print(out); return
     import unica_oficio; un = None; unica_oficio.ato_abre(E, pid)      # (a etapa 310, a parte 10) as únicas ditas ao abrir a obra (rebite, firme, dente=lobo...), e as ordens delas na bancada
     if pos[0] in ('pede', 'forjar'): __import__('bancada').fogo_fora(op, forja=pos[1:2] != ['foco'])      # (a bancada inteira) o fogo brando é da botica e das pedras
     if pos[0] in ('pede', 'forjar'): un, pos = unica_oficio.ditas(E, pid, pos, op); un = un or None
-    if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un, molde=op.get('molde'))); return
+    if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un, molde=op.get('molde'), reforca=op.get('reforca'))); return
     if pos[0] == 'fecha': out = fecha(E, pid, pos[1] if len(pos) > 1 else None)['texto']
     elif pos[0] == 'batiza': import bancada; out = bancada.batiza(E, pid, pos[1] if len(pos) > 1 else falta('diga a peça e o nome', 'batiza i0007 "Dente do Brejo"'), ' '.join(pos[2:]))      # (a bancada inteira)
     elif pos[0] == 'entrega' and 'entrega' not in unica_oficio.ORDENS_OFICIO: import encomendas; out = encomendas.entrega(E, pid, ' '.join(pos[1:]) or None)      # (a bancada inteira) a encomenda com história
     elif pos[0] in unica_oficio.ORDENS_OFICIO: out = unica_oficio.ordem(E, pid, 'oficio', pos, op)
     elif pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'), reforca=op.get('reforca'), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un)['texto']
-    elif pos[0] == 'continua': out = continua(E, pid, next((x for x in pos[1:] if x != 'vigilia'), None), blocos=inteiro('blocos'), vigilia='vigilia' in pos[1:], junto=op.get('junto'))['texto']
+    elif pos[0] == 'continua':
+        oid_ = next((x for x in pos[1:] if x != 'vigilia'), None); antes_ = ''
+        if 'com' in op or 'assenta' in op:      # (variedade) a obra na mão do dono que perdeu a mão: outra pessoa, ou a frio
+            antes_ = __import__('forja_alta').muda_mao(E, pid, oid_, op) + '\n'; estado.grava(E)
+        out = antes_ + continua(E, pid, oid_, blocos=inteiro('blocos') if 'blocos' in op or not antes_ else 0, vigilia='vigilia' in pos[1:], junto=op.get('junto'))['texto']
     elif pos[0] == 'larga': out = larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual obra largar (o id dela: `oficio.py ver` mostra)', 'larga o0001'))['texto']
     elif pos[0] == 'consertar' and 'pedra' in pos[2:]: out = unica_oficio.ordem(E, pid, 'oficio', ['pedra'] + pos[1:2], op)
     elif pos[0] == 'consertar': out = consertar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça consertar (o id dela)', 'consertar i0007 pago'), pontos=inteiro('pontos'), pago='pago' in pos[2:], junto=op.get('junto'))['texto']
-    elif pos[0] == 'ajustar': out = ajustar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça ajustar (o id dela)', 'ajustar i0007'), para=op.get('para'), blocos=inteiro('blocos'))['texto']
+    elif pos[0] == 'ajustar': out = ajustar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça ajustar (o id dela)', 'ajustar i0007'), para=op.get('para'), blocos=inteiro('blocos'), troca=op.get('troca'))['texto']
     elif pos[0] == 'jornal': out = jornal(E, pid, int(pos[1]), oficio=op.get('oficio', 'forja'), junto=op.get('junto'))['texto']
     elif pos[0] == 'efeito':
         if len(pos) < 2: falta('diga a peça (e o efeito; sem efeito, a lista do que cabe)', 'efeito i0007 prumo cheio')

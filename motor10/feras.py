@@ -223,6 +223,13 @@ def _nivel_magia(k):
     return 1 if g <= 1 else 2 if g <= 3 else 3
 
 
+def _ess_do(S, a, w):      # (variedade) as essências DESTE golpe: a flecha de nome e a bainha falam no lugar da da arma (área 4)
+    if a is not None and (a.get('fa_flecha') or a.get('fa_bainha')):
+        import forja_outros
+        if (v := forja_outros.do_golpe(S, a, w)): return [v]
+    return w.get('ess') or ()
+
+
 # ---------- os ganchos da conta ----------
 @G.em('luta.pilha')
 def _rende(S, a, e, w):
@@ -230,7 +237,7 @@ def _rende(S, a, e, w):
     if not d: return 0
     if _aberto(S, e): v += F.ABERTO['rende']
     m = 0
-    for ess, n in w.get('ess') or ():
+    for ess, n in _ess_do(S, a, w):      # (variedade)
         if d.get('q') and ess == d['q'][0] or _oposta(d['ess']) == ess: m = max(m, F.RENDE[min(3, max(1, n + (1 if d.get('pb') == 'nuvem' and ess == 'fogo' else 0)))])
     return v + m
 
@@ -268,7 +275,7 @@ def _corta(dano, S, a, e, w):
     d = e.get('fera')
     if not d or not d.get('pb') or dano <= 0: return dano
     if _intocavel(S, e): S.setdefault('fera_dito', []); _diz1(S, e, 'intocavel', f"    o golpe passa por {e['nome']} como por água"); return 0
-    if _pb(e, 'nuvem') and d.get('aberta', -1) < S['r'] and not w.get('area') and not any(x[0] == 'fogo' for x in w.get('ess') or ()):
+    if _pb(e, 'nuvem') and d.get('aberta', -1) < S['r'] and not w.get('area') and not any(x[0] == 'fogo' for x in _ess_do(S, a, w)):      # (variedade)
         t = max(1, int(e['pvmax'] * F.PB['nuvem']['teto']))
         if dano > t: _diz1(S, e, 'nuvem', f"    {e['nome']} se abre e fecha em volta do golpe: não leva mais que {t}"); dano = t
     if _pb(e, 'rói') and _de_metal(S, a, w): _diz1(S, e, 'rói', f"    o metal amolece na carapaça de {e['nome']}: entra menos da metade"); dano = max(1, int(dano * F.PB['rói']['entra']))
@@ -339,7 +346,7 @@ def _golpeou(S, a, e, w, dano, parte):
         _soma(S, e, w['golpe'] if w.get('golpe') in ('corte', 'ponta', 'impacto') else 'magia', dano)
         if dano > 0: d['engodo'] = 0; _anota_maior(d, a, dano)
         if d.get('pb') == 'nuvem' and e['estado'] == 'pe': e['sangra'] = None; e['chao'] = False; e['feridas'] = e['feridas'][:e['feridas_antes']]; e['atordoado'] = 0; e['filetes'] = [x for x in e['filetes'] if x[2] == 'fogo']
-        for ess, n in list(w.get('ess') or ()): toca(S, a, e, ess, n)
+        for ess, n in list(_ess_do(S, a, w)): toca(S, a, e, ess, n)      # (variedade)
         if dano > 0 and d.get('pb') == 'rói' and 'rói' not in d['calado'] and _de_metal(S, a, w): _rói(S, a, e, w)
         if d.get('pb') == 'come-magia' and 'come-magia' not in d['calado']: _come_encanto(S, a, e, w)
     d = a.get('fera')

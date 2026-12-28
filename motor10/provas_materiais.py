@@ -205,7 +205,9 @@ def forja(E, n, s, **op):
 def _forja(E, n, s, **op):
     antes = set(E['itens']['itens']); pc = A.na_peca(E, 'eu', molde(n), dict(materia=n, trato=s, **op)); q_ = 0; oficio.forjar(E, 'eu', pc)
     while E['itens'].get('obras') and q_ < 60:
-        o = next(iter(E['itens']['obras'].values())); b = o['blocos']; q_ += 1; p = E['gente']['eu']; p['corpo'].update(fome=0, sono=0, cansaco=0); p['pv'] = estado.pv_max(p); oficio.continua(E, 'eu', o['id'])
+        o = next(iter(E['itens']['obras'].values())); b = o['blocos']; q_ += 1; p = E['gente']['eu']; p['corpo'].update(fome=0, sono=0, cansaco=0); p['pv'] = estado.pv_max(p)
+        if o.get('apuro'): import forja_alta; forja_alta.c_escolhe(E, 'eu', [o['id'], 'pressa' if 'pressa' in forja_alta.saidas(o['apuro']['k']) else 'b']); continue      # (variedade) a obra que pergunta: a pressa (ou b, onde a pressa não se oferece), e segue
+        oficio.continua(E, 'eu', o['id'])
         if E['itens'].get('obras') and next(iter(E['itens']['obras'].values()))['blocos'] == b: ato.passa(E, 'eu', 1, 'esperar', texto='espera')
     return next((it for i, it in E['itens']['itens'].items() if i not in antes and it.get('materia_de') == n), None)
 

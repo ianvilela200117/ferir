@@ -562,7 +562,7 @@ def _padrao(x):
     return oficio.molde(x['tipo'], x['cat'], familia=x.get('familia'), material=x.get('material'), cobre=x.get('cobre'), forma=x.get('forma') if x['tipo'] == 'foco' else None, talhe=x.get('talhe'))['nome']
 
 
-def cresceu(E, pid, velho, it):
+def cresceu(E, pid, velho, it, o=None):
     """(oficio._remata_valor; reforca_foco) o reforço da peça de luta pegou: o que era dela fica (o sob medida, os encantos e as marcas deles, a casa a mais, o efeito que ainda faltava escolher; quem
     não tinha nome próprio troca só a categoria do nome), e o laço passa para a peça nova no grau 2: para subir outra vez, é preciso lutar outra vez"""
     import tabelas_oficio as O
@@ -575,7 +575,11 @@ def cresceu(E, pid, velho, it):
     livres = min((it.get('efeitos_livres') or 0) + (velho.get('efeitos_livres') or 0), max(0, it['teto_efeitos'] - n))
     if livres: it['efeitos_livres'] = livres
     m = {k: v for k, v in ((E['gente'][pid].get('marca') or {}).get('laco') or {}).items() if k != velho['id']}
-    return [['pessoa', pid, 'marca.laco', 'poe', {**m, f"i{E['itens']['seq'] + 1:04d}": dict(n=B.LACO[1], grau=2, forte=0)}]]
+    novo_ = f"i{E['itens']['seq'] + 1:04d}"; fa_ef = []
+    if G.vale(E):      # (variedade) o reforço é a mesma peça: o que veio de nascença fica, e o que o mundo guarda dela passa ao id novo
+        import forja_alta
+        fa_ef = forja_alta.segue(E, o, velho, it)      # (variedade)
+    return fa_ef + [['pessoa', pid, 'marca.laco', 'poe', {**m, novo_: dict(n=B.LACO[1], grau=2, forte=0)}]]
 
 
 def no_lugar(E, velho):
@@ -589,12 +593,12 @@ def reforca_foco(E, o, it, ef):
     pid = o['quem']; velho = E['itens']['itens'].get(o['reforca'])
     if it is None or velho is None or velho.get('dono') != pid or it['cat'] <= velho['cat']:
         ef = [e for e in ef if not (e[0] == 'item' and e[1] == 'nasce') and not (e[0] == 'pessoa' and str(e[2]).startswith('marca.feito_'))]
-        return None, ef, f"o REFORÇO não pega: {velho['nome'] if velho else o['reforca']} fica como estava, e a matéria se gasta"
+        return None, ef, f"o REFORÇO não pega: {velho['nome'] if velho else o.get('reforca_nome') or o['reforca']} fica como estava, e a matéria se gasta" + (f": {__import__('oficio')._lista(o['materia'])}" if G.vale(E) and o.get('materia') else '')      # (variedade) o nome guardado, e o que se gastou
     it['nome'] = velho['nome']; ja = {e.get('chave') for e in velho.get('efeitos') or []}
     it['efeitos'] = [dict(e) for e in velho.get('efeitos') or []] + [e for e in it.get('efeitos') or [] if e.get('chave') not in ja]
-    laco = cresceu(E, pid, velho, it)
+    laco = cresceu(E, pid, velho, it, o)
     it['historia'] = list(velho.get('historia') or []) + [h + f"; REFORÇADO: era {velho['nome']} ({velho['id']}, {T.CATS[velho['cat']]})" for h in it['historia']]
-    return it, ef + laco + [['item', velho['id'], 'some']] + no_lugar(E, velho), f"o REFORÇO pega: {velho['nome']} volta da mesa de runas na categoria {__import__('itens').FEM[it['cat']]}, com o que tinha"
+    return it, ef + laco + [['item', velho['id'], 'some']] + no_lugar(E, velho), f"o REFORÇO pega: {velho['nome']} volta da mesa de runas na categoria {__import__('itens').FEM[it['cat']]}, com o que tinha" + ('. ' + __import__('forja_alta').reforco_diz(E, pid, o, velho, feito=True).rstrip('.') if G.vale(E) else '')      # (variedade)
 
 
 def larga(E, pid, iid=None):

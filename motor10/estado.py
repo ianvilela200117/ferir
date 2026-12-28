@@ -164,7 +164,7 @@ def boca(E, d):      # (variedade)
 
 def nas_arcas(E):      # (variedade)
     """(variedade) a prata guardada fora das bolsas e dos caixas (a arca da oficina): conta na prata do mundo"""
-    m = da_etapa('oficina_viva') if G.vale(E) else None; f = getattr(m, 'nas_arcas', None); return f(E) or 0 if f else 0      # (variedade)
+    m = da_etapa('oficina_viva') if G.vale(E) else None; f = getattr(m, 'nas_arcas', None); return (f(E) or 0 if f else 0) + (sum(o.get('enterrada') or 0 for o in (E['itens'].get('obras') or {}).values()) if G.vale(E) else 0)      # (variedade) e a que está enterrada sob a bigorna, com a obra
 
 
 def grava(E):
@@ -801,6 +801,7 @@ def _lugar4b_erro(E, raiz, sub, val):
 def _morre(E, pid):
     """A MORTE, numa regra só: o morto não fica com nada. As peças e os núcleos dele caem SOLTOS onde ele morreu; as obras se desfazem; a carga e a prata ficam no
     estoque desse lugar. Quem foi junto na saída de outro deixa de estar nela; a saída de quem a comandava fica escrita, para a caça fazer as contas."""
+    if G.vale(E): E['gente'][pid]['moedas'] += sum(o.get('enterrada') or 0 for o in E['itens'].get('obras', {}).values() if o.get('quem') == pid)      # (variedade) a prata que ele tinha enterrado sob a bigorna cai com a bolsa: a obra se desfaz logo abaixo
     p = E['gente'][pid]; d = descida(E, pid) or {}; lid = (d.get('encontro') or {}).get('onde') if d.get('fase') == 'luta' else None
     lid = lid if lid in E['lugares'] else onde(E, pid); l = E['lugares'][lid]; dia = E['relogio']['dia']      # (a equipe, feitiços) quem morre na luta da boca da passagem cai na boca, onde a tela diz que o corpo ficou, e não na sala de onde recuou
     p['morte'] = dict(dia=dia, bloco=E['relogio']['bloco'], onde=lid, prata=p['moedas'] if _int(p.get('moedas')) and p['moedas'] > 0 else 0,
