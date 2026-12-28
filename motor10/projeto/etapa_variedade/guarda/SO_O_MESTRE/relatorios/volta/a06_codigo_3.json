@@ -1,0 +1,42 @@
+{
+ "nota": 8.6,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "vestes_coro.py:450 (_golpeou, A Bigorna: `q = min(N['bigorna'], a.get('fol', 0))`)",
+   "o_que": "Com o fôlego de quem bateu já negativo (a armadura cobra antes do golpe), q sai negativo: a Bigorna DÁ fôlego ao inimigo, gasta um uso e escreve \"o golpe volta nos braços de Crispim, −-1 de fôlego\". Medi pela porta (ato.luta_nova, luta_roda), contra gente do mundo de placa: 25 lutas, 3 ativações, 2 tortas. A prova do coro não vê, porque não põe atacante de armadura pesada e cansado.",
+   "conserto": "q = min(bigorna, max(0, fol)); com 0, não gasta o uso nem fala. Provar com atacante de placa. Consertar antes de fechar."
+  },
+  {
+   "grave": false,
+   "onde": "vestes.py:463 (_turno, a doença da podridão 2: `q = min(1, f['fol'])`)",
+   "o_que": "A mesma conta torta: com o doente em −4 de fôlego, a luta escreveu \"está doente: perde -3 de fôlego\" e lhe devolveu os 3. Provado pondo o estado à mão e rodando por luta_roda; em 25 lutas naturais contra lobo e urso (37 linhas) não aconteceu, porque o bicho não fica negativo: precisa de gente de armadura que bata com o corpo.",
+   "conserto": "q = min(1, max(0, fol)); com 0, não escrever a perda."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_coro.py:1418 (_nasce) e c_brasao",
+   "o_que": "O brasão gravado se perde calado no reforço. O comando o grava em mundo.oculto['peca/IID'], o reforço faz a peça nascer com outro número, e _nasce só procura o brasão no item. Provei com uma bota de prego: reforçada, manteve o corte e o brasão virou None. (A permissão do reforço, que pede o laço no grau 3, eu a forcei na prova.) O comentário da função diz que o reforço não os perde. Os remendos moram no mesmo lugar e, pelo código, somem também.",
+   "conserto": "Em _nasce, ler o brasão da velha com _brasao(E, v) e levar também os remendos de peca/IID."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_coro.py c_brasao",
+   "o_que": "`brasao IID CASA` gasta um bloco e grava de vez (não há como tirar nem trocar) sem dizer nada antes. Só depois se lê que a farda vale apenas para quem é da casa ou serve o reino de arma. Quem não é de casa nenhuma perde o bloco e fica com o \"mal visto\" da aldeia.",
+   "conserto": "Primeiro dizer a conta (1 bloco, não se desfaz, se lhe serve ou não) e pedir `sim`, como faz `aprende`."
+  },
+  {
+   "grave": false,
+   "onde": "vestes_foco.py c_caminho",
+   "o_que": "No lugar onde o personagem mora e está agora, a tela diz que ele nunca viu o que aquele chão pede e manda pagar 1 bloco para perguntar. Visto na cópia do save, com o lugar de casa.",
+   "conserto": "Contar como visto o lugar onde ele está (ou o lugar com gente), sem cobrar o bloco."
+  },
+  {
+   "grave": false,
+   "onde": "foco de silêncio e de vazio, Épico e acima, em dupla (a escolha do robô)",
+   "o_que": "Em dupla de magos, quem leva o foco de silêncio ou de vazio vence cerca de 10 pontos a menos do que com o mesmo foco sem essência (silêncio −10,5 e −10,0; vazio −11,5 e −10,0; 150 duelos por caso). Sozinho dá 0. Não passa do teto; é a peça boa que atrapalha o companheiro quando ninguém comanda. Medi só com o robô dos dois lados e não achei qual das vozes causa isso.",
+   "conserto": "O robô não usar a voz que cala ou encarece a magia com amigo que lança por perto."
+  }
+ ],
+ "resumo": "Nenhum grave. Os oito leves da volta anterior sumiram: conferi jogando a capa (nasce sem efeito, `efeito` a recusa, corta e janela dizem) e lendo o código com a prova `leves` os outros, que passa. Pela porta do jogador: 545 lutas sorteadas minhas, com gente do mundo, bichos, cortes, capa, aliado comandado e 4 mundos; 1.600 ordens digitadas tal qual a tela as dá, 303 da área: nenhuma recusada, nenhuma quebra, nenhuma palavra NOME, nenhum PV, Mana ou durabilidade fora do limite. O defeito que mais aparece é a Bigorna que devolve fôlego (o primeiro da lista). Força do foco, que a volta anterior disse não ter medido: as 24 essências em 3 categorias, contra mago, contra guerreiro e em dupla: nenhuma acima do teto mais 4 de folga (a maior, sorte 5, +10,5 de 15). Contra guerreiro a base é baixa (6 a 42%), e essa coluna diz pouco nas categorias altas. Presença: livre, exausto, em luta, na cela e cativo, os comandos recusam ou agem certo. Cópia do save: a entrada com 7 frentes leva 1,3 s, mundo válido; 16 dias passados sem erro. As seis provas da área passam (0 falhas; 27 a 77 s de relógio com a máquina dividida). Antigas que passam: ganchos, oficio, materiais, luta_cli, bancada, catalogo, magia, manha, quedas. provas_unicas_oficio saiu sem escrever nada: não conta como vista. Não rodei provas_porta, provas_leitura nem a `longa`; não vi os comandos no meio de uma viagem aberta (a que abri chegou de uma vez); não medi de novo a força das vestes e dos coros. Save intacto."
+}
