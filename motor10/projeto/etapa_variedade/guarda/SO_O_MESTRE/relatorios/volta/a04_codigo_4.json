@@ -1,0 +1,30 @@
+{
+ "nota": 8.1,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "tabelas_oficio.pede_nucleo(cat, E) + oficio.forjar (nid) + forja_alta._recusa/_forja (só olha O.VALOR_OFICIOS: forja e couro)",
+   "o_que": "Foco e amuleto da Épica à Lendária abrem DE GRAÇA: sem núcleo e sem matéria de nome, só com a matéria Rara comum. Reproduzido por comando, com o marco: `encanto.py fazer foco varinha única` entra com 2 de madeira Rara e 1 de osso Raro; `fazer amuleto lendário`, com 1 de osso Raro; a varinha Épica foi até o fim e nasceu. O `pede` também deixou de falar em núcleo. O reforço do foco sobe do mesmo jeito. No código de antes desta área (HEAD), com o mesmo marco, a mesma obra é recusada: 'uma obra Única pede um núcleo Único'. É regressão desta área: o núcleo deixou de ser obrigatório (só na Mítica) para todo ofício, mas a porta da matéria de nome só se cobra na forja e no couro. Fere o desenho ('Foco e amuleto têm as duas portas') e regras/04_obra.md ('Obra Rara, Épica, Única ou Lendária: matéria de nome OU um núcleo'). A F26c abre o foco Único sem pagar e conta isso como certo.",
+   "conserto": "Cobrar a porta em toda obra 'forjar' de 3 a 5, foco e amuleto também (em _recusa, separar a regra da porta de _forja; o osso-de-gigante no amuleto e a costela da Mãe na varinha já entram por oficio.py). O `pede`, o `ver` e a recusa dizem as duas portas; o encanto.py fazer/pede aceita materia= e trato=, ou manda ao oficio.py. O reforço do foco que já tem núcleo tem de seguir a mesma tabela da arma (abre com matéria de nome, ou troca=). Prova em matriz: todo molde de todo ofício x categorias 3, 4 e 5 x sem nada / núcleo / matéria; e acertar a F26c."
+  },
+  {
+   "grave": false,
+   "onde": "encanto.fazer (foco e amuleto com nucleo=, e reforca=): a abertura; encanto.gravar ao abrir",
+   "o_que": "A abertura do foco com núcleo não diz a chance nem que o núcleo se perde se o teste falha (num caso medido, 64% de perder tudo), e no reforço do foco falta a linha 'só pega se sair X ou acima; se não, se gasta ...; chance', que a arma tem. O `encanto.py pede` não aceita nucleo=. O juiz do jogo achou o mesmo na gravação.",
+   "conserto": "Usar na abertura do foco, do amuleto e da gravação a mesma linha de risco da forja, com o número da mesma conta do `pede`."
+  },
+  {
+   "grave": false,
+   "onde": "materiais._raras/_vao (gasta=), reacoes.c_enxerta, x peça em obra ou em encomenda",
+   "o_que": "Fere a decisão (d). Reproduzido: `gasta=` come a própria peça do reforca=, e a que está num ajuste aberto; o `enxerta` desmancha a doadora que está em ajuste, gravação, reforço ou na bancada do Zé, sem recusa. As obras ficam com saída (`larga`, dita na tela), mas as três peças Raras não voltam. Na encomenda o pedido some: o sinal (4 de prata) e a matéria se foram e `manda ze busca` só responde 'não há pedido seu'. Na oferenda de materiais_defeito (cuida da=) e no derreter das únicas só li o código.",
+   "conserto": "Perguntar forja_alta.ocupada_nao em todo comando que gasta peça (_raras, enxerta, cuida da=, o que come encanto, derreter) e tirar da lista 'servem' a do reforca=. Prova em matriz: tudo o que gasta peça x obra e encomenda. O pedido cuja peça sumiu diz o que houve com o sinal e a matéria."
+  },
+  {
+   "grave": false,
+   "onde": "encanto.runa (essencia(cat) = {} da Épica para cima)",
+   "o_que": "A runa de ofício em ferramenta Épica ou Única não gasta nada (medido: carga igual antes e depois; na Rara gasta 4 de osso e 2 de erva). Já era assim antes, mas o desenho diz 'Nenhuma sai mais de graça (hoje a runa Épica sai com essência {})', e a lista do que ficou para depois não o declara.",
+   "conserto": "Cobrar por essencia_alta, como a gravação, ou escrever em 04_obra.md que ficou de fora."
+  }
+ ],
+ "resumo": "Os cinco problemas da volta 3 sumiram. Conferi por comando o grave: núcleo ou matéria nova em peça que já tem é recusado pelo nome, no pede e no forjar, sem mudar nada; em armadura e escudo, com matéria de nome, o reforço pegou e o núcleo, a vontade, o nome e a história seguiram, ditos no abrir e no fim. As duas oficinas, o par e as frases, pela prova F26d e pela leitura do código. Passaram: provas_forja_alta (0 falhas, 106 s de relógio com a máquina cheia), forja_outros, forja_saga, oficio, bancada e materiais. mundo/ intocado. O que derruba a nota é um buraco que nenhuma prova media: foco e amuleto da Épica à Lendária abrem sem núcleo e sem matéria de nome, e o código de antes desta área recusava. Não testei por comando a saga inteira, a herança nem o gole (só pelas provas), nem rodei provas_nucleos, provas_unicas ou a bateria inteira."
+}

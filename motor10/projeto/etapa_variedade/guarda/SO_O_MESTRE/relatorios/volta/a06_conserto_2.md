@@ -25,7 +25,7 @@ OUTRO CAMINHO: em vez de consertar só a peça apontada, fiz a lista do que a á
 
 ## Provas
 - Área: as seis curtas, 0 falhas. `longa` do coro e do foco, 0 falhas. `longa` do alcance: segredo e segredo na luta passam; a varredura falhou na 1ª vez por erro da própria prova (o tempo não andava); corrigida e rodada de novo sozinha: 700 comandos, 102 dias, passa.
-- Antigas tocadas: ganchos, manha, luta_cli, quedas, materiais, materiais_mundo, magia, tramas, sombra: passam. `provas_porta`: cortada por mim aos 4m40 (PT8 e PT9 passaram, o resto não foi visto). LEITURA_AQUI
+- Antigas tocadas: ganchos, manha, luta_cli, quedas, materiais, materiais_mundo, magia, tramas, sombra: passam. `provas_porta`: cortada por mim aos 4m40 (PT8 e PT9 passaram, o resto não foi visto). `provas_leitura`: não terminou, parada pelo limite de 25 min com a máquina cheia (saída 124), sem resultado nesta rodada; fica para o integrador. No conserto 1 dava 14 de 17, com LE5, LE8 e LE14 já falhando antes da área
 - Não rodei a bateria inteira (é do integrador). O save não foi tocado; sem commit.
 
 ## Arquivos
