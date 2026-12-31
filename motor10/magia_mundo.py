@@ -519,10 +519,11 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
         dd = TD.SANGUE_DADO['1d8'] if sangue else '1d8'; nd, fd = (int(x) for x in dd.split('d'))
         import atributos                                    # (a etapa dos atributos) fora da luta, a Sabedoria de quem cura soma por cima no dado da cura (nunca abaixo de 1)
         c = cat_foco(E, pid, t); dado = max(1, sum(d(fd) for _ in range(nd)) + atributos.por_cima(E, p, 'Sabedoria')); bruto = int(T.cura(dado, c, b.get('funda'))); teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado'))
+        rd, rq = f_(E, b, 'magia', t) if (f_ := getattr(estado.da_etapa('passivas'), 'rende_cura', None)) else (1.0, ''); bruto = int(bruto * rd) if rq else bruto      # (variedade) área 9: a Mão que Acaba, na cura da fé
         cura = max(0, min(bruto, teto, estado.pv_max(b) - b['pv']))
         if cura: ef += [['pessoa', q, 'pv', 'soma', cura], ['pessoa', q, 'marca.curado', 'poe', dict(dia=dia, n=estado.hoje(E, b, 'curado') + cura)]]
         import tabelas_atributos as TA; ef += atributos.treina(E, pid, atributos.de(TA.PRECE), ef)      # (a etapa dos atributos) a cura treina a Sabedoria e a Vontade de quem cura
-        txt = f"{p['nome']} lança cura{para}: {dd} = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}) = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"
+        txt = f"{p['nome']} lança cura{para}: {dd} = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}){rq} = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"      # (variedade) rq
     elif f == 'bênção':
         ef.append(['pessoa', q, 'marca.bencao', 'poe', dict(ate=estado.agora(E) + W.BENCAO_DURA, por=pid)])
         txt = f"{p['nome']} benze {b['nome']}: a bênção vale na luta que abrir até o fim do bloco seguinte"

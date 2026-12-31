@@ -1579,8 +1579,8 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
             if H.ORIGEM_TETO[kind] > H.ORIGEM_TETO.get(velha, 0): hb[k]['origem'] = org; return      # a mesma habilidade por origem maior: o teto sobe e as marcas ficam (6.5)
             return _erro(ef, f'{p["nome"]} já tem {H.HABILIDADES[k]["nome"]}')
         import arvore as _arv
-        if kind != 'classe' and not H.HABILIDADES[k].get('fora') and _arv.habs_ocupam(p) >= _arv.vagas(p):      # (variedade) a conta é a da árvore, uma só; a ativa de fora vai na vaga do que se leva
-            return _erro(ef, f'{p["nome"]} já guarda {_arv.vagas(p)} habilidades (as vagas: 4, +1 a cada 10 níveis): a nova pede esquecer uma')
+        if kind != 'classe' and not H.HABILIDADES[k].get('fora') and _arv.cabe(p, [k]):      # (variedade) a conta é a da árvore, uma só (a passiva entra primeiro na vaga dela; a ativa de fora vai na vaga do que se leva)
+            return _erro(ef, f'{p["nome"]} já guarda {_arv.vagas(p)} habilidades (as vagas: {"as do nível" if _arv.PROPRIA else "4, +1 a cada 10 níveis"}): a nova pede esquecer uma')
         if not _int(g) or not 0 <= g <= H.GM: return _erro(ef, 'o grau vai de 0 a 5')
         fs = val.get('feitos') or []
         if not isinstance(fs, list) or not all(isinstance(x, dict) and _int(x.get('dia')) and isinstance(x.get('como'), str) for x in fs): return _erro(ef, 'os feitos ao nascer são uma lista de {dia, como}')

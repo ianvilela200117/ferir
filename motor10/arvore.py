@@ -66,12 +66,32 @@ def registra(E):      # (variedade)
     global PROPRIA; PROPRIA = __import__('ganchos').vale(E)      # (variedade)
 
 
-def vagas(p, passiva=False): return A.vagas_do_nivel(p.get('nivel')) + (__import__('ganchos').soma('vagas', p, passiva) if PROPRIA else 0)        # (variedade) · (turno 49) as faixas: os níveis altos dão mais
+def _TP(): import tabelas_passivas; return tabelas_passivas      # (variedade)
+def eh_passiva(k): import tabelas_habilidades as H; return H.HABILIDADES.get(k, {}).get('tipo') == 'passiva'      # (variedade)
 
 
-def habs_ocupam(p):
-    hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
-    return sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe')))
+def _conta(p):      # (variedade) (golpes, o que vale sempre): sem o marco, a conta de sempre e nenhuma passiva
+    hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}; g = n = 0
+    for k, r in hb.items():
+        if isinstance(r, dict) and (r.get('classe') or PROPRIA and r.get('fora')): continue
+        if PROPRIA and eh_passiva(k): n += 1
+        else: g += 1
+    return g, n + (_TP().ocupam(p) if PROPRIA else 0)
+
+
+def vagas(p, passiva=False):      # (variedade) · (turno 49) as faixas: os níveis altos dão mais
+    if passiva: return _TP().vagas_passivas(p.get('nivel') or 1) + __import__('ganchos').soma('vagas', p, True) if PROPRIA else 0
+    return A.vagas_do_nivel(p.get('nivel')) + (__import__('ganchos').soma('vagas', p, False) if PROPRIA else 0)
+
+
+def habs_ocupam(p, passiva=False):      # (variedade) a passiva que não cabe na vaga própria ocupa vaga de golpe
+    g, n = _conta(p); v = vagas(p, True); return min(n, v) if passiva else g + max(0, n - v)
+
+
+def cabe(p, novas):      # (variedade) novas: chaves do catálogo, ou 'regra' e 'renda', uma por uma. None: cabe; senão o porquê
+    g, n = _conta(p); a = sum(1 for k in novas if PROPRIA and (k in ('regra', 'renda') or eh_passiva(k))); g += len(novas) - a; n += a
+    if g + max(0, n - vagas(p, True)) <= vagas(p): return None
+    return f"{p.get('nome', 'a pessoa')} já guarda {habs_ocupam(p)} (cabem {vagas(p)})"
 
 
 def pontos(p, sem=None):

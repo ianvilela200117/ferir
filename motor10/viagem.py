@@ -102,6 +102,7 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     import unica_oficio; v, efu, Lu = unica_oficio.parte(E, pid, v, un, devagar)      # (a etapa 310, a parte 10) as únicas ditas ao sair (a marcha, a promessa)
     if v['longe'] >= l['longe']: import catalogo; v['longe'] = catalogo.abre_picada(E, pid, e, v['longe'], com, v, efu, Lu)      # (a equipe, catálogo) a Picada: não soma com o Pé de Estrada (nem com a marcha que já encurtou)
     Lu = _prazos(E, pid, v['longe']) + Lu
+    if (f_ := getattr(estado.da_etapa('passivas'), 'parte', None)): v, ef_ = f_(E, pid, v); efu = efu + ef_      # (variedade) área 9: o tempo da partida, antes do primeiro encontro
     _marca(E, pid, v, f"{p['nome']} sai {estado.de(E, lid)} pela {l['nome'][2:]}" + (f", com {', '.join(E['gente'][c]['nome'] for c in com)}" if com else ''),
            mais=[['pessoa', c, 'marca.viagem', 'poe', dict(de=pid)] for c in com] + efu)
     if devagar: return '\n'.join(Lu + [f"{p['nome']} está à saída, {estado.em(E, e)}: {estado.tantos(v['longe'], 'bloco')} até {E['lugares'][o]['nome']}. Vai devagar: `viagem.py segue` anda um bloco de cada vez."])
@@ -275,6 +276,7 @@ def _le(E, pid):
     if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}, {_escapa(E, pid, enc)}%")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
+        if (f_ := getattr(estado.da_etapa('passivas'), 'no_encontro', None)) and (x_ := f_(E, pid, v)): traz += f'. {x_}'      # (variedade) área 9: o `senta` da Lei do Fogo
         ar = [b['veste']['arma'][0] for b in _salteadores(E, pid, v, enc)]; ar = ', '.join(f"{ar.count(a)} de {a}" for a in dict.fromkeys(sorted(ar, key=lambda a: a == 'arco')))
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}; {ar}; em couro) fecham o caminho e pedem "
                 f"{enc['taxa']} de prata para deixar passar{traz}.{_risco(E, pid, v, enc)}\n`viagem.py pagar` · `viagem.py atacar` (perder o campo, ou fugir no meio da luta, custa metade da sua prata) · {_fuga_conta(E, pid, v, enc)}.")

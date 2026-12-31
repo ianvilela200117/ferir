@@ -1189,7 +1189,7 @@ def _pega_o_jeito(E, pid):
     p = E['gente'].get(pid) or {}; k = (p.get('marca') or {}).get('tranca_vista') if isinstance(p.get('marca'), dict) else None
     if not k or p.get('estado') != 'vivo': return []
     HB = _HB(); ar = (H.HABILIDADES.get(k) or {}).get('armas'); ma = p.get('maestria') if isinstance(p.get('maestria'), dict) else {}
-    pega = k in H.ARTES and k not in (p.get('habilidades') or {}) and HB.vagas_livres(p) >= 1 and (ar is None or any((ma.get(x) or 0) > 0 for x in ar))
+    pega = k in H.ARTES and k not in (p.get('habilidades') or {}) and HB.vagas_livres(p, k) >= 1 and (ar is None or any((ma.get(x) or 0) > 0 for x in ar))
     ef = [['pessoa', pid, 'marca.tranca_vista', 'poe', None]] + ([['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='copia')]] if pega else [])
     estado.aplica(E, 'habilidade', ef, onde=p['lugar'], quem=[pid], texto=f"(só o Mestre) {p['nome']} " + ('pegou o jeito' if pega else 'não pegou o jeito') + f' {HB.de(k)}')
     return [f"(só o Mestre) levou {HB.nome(k)} {V.TRANCA_COPIA} vezes ou mais e pegou o jeito: agora a faz, no {H.GRAUS[0]}"] if pega else []

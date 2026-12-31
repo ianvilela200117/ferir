@@ -1523,9 +1523,12 @@ def estalo(E, S, f, pid):
 
 
 # ---------- APRENDER, ESQUECER, ENSINAR, ESTUDAR, COPIAR ----------
-def vagas_usadas(p): return sum(1 for r in (p.get('habilidades') or {}).values() if not (isinstance(r, dict) and r.get('classe')))
+def vagas_usadas(p): import arvore; return arvore.habs_ocupam(p)      # (variedade)
 def vagas(p): import arvore; return arvore.vagas(p)          # (a etapa 310) as vagas são as do NÍVEL (a tabela da árvore: 4 no nível 5), a mesma conta do gravador: o ensino prometia 6 e o gravador recusava a quinta no último bloco
-def vagas_livres(p): return vagas(p) - vagas_usadas(p)
+def vagas_livres(p, k=None):      # (variedade) k passiva: contam também as vagas do que vale sempre
+    import arvore
+    n = vagas(p) - vagas_usadas(p)
+    return n + max(0, arvore.vagas(p, True) - arvore.habs_ocupam(p, True)) if k and arvore.PROPRIA and arvore.eh_passiva(k) else n
 
 
 def chance_copia(p, k):
@@ -1549,7 +1552,7 @@ def _origem_nova(p, k, origem, vaga=True):
         if H.ORIGEM_TETO.get(nova, 0) > H.ORIGEM_TETO.get(velha, 0):
             return ef, f"{p['nome']} já tinha {nome(k)} ({H.ORIGEM_DIZ.get(velha, velha)}): o teto sobe para o {grau_diz(H.ORIGEM_TETO[nova])}; as marcas ficam"
         sys.exit(f"{p['nome']} já tem {nome(k)} ({H.ORIGEM_DIZ.get(velha, velha)}, até o {grau_diz(H.ORIGEM_TETO.get(velha, 3))}): {H.ORIGEM_DIZ.get(nova, nova)} não sobe o teto")
-    if vaga and vagas_livres(p) < 1: sys.exit(f"{p['nome']} não tem vaga: já guarda {vagas_usadas(p)} habilidades, e no nível {p.get('nivel')} cabem {vagas(p)} (a da classe não ocupa): esqueça uma antes (`habilidade.py esquece CHAVE`)")
+    if vaga and vagas_livres(p, k) < 1: sys.exit(f"{p['nome']} não tem vaga: já guarda {vagas_usadas(p)} habilidades, e no nível {p.get('nivel')} cabem {vagas(p)} (a da classe não ocupa): esqueça uma antes (`habilidade.py esquece CHAVE`)")
     return ef, f"{Nome(k)} nasce no Iniciante ({H.ORIGEM_DIZ.get(nova, nova)}: sobe até o {grau_diz(H.ORIGEM_TETO[nova])})"
 
 
@@ -1688,7 +1691,7 @@ def licao(E, pid, k, como):
     import estado
     p = E['gente'][pid]; k = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}"')
     if 'Li' not in H.HABILIDADES[k]['origens']: sys.exit(f"{Nome(k)} não nasce de lição")
-    if k not in (p.get('habilidades') or {}) and vagas_livres(p) < 1: return f"da cena nasceria {nome(k)}, mas {p['nome']} já guarda {vagas_usadas(p)} habilidades (no nível {p.get('nivel')} cabem {vagas(p)}): não há vaga"
+    if k not in (p.get('habilidades') or {}) and vagas_livres(p, k) < 1: return f"da cena nasceria {nome(k)}, mas {p['nome']} já guarda {vagas_usadas(p)} habilidades (no nível {p.get('nivel')} cabem {vagas(p)}): não há vaga"
     x, frase = _origem_nova(p, k, 'licao'); x[1] = pid
     estado.aplica(E, 'habilidade', [x], onde=p['lugar'], quem=[pid], texto=f"da cena nasceu uma habilidade: {nome(k)} ({como})")
     return f"Da cena nasceu uma habilidade: {frase}."
@@ -1734,7 +1737,7 @@ def legado_luta(E, S, f, pid):
         n_ = int(m.get(iid, 0)) + 1; novo[iid] = n_
         reg = (p.get('habilidades') or {}).get(k)
         ja = isinstance(reg, dict) and H.ORIGEM_TETO.get(str(reg.get('origem') or '').split(':')[0], 0) >= H.ORIGEM_TETO['legado']      # já a tem por origem igual ou maior: o legado não sobe o teto (e o gravador recusaria a luta)
-        if n_ >= H.LEGADO_LUTAS and not ja and (reg is not None or vagas_livres(p) > 0):
+        if n_ >= H.LEGADO_LUTAS and not ja and (reg is not None or vagas_livres(p, k) > 0):
             ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=f"legado:{lg.get('de')}")])
             S.setdefault('hab_mesa', []).append((pid, f"a peça do mestre ensinou {Nome(k)} a {p['nome']} ({it['nome']}: {n_} lutas de verdade; do legado, sobe até o Grão-Mestre)"))
     return ([['pessoa', pid, 'marca.legado', 'poe', novo]] if novo != m else []) + ef

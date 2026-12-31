@@ -214,7 +214,7 @@ def eco(E, S, quem):
         pegou = estado.sorte(E, f'eco|{pid}|{dia}|{k}').random() < ch; mesa = out if p.get('jogador') else None
         E['turno']['notas'].append(f"(só o Mestre) o Eco de Golpe de {p['nome']}: {HB.nome(k)} o feriu {estado.tantos(ks[k], 'vez', 'vezes')} (a chance {_pc(ch)}): {'o corpo guardou' if pegou else 'não guardou'}")
         if not pegou: continue
-        if HB.vagas_livres(p) < 1:
+        if HB.vagas_livres(p, k) < 1:      # (variedade)
             if mesa is not None: mesa.append(f"  o corpo de {p['nome']} lembrou do golpe que levou ({HB.nome(k)}), mas não há vaga: esqueça uma (`habilidade.py esquece CHAVE`) antes da próxima luta")
             continue
         ef, _ = HB._origem_nova(p, k, 'copia'); ef[1] = pid

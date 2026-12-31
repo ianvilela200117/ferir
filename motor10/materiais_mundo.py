@@ -743,6 +743,7 @@ def _passo(E, pid, com, lid, v, L_):
         elif pede.get('e') == 'vida' and _e_planta(k): ef.append(['lugar', lid, 'veios_teto.' + k, 'poe', 1])
         if (t.get('marca') or {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', q, 'marca.feito_coleta', 'poe', cat])
         ef += _anda_noticia(E, pid, lid, k, n, 1 if q == pid else 2, certa=pede.get('e') == 'som')
+        if (f_ := getattr(estado.da_etapa('passivas'), 'veio_tirado', None)): ef += f_(E, q, lid, k, sai, v['arranca'])      # (variedade) área 9: o Deixa Um
         estado.aplica(E, 'coletar', ef, onde=lid, quem=quem, texto=f"{t['nome']} tira {n} de {nm} {estado.em(E, lid)}" + (', e não deixa nada' if v['arranca'] else '')); v['tirou'] += n
         L_.append(f"  {t['nome']} tirou {n} de {nm}" + ('. Ali não nasce mais.' if v['arranca'] else ', podada: volta.' if _e_planta(k) and teto and (m['tira'] or {}).get('volta') else '.') + diz_p)
         return _e_planta(k) or _eh_bicho(k) or ha - sai <= 0

@@ -262,11 +262,12 @@ def beber(E, pid, coisa, alvo=None, mid=None):
         dc = dons.TD.DOSE_CERTA if dons.tem_vicio(p, 'dose_certa') else 0      # (fase 3) o vício da dose certa: quem dá (ou bebe) a poção de cura, +1
         import unica_oficio; vb = unica_oficio.dose_boa(E, pid, chave, ef) if tipo == 'bem' else 1      # (a etapa 310, a parte 10) o meio da fervura: a dose que cura mais
         dado = d(8); bruto = int(T.cura(dado, cat, b.get('funda')) * vb) + dc; teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado')); falta = estado.pv_max(b) - b['pv']
+        rd, rq = f_(E, b, 'poção') if (f_ := getattr(estado.da_etapa('passivas'), 'rende_cura', None)) else (1.0, ''); bruto = int(bruto * rd) if rq else bruto      # (variedade) área 9: o Fel no Sangue
         cura = max(0, min(bruto, teto, falta))
         if cura: ef += [['pessoa', q, 'pv', 'soma', cura], ['pessoa', q, 'marca.curado', 'poe', dict(dia=dia, n=estado.hoje(E, b, 'curado') + cura)]]
         fd = b.get('funda') or 0; lei = '' if fd == cat else f" (a ferida mais funda é {T.CATS[fd]}: a poção {FEM[cat] if cat <= M.POCAO_ATE else T.CATS[cat]} vale {'o triplo' if cat - fd == 1 else 'um terço' if cat - fd == -1 else f'3^{cat - fd}'.replace('-', '−')})"
         por_que = '' if cura == bruto else ' (o teto da cura de hoje: metade do PV máximo por dia, feitiço e poção somados)' if cura == teto else ' (o PV encheu)'
-        linhas.append(f"{quem_bebe} {nome}: 1d8 = {dado}, × 6 × 3^(poção − ferida){lei}{f' × {unica_oficio._vezes(vb)} (o meio da fervura)' if vb != 1 else ''}{' + 1 (a dose certa)' if dc else ''} = {bruto}; cura {cura}{por_que}. PV {b['pv'] + cura}/{estado.pv_max(b)}")
+        linhas.append(f"{quem_bebe} {nome}: 1d8 = {dado}, × 6 × 3^(poção − ferida){lei}{f' × {unica_oficio._vezes(vb)} (o meio da fervura)' if vb != 1 else ''}{' + 1 (a dose certa)' if dc else ''}{rq} = {bruto}; cura {cura}{por_que}. PV {b['pv'] + cura}/{estado.pv_max(b)}")      # (variedade) rq
     elif pocao == 'mana':
         import magia_mundo
         mais = W.MANA_POCAO * (cat + 1); m0, mx = magia_mundo.mana_vista(b); ef.append(['pessoa', q, 'mana', 'soma', mais])

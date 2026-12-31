@@ -271,9 +271,9 @@ def tecnica_de(E, pid, k):
     """a técnica de k que o personagem pode ganhar numa aposta: de batalhar, que se copia, que ele não tem, com tentativa e vaga por gastar; a de melhor chance de colher. None se não há"""
     import habilidade as HB, tabelas_habilidades as H
     p, q = E['gente'][pid], E['gente'][k]; meu = p.get('habilidades') or {}; m = p.get('marca') or {}
-    if HB.vagas_livres(p) < 1: return None
+    if HB.vagas_livres(p) < 1 and HB.vagas_livres(p, 'golpe_quebra') < 1: return None      # (variedade)
     ks = [h for h, r in (q.get('habilidades') or {}).items() if h in H.HABILIDADES and H.HABILIDADES[h]['campo'] == 'batalhar' and not H.apelao(h) and not (isinstance(r, dict) and r.get('classe')) and h not in meu
-          and h not in (m.get('vencidas') or []) and (p.get('copias') or {}).get(h, 0) < H.COPIA['tentativas'] and HB.chance_copia(p, h) > 0]
+          and h not in (m.get('vencidas') or []) and HB.vagas_livres(p, h) >= 1 and (p.get('copias') or {}).get(h, 0) < H.COPIA['tentativas'] and HB.chance_copia(p, h) > 0]
     ks = __import__('evolui').colhe(p, ks)                  # (a equipe, evolui) a que já virou trança na mão dele não se aprende de novo: não se aposta
     return max(ks, key=lambda h: (HB.chance_copia(p, h), h), default=None)
 
@@ -610,7 +610,7 @@ def _quem_olhou(E, S, pid, k):
     if not ks or r.random() >= X.OLHO: return None, ''
     h = r.choice(ks)
     if isinstance((E['gente'][pid].get('habilidades') or {}).get(h), dict) and E['gente'][pid]['habilidades'][h].get('classe'): return None, ''      # a assinatura de classe não se colhe
-    qs = [q for q in sorted(E['gente']) if q not in (pid, k) and duela(E, q) and E['gente'][q]['lugar'] == E['gente'][pid]['lugar'] and _em_casa(E, q) and h not in (E['gente'][q].get('habilidades') or {}) and HB.vagas_livres(E['gente'][q]) >= 1 and HB.chance_copia(E['gente'][q], h) >= H.COPIA['base']]
+    qs = [q for q in sorted(E['gente']) if q not in (pid, k) and duela(E, q) and E['gente'][q]['lugar'] == E['gente'][pid]['lugar'] and _em_casa(E, q) and h not in (E['gente'][q].get('habilidades') or {}) and HB.vagas_livres(E['gente'][q], h) >= 1 and HB.chance_copia(E['gente'][q], h) >= H.COPIA['base']]
     if not qs: return None, ''
     q = r.choice(qs); return (q, h), f"{E['gente'][q]['nome']} assistiu, e colheu o jeito {HB._contrai('de', h)}: agora também sabe fazer"
 

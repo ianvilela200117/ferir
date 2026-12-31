@@ -266,6 +266,7 @@ def _como_esta(E, it):
     if r.get('dobro') and out['d']: out['d'] = 2
     d = r.get('dorme')
     if d and (not isinstance(d, int) or d > hoje): out['gasto'] = True
+    if r.get('muda') is True: out['gasto'] = True      # (variedade) área 9: a peça que emudeceu na barganha (o número de dia, da Fiandeira, é outra coisa)
     if n and not out.get('outra') and X.dorme_agora(E, it, n, r): out['gasto'] = True
     v = X.fase(E, it, r) if n and MAT[n]['vivo'] else None
     if v == 'dorme': out['gasto'] = True

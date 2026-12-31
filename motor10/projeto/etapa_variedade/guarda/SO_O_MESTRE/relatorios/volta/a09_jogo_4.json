@@ -1,0 +1,48 @@
+{
+ "nota": 8.6,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:ver (l.1711-1713) e _tirado",
+   "o_que": "Defeito novo do bloco 'O QUE AINDA LHE TIRAM': o que é DELE sai debaixo desse título. Visto na partida (cópia do save, semente 77): 'O QUE AINDA LHE TIRAM / as armas feitas antes... / espera por você em Ribeira da Névoa: 32 de prata'; e, depois de vender a oficina, 'Águeda ainda lhe deve 3 de prata' e 'ainda paga a oficina: faltam 150'. Quem lê entende que perdeu a prata que tem a receber.",
+   "conserto": "Pôr um título antes de espera/conta/peças/venda ('O QUE É SEU E ESPERA'), ou escrever o bloco dos castigos depois deles."
+  },
+  {
+   "grave": false,
+   "onde": "passivas.py:ver_linhas (l.1504) e c_repara",
+   "o_que": "A tela nunca diz que há mestre. Rodado com 6 pessoas que o mundo pôs (Nuno, Simão, Urko, Graça, Fábio, Úrsula): reparar mostra só o sinal; no terceiro dia `ver` oferece apenas `copia K de=PESSOA`, no dobro de blocos, mesmo quando aquela pessoa ensina na hora por `aprende K de=PESSOA`. O nome K só aparece aí. Quem joga pela tela não acha o caminho do mestre; só o Mestre que leu a regra o oferece.",
+   "conserto": "Na linha do sinal, ou no `repara`, quando a pessoa é mestre daquilo: 'ela ensina: `passivas.py aprende K de=PID`'."
+  },
+  {
+   "grave": false,
+   "onde": "passivas.py:c_copia/c_aprende(dobro=True) contra _preco_mestre",
+   "o_que": "Copiar é quase sempre melhor negócio que o mestre. O Ferro vai Primeiro: mestre, 8 blocos e a armadura Rara quebrada; cópia, 16 blocos, nenhum preço e ninguém percebe (o desenho dava 1 em 2 de o dono notar, e isso saiu). Pelo comando a cópia começa com 'faltam 15' e sem preço, e serve até com quem não ensina. O preço que se consertou em quatro voltas quase ninguém tem razão para pagar.",
+   "conserto": "Devolver o 1 em 2 de o dono perceber (opinião -2), ou pedir mais blocos na cópia das regras que o mestre cobra caro."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:c_puxa e pct",
+   "o_que": "Trocar de mão é de graça e sem limite, e a chance do sobressalto olha só a mão do dia da semana em que a conta corre. Nos tratos que rendem todo dia (o Sono) dá para ficar no aperto seis dias e passar à folga na véspera: 3% em vez de 20%. Com a Parte, folga na hora de vender foge dos 5 pontos a menos. Lido no código e aceito pelo comando; na minha partida o ganho não apareceu, porque o inimigo por perto já traz o sinal a cada 28 dias.",
+   "conserto": "A mão nova valer da próxima semana em diante, ou a conta usar a mão mais alta da semana."
+  },
+  {
+   "grave": false,
+   "onde": "passivas.py:c_aprende (l.1232)",
+   "o_que": "Falta o ponto entre as frases: 'faltam 5. Parou: Ferroem está com fome O preço no fim: uma ferida leve.' Sai em todo treino com preço cortado no meio.",
+   "conserto": "Acabar o 'Parou: ...' com ponto."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:_sai, ver, c_zela, mao_diz",
+   "o_que": "Concordância com mulher, nos textos novos: 'fazer dela sócio', 'Águeda é sócio da sua bigorna', 'sócio para sempre (metade da paga é dele)', 'Daninina vai ser ferreiro'.",
+   "conserto": "Passar essas frases por _g_, com sócia/ferreira/dela."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:ver ('AS CINCO PORTAS') contra passivas.py:ver_linhas ('As portas')",
+   "o_que": "As portas saem duas vezes na mesma tela, e as duas não combinam: a de baixo só mostra o que já lhe foi oferecido; a de cima, desde o primeiro trato, dá o nome dos dez, até dos que nunca apareceram. O desenho pede '?' no que ele não conhece.",
+   "conserto": "Uma lista só, com '?' no lado nunca oferecido."
+  }
+ ],
+ "resumo": "Nenhum grave; dá para jogar hoje. Os cinco problemas da volta 3 sumiram, conferidos pelo comando: (1) o Ferro vai Primeiro aprendido até o fim na cópia do save, preço dito antes, armadura Rara quebrada, regra ganha; (2) desconto, silêncio e metade ficam depois de `larga`, e `ver` diz até quando; (3) `ver`, `zela`, `larga` e `acaba` usam a mesma função do que ele sabe, e a matriz exige resposta igual com e sem o sinal a caminho; (4) o sócio leva metade da paga, a letra a diz isso, e zelar e largar recusam sem gastar; (5) 'você já tem...'. Os seis menores do juiz do código também: segurar o aprendiz antes de quebrar rola o dado (40 dias: 19 ficam, 21 vão); a mão dita depois de sócio ou falsário bate com a conta. RODEI: as nove provas da área menos a do ano, todas passam (matriz: 474 casos, 0 falham; a força fica nos tetos). Partidas na cópia do save só aceitando a caixa e zelando: 380 dias com a semente 41 e 837 com a 77, com todas as frentes: ofertas, sinais, duas quebras, perda da oficina, morte do sócio e saídas vieram da virada e chegaram à MESA. Dois sorteios de comandos com gravação e relógio: 883 dias sem uma falha e com a prata igual; o outro, com as outras frentes, 892 dias sem exceção nem recusa que mude a ficha, mas com as vagas cheias: nele nenhum trato foi aceito, e só mede recusas, loja e virada. Fora desta área, visto e só relatado: com todas as frentes a prata do mundo muda (eventos 'reino' e 'gera') e o Brejo do Ferro fica com mais mutuca do que cabe. NÃO VI: a prova do ano (as médias por mão não foram refeitas), mundo novo gerado nesta volta (fiquei na cópia do save), nem a conta do sócio por prata (a minha corrida morreu de fome). O que falta para subir a nota é a tela dizer quem ensina e a cópia não valer mais que o mestre."
+}
