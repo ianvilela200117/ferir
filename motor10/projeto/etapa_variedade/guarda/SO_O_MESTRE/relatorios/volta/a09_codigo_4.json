@@ -1,0 +1,42 @@
+{
+ "nota": 8.6,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:_sai, ramo do banco, letra c com `cedo`; ver",
+   "o_que": "A chance dita não é a rolada, e esperar o segundo sinal sai de graça. Com o segundo sinal e antes de quebrar, `ver` escreve na c 'segurar: 4 vezes em 10 fica, e cala; nas outras vai embora com mágoa, e leva uma peça'. O comando `acaba banco c`, nessa hora, não rola nada: ele fica sempre, o passo volta a 0 e a idade continua. Medido: passo 2 para 0, sem prata, sem bloco, sem mágoa. Repetindo isso a cada segundo sinal, o Banco nunca quebra e o zelo (1 de metal e 1 bloco) deixa de valer a pena. Pela leitura já era assim antes deste conserto.",
+   "conserto": "Rolar os 4 em 10 também antes de quebrar, ou pôr um preço e escrever em `ver` a saída que de fato acontece."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:_sai 'punho' letra b, contra larga_k e _cand",
+   "o_que": "O mesmo buraco do castigo, na letra que faltou. 'Por 91 dias nenhum manda nada' mora em r['ult'], dentro do trato. Medido no aperto: ficando com o trato, a primeira notícia vem no dia 94; com `larga punho` no mesmo dia e `aceita punho` 28 dias depois, vem no dia 45. A regra escrita diz que largar e refazer não devolve.",
+   "conserto": "Guardar o silêncio em marca.renda.castigo, como o desconto, e lê-lo em _r_punho."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:c_puxa e aceita (TR.MAO_DIZ), depois de sócio ou de metade",
+   "o_que": "A tela promete a paga cheia a quem já a perdeu. Medido: com o sócio, `puxa bigorna_rua aperto` responde '14 por semana' (são 7 fora e 3 em casa); com 'deixar valer', `puxa parte justo` responde '3%' (é 1,5%). Por leitura, `aceita parte` diz o mesmo.",
+   "conserto": "Tirar o número da mesma conta que paga, ou acrescentar 'metade disso é dele'."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:ver",
+   "o_que": "O que a quebra tirou não aparece em `ver` depois que a nota sai, em 7 dias: 9 dias depois de calar o Punho, nada fala dos 10% nem do dia em que acabam (rodado); a metade da Parte e o sócio também não aparecem. Ao sócio, `ver` ainda oferece o zelo, que cobra 2 de prata e um bloco sem servir para nada.",
+   "conserto": "Uma linha por castigo, com o dia do fim; dizer 'sócio' no trato e calar o zelo dele."
+  },
+  {
+   "grave": false,
+   "onde": "passivas.py:_vestivel_inteira e c_aprende",
+   "o_que": "O preço do Ferro vai Primeiro se troca na hora de pagar. Medido: dito 'armadura de malha Rara quebra', treinei metade, tirei as peças e vesti um couro Comum; o comando disse o preço novo e quebrou o couro. O desenho pede a melhor peça vestível dele.",
+   "conserto": "Escolher entre as peças de vestir que são dele, vestidas ou não; ou só aceitar peça de categoria igual ou maior que a dita."
+  },
+  {
+   "grave": false,
+   "onde": "provas_passivas_matriz.py",
+   "o_que": "Os casos nascem do comando só em parte. NASCEM: aprender com o mestre, copiar, deixar, zelar, puxar, largar, virar, acabar, com gravação; e os feitos de luta, por ato.luta_nova. À MÃO, além do que o cabeçalho confessa: a vaga aberta (arvore.cabe), a ordem das ofertas nos tratos de boca, as noites e as semanas de taverna, a conta do corpo já no limite, os sinais (PR._passo chamado direto), a quebra (_abre_quebra direto), a família da essência em `deixa` e o combinado do outro em `mexe` (funções trocadas), a perda da barganha (`escolhe` posto) e o sócio da conta (socio=True). O M3 prova que o gravador aceita uma amostra escrita na prova, e não o efeito que o código monta: a forma passa e o valor pode estar errado. Estraguei de propósito quatro pontos numa cópia: ela pegou o preço que não sai, o castigo que não vale e o sinal entregue, e NÃO viu que nenhuma quebra vinha sozinha; quem viu foi provas_passivas_renda. As duas juntas cobrem.",
+   "conserto": "Dizer isso no cabeçalho; e pôr na matriz uma corrida em que a oferta, o sinal e a quebra venham da virada e da caixa, sem nada posto."
+  }
+ ],
+ "resumo": "Nenhum grave. Os cinco problemas da volta 3 sumiram na forma em que foram apontados. (1) O Ferro vai Primeiro se aprende até o fim com quem o mundo pôs para ensinar: mundo novo 7, vaga de verdade, nada posto na mestra, a peça quebra e a regra entra; em 14 mundos novos, todo mestre natural que ensinava ensinou até o fim (45 vezes), menos o do Erro, que recusa com razão quem não tem peça torta. (2) O desconto do Punho fica depois de largar (rodado pela matriz e por mim); resta um irmão, a letra b do Punho. (3) `ver`, `zela`, `larga` e `acaba` respondem igual com e sem o sinal a caminho, nos 10 tratos. (4) O sócio rende menos que o inquilino, pela saída de verdade, 84 dias e 2 sementes: em casa -36 contra -12 no justo e -24 contra +1 no aperto; fora -12 contra +15 e 13 contra 17; sem trato, -60. (5) A frase está certa. RODEI: a matriz (407 casos, 0 falham, 111 s) e as provas passivas, dons, caminho, forca, porta, renda, save, oficina, quedas e coletor: todas passam. Três sorteios de comandos com gravação e relógio na cópia do save (perto de 1.170 passos, 588 a 733 dias cada, um com a vaga de verdade, outro com as frentes das outras áreas): nenhuma exceção, nenhum campo recusado, nenhuma recusa que mude a ficha (o único aviso de valida foi de vaga estourada, que o meu próprio sorteio abre à mão); a prata do mundo não muda nas duas sem as outras frentes; com elas varia, como o juiz anterior já tinha visto e atribuído à área 12 (não refiz essa busca). A vida no save sem nada posto à mão (300 e 200 dias, só aceitando a caixa): as ofertas, os sinais e a quebra vieram da virada, sem recusa do gravador; vieram só 2 ofertas, porque ele não pagou a oficina e a perdeu. Meio ano com o trio em casa, justo, semente 21: 5,9 de prata por semana acima de quem não tem trato, dentro de 3 a 12. NÃO VI: caca, classes, habilidades e estrada (ficam para a junção); o ano inteiro com zelo e fora de casa; as provas de habilidade e árvore de outras áreas; e na força das passivas em luta só rodei a prova da área."
+}
