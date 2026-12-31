@@ -80,7 +80,7 @@ def _nome(x): return _nf(x[1]) if x[0] == 'feitico' else H.HABILIDADES[x[1]]['no
 
 def _acha(E, pid, ouvinte, dito):
     """`ensina=`: o feitiço ou a técnica pelo nome, conferidos: quem ouve sabe, ele não, e pode aprender. Recusa antes de qualquer dado"""
-    p, o = E['gente'][pid], E['gente'][ouvinte]; f = T.acha_feitico(str(dito).replace('_', ' ').split(), o.get('feiticos') or ())[0]; k = None if f else H.chave(str(dito).replace('_', ' ')) or H.chave(dito)
+    p, o = E['gente'][pid], E['gente'][ouvinte]; f = T.acha_feitico(str(dito).replace('_', ' ').split(), o.get('feiticos') or ())[0]; f = None if f and T.FEITICOS[f].get('var') and __import__('elementos_var').calado(E, pid, f) and f not in (o.get('feiticos') or ()) else f; k = None if f else H.chave(str(dito).replace('_', ' ')) or H.chave(dito)      # (variedade) o que ninguém contou não tem nome
     if not f and not k: sys.exit(f'não conheço "{dito}"{T.quis_dizer(dito)}. {o["nome"]} sabe: {", ".join(_nf(x) for x in o.get("feiticos") or []) or "nenhum feitiço"}')
     if k:
         if k not in (o.get('habilidades') or {}): sys.exit(f"{o['nome']} não tem {H.HABILIDADES[k]['nome']}: não ensina o que não sabe")

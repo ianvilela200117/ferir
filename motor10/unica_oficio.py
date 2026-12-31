@@ -640,7 +640,7 @@ def _runa_na_brasa(E, pid, k, n, obra=None, val=None, w=None, rec=None, nasce=No
     import encanto, magia_mundo
     if obra is not None:
         f = str(val); p = _p(E, pid); L = E['itens']['itens']
-        if f not in T.FEITICOS or f in T.TRUQUES or T.FEITICOS[f]['grau'] >= 5: _nada(f'{_nome(k)}: "{f}" não é feitiço que se grave (os que há: {", ".join(z for z in T.FEITICOS if z not in T.TRUQUES and T.FEITICOS[z]["grau"] < 5)})')
+        if f not in T.FEITICOS or f in T.TRUQUES or T.FEITICOS[f]['grau'] >= 5: _nada(f'{_nome(k)}: "{f}" não é feitiço que se grave (os que há: {", ".join(z for z in T.FEITICOS if z not in T.TRUQUES and T.FEITICOS[z]["grau"] < 5 and not T.FEITICOS[z].get("var"))})')      # (variedade) var
         if obra['peca']['tipo'] not in _est().COM_ENCANTO: _nada(f"{_nome(k)}: só a arma, a armadura e o escudo levam encanto")
         if f not in (p.get('feiticos') or []) and not any(it.get('dono') == pid and it.get('tipo') == 'escrito' and f in (it.get('feiticos') or []) for it in L.values()): _nada(f"{p['nome']} não sabe {T.nome_feitico(f)}, nem o tem escrito")
         if obra['cat'] > n['sem_essencia_ate']: obra['mats'] += list(encanto.essencia(obra['cat']).items())

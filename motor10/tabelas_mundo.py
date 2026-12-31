@@ -58,7 +58,8 @@ def materia(nome, cat): return f'{nome}:{cat}'
 def le_materia(chave):
     n, _, c = chave.partition(':')
     return (n, int(c)) if c.isdigit() else (chave, None)
-BENS = ['comida', 'lenha', 'carvão', 'sal', 'pano', 'remédio', 'ferramenta', 'água benta', 'tocha', 'corda']     # (variedade) a corda, no fim: sem preço de loja (faz-se) · os bens sem categoria ("prata" é o dinheiro do lugar, no estoque dele); a água benta é da etapa da magia; a tocha, da 4b (arde um bloco)
+BENS = ['comida', 'lenha', 'carvão', 'sal', 'pano', 'remédio', 'ferramenta', 'água benta', 'tocha', 'corda', 'sal preto', 'pedra de lastro']     # (variedade) a corda, no fim: sem preço de loja (faz-se) · os bens sem categoria ("prata" é o dinheiro do lugar, no estoque dele); a água benta é da etapa da magia; a tocha, da 4b (arde um bloco)
+BENS_VAR = ('corda', 'sal preto', 'pedra de lastro')      # (variedade) os que só existem no mundo com o marco da etapa, e que loja nenhuma vende
 # AS POÇÕES (etapa da magia): do Comum ao Raro são BENS, com a chave "nome:categoria" na carga e no estoque, como a matéria ("cura:0", "veneno:2": 1 dose de veneno = 1 golpe);
 # do Épico para cima são ELIXIR, item do Livro de Itens (tipo 'elixir', com 'pocao'), contado no mundo. O nome à mesa é o daqui (estado.nome_bem)
 POCOES = {'cura': 'poção de cura', 'antídoto': 'antídoto', 'veneno': 'veneno de lâmina', 'mana': 'poção de Mana', 'guarda': 'poção de guarda', 'fúria': 'poção de fúria',

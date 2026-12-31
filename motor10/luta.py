@@ -1076,6 +1076,7 @@ def _cai(S, e, dano, manso=False):
     desfaz = bool(S.get('magia') and tem(e, 'sem vida'))     # quem não tem vida não fica caído: a zero de PV se desfaz
     macico = (dano > e['pvmax'] * 0.5 and not manso) or desfaz          # (fase 1b) o Fio Manso: o golpe que mataria quem já estava abaixo de 1/4 do PV o deixa caído, vivo
     if macico and not desfaz and S.get('var') and _rea('vive', S, e): macico = False      # (variedade) o que não deixa ninguém morrer do golpe
+    if not desfaz and S.get('var') and __import__('elementos_var').nao_mata(S, e): macico = False; e['morte'][0] = 3      # (variedade) o companheiro virado derruba, e não mata
     e['estado'] = 'morto' if macico else 'caido'; e['pv'] = min(e['pv'], 0)
     if manso and not macico: e['morte'][0] = 3; diz(S, f"    o Fio Manso deixa {e['nome']} caído e vivo (para fazer preso)")
     if S.get('magia') and e.get('canaliza'): magia.perde(S, e, 'sem teste')      # quem cai perde o feitiço que canalizava
@@ -1410,7 +1411,7 @@ def _decide(S, f, pagou):
         _para(S, f, f"{f['nome']} recuperou o fôlego ({'/'.join(map(str, _fol_visto(f)))}): a ordem de tomar fôlego acabou, e agora segura até nova ordem", so_controlado=True)      # (a conferência do Dia 59) sem o dom escondido
     if acao == 'var' and f.get('controla'):                 # (variedade) a ordem que um módulo pôs (luta.ordem): sai uma vez, vira a ação `ac` (luta.acao a faz), e volta a de antes
         if f.get('_a_mais'): return ('espera',)      # (variedade)
-        _acabou(S, f, o); return tuple(o['ac'])      # (variedade)
+        _acabou(S, f, o); return _decide(S, f, pagou) if __import__('elementos_var').caducou(S, f, o['ac']) else tuple(o['ac'])      # (variedade)
     if acao in ('atar', 'animar', 'sede') and f.get('controla'):     # (fase 1b) as ordens de uma vez: atar [ALIADO] e animar (o Escudo que Conta); (fase 5a) e a Sede; depois, volta a ordem de antes
         if f.get('_a_mais'): return ('espera',)             # (a equipe, acertos) a ação a mais do esforço só golpeia: a ordem espera o turno que vem (saía da fila sem se fazer, calada)
         _acabou(S, f, o); q = por_nome(S, o['alvo']) if acao == 'atar' and o.get('alvo') not in (None, f['nome']) else f
@@ -2188,6 +2189,7 @@ def ordem(S, txt):
     · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir; a um bicho, não) · 'grupo: atacar|segurar|recuar'
     (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
     Só o lado A recebe ordem. Nome que não existe é recusado, com a lista de quem está de pé."""
+    if S.get('var') and len(_partes(txt)) > 1: era = S['log']; leva(S, [txt]); S['log'] = era + S['log']; return      # (variedade) `lancar aposta em Bia acerta e depois atacar`: duas ordens numa linha
     quem, dois, resto = txt.partition(':'); quem = quem.strip(); resto = _solta_artigo(S, resto, _quem_e(de_pe(S, 'A'), quem)); pal = resto.split()
     if not pal: sys.exit(f'ordem vazia: "{txt}"' + ('' if dois else ' (a ordem é `NOME: O QUE FAZ`)'))
     if quem.lower() == 'grupo':
@@ -2343,7 +2345,7 @@ def _fila(S, f):
 
 def _escrita(o):
     """a ordem como se escreve (para o registro dizer qual foi)"""
-    if o['acao'] == 'var': return o.get('diz') or str(o['ac'][0])      # (variedade)
+    if o['acao'] == 'var' or o.get('diz'): return o.get('diz') or str(o['ac'][0])      # (variedade) a ordem com cauda dela (a aposta, a dobra, a troca, a voz) guarda como se escreveu
     a = o['acao']; que = habilidade.H.HABILIDADES[o['hab']]['ordem'] if a == 'fazer' else magia.nome_c(o['feitico'], o.get('cheio')) if a == 'lancar' else str(o.get('bem') or '').partition(':')[0] if a in ('beber', 'atirar') else ''
     return ' '.join(x for x in (a, que, TB.contrai(f"em {o['alvo']}") if o.get('alvo') and a not in ('puxar', 'atacar', 'atar') else o.get('alvo') or '', f"casa {o['casa']}" if o.get('casa') is not None else '', 'sempre' if o.get('sempre') else '') if x)
 
@@ -2354,6 +2356,13 @@ def _sem_alvo(S, f, x):
     return bool(e and e['lado'] != f['lado'] and e['estado'] != 'pe')
 
 
+LINHA = []      # (variedade)
+def _partes(txt):      # (variedade)
+    """(variedade) `Nome: ORDEM e depois ORDEM`: as ordens da linha, uma a uma, cada uma com o nome de quem a faz"""
+    quem, dois, resto = txt.partition(':'); xs = [x.strip() for x in resto.split(' e depois ')]      # (variedade)
+    return [f'{quem}: {x}' for x in xs] if dois and len(xs) > 1 else [txt]      # (variedade)
+
+
 def leva(S, txts):
     """AS ORDENS DE UM COMANDO (`luta roda LUTA "Nome: x" "Nome: y"`; o ato.luta_roda e o `luta.py roda` entram por aqui): valem todas, em qualquer ordem de escrita. A fila de cada um fica assim:
     a única que não gasta ação · as de uma vez (a Arte, a atadura, o feitiço, a poção) · a que fica. A de uma vez, acabada, volta à que fica, o `lancar ... sempre` também. Sem isto, `beber cura` e,
@@ -2361,6 +2370,7 @@ def leva(S, txts):
     Das que ficam vale uma, a última escrita. A de uma vez que vinha de OUTRA parada e ainda não tinha saído cede à ordem nova. O que cede, o registro diz: ele começa limpo aqui, ANTES das ordens
     (limpo depois delas, o que elas escreviam nele, a que ficou sem efeito, nunca chegava à mesa)"""
     S['log'] = []; escritas = []; guardas = []; decls = []; esta = lambda o, xs: any(o is x for x in xs); nua = lambda o: {k: v for k, v in o.items() if k not in ('antes', 'postura')}
+    if S.get('var'): LINHA[:] = txts; txts = [y for t in txts for y in _partes(t)]      # (variedade) as linhas como se escreveram: a luta que para e pergunta devolve a inteira
     for t in txts:
         f = _quem_e(de_pe(S, 'A'), t.partition(':')[0]); era = _fila(S, f) if f else []; decl = f and f.get('decl')
         ordem(S, t)

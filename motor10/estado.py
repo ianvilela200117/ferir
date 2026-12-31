@@ -109,7 +109,7 @@ import ganchos as G      # (variedade)
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARQS = ('relogio', 'lugares', 'gente', 'itens', 'turno', 'mundo')        # mundo: o arquivo da etapa final (ausente no save antigo: o mundo vazio)
 PARTES_VESTE = ('arma', 'arma2', 'escudo', 'veste', 'foco', 'pescoco')
-TIPOS_ITEM = ('arma', 'armadura', 'escudo', 'nucleo', 'foco', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave', 'ferramenta')      # os tipos do Livro de Itens (foco a escrito: etapa da magia; gazua e chave: etapa 4b)
+TIPOS_ITEM = ('arma', 'armadura', 'escudo', 'nucleo', 'foco', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave', 'ferramenta', 'outro')      # os tipos do Livro de Itens (foco a escrito: etapa da magia; gazua e chave: etapa 4b) · (variedade) 'outro': a obra que não se veste nem serve à bancada (o prego cego, o vaso, a estaca, a soleira: elementos_var.peca)
 USO_DO_TIPO = dict(arma='arma', arma2='arma', escudo='escudo', veste='armadura', foco='foco', pescoco='amuleto')     # onde cada uso pede que tipo de peça
 COM_ENCANTO = ('arma', 'armadura', 'escudo')        # as peças que levam encanto (o foco e o amuleto já são magia)
 TALENTO_EVENTOS = ('gera', 'mestre', 'talento')     # só nestes eventos se grava o talento e o dom (o talento já rolado, só em "mestre")
@@ -546,8 +546,8 @@ def bens_ditos(d, p=None):      # (variedade)
 
 
 def bem_do_mundo(E, b):      # (variedade)
-    """(variedade) o bem existe NESTE mundo: o bem_conhecido, menos o que só a etapa da variedade trouxe (a corda), no mundo que ainda não a recebeu"""
-    return bem_conhecido(b) and (b != 'corda' and not _tmat(M.le_materia(b)[0]) or G.vale(E))      # (variedade)
+    """(variedade) o bem existe NESTE mundo: o bem_conhecido, menos o que só a etapa da variedade trouxe (M.BENS_VAR), no mundo que ainda não a recebeu"""
+    return bem_conhecido(b) and (b not in M.BENS_VAR and not _tmat(M.le_materia(b)[0]) or G.vale(E))      # (variedade)
 
 
 def e_pocao(b): n, c = M.le_materia(b); return n in M.POCOES and c is not None and c <= M.POCAO_ATE       # o bem é uma poção (ou a dose de veneno)?
@@ -938,7 +938,7 @@ def _um(E, ef):
             return
         if raiz == 'carga':
             if not sub or op != 'soma' or not _int(val): return _erro(ef, "a carga muda por ['pessoa', id, 'carga.BEM', 'soma', número inteiro]")
-            if not bem_do_mundo(E, sub): return _erro(ef, f'não se carrega "{sub}" (carregam-se: {", ".join(x for x in M.BENS if x != "corda" or G.vale(E))}; e a matéria com a categoria, de 0 a {M.MATERIA_ATE}: metal:0, couro:1...)')      # (variedade)
+            if not bem_do_mundo(E, sub): return _erro(ef, f'não se carrega "{sub}" (carregam-se: {", ".join(x for x in M.BENS if x not in M.BENS_VAR or G.vale(E))}; e a matéria com a categoria, de 0 a {M.MATERIA_ATE}: metal:0, couro:1...)')      # (variedade)
             if val > 0 and p['estado'] == 'morto': return _erro(ef, f'{p["nome"]} morreu: não recebe carga (quem morre não fica com nada)')
             d = p.setdefault('carga', {}); q = d.get(sub, 0) + val
             if q < 0: return _erro(ef, f'{p["nome"]} só carrega {d.get(sub, 0)} de {sub}')

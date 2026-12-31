@@ -34,7 +34,7 @@ def _custo(E, p, pid, f):
     mn = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana']); t = MM.trad_de(p, f)
     ef = [['ferida', pid, 'abre', 'braços', False] if dons.jura(p) == 'sangue_feitico' else ['pessoa', pid, 'mana', 'soma', -mn], ['pessoa', pid, 'treino.' + t, 'soma', 1]]
     if p.get('tradicao') == 'pacto' and T.FEITICOS[f]['de'] == 'pacto' and T.FEITICOS[f]['grau'] in W.DIVIDA_GRAU: ef.append(['pessoa', pid, 'divida', 'soma', W.DIVIDA_GRAU[T.FEITICOS[f]['grau']]])
-    return ef
+    return ef + __import__('elementos').fora_ef(E, pid, f)      # (variedade) o que o chão guarda dele
 
 
 class SoConta(Exception): pass      # (a conferência) `conta` no fim do comando: a conta inteira do feitiço, com as recusas dele, até a beira do dado; quem a pediu lê a chance, e nada se grava
@@ -46,12 +46,12 @@ ROLA = {'destrancar': f"Falhar por {N['destrancar']['emperra']} ou mais emperra 
 def _rola(E, pid, f, o_que, contra):
     """o dado do feitiço fora da luta: 2d20 + metade dos dados do atributo + a Conjuração, como no rito e na praga"""
     p = E['gente'][pid]; t = MM.trad_de(p, f); at = T.TRADICOES[t]
-    if _SO: raise SoConta(MM.conta_diz(E, pid, t, contra, _cap(o_que), f"{__import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])} de Mana", ROLA.get(f, '')))
+    if _SO: raise SoConta(MM.conta_diz(E, pid, t, contra, _cap(o_que), f"{__import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])} de Mana{__import__('elementos_var').custa_fora(E, pid, f)}", ROLA.get(f, '')))      # (variedade)
     vis, real = int(MM.conjuracao(E, pid, t, visivel=True)), int(MM.conjuracao(E, pid, t))
     return teste.rola(E, o_que, at, contra, mais=vis - T.bonus(p['atributos'][at]), quem=pid, rotulo=f"Conjuração d{'a' if t == 'fé' else 'o'} {t}", n4=T.dados_meia(p['atributos'][at]), **({'dom': real - vis} if real > vis else {}))
 
 
-def _fim(E, pid, f, txt): return txt + f"\nMana de {E['gente'][pid]['nome']}: {MM.diz_mana(E['gente'][pid])}{__import__('unica_gente').mana_diz(E, pid, f)}" + MM.sobe(E, pid, MM.trad_de(E['gente'][pid], f))
+def _fim(E, pid, f, txt): return txt + __import__('elementos_var').ficou_diz(E, pid, f) + f"\nMana de {E['gente'][pid]['nome']}: {MM.diz_mana(E['gente'][pid])}{__import__('unica_gente').mana_diz(E, pid, f)}" + MM.sobe(E, pid, MM.trad_de(E['gente'][pid], f))
 
 
 def _semana(E, p, f, chave):
@@ -131,6 +131,7 @@ def _fogo_manso(E, pid, p, f, alvo, op):
 def _porta(E, pid, p, f, alvo, op):
     import regiao
     p = estado.presente(E, pid, 'abrir a porta aqui'); lid = p['lugar']
+    if alvo != 'marcar' and __import__('ganchos').vale(E): return __import__('elementos').porta_torre(E, pid, p, f, op)      # (variedade) a porta é uma balança
     if alvo == 'marcar':
         if not regiao.povoado(E, lid): sys.exit('a marca da torre se põe num lugar de povo')
         if (p.get('marca') or {}).get('porta_da_torre') == lid: sys.exit('a marca já está aqui')
@@ -271,6 +272,7 @@ FAZ = {'destrancar': _destrancar, 'ver-através': _ver_atraves, 'fogo-manso': _f
 def _serve(E, pid, p, f):
     """o feitiço de cena serve aqui e agora? (a frase curta com o alvo, ou None)"""
     import masmorra, regiao, caca
+    if (T.FEITICOS.get(f) or {}).get('var'): return __import__('elementos_var').serve(E, pid, p, f)      # (variedade)
     m = p.get('marca') or {}; d = masmorra.descida(p); v = m.get('viagem') if isinstance(m.get('viagem'), dict) else None; s = caca.saida(p); casa = not (d or v or s or masmorra.vai_com(p))
     if f in ('destrancar', 'ver-através'):
         if not d or d.get('fase') != 'anda': return None
@@ -294,5 +296,5 @@ def agora(E, pid):
     for f in p.get('feiticos') or []:
         if f not in N: continue
         s = _serve(E, pid, p, f)
-        if s: L.append(f"{_nf(f)} ({T.FEITICOS[f]['mana']} de Mana; {s}{'; `conta` no fim: só a chance' if f in ROLA else ''}): {TF.FAZ_CENA[f]}")
+        if s: L.append(f"{_nf(f)} ({T.FEITICOS[f]['mana']} de Mana; {s}{'; `conta` no fim: só a chance' if f in ROLA else ''}{__import__('elementos_var').custa_fora(E, pid, f)}): {TF.FAZ_CENA[f]}")      # (variedade)
     return [f"A sua magia aqui (`magia_mundo.py lancar FEITIÇO`): " + ' · '.join(L)] if L else []

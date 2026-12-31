@@ -284,12 +284,16 @@ def igual():
             dif += r[0] != r[1]
     diz(f"RE4 sem S['var'], a peça nova não faz nada ({N} lutas, dado por dado)", dif == 0 and not campos, (dif, campos)); dif = 0
     import armas_var; era_j = armas_var.jeito; armas_var.jeito = lambda *a, **k: None      # o JEITO da arma (área 5) vale só com S['var'] e muda o dado por si: fica de fora, que aqui se mede a peça
+    # o corte de feitiço (área 7) é regra nova de todo mago, com peça nova ou sem ela, e gasta ação e dado: aqui ele cala, para esta prova medir só o que é desta área. O que o corte muda, provas_elementos_var.py (EV3) mede
+    try: import elementos_var as Z; corte = Z._rob_corte; Z._rob_corte = lambda S, f, ini: None
+    except ImportError: corte = None
     for i, c in enumerate([CENAS['troca_de_casa'][0], CENAS['golpe_guardado'][0], CENAS['nada_gruda'][0]]):
         for s in range(12):
             r = []
             for v in (False, True): L.semente(1000 * i + s); S = L.nova(_faz(c[2])(), _faz(c[3])(), var=v); L.corre(S); r.append(_resumo(S))
             dif += r[0] != r[1]
     armas_var.jeito = era_j
+    if corte: Z._rob_corte = corte
     diz("RE4 com S['var'] e sem peça nova, a luta é a mesma (36 lutas)", dif == 0, dif)
     mal = []; N = 0; tudo = [(k, c) for k, cs in CENAS.items() for c in cs[:1]] + list(CENAS_COMB.items())
     for i, (k, c) in enumerate(tudo):

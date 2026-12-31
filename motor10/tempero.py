@@ -92,7 +92,7 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None, larga=False):
     if TF.PERDAS[perda].get('contra') == ganho: sys.exit(f"{ganho} e {perda} se desfazem: escolha outra perda")
     nome = ' '.join((nome or '').split()); ch = re.sub(r'[^\w-]', '', nome.lower().replace(' ', '-'))
     if not re.fullmatch(r"[^\W_][\w' ’-]{1,28}[\w]", nome): sys.exit('dê um nome ao feitiço, de 3 a 30 letras (só letras, números, espaço, hífen e apóstrofo: é por ele que a ordem o acha): "Agulha da Névoa"')
-    if any(T.chave_nome(nome) in (T.chave_nome(k), T.chave_nome(T.nome_feitico(k))) for k in T.FEITICOS): sys.exit(f'já há um feitiço com o nome "{nome}": dê outro')      # (a equipe, MAGIA) sem acento e sem hífen também: a ordem lê o nome assim
+    if any(T.chave_nome(nome) in (T.chave_nome(k), T.chave_nome(T.nome_feitico(k))) for k in T.FEITICOS): sys.exit(f'já há um feitiço com o nome "{nome}": dê outro' if not (T.FEITICOS.get(ch) or {}).get('var') else f'"{nome}" não soa como feitiço seu: dê outro nome')      # (a equipe, MAGIA) sem acento e sem hífen também: a ordem lê o nome assim (variedade)
     if ch in T.FEITICOS: sys.exit(f'o nome "{nome}" se confunde com {T.nome_feitico(ch)}: dê outro')      # (a conferência) "Olho d'Água" escrevia por cima de "Olho dÁgua"
     pal = nome.split(); k, n = next(((k, n) for n in range(len(pal) - 1, 0, -1) for k in [T.acha_feitico(pal[:n])[0]] if k and T.acha_feitico(pal[:n])[1] == n), (None, 0))
     if k and T.chave_nome(pal[n]) in TF.PALAVRA_DA_ORDEM: sys.exit(f'"{nome}" é como se manda {T.nome_feitico(k)} na luta ("{pal[n]}" é palavra da ordem): dê outro nome')      # (a conferência) "Seta Cheia" roubava a ordem da seta cheia

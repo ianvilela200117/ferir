@@ -122,7 +122,7 @@ def _preve(X, nomes):
             for _ in range(3 * len(Y['L'])):
                 if Y['fim'] or not faltam: break
                 antes = {nm: (e['turnos_n'], e.get('canaliza')) for nm, e in faltam.items()}; acs.clear(); L.passo(Y)
-                for nm in [nm for nm, e in faltam.items() if e['turnos_n'] > antes[nm][0]]: e = faltam.pop(nm); votos[nm][_pesa_mais(Y, e, [a for g, a in acs if g is e], antes[nm][1])] += 1
+                for nm in [nm for nm, e in faltam.items() if e['turnos_n'] > antes[nm][0]]: e = faltam.pop(nm); votos[nm][_pesa_mais(Y, e, [a for g, a in acs if g is e], antes[nm][1], X)] += 1      # (variedade)
         finally: L._decide = era
     return votos
 
@@ -154,16 +154,17 @@ def _em_quem(Y, f, ac):
     return None
 
 
-def _o_que(k):
+def _o_que(k, X=None, f=None):      # (variedade)
     """o nome do que ele faz: a técnica, a Arte, a única ou o feitiço"""
+    if X and X.get('var') and k in T.FEITICOS: return _mg().dito(X, f, k)      # (variedade) a palavra que ninguém deste lado conhece não tem nome aqui
     import tabelas_unicas as U
     H = _hb().H; return H.HABILIDADES[k]['nome'] if k in H.HABILIDADES else T.nome_feitico(k) if k in T.FEITICOS else (U.hab(k) or {}).get('nome') or str(k)
 
 
-def _pesa_mais(Y, f, acs, puxa):
+def _pesa_mais(Y, f, acs, puxa, X=None):      # (variedade) X: a luta de antes do ensaio (no ensaio a palavra já saiu, e com ela o nome)
     """o ato que pesa no turno ensaiado: (que, em quem, o quê)"""
     L = _lt(); t = {}
-    if puxa and not f.get('canaliza'): q = puxa.get('alvo'); return ('solta' if q else 'solta_so', q, _o_que(puxa['nome']))
+    if puxa and not f.get('canaliza'): q = puxa.get('alvo'); return ('solta' if q else 'solta_so', q, _o_que(puxa['nome'], X, f))      # (variedade)
     if not acs: return ('perde', None, None)
     if Y.get('var'):                                         # (variedade) a frase que um módulo dá à ação dele: (singular, plural); com {a} nela, diz-se em quem
         for a in acs:      # (variedade)
@@ -171,7 +172,7 @@ def _pesa_mais(Y, f, acs, puxa):
             if q: return ('var', _em_quem(Y, f, a) if '{a}' in q[0] else None, tuple(q))      # (variedade)
     for i, a in enumerate(acs): t.setdefault('recua' if a[0] == 'anda' and a[2] else a[0], (i, a))
     chega = lambda k: 'anda' in t and t['anda'][0] < t[k][0]
-    if 'lanca' in t: a = t['lanca'][1]; q = _em_quem(Y, f, a[1:]); return ('comeca', None, _o_que(a[1])) if f.get('canaliza') else ('lanca' if q else 'lanca_so', q, _o_que(a[1]))
+    if 'lanca' in t: a = t['lanca'][1]; q = _em_quem(Y, f, a[1:]); return ('comeca', None, _o_que(a[1], X, f)) if f.get('canaliza') else ('lanca' if q else 'lanca_so', q, _o_que(a[1], X, f))      # (variedade)
     for k in ('unica', 'hab'):
         if k in t: a = t[k][1]; q = _em_quem(Y, f, a[1:]); return ('faz' if q else 'faz_so', q, _o_que(a[1]))
     if 'sopro' in t: return ('sopro', None, None)
@@ -418,7 +419,7 @@ def _com_o_que(S, f, ops):
     """o feitiço que vai junto da única que não gasta ação, na linha de quem luta de longe e não segue ordem nenhuma: mandada sozinha, ela saía e a vez ficava por usar"""
     L = _lt(); mg = _mg(); fica = next((x for x in L._fila(S, f) if not L.de_uma_vez(x)), None)
     if not S.get('magia') or not mg.de_longe(S, f) or fica and fica['acao'] != 'segurar' and not _alvo_caiu(S, f): return None
-    fere = [o for o in ops if o['pode'] and str(o['ordem']).startswith('lancar ') and o['ordem'].endswith(' sempre')]; return min(fere, key=lambda o: '(longe' in o['faz'], default=dict(ordem=None))['ordem']
+    fere = [o for o in ops if o['pode'] and str(o['ordem']).startswith('lancar ') and o['ordem'].endswith(' sempre') and ' e depois ' not in o['ordem']]; return min(fere, key=lambda o: '(longe' in o['faz'], default=dict(ordem=None))['ordem']      # (variedade)
 
 
 # ---------- 5. a aberta ----------
@@ -655,7 +656,7 @@ def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
     foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else (_curto(o, n) if o.get('veio') and o.get('unica') and n <= TL.TEXTO[0][0] else _corta(_curto(o, n), n)) if n > 0 else ''; preco = _preco(dict(o, preco=_ag().sem_dobro(faz, o['preco'])) if o.get('unica') and o.get('preco') else o, n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
-    c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" e `{o['com']}`" if o.get('com') else '') + (f" {nome}" if nome else '') + (f': {x}' if x else '')
+    c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" e `{o['com']}`" if o.get('com') else '') + (f" {nome}" if nome else '') + (f': {x}' if x else '') + (f" · custa também: {o['perde']}" if o.get('perde') else '')      # (variedade) a perda não se corta
 
 
 def cabeca(S, f, ops, curta=False):
@@ -699,8 +700,8 @@ def _bloco(S, f, X, reparte):
     """o que a tela tem deste comandado, sem cortar: o cabeçalho, as ordens arrumadas, as que não podem, as que valem sozinhas"""
     A = _ag(); HB = _hb(); L = _lt(); ops = conta(S, f, opcoes(S, f), X, reparte=reparte); w = L.arma_de(S, f); saidas, outras = arruma(S, f, ops)
     soz = [A._nm(HB.nome(k)) for k in (f.get('hab') or {}) if k in A.SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or HB.H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []
-    prontas = [o for o in ops if o.get('pronta') and o['pode'] and o['faz']]; soz += [_corta(o['faz'].split(':')[0], 70) for o in prontas if not o['faz'].startswith('`')]
-    return dict(f=f, cab=cabeca(S, f, ops), curto=cabeca(S, f, ops, True), saidas=saidas, ops=saidas + outras, forma=[_corta(o['faz'], 60) for o in prontas if o['faz'].startswith('`')], soz=soz, max=max(TL.MINIMO, TL.LINHAS // reparte),
+    prontas = [o for o in ops if o.get('pronta') and o['pode'] and o['faz']]; soz += [_corta(o['faz'].split(':')[0], 70) for o in prontas if not o['faz'].startswith('`') and not o.get('fixa')]
+    return dict(f=f, cab=cabeca(S, f, ops), curto=cabeca(S, f, ops, True), saidas=saidas, ops=saidas + outras, forma=[_corta(o['faz'], 60) for o in prontas if o['faz'].startswith('`') and not o.get('fixa')], fixa=[o['faz'] for o in prontas if o.get('fixa')], soz=soz, max=max(TL.MINIMO, TL.LINHAS // reparte),
                 nao=[f"{o['nome'] or '`' + o['ordem'] + '`'}, {_corta(o['porque'] or 'a luta não deixa', 60)}" for o in ops if not o['pode'] and not o.get('so_aperto')])
 
 
@@ -722,9 +723,12 @@ def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
         mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n > 0 else b['curto']); ag = _agiu(S, b['f'])
         if ag: out.append(ag)
         quem = _voce(S, b['f']); cs = [None] + [diz_conta(o, com_outros, quem) for o in mostra]; out += [_linha(o, n, com_outros, quem, c) for o, c in zip(mostra, cs)]
-        tambem = [(f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('junto') else ' (junto do feitiço)' if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else f" ({o['curto']})" if o.get('curto') and n > 0 else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0      # (variedade) o efeito de chamar que não coube diz, na abertura, o que faz e quanto custa (`curto`); a voz que não gasta ação traz a ordem que vai junto dela
+        tambem = [(f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('junto') else ' (junto do feitiço)' if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else f" ({o['curto']})" if o.get('curto') and n > 0 else '') + (f" (custa {o['perde']})" if o.get('perde') else ''), bool(o.get('saida'))) for o in resto if not o.get('ruim')] + [(x, False) for x in b['forma']] + [(f"`{o['ordem']}`" + (f" (custa {o['perde']})" if o.get('perde') else ''), None) for o in resto if o.get('ruim')]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0      # (variedade) o efeito de chamar que não coube diz, na abertura, o que faz e quanto custa (`curto`); a voz que não gasta ação traz a ordem que vai junto dela
         while passa and tam() > cabe and not all(s for _, s in tambem): tambem.pop(max(i for i, (_, s) in enumerate(tambem) if not s)); foram += 1
-        if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
+        ruins = [x for x, s in tambem if s is None]; tambem = [x for x, s in tambem if s is not None]      # (variedade) o que serve, mas agora custa mais do que rende, vai à parte
+        if tambem or foram: out.append('  também: ' + ' · '.join(tambem + [f'e mais {foram}'] * bool(foram)))
+        if ruins: out.append('  agora não pagam o que custam: ' + ' · '.join(ruins))      # (variedade)
+        out += ['  ' + x for x in b['fixa']]      # (variedade) a linha que não se corta
         if b['nao'] and avisa: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
         if b['soz'] and avisa: out.append('  valem sozinhas: ' + _corta(' · '.join(b['soz']), TL.SOZINHAS_BYTES))
     if n > 0 and any(not a.get('controla') and a['papel'] != 'guarda' for a in L.de_pe(S, 'A')): out.append('  os outros: `grupo: atacar` · `grupo: segurar` · `grupo: recuar`')

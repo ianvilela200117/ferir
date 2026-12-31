@@ -104,7 +104,7 @@ def pomar_dos_sete(E, pid, a, lid):
     est = dict(_m(E, pid).get('estranha') or {}); ini = [_poe(pid, 'estranha', dict(est, **{k: _dia(E) + POMAR['dias']}))] if k else []
     n, pq = _anda(E, pid, quer - feitos, W.ESTUDO_ESFORCO, f"{p['nome']} estuda no Pomar dos Sete", 'estudar', uso='estudo', mais=lambda i: (ini if i == 0 else []) + [_poe(pid, 'pomar', dict(f=f, n=feitos + i + 1)), ['pessoa', pid, 'treino.' + t, 'soma', 1]])
     if feitos + n < quer: return f"{feitos + n} de {quer} blocos: {pq}. `servico {f}` continua, sem pagar de novo."
-    return _faz(E, pid, lid, [['pessoa', pid, 'feitico', 'aprende', f], _poe(pid, 'pomar', None)], f"{p['nome']} aprende {T.FEITICOS[f].get('nome', f)} no Pomar dos Sete" + (f", e já não sabe por que o nome de {E['gente'][k]['nome']} o comovia" if k else ''))
+    return _faz(E, pid, lid, [['pessoa', pid, 'feitico', 'aprende', f], _poe(pid, 'pomar', None)], f"{p['nome']} aprende {T.FEITICOS[f].get('nome', f)} no Pomar dos Sete" + (f", e já não sabe por que o nome de {E['gente'][k]['nome']} o comovia" if k else '')) + __import__('elementos_var').aprendeu(E, pid, f)
 
 
 TRAS = dict(prata=60, pego=15, dias=3)

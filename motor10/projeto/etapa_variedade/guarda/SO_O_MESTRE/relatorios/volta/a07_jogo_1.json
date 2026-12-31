@@ -3,31 +3,31 @@
  "problemas": [
   {
    "grave": true,
-   "onde": "__SCRATCH__/wt/a07/motor10/elementos_var.py: _abre_pagina (1596), a virada (linha ~1857), _volta (1614) e _depois (1644); magia_mundo.py linha 318; a frase curta em tabelas_elementos_var.py linhas 150-152",
+   "onde": "/tmp/claude-0/s/961370072179/scratchpad/v/wt/a07/motor10/elementos_var.py: _abre_pagina (1596), a virada (linha ~1857), _volta (1614) e _depois (1644); magia_mundo.py linha 318; a frase curta em tabelas_elementos_var.py linhas 150-152",
    "o_que": "PERDA CALADA (lição 3): quem aprende um feitiço novo não recebe a página dele, e a tela não diz o que ele cobra. Joguei pelos comandos de verdade: `magia_mundo.py estudar chama-mão com=roque` duas vezes terminou em `APRENDEU CHAMA-MÃO.` e `caderno.py ver` respondeu `0 páginas`. Pelo efeito `aprende` e três viradas, volta-para-casa, ferrugem e raiz-mestra também ficaram sem página: a virada só completa a página que já existe, e ela só nasce depois do primeiro uso. Na luta: (1) `lancar volta-para-casa` tirou a carga inteira (6 de sal, 9 de comida e 10 de metal:1 viraram {}); a frase dele é só `todos os seus saem da luta e acordam no santuário do voto`, e a carga perdida só é dita depois. (2) `lancar ferrugem em Cai` levou a espada, o escudo e a malha do próprio jogador de 10/10 para 4/10 (5 da ferrugem, 1 do uso comum); a frase diz só `até o fim da luta`, e nem a tela final conta a perda, nem antes nem depois. (3) `magia_mundo.py lancar raiz-mestra` cobrou 6 de prata; o `conta` do mesmo comando diz só `sai sempre, por 5 de Mana`. O EV13 não pega: para os feitiços ele toma como `dito antes` o texto da tabela interna (json.dumps(N[c])), que o jogador não vê, e não mede perda em luta.",
    "conserto": "Abrir a página inteira no instante em que se aprende (por estudo, papel, lugar ou Mestre) e imprimi-la junto do APRENDEU; na entrada, abrir a de quem já sabe. Pôr a perda na frase curta: volta-para-casa `a carga de todos fica no campo`; ferrugem `as peças comuns dos seus perto dele perdem metade da durabilidade`; raiz-mestra `6 de prata ao dono`, e o mesmo no `conta`. Como a linha pode cair no `também`, os que gastam bem para sempre (volta-para-casa, ferrugem) devem parar uma vez, dizer a perda e pedir a ordem de novo. No fim da luta, dizer que peça a ferrugem comeu e quanto. A prova tem de ler a tela que o jogador viu, e não a tabela."
   },
   {
    "grave": false,
-   "onde": "__SCRATCH__/wt/a07/motor10/elementos_var.py _opcoes (1544-1573) e ressalva (1404); leitura.py; provas_elementos_var.py linhas 364 e 586-605",
+   "onde": "/tmp/claude-0/s/961370072179/scratchpad/v/wt/a07/motor10/elementos_var.py _opcoes (1544-1573) e ressalva (1404); leitura.py; provas_elementos_var.py linhas 364 e 586-605",
    "o_que": "A voz-de-dentro só foi consertada pela metade. O sinal do rosto aparece mesmo na abertura (vi `não recua, e não gosta do que faz`). A chance não aparece: em nenhuma das 4 telas de luta sorteadas, nem nas outras em que olhei a abertura e a rodada seguinte. A ordem sai seca no fim do `também`, com a palavra MOTIVO, e os seis motivos só vieram em 2 das 4. Até a tabela inteira (`leitura.inteira`) traz a ordem sem a chance. A prova da chance chama Z.ressalva direto, e a dos seis motivos corre com a leitura reduzida a 6 turnos e 1 ensaio, que não é a tela do jogador. Escrever MOTIVO ao pé da letra é recusado sem gastar, e a recusa lista os seis: por isso não é grave.",
    "conserto": "Fazer a linha da voz sempre trazer os seis motivos e a chance (ou `às cegas`), fora do corte de linhas da leitura. Provar na tela que ato.luta_nova devolve, com a leitura nos números de verdade."
   },
   {
    "grave": false,
-   "onde": "__SCRATCH__/wt/a07/motor10/projeto/etapa_variedade/regras/07_magia_var.md (`Lançar tudo o que a tela oferece custa caro, e a tela diz`); leitura.py",
+   "onde": "/tmp/claude-0/s/961370072179/scratchpad/v/wt/a07/motor10/projeto/etapa_variedade/regras/07_magia_var.md (`Lançar tudo o que a tela oferece custa caro, e a tela diz`); leitura.py",
    "o_que": "O aviso `agora não paga: quer ...` quase nunca chega ao jogador. Em 16 telas de abertura de verdade contei 63 ofertas dos feitiços novos: só 11 vinham com alguma explicação; as outras 52 saíam só com a ordem, no `também`. Sem página no caderno, o jogador não tem onde ler o que é `dobra`, `hora-surda` ou `prato-alheio`.",
    "conserto": "O conserto do primeiro problema resolve quase tudo. Além disso, marcar no `também` o que agora não paga (por exemplo, um grupo `agora não pagam:`), ou não o oferecer ali."
   },
   {
    "grave": false,
-   "onde": "__SCRATCH__/wt/a07/motor10/provas_elementos_grade.py; risco-de-sal, trovoada e voz-de-dentro",
+   "onde": "/tmp/claude-0/s/961370072179/scratchpad/v/wt/a07/motor10/provas_elementos_grade.py; risco-de-sal, trovoada e voz-de-dentro",
    "o_que": "A força está no teto da grade, sem folga. Com dado novo: risco-de-sal, 2x2 mortos com arcos, nível 50, oferta: +20,9 (erro 1,7, 800 lutas; a grade guardada diz +21,1); trovoada, 2x2 placa na chuva: +18,0 / +18,0 / +18,8 (erro 2,1, 1000 lutas por mão); voz contra dois de placa: +18,2 (2,2). Tudo dentro de dois erros. Os excessos antigos sumiram: rédea contra três arqueiras +9,8 (2,9) e +7,2 no espelho (3,1); sombra 1x1 arqueira +16,4, +16,2 e +16,2 (1,7), começando perto +16,4, +13,6 e +6,7, dois saindo da sombra +12,3, +12,5 e +10,7; hora-surda contra três magos +15,0, +13,8 e +15,5. Fora da grade (40 cenas de número desigual, placa do lado de cá, categoria 3, quatro arqueiras, os 22 feitiços em duas mãos: 1760 medidas de 40 lutas, e as 36 mais altas com 240) nada passou: a maior foi parede-de-terra, três machados contra quatro arqueiras, +19,6 (4,0).",
    "conserto": "Não mexer no número por isto. Se a área for reaberta, tirar um pouco do risco-de-sal (18% para 16% do PV) e pôr na grade a cena de quatro arqueiras."
   },
   {
    "grave": false,
-   "onde": "__SCRATCH__/wt/a07/motor10/elementos.py, comando pergunta (texto da página do chão)",
+   "onde": "/tmp/claude-0/s/961370072179/scratchpad/v/wt/a07/motor10/elementos.py, comando pergunta (texto da página do chão)",
    "o_que": "O texto pago sai mal escrito: `A oficina puxa o fogo (feitiço dela vai a 1,15). o fogo da casa conhece o dono: ... resposta: apagar a forja primeiro (feitiço de água): o dono perde isso.` Há frase começando em minúscula, `feitiço dela` sem dono claro e `1,15` sem dizer de quê.",
    "conserto": "Maiúscula depois do ponto, e português simples: `Feitiço de fogo ali fere 15% a mais.`"
   }

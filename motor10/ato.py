@@ -104,6 +104,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         porque = corpo.cruzou(p, antes)
         porque = ' · '.join(x for x in (porque, *G.junta('bloco.passou', E, pid, esforco, dorme, para)) if x) or None      # (variedade) o lugar com regra também conta o bloco, e também manda parar
         if ultimo and livre: porque = ' · '.join(x for x in (__import__('sombra').presa(E), porque) if x) or None      # (a equipe, sombra) o dia virou, alguém reconheceu a peça largada, e a guarda veio: o ato para aqui
+        if ultimo and (x := __import__('elementos_var').virou(E)): porque = ' · '.join(y for y in (x, porque) if y)      # (variedade) a meia-noite cobrou o que a magia forte deixou no corpo: o ato para, e a última linha conta o que se foi
         if dorme and p['corpo']['sono'] == 0 and p['corpo']['cansaco'] == 0 and p['pv'] >= estado.pv_max(p): porque = porque or f"{p['nome']} acorda com o sono em dia"
         if not dorme and p['corpo']['sono'] >= M.SONO_CAI[0]:
             r = estado.sorte(E, f'sono|{pid}'); t = r.randint(1, 20) + r.randint(1, 20) + T.dados_rola(p['atributos']['Vontade'], lambda n: r.randint(1, n)) + T.bonus(p['atributos']['Vontade'])

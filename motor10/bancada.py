@@ -482,6 +482,7 @@ def remata_pedra(E, o):
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); n = B.PEDRA_RENDE[max(1, T.FEITICOS[f]['grau'])]; ef = []; fr = ''
     sai = c if margem >= 0 else c - 1 if margem > -O.POR_POUCO and c - 1 >= B.PEDRA_DE[f] else None; ct = f"{teste.total_visto(r)} contra {r['contra']}"
     import catalogo; tf = catalogo.traco(p, margem); sai = c if tf else sai      # (a equipe, catálogo) o Traço Fiel: a gravação que errou por pouco sai inteira
+    sai, sal_, sal_d = __import__('elementos').salga(E, pid, lid, sai, B.PEDRA_DE[f]); ef += sal_; tf = tf and not sal_d      # (variedade) o chão de sal
     if sai is None: txt = f"{o['nome']} falha ({ct}): a pedra racha na mesa e some a essência"
     else:
         ef.append(['pessoa', pid, 'carga.' + _pedra(f, sai), 'soma', n]); txt = f"{p['nome']} {'acerta' if margem >= 0 else 'erra por pouco'} {o['nome']} ({ct}): {quantos(n, _pedra(f, sai))}"
@@ -490,6 +491,7 @@ def remata_pedra(E, o):
         xp = nivel.feito(E, pid, [nivel.nivel_obra(sai, primeira=nivel.primeira_obra(p, sai))], 'encanto', 'a gravação', ja=ef); ef += xp; fr = nivel.frase(E, pid, xp)
         if nivel.primeira_obra(p, sai): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
         rf = receita_feita(E, pid, 'pedra', f, ja=ef); ef += rf; ef += saiu_da(E, pid, ef); txt += receita_diz(E, pid, rf)
+    txt += sal_d      # (variedade)
     if tf: txt += catalogo.traco_diz(margem, 'sai da categoria certa')      # (a equipe, catálogo) 
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)

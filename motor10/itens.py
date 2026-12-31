@@ -344,7 +344,7 @@ def tem(it, chave):
 def pede(it, dorme=False):
     """(atributo, quanto) que a peça pede. O requisito vem do PESO da peça, nunca da categoria nem do nível.
     Peça que dorme (sintonia) não tem efeito nenhum: nem o "leve"."""
-    if it['tipo'] in ('nucleo', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave', 'ferramenta'): return 'Força', 0       # o núcleo não se empunha; o amuleto não pede nada; o elixir, o escrito, a gazua, a chave e a ferramenta não se vestem
+    if it['tipo'] in ('nucleo', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave', 'ferramenta', 'outro'): return 'Força', 0       # o núcleo não se empunha; o amuleto não pede nada; o elixir, o escrito, a gazua, a chave e a ferramenta não se vestem
     aj = 0 if dorme else (T.AJUSTE_PESO if tem(it, 'pesa') else 0) - (T.AJUSTE_PESO if tem(it, 'leve') else 0)
     if it['tipo'] == 'foco': a, q = T.FOCOS[it['forma']]['pede']; return a, q + aj      # o foco pede Afinidade ou Vontade (a forma diz)
     if it['tipo'] == 'arma':
@@ -393,6 +393,7 @@ def janela(it):
         if forma in O.FERRAMENTA_COLETA: L.append(f"Ferramenta de coleta: soma +{O.VALOR_COLETA[min(c, len(O.VALOR_COLETA) - 1)]} no teste de quem a leva, ao tirar {O.FERRAMENTA_COLETA[forma]} · teto de efeitos: {it['teto_efeitos'] if isinstance(it.get('teto_efeitos'), int) else O.efeitos_max(c)}")
         else: L.append(f"Ferramenta de {it.get('oficio', 'forja')}: " + ('o martelo de forja' if forma == 'martelo' else 'a tenaz' if forma == 'tenaz' else 'o jogo (vale no lugar do martelo e no da tenaz)')
                  + f"; soma +{v} na Lei do Valor" + (' em cada lugar' if forma == 'jogo' else '') + f" · teto de efeitos: {it['teto_efeitos'] if isinstance(it.get('teto_efeitos'), int) else O.efeitos_max(c)}")
+    elif it['tipo'] == 'outro': L.append('Não se veste: leva-se consigo, e usa-se por palavra.')      # (variedade)
     else:
         L.append(f"Defesa: +{T.ESCUDO_BASE + BON[c]:g}")
     a, q = pede(it); L.append(f"Pede: {a} {q}" if q else 'Pede: nada')

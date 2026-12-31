@@ -377,6 +377,10 @@ def registro():
 
 def obra():
     """o dado que o obra.valor fixa cai mesmo; os marcos da obra; o ajuste na bigorna de carroça"""
+    import caixa      # a caixa de quem não tem com que pagar: uma resposta só travava a virada do dia
+    for m in (1, 0):
+        E, pid = mundo(m); E['gente'][pid]['jogador'] = True; k = next(x for x, p in E['gente'].items() if x != pid and p['estado'] == 'vivo'); r = q(caixa.nova, E, k, 'a prata', E['relogio']['dia'] + 7, {'b': 'não pago'}, {'b': []}, 'b'); x = (E['mundo'].get('caixa') or {}).get(r) if isinstance(r, str) else None
+        diz(f"caixa: o pedido de uma resposta só {'ganha a de calar, que vale o mesmo' if m else 'é recusado como antes, sem o marco'}", x and sorted(x['opcoes']) == ['b', 'c'] and x['efeitos']['b'] == x['efeitos']['c'] if m else x is None, (r, x))
     for m in (1, 0):
         L = []
         def certo(c, E, p, o): return dict(c, un_d=(('fixo', (('tecnica', 13),)),))

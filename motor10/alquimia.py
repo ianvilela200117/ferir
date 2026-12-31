@@ -138,7 +138,7 @@ def remata(E, o, fecha=False):
     fim = 'acertou' if margem >= 0 else 'abaixo' if sai is not None else 'perdeu'
     import catalogo; mc = catalogo.medida(p, pocao, c, margem)      # (a equipe, catálogo) a Medida Certa: a falha por pouco que ela salva, a dose a mais
     if mc['salva']: sai, fim = c, 'acertou'
-    ef = []; nascem = []
+    ef = []; nascem = []; sai, sal_, sal_d = __import__('elementos').salga(E, pid, lid, sai, sai or 0 if pocao == 'remédio' or pocao in W._TB.SO_DO_EPICO else 0); ef += sal_      # (variedade) o chão de sal
     if sai is not None:
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
         elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = (f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)}" if pocao not in W._TB.FRASCO else bancada.quantos(W.AGUADA, M.materia(pocao, 0))) + ' (aguada)'      # (a bancada inteira) o frasco se conta por frasco
@@ -168,6 +168,7 @@ def remata(E, o, fecha=False):
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
+    txt += sal_d      # (variedade)
     txt += catalogo.medida_diz(mc, margem)      # (a equipe, catálogo) 
     txt += bancada.receita_diz(E, pid, rf); ef += bancada.saiu_da(E, pid, ef)      # (a bancada inteira) a receita que cresceu; as doses que saíram da mão dele
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)

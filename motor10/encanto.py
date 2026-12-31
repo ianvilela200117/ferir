@@ -60,8 +60,10 @@ def _quem_sabe(E, pid, f, com):
 def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=None, so_conta=False):
     """abre a gravação (a essência sai da carga e entra na obra) e trabalha `blocos` blocos (None: até fechar). Com so_conta, só diz o que pede e a chance (a equipe, catálogo): nada se abre"""
     import magia_mundo
-    if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {", ".join(T.FEITICOS)})')
+    if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {T.os_que_ha()})')
     if T.FEITICOS[f]['grau'] >= 5: sys.exit(f'{_nf(f)} é de grau 5: o grau 5 não se grava em peça (o preço não se dispensa)')      # (fase 5b)
+    if __import__('elementos_var').calado(E, pid, f): sys.exit(f'feitiço desconhecido: "{f}" (os que há: {T.os_que_ha()})')      # (variedade)
+    if T.FEITICOS[f].get('var'): sys.exit(f'{_nf(f)} não se prende em ferro: pede quem o diga, na hora')      # (variedade) sem Mana e sem boca, o feitiço de situação seria outro
     if f in T.TRUQUES: sys.exit(f'{_nf(f)} é truque da casa: não se grava em peça (a luta não o usa)')      # (a etapa do Dia 310)
     if T.FEITICOS[f].get('perda') == 'caro': sys.exit(f'{_nf(f)} tem o preço na Mana, e a peça não gasta Mana: o feitiço do seu jeito com a perda "caro" não se grava')      # (a conferência) gravado, ficava só com o ganho
     p = oficio._vivo(E, pid); lid = p['lugar']
@@ -84,7 +86,7 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     A = unica_oficio.abre_teste(E, pid, un, dict(tipo='gravar', it=it, cat=cat, dono=dono, f=f, grau=grau, mat=dict(mat), pede=pede))      # as ditas nesta gravação (remendo, tinta, jura)
     if A: mat, pede = A['mat'], A['pede']
     mat, pede = unica_gente.gravacao(E, pid, f, mat, pede)  # a Pedra que Lembra
-    if so_conta: import catalogo; return catalogo.conta_gravar(E, pid, it, f, grau, mat, pede, A, dq)      # (a equipe, catálogo) a chance antes do dado (`gravar ITEM FEITICO conta`)
+    if so_conta: import catalogo; q_ = catalogo.conta_gravar(E, pid, it, f, grau, mat, pede, A, dq); q_['texto'] += __import__('elementos_var').grava_diz(E, pid, f, grau); return q_      # (a equipe, catálogo) a chance antes do dado (`gravar ITEM FEITICO conta`)
     carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta essência para gravar: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in falta.items())} (pede {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())})")
     nid, alta_ = __import__('forja_alta').essencia_alta(E, pid, cat, nucleo) if O.pede_nucleo(cat) else (None, {})      # (variedade) um núcleo, ou 1 de matéria de nome da categoria

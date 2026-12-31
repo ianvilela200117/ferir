@@ -325,7 +325,7 @@ def _regateio(E, pid, alvo, passos, jeito):
     gl = _hab(p, 'lingua')
     if it and it.get('dono') != pid and alvo in mercado.prateleira(E, lid) and not (gl is not None and H.num('lingua', 'prateleira', gl)):
         sys.exit('a peça da prateleira não se regateia (a loja pede o valor dela): só a Língua de Feira do Perito em diante regateia a compra da prateleira')
-    if not it and (alvo == 'corda' or not estado.bem_conhecido(alvo)): sys.exit(f'regatear o quê? Um bem (comida, metal:0...) ou o id de uma peça (veio "{alvo}")')      # (variedade) a corda não tem preço de loja: não há sobre o que regatear, em mundo nenhum
+    if not it and (alvo in __import__('tabelas_mundo').BENS_VAR or not estado.bem_conhecido(alvo)): sys.exit(f'regatear o quê? Um bem (comida, metal:0...) ou o id de uma peça (veio "{alvo}")')      # (variedade) a corda não tem preço de loja: não há sobre o que regatear, em mundo nenhum
     if not it and (x := mercado._sem_preco(E, pid, alvo)): sys.exit(x + '. Nada mudou.')      # (variedade)
     mais = (H.num('lingua', 'mais', gl), f"a Língua de Feira +{H.num('lingua', 'mais', gl)}", 'lingua') if gl is not None else 0
     mais = __import__('catalogo').no_regateio(p, mais)      # (a equipe, catálogo) o Olho de Avaliador soma com a Língua de Feira, no mesmo teto

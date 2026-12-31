@@ -24,7 +24,7 @@ Uso em código (o que as outras frentes chamam):
   TÉCNICA; golpear, andar ou ser atordoado zera), A MÃO NO RITO (o longo que se perde devolve metade da Mana; do Adepto, o longo sai uma rodada mais cedo uma vez por luta; do
   Mestre, sempre) e A MANA CURTA (o primeiro feitiço da luta custa menos); e o Rito de Veia (+1 dado em cada feitiço; a cura de magia em quem o abriu vale metade).)
 """
-import copy, math, re, sys, unicodedata
+import copy, functools, math, re, sys, unicodedata
 import tabelas as T
 import tabelas_bichos as TB
 import tabelas_magia as TM
@@ -59,6 +59,8 @@ def _na_area(al, x, alvo, n):
 
 def de_fogo(k): return TM.FEITICOS.get(k, {}).get('elem') == 'fogo'      # (fase 3) os feitiços de fogo (o Lambido do Fogo tira um terço deles, o couro que aprendeu os morde); (a equipe, MAGIA) pelo elemento, e não por uma lista: a faísca, a queda de estrela, a chuva de brasa e o feitiço do seu jeito que ganhou fogo queimam igual
 def elem_de(k): return TM.FEITICOS.get(k, {}).get('elem') or ('fogo' if k == 'frasco-fogo' else None)      # (variedade) o elemento que os pontos da luta recebem
+def ess_de(k): return elem_de(k) or __import__('elementos').ess(k)      # (variedade) a essência do feitiço que não tem elemento escrito: só os pontos do dano a leem, com S['var']
+def _ate(S, k, n): return min(n, __import__('elementos').alcance(S, k)) if S.get('var') else n      # (variedade) o alcance neste céu: a neblina e a chuva o encurtam
 def familia(k): k = _b(k); return TE.FEITICO_FAMILIA.get(k) or TF.FAMILIA.get(k)      # (a equipe, MAGIA) a família do controle: os novos têm a deles, e o feitiço do seu jeito tem a do feitiço de que saiu
 def tem(f, t): return t in (f.get('tracos') or ())
 def ve(f, k): return (f.get('est') or {}).get(k)                     # o estado k (o prazo ou o valor), ou None
@@ -70,6 +72,7 @@ def _s(n): return '' if n == 1 else 's'
 def conta(S, k, v=1): c = S.setdefault('conta', {}); c[k] = c.get(k, 0) + v          # os contadores que as provas leem
 
 
+@functools.lru_cache(maxsize=4096)      # (variedade) a leitura da tela a chama centenas de milhares de vezes, com as mesmas palavras
 def _sem_acento(s): return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn')
 
 
@@ -175,6 +178,9 @@ def falta_mao(f, k, fonte=None):
 def cheio_de(k): return TF.CHEIO.get(_b(k))
 def mana_de(k, cheio=False): return T.FEITICOS[k]['mana'] + (cheio_de(k)['mana'] - T.FEITICOS[_b(k)]['mana'] if cheio else 0)
 def nome_c(k, cheio=False): return nome(k) + (' ' + cheio_de(k)['pal'] if cheio else '')
+def dito(S, f, k, cheio=False):      # (variedade)
+    """(variedade) o nome do feitiço que f tem na boca, como a mesa o pode dizer: o que ninguém deste lado sabe nem viu é `uma palavra que você não conhece`, até sair"""
+    return S.get('var') and __import__('elementos_var').na_boca(S, f, k) or nome_c(k, cheio)      # (variedade)
 def _que(k, cheio=False): n = nome_c(k, cheio); return 'a ' + n if n.startswith('lança') else n      # (a equipe, MAGIA) "lança a lança de fogo", e não "lança lança de fogo"
 def ficha(k, cheio=False):
     """a linha do feitiço na luta; no cheio, com o que ele soma e troca"""
@@ -208,7 +214,8 @@ def quantos(S, f, k):
         if q > m: break
         m -= q; n += 1
     return n
-def acoes(ac): return 1 if ac[0] in ('bebe', 'atira') else T.ACOES if ac[4].get('cheio') else TM.ACOES[T.FEITICOS[ac[1]]['grau']]
+def _ac(k): return TM.FEITICOS[k].get('acoes') or TM.ACOES[T.FEITICOS[k]['grau']]      # (variedade) o feitiço que diz as ações dele
+def acoes(ac): return 1 if ac[0] in ('bebe', 'atira') else T.ACOES if ac[4].get('cheio') else _ac(ac[1])
 
 
 def jogada(bon, forcado=False, certa=False, um=False):
@@ -391,8 +398,8 @@ def perde(S, f, porque):
     if gr >= 0 and HT.num('mao_rito', 'devolve', gr) and c.get('fonte') is None and f.get('mana_max') and L._jura(f) != 'sangue_feitico':      # (fase 2) a Mão no Rito: o longo perdido devolve metade da Mana (a equipe, catálogo: a parte sobe com o grau, até a Mana inteira) (a conferência do Dia 59: não a do feitiço pago com o sangue do braço, que Mana não gastou)
         q = int(mana_de(c['nome'], c.get('cheio')) * HT.num('mao_rito', 'devolve', gr)); f['mana'] = min(f['mana_max'], f['mana'] + q); f.setdefault('hab_usos', {})['mao_rito'] = f['hab_usos'].get('mao_rito', 0) + 1
     if porque == 'sem teste': conta(S, 'conc_cortes' if f['estado'] == 'pe' else 'conc_caiu')
-    L.diz(S, f"    {f['nome']} PERDE O FEITIÇO ({nome_c(c['nome'], c.get('cheio'))}: {porque})")
-    L._para(S, f, f"{f['nome']} perdeu o feitiço ({nome_c(c['nome'], c.get('cheio'))})", so_controlado=True)
+    L.diz(S, f"    {f['nome']} PERDE O FEITIÇO ({dito(S, f, c['nome'], c.get('cheio'))}: {porque})")      # (variedade)
+    L._para(S, f, f"{f['nome']} perdeu o feitiço ({dito(S, f, c['nome'], c.get('cheio'))})", so_controlado=True)      # (variedade)
 
 
 def _para_todos(S, txt):
@@ -421,11 +428,11 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     (Fase 5b) O GRAU 5: nunca forçado, um por luta, nunca pelo Domínio nem pelo encanto; o PREÇO (`preco`: nucleo, anos ou mana) é pago ao lançar, fora da Mana da luta.
     (A equipe, MAGIA) O CHEIO (`cheio`): a Mana dele, o turno todo; o de grau 2 passa a longo."""
     if S.get('nuc'): f.setdefault('var_lance', {})[k] = [fonte, bool(cheio and fonte is None and cheio_de(k)), casa]      # (variedade) como ele lança k agora: quem o olha antes de sair faz a conta certa
-    if S.get('var') and (pq := G.primeiro('luta.vai_lancar', S, f, k, L.por_nome(S, alvo) if alvo else None)): L.diz(S, f"  {f['nome']} não lança {nome(k)}: {pq}"); return      # (variedade) a ação vai, a Mana fica
+    if S.get('var') and (pq := G.primeiro('luta.vai_lancar', S, f, k, L.por_nome(S, alvo) if alvo else None)): L.diz(S, f"  {f['nome']} não lança {dito(S, f, k)}: {pq}"); return      # (variedade) a ação vai, a Mana fica
     f['lancou'] = True                                      # (a equipe, MAGIA) daqui em diante se vê que ele lança (a mordaça e o nó sabem em quem ir)
-    g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = nome_c(k, cheio)
+    g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = dito(S, f, k, cheio)      # (variedade)
     if TM.FEITICOS[k].get('sangra'):      # (o feitiço do seu jeito) o preço em sangue (a conferência: também quando sai de uma peça; gravado, o feitiço ficava só com o ganho)
-        pv = max(1, int(TM.FEITICOS[k]['sangra'] * f['pvmax'])); f['pv'] -= pv; S['dano_r'] += pv / f['pvmax']; L.diz(S, f"  {f['nome']} paga {nome(k)} com {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
+        pv = max(1, int(TM.FEITICOS[k]['sangra'] * f['pvmax'])); f['pv'] -= pv; S['dano_r'] += pv / f['pvmax']; L.diz(S, f"  {f['nome']} paga {dito(S, f, k)} com {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
         if f['pv'] <= 0: L._cai(S, f, 0); return
     if f['lado'] == 'B' and k not in S.setdefault('mostrou', {}).setdefault(f['nome'], []): S['mostrou'][f['nome']].append(k)      # (a equipe, leitura) o feitiço que o outro lado já mostrou
     if g >= GRAU5:
@@ -440,7 +447,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     elif fonte is None and f.get('uni_boca') == k and not cheio: f.pop('uni_boca')      # (a parte 10) a palavra que já estava na boca: paga antes
     elif fonte is None and L._jura(f) == 'sangue_feitico':          # (fase 3) a JURA DO SANGUE NO FEITIÇO: o feitiço custa uma ferida leve no braço em vez da Mana
         f['feridas'].append(['braços', False]); conta(S, 'sangue_feitico'); f['_sangue'] = True
-        L.diz(S, f"  {f['nome']} paga {nome(k)} com o sangue do braço (a Jura do Sangue no Feitiço: uma ferida leve, sem Mana)")
+        L.diz(S, f"  {f['nome']} paga {dito(S, f, k)} com o sangue do braço (a Jura do Sangue no Feitiço: uma ferida leve, sem Mana)")      # (variedade)
         if f.get('foco') and f['foco'] not in S['usadas']: S['usadas'].append(f['foco'])
     elif fonte is None:
         q = custo(f, k, cheio)
@@ -449,7 +456,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         else:                                                    # NO OSSO: o que falta sai do PV, e o lance é forçado
             rb = unica_luta.no_osso(S, f, q - f['mana']) if f.get('unicas') else None      # (a parte 10) o Modo Rubro: o sangue faz o serviço da Mana, a menor preço, e o lance não sai forçado
             pv = math.ceil((q - f['mana']) * f.get('vs_pv', TM.SEM_MANA_PV) * (rb or 1) * f['pvmax']); conta(S, 'mana_gasta', f['mana']); f['mana'] = 0; f['pv'] -= pv; forcado = forcado or not rb; S['dano_r'] += pv / f['pvmax']      # (variedade) vs_pv: a fração do PV por ponto que falta
-            L.diz(S, f"  {f['nome']} lança {_que(k, cheio)} {'COM O SANGUE' if rb else 'NO OSSO'}: falta Mana, e paga {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
+            L.diz(S, f"  {f['nome']} lança {_que(k, cheio) if nm == nome_c(k, cheio) else nm} {'COM O SANGUE' if rb else 'NO OSSO'}: falta Mana, e paga {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")      # (variedade)
             if f['pv'] <= 0: L._cai(S, f, 0); return
         if f.get('foco') and f['foco'] not in S['usadas']: S['usadas'].append(f['foco'])      # o foco perde 1 por luta em que lançou
         if f.get('tradicao') == 'pacto' and T.FEITICOS[k]['de'] == 'pacto' and g in W.DIVIDA_GRAU: f['divida'] = f.get('divida', 0) + W.DIVIDA_GRAU[g]      # o feitiço de pacto soma dívida, como fora da luta (volta ao estado)
@@ -477,7 +484,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
             if not ok: return
             f['canaliza'] = None
     if S.get('hab') and f.get('hab'): import habilidade; habilidade.lancou(S, f)      # (fase 2) A Corrente soma depois do feitiço (vale no seguinte)
-    lg = TM.LONGO.get(g) or (1 if cheio and TM.ACOES[g] >= T.ACOES else 0)      # (a equipe, MAGIA) o cheio de grau 2 (que já gastava o turno) sai no começo do próximo, como o raio
+    lg = TM.FEITICOS[k].get('longo', TM.LONGO.get(g)) or (1 if cheio and TM.ACOES[g] >= T.ACOES else 0)      # (a equipe, MAGIA) o cheio de grau 2 (que já gastava o turno) sai no começo do próximo, como o raio
     cedo = bool(S.get('hab') and lg and not dominio and _cedo(S, f))       # (fase 2) A MÃO NO RITO: o longo sai uma rodada mais cedo
     if lg and not dominio and not cedo and not f.get('vs_soltando'):                         # O LONGO: gasta o turno agora e sai no começo do turno seguinte (o Domínio o solta de uma vez)
         f['canaliza'] = dict(nome=k, alvo=alvo, casa=casa, trad=trad_de(f, k), fonte=fonte, forc=forc, forcado=forcado, r=lg, campo=campo, **({'cheio': True} if cheio else {}))
@@ -485,7 +492,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if f['lado'] == 'B': _para_todos(S, f"{f['nome']} começou a canalizar {nm}: sai {'no próximo turno' if lg == 1 else f'em {lg} turnos'}, se ninguém o atrapalhar")
         return
     resolve(S, f, k, alvo, casa, fonte, forc, forcado, campo, dominio, cheio)
-    if S.get('var'): G.avisa('luta.lancou', S, f, k, L.por_nome(S, alvo) if alvo else None)      # (variedade)
+    if S.get('var'): S['_lanca'] = dict(fonte=fonte, forcado=bool(forcado)); G.avisa('luta.lancou', S, f, k, L.por_nome(S, alvo) if alvo else None); S.pop('_lanca', None)      # (variedade)
 
 
 def _cedo(S, f):
@@ -560,7 +567,7 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     if dano > 0 and e.get('dons') and de_fogo(k) and L._fdom(e, 'lambido_fogo'): dano = int(dano * TD.LAMBIDO)      # (fase 3) o Lambido do Fogo: o fogo tira dele um terço a menos
     if e.get('males') and a is not e and dano > 0: import unica_oficio; dano = min(unica_oficio.morde(e, 'feitiço', dano), unica_oficio.morde(e, 'fogo', dano) if de_fogo(k) else dano)      # (a parte 10) o couro que aprendeu
     if S.get('da_gente'): import unica_gente; dano = unica_gente.feitico(S, a, e, dano, k)      # (a etapa 310, a parte 10) o santo de pau
-    if S.get('var'): corte = dano; dano = max(0, int(G.passa('luta.feitico', dano, S, a, e, k, elem_de(k)))); corte -= dano; fere.corte = corte      # (variedade) o que o ponto tirou: quem chamou desconta também do que rouba, envenena e deixa
+    if S.get('var'): corte = dano; dano = max(0, int(G.passa('luta.feitico', dano, S, a, e, k, ess_de(k)))); corte -= dano; fere.corte = corte      # (variedade) o que o ponto tirou: quem chamou desconta também do que rouba, envenena e deixa
     e['pv'] -= dano; e['agressor'] = a['nome']; conta(S, k + '_acertos'); conta(S, k + '_dano', dano); conta(S, k + '_frac', dano / e['pvmax'])
     if dano > 0 and a is not e: L._feriu(a, e)                                # (fase 3) feriram
     if dano > 0 and S.get('mundo'): __import__('desafeto').tirou(S, a, e, dano, k=k)      # (a equipe, duelo) a conta do que tirou PV de quem (o medo e a lição de quem escapa)
@@ -580,7 +587,7 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     if e['estado'] == 'pe' and e['pv'] < e['pvmax'] * 0.25: L._moral(S, e, 'ferido_grave')
     apanhou(S, e, dano, abriu)
     if S.get('unicas'): unica_luta.feriu_feitico(S, a, e, dano)      # (a parte 10) quem fere o dono do caderno paga, seja com o ferro ou com a palavra
-    if S.get('var'): G.avisa('luta.feiticou', S, a, e, dano, k, elem_de(k)); fere.corte = corte      # (variedade)
+    if S.get('var'): G.avisa('luta.feiticou', S, a, e, dano, k, ess_de(k)); fere.corte = corte      # (variedade)
     return abriu
 
 
@@ -591,7 +598,7 @@ def retro(S, f, k, j, c, vezes, fm, forcado):
     """o RETROCHOQUE: quem lança vai ao chão e perde 1 ação, e o foco perde 1; no forçado, leva ainda o próprio feitiço contra a própria guarda"""
     if not j['falha']: return False
     conta(S, 'retrochoque'); f['chao'] = True; f['atordoado'] = max(f['atordoado'], 1)
-    L.diz(S, f"  {f['nome']} lança {_que(k)}: {'um 1 no lance forçado' if forcado else 'dois 1'}, RETROCHOQUE (vai ao chão e perde 1 ação)")
+    L.diz(S, f"  {f['nome']} lança {S.get('var') and __import__('elementos_var').na_boca(S, f, k) or _que(k)}: {'um 1 no lance forçado' if forcado else 'dois 1'}, RETROCHOQUE (vai ao chão e perde 1 ação)")
     if f.get('foco') and not f.get('bicho'): _gasta(S, f, f['foco'], 1, 'foco')
     L._para(S, f, f"{f['nome']} sofreu o retrochoque de {nome(k)}", so_controlado=True)
     if forcado and TM.FEITICOS[k].get('dado'): fere(S, f, f, _dano(S, f, f, TM.FEITICOS[k]['dado'], c, vezes, fm, False), False, k, c)
@@ -645,6 +652,9 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
                 for _ in range(up): sp = dict(sp, **{q: _um_a_mais(sp[q])})
         if isinstance(sp.get('dur'), int) and sp['dur'] < 90: sp = dict(sp, dur=sp['dur'] + up)
     if t == 'poe' and _b(k) == 'mau-olhado' and L._vicio(f, 'praga_comprida') and isinstance(sp.get('dur'), int): sp = dict(sp, dur=sp['dur'] + 1)      # (fase 3) a praga comprida
+    if S.get('var'): sp = __import__('elementos').dura(S, k, sp)      # (variedade) o chão e o céu: a rodada a mais ou a menos, o alcance
+    if S.get('var') and (S.get('el') or {}).get('meio'): sp = __import__('elementos_var').ao_meio(S, f, k, sp)      # (variedade) o prego que estalou: o feitiço sai pela metade
+    if t == 'var': return __import__('elementos_var').solta(S, f, k, alvo, casa, campo, bon, c, vezes, fm, forcado)      # (variedade) os feitiços da área 7
     if t == 'salto': return salta(S, f, k, sp, casa)
     if (sp.get('todos') or sp.get('linha') or sp.get('mais_um')) and alvo is not None and not S.get('_todos'):      # (a segunda leva) o que pega mais de um: um lance contra cada um
         al = [o['nome'] for o in _alvos(S, f, _inimigo(S, f, alvo, sp['alc']), sp)]; S['_todos'] = True
@@ -658,6 +668,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         e = _inimigo(S, f, alvo, sp['alc'])
         if e is None: L.diz(S, f"  {f['nome']} lança {nm}, mas não há em quem"); return
         if S.get('unicas'): e = unica_luta.feitico_alvo(S, f, e)      # (a parte 10) o Por Cima de Mim, na Plena
+        if S.get('var'): e = __import__('elementos').desvia(S, f, e, k)      # (variedade) no descampado o raio escolhe
         e = _refletora(S, f, e, k); refl = e is f
         if S.get('var'): e = G.passa('luta.feitico_alvo', e, S, f, k)      # (variedade)
         if t == 'dano':
@@ -688,12 +699,14 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         bn = bon + _d4_lance(f, k); j = jogada(bn, forcado, L._jura(f) == 'mao_certa'); fz = firmeza(S, e, k); conta(S, k + '_lances')      # (variedade)
         if S.get('var'): j = G.passa('luta.lance', j, S, f, e, k, bn)      # (variedade)
         if retro(S, f, k, j, c, vezes, fm, forcado): return
-        if j['total'] < fz and not j['crit']: L.diz(S, f"  {f['nome']} lança {nm} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, não pega"); return
+        if j['total'] < fz and not j['crit']: L.diz(S, f"  {f['nome']} lança {nm} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, não pega"); return S.get('var') and __import__('elementos').solta_outro(S, f, e, k, fonte=fonte, forc=forc, forcado=forcado, campo=campo, dominio=dominio, cheio=cheio) or None      # (variedade) a lua cheia
         _dom_fez(S, f, dom, j, fz); e['calejo'] = e.get('calejo', 0) + 1; conta(S, k + '_acertos')
         fam = familia(k)
         if fam and isinstance(e.get('calejo_m'), dict): e['calejo_m'][fam] += 1        # (fase 1b) o feitiço de controle que pega dá também +4 na resistência à carga da família dele
         L.diz(S, f"  {f['nome']} lança {nm} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, PEGA")
         if S.get('da_gente') and __import__('unica_gente').santo(S, f, e, k): return      # (a etapa 310, a parte 10) o santo de pau fica com ele
+        if S.get('var'): sp = __import__('elementos').pegou(S, f, e, k, sp) or sp      # (variedade) o que pega sem ferir também toca
+        if S.get('var') and e['estado'] != 'pe': return      # (variedade) o toque o levou
         if t == 'medo':
             i = len(S['log']); L._moral(S, e, 'medo')
             if len(S['log']) == i: L.diz(S, f"    {e['nome']} aguenta o medo, e não cede")      # (a equipe, MAGIA) o lance pegou e a coragem passou: a tela dizia só "PEGA"
@@ -789,6 +802,7 @@ def a_toa(S, f, k, a=None, campo=None, cheio=False):
     """(a equipe, MAGIA) POR QUE ESTE FEITIÇO NÃO FARIA NADA AGORA ('' se faria), pelo que qualquer um vê na luta: a mesa não o oferece, e a ordem escrita se recusa antes de gastar a Mana e o
     turno. O que é segredo não se entrega na recusa (a maldição de uma pessoa, a magia de quem ainda não a mostrou): aí a ordem vale, e o dado é que diz"""
     sp = ficha(k, cheio and cheio_de(k)); t = sp['tipo']; q = sp.get('poe'); fim = sp.get('dur', 0) >= TM.PRAZO_SEM_FIM; seus = lambda r: [o for o in L.de_pe(S, f['lado']) if L.dist(f, o) <= max(r, 0)]; x = a or f
+    if t == 'var': return __import__('elementos_var').atoa(S, f, k, a, campo)      # (variedade)
     if t == 'amparo' and x not in precisa_amparo(S, f, TM.PRAZO_SEM_FIM) and not (sp.get('roda') and precisa_amparo(S, f, sp['roda'])): return ('ninguém por perto' if sp.get('roda') else x['nome'] + ' não') + ' sangra, nem tem veneno no corpo, nem caiu'
     if t == 'cura':
         al = [o for o in S['L'] if o['lado'] == f['lado'] and o['estado'] in ('pe', 'caido') and (L.dist(f, o) <= sp['area'] or o is a)] if sp.get('area') else [x]      # (a conferência) quem foi dito pelo nome conta de longe também: quem lança anda até ele (a tela dizia que quem sangrava a 3 casas não sangrava)
@@ -836,6 +850,7 @@ def _combina(S, e, sp):
         v = c.get('vezes', 1); vz = max(vz, v) if vz >= 1 and v >= 1 else vz * v; qm = c.get('queima', qm); dx = ([dx] if dx else []) + [c['deixa']] if c.get('deixa') else dx; fl = c.get('filete', fl); L.diz(S, f"    {e['nome']} está {_gen(e, c['diz'])}"); conta(S, f'combina_{est}_{el}')
         if c.get('gasta'): e['est'].pop(c['gasta'], None)
     if _teima(S, e, el): qm, dx, fl = False, None, None
+    if S.get('var'): r = vz / (sp.get('vezes', 1) or 1); S.pop('_cx', None); S.update({'_cx': [max(1, r), min(1, r)]} if r != 1 else {})      # (variedade) a conta do elemento soma isto no mesmo teto
     return vz, qm, dx, fl
 
 
@@ -895,7 +910,7 @@ def salta(S, f, k, sp, casa=None):
     if casa is not None and casa in al: x = casa
     elif al: x = max(al, key=lambda y: (longe(y), -abs(y - x0)))
     else: L.diz(S, f"  {f['nome']} lança {nome(k)}, mas não há para onde"); return
-    f['x'] = x; (f.get('est') or {}).pop('preso', None); L.diz(S, f"  {f['nome']} some e aparece na casa {x}"); conta(S, 'saltos'); L._pisou(S, f, x0, f['nome'])      # (variedade)
+    f['x'] = x; (f.get('est') or {}).pop('preso', None); L.diz(S, f"  {f['nome']} some e aparece na casa {x}"); conta(S, 'saltos'); S.get('var') and __import__('elementos_var').saltou(S, f); L._pisou(S, f, x0, f['nome'])      # (variedade)
 
 
 def desfaz(S, f, k, sp, alvo, bon, c, forcado, vezes, fm):
@@ -932,7 +947,7 @@ def cao(S, f, c, sp):
     from pessoas import ficha
     if sp.get('velho'):                                        # (a equipe, MAGIA) O VELHO DO ERMO: um só por luta (ouve o primeiro que o chama), inteiro, e fica até o fim; não sai da contagem do ermo
         if velho_veio(S): L.diz(S, f"  {f['nome']} chama, e {sp['velho']} já atendeu a um chamado aqui"); return
-        L._entra(S, ficha(bichos.bicho(sp['especie'], nome=sp['velho'], nivel=TF.CAO_NIVEL[c], cat=c)), f['lado'], f['x']); L.diz(S, f"  {f['nome']} chama, e o mato se abre: {sp['velho']}, um javali antigo do tamanho de um boi, vem lutar ao lado"); _para_todos(S, f"{sp['velho']} veio ao chamado de {f['nome']}"); return
+        b = L._entra(S, ficha(bichos.bicho(sp['especie'], nome=sp['velho'], nivel=TF.CAO_NIVEL[c], cat=c)), f['lado'], f['x']); b['pv'] = b['pv'] if not sp.get('meio') else max(1, b['pvmax'] // 2); L.diz(S, f"  {f['nome']} chama, e o mato se abre: {sp['velho']}, um javali antigo do tamanho de um boi, vem lutar ao lado"); _para_todos(S, f"{sp['velho']} veio ao chamado de {f['nome']}"); return      # (variedade)
     if any(v.get('tira') for v in (S.get('campo') or {}).values()): L.diz(S, f"  {f['nome']} chama, e a luz não deixa a sombra tomar corpo"); return
     n = 1; nm = 'cão de sombra'
     while L.por_nome(S, nm): n += 1; nm = f'cão de sombra {n}'
@@ -1091,7 +1106,7 @@ def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
     if j['falha']: retro5(S, f, k, sp, c, vezes, fm); return
     if t == 'hora':                       # A HORA PARADA: os outros perdem o próximo turno (a cabeça); os inimigos, expostos até o fim da rodada seguinte; quem lançou age de novo
         L.diz(S, f"  {f['nome']} lança {nome(k)}: a hora para, e só {f['nome']} se move")
-        for e in S['L']:
+        for e in S['L'] if not sp.get('meio') else __import__('elementos_var').metade(S, f, L.de_pe(S)):      # (variedade)
             if e is f or e['estado'] != 'pe': continue
             if e['lado'] != f['lado']: e['exposto'] = max(e['exposto'], S['r'] + sp['expoe'])
             tira_turno(S, e, 'fica parado na hora', expoe=e['lado'] != f['lado'])
@@ -1114,7 +1129,7 @@ def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
     if t == 'volta':                      # O CHAMADO DE VOLTA: quem caiu nesta luta do lado dele, mesmo morto nela, volta de pé, inteiro (uma vez na vida); quem está de pé recobra
         al = [x for x in S['L'] if x['lado'] == f['lado'] and x['estado'] in ('caido', 'morto') and not x.get('voltou') and not x.get('erguido') and x is not f]
         for x in al:
-            x.update(estado='pe', pv=x['pvmax'], chao=False, morte=[0, 0], sangra=None, veneno=None, canaliza=None, voltou=True, _voltou_agora=True, filetes=[], perde_turno=False, atordoado=0)
+            x.update(estado='pe', pv=x['pvmax'] if not sp.get('meio') else max(1, x['pvmax'] // 2), chao=False, morte=[0, 0], sangra=None, veneno=None, canaliza=None, voltou=True, _voltou_agora=True, filetes=[], perde_turno=False, atordoado=0)      # (variedade)
             x.pop('queimando', None); x['feridas'] = x['feridas'][:x.get('feridas_antes', 0)]
         de_pe = [x for x in L.de_pe(S, f['lado']) if x not in al]
         for x in de_pe: g = min(x['pvmax'] - x['pv'], int(x['pvmax'] * sp['de_pe'])); g = L._cura(S, x, g, f, 'magia', k); x['pv'] += g; S['dano_r'] -= g / x['pvmax']      # (variedade)
@@ -1262,17 +1277,19 @@ def comeco(S, f):
     if f.get('feiticos') and f.get('mana_max') and not ve(f, 'no') and L._jura(f) != 'sangue_feitico': f['mana'] = min(f['mana_max'], f['mana'] + TM.MANA_LUTA)      # (fase 3) a Jura do Sangue no Feitiço: a Mana não volta sozinha
     for k, v in list((S.get('campo') or {}).items()):
         if v['quem'] == f['nome']:
-            if f.get('mana', 0) >= TM.SUSTENTA: f['mana'] -= TM.SUSTENTA
+            q = __import__('elementos').sustenta(S, k) if S.get('var') else TM.SUSTENTA      # (variedade) onde a essência é puxada o chão sustenta; onde é engolida, custa mais
+            if f.get('mana', 0) >= q: f['mana'] -= q      # (variedade)
             else: acaba_campo(S, k)
     c = f.get('canaliza')
     if c:
         if f['chao'] or f['atordoado'] or f.get('perde_turno') or L._agarrado(S, f): perde(S, f, 'sem teste'); return
         c['r'] -= 1
+        if S.get('var') and c['r'] <= 0 and __import__('elementos').surdo(S, f['x'], True): perde(S, f, 'aqui a magia dorme'); return      # (variedade)
         if c['r'] <= 0:
-            f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {nome_c(c['nome'], c.get('cheio'))}"); av = L.por_nome(S, c['alvo']) if c['alvo'] else None; pq = G.primeiro('luta.solta', S, f, c['nome'], av) if S.get('var') else None      # (variedade)
+            f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {dito(S, f, c['nome'], c.get('cheio'))}"); av = L.por_nome(S, c['alvo']) if c['alvo'] else None; pq = G.primeiro('luta.solta', S, f, c['nome'], av) if S.get('var') else None      # (variedade)
             if pq: L.diz(S, f"    e o feitiço não chega: {pq}")      # (variedade)
-            else: resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo'), cheio=c.get('cheio', False)); G.avisa('luta.lancou', S, f, c['nome'], av) if S.get('var') else None      # (variedade)
-            L._fim(S)      # (variedade)
+            else: resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo'), cheio=c.get('cheio', False)); S.get('var') and S.update(_lanca=dict(fonte=c['fonte'], forcado=bool(c['forcado']))); G.avisa('luta.lancou', S, f, c['nome'], av) if S.get('var') else None      # (variedade)
+            S.pop('_lanca', None); L._fim(S)      # (variedade)
             o = S['ordens'].get(f['nome'])
             if isinstance(o, dict) and o.get('solta') and not S.get('fim'): o['solta'] = False; L._para(S, f, SEM_ORDEM.format(n=f['nome'], q=nome_c(c['nome'], c.get('cheio'))), so_controlado=True)      # (a equipe, MAGIA) o feitiço longo saiu, e não há outra ordem
 
@@ -1396,7 +1413,7 @@ def _volta(S, f, txt=None):
     elif antes: S['ordens'][f['nome']] = antes
     elif o.get('acao') == 'lancar' and f.get('controla'):   # (a equipe, MAGIA) O MAGO NÃO ANDA SOZINHO: quem só tinha o feitiço por ordem segura onde está (bate em quem chega), e a luta para e pergunta
         S['ordens'][f['nome']] = dict(acao='segurar', solta=bool(f.get('canaliza')))      # (o que ainda canaliza: a pergunta vem quando o feitiço sai, no `comeco`)
-        txt = txt or (None if f.get('canaliza') else SEM_ORDEM.format(n=f['nome'], q=nome_c(o['feitico'], o.get('cheio'))))
+        txt = txt or (None if f.get('canaliza') else SEM_ORDEM.format(n=f['nome'], q=nome_c(o['feitico'], o.get('cheio'))) + (__import__('elementos_var').lembra(o['feitico']) if S.get('var') else ''))      # (variedade)
     else: S['ordens'].pop(f['nome'], None)
     if txt: L._para(S, f, txt, so_controlado=True)
 
@@ -1406,6 +1423,7 @@ def _larga(S, f, txt):
     """(a equipe, MAGIA) a ordem de lançar caiu (o alvo não está mais de pé, a Mana acabou, a mordaça). Com ordem debaixo dela, segue essa; sem outra, a ação que resta espera a pergunta, em vez de
     virar um passo para o inimigo; com inimigo colado, a arma da mão responde"""
     _volta(S, f, txt); o = S['ordens'].get(f['nome']) or {}
+    if S.get('var') and f.get('controla') and o.get('acao') == 'lancar' and not ve(f, 'mudo'): return _ordem_lancar(S, f, o)      # (variedade) debaixo dela há outra palavra: é dela a ação que resta, e não do passo para cima do inimigo
     return ('espera',) if o.get('acao') == 'segurar' and 'solta' in o and not any(L.dist(f, e) <= 1 for e in L.inimigos(S, f)) else None
 
 
@@ -1441,9 +1459,9 @@ def _ordem_lancar(S, f, o, fonte=None):
     """a ordem de lançar na vez dele: espera, anda até o alcance, lança ou larga. (a equipe, MAGIA) A cena pode ter mudado entre a ordem e a vez (quem a vinha ia puxar já chegou, o sangue já parou): o
     feitiço que não faria mais nada não sai, a Mana fica, e a luta pergunta"""
     k = o['feitico']; ch = bool(o.get('cheio')); sp = ficha(k, ch); t = sp['tipo']
-    if (T.ACOES if ch else TM.ACOES[T.FEITICOS[k]['grau']]) > f.get('_restam', 0): return ('espera',)           # não cabe no que sobrou do turno: espera o próximo
+    if (T.ACOES if ch else _ac(k)) > f.get('_restam', 0): return ('espera',)           # não cabe no que sobrou do turno: espera o próximo
     if fonte is None and f['mana'] < custo_ja(S, f, k, ch) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)) and not (f.get('uni_rubro') and unica_luta.rubro(f)):
-        return _larga(S, f, f"{f['nome']} não tem Mana para {nome_c(k, ch)} ({f['mana']} de {custo_ja(S, f, k, ch)}): lançar no osso custa PV (a ordem: lancar {nome_c(k, ch)} osso)" + (f"; {nome(k)}, sem o cheio, custa {custo_ja(S, f, k)}" if ch and f['mana'] >= custo_ja(S, f, k) else ''))
+        return _larga(S, f, f"{f['nome']} não tem Mana para {nome_c(k, ch)} ({f['mana']} de {custo_ja(S, f, k, ch)}): lançar no osso custa PV{S.get('var') and __import__('elementos_var').osso_diz(k) or ''} (a ordem: lancar {nome_c(k, ch)} osso)" + (f"; {nome(k)}, sem o cheio, custa {custo_ja(S, f, k)}" if ch and f['mana'] >= custo_ja(S, f, k) else ''))
     alvo = o.get('alvo'); casa = o.get('casa')
     if t == 'desfaz' and not desfaria(S, f, k, L.por_nome(S, alvo) if alvo else None): return _larga(S, f, f"não há mais o que desfazer{' em ' + alvo if alvo else ''}: {f['nome']} guarda a Mana")      # (a equipe, MAGIA) o que prendia já se soltou
     if alvo:
@@ -1451,16 +1469,16 @@ def _ordem_lancar(S, f, o, fonte=None):
         if e is None or e['estado'] not in ('pe', 'caido') or (e['estado'] == 'caido' and t not in ('cura', 'amparo')):
             return _larga(S, f, f"o alvo de {f['nome']} ({alvo}) não está mais de pé")
         if (r := a_toa(S, f, k, e, o.get('campo'), ch)): return _larga(S, f, _guardou(f, r, fonte))
-        if L.dist(f, e) > max(sp['alc'], 1): return _vai(S, f, e['x'])
+        if L.dist(f, e) > max(_ate(S, k, sp['alc']), 1): return _vai(S, f, e['x'])      # (variedade)
     elif casa is not None and t != 'salto':
-        if abs(casa - f['x']) > sp['alc']: return _vai(S, f, casa)
+        if abs(casa - f['x']) > _ate(S, k, sp['alc']): return _vai(S, f, casa)      # (variedade)
     elif t in HOSTIS:
         al = L.inimigos(S, f)
         if not al: return None
         r = {x['nome']: a_toa(S, f, k, x, None, ch) for x in al}; al = [x for x in al if not r[x['nome']]] or al      # (a equipe, MAGIA) sem alvo dito: o mais perto em quem o feitiço faria alguma coisa
         e = min(al, key=lambda x: L.dist(f, x))
         if r[e['nome']]: return _larga(S, f, _guardou(f, r[e['nome']], fonte))
-        if L.dist(f, e) > max(sp['alc'], 1): return _vai(S, f, e['x'])
+        if L.dist(f, e) > max(_ate(S, k, sp['alc']), 1): return _vai(S, f, e['x'])      # (variedade)
         alvo = e['nome']
     elif (r := a_toa(S, f, k, None, o.get('campo'), ch)): return _larga(S, f, _guardou(f, r, fonte))
     return ('lanca', k, alvo, casa, dict(fonte=fonte, osso=o.get('osso'), campo=o.get('campo'), ordem=True, dominio=o.get('dominio') and fonte is None, preco=o.get('preco'), **({'cheio': True} if ch else {})))
@@ -1509,13 +1527,14 @@ def escolhe(S, f):
     a área só onde há dois inimigos ou mais e nenhum amigo; o resto, o maior dano que a Mana paga. Quem só fere de longe e não tem o que lançar espera a Mana voltar.
     O bicho que lança, lança enquanto não alcança o inimigo neste turno; ao alcance, usa o corpo (o instinto)."""
     inim = L.inimigos(S, f); restam = f.get('_restam', 0)
+    if S.get('var') and (S.get('el') or {}).get('parede'): inim = __import__('elementos_var').deste_lado(S, f, inim)      # (variedade) a parede no meio: a palavra não a atravessa
     if not inim or restam <= 0: return None
     perto = min(inim, key=lambda e: L.dist(f, e)); d = L.dist(f, perto)
     if f.get('feiticos') and not ve(f, 'mudo') and any(grau(k) >= GRAU5 for k in f['feiticos']):      # (fase 5b) o grau 5, quando cabe (uma vez por luta)
         r = _robo5(S, f, inim, restam)
         if r: return r
     for i, e in enumerate(f.get('encantos') or []):                     # a peça encantada (uma vez por luta)
-        if e['carregado'] and not e['dorme'] and TM.ACOES[T.FEITICOS[e['feitico']]['grau']] <= restam:
+        if e['carregado'] and not e['dorme'] and _ac(e['feitico']) <= restam:
             r = _encanto_robo(S, f, e['feitico'], perto, d, i)
             if r: return r
     r = _bebe_robo(S, f)
@@ -1525,21 +1544,21 @@ def escolhe(S, f):
     sabe = [] if ve(f, 'mudo') else f.get('feiticos') or []
     if not sabe: return None
     if f.get('bicho') and d <= L._passo(S, f) * T.ACOES and not L._nao_anda(S, f): return None      # o bicho que lança, lança enquanto não alcança; ao alcance, usa o corpo
-    mana = f.get('mana', 0) + (unica_luta.sangue_vale(f) if f.get('uni_rubro') else 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo_ja(S, f, k) and TM.ACOES[T.FEITICOS[k]['grau']] <= restam
+    mana = f.get('mana', 0) + (unica_luta.sangue_vale(f) if f.get('uni_rubro') else 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo_ja(S, f, k) and _ac(k) <= restam
     for k in ORDEM_ROBO:
         if k == '*dano':
-            al = [e for e in inim if L.dist(f, e) <= 8]
+            al = [e for e in inim if L.dist(f, e) <= _ate(S, None, 8)]      # (variedade)
             if not al: continue
             e = min(al, key=lambda e: e['pv'] / e['pvmax'])
-            for i, n in enumerate(DANO_ROBO):
+            for i, n in (__import__('elementos').fila(S, f, e, DANO_ROBO) if S.get('var') else enumerate(DANO_ROBO)):      # (variedade) quem sabe ler o chão troca de feitiço
                 if _b(n) in DANO_CENA and i < len(DANO_ROBO) - len(DANO_CENA) and pode(n) and not _na_cena(S, f, e, n): continue
-                if not pode(n) or L.dist(f, e) > TM.FEITICOS[n]['alc'] or (_b(n) == 'raio' and d <= 1) or (_b(n) == 'castigo' and not maldito(S, e)) or (_b(n) == 'juízo' and not (maldito(S, e) or sem_vida(e))): continue
+                if not pode(n) or L.dist(f, e) > _ate(S, n, TM.FEITICOS[n]['alc']) or (_b(n) == 'raio' and d <= 1) or (_b(n) == 'castigo' and not maldito(S, e)) or (_b(n) == 'juízo' and not (maldito(S, e) or sem_vida(e))): continue      # (variedade)
                 return ('lanca', n, e['nome'], None, {})
             continue
         if pode(k):
             r = _alvo_robo(S, f, k, inim, perto, d)
             if r: return r
-    if any(k in sabe for k in DANO_LONGE) and d > 1 and (any(L.dist(f, e) <= 8 for e in inim) or mana < 2): return ('espera',)       # sem o que lançar: espera a Mana voltar
+    if any(k in sabe for k in DANO_LONGE) and d > 1 and (any(L.dist(f, e) <= _ate(S, None, 8) for e in inim) or mana < 2): return ('espera',)       # sem o que lançar: espera a Mana voltar      # (variedade)
     return None
 
 
@@ -1590,7 +1609,7 @@ def _bebe_robo(S, f):
 
 def _alvo_robo(S, f, k, inim, perto, d):
     """o alvo da regra curta para o feitiço k, ou None (não vale lançar k agora)"""
-    sp = TM.FEITICOS[k]; t = sp['tipo']; meus = L.de_pe(S, f['lado']); cal = TM.ROBO['calejo']; ao = lambda e: L.dist(f, e) <= max(sp['alc'], 1)
+    sp = TM.FEITICOS[k]; t = sp['tipo']; meus = L.de_pe(S, f['lado']); cal = TM.ROBO['calejo']; ao = lambda e: L.dist(f, e) <= max(_ate(S, k, sp['alc']), 1)      # (variedade)
     if t == 'cura':
         al = [x for x in meus if ao(x) and x['pv'] < x['pvmax'] * TM.ROBO['cura'] and x.get('curado', 0) < int(x['pvmax'] * T.CURA_TETO)]
         if sp.get('area') and len([x for x in meus if ao(x) and x['pv'] < x['pvmax'] * TM.ROBO['seiva']]) < 2: return None      # (a segunda leva) a roda só vale para dois ou mais
@@ -1698,7 +1717,7 @@ def ordem(S, f, acao, pal):
     o = dict(acao=acao, antes=antes); fl = []
     pr = [x for x in pal if _sem_acento(x).startswith('preco=')]; pal = [x for x in pal if x not in pr]      # (fase 5b) o preço do grau 5: preco=nucleo|anos|mana
     k = None; n = 0; eh = lambda x: 'cheio' if T.chave_nome(x) in FLAGS_CHEIO else _sem_acento(x) if _sem_acento(x) in FLAGS else None      # (a equipe, MAGIA) "domínio" com acento também
-    if acao == 'lancar': k, n = T.acha_feitico(pal, f.get('feiticos') or ())      # (a equipe, MAGIA) o nome do feitiço primeiro, inteiro: "cura em roda" não se corta no "em"
+    if acao == 'lancar': k, n = T.acha_feitico(pal, f.get('feiticos') or ()); k, n = (None, 0) if k and T.FEITICOS[k].get('var') and k not in (f.get('feiticos') or ()) else (k, n)      # (variedade) o que ele não sabe, e só a etapa trouxe, não tem nome      # (a equipe, MAGIA) o nome do feitiço primeiro, inteiro: "cura em roda" não se corta no "em"
     cab, pal = pal[:n], pal[n:]
     alguem = lambda: any(' '.join(['em'] + T.chave_nome(x['nome']).split()) == T.chave_nome(' '.join(pal[-len(x['nome'].split()) - 1:])) for x in S['L'])      # (a equipe, MAGIA) o "elemental de lama" não perde o fim do nome
     while pal and eh(pal[-1]) and not alguem(): fl.append(eh(pal.pop()))
@@ -1753,6 +1772,7 @@ def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0 and 
 def _confere_feitico(S, f, k, o, fl=()):
     t = TM.FEITICOS[k]['tipo']
     if S.get('var') and (pq := G.primeiro('luta.feitico_ordem', S, f, k, L.por_nome(S, o['alvo']) if o.get('alvo') else (min(L.inimigos(S, f), key=lambda e: L.dist(f, e), default=None) if t in HOSTIS and o.get('casa') is None else None))): sys.exit(f'{nome(k)} não sai agora: {pq}. Nada se gasta')      # (variedade) o lugar ou o foco que a vai recusar, dito antes do turno
+    if t == 'var': return __import__('elementos_var').confere(S, f, k, o)      # (variedade)
     if t == 'rito': sys.exit(f'{nome(k)} é rito de 1 bloco: faz-se fora da luta')
     if so_no_ermo(k) and not S.get('ermo'): sys.exit(f'{nome(k)} só vale no ermo (a luta não está num ermo contado)')
     if so_no_ermo(k) and not chamaria(S, f, k): m = foco(S, f, trad_de(f, k))[0] - TM.FEITICOS[k].get('abaixo', 0); sys.exit(f"nada deste ermo atende: {nome(k)}, com o seu foco, chama até o bicho " + (T.CATS[m] if m >= 0 else 'nenhum') + ', e os daqui são mais fortes, ou não são bichos. Nada se gasta')      # (a equipe, MAGIA)
@@ -1788,7 +1808,7 @@ def linha(S, f):
     if (f.get('feiticos') or (_arte_grande(f) and (f['lado'] == 'A' or any(HT.ARTES.get(k, {}).get('porte') == 'grande' for k in f.get('hab_feitas') or ())))) and f.get('mana_max') and f['estado'] in ('pe', 'caido'): L_.append(f"Mana {mana_diz(f)}")      # (a etapa 310) o guerreiro do outro lado só mostra que tem Arte grande depois de a soltar
     if f['estado'] == 'pe':
         c = f.get('canaliza')
-        if c: L_.append(f"CANALIZANDO {nome_c(c['nome'], c.get('cheio'))}" + (f" em {c['alvo']}" if c.get('alvo') else ''))
+        if c: L_.append(f"CANALIZANDO {dito(S, f, c['nome'], c.get('cheio'))}" + (f" em {c['alvo']}" if c.get('alvo') else ''))      # (variedade)
         for k, txt in (('preso', 'preso pelo feitiço'), ('cego', 'cego'), ('guardado', 'com o escudo'), ('no', 'com a Mana atada'), ('untado', 'coberto de breu'), ('lento', 'quase sem andar'), ('mudo', 'sem voz'), ('acesa', 'com a arma acesa'), ('casca', 'com a pele de casca')):
             if s.get(k): L_.append(_gen(f, txt) + (f" ({s[k]} turno{_s(s[k])})" if s[k] < TM.PRAZO_SEM_FIM else ''))
         if s.get('guarda'): L_.append(f"{_gen(f, 'guardado')} como por amuleto {T.CATS[s['guarda'][0]]} ({s['guarda'][1]} turno{_s(s['guarda'][1])})")

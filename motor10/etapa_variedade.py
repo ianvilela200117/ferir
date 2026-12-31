@@ -10,7 +10,7 @@ import sys, os, json, importlib, importlib.util
 
 MARCO = 'entrada/variedade'
 FRENTES = ()          # os módulos já fechados, na ordem em que entram. Uma área só entra aqui com a nota dela.
-FALTAM = ('magia', 'habilidades ativas', 'habilidades passivas', 'classes', 'luta')   # as áreas sem a nota dos dois juízes. A entrada de verdade só abre com isto vazio
+FALTAM = ('habilidades ativas', 'habilidades passivas', 'classes', 'luta')   # as áreas sem a nota dos dois juízes. A entrada de verdade só abre com isto vazio
 
 
 def pronta(frentes=None, faltam=None):

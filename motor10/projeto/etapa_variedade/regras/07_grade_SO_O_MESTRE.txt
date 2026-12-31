@@ -1,0 +1,583 @@
+SÓ O MESTRE. A grade inteira da força dos feitiços novos (escrita por `provas_elementos_var.py fundo`). Só as linhas que chegaram a 400 lutas; no fim, o resumo de tudo.
+
+AS CENAS DELES
+ok    contra-palavra      robo       +7.2 (erro 2.7, 400 lutas, sai em 83%)  contra-palavra
+ok    contra-palavra      escrita    +7.4 (erro 2.7, 400 lutas, sai em 83%)  contra-palavra
+ok    contra-palavra      oferta    +14.2 (erro 3.4, 400 lutas, sai em 99%)  contra-palavra
+ok    hora-emprestada     oferta    +15.5 (erro 3.1, 400 lutas, sai em 87%)  hora-emprestada
+ok    trovoada            escrita   +13.2 (erro 3.2, 400 lutas, sai em 100%)  trovoada
+ok    dobra               robo       +4.2 (erro 3.0, 400 lutas, sai em 83%)  dobra
+ok    trovoada            robo      +13.2 (erro 3.2, 400 lutas, sai em 100%)  trovoada
+ok    trovoada            oferta    +10.2 (erro 3.4, 400 lutas, sai em 100%)  trovoada
+ok    risco-de-sal        robo      +10.8 (erro 2.0, 400 lutas, sai em 89%)  risco-de-sal
+ok    risco-de-sal        escrita   +10.4 (erro 1.9, 400 lutas, sai em 89%)  risco-de-sal
+ok    enquanto-eu-rezar   oferta    +11.8 (erro 2.9, 400 lutas, sai em 97%)  enquanto-eu-rezar
+ok    enquanto-eu-rezar   robo      +11.5 (erro 2.9, 400 lutas, sai em 93%)  enquanto-eu-rezar
+ok    parede-de-terra     robo      +11.0 (erro 3.3, 400 lutas, sai em 98%)  parede-de-terra
+ok    parede-de-terra     escrita   +13.0 (erro 3.3, 400 lutas, sai em 98%)  parede-de-terra
+ok    sopro-do-cogumelo   escrita   +13.0 (erro 2.7, 400 lutas, sai em 78%)  sopro-do-cogumelo
+ok    sopro-do-cogumelo   oferta    +12.6 (erro 2.6, 400 lutas, sai em 78%)  sopro-do-cogumelo
+ok    sopro-do-cogumelo   robo      +12.1 (erro 2.6, 400 lutas, sai em 74%)  sopro-do-cogumelo
+ok    ferida-trocada      robo       +2.0 (erro 2.8, 400 lutas, sai em 97%)  ferida-trocada
+ok    sombra-a-sombra     robo       +8.8 (erro 3.1, 400 lutas, sai em 86%)  sombra-a-sombra
+ok    sombra-a-sombra     escrita    +1.5 (erro 3.3, 400 lutas, sai em 98%)  sombra-a-sombra
+ok    sombra-a-sombra     oferta    +10.6 (erro 3.4, 400 lutas, sai em 98%)  sombra-a-sombra
+ok    ferida-trocada      escrita    +2.0 (erro 2.8, 400 lutas, sai em 97%)  ferida-trocada
+ok    sombra-a-sombra     robo      +22.0 (erro 3.2, 400 lutas, sai em 97%)  sombra-a-sombra/começa perto
+ok    sombra-a-sombra     robo      +24.2 (erro 3.5, 400 lutas, sai em 100%)  sombra-a-sombra/dois saem da sombra
+ok    sombra-a-sombra     escrita   +23.8 (erro 3.3, 400 lutas, sai em 97%)  sombra-a-sombra/começa perto
+ok    sombra-a-sombra     oferta    +17.2 (erro 3.6, 400 lutas, sai em 100%)  sombra-a-sombra/dois saem da sombra
+ok    hora-surda          robo      +19.2 (erro 2.9, 400 lutas, sai em 78%)  hora-surda/três magos de fogo
+ok    hora-surda          escrita   +16.9 (erro 2.9, 400 lutas, sai em 77%)  hora-surda/três magos de fogo
+ok    hora-surda          oferta    +18.4 (erro 2.9, 400 lutas, sai em 91%)  hora-surda/três magos de fogo
+ok    ferrugem            robo      +15.0 (erro 2.8, 400 lutas, sai em 78%)  ferrugem/dois de machado e couro
+ok    ferrugem            escrita   +15.0 (erro 2.8, 400 lutas, sai em 78%)  ferrugem/dois de machado e couro
+
+A GRADE
+ok    enquanto-eu-rezar   oferta     +1.6 (erro 3.2, 400 lutas, sai em 67%)  nível 20, 2x2, magia, perto, com machados
+ok    enquanto-eu-rezar   robo       +9.6 (erro 2.9, 400 lutas, sai em 70%)  nível 20, 3x3, couro, perto
+ok    enquanto-eu-rezar   escrita    +5.0 (erro 2.8, 400 lutas, sai em 70%)  nível 20, 3x3, couro, perto
+ok    enquanto-eu-rezar   oferta    +10.9 (erro 3.1, 400 lutas, sai em 83%)  nível 20, 3x3, couro, perto
+ok    sino-de-guerra      oferta    +12.0 (erro 2.4, 400 lutas, sai em 91%)  nível 20, 3x3, placa, longe, com machados
+ok    enquanto-eu-rezar   oferta     -0.6 (erro 3.2, 400 lutas, sai em 82%)  nível 20, 3x3, arco e malha, perto, com machados
+ok    sino-de-guerra      oferta     +5.8 (erro 2.5, 400 lutas, sai em 82%)  nível 50, 2x2, placa, longe
+ok    enquanto-eu-rezar   oferta    +10.5 (erro 3.0, 400 lutas, sai em 74%)  nível 50, 2x2, magia, longe, com arcos
+ok    enquanto-eu-rezar   robo      +10.2 (erro 2.5, 400 lutas, sai em 64%)  nível 50, 3x3, couro, perto (espelho)
+ok    enquanto-eu-rezar   robo       +9.1 (erro 2.9, 400 lutas, sai em 80%)  nível 50, 3x3, magia, perto
+ok    enquanto-eu-rezar   escrita    +3.1 (erro 2.9, 400 lutas, sai em 80%)  nível 50, 3x3, magia, perto
+ok    enquanto-eu-rezar   oferta     +9.2 (erro 3.0, 400 lutas, sai em 94%)  nível 50, 3x3, magia, perto
+ok    enquanto-eu-rezar   robo       -4.6 (erro 2.6, 400 lutas, sai em 63%)  nível 50, 3x3, magia, longe
+ok    voz-de-dentro       robo       +9.5 (erro 3.4, 400 lutas, sai em 74%)  nível 20, 2x2, couro, perto (espelho)
+ok    voz-de-dentro       escrita    +5.0 (erro 3.1, 400 lutas, sai em 79%)  nível 20, 2x2, couro, perto, com machados
+ok    voz-de-dentro       oferta     +5.0 (erro 3.2, 400 lutas, sai em 82%)  nível 20, 2x2, couro, perto, com machados
+ok    voz-de-dentro       robo      +11.0 (erro 3.6, 400 lutas, sai em 64%)  nível 20, 2x2, couro, longe
+ok    voz-de-dentro       escrita    +5.2 (erro 3.6, 400 lutas, sai em 66%)  nível 20, 2x2, couro, longe
+ok    voz-de-dentro       oferta     +6.5 (erro 3.6, 400 lutas, sai em 73%)  nível 20, 2x2, couro, longe
+ok    voz-de-dentro       robo      +14.5 (erro 3.2, 400 lutas, sai em 63%)  nível 20, 2x2, couro, longe, com arcos
+ok    voz-de-dentro       robo      +12.6 (erro 3.5, 400 lutas, sai em 61%)  nível 20, 2x2, couro, longe, com arcos (espelho)
+ok    voz-de-dentro       robo      +10.0 (erro 3.4, 400 lutas, sai em 63%)  nível 20, 2x2, couro, longe, com machados (espelho)
+ok    voz-de-dentro       robo      +11.8 (erro 3.3, 400 lutas, sai em 55%)  nível 20, 2x2, malha, longe, com arcos (espelho)
+ok    voz-de-dentro       robo       +6.8 (erro 2.9, 400 lutas, sai em 60%)  nível 20, 2x2, malha, longe, com machados (espelho)
+ok    voz-de-dentro       robo       +3.8 (erro 3.5, 400 lutas, sai em 88%)  nível 20, 2x2, placa, perto, com machados (espelho)
+ok    voz-de-dentro       robo       +9.8 (erro 2.7, 400 lutas, sai em 62%)  nível 20, 2x2, misturados, perto (espelho)
+ok    voz-de-dentro       robo       +4.5 (erro 2.4, 400 lutas, sai em 48%)  nível 20, 2x2, misturados, longe
+ok    voz-de-dentro       robo       +8.0 (erro 2.1, 400 lutas, sai em 43%)  nível 20, 2x2, misturados, longe, com arcos
+ok    voz-de-dentro       oferta     +3.8 (erro 2.1, 400 lutas, sai em 60%)  nível 20, 2x2, misturados, longe, com machados
+ok    voz-de-dentro       robo      +15.0 (erro 3.0, 400 lutas, sai em 71%)  nível 20, 2x2, magia, perto, com arcos (espelho)
+ok    voz-de-dentro       robo      +14.0 (erro 3.5, 400 lutas, sai em 78%)  nível 20, 2x2, magia, perto, com machados
+ok    voz-de-dentro       robo       +4.2 (erro 3.5, 400 lutas, sai em 78%)  nível 20, 3x3, couro, perto
+ok    voz-de-dentro       robo       +8.4 (erro 3.5, 400 lutas, sai em 77%)  nível 20, 3x3, couro, perto (espelho)
+ok    voz-de-dentro       robo       +7.4 (erro 2.6, 400 lutas, sai em 49%)  nível 20, 3x3, couro, perto, com arcos (espelho)
+ok    voz-de-dentro       robo      +17.9 (erro 3.2, 400 lutas, sai em 61%)  nível 20, 3x3, couro, longe, com arcos
+ok    voz-de-dentro       robo      +13.1 (erro 3.2, 400 lutas, sai em 63%)  nível 20, 3x3, couro, longe, com arcos (espelho)
+ok    voz-de-dentro       robo       +6.2 (erro 3.2, 400 lutas, sai em 64%)  nível 20, 3x3, couro, longe, com machados (espelho)
+ok    voz-de-dentro       robo       +7.6 (erro 3.2, 400 lutas, sai em 55%)  nível 20, 3x3, malha, longe, com arcos
+ok    voz-de-dentro       robo       +8.0 (erro 3.0, 400 lutas, sai em 67%)  nível 20, 3x3, malha, longe, com machados (espelho)
+ok    voz-de-dentro       robo      +14.1 (erro 3.3, 400 lutas, sai em 60%)  nível 20, 3x3, placa, longe, com arcos
+ok    voz-de-dentro       escrita   +10.5 (erro 3.3, 400 lutas, sai em 60%)  nível 20, 3x3, placa, longe, com arcos
+ok    voz-de-dentro       oferta    +12.0 (erro 3.3, 400 lutas, sai em 64%)  nível 20, 3x3, placa, longe, com arcos
+ok    voz-de-dentro       robo      +10.8 (erro 3.3, 400 lutas, sai em 70%)  nível 20, 3x3, placa, longe, com machados
+ok    voz-de-dentro       robo      +14.2 (erro 3.2, 400 lutas, sai em 91%)  nível 20, 3x3, magia, perto
+ok    voz-de-dentro       escrita    +6.8 (erro 3.4, 400 lutas, sai em 92%)  nível 20, 3x3, magia, perto
+ok    voz-de-dentro       oferta     +6.8 (erro 3.5, 400 lutas, sai em 94%)  nível 20, 3x3, magia, perto
+ok    voz-de-dentro       escrita    +9.9 (erro 3.2, 400 lutas, sai em 77%)  nível 20, 3x3, magia, perto, com arcos
+ok    voz-de-dentro       oferta     +9.5 (erro 3.2, 400 lutas, sai em 83%)  nível 20, 3x3, magia, perto, com arcos
+ok    voz-de-dentro       robo      +18.5 (erro 3.6, 400 lutas, sai em 87%)  nível 20, 3x3, magia, perto, com machados
+ok    voz-de-dentro       escrita   +11.5 (erro 3.6, 400 lutas, sai em 90%)  nível 20, 3x3, magia, perto, com machados
+ok    voz-de-dentro       oferta    +11.5 (erro 3.6, 400 lutas, sai em 92%)  nível 20, 3x3, magia, perto, com machados
+ok    voz-de-dentro       robo      +13.2 (erro 3.6, 400 lutas, sai em 86%)  nível 20, 3x3, magia, perto, com machados (espelho)
+ok    voz-de-dentro       robo       +3.9 (erro 3.6, 400 lutas, sai em 69%)  nível 20, 3x3, magia, longe (espelho)
+ok    prato-alheio        oferta     +0.6 (erro 2.5, 400 lutas, sai em 98%)  nível 20, 3x3, arco e malha, longe, com arcos
+ok    voz-de-dentro       escrita    +2.8 (erro 2.9, 400 lutas, sai em 55%)  nível 50, 1x1, placa, longe
+ok    voz-de-dentro       oferta     +0.0 (erro 2.9, 400 lutas, sai em 81%)  nível 50, 1x1, placa, longe
+ok    voz-de-dentro       robo      +12.5 (erro 3.4, 400 lutas, sai em 75%)  nível 50, 2x2, couro, perto
+ok    voz-de-dentro       robo      +15.0 (erro 3.0, 400 lutas, sai em 69%)  nível 50, 2x2, couro, perto, com machados
+ok    voz-de-dentro       robo       +9.0 (erro 3.1, 400 lutas, sai em 74%)  nível 50, 2x2, couro, perto, com machados (espelho)
+ok    voz-de-dentro       robo      +15.2 (erro 3.3, 400 lutas, sai em 64%)  nível 50, 2x2, couro, longe
+ok    voz-de-dentro       robo      +10.8 (erro 3.5, 400 lutas, sai em 61%)  nível 50, 2x2, couro, longe (espelho)
+ok    voz-de-dentro       robo      +13.4 (erro 3.1, 400 lutas, sai em 59%)  nível 50, 2x2, couro, longe, com arcos
+ok    voz-de-dentro       robo      +17.4 (erro 3.3, 400 lutas, sai em 58%)  nível 50, 2x2, couro, longe, com arcos (espelho)
+ok    voz-de-dentro       robo       +9.0 (erro 2.4, 400 lutas, sai em 76%)  nível 50, 2x2, malha, perto, com machados
+ok    voz-de-dentro       robo       +5.8 (erro 2.4, 400 lutas, sai em 77%)  nível 50, 2x2, malha, perto, com machados (espelho)
+ok    voz-de-dentro       robo       +6.0 (erro 2.8, 400 lutas, sai em 58%)  nível 50, 2x2, malha, longe (espelho)
+ok    voz-de-dentro       robo      +11.8 (erro 3.4, 400 lutas, sai em 52%)  nível 50, 2x2, malha, longe, com arcos (espelho)
+ok    voz-de-dentro       robo       +3.2 (erro 3.3, 400 lutas, sai em 93%)  nível 50, 2x2, placa, perto
+ok    voz-de-dentro       robo       +5.2 (erro 3.2, 400 lutas, sai em 92%)  nível 50, 2x2, placa, perto (espelho)
+ok    voz-de-dentro       robo      +20.0 (erro 2.9, 400 lutas, sai em 54%)  nível 50, 2x2, placa, longe, com arcos
+ok    voz-de-dentro       escrita   +16.8 (erro 2.8, 400 lutas, sai em 54%)  nível 50, 2x2, placa, longe, com arcos
+ok    voz-de-dentro       oferta    +17.0 (erro 2.8, 400 lutas, sai em 59%)  nível 50, 2x2, placa, longe, com arcos
+ok    voz-de-dentro       robo      +13.8 (erro 2.8, 400 lutas, sai em 64%)  nível 50, 2x2, misturados, perto
+ok    voz-de-dentro       robo      +12.5 (erro 2.7, 400 lutas, sai em 64%)  nível 50, 2x2, misturados, perto (espelho)
+ok    voz-de-dentro       robo      +12.5 (erro 2.5, 400 lutas, sai em 61%)  nível 50, 2x2, misturados, perto, com machados
+ok    voz-de-dentro       robo       +9.8 (erro 2.5, 400 lutas, sai em 63%)  nível 50, 2x2, misturados, perto, com machados (espelho)
+ok    voz-de-dentro       robo      +12.5 (erro 2.5, 400 lutas, sai em 40%)  nível 50, 2x2, misturados, longe, com arcos
+ok    voz-de-dentro       robo      +12.5 (erro 2.2, 400 lutas, sai em 40%)  nível 50, 2x2, misturados, longe, com arcos (espelho)
+ok    voz-de-dentro       robo       +8.2 (erro 2.3, 400 lutas, sai em 44%)  nível 50, 2x2, misturados, longe, com machados
+ok    voz-de-dentro       escrita    +8.2 (erro 2.3, 400 lutas, sai em 47%)  nível 50, 2x2, misturados, longe, com machados
+ok    voz-de-dentro       oferta     +9.0 (erro 2.3, 400 lutas, sai em 56%)  nível 50, 2x2, misturados, longe, com machados
+ok    voz-de-dentro       robo       +7.2 (erro 2.6, 400 lutas, sai em 44%)  nível 50, 2x2, misturados, longe, com machados (espelho)
+ok    voz-de-dentro       robo      +15.2 (erro 3.2, 400 lutas, sai em 85%)  nível 50, 2x2, magia, perto
+ok    voz-de-dentro       escrita    +9.0 (erro 3.3, 400 lutas, sai em 82%)  nível 50, 2x2, magia, perto
+ok    voz-de-dentro       oferta     +9.0 (erro 3.3, 400 lutas, sai em 87%)  nível 50, 2x2, magia, perto
+ok    voz-de-dentro       robo      +10.8 (erro 3.3, 400 lutas, sai em 76%)  nível 50, 2x2, magia, perto, com arcos
+ok    voz-de-dentro       escrita    +2.0 (erro 3.3, 400 lutas, sai em 82%)  nível 50, 2x2, magia, perto, com arcos
+ok    voz-de-dentro       oferta     +2.0 (erro 3.4, 400 lutas, sai em 88%)  nível 50, 2x2, magia, perto, com arcos
+ok    voz-de-dentro       robo       -4.2 (erro 3.5, 400 lutas, sai em 67%)  nível 50, 2x2, magia, longe
+ok    voz-de-dentro       robo      +11.0 (erro 2.8, 400 lutas, sai em 37%)  nível 50, 2x2, arco, perto, com arcos
+ok    voz-de-dentro       robo       +4.2 (erro 2.9, 400 lutas, sai em 70%)  nível 50, 3x3, couro, perto, com machados
+ok    voz-de-dentro       robo       +5.5 (erro 3.0, 400 lutas, sai em 73%)  nível 50, 3x3, couro, perto, com machados (espelho)
+ok    voz-de-dentro       robo      +16.2 (erro 3.2, 400 lutas, sai em 58%)  nível 50, 3x3, couro, longe, com arcos
+ok    voz-de-dentro       robo       +4.6 (erro 3.5, 400 lutas, sai em 58%)  nível 50, 3x3, couro, longe, com arcos (espelho)
+ok    voz-de-dentro       robo      +14.0 (erro 3.0, 400 lutas, sai em 65%)  nível 50, 3x3, couro, longe, com machados
+ok    voz-de-dentro       oferta     +5.6 (erro 3.3, 400 lutas, sai em 60%)  nível 50, 3x3, malha, longe, com arcos
+ok    voz-de-dentro       robo      +15.1 (erro 3.4, 400 lutas, sai em 57%)  nível 50, 3x3, malha, longe, com arcos (espelho)
+ok    voz-de-dentro       robo      +13.2 (erro 3.2, 400 lutas, sai em 96%)  nível 50, 3x3, placa, perto (espelho)
+ok    voz-de-dentro       escrita    +4.8 (erro 1.6, 400 lutas, sai em 71%)  nível 50, 3x3, placa, perto, com arcos
+ok    voz-de-dentro       robo      +19.2 (erro 3.1, 400 lutas, sai em 59%)  nível 50, 3x3, placa, longe, com arcos (espelho)
+ok    voz-de-dentro       robo       +5.8 (erro 2.5, 400 lutas, sai em 72%)  nível 50, 3x3, misturados, perto
+ok    voz-de-dentro       escrita    +2.5 (erro 2.4, 400 lutas, sai em 75%)  nível 50, 3x3, misturados, perto
+ok    voz-de-dentro       oferta     +2.5 (erro 2.4, 400 lutas, sai em 76%)  nível 50, 3x3, misturados, perto
+ok    voz-de-dentro       robo       +6.5 (erro 2.5, 400 lutas, sai em 52%)  nível 50, 3x3, misturados, longe
+ok    voz-de-dentro       robo       +8.5 (erro 2.4, 400 lutas, sai em 49%)  nível 50, 3x3, misturados, longe (espelho)
+ok    voz-de-dentro       robo       +7.2 (erro 3.4, 400 lutas, sai em 72%)  nível 50, 3x3, magia, perto, com arcos
+ok    voz-de-dentro       escrita    +5.5 (erro 3.5, 400 lutas, sai em 74%)  nível 50, 3x3, magia, perto, com arcos
+ok    voz-de-dentro       oferta     +6.5 (erro 3.5, 400 lutas, sai em 80%)  nível 50, 3x3, magia, perto, com arcos
+ok    voz-de-dentro       robo      +17.5 (erro 3.2, 400 lutas, sai em 85%)  nível 50, 3x3, magia, perto, com machados
+ok    voz-de-dentro       robo       +7.8 (erro 3.5, 400 lutas, sai em 70%)  nível 50, 3x3, magia, longe
+ok    voz-de-dentro       escrita    +2.8 (erro 3.6, 400 lutas, sai em 72%)  nível 50, 3x3, magia, longe
+ok    voz-de-dentro       oferta     +3.0 (erro 3.6, 400 lutas, sai em 76%)  nível 50, 3x3, magia, longe
+ok    voz-de-dentro       robo       +6.0 (erro 3.2, 400 lutas, sai em 71%)  nível 50, 3x3, magia, longe, com machados
+ok    voz-de-dentro       escrita    +4.5 (erro 3.3, 400 lutas, sai em 71%)  nível 50, 3x3, magia, longe, com machados
+ok    voz-de-dentro       robo      +11.2 (erro 3.3, 400 lutas, sai em 67%)  nível 50, 3x3, magia, longe, com machados (espelho)
+ok    voz-de-dentro       robo       +6.2 (erro 3.3, 400 lutas, sai em 31%)  nível 50, 3x3, arco e malha, longe, com arcos
+ok    hora-emprestada     oferta     +3.9 (erro 3.2, 400 lutas, sai em 85%)  nível 20, 2x2, couro, perto, com machados
+ok    trovoada            oferta     +3.4 (erro 3.1, 400 lutas, sai em 100%)  nível 20, 2x2, couro, longe
+ok    trovoada            oferta     +3.5 (erro 3.4, 400 lutas, sai em 100%)  nível 20, 2x2, couro, longe, com machados
+ok    hora-emprestada     oferta     -2.8 (erro 2.8, 400 lutas, sai em 79%)  nível 20, 2x2, couro, longe, com machados
+ok    hora-emprestada     robo       +2.0 (erro 1.5, 400 lutas, sai em 25%)  nível 20, 2x2, couro, uma acima, longe
+ok    hora-emprestada     escrita    +2.2 (erro 1.4, 400 lutas, sai em 25%)  nível 20, 2x2, couro, uma acima, longe
+ok    hora-emprestada     oferta     +0.2 (erro 2.0, 400 lutas, sai em 76%)  nível 20, 2x2, couro, uma acima, longe
+ok    trovoada            robo       +5.4 (erro 3.1, 400 lutas, sai em 99%)  nível 20, 2x2, malha, longe, com arcos (espelho)
+ok    hora-emprestada     oferta     -3.2 (erro 2.6, 400 lutas, sai em 79%)  nível 20, 2x2, malha, longe, com machados
+ok    trovoada            robo       +8.8 (erro 3.1, 400 lutas, sai em 100%)  nível 20, 2x2, placa, uma acima, longe, com arcos (espelho)
+ok    hora-surda          oferta    +10.6 (erro 3.1, 400 lutas, sai em 96%)  nível 20, 2x2, magia, perto, com arcos
+ok    rédea-do-vento      oferta     -4.9 (erro 2.8, 400 lutas, sai em 96%)  nível 20, 2x2, magia, perto, com arcos
+ok    hora-emprestada     oferta     +8.1 (erro 3.0, 400 lutas, sai em 92%)  nível 20, 2x2, magia, perto, com arcos
+ok    mão-de-chumbo       oferta     -1.0 (erro 2.9, 400 lutas, sai em 88%)  nível 20, 2x2, arco, perto, com arcos
+ok    hora-emprestada     oferta     +6.5 (erro 2.1, 400 lutas, sai em 58%)  nível 20, 2x2, arco, perto, com arcos
+ok    rédea-do-vento      robo       -5.0 (erro 2.8, 400 lutas, sai em 87%)  nível 20, 2x2, arco, longe, com arcos
+ok    hora-emprestada     oferta     -1.2 (erro 2.5, 400 lutas, sai em 61%)  nível 20, 2x2, arco, longe, com arcos
+ok    hora-emprestada     oferta     +6.2 (erro 3.3, 400 lutas, sai em 96%)  nível 20, 3x3, couro, perto, com machados
+ok    trovoada            robo       +5.4 (erro 3.5, 400 lutas, sai em 100%)  nível 20, 3x3, couro, longe, com arcos
+ok    trovoada            escrita    +5.4 (erro 3.5, 400 lutas, sai em 100%)  nível 20, 3x3, couro, longe, com arcos
+ok    trovoada            oferta     +3.5 (erro 3.3, 400 lutas, sai em 100%)  nível 20, 3x3, couro, longe, com arcos
+ok    rédea-do-vento      oferta     -2.5 (erro 3.2, 400 lutas, sai em 100%)  nível 20, 3x3, couro, longe, com arcos
+ok    rédea-do-vento      oferta     +0.1 (erro 3.3, 400 lutas, sai em 99%)  nível 20, 3x3, malha, longe, com arcos
+ok    trovoada            oferta     +0.0 (erro 3.5, 400 lutas, sai em 100%)  nível 20, 3x3, malha, longe, com machados
+ok    mão-de-chumbo       escrita    +2.2 (erro 1.9, 400 lutas, sai em 51%)  nível 20, 3x3, malha, longe, com machados
+ok    hora-emprestada     oferta     -2.5 (erro 3.3, 400 lutas, sai em 98%)  nível 20, 3x3, placa, perto, com machados
+ok    rédea-do-vento      oferta     -2.5 (erro 2.1, 400 lutas, sai em 85%)  nível 20, 3x3, mortos, longe, com arcos
+ok    trovoada            robo       +7.2 (erro 3.1, 400 lutas, sai em 96%)  nível 20, 3x3, magia, longe, com arcos
+ok    trovoada            escrita    +7.2 (erro 3.1, 400 lutas, sai em 96%)  nível 20, 3x3, magia, longe, com arcos
+ok    hora-surda          oferta     +9.9 (erro 3.0, 400 lutas, sai em 98%)  nível 20, 3x3, magia, longe, com arcos
+ok    hora-surda          oferta     +0.8 (erro 3.3, 400 lutas, sai em 100%)  nível 20, 3x3, magia, longe, com machados
+ok    dobra               escrita    -0.2 (erro 3.0, 400 lutas, sai em 72%)  nível 20, 3x3, magia, longe, com machados
+ok    dobra               oferta     -9.1 (erro 3.4, 400 lutas, sai em 100%)  nível 20, 3x3, magia, longe, com machados
+ok    mão-de-chumbo       oferta     -1.2 (erro 2.9, 400 lutas, sai em 100%)  nível 50, 1x1, magia, longe
+ok    hora-emprestada     escrita    +5.5 (erro 1.9, 400 lutas, sai em 28%)  nível 50, 2x2, couro, perto, com machados
+ok    hora-emprestada     oferta    +13.5 (erro 3.2, 400 lutas, sai em 87%)  nível 50, 2x2, couro, perto, com machados
+ok    rédea-do-vento      oferta     -1.2 (erro 3.2, 400 lutas, sai em 100%)  nível 50, 2x2, couro, longe
+ok    hora-emprestada     escrita    +5.0 (erro 2.1, 400 lutas, sai em 44%)  nível 50, 2x2, couro, longe
+ok    hora-emprestada     oferta     +2.5 (erro 2.7, 400 lutas, sai em 79%)  nível 50, 2x2, couro, longe, com machados
+ok    hora-emprestada     escrita    +6.5 (erro 2.6, 400 lutas, sai em 54%)  nível 50, 2x2, malha, perto
+ok    hora-emprestada     oferta    +14.2 (erro 3.0, 400 lutas, sai em 89%)  nível 50, 2x2, malha, perto, com machados
+ok    trovoada            robo       +8.2 (erro 3.3, 400 lutas, sai em 99%)  nível 50, 2x2, malha, longe, com arcos (espelho)
+ok    trovoada            robo      +13.0 (erro 3.4, 400 lutas, sai em 100%)  nível 50, 2x2, placa, longe, com arcos (espelho)
+ok    trovoada            oferta     +1.2 (erro 2.7, 400 lutas, sai em 100%)  nível 50, 2x2, placa, uma acima, longe
+ok    hora-emprestada     oferta     +9.0 (erro 2.7, 400 lutas, sai em 67%)  nível 50, 2x2, mortos, perto, com machados
+ok    hora-surda          oferta    +16.1 (erro 3.0, 400 lutas, sai em 97%)  nível 50, 2x2, magia, perto, com arcos
+ok    hora-surda          oferta    +20.9 (erro 2.9, 400 lutas, sai em 96%)  nível 50, 2x2, magia, longe, com arcos
+ok    hora-emprestada     oferta    +11.0 (erro 2.4, 400 lutas, sai em 60%)  nível 50, 2x2, arco, perto, com arcos
+ok    dobra               escrita    +6.4 (erro 2.6, 400 lutas, sai em 91%)  nível 50, 2x2, arco, longe
+ok    hora-emprestada     oferta     +0.5 (erro 2.5, 400 lutas, sai em 62%)  nível 50, 2x2, arco, longe, com arcos
+ok    dobra               escrita    +8.8 (erro 2.7, 400 lutas, sai em 87%)  nível 50, 2x2, arco, longe, com machados
+ok    hora-emprestada     robo      +12.1 (erro 2.7, 400 lutas, sai em 76%)  nível 50, 3x3, couro, perto
+ok    hora-emprestada     escrita    +8.5 (erro 2.8, 400 lutas, sai em 80%)  nível 50, 3x3, couro, perto
+ok    hora-emprestada     oferta     +9.0 (erro 3.2, 400 lutas, sai em 98%)  nível 50, 3x3, couro, perto
+ok    mão-de-chumbo       robo      +10.0 (erro 2.0, 400 lutas, sai em 82%)  nível 50, 3x3, couro, perto, com machados (espelho)
+ok    hora-emprestada     oferta    +15.5 (erro 2.9, 400 lutas, sai em 97%)  nível 50, 3x3, couro, perto, com machados
+ok    mão-de-chumbo       robo       +5.8 (erro 2.3, 400 lutas, sai em 87%)  nível 50, 3x3, malha, perto
+ok    mão-de-chumbo       escrita    +6.2 (erro 3.0, 400 lutas, sai em 87%)  nível 50, 3x3, malha, perto
+ok    mão-de-chumbo       robo       +8.0 (erro 2.3, 400 lutas, sai em 90%)  nível 50, 3x3, malha, perto (espelho)
+ok    mão-de-chumbo       robo       +4.5 (erro 1.9, 400 lutas, sai em 76%)  nível 50, 3x3, malha, perto, com machados
+ok    hora-emprestada     escrita    +1.8 (erro 2.3, 400 lutas, sai em 57%)  nível 50, 3x3, malha, longe
+ok    hora-emprestada     oferta     -5.5 (erro 2.8, 400 lutas, sai em 84%)  nível 50, 3x3, malha, longe
+ok    hora-emprestada     escrita    +4.8 (erro 2.8, 400 lutas, sai em 62%)  nível 50, 3x3, placa, perto, com machados
+ok    hora-emprestada     oferta     +0.2 (erro 3.4, 400 lutas, sai em 99%)  nível 50, 3x3, placa, perto, com machados
+ok    mão-de-chumbo       escrita    +3.2 (erro 2.4, 400 lutas, sai em 72%)  nível 50, 3x3, mortos, perto
+ok    mão-de-chumbo       escrita    +3.2 (erro 1.6, 400 lutas, sai em 44%)  nível 50, 3x3, mortos, perto, com arcos
+ok    hora-emprestada     escrita    +1.8 (erro 1.9, 400 lutas, sai em 40%)  nível 50, 3x3, misturados, perto, com machados
+ok    trovoada            oferta     +4.0 (erro 2.7, 400 lutas, sai em 85%)  nível 50, 3x3, misturados, longe, com arcos
+ok    trovoada            robo       +7.6 (erro 2.9, 400 lutas, sai em 96%)  nível 50, 3x3, magia, longe, com arcos (espelho)
+ok    rédea-do-vento      escrita    +4.0 (erro 2.7, 400 lutas, sai em 99%)  nível 50, 3x3, arco, longe
+ok    rédea-do-vento      oferta     +4.0 (erro 2.7, 400 lutas, sai em 99%)  nível 50, 3x3, arco, longe
+ok    rédea-do-vento      robo       +1.8 (erro 2.7, 400 lutas, sai em 99%)  nível 50, 3x3, arco, longe (espelho)
+ok    dobra               escrita    +7.8 (erro 2.6, 400 lutas, sai em 98%)  nível 50, 3x3, arco, longe
+ok    dobra               oferta     +3.2 (erro 2.7, 400 lutas, sai em 99%)  nível 50, 3x3, arco, longe
+ok    dobra               robo       +9.5 (erro 3.0, 400 lutas, sai em 96%)  nível 50, 3x3, arco, longe, com machados
+ok    dobra               escrita   +13.8 (erro 3.1, 400 lutas, sai em 96%)  nível 50, 3x3, arco, longe, com machados
+ok    dobra               robo       +9.0 (erro 3.1, 400 lutas, sai em 98%)  nível 50, 3x3, arco, longe, com machados (espelho)
+ok    mão-de-chumbo       escrita    +8.8 (erro 2.3, 400 lutas, sai em 90%)  nível 50, 3x3, arco e malha, perto
+ok    hora-emprestada     oferta    +11.5 (erro 2.6, 400 lutas, sai em 98%)  nível 50, 3x3, arco e malha, perto
+ok    hora-emprestada     oferta     +9.2 (erro 2.9, 400 lutas, sai em 97%)  nível 50, 3x3, arco e malha, perto, com machados
+ok    dobra               escrita    +4.0 (erro 3.0, 400 lutas, sai em 83%)  nível 50, 3x3, arco e malha, longe, com machados
+ok    trovoada            robo      +13.1 (erro 3.4, 400 lutas, sai em 99%)  nível 20, 2x2, malha, longe, com arcos, chuva (espelho)
+ok    trovoada            robo       +9.2 (erro 3.1, 400 lutas, sai em 100%)  nível 20, 2x2, placa, longe, com arcos, chuva (espelho)
+ok    trovoada            oferta     -0.8 (erro 2.2, 400 lutas, sai em 98%)  nível 20, 3x3, couro, perto, com arcos, chuva
+ok    trovoada            oferta     +3.2 (erro 3.4, 400 lutas, sai em 100%)  nível 20, 3x3, couro, longe, chuva
+ok    trovoada            oferta     +4.8 (erro 3.2, 400 lutas, sai em 100%)  nível 20, 3x3, couro, longe, com arcos, chuva
+ok    trovoada            oferta     -7.5 (erro 3.2, 400 lutas, sai em 99%)  nível 20, 3x3, malha, perto, chuva
+ok    trovoada            oferta     +6.1 (erro 3.5, 400 lutas, sai em 100%)  nível 20, 3x3, placa, longe, com arcos, chuva
+ok    trovoada            oferta     +5.4 (erro 2.8, 400 lutas, sai em 98%)  nível 20, 3x3, magia, perto, com arcos, chuva
+ok    trovoada            robo      +16.2 (erro 3.0, 400 lutas, sai em 98%)  nível 20, 3x3, magia, longe, com arcos, chuva
+ok    trovoada            escrita   +16.2 (erro 3.0, 400 lutas, sai em 98%)  nível 20, 3x3, magia, longe, com arcos, chuva
+ok    trovoada            oferta    +17.2 (erro 3.1, 400 lutas, sai em 98%)  nível 20, 3x3, magia, longe, com arcos, chuva
+ok    trovoada            robo      +13.6 (erro 3.2, 400 lutas, sai em 97%)  nível 20, 3x3, magia, longe, com arcos, chuva (espelho)
+ok    trovoada            oferta    +10.8 (erro 3.4, 400 lutas, sai em 100%)  nível 50, 2x2, couro, longe, chuva
+ok    trovoada            robo       +7.9 (erro 3.0, 400 lutas, sai em 99%)  nível 50, 2x2, couro, longe, com arcos, chuva
+ok    trovoada            escrita    +7.9 (erro 3.0, 400 lutas, sai em 99%)  nível 50, 2x2, couro, longe, com arcos, chuva
+ok    trovoada            oferta    +12.6 (erro 3.1, 400 lutas, sai em 99%)  nível 50, 2x2, couro, longe, com arcos, chuva
+ok    trovoada            robo       +9.0 (erro 3.1, 400 lutas, sai em 100%)  nível 50, 2x2, malha, longe, com arcos, chuva (espelho)
+ok    trovoada            oferta    +21.0 (erro 3.4, 400 lutas, sai em 100%)  nível 50, 2x2, placa, longe, com arcos, chuva
+ok    trovoada            robo       +8.2 (erro 2.8, 400 lutas, sai em 84%)  nível 50, 2x2, misturados, longe, com arcos, chuva
+ok    trovoada            escrita    +8.2 (erro 2.8, 400 lutas, sai em 84%)  nível 50, 2x2, misturados, longe, com arcos, chuva
+ok    trovoada            robo       +9.2 (erro 2.9, 400 lutas, sai em 84%)  nível 50, 2x2, misturados, longe, com arcos, chuva (espelho)
+ok    trovoada            robo      +14.1 (erro 3.1, 400 lutas, sai em 98%)  nível 50, 3x3, magia, longe, com arcos, chuva
+ok    trovoada            escrita   +14.1 (erro 3.1, 400 lutas, sai em 98%)  nível 50, 3x3, magia, longe, com arcos, chuva
+ok    trovoada            oferta    +14.4 (erro 3.0, 400 lutas, sai em 98%)  nível 50, 3x3, magia, longe, com arcos, chuva
+ok    trovoada            robo      +23.5 (erro 3.0, 400 lutas, sai em 98%)  nível 50, 3x3, magia, longe, com arcos, chuva (espelho)
+ok    ferrugem            robo       +3.0 (erro 2.1, 400 lutas, sai em 29%)  nível 20, 2x2, malha, perto, com machados (espelho)
+ok    raiz-mestra         oferta     +2.8 (erro 2.7, 400 lutas, sai em 97%)  nível 20, 2x2, malha, perto, com machados
+ok    ferrugem            robo       +0.2 (erro 1.2, 400 lutas, sai em 17%)  nível 20, 2x2, malha, longe, com machados
+ok    ferrugem            escrita    +0.2 (erro 1.2, 400 lutas, sai em 17%)  nível 20, 2x2, malha, longe, com machados
+ok    raiz-mestra         oferta     +3.8 (erro 2.2, 400 lutas, sai em 62%)  nível 20, 2x2, malha, uma acima, longe, com arcos
+ok    enxurrada           oferta     -2.8 (erro 3.1, 400 lutas, sai em 97%)  nível 20, 2x2, magia, perto
+ok    raiz-mestra         oferta     +0.0 (erro 2.3, 400 lutas, sai em 97%)  nível 20, 2x2, magia, perto
+ok    parede-de-terra     robo       +2.6 (erro 2.7, 400 lutas, sai em 90%)  nível 20, 2x2, arco, longe (espelho)
+ok    ferrugem            robo      +10.8 (erro 2.5, 400 lutas, sai em 73%)  nível 20, 3x3, couro, perto, com arcos
+ok    ferrugem            escrita   +10.8 (erro 2.5, 400 lutas, sai em 73%)  nível 20, 3x3, couro, perto, com arcos
+ok    ferrugem            robo       +9.0 (erro 2.6, 400 lutas, sai em 65%)  nível 20, 3x3, couro, longe, com arcos (espelho)
+ok    ferrugem            robo       +6.0 (erro 2.5, 400 lutas, sai em 74%)  nível 20, 3x3, malha, perto, com arcos
+ok    ferrugem            escrita    +6.0 (erro 2.5, 400 lutas, sai em 74%)  nível 20, 3x3, malha, perto, com arcos
+ok    ferrugem            robo       +1.5 (erro 2.7, 400 lutas, sai em 71%)  nível 20, 3x3, malha, perto, com machados
+ok    ferrugem            escrita    +1.5 (erro 2.7, 400 lutas, sai em 71%)  nível 20, 3x3, malha, perto, com machados
+ok    ferrugem            robo      +11.0 (erro 2.9, 400 lutas, sai em 82%)  nível 20, 3x3, placa, perto, com arcos
+ok    ferrugem            escrita   +11.0 (erro 2.9, 400 lutas, sai em 82%)  nível 20, 3x3, placa, perto, com arcos
+ok    ferrugem            robo       +9.0 (erro 2.8, 400 lutas, sai em 79%)  nível 20, 3x3, placa, perto, com arcos (espelho)
+ok    enxurrada           oferta    +21.5 (erro 3.2, 400 lutas, sai em 99%)  nível 20, 3x3, placa, perto, com arcos
+ok    parede-de-terra     oferta     -4.5 (erro 2.3, 400 lutas, sai em 84%)  nível 20, 3x3, arco, uma acima, perto
+ok    parede-de-terra     oferta    +10.8 (erro 1.3, 400 lutas, sai em 49%)  nível 20, 3x3, arco, uma acima, perto, com arcos
+ok    parede-de-terra     robo       -0.8 (erro 2.6, 400 lutas, sai em 78%)  nível 20, 3x3, arco e malha, longe (espelho)
+ok    raiz-mestra         oferta     +0.0 (erro 2.0, 400 lutas, sai em 69%)  nível 50, 1x1, malha, uma acima, perto
+ok    enxurrada           oferta     -1.2 (erro 2.9, 400 lutas, sai em 83%)  nível 50, 1x1, mortos, perto
+ok    raiz-mestra         oferta     -1.5 (erro 2.8, 400 lutas, sai em 86%)  nível 50, 1x1, mortos, perto
+ok    ferrugem            robo       +6.0 (erro 2.3, 400 lutas, sai em 51%)  nível 50, 2x2, couro, longe, com arcos (espelho)
+ok    raiz-mestra         oferta     +2.2 (erro 2.4, 400 lutas, sai em 76%)  nível 50, 2x2, couro, longe, com arcos
+ok    raiz-mestra         oferta     -1.2 (erro 2.3, 400 lutas, sai em 97%)  nível 50, 2x2, malha, perto, com machados
+ok    carrapicho          robo       +0.8 (erro 1.7, 400 lutas, sai em 46%)  nível 50, 2x2, malha, perto, com machados
+ok    carrapicho          robo       -1.8 (erro 2.0, 400 lutas, sai em 60%)  nível 50, 2x2, placa, longe, com machados
+ok    enxurrada           oferta     -4.8 (erro 2.9, 400 lutas, sai em 97%)  nível 50, 2x2, magia, perto
+ok    parede-de-terra     oferta     -6.2 (erro 3.3, 400 lutas, sai em 97%)  nível 50, 2x2, magia, perto, com arcos
+ok    raiz-mestra         oferta     +7.9 (erro 2.9, 400 lutas, sai em 97%)  nível 50, 2x2, magia, perto, com arcos
+ok    enxurrada           oferta     +2.8 (erro 2.7, 400 lutas, sai em 89%)  nível 50, 2x2, arco, perto, com arcos
+ok    parede-de-terra     escrita    +8.2 (erro 3.0, 400 lutas, sai em 87%)  nível 50, 2x2, arco, longe, com machados
+ok    ferrugem            robo       +7.8 (erro 2.6, 400 lutas, sai em 65%)  nível 50, 3x3, couro, longe, com arcos
+ok    ferrugem            escrita    +7.0 (erro 2.9, 400 lutas, sai em 70%)  nível 50, 3x3, couro, longe, com arcos
+ok    enxurrada           escrita    +6.5 (erro 1.9, 400 lutas, sai em 45%)  nível 50, 3x3, malha, perto, com arcos
+ok    ferrugem            escrita    +3.2 (erro 2.0, 400 lutas, sai em 66%)  nível 50, 3x3, malha, uma acima, longe, com arcos
+ok    ferrugem            robo      +15.9 (erro 2.5, 400 lutas, sai em 84%)  nível 50, 3x3, placa, perto, com arcos
+ok    ferrugem            escrita   +15.9 (erro 2.5, 400 lutas, sai em 84%)  nível 50, 3x3, placa, perto, com arcos
+ok    ferrugem            robo      +11.8 (erro 2.7, 400 lutas, sai em 79%)  nível 50, 3x3, placa, perto, com arcos (espelho)
+ok    enxurrada           escrita    +9.9 (erro 1.9, 400 lutas, sai em 46%)  nível 50, 3x3, placa, perto, com arcos
+ok    raiz-mestra         oferta     +8.9 (erro 2.4, 400 lutas, sai em 100%)  nível 50, 3x3, placa, perto, com arcos
+ok    enxurrada           oferta     +0.8 (erro 2.4, 400 lutas, sai em 84%)  nível 50, 3x3, mortos, perto, com arcos
+ok    raiz-mestra         oferta     +1.5 (erro 2.1, 400 lutas, sai em 84%)  nível 50, 3x3, mortos, perto, com arcos
+ok    enxurrada           oferta     +4.5 (erro 2.5, 400 lutas, sai em 84%)  nível 50, 3x3, mortos, perto, com machados
+ok    enxurrada           oferta     +3.5 (erro 2.5, 400 lutas, sai em 73%)  nível 50, 3x3, mortos, longe
+ok    raiz-mestra         oferta     +1.5 (erro 1.8, 400 lutas, sai em 82%)  nível 50, 3x3, misturados, longe, com machados
+ok    ferrugem            oferta     +1.0 (erro 2.6, 400 lutas, sai em 79%)  nível 50, 3x3, magia, longe, com arcos
+ok    enxurrada           oferta     -8.8 (erro 2.8, 400 lutas, sai em 78%)  nível 50, 3x3, magia, longe, com arcos
+ok    carrapicho          oferta     -2.2 (erro 2.8, 400 lutas, sai em 84%)  nível 50, 3x3, magia, longe, com arcos
+ok    sopro-do-cogumelo   robo       +1.8 (erro 2.6, 400 lutas, sai em 94%)  nível 50, 3x3, arco, perto, com arcos (espelho)
+ok    parede-de-terra     robo      +16.8 (erro 3.2, 400 lutas, sai em 96%)  nível 50, 3x3, arco, longe, com machados
+ok    parede-de-terra     escrita   +18.8 (erro 3.1, 400 lutas, sai em 96%)  nível 50, 3x3, arco, longe, com machados
+ok    parede-de-terra     robo      +10.5 (erro 3.3, 400 lutas, sai em 98%)  nível 50, 3x3, arco, longe, com machados (espelho)
+ok    parede-de-terra     robo       +5.2 (erro 2.4, 400 lutas, sai em 74%)  nível 50, 3x3, arco e malha, longe, com machados
+ok    enxurrada           oferta     -4.8 (erro 3.4, 400 lutas, sai em 98%)  nível 20, 2x2, malha, perto, chuva
+ok    enxurrada           oferta     +5.2 (erro 2.9, 400 lutas, sai em 89%)  nível 20, 2x2, arco, perto, com arcos, chuva
+ok    enxurrada           escrita   +10.0 (erro 2.0, 400 lutas, sai em 49%)  nível 20, 3x3, placa, perto, com arcos, chuva
+ok    enxurrada           robo       +5.5 (erro 1.8, 400 lutas, sai em 40%)  nível 20, 3x3, placa, perto, com arcos, chuva (espelho)
+ok    enxurrada           oferta     +2.8 (erro 2.0, 400 lutas, sai em 77%)  nível 20, 3x3, mortos, longe, chuva
+ok    enxurrada           robo       +3.8 (erro 1.7, 400 lutas, sai em 32%)  nível 20, 3x3, arco e malha, perto, com arcos, chuva
+ok    enxurrada           robo       +4.0 (erro 1.7, 400 lutas, sai em 34%)  nível 20, 3x3, arco e malha, perto, com arcos, chuva (espelho)
+ok    enxurrada           oferta     +8.2 (erro 2.6, 400 lutas, sai em 72%)  nível 50, 2x2, misturados, longe, chuva
+ok    enxurrada           oferta     -0.2 (erro 2.2, 400 lutas, sai em 67%)  nível 50, 2x2, misturados, longe, com arcos, chuva
+ok    enxurrada           robo       +3.2 (erro 2.0, 400 lutas, sai em 44%)  nível 50, 2x2, magia, perto, com arcos, chuva
+ok    enxurrada           escrita    +3.2 (erro 2.0, 400 lutas, sai em 44%)  nível 50, 2x2, magia, perto, com arcos, chuva
+ok    enxurrada           oferta     +4.5 (erro 2.5, 400 lutas, sai em 73%)  nível 50, 3x3, mortos, longe, chuva
+ok    sombra-a-sombra     oferta     -0.5 (erro 2.5, 400 lutas, sai em 100%)  nível 20, 1x1, couro, perto
+ok    sombra-a-sombra     robo      +20.0 (erro 3.3, 400 lutas, sai em 97%)  nível 20, 1x1, magia, longe
+ok    sombra-a-sombra     escrita   +19.8 (erro 3.3, 400 lutas, sai em 97%)  nível 20, 1x1, magia, longe
+ok    sombra-a-sombra     oferta    +19.8 (erro 3.3, 400 lutas, sai em 97%)  nível 20, 1x1, magia, longe
+ok    sombra-a-sombra     robo       +5.2 (erro 2.1, 400 lutas, sai em 98%)  nível 20, 1x1, arco, perto (espelho)
+ok    sombra-a-sombra     robo      +18.5 (erro 2.3, 400 lutas, sai em 98%)  nível 20, 1x1, arco, longe
+ok    sombra-a-sombra     escrita   +18.5 (erro 2.3, 400 lutas, sai em 98%)  nível 20, 1x1, arco, longe
+ok    sombra-a-sombra     oferta    +18.5 (erro 2.3, 400 lutas, sai em 98%)  nível 20, 1x1, arco, longe
+ok    sombra-a-sombra     robo      +18.5 (erro 2.4, 400 lutas, sai em 97%)  nível 20, 1x1, arco, longe (espelho)
+ok    sombra-a-sombra     oferta     -2.2 (erro 2.8, 400 lutas, sai em 78%)  nível 20, 2x2, mortos, longe
+ok    sombra-a-sombra     robo       +8.1 (erro 3.1, 400 lutas, sai em 96%)  nível 20, 2x2, magia, perto, com machados (espelho)
+ok    sombra-a-sombra     oferta    +10.6 (erro 3.2, 400 lutas, sai em 98%)  nível 20, 2x2, magia, longe
+ok    sombra-a-sombra     robo       +5.0 (erro 2.7, 400 lutas, sai em 94%)  nível 20, 2x2, arco, perto, com arcos
+ok    sombra-a-sombra     escrita    +4.2 (erro 2.5, 400 lutas, sai em 94%)  nível 20, 2x2, arco, perto, com arcos
+ok    sombra-a-sombra     oferta     +7.0 (erro 2.5, 400 lutas, sai em 94%)  nível 20, 2x2, arco, perto, com arcos
+ok    sombra-a-sombra     robo       +6.2 (erro 2.4, 400 lutas, sai em 93%)  nível 20, 2x2, arco, perto, com arcos (espelho)
+ok    sombra-a-sombra     oferta     +9.2 (erro 2.6, 400 lutas, sai em 92%)  nível 20, 2x2, arco, longe, com arcos
+ok    sombra-a-sombra     robo      +11.1 (erro 2.7, 400 lutas, sai em 96%)  nível 20, 2x2, arco, longe, com machados
+ok    sombra-a-sombra     escrita   +11.6 (erro 2.7, 400 lutas, sai em 96%)  nível 20, 2x2, arco, longe, com machados
+ok    sombra-a-sombra     oferta    +12.8 (erro 2.8, 400 lutas, sai em 96%)  nível 20, 2x2, arco, longe, com machados
+ok    sombra-a-sombra     robo      +12.1 (erro 2.9, 400 lutas, sai em 98%)  nível 20, 3x3, magia, perto
+ok    sombra-a-sombra     escrita   +12.6 (erro 2.8, 400 lutas, sai em 98%)  nível 20, 3x3, magia, perto
+ok    sombra-a-sombra     oferta    +12.6 (erro 3.0, 400 lutas, sai em 99%)  nível 20, 3x3, magia, perto
+ok    sombra-a-sombra     robo       +7.8 (erro 3.2, 400 lutas, sai em 98%)  nível 20, 3x3, magia, perto, com machados
+ok    sombra-a-sombra     escrita    +7.5 (erro 3.2, 400 lutas, sai em 98%)  nível 20, 3x3, magia, perto, com machados
+ok    sombra-a-sombra     oferta     +4.2 (erro 3.2, 400 lutas, sai em 98%)  nível 20, 3x3, magia, perto, com machados
+ok    sombra-a-sombra     oferta     +4.0 (erro 3.4, 400 lutas, sai em 99%)  nível 20, 3x3, magia, longe
+ok    sombra-a-sombra     oferta     +7.9 (erro 3.4, 400 lutas, sai em 99%)  nível 20, 3x3, magia, longe, com machados
+ok    sombra-a-sombra     oferta    +10.8 (erro 2.4, 400 lutas, sai em 95%)  nível 20, 3x3, arco, longe, com machados
+ok    sombra-a-sombra     robo      +18.8 (erro 3.3, 400 lutas, sai em 98%)  nível 50, 1x1, magia, longe
+ok    sombra-a-sombra     escrita   +18.0 (erro 3.3, 400 lutas, sai em 98%)  nível 50, 1x1, magia, longe
+ok    sombra-a-sombra     oferta    +18.0 (erro 3.3, 400 lutas, sai em 98%)  nível 50, 1x1, magia, longe
+ok    sombra-a-sombra     robo      +15.5 (erro 3.3, 400 lutas, sai em 98%)  nível 50, 1x1, magia, longe (espelho)
+ok    sombra-a-sombra     robo       +6.5 (erro 2.3, 400 lutas, sai em 100%)  nível 50, 1x1, arco, perto
+ok    sombra-a-sombra     escrita    +4.2 (erro 2.4, 400 lutas, sai em 100%)  nível 50, 1x1, arco, perto
+ok    sombra-a-sombra     oferta     +4.5 (erro 2.4, 400 lutas, sai em 100%)  nível 50, 1x1, arco, perto
+ok    sombra-a-sombra     robo      +11.2 (erro 2.3, 400 lutas, sai em 98%)  nível 50, 1x1, arco, perto (espelho)
+ok    sombra-a-sombra     robo      +23.0 (erro 2.5, 400 lutas, sai em 98%)  nível 50, 1x1, arco, longe
+ok    sombra-a-sombra     escrita   +23.2 (erro 2.5, 400 lutas, sai em 98%)  nível 50, 1x1, arco, longe
+ok    sombra-a-sombra     oferta    +23.2 (erro 2.5, 400 lutas, sai em 98%)  nível 50, 1x1, arco, longe
+ok    sombra-a-sombra     robo      +17.5 (erro 2.7, 400 lutas, sai em 97%)  nível 50, 1x1, arco, longe (espelho)
+ok    sombra-a-sombra     oferta     -2.8 (erro 3.4, 400 lutas, sai em 98%)  nível 50, 2x2, couro, longe
+ok    sombra-a-sombra     oferta     +4.8 (erro 2.9, 400 lutas, sai em 78%)  nível 50, 2x2, mortos, longe, com machados
+ok    sombra-a-sombra     robo       +4.8 (erro 2.6, 400 lutas, sai em 98%)  nível 50, 2x2, magia, perto
+ok    sombra-a-sombra     escrita    +3.4 (erro 2.5, 400 lutas, sai em 98%)  nível 50, 2x2, magia, perto
+ok    sombra-a-sombra     oferta     +2.0 (erro 2.6, 400 lutas, sai em 98%)  nível 50, 2x2, magia, perto
+ok    sombra-a-sombra     oferta     +8.2 (erro 2.7, 400 lutas, sai em 98%)  nível 50, 2x2, magia, perto, com machados
+ok    sombra-a-sombra     robo       +4.8 (erro 2.6, 400 lutas, sai em 99%)  nível 50, 3x3, magia, perto
+ok    sombra-a-sombra     oferta     +6.8 (erro 2.7, 400 lutas, sai em 99%)  nível 50, 3x3, magia, perto
+ok    sombra-a-sombra     robo      +12.5 (erro 2.9, 400 lutas, sai em 98%)  nível 50, 3x3, magia, perto, com machados
+ok    sombra-a-sombra     oferta     +9.8 (erro 3.0, 400 lutas, sai em 99%)  nível 50, 3x3, magia, perto, com machados
+ok    sombra-a-sombra     oferta     +1.5 (erro 2.7, 400 lutas, sai em 90%)  nível 50, 3x3, arco, longe, com arcos
+ok    risco-de-sal        robo       +3.2 (erro 1.2, 400 lutas, sai em 50%)  nível 20, 3x3, mortos, perto, com machados (espelho)
+ok    risco-de-sal        robo       +5.8 (erro 1.5, 400 lutas, sai em 35%)  nível 50, 2x2, mortos, longe
+ok    risco-de-sal        oferta    +17.6 (erro 2.2, 400 lutas, sai em 84%)  nível 50, 2x2, mortos, longe, com arcos
+ok    risco-de-sal        robo       +8.0 (erro 2.0, 400 lutas, sai em 66%)  nível 50, 2x2, misturados, perto
+ok    risco-de-sal        robo       +9.2 (erro 2.1, 400 lutas, sai em 68%)  nível 50, 2x2, misturados, perto (espelho)
+ok    risco-de-sal        robo       +4.5 (erro 1.3, 400 lutas, sai em 60%)  nível 50, 2x2, misturados, perto, com arcos
+ok    risco-de-sal        escrita    +3.2 (erro 1.3, 400 lutas, sai em 60%)  nível 50, 2x2, misturados, perto, com arcos
+ok    risco-de-sal        oferta     +4.6 (erro 1.8, 400 lutas, sai em 83%)  nível 50, 2x2, misturados, longe, com arcos
+ok    risco-de-sal        robo       +6.8 (erro 1.7, 400 lutas, sai em 49%)  nível 50, 3x3, mortos, perto
+ok    risco-de-sal        escrita    +7.0 (erro 1.8, 400 lutas, sai em 49%)  nível 50, 3x3, mortos, perto
+ok    risco-de-sal        robo       +9.0 (erro 1.6, 400 lutas, sai em 68%)  nível 50, 3x3, mortos, perto, com arcos
+ok    risco-de-sal        robo       +9.8 (erro 1.9, 400 lutas, sai em 48%)  nível 50, 3x3, mortos, perto, com machados
+ok    risco-de-sal        robo       +8.2 (erro 1.8, 400 lutas, sai em 46%)  nível 50, 3x3, mortos, perto, com machados (espelho)
+ok    risco-de-sal        robo       +3.8 (erro 1.5, 400 lutas, sai em 37%)  nível 50, 3x3, mortos, longe
+ok    risco-de-sal        escrita    +4.8 (erro 1.7, 400 lutas, sai em 37%)  nível 50, 3x3, mortos, longe
+ok    risco-de-sal        robo       +5.0 (erro 1.7, 400 lutas, sai em 36%)  nível 50, 3x3, mortos, longe (espelho)
+ok    risco-de-sal        oferta    +16.8 (erro 2.4, 400 lutas, sai em 85%)  nível 50, 3x3, mortos, longe, com arcos
+
+O RESUMO DA GRADE
+enquanto-eu-rezar   robo     sai em 218 cenas, média  -2.2; a maior +10.2 (nível 50, 3x3, couro, perto (espelho)); a pior -31 com 16 lutas (nível 50, 3x3, arco e malha, perto, com arcos)
+enquanto-eu-rezar   escrita  sai em  44 cenas, média  +1.2; a maior +5.0 (nível 20, 3x3, couro, perto); a pior -12 com 60 lutas (nível 50, 3x3, magia, longe, com arcos)
+enquanto-eu-rezar   oferta   sai em 254 cenas, média  -4.8; a maior +10.9 (nível 20, 3x3, couro, perto); a pior -50 com 16 lutas (nível 20, 2x2, placa, longe)
+sino-de-guerra      robo     sai em  82 cenas, média  -0.0; nenhuma suspeita; a pior -7 com 60 lutas (nível 20, 2x2, placa, perto)
+sino-de-guerra      escrita  sai em   8 cenas, média  +0.0; nenhuma suspeita; a pior -2 com 60 lutas (nível 20, 3x3, couro, perto, com machados)
+sino-de-guerra      oferta   sai em 308 cenas, média  -1.5; a maior +12.0 (nível 20, 3x3, placa, longe, com machados); a pior -25 com 16 lutas (nível 50, 3x3, couro, longe)
+voz-de-dentro       robo     sai em 398 cenas, média  +2.4; a maior +20.0 (nível 50, 2x2, placa, longe, com arcos); a pior -50 com 16 lutas (nível 50, 3x3, arco e malha, perto, com machados)
+voz-de-dentro       escrita  sai em 138 cenas, média  +2.9; a maior +16.8 (nível 50, 2x2, placa, longe, com arcos); a pior -20 com 60 lutas (nível 20, 3x3, arco e malha, perto)
+voz-de-dentro       oferta   sai em 263 cenas, média  -0.7; a maior +17.0 (nível 50, 2x2, placa, longe, com arcos); a pior -56 com 16 lutas (nível 50, 3x3, arco e malha, perto, com machados)
+prato-alheio        robo     sai em  20 cenas, média  +0.0; nenhuma suspeita; a pior -5 com 60 lutas (nível 20, 3x3, magia, perto, com arcos (espelho))
+prato-alheio        escrita  sai em   5 cenas, média  -0.3; nenhuma suspeita; a pior -7 com 60 lutas (nível 50, 3x3, magia, perto)
+prato-alheio        oferta   sai em 338 cenas, média  -4.3; a maior +0.6 (nível 20, 3x3, arco e malha, longe, com arcos); a pior -62 com 16 lutas (nível 20, 1x1, placa, perto)
+ferida-trocada      robo     sai em  36 cenas, média  -0.3; nenhuma suspeita; a pior -6 com 16 lutas (nível 20, 3x3, arco e malha, longe, com arcos)
+ferida-trocada      escrita  sai em   7 cenas, média  +2.1; nenhuma suspeita; a pior -2 com 60 lutas (nível 20, 3x3, placa, perto, com machados)
+ferida-trocada      oferta   sai em  93 cenas, média  -1.8; nenhuma suspeita; a pior -19 com 16 lutas (nível 20, 2x2, couro, perto)
+aposta              robo     sai em  61 cenas, média  +0.7; nenhuma suspeita; a pior -19 com 16 lutas (nível 20, 3x3, arco, longe, com arcos)
+aposta              escrita  sai em  16 cenas, média  +1.6; nenhuma suspeita; a pior -10 com 60 lutas (nível 50, 3x3, mortos, longe)
+aposta              oferta   sai em 338 cenas, média  -6.8; nenhuma suspeita; a pior -50 com 16 lutas (nível 50, 3x3, arco e malha, perto, com machados)
+chama-mão           robo     sai em  17 cenas, média  +0.5; nenhuma suspeita; a pior +0 com 16 lutas (nível 20, 2x2, couro, uma acima, perto)
+chama-mão           escrita  sai em   3 cenas, média  +1.1; nenhuma suspeita; a pior +1 com 60 lutas (nível 20, 2x2, magia, longe)
+chama-mão           oferta   sai em  26 cenas, média  -0.4; nenhuma suspeita; a pior -6 com 16 lutas (nível 20, 2x2, arco, uma acima, longe)
+trovoada            robo     sai em 187 cenas, média  +0.5; a maior +23.5 (nível 50, 3x3, magia, longe, com arcos, chuva (espelho)); a pior -19 com 16 lutas (nível 20, 1x1, couro, longe)
+trovoada            escrita  sai em  59 cenas, média  +3.1; a maior +16.2 (nível 20, 3x3, magia, longe, com arcos, chuva); a pior -12 com 60 lutas (nível 50, 3x3, magia, perto, com arcos, chuva)
+trovoada            oferta   sai em 396 cenas, média  -8.4; a maior +21.0 (nível 50, 2x2, placa, longe, com arcos, chuva); a pior -62 com 16 lutas (nível 50, 2x2, magia, longe)
+hora-surda          oferta   sai em 321 cenas, média -11.1; a maior +20.9 (nível 50, 2x2, magia, longe, com arcos); a pior -44 com 16 lutas (nível 20, 1x1, couro, longe)
+rédea-do-vento      robo     sai em  91 cenas, média  -2.5; a maior +1.8 (nível 50, 3x3, arco, longe (espelho)); a pior -23 com 60 lutas (nível 50, 3x3, arco e malha, longe, com machados (espelho))
+rédea-do-vento      escrita  sai em  33 cenas, média  +2.4; a maior +4.0 (nível 50, 3x3, arco, longe); a pior -12 com 60 lutas (nível 20, 2x2, arco, longe)
+rédea-do-vento      oferta   sai em 338 cenas, média  -4.2; a maior +4.0 (nível 50, 3x3, arco, longe); a pior -44 com 16 lutas (nível 20, 3x3, misturados, perto)
+dobra               robo     sai em  45 cenas, média  -1.4; a maior +9.5 (nível 50, 3x3, arco, longe, com machados); a pior -31 com 16 lutas (nível 20, 3x3, arco e malha, longe, com machados)
+dobra               escrita  sai em  12 cenas, média  +3.2; a maior +13.8 (nível 50, 3x3, arco, longe, com machados); a pior -8 com 60 lutas (nível 20, 2x2, magia, longe, com machados)
+dobra               oferta   sai em 338 cenas, média -11.6; a maior +3.2 (nível 50, 3x3, arco, longe); a pior -62 com 16 lutas (nível 20, 3x3, placa, longe, com machados)
+contra-palavra      robo     sai em  54 cenas, média  -0.4; nenhuma suspeita; a pior -31 com 16 lutas (nível 50, 2x2, magia, longe)
+contra-palavra      escrita  sai em  17 cenas, média  +2.9; nenhuma suspeita; a pior -3 com 60 lutas (nível 20, 3x3, magia, longe, com machados)
+contra-palavra      oferta   sai em  48 cenas, média  -2.5; nenhuma suspeita; a pior -34 com 16 lutas (nível 50, 2x2, magia, longe)
+mão-de-chumbo       robo     sai em 331 cenas, média  +0.2; a maior +10.0 (nível 50, 3x3, couro, perto, com machados (espelho)); a pior -19 com 16 lutas (nível 50, 2x2, magia, perto)
+mão-de-chumbo       escrita  sai em  87 cenas, média  +1.1; a maior +8.8 (nível 50, 3x3, arco e malha, perto); a pior -10 com 60 lutas (nível 20, 3x3, mortos, perto)
+mão-de-chumbo       oferta   sai em 338 cenas, média  -5.4; a maior -1.0 (nível 20, 2x2, arco, perto, com arcos); a pior -44 com 16 lutas (nível 20, 2x2, mortos, longe)
+hora-emprestada     robo     sai em 294 cenas, média  +0.3; a maior +12.1 (nível 50, 3x3, couro, perto); a pior -25 com 16 lutas (nível 50, 3x3, misturados, longe)
+hora-emprestada     escrita  sai em 100 cenas, média  +2.5; a maior +8.5 (nível 50, 3x3, couro, perto); a pior -12 com 60 lutas (nível 50, 3x3, couro, longe, com arcos)
+hora-emprestada     oferta   sai em 292 cenas, média  -0.8; a maior +15.5 (nível 50, 3x3, couro, perto, com machados); a pior -38 com 16 lutas (nível 20, 3x3, placa, longe, com machados)
+ferrugem            robo     sai em 145 cenas, média  +0.7; a maior +15.9 (nível 50, 3x3, placa, perto, com arcos); a pior -12 com 16 lutas (nível 20, 2x2, placa, uma acima, longe, com arcos)
+ferrugem            escrita  sai em  43 cenas, média  +3.6; a maior +15.9 (nível 50, 3x3, placa, perto, com arcos); a pior -8 com 60 lutas (nível 20, 3x3, malha, longe)
+ferrugem            oferta   sai em 328 cenas, média -11.6; a maior +1.0 (nível 50, 3x3, magia, longe, com arcos); a pior -56 com 16 lutas (nível 20, 1x1, placa, uma acima, longe)
+sopro-do-cogumelo   robo     sai em 262 cenas, média  -2.2; a maior +1.8 (nível 50, 3x3, arco, perto, com arcos (espelho)); a pior -31 com 16 lutas (nível 50, 2x2, arco, perto, com arcos, chuva)
+sopro-do-cogumelo   escrita  sai em  54 cenas, média  -0.5; nenhuma suspeita; a pior -13 com 60 lutas (nível 50, 3x3, arco e malha, perto, com arcos)
+sopro-do-cogumelo   oferta   sai em 412 cenas, média -10.6; nenhuma suspeita; a pior -56 com 16 lutas (nível 20, 1x1, placa, perto, chuva)
+parede-de-terra     robo     sai em  49 cenas, média  -0.8; a maior +16.8 (nível 50, 3x3, arco, longe, com machados); a pior -19 com 16 lutas (nível 20, 2x2, arco, longe, com machados)
+parede-de-terra     escrita  sai em  13 cenas, média  +5.5; a maior +18.8 (nível 50, 3x3, arco, longe, com machados); a pior -10 com 60 lutas (nível 20, 2x2, arco, longe)
+parede-de-terra     oferta   sai em 338 cenas, média -15.7; a maior +10.8 (nível 20, 3x3, arco, uma acima, perto, com arcos); a pior -88 com 16 lutas (nível 20, 1x1, placa, uma acima, longe)
+enxurrada           robo     sai em 418 cenas, média  +0.6; a maior +5.5 (nível 20, 3x3, placa, perto, com arcos, chuva (espelho)); a pior -19 com 16 lutas (nível 50, 3x3, couro, perto, com arcos, chuva)
+enxurrada           escrita  sai em 141 cenas, média  +2.7; a maior +10.0 (nível 20, 3x3, placa, perto, com arcos, chuva); a pior -3 com 60 lutas (nível 20, 3x3, placa, longe, com arcos)
+enxurrada           oferta   sai em 470 cenas, média  -4.0; a maior +21.5 (nível 20, 3x3, placa, perto, com arcos); a pior -56 com 16 lutas (nível 50, 2x2, magia, longe, com arcos, chuva)
+raiz-mestra         oferta   sai em 335 cenas, média  -1.8; a maior +8.9 (nível 50, 3x3, placa, perto, com arcos); a pior -38 com 16 lutas (nível 20, 1x1, mortos, longe)
+carrapicho          robo     sai em 319 cenas, média  -2.3; a maior +0.8 (nível 50, 2x2, malha, perto, com machados); a pior -38 com 16 lutas (nível 20, 3x3, malha, perto)
+carrapicho          escrita  sai em  91 cenas, média  +0.1; nenhuma suspeita; a pior -13 com 60 lutas (nível 20, 3x3, malha, perto, com machados)
+carrapicho          oferta   sai em 335 cenas, média  -7.3; a maior -2.2 (nível 50, 3x3, magia, longe, com arcos); a pior -56 com 16 lutas (nível 20, 1x1, mortos, longe)
+sombra-a-sombra     robo     sai em 185 cenas, média  +0.8; a maior +23.0 (nível 50, 1x1, arco, longe); a pior -41 com 16 lutas (nível 20, 3x3, arco, uma acima, longe)
+sombra-a-sombra     escrita  sai em  71 cenas, média  +3.1; a maior +23.2 (nível 50, 1x1, arco, longe); a pior -18 com 60 lutas (nível 50, 2x2, arco, uma acima, perto)
+sombra-a-sombra     oferta   sai em 348 cenas, média  -4.3; a maior +23.2 (nível 50, 1x1, arco, longe); a pior -56 com 16 lutas (nível 50, 2x2, malha, perto)
+risco-de-sal        robo     sai em  89 cenas, média  +3.4; a maior +9.8 (nível 50, 3x3, mortos, perto, com machados); a pior -6 com 16 lutas (nível 50, 2x2, misturados, longe, com machados)
+risco-de-sal        escrita  sai em  27 cenas, média  +5.9; a maior +7.0 (nível 50, 3x3, mortos, perto); a pior +2 com 60 lutas (nível 20, 2x2, mortos, perto, com machados)
+risco-de-sal        oferta   sai em  88 cenas, média  -0.2; a maior +17.6 (nível 50, 2x2, mortos, longe, com arcos); a pior -19 com 16 lutas (nível 50, 2x2, mortos, perto, com machados)
+
+O CONSERTO 2: O RISCO-DE-SAL A 16% (as linhas dele, acima, são as novas) E A CENA DE QUATRO ARQUEIRAS (três de machado e couro contra elas; as quatro cenas, em todos). 0 acima do teto
+ok    parede-de-terra     robo      +11.2 (erro 2.1, 400 lutas, sai em 92%)  nível 50, 3x4, arco, longe, com machados (espelho)
+ok    dobra               robo       +3.2 (erro 2.8, 400 lutas, sai em 91%)  nível 20, 3x4, arco, longe, com machados
+ok    dobra               escrita    +7.0 (erro 2.9, 400 lutas, sai em 91%)  nível 20, 3x4, arco, longe, com machados
+ok    dobra               robo      +15.0 (erro 2.5, 400 lutas, sai em 92%)  nível 50, 3x4, arco, longe, com machados
+ok    dobra               escrita   +13.2 (erro 2.4, 400 lutas, sai em 92%)  nível 50, 3x4, arco, longe, com machados
+ok    dobra               oferta    +11.8 (erro 2.3, 400 lutas, sai em 97%)  nível 50, 3x4, arco, longe, com machados
+ok    sombra-a-sombra     oferta     +9.2 (erro 2.9, 400 lutas, sai em 91%)  nível 20, 3x4, arco, longe, com machados
+enquanto-eu-rezar   robo     sai em   5 cenas, média  -7.5; nenhuma suspeita; a pior -25 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+enquanto-eu-rezar   escrita  sai em   1 cenas, média  +1.7; nenhuma suspeita; a pior +2 com 60 lutas (nível 50, 3x4, arco, longe, com machados)
+enquanto-eu-rezar   oferta   sai em   4 cenas, média  -8.5; nenhuma suspeita; a pior -25 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+voz-de-dentro       robo     sai em   5 cenas, média  +2.0; nenhuma suspeita; a pior -2 com 60 lutas (nível 50, 3x4, arco, perto, com machados)
+voz-de-dentro       escrita  sai em   1 cenas, média  -1.7; nenhuma suspeita; a pior -2 com 60 lutas (nível 20, 3x4, arco, longe, com machados)
+voz-de-dentro       oferta   sai em   3 cenas, média  -8.3; nenhuma suspeita; a pior -17 com 60 lutas (nível 50, 3x4, arco, perto, com machados)
+trovoada            oferta   sai em   4 cenas, média -28.1; nenhuma suspeita; a pior -50 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+ferrugem            oferta   sai em   4 cenas, média  -2.0; nenhuma suspeita; a pior -6 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+hora-surda          oferta   sai em   4 cenas, média -12.9; nenhuma suspeita; a pior -25 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+sino-de-guerra      oferta   sai em   4 cenas, média  +0.0; nenhuma suspeita; a pior +0 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+prato-alheio        oferta   sai em   4 cenas, média  -4.7; nenhuma suspeita; a pior -19 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+ferida-trocada      oferta   sai em   1 cenas, média  -6.2; nenhuma suspeita; a pior -6 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+hora-emprestada     robo     sai em   3 cenas, média  +1.1; nenhuma suspeita; a pior -3 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+hora-emprestada     escrita  sai em   1 cenas, média  +1.7; nenhuma suspeita; a pior +2 com 60 lutas (nível 50, 3x4, arco, perto, com machados)
+hora-emprestada     oferta   sai em   4 cenas, média  +0.1; nenhuma suspeita; a pior -8 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+rédea-do-vento      robo     sai em   5 cenas, média -13.1; nenhuma suspeita; a pior -25 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+rédea-do-vento      escrita  sai em   1 cenas, média  -3.3; nenhuma suspeita; a pior -3 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+rédea-do-vento      oferta   sai em   4 cenas, média  -5.1; nenhuma suspeita; a pior -12 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+sopro-do-cogumelo   robo     sai em   5 cenas, média  -1.8; nenhuma suspeita; a pior -6 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+sopro-do-cogumelo   escrita  sai em   1 cenas, média  +1.7; nenhuma suspeita; a pior +2 com 60 lutas (nível 50, 3x4, arco, longe, com machados)
+sopro-do-cogumelo   oferta   sai em   4 cenas, média -10.9; nenhuma suspeita; a pior -25 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+parede-de-terra     robo     sai em   7 cenas, média  +4.1; a maior +11.2 (nível 50, 3x4, arco, longe, com machados (espelho)); a pior -12 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+parede-de-terra     escrita  sai em   3 cenas, média  +6.1; nenhuma suspeita; a pior +5 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+parede-de-terra     oferta   sai em   4 cenas, média  -7.7; nenhuma suspeita; a pior -28 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+enxurrada           robo     sai em   6 cenas, média  -1.0; nenhuma suspeita; a pior -6 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+enxurrada           escrita  sai em   2 cenas, média  +3.3; nenhuma suspeita; a pior +0 com 60 lutas (nível 50, 3x4, arco, longe, com machados)
+enxurrada           oferta   sai em   4 cenas, média  -5.4; nenhuma suspeita; a pior -19 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+dobra               robo     sai em   6 cenas, média  +5.3; a maior +15.0 (nível 50, 3x4, arco, longe, com machados); a pior +0 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+dobra               escrita  sai em   3 cenas, média  +5.1; a maior +13.2 (nível 50, 3x4, arco, longe, com machados); a pior -5 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+dobra               oferta   sai em   4 cenas, média  -7.4; a maior +11.8 (nível 50, 3x4, arco, longe, com machados); a pior -31 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+mão-de-chumbo       robo     sai em   7 cenas, média  -0.2; nenhuma suspeita; a pior -6 com 16 lutas (nível 20, 3x4, arco, longe, com machados)
+mão-de-chumbo       escrita  sai em   2 cenas, média  +5.8; nenhuma suspeita; a pior +0 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+mão-de-chumbo       oferta   sai em   4 cenas, média  +4.6; nenhuma suspeita; a pior -5 com 60 lutas (nível 20, 3x4, arco, perto, com machados)
+carrapicho          robo     sai em   7 cenas, média  +2.4; nenhuma suspeita; a pior -5 com 60 lutas (nível 20, 3x4, arco, perto, com machados (espelho))
+carrapicho          escrita  sai em   3 cenas, média  +2.2; nenhuma suspeita; a pior -3 com 60 lutas (nível 50, 3x4, arco, longe, com machados)
+carrapicho          oferta   sai em   4 cenas, média  -3.4; nenhuma suspeita; a pior -19 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+raiz-mestra         oferta   sai em   4 cenas, média  -7.0; nenhuma suspeita; a pior -19 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+aposta              oferta   sai em   4 cenas, média -11.5; nenhuma suspeita; a pior -25 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+sombra-a-sombra     robo     sai em   6 cenas, média  +2.0; nenhuma suspeita; a pior -6 com 16 lutas (nível 50, 3x4, arco, perto, com machados)
+sombra-a-sombra     escrita  sai em   2 cenas, média  +6.7; nenhuma suspeita; a pior +3 com 60 lutas (nível 50, 3x4, arco, longe, com machados)
+sombra-a-sombra     oferta   sai em   4 cenas, média  +2.4; a maior +9.2 (nível 20, 3x4, arco, longe, com machados); a pior -6 com 16 lutas (nível 20, 3x4, arco, perto, com machados)
+
+O RESUMO DAS CENAS DELES
+chama-mão           robo     sai em   1 cenas, média  +0.0; nenhuma suspeita; a pior +0 com 100 lutas (chama-mão)
+chama-mão           escrita  sai em   1 cenas, média  +2.0; nenhuma suspeita; a pior +2 com 100 lutas (chama-mão)
+chama-mão           oferta   sai em   1 cenas, média  +2.0; nenhuma suspeita; a pior +2 com 100 lutas (chama-mão)
+mão-de-chumbo       robo     sai em   1 cenas, média  -2.0; nenhuma suspeita; a pior -2 com 100 lutas (mão-de-chumbo)
+mão-de-chumbo       escrita  sai em   1 cenas, média  -2.0; nenhuma suspeita; a pior -2 com 100 lutas (mão-de-chumbo)
+mão-de-chumbo       oferta   sai em   1 cenas, média  -4.0; nenhuma suspeita; a pior -4 com 100 lutas (mão-de-chumbo)
+rédea-do-vento      robo     sai em   1 cenas, média  -1.5; nenhuma suspeita; a pior -2 com 100 lutas (rédea-do-vento)
+rédea-do-vento      escrita  sai em   1 cenas, média  -5.0; nenhuma suspeita; a pior -5 com 100 lutas (rédea-do-vento)
+rédea-do-vento      oferta   sai em   1 cenas, média  -5.0; nenhuma suspeita; a pior -5 com 100 lutas (rédea-do-vento)
+contra-palavra      robo     sai em   1 cenas, média  +7.2; a maior +7.2 (contra-palavra); a pior +7 com 400 lutas (contra-palavra)
+contra-palavra      escrita  sai em   1 cenas, média  +7.4; a maior +7.4 (contra-palavra); a pior +7 com 400 lutas (contra-palavra)
+contra-palavra      oferta   sai em   1 cenas, média +14.2; a maior +14.2 (contra-palavra); a pior +14 com 400 lutas (contra-palavra)
+hora-emprestada     robo     sai em   2 cenas, média  +0.5; nenhuma suspeita; a pior -1 com 100 lutas (hora-emprestada/o amigo de malho)
+hora-emprestada     escrita  sai em   2 cenas, média  +0.5; nenhuma suspeita; a pior -1 com 100 lutas (hora-emprestada/o amigo de malho)
+hora-emprestada     oferta   sai em   2 cenas, média +10.8; a maior +15.5 (hora-emprestada); a pior +6 com 100 lutas (hora-emprestada/o amigo de malho)
+dobra               robo     sai em   1 cenas, média  +4.2; a maior +4.2 (dobra); a pior +4 com 400 lutas (dobra)
+dobra               escrita  sai em   1 cenas, média  +3.0; nenhuma suspeita; a pior +3 com 100 lutas (dobra)
+dobra               oferta   sai em   1 cenas, média  -4.5; nenhuma suspeita; a pior -4 com 100 lutas (dobra)
+trovoada            robo     sai em   4 cenas, média  +2.6; a maior +13.2 (trovoada); a pior -3 com 100 lutas (trovoada/duelo limpo, nível 13)
+trovoada            escrita  sai em   4 cenas, média  +2.6; a maior +13.2 (trovoada); a pior -3 com 100 lutas (trovoada/duelo limpo, nível 13)
+trovoada            oferta   sai em  10 cenas, média  -4.0; a maior +10.2 (trovoada); a pior -24 com 100 lutas (trovoada/o mesmo, nível 13)
+hora-surda          robo     sai em   2 cenas, média +12.6; a maior +19.2 (hora-surda/três magos de fogo); a pior +6 com 100 lutas (hora-surda)
+hora-surda          escrita  sai em   2 cenas, média +10.4; a maior +16.9 (hora-surda/três magos de fogo); a pior +4 com 100 lutas (hora-surda)
+hora-surda          oferta   sai em   2 cenas, média +11.7; a maior +18.4 (hora-surda/três magos de fogo); a pior +5 com 100 lutas (hora-surda)
+risco-de-sal        robo     sai em   1 cenas, média +10.8; a maior +10.8 (risco-de-sal); a pior +11 com 400 lutas (risco-de-sal)
+risco-de-sal        escrita  sai em   1 cenas, média +10.4; a maior +10.4 (risco-de-sal); a pior +10 com 400 lutas (risco-de-sal)
+risco-de-sal        oferta   sai em   1 cenas, média  +7.0; nenhuma suspeita; a pior +7 com 100 lutas (risco-de-sal)
+sino-de-guerra      robo     sai em   1 cenas, média  -4.0; nenhuma suspeita; a pior -4 com 100 lutas (sino-de-guerra)
+sino-de-guerra      escrita  sai em   1 cenas, média  -4.0; nenhuma suspeita; a pior -4 com 100 lutas (sino-de-guerra)
+sino-de-guerra      oferta   sai em   1 cenas, média  +4.0; nenhuma suspeita; a pior +4 com 100 lutas (sino-de-guerra)
+enxurrada           oferta   sai em   1 cenas, média  +8.0; nenhuma suspeita; a pior +8 com 100 lutas (enxurrada)
+enquanto-eu-rezar   robo     sai em   2 cenas, média  +4.8; a maior +11.5 (enquanto-eu-rezar); a pior -2 com 100 lutas (enquanto-eu-rezar/dois de placa na frente)
+enquanto-eu-rezar   escrita  sai em   2 cenas, média  +1.0; nenhuma suspeita; a pior -4 com 100 lutas (enquanto-eu-rezar/dois de placa na frente)
+enquanto-eu-rezar   oferta   sai em   2 cenas, média  +5.4; a maior +11.8 (enquanto-eu-rezar); a pior -1 com 100 lutas (enquanto-eu-rezar/dois de placa na frente)
+carrapicho          robo     sai em   1 cenas, média  +2.0; nenhuma suspeita; a pior +2 com 100 lutas (carrapicho)
+carrapicho          escrita  sai em   1 cenas, média  +0.0; nenhuma suspeita; a pior +0 com 100 lutas (carrapicho)
+carrapicho          oferta   sai em   1 cenas, média  +7.0; nenhuma suspeita; a pior +7 com 100 lutas (carrapicho)
+raiz-mestra         robo     sai em   1 cenas, média  -1.5; nenhuma suspeita; a pior -2 com 100 lutas (raiz-mestra)
+raiz-mestra         escrita  sai em   1 cenas, média  -1.0; nenhuma suspeita; a pior -1 com 100 lutas (raiz-mestra)
+raiz-mestra         oferta   sai em   1 cenas, média  -3.0; nenhuma suspeita; a pior -3 com 100 lutas (raiz-mestra)
+parede-de-terra     robo     sai em   1 cenas, média +11.0; a maior +11.0 (parede-de-terra); a pior +11 com 400 lutas (parede-de-terra)
+parede-de-terra     escrita  sai em   1 cenas, média +13.0; a maior +13.0 (parede-de-terra); a pior +13 com 400 lutas (parede-de-terra)
+parede-de-terra     oferta   sai em   1 cenas, média -13.5; nenhuma suspeita; a pior -14 com 100 lutas (parede-de-terra)
+ferrugem            robo     sai em   2 cenas, média +10.0; a maior +15.0 (ferrugem/dois de machado e couro); a pior +5 com 100 lutas (ferrugem)
+ferrugem            escrita  sai em   2 cenas, média +10.5; a maior +15.0 (ferrugem/dois de machado e couro); a pior +6 com 100 lutas (ferrugem)
+ferrugem            oferta   sai em   2 cenas, média -19.5; nenhuma suspeita; a pior -22 com 100 lutas (ferrugem)
+sopro-do-cogumelo   robo     sai em   1 cenas, média +12.1; a maior +12.1 (sopro-do-cogumelo); a pior +12 com 400 lutas (sopro-do-cogumelo)
+sopro-do-cogumelo   escrita  sai em   1 cenas, média +13.0; a maior +13.0 (sopro-do-cogumelo); a pior +13 com 400 lutas (sopro-do-cogumelo)
+sopro-do-cogumelo   oferta   sai em   1 cenas, média +12.6; a maior +12.6 (sopro-do-cogumelo); a pior +13 com 400 lutas (sopro-do-cogumelo)
+aposta              robo     sai em   1 cenas, média  +3.0; nenhuma suspeita; a pior +3 com 100 lutas (aposta)
+aposta              escrita  sai em   1 cenas, média  +0.0; nenhuma suspeita; a pior +0 com 100 lutas (aposta)
+aposta              oferta   sai em   1 cenas, média  -8.0; nenhuma suspeita; a pior -8 com 100 lutas (aposta)
+ferida-trocada      robo     sai em   1 cenas, média  +2.0; a maior +2.0 (ferida-trocada); a pior +2 com 400 lutas (ferida-trocada)
+ferida-trocada      escrita  sai em   1 cenas, média  +2.0; a maior +2.0 (ferida-trocada); a pior +2 com 400 lutas (ferida-trocada)
+ferida-trocada      oferta   sai em   1 cenas, média  -2.0; nenhuma suspeita; a pior -2 com 100 lutas (ferida-trocada)
+sombra-a-sombra     robo     sai em   3 cenas, média +18.3; a maior +24.2 (sombra-a-sombra/dois saem da sombra); a pior +9 com 400 lutas (sombra-a-sombra)
+sombra-a-sombra     escrita  sai em   3 cenas, média +11.4; a maior +23.8 (sombra-a-sombra/começa perto); a pior +2 com 400 lutas (sombra-a-sombra)
+sombra-a-sombra     oferta   sai em   3 cenas, média  +9.6; a maior +17.2 (sombra-a-sombra/dois saem da sombra); a pior +1 com 100 lutas (sombra-a-sombra/começa perto)
+prato-alheio        robo     sai em   1 cenas, média  +4.0; nenhuma suspeita; a pior +4 com 100 lutas (prato-alheio)
+prato-alheio        escrita  sai em   1 cenas, média  +4.0; nenhuma suspeita; a pior +4 com 100 lutas (prato-alheio)
+prato-alheio        oferta   sai em   1 cenas, média  -3.0; nenhuma suspeita; a pior -3 com 100 lutas (prato-alheio)
+voz-de-dentro       robo     sai em   2 cenas, média  +4.0; nenhuma suspeita; a pior +4 com 100 lutas (voz-de-dentro)
+voz-de-dentro       escrita  sai em   2 cenas, média  +0.5; nenhuma suspeita; a pior -3 com 100 lutas (voz-de-dentro)
+voz-de-dentro       oferta   sai em   2 cenas, média  -2.0; nenhuma suspeita; a pior -6 com 100 lutas (voz-de-dentro)
+
+A grade inteira, antes do conserto 2: 19716 medidas, 597967 lutas, 0 acima do teto. O conserto 2: mais 26875 lutas, 0 acima do teto
+
+A TROVOADA DE NOVO (o primeiro raio desceu de 1d6 para 1d5; as linhas dela acima são de antes, e por isso um pouco altas), na pior cena dela, sorte nova, quatro dados de 750 lutas na mão que lança tudo:
+ok    trovoada            oferta    +19.0 (erro 1.2, 3000 lutas, sai em 100%)  nível 50, 2x2, placa, longe, com arcos, chuva
+ok    trovoada            robo      +17.2 (erro 2.5, 750 lutas, sai em 100%)  nível 50, 2x2, placa, longe, com arcos, chuva
+ok    trovoada            escrita   +17.2 (erro 2.5, 750 lutas, sai em 100%)  nível 50, 2x2, placa, longe, com arcos, chuva

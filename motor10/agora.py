@@ -149,6 +149,7 @@ def _em_quem(S, f, k, al):
     """(a equipe, MAGIA) em quem a mesa escreve o feitiço k: (a pessoa, ' em NOME'), ou None se agora ele não faria nada em ninguém (aí a linha não aparece). Em quem: o de sempre (o inimigo mais
     perto, o seu mais ferido), se nele o feitiço faz alguma coisa; senão, o mais perto em que faria"""
     MG = _mg(); L = _lt(); sp = TM.FEITICOS[k]; t = sp['tipo']; poe = sp.get('poe'); alc = sp.get('alc', 0); serve = lambda o: not MG.a_toa(S, f, k, o)
+    if t == 'var': return __import__('elementos_var').em_quem(S, f, k, al)      # (variedade)
     if t in ('cura', 'seiva'): x = _ferido(S, f, max(1, alc), caido=t == 'cura', serve=serve)
     elif t == 'amparo': x = min(MG.precisa_amparo(S, f, max(1, alc)), key=lambda o: (o['estado'] != 'caido', max(0, o['pv']) / o['pvmax'], o is not f), default=None)
     elif t in MG.HOSTIS:
@@ -172,8 +173,10 @@ def _magia(S, f, al):
         onde = _em_quem(S, f, k, al)                            # (a equipe, MAGIA)
         if onde is None: continue
         x, em = onde
+        if em.endswith(' MOTIVO') and mn >= cj: continue      # (variedade) a voz tem a linha dela (elementos_var._opcoes)
+        ruim = __import__('elementos_var').ressalva(S, f, k) if t == 'var' else ''; perde = __import__('elementos_var').perde(S, f, k) if S.get('var') else ''      # (variedade)
         longe = t in MG.HOSTIS and L.dist(f, x) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
-        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (' (o cão de sombra se desfaz nela)' if k == 'luz' and _caes(S, f) else '') + (f' ({cb})' if (cb := MG.combina_diz(S, x, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=(f"{f'{cj} de Mana' if cj else 'de graça'}{f' agora, {c} depois' if cj < c else ''}, {f'e {TM.SUSTENTA} por rodada enquanto durar' if t == 'campo' else f'dá para {MG.quantos(S, f, k)}'}" if c else 'sem Mana'), pode=mn >= cj, porque=f'pede {cj} de Mana, e há {mn}', magia=True))
+        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else '') + (__import__('elementos_var').cauda(S, f, k) if t == 'var' else ''), faz=ruim + FEITICO_FAZ.get(k, '') + (' (o cão de sombra se desfaz nela)' if k == 'luz' and _caes(S, f) else '') + (f' ({cb})' if (cb := MG.combina_diz(S, x, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=(f"{f'{cj} de Mana' if cj else 'de graça'}{f' agora, {c} depois' if cj < c else ''}, {f'e {TM.SUSTENTA} por rodada enquanto durar' if t == 'campo' else f'dá para {MG.quantos(S, f, k)}'}" if c else 'sem Mana'), pode=mn >= cj, porque=f'pede {cj} de Mana, e há {mn}', magia=True, **(dict(perde=perde) if perde else {}), **(dict(ruim=True) if ruim.startswith('agora não paga') else {})))      # (variedade) o de 1 ação e a palavra solta deixam turno: a linha já diz o que se faz com ele
         if T.FEITICOS[k]['grau'] >= MG.GRAU5 and MG.moedas5(f): m5 = MG.moedas5(f); out[-1].update(ordem=out[-1]['ordem'] + f" preco={next((x for x in m5 if not x.get('mata')), m5[0])['m']}", preco=f'{c} de Mana, um por luta, e o preço: ' + MG.moedas_diz(m5))      # (a equipe, MAGIA) a ordem do grau 5 sai com o preço dito: sem ele a luta a recusava, e a mesa a dava por "não agora"
     for k in f.get('feiticos') or []:                       # (a equipe, MAGIA) CURTO OU CHEIO: a segunda linha do mesmo feitiço, logo abaixo dele, só quando serve à cena
         em = _cheio(S, f, k, al)
@@ -307,7 +310,7 @@ def linhas(S):
         out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes{uma}):")
         for o in os_:
             if o['pode'] and o.get('unica'): o = dict(o, preco=sem_dobro(o['faz'], o['preco']))
-            if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('junto') else '') + f" {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))      # (variedade) a voz que não gasta ação e a ordem que vai junto dela
+            if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('junto') else '') + f" {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '') + (f" · custa também: {o['perde']}" if o.get('perde') else '')))      # (variedade) a voz que não gasta ação e a ordem que vai junto dela; perde
         nao = [o for o in os_ if not o['pode']]
         for o in nao: out.append(f"  não agora: {o['nome']}, {o['porque'] or 'a luta não deixa'}")
         if soz: out.append('  valem sozinhas: ' + ' · '.join(f"{_nm(HB.nome(k))} ({TB.faz(k, HB.g(f, k))})" if k in TB.FAZ else _nm(HB.nome(k)) for k in soz))

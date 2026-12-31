@@ -53,6 +53,7 @@ import tabelas as T
 import tabelas_mundo as M
 import tabelas_magia_mundo as W
 import estado, ato, corpo, teste, talento
+import ganchos as G      # (variedade)
 
 tantos = estado.tantos
 FEM = ['Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária', 'Mítica', 'Primordial']
@@ -151,6 +152,7 @@ def lancador(E, pid, f, fora_ok=False):
         estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]
     else: p = estado.presente(E, pid, 'lançar aqui')
     if (x := getattr(estado.da_etapa('terras'), 'nao_lanca', lambda *a: None)(E, pid)): sys.exit(x)      # (variedade) sem voz ou sem nome, o feitiço não sai
+    if G.vale(E) and (cala := __import__('elementos').cala(E, estado.onde(E, pid))): sys.exit(cala)      # (variedade) o lugar onde a magia dorme
     t = trad_de(p, f)
     if f not in (p.get('feiticos') or []) and (f != 'quebrar-maldição' or pode_quebrar(E, p)): sys.exit(f"{p['nome']} não sabe {_nf(f)}" + (f': {pode_quebrar(E, p)}' if f == 'quebrar-maldição' else ''))
     pq = poder(E, p, t)
@@ -243,6 +245,7 @@ def _fonte(E, pid, f, t, fonte):
         if mid == pid: sys.exit('ninguém se ensina: estude por um escrito, num santuário ou no ermo do laço')
         if m['estado'] != 'vivo' or m['lugar'] != p['lugar'] or estado.fora(E, mid): sys.exit(f"{m['nome']} não está aqui para ensinar")
         if f not in (m.get('feiticos') or []): sys.exit(f"{m['nome']} não sabe {_nf(f)}: não ensina o que não sabe")
+        if T.FEITICOS[f].get('var') and (pq := __import__('elementos_var').nao_ensina(E, mid, pid, f)): sys.exit(pq)      # (variedade)
         return mid
     if isinstance(fonte, dict) and fonte.get('escrito'):
         it = E['itens']['itens'].get(fonte['escrito']) or sys.exit(f"não há o item \"{fonte['escrito']}\" no Livro de Itens")
@@ -262,13 +265,16 @@ def _fonte(E, pid, f, t, fonte):
             onde = next((l for k, l in sorted(E['lugares'].items()) if l.get('tipo') not in ('ermo', 'estrada', 'masmorra') and e in perto(l)), None); aqui = perto(E['lugares'][p['lugar']])
             sys.exit(f"{E['lugares'][e]['nome']}, o ermo do laço, está longe daqui: ele ensina a quem está ao pé dele" + (f", em {onde['nome']}" if onde else '') + (f"; ou faça o laço com um ermo daqui (`magia_mundo.py laco {aqui[0]}`, 1 bloco)" if aqui else ''))
         return None
+    if fonte == 'lugar' and G.vale(E):      # (variedade) o chão que puxa a essência ensina o feitiço dela
+        if not __import__('elementos').ensina(E, p['lugar'], f, pid): sys.exit(f"que se saiba, nem {E['lugares'][p['lugar']]['nome']} nem o ermo ao lado ensina {_nf(f)}: um lugar só ensina a quem já viu o que ele puxa (`elementos.py prova`)")      # (variedade)
+        return None      # (variedade)
     sys.exit('diga de onde vem o estudo: com=PESSOA (quem ensina), escrito=ITEM, santuario (a fé) ou ermo (o verde)')
 
 
 def estudar(E, pid, f, fonte, blocos=None):
     """estuda um feitiço, bloco a bloco (leve): cada bloco conta como treino da tradição; quem ensina cobra o salário dele por bloco, dentro da jornada dele.
     Para quando aprende, quando acabam os blocos pedidos, quando quem ensina não ensina mais hoje, ou quando o corpo pede."""
-    if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {", ".join(T.FEITICOS)})')
+    if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {T.os_que_ha()})')
     p = estado.presente(E, pid, 'estudar aqui')
     if f in (p.get('feiticos') or []): sys.exit(f"{p['nome']} já sabe {_nf(f)}")
     t = trad_de(p, f); tem_t = p.get('tradicao')
@@ -281,13 +287,14 @@ def estudar(E, pid, f, fonte, blocos=None):
         if mao(p, t) < W.GRAU5['mao']: sys.exit(f"{_nf(f).capitalize()} é de grau 5: pede a mão de {T.MAESTRIAS[W.GRAU5['mao']]} no {t} ({p['nome']} tem a de {T.MAESTRIAS.get(mao(p, t), 'Leigo')})")
         if not (p.get('marca') or {}).get(f'feito5_{t}'): sys.exit(f"{_nf(f).capitalize()} é de grau 5: pede um feito de tradição no {t} (o feito que vira notícia, diante de alguém com nome; o Mestre o registra: marca.feito5_{t})")
     mestre = _fonte(E, pid, f, t, fonte); grau = T.FEITICOS[f]['grau']; quer = talento.blocos(p, t, W.ESTUDO[grau])
-    import atributos; quer = __import__('unica_gente').estudo(E, pid, t, atributos.estudo(E, pid, quer, mestre))      # (a etapa dos atributos) a Inteligência encurta o estudo; com quem ensina, a Empatia também (até 40%)
+    import atributos; quer = __import__('unica_gente').estudo(E, pid, t, atributos.estudo(E, pid, quer, mestre)); quer = __import__('elementos').estudo_lugar(quer) if fonte == 'lugar' else quer      # (variedade) no lugar que puxa, mais metade · (a etapa dos atributos) a Inteligência encurta o estudo; com quem ensina, a Empatia também (até 40%)
     preco = M.SALARIO[E['gente'][mestre].get('grau_oficio', 'diarista')] if mestre else 0
     import ensino; lic = ensino.conta(E, pid, mestre, f) if mestre else dict(prata=0, servico=0, diz=''); preco = lic['prata']; serviu = 0      # (a equipe, MAGIA) quem criou o personagem não cobra o primeiro; o pedido ganho na fala vale
-    feitos = 0; pq = None; pagou = 0; alvo = None if blocos is None else int(blocos)
+    abriu = ''; feitos = 0; pq = None; pagou = 0; alvo = None if blocos is None else int(blocos)
     while alvo is None or feitos < alvo:
         p = E['gente'][pid]; ja = int(((p.get('marca') or {}).get('estudo') or {}).get(f, 0))
         if ja >= quer: break
+        if fonte == 'lugar' and (pq := __import__('elementos').so_de_noite(E, pid, f, ja, quer)): break      # (variedade)
         if mestre:
             m = E['gente'][mestre]
             if ato.jornada(E, mestre) >= M.JORNADA: pq = f"{m['nome']} já deu a jornada de hoje ({M.JORNADA} blocos pagos): ensina de novo amanhã"; break
@@ -297,6 +304,7 @@ def estudar(E, pid, f, fonte, blocos=None):
             ef = [['pessoa', pid, 'treino.' + t, 'soma', 1], ['pessoa', pid, 'marca.estudo', 'poe', est]]
             if not E['gente'][pid].get('tradicao') and T.FEITICOS[f]['de'] != 'todas': ef.append(['pessoa', pid, 'tradicao', 'poe', t])
             if mestre: ef += [['pessoa', pid, 'moedas', 'soma', -preco], ['pessoa', mestre, 'moedas', 'soma', preco], ['pessoa', mestre, 'marca.jornada_dia', 'poe', E['relogio']['dia']], ['pessoa', mestre, 'marca.jornada', 'poe', ato.jornada(E, mestre) + 1]]
+            if fonte == 'lugar': ef += __import__('elementos').noite_ef(E, pid, f)      # (variedade)
             ef += ensino.comeca(E, pid, mestre, f)          # (a equipe, MAGIA) a escolha do primeiro feitiço da casa
             return ef
         n, pq = ato.passa(E, pid, 1, 'estudar', esforco=W.ESTUDO_ESFORCO, mais=mais, com=(mestre,) if mestre else (), texto=f"{p['nome']} estuda {_nf(f)}" + (f" com {E['gente'][mestre]['nome']}" if mestre else ''), uso='estudo')
@@ -308,21 +316,21 @@ def estudar(E, pid, f, fonte, blocos=None):
     if feitos and lic['diz']: txt += f" ({lic['diz']}" + (f"; pagou com {tantos(serviu, 'bloco')} de trabalho" if serviu else '') + ')'      # (a equipe, MAGIA)
     if ja >= quer and p['estado'] == 'vivo':
         est = dict((p.get('marca') or {}).get('estudo') or {}); est.pop(f, None)
-        estado.aplica(E, 'estudar', [['pessoa', pid, 'feitico', 'aprende', f], ['pessoa', pid, 'marca.estudo', 'poe', est]] + ensino.acaba(E, pid, f), onde=p['lugar'], quem=[pid], texto=f"{p['nome']} aprende {_nf(f)}")
-        txt += f". APRENDEU {_nf(f).upper()}"
+        estado.aplica(E, 'estudar', [['pessoa', pid, 'feitico', 'aprende', f], ['pessoa', pid, 'marca.estudo', 'poe', est]] + ensino.acaba(E, pid, f) + (__import__('elementos').sotaque_ef(E, pid, f) if fonte == 'lugar' else []), onde=p['lugar'], quem=[pid], texto=f"{p['nome']} aprende {_nf(f)}")      # (variedade)
+        txt += f". APRENDEU {_nf(f).upper()}"; abriu = __import__('elementos_var').aprendeu(E, pid, f)      # (variedade) a página inteira, na hora
     elif p['estado'] == 'vivo': txt += f": {ja} de {quer} blocos"
     if feitos and not tem_t and p.get('tradicao'): txt += f". {p['nome']} ENTRA N{A_TRAD[p['tradicao']].upper()}: uma tradição por pessoa, e as outras três se fecham"      # (a equipe, MAGIA) isto acontecia calado
-    return dict(feitos=feitos, aprendeu=ja >= quer, texto=txt + sobe(E, pid, t) + (f'. PAROU: {pq}' if pq else '.'))
+    return dict(feitos=feitos, aprendeu=ja >= quer, texto=txt + sobe(E, pid, t) + (f'. PAROU: {pq}' if pq else '.') + abriu)      # (variedade)
 
 
 def aprende(E, pid, f, como=''):
     """o Mestre (ou o gerador) registra que alguém sabe um feitiço (evento "mestre"); quem não segue tradição passa a seguir a do feitiço (o truque não muda a tradição)"""
-    if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {", ".join(T.FEITICOS)})')
+    if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {T.os_que_ha()})')
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"'); t = T.FEITICOS[f]['de']
     if p.get('tradicao') and t not in ('todas', p['tradicao']): sys.exit(f"{p['nome']} segue {A_TRAD[p['tradicao']]}: {_nf(f)} é d{A_TRAD[t]}")
     ef = [['pessoa', pid, 'feitico', 'aprende', f]] + ([['pessoa', pid, 'tradicao', 'poe', t]] if not p.get('tradicao') and t != 'todas' else [])
     if not estado.aplica(E, 'mestre', ef, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} sabe {_nf(f)}" + (f': {como}' if como else '')): return f"{p['nome']} já sabia {_nf(f)}."
-    return f"{p['nome']} sabe {_nf(f)}."
+    return f"{p['nome']} sabe {_nf(f)}." + __import__('elementos_var').aprendeu(E, pid, f)      # (variedade)
 
 
 # ---------- entrar numa tradição ----------
@@ -489,11 +497,12 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
     """lança fora da luta (não gasta bloco): a cura, a bênção (antes da luta) e a seiva (dobra a cura da noite). Os ritos têm comando próprio; o que fora da luta não
     muda número (a luz, o amparo, os de ataque) é recusado antes de gastar."""
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}"')
-    if (op or {}).get('conta') and f not in __import__('magia_cena').ROLA and (f in __import__('tabelas_feiticos').CENA or f in T.TRUQUES or f in ('cura', 'bênção', 'seiva')): sys.exit(f"{_nf(f).capitalize()} não rola dado: sai sempre, por {T.FEITICOS[f]['mana']} de Mana")
-    if f in __import__('tabelas_feiticos').CENA: return __import__('magia_cena').lanca(E, pid, f, alvo, paga_, op)      # (a segunda leva) a magia da cena
+    if (op or {}).get('outro'): return __import__('elementos_var').outro(E, pid, f, alvo, op) or sys.exit(f"{_nf(f).capitalize()} não tem segundo uso. Nada se gasta")      # (variedade)
+    if (op or {}).get('conta') and f not in __import__('magia_cena').ROLA and (f in __import__('tabelas_feiticos').CENA or f in T.TRUQUES or f in ('cura', 'bênção', 'seiva')): sys.exit(f"{_nf(f).capitalize()} não rola dado: sai sempre, por {T.FEITICOS[f]['mana']} de Mana" + __import__('elementos_var').custa_fora(E, pid, f, alvo))      # (variedade) e o que mais custa
+    if f in __import__('tabelas_feiticos').CENA: return __import__('magia_cena').lanca(E, pid, f, alvo, paga_, op) + (__import__('elementos_var').usou_truque(E, pid, f) if f in T.TRUQUES else '')      # (a segunda leva) a magia da cena · (variedade) o segundo uso
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + {'quebrar-maldição': 'maldicao.py rito ALVO quem=ID', 'ler': 'magia_mundo.py ler maldicao|dom|peca ALVO', 'praga': 'magia_mundo.py praga ALVO'}[f] + '`')
-    if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_)
-    if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
+    if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_) + __import__('elementos_var').usou_truque(E, pid, f)      # (variedade)
+    if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} " + ('só se lança na luta' if f in __import__('elementos_var').ROB else 'só muda número na luta') + " (a ordem `lancar`)")
     p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])      # (a etapa 310, a parte 10) as únicas
     import dons, tabelas_dons as TD
     sangue = dons.jura(p) == 'sangue_feitico'               # (a conferência do Dia 59) A JURA DO SANGUE NO FEITIÇO fora da luta, como na luta: o feitiço não tira Mana, abre a ferida leve no braço; a cura, um degrau de dado acima
@@ -998,12 +1007,12 @@ def main(a=None):
         print(diz(E, q) or f"{E['gente'][q]['nome']} não tem magia nenhuma (nem tradição, nem feitiço)."); return
     conta = pos[0] in ('lancar', 'praga') and 'conta' in pos[1:]; pos = [x for x in pos if x != 'conta'] if conta else pos      # (a conferência) a chance vai à mesa antes do dado
     if pos[0] in ('estudar', 'lancar', 'licao') and len(pos) > 1: pos = T.feitico_dito(pos, 1, E['gente'][pid].get('feiticos') or () if pos[0] == 'lancar' else ())      # (a equipe, MAGIA) "lança de fogo", "lanca-de-fogo", "cura em roda"
-    if pos[0] in ('estudar', 'lancar') and len(pos) > 1 and pos[1] not in T.FEITICOS:      # (a equipe, MAGIA) o nome errado diz o parecido
-        dito = ' '.join(x for x in pos[1:] if x not in ('santuario', 'ermo')); sabe = ', '.join(_nf(f) for f in E['gente'][pid].get('feiticos') or []); sys.exit(f'feitiço desconhecido: "{dito}"{T.quis_dizer(dito)}' + (f". {E['gente'][pid]['nome']} sabe: {sabe or 'nenhum feitiço'}" if pos[0] == 'lancar' else '. Quem ensina aqui, e o quê: a MESA, em "A magia daqui"'))
+    if pos[0] in ('estudar', 'lancar') and len(pos) > 1 and (pos[1] not in T.FEITICOS or __import__('elementos_var').calado(E, pid, pos[1])):      # (a equipe, MAGIA) o nome errado diz o parecido
+        dito = ' '.join(x for x in pos[1:] if x not in ('santuario', 'ermo', 'lugar')); sabe = ', '.join(_nf(f) for f in E['gente'][pid].get('feiticos') or []); sys.exit(f'feitiço desconhecido: "{dito}"{T.quis_dizer(dito)}' + (f". {E['gente'][pid]['nome']} sabe: {sabe or 'nenhum feitiço'}" if pos[0] == 'lancar' else '. Quem ensina aqui, e o quê: a MESA, em "A magia daqui"'))      # (variedade)
     pos = __import__('sombra').palavras('magia_mundo', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'estudar':
         if len(pos) < 2: falta('diga o feitiço e a fonte', 'estudar seta com=anselmo')
-        fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
+        fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else 'lugar' if 'lugar' in pos[2:] else None)      # (variedade) lugar
         out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos') or next((x for x in pos[2:] if x.isdigit()), None))['texto']      # (a equipe, feitiços) `estudar escudo 2 santuario`, como o `jornal 2`: o número solto era ignorado, e o estudo ia até a fome
     elif pos[0] == 'voto': out = voto(E, pid, pos[1]) if len(pos) > 1 else diz_votos()      # (os acertos) sozinho é leitura: diz os votos e sai bem, que a MESA o oferece
     elif pos[0] == 'laco': out = laco(E, pid, pos[1]) if len(pos) > 1 else diz_laco(E, pid)
@@ -1012,7 +1021,7 @@ def main(a=None):
     elif pos[0] == 'licao': out = __import__('leva_magia').licao(E, pid, pos[1]) if len(pos) > 1 else '\n'.join(__import__('leva_magia').voce(E, pid)) or 'não há lição a escolher.'
     elif pos[0] == 'paga': out = paga(E, pid, num(1, 'paga 4 pv'), pos[2] if len(pos) > 2 else 'pv')
     elif pos[0] == 'divida': out = paga_divida(E, pid, num(1, 'divida 1 pv'), pos[2] if len(pos) > 2 else 'pv')
-    elif pos[0] == 'lancar': out = lancar(E, pid, pos[1] if len(pos) > 1 else falta('diga o feitiço', 'lancar cura alvo=eu'), alvo=op.get('alvo'), paga_=op.get('paga'), op=dict(op, conta=conta))
+    elif pos[0] == 'lancar': out = lancar(E, pid, pos[1] if len(pos) > 1 else falta('diga o feitiço', 'lancar cura alvo=eu'), alvo=op.get('alvo'), paga_=op.get('paga'), op=dict(op, conta=conta, **{x: True for x in ('outro', 'vai') if x in pos[2:]}))      # (variedade) outro, vai
     elif pos[0] == 'ler': out = ler(E, pid, pos[1] if len(pos) > 1 else falta('diga o que ler', 'ler maldicao eu'), pos[2] if len(pos) > 2 else None, paga_=op.get('paga'))
     elif pos[0] == 'praga': out = praga(E, pid, pos[1] if len(pos) > 1 else falta('diga em quem', 'praga tome'), tipo=op.get('tipo', 'míngua'), nome=pos[2] if len(pos) > 2 else None, so_conta=conta)
     elif pos[0] == 'agua': out = agua(E, pid, num(1, 'agua 2'))

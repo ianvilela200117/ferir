@@ -25,6 +25,7 @@ def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', m
     eu = estado.eu(E)
     if not tem(E) or not eu or E['gente'][eu]['estado'] != 'vivo': return None
     if de in E['gente'] and __import__('catalogo').com_medo(E, de, eu): return None      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não pede nem cobra
+    if __import__('ganchos').viva(E) and len(opcoes) == 1: (k_, _), = opcoes.items(); l_ = 'c' if k_ != 'c' else 'd'; opcoes = {**opcoes, l_: 'não digo nada (dá no mesmo)'}; efeitos = {**efeitos, l_: list(efeitos.get(k_) or [])}      # (variedade) quem não tem com que pagar fica com uma resposta só, e o gravador pede duas: calar vale o mesmo
     ab = abertos(E)
     if __import__('ganchos').viva(E) and any(x.get('de') == de and x.get('pede') == pede for _, x in ab): return None      # (variedade) o mesmo pedido da mesma pessoa não entra duas vezes
     while len(ab) >= M.CAIXA_MAX: vence(E, ab[0][0], forcado=True); ab = abertos(E)

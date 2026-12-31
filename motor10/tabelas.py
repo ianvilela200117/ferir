@@ -318,8 +318,9 @@ def feitico_dito(pos, i, sabe=()):
 def quis_dizer(txt, sabe=None):
     """para a recusa: ' (quis dizer: seta?)', do nome mais parecido (entre os que a pessoa sabe, se `sabe`); '' se nenhum se parece"""
     import difflib
-    nomes = {chave_nome(nome_feitico(k)): k for k in (sabe if sabe is not None else FEITICOS)}; m = difflib.get_close_matches(chave_nome(txt), list(nomes), 1, 0.6)
-    return f' (quis dizer: {nome_feitico(nomes[m[0]])}?)' if m else ''
+    nomes = {chave_nome(nome_feitico(k)): k for k in (sabe if sabe is not None else [k for k in FEITICOS if not FEITICOS[k].get('var')])}; m = difflib.get_close_matches(chave_nome(txt), list(nomes), 1, 0.6)
+    return f' (quis dizer: {nome_feitico(nomes[m[0]])}?)' if m else ''      # (variedade) o parecido nunca nomeia o que só a etapa trouxe: quem não ouviu falar dele não o fica sabendo por erro de dedo
+def os_que_ha(): return ', '.join(k for k in FEITICOS if not FEITICOS[k].get('var'))      # (variedade) a lista da recusa, calada sobre os mesmos
 
 
 # OS TRAÇOS NOVOS (a lista fechada que a luta roda nesta etapa). NÃO entram no tabelas_bichos.TRACOS (a meta da etapa 2 sobre a lista dos bichos fica como está):
