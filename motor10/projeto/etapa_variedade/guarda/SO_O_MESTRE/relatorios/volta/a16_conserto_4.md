@@ -1,6 +1,6 @@
 # Área 16 — conserto 4
 
-Cópia: __SCRATCH__/wt/a16/motor10. Sem commit; o save não foi tocado.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a16/motor10. Sem commit; o save não foi tocado.
 
 ## A raiz: uma resposta só para "de onde sai, onde fica"
 `oficina_viva.py`, bloco "DE ONDE SAI, ONDE FICA": `em_casa` (ele está na casa e livre?), `onde_esta`, `na_parede_longe`, `fora_da_mao` (arca + casa longe: a pergunta de todo gesto com uma peça dele), `_fica` (o que a casa faz ou recebe com ele longe fica nela) e `_recolhe` (volta à mão quando ele chega). As três partes da área passam por elas. As peças da casa ficam em `oficina_x.parede`; as que esperam por ele levam o modo `guarda`.

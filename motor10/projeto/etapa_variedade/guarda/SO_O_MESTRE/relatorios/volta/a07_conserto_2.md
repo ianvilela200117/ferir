@@ -1,6 +1,6 @@
 # Área 7, conserto 2 — relatório
 
-Cópia: __SCRATCH__/wt/a07/motor10. Nada escrito em mundo/, nenhum commit. Rascunhos: v/a07_conserto2/.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a07/motor10. Nada escrito em mundo/, nenhum commit. Rascunhos: v/a07_conserto2/.
 
 ## Os problemas dos juízes
 

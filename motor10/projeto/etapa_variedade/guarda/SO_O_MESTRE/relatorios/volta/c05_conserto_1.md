@@ -1,4 +1,4 @@
-ARREMATE DA ÁREA 5 (armas), em __SCRATCH__/wt/c05/motor10. Sem commit e sem nada escrito em mundo/.
+ARREMATE DA ÁREA 5 (armas), em /tmp/claude-0/s/431089497192/scratchpad/wt/c05/motor10. Sem commit e sem nada escrito em mundo/.
 
 1. **`conter` ligado: consertado.** A opção agora sai como `não conter o jeito`, com o mesmo texto no nome e a descrição "guarda o fôlego: não contém jeito nenhum".
 

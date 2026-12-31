@@ -1,6 +1,6 @@
 # Área 11, conserto 1: devolução
 
-Cópia: __SCRATCH__/wt/a11/motor10 (sem commit; nada escrito em mundo/). Sobra da interrupção removida: _a11tmp_leitura_orig.py.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10 (sem commit; nada escrito em mundo/). Sobra da interrupção removida: _a11tmp_leitura_orig.py.
 
 ## Problema por problema
 1. Oferta do inimigo que nunca saía (grave): CONSERTADO. O robô manda `oferta` + `passagem`, a proposta chega com `falar sim`/`falar nao` (CF9). Irmão: o Couro Velho pedia trégua sem conferir se cabia e perdia a ação; agora confere antes.

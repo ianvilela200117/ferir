@@ -1,6 +1,6 @@
 # Área 4 (Ofícios): conserto 3
 
-Cópia: __SCRATCH__/wt/a04/motor10. `mundo/` não foi tocado; nada de commit.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a04/motor10. `mundo/` não foi tocado; nada de commit.
 
 ## Os cinco problemas
 

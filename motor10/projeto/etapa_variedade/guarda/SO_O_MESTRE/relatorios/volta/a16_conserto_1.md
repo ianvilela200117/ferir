@@ -1,6 +1,6 @@
 # Área 16, conserto 1: relatório
 
-Cópia: __SCRATCH__/wt/a16/motor10. Nada escrito em mundo/, nenhum commit.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a16/motor10. Nada escrito em mundo/, nenhum commit.
 
 O conserto interrompido estava quase inteiro na cópia (portas únicas, obra guardada, vigia, tabela das letras). Conferi tudo contra a lista, terminei o que faltava e achei três irmãos novos do defeito "obra paga some sem frase".
 

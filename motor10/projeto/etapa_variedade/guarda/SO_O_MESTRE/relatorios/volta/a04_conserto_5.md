@@ -1,6 +1,6 @@
 # Área 4 (Ofícios), conserto 5
 
-Cópia: __SCRATCH__/wt/a04/motor10. Sem commit; `mundo/` intocado.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a04/motor10. Sem commit; `mundo/` intocado.
 
 ## 1 (GRAVE). Foco e amuleto da Épica à Lendária abriam de graça: consertado
 - Uma função só decide a porta de toda obra: `forja_alta.porta_nao(E, pid, cat, materia, nid, solta)`. Chamam-na a obra de peça de qualquer ofício (`_recusa`, por `_de_porta`: tudo o que é 'forjar') e a leva, a gravação e a runa (`essencia_alta`). `_forja` ficou só para o que é das quatro partes (marcos, bicho do núcleo).

@@ -1,6 +1,6 @@
 # Área 6 (Equipamentos) · conserto 1
 
-Cópia: __SCRATCH__/wt/a06/motor10. Sem commit; nada escrito em mundo/ (git status de mundo vazio).
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a06/motor10. Sem commit; nada escrito em mundo/ (git status de mundo vazio).
 
 ## Como a cópia estava
 O conserto interrompido já tinha posto no código os remédios dos itens abaixo, e as provas pela porta (ato.luta_nova, ato.luta_roda, agora.linhas, entrada em 60 sementes) já existiam. Conferi item por item.

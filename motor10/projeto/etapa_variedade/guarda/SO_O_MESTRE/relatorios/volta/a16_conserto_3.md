@@ -1,6 +1,6 @@
 # Área 16 (oficina e legado): conserto 3
 
-Cópia: __SCRATCH__/wt/a16/motor10. Nada escrito em mundo/, nenhum commit.
+Cópia: /tmp/claude-0/s/431089497192/scratchpad/wt/a16/motor10. Nada escrito em mundo/, nenhum commit.
 
 ## Os problemas
 
