@@ -1,0 +1,36 @@
+{
+ "nota": 8.0,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "passivas.py:_preco_mestre (l.1175, 'ferro_primeiro') e c_aprende; prova em provas_passivas_save.py S1",
+   "o_que": "O Ferro vai Primeiro nunca se aprende com o mestre. O preço é gravado como ['item', iid, 'dur', 'poe', [0, max]], e o gravador só aceita 'dur' com 'soma': recusa tudo, sempre. Medido pelo comando, com gravação: num mundo novo sem nada posto na mestra (gera.mundo(7) + entrada; ferreiro, forja 6), com uma armadura vestida, a primeira chamada diz o preço, a segunda treina 4 dos 8 blocos, e as quatro seguintes saem com o texto cru do gravador ('evento \"habilidade\" recusado ... no item muda-se: dono, uso, onde...'). O treino pago não rende nada e não há como terminar. O mesmo na cópia do save, dando a regra a um ferreiro. Alcance: em 3 de 20 mundos novos já há, no dia da entrada, quem a ensine; no save de hoje quem a tem não a ensina, e só se chega aí com o tempo. Copiar e aprender pelo feito funcionam. A prova não vê: onde não há mestre, S1 põe o feito à mão e conta a regra como aceita (8 de 13 com mestre).",
+   "conserto": "Trocar por ['item', iid, 'dur', 'soma', -it['dur'][0]]. Provar as regras com preço de mestre pelo comando até o fim: mestre com papel e mão certos, peça vestida, conferir que o preço saiu e que a regra entrou; nenhuma recusa pode trazer o texto do gravador."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:larga_k e _tira_k (desconto do punho, metade e velhas da parte)",
+   "o_que": "O castigo da quebra some largando o trato no mesmo dia. Medido: 'calar' do Punho diz 'por 91 dias a loja paga 10% menos'; a loja pagava 263, passa a 237, e `larga punho` a devolve a 263 na hora, com memória boa. O mesmo por leitura com 'deixar valer' e 'mudar o sinal' da Parte: metade e velhas moram no registro que `larga` apaga, e 28 dias depois o trato volta limpo. A tela promete o contrário.",
+   "conserto": "Guardar desconto, metade e velhas em marca.renda, fora do registro do trato, e lê-los de lá; ou recusar `larga` enquanto o castigo corre, dizendo até quando."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:c_zela, larga_k, c_acaba, contra ver",
+   "o_que": "O sinal que ainda vem pela estrada é entregue pela recusa. Medido com o segundo sinal a chegar daqui a 3 dias: `ver` diz 'Sinal: nenhum. Zelo: pode agora'; `zela meia` responde 'o segundo sinal já veio: não há zelo que volte', `larga meia` diz 'escolha a saída', e `acaba meia c` aceita e devolve a ferramenta. Com o primeiro, `larga` diz 'já há sinal'. De graça, o jogador sonda os tratos de longe todo dia, e a tela o mandou zelar.",
+   "conserto": "Uma função só do que ele sabe (soube <= hoje) para os quatro comandos: sem saber, o zelo se faz (e apaga o primeiro, ou não basta para o segundo, dito depois), e a recusa não fala de sinal."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:_sai 'bigorna_rua' letra a, _r_bigorna_rua, obra_abre; tabelas_passivas_renda.QUEBRA",
+   "o_que": "Deixar quebrar rende mais que cuidar. O sócio paga a semana inteira com o dono em casa, tira o bloco a mais da obra e nunca mais dá sobressalto. Medido na cópia do save, 70 dias em casa, 1 semente: sem trato -50 de prata, com o inquilino -10, com o sócio +30. O preço do desenho (1 encomenda em 3 do lugar é dele) não existe no código, e a pergunta só diz 'fazer dele sócio', sem o que dá nem o que tira.",
+   "conserto": "Pôr o preço do desenho, ou outro que se sinta (metade da paga, uma parte das encomendas), e escrevê-lo na letra a."
+  },
+  {
+   "grave": false,
+   "onde": "passivas_renda.py:_barrado",
+   "o_que": "Concordância: 'a Peça que Fica já é seu', 'a Bigorna Emprestada já é seu'.",
+   "conserto": "'você já tem {nome}'."
+  }
+ ],
+ "resumo": "Os sete problemas da volta anterior sumiram, conferidos por mim na cópia do save: tratos quebrados em oficina perdida acabam sem tocar na oficina de outra vila (60 dias); a Peça que Fica desfaz fama e resiste nos sete fins que rodei (com e sem essência do fundo); a ferramenta da Meia se troca; o Ouvido muda de vila; a mão de fora poupa o sócio e o ano dos dois nomes (80 dias com um desafeto); `boca` termina em 'Nada mudou.'. A conta do ano, com sementes novas (41 a 43), 364 dias sem repor nada: justo em casa 6,8, 4,8 e 5,1 sem zelar, 5,8, 5,1 e 5,2 zelando; aperto 6,4, 6,3 e 6,0; prata do mundo igual, dentro de 3 a 12 (zelar rende o mesmo, e não mais). RODEI: as 8 provas da área, quedas e coletor, todas passam. 4 sorteios de comandos com gravação e relógio na cópia do save (perto de 1.370 passos, 402 a 803 dias cada; um com as frentes das outras áreas dentro, um com a vaga de verdade): nenhuma exceção, nenhuma recusa que mude a ficha, prata constante (com as frentes, o que muda vem da área 12) e valida sem novidade da área (as duas linhas que saíram: vaga que eu desliguei, e bicho de outra área). As 6 perdas da barganha e a cópia das 13 regras funcionam. Fica UM grave, fora da parte consertada e que nenhuma prova via: o preço do mestre do Ferro vai Primeiro é um campo que o gravador recusa. É uma linha. NÃO VI: provas_caca, classes, habilidades e estrada (ficam para a junção, por ordem); o ano fora de casa; o aperto com zelo; o castigo da Parte só por leitura."
+}
