@@ -1,0 +1,42 @@
+{
+ "nota": 8.6,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "ativas.py: p_luta_golpeou (fim, o ramo `else` do mal) e TELA['toma_mal']",
+   "o_que": "A tela de Tomar o Mal promete: 'se o inimigo resistir, dura mais uma rodada em você'. Isso só vale para estado de `rx` (lento, preso...). Com sangue, fogo e veneno, os males mais comuns, nada muda (medido: sangue [8,3] fica [8,3], fogo e veneno também; lento vai de 3 a 4). E, quando o inimigo resiste, nenhuma linha sai: o jogador bate e não sabe que a tentativa se gastou.",
+   "conserto": "Somar 1 ao prazo de `sangra`, dos filetes de fogo e de `veneno`, e dizer uma linha ('NOME aguenta: o mal fica em você, uma rodada a mais'). Prova com os quatro casos."
+  },
+  {
+   "grave": false,
+   "onde": "provas_ativas_cadeia.py: c_toma_mal",
+   "o_que": "A falha da semente 7 se repete (corrida inteira, mundo novo) e é da CENA, não da habilidade. Em 400 lutas o mal só foi tomado 5 vezes, porque o aliado raramente sangra colado e de pé; e, se o aliado cai, a prova segue mandando 'Aliado: atacar', o jogo recusa a rodada inteira e a luta não anda mais (897 rodadas recusadas em 200 lutas). Com o aliado já sangrando, em 80 lutas o mal foi tomado em 59 e passou em 44 (75%). Sozinha, a cena passa nas sementes 7, 11, 12, 13, 14 e 15.",
+   "conserto": "Dar ordem ao aliado só enquanto ele está de pé, e fazê-lo sangrar com frequência (arma com Sangria nos bandidos, aliado mais resistente). Contar à parte 'não aconteceu' e 'falhou'."
+  },
+  {
+   "grave": false,
+   "onde": "provas_ativas_cadeia.py: c_cobra_junto",
+   "o_que": "Com `save`, a prova falhou nas sementes 53 (corrida inteira), 54 e 57 (sozinha) e passou em 53, 55, 56 e 58 (sozinha). Nas falhas o único bandido morre antes da cobrança, ou não chega a ficar molhado; são só 16 tentativas. Pode deixar vermelha a bateria do integrador sem haver defeito na habilidade.",
+   "conserto": "Um bandido que aguente mais, ou mais tentativas."
+  },
+  {
+   "grave": false,
+   "onde": "ativas_mundo.py: _devo_abre / devo_recusa; tabelas_ativas_mundo.py: DEVO",
+   "o_que": "A dívida de Pedir para Ouvir Não quase não custa por 'um dia de braço': o relógio não anda. Medido na cópia do save: um favor absurdo (346 de prata) sai por cansaço 8, sono 4, fome 4; 4 blocos de sono no mesmo dia zeraram cansaço e sono. A escolha entre prata e braço deixa de existir.",
+   "conserto": "O dia de braço passar o tempo de verdade (4 blocos por `ato.passa`, com a pessoa à frente), ou valer só para o favor grande."
+  },
+  {
+   "grave": false,
+   "onde": "ativas.py / tabelas_ativas.py: toma_mal e deixa_ferro; provas_ativas.py: forca/casos",
+   "o_que": "A metade que prepara passa de 3 pontos sozinha, contra o desenho §15.2 e o que o crítico pediu. Tomar o Mal: +6,1, +5,1 (1500 lutas) e +8,0 (700); o par com Cobrar Tudo Junto dá +6,8, +5,1 e +8,6 no Adepto, ou seja, a segunda vaga quase nada soma ali. Deixar o Ferro: +5,1 (1500) e +4,6 (700). A prova não acusa porque só Bater no Dois tem teto próprio; as outras metades usam 15. O teto de 15 do par está respeitado.",
+   "conserto": "Baixar g.teste de Tomar o Mal e o dano/sangria de Deixar o Ferro, passando o ganho para a cobrança; ou o integrador aceitar a exceção por escrito. Pôr na prova o teto das metades que preparam."
+  },
+  {
+   "grave": false,
+   "onde": "ativas.py: arranca_ferro (a seta); provas_ativas.py: forca ferro",
+   "o_que": "Arrancar o Ferro sozinho, na seta, não rende nada: -0,1 (1500 lutas) e -2,9 (700), e o último conserto teve +2,8 e -0,2. `provas_ativas.py forca ferro` termina com FALHA nas duas sementes que rodei. A tela oferece a ordem como boa.",
+   "conserto": "Subir um pouco a parte da seta (hoje metade), ou aceitar o zero na faixa da prova e dizer na tela que na seta é pouco."
+  }
+ ],
+ "resumo": "Nenhum grave. Os problemas da volta anterior sumiram: as provas da área passaram (16 s e 31 s de processador) e a cadeia por comandos de verdade, na cópia do save (semente 53), passou em 39 das 40 habilidades, com crua, têmpera, resposta forjada, levantar-se depois de não e de preço, corda, ferro e Paga do Mato; a que falhou (Cobrar Tudo Junto) é cena fraca da prova. No mundo novo, semente 7, 39 de 40 (Tomar o Mal, também cena). Ponto 1, FECHADO: a dívida paga em prata, com saldo, funciona no save e em mundo novo: 87 e 346 (save), 96 e 384 (novo) saem de um e entram no outro, a prata do mundo não muda, o preço dito é o cobrado, a dívida some, pagar de novo é recusado, e 33 dias depois não há lembrança ruim nem erro de estado. Ponto 2: azar da cena, somado a uma falha da própria prova; a habilidade passa o mal em 75% das vezes em que o toma. No caminho achei uma promessa da tela que não se cumpre (a rodada a mais). Forças que medi: têmpera +10,1 (Adepto) e +11,6 (Grão-Mestre); ferro +8,3 a +11,0; mal +5,1 a +9,4; nenhum par passa de 15. Deixar o Ferro com Cobrar: +4,4 a +7,4. Varredura: 520 passos sorteados de fora da luta e 45 lutas, na cópia do save, sem exceção, sem estado inválido e sem ordem oferecida que fosse recusada. NÃO medi de novo: a Conta de Três e o Bater no Dois (uso os números do conserto: 65 a 69% chegam ao três; Bater no Dois sozinho perto de +4,6, com teto 5), a corda, a leitura e o rebite."
+}
