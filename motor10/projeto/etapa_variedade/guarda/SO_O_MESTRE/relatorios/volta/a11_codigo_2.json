@@ -1,0 +1,54 @@
+{
+ "nota": 6.0,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "__SCRATCH__/wt/a11/motor10/indole.py, _quem_volta e _volta_de (voltas `preco` e `mao_de_ferro`)",
+   "o_que": "O mundo trava: o jogador não consegue mais virar o dia. O gravador só aceita pedido de caixa com duas opções ou mais. `preco` só oferece a opção `a` a quem tem 8 de prata, e `mao_de_ferro` só oferece `a`/`b` a quem leva metal; sem isso sobra uma opção só, `caixa.nova` sai com SystemExit, e ninguém o segura em `_quem_volta`, nem em `indole.virada`, nem em `ato._mundo_vira`. Provado pela linha de comando, na cópia do save, com 5 de prata e um `mao_fria` no rol: `python3 ato.py descansar 6` devolve código 1 três vezes seguidas, e o relógio fica no Dia 432, bloco 2, sem gravar nada. O mesmo com `mao_de_ferro` sem metal. Aconteceu também sozinho, no relógio corrido da cópia com todas as áreas: a virada caiu nos Dias 515 e 516 (os que rastreei), e nos outros dias em que a vez era da índole também nada saiu; em 200 dias houve 2 voltas (nenhuma depois do Dia 474), e a índole ficou na frente da fila segurando a novidade das outras áreas. Quem solta gente de propósito é quem cai nisto; o personagem do save tem 9 de prata. O erro ainda mostra ao jogador o registro cru do pedido, com efeitos e chaves.",
+   "conserto": "Toda volta com ao menos duas opções sempre (em `preco`, uma recusa sem prata; em `mao_de_ferro`, uma resposta sem matéria), conferido antes de nascer a pessoa; e `caixa.nova` dentro de try, contado em `_mole.n`, sem deixar a pessoa nascida solta. Prova em grade: cada volta × prata 0 / metal 0 / comida 0, com `ato.passa` de verdade; a IN10 refeita na cópia do save, contando exceção."
+  },
+  {
+   "grave": true,
+   "onde": "__SCRATCH__/wt/a11/motor10/cena.py, _cobra (linha 1648) e cena_fala.py, dia (linha 1149): `caixa.nova(..., prazo, ...)`",
+   "o_que": "O prazo do pedido é o dia do calendário (todas as outras áreas passam hoje + N), e a área passa 7 seco. No save, Dia 432, a conta da estante quebrada na taverna aparece como `prazo: Dia 7 (em -425 dias)` e vence na primeira virada pelo padrão `não pagar`: fama 19 -> 17 e mágoa do dono, sem nota nenhuma na mesa, com 9 de prata no bolso e a conta sendo 2. Rodado por ato.luta_nova, `mexer estante`, ato.passa. O conserto prometido na fala faz igual: o pedido nasce num dia e no outro vence como `não consertar`, fama 17 -> 16. As provas não veem porque o mundo delas está no Dia 1.",
+   "conserto": "`_dia(E) + TC.CONTA_DIAS` e `hoje + 7`. Prova com o relógio além do Dia 100: o pedido fica aberto 7 dias, e a perda só vem depois, dita numa nota."
+  },
+  {
+   "grave": true,
+   "onde": "__SCRATCH__/wt/a11/motor10/cena.py, _linha (1085), _objetivo 'tirar' (816-818) e _faz_cena 'tomar' (1321): a chave f['leva']",
+   "o_que": "A chave já tem dono: `unica_luta` guarda em f['leva'] a carga e a prata de quem luta (linhas 1320, 1342 e 3127). Resultado: toda tela de luta do personagem diz `leva a coisa`, sem coisa nenhuma (visto em todas as telas que abri, na cópia do save e no banco com o marco). E `tirar de lá` se cumpre sozinho: aberta por ato.luta_nova contra um nível 60, com a ordem `segurar`, a 1a rodada acaba em `A coisa saiu pela porta: acabou`, sem ninguém ter tocado nela. Quem toma de fato perde a carga e a prata da luta (o dicionário vira True).",
+   "conserto": "Chave própria (`cena_leva`) nos três lugares, com prova pela luta aberta por ato.luta_nova. Aproveitar para dar fim ao `tirar` quando cai quem levava (hoje fica sem desfecho)."
+  },
+  {
+   "grave": false,
+   "onde": "__SCRATCH__/wt/a11/motor10/leitura.py paradas_diz, fechou e cabeca (`(espera o fôlego)`); luta.py 1942 e 2049",
+   "o_que": "Nota 2 do integrador: é defeito, pequeno, e fere a lei. Medido sem o marco contra o commit de partida, 60 lutas com o jogador parando: PV, fim e número de paradas iguais nas 60, mas a tela mudou em 6 (some `abaixo de 50%`). `fechou` vai além do texto: tira o aviso de S['paradas'] e apaga S['houve_parada'], de modo que a luta pode não parar onde parava (não caiu nas minhas 60; é leitura do código). E há um terceiro ponto não declarado: `(espera o fôlego)` no cabeçalho.",
+   "conserto": "luta.py 1942: `if S.get('var'): leitura.fechou(S)`; em paradas_diz, primeira linha: `if not S.get('var'): return list(S['paradas'])`; em cabeca: `S.get('var') and era and _sem_ar(...)`. A LE8 passa então a ser medida com var=True, e a exceção velha (luta 242, sem o marco) fica escrita ao lado."
+  },
+  {
+   "grave": false,
+   "onde": "__SCRATCH__/wt/a11/motor10/provas_leitura.py (LE14, `anda`) e provas_ceu.py (CE8)",
+   "o_que": "Nota 1 do integrador: as três corrigem a pergunta e não a afrouxam. LE14: sem fôlego só tolera a recusa de fôlego, e com fôlego cheio confere a mesma ordem. `enxuga`: mede a tela que o ato.luta_roda imprime. CE8: o teto segue 15 e a célula que estoura é remedida com 800 e folga menor; só remede quem estourou, o que dá uma segunda chance, mas com régua mais apertada. Rodado: leitura 17 de 17 com 300; céu 16 de 16.",
+   "conserto": "Aceitar as três."
+  },
+  {
+   "grave": false,
+   "onde": "__SCRATCH__/wt/a11/motor10/leitura.py (_cabe, _linha, cabeca)",
+   "o_que": "Nota 3 do integrador: os 2500 não são folga zero. `_cabe` encolhe o texto e tira linhas até caber, então a tela sempre enche até perto do teto (média 2381, maior 2500); o que as outras áreas puserem no quadro sai das ordens. Mas com o marco ligado e o banco registrado medi 3190 e 2788 bytes em 2 de 79 paradas (build Casca e Espinho): nelas saiu a tabela seca do agora.linhas, sinal de que a leitura deu erro. Não achei a causa, que pode ser de outra área.",
+   "conserto": "Onde ceder umas 200 letras: (1) `leva uns 10; você cai: 9 em 10, morre: 6 em 10` repete em 4 linhas seguidas quando a conta do outro lado é a mesma: dizer uma vez no alto (uns 150 bytes); (2) `não agora: ... pede 4 de fôlego (Prova tem 0)` três vezes: `falta fôlego (tem 0): Quebra-Dedo, Empurrão (4), Pancada no Elmo (4)` (uns 80); (3) o falso `leva a coisa` (17). A LE5 deve rodar também com var=True, e a exceção engolida por `leitura.linhas` ser contada."
+  },
+  {
+   "grave": false,
+   "onde": "__SCRATCH__/wt/a11/motor10/cena.py, _cobra",
+   "o_que": "Quem não tem a prata e já tem uma conta em trabalho fica com uma opção só: o pedido é recusado pelo gravador, a recusa é engolida e a conta some. Lido, não rodado. O texto também tropeça: `Osoro pede Osoro cobra a estante quebrado`, `1 blocos`.",
+   "conserto": "Com uma opção só, aplicar logo o `não pagar` e dizê-lo, ou somar à conta em trabalho. Pede: `que pague a estante quebrada`; bloco no singular."
+  },
+  {
+   "grave": false,
+   "onde": "__SCRATCH__/wt/a11/motor10/cena.py / tabelas_cena.py, OBJ['tirar'] e OBJ['obra']",
+   "o_que": "Nota 4 do integrador: `tirar` medido no banco (onde f['leva'] nasce vazio), 40 lutas por casa, vitória/impasse, sem -> com: 1x1 45/0 -> 8/40; 2x3 10/0 -> 0/8; 3x3 65/0 -> 25/18. Não rende mais do que lutar. Os dois só entram pelo cenário do Mestre, e quem leva não anda mais devagar nem perde a arma de duas mãos, como o desenho pede.",
+   "conserto": "Dizer no livro como o Mestre os põe (`obj` no cenário), ou tirá-los da tabela até terem caminho."
+  }
+ ],
+ "resumo": "Dos três graves antigos, o relatório e as provas dizem que sumiram, e o que rodei concorda: `segurar` acaba em acordo, a ponte pede dois golpes e só um cai, a leitura passa 17 de 17 com 300. As tabelas de força da ponte e dos objetivos eu não remedi, salvo `tirar`. Provas da área rodadas: cena 60/60, fala 0 falhas, índole 0 falhas (47, 39 e 49 s de processador). Reprova por três graves novos, todos achados jogando na cópia do save e nenhum visto pelas provas: uma volta com uma opção só trava a virada do dia e o jogador não passa mais do Dia; as duas contas que vão à caixa nascem vencidas e cobram fama na manhã seguinte; e a chave `leva` colide com a da carga, mente em toda tela e cumpre `tirar` sozinha. São consertos de poucas linhas. A varredura das lutas não achou exceção, nem oferta da tela recusada, nem mundo torto, mas foi curta (máquina cheia: umas 50 lutas, 120 ordens, um só caso com presos). Não vi: a grade das 16 coisas, os planos com 500 lutas, provas_masmorra, provas_duelo."
+}

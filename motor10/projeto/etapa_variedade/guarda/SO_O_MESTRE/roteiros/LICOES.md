@@ -14,3 +14,4 @@ GASTO: leia por grep e por trecho; só CONTRATO §2, §3, §5 e a linha da área
 - O que acontece na virada tem de chegar a quem joga: siga a frase até a saída do comando (ou a MESA), e não só até a função que a devolve.
 
 - Prova que põe campo à mão (F['arma'], um 'contra' já escrito, um estado já posto) prova o campo, e não o jogo: o campo tem de nascer do comando que o jogador dá, atravessar a gravação e chegar à luta aberta por ato.luta_nova. Faça a cadeia inteira de cada coisa pelo menos uma vez.
+- (Luta, 31/12) Pedido da caixa: o prazo é o DIA do calendário (hoje + N), nunca N seco; e precisa de duas opções ou mais NA HORA (quem não tem a prata ou o metal também): com uma só o gravador recusa e a virada do dia morre. Prova: cópia do save, personagem sem prata e sem metal, 30 dias. Chave nova em f[...]: antes, `grep` se alguém já a usa.
