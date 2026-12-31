@@ -815,7 +815,7 @@ def p_caiu(S, e):
 
 def _acende(S, x, rodadas, dono):
     E = _mod('elementos')
-    if E and hasattr(E, 'acende'): return E.acende(S, x, rodadas, dono)
+    if E and hasattr(E, 'acende'): return E.acende(S, x, rodadas)      # a casa que arde é da Magia: a água e a chuva a apagam
     S.setdefault('av_casa', []).append([x, dono, None, 'acesa', S['r'] + rodadas - 1])
 
 

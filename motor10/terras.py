@@ -1164,7 +1164,7 @@ def _frio(S):
     for f in (S.get('L') if isinstance(S.get('L'), list) else S.get('lutadores') or []):
         if f.get('sem_calor'):
             r = _mod('reacoes')
-            if r and hasattr(r, 'poe'): r.poe(S, f, 'gelado', 1)
+            if r and hasattr(r, 'poe'): r.poe(S, f, 'gelado', 1, f['nome'])
             else:
                 import luta
                 f['atordoado'] = max(1, f.get('atordoado') or 0); luta.diz(S, f"  {f['nome']} começa gelado: perde a primeira ação.")
