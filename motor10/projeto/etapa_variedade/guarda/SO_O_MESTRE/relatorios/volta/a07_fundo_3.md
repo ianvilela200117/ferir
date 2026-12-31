@@ -1,0 +1,1 @@
+FUNDO (integrador, 28/12, cortado aos 120 min na grade): tudo ok menos trovoada no duelo limpo de nível 20: -2,0 (erro 1,4): depois do primeiro raio 1d5 ela pode não pagar a ação. Conferir com 1500 lutas; se confirmar, ajustar dentro do desenho.
