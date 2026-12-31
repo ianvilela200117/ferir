@@ -1,4 +1,4 @@
-# PASSAGEM · continuar a etapa da variedade em outra conversa (27/12/2026)
+# PASSAGEM · continuar a etapa da variedade em outra conversa (atualizada em 31/12/2026)
 
 Leia este arquivo inteiro, depois `../CONTRATO.md`, `../PROGRAMAR.md` e a última parte de `../PROGRESSO.md`. O pedido do jogador e as decisões dele estão em `../DESENHO.md`.
 A pasta `SO_O_MESTRE/` tem segredos da história: nunca contar ao jogador o que está nela, nem em nome de tarefa ou de commit.
@@ -16,22 +16,23 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 ## Onde está cada área
 | Área | Estado |
 |---|---|
-| 1 Materiais 8,7 · 2 Efeitos 8,8 · 3 Monstros 8,6 · 5 Armas 8,6 · 12 Reinos 9,0 · 13 Lugares 8,7 · 14 Gente 8,9 · 15 Missões 9,0 | NO RAMO |
-| 4 Ofícios | rascunho a04; última nota 8,2 (1 grave); conserto interrompido no meio |
-| 6 Equipamentos | rascunho a06; 8,6 e 8,3 (1 grave); conserto interrompido no meio |
-| 7 Magia | rascunho a07; 8,0 e 7,4 (3 graves); conserto interrompido no meio |
-| 8 Habilidades ativas | rascunho a08; 6,8 (3 graves); conserto interrompido no meio |
-| 9 Habilidades passivas | rascunho a09; 5,0 e depois 7,2 (3 graves); conserto interrompido no meio |
-| 11 Luta | rascunho a11; 6,8 (3 graves); conserto interrompido no meio |
-| 16 Oficina | rascunho a16; 7,4 (3 graves); conserto da raiz interrompido no meio |
+| 1, 2, 3, 4, 5, 6, 12, 13, 14, 15, 16 (as notas estão no PROGRESSO) | NO RAMO |
+| 7 Magia | rascunho a07; conserto 3 entregue; juiz do jogo 3 |
+| 8 Habilidades ativas | rascunho a08; conserto 3 |
+| 9 Habilidades passivas | rascunho a09; conserto 2 |
+| 11 Luta | rascunho a11; conserto 2 |
 | 10 Classes | só o desenho; começa quando 8, 9 e 11 fecharem |
-| Arremate da 3 | rascunho c03; 8,9, nada grave: pode ser junto depois de conferir o que o último conserto mexeu |
-| Arremate da 5 | rascunho c05; conserto feito, falta o conferente |
+
+## Gastar menos, com a mesma prova (31/12)
+- Volta nova = agente NOVO com a ordem escrita em arquivo; não religar conversa comprida (só se o limite a cortou no meio). Quem procura ou conta é o Haiku.
+- Ordem curta: o que mudou desde a última volta e os defeitos abertos. O relatório vai para arquivo; de volta, só a nota e os graves.
+- Menos código: usar o que já existe antes de escrever função nova. Nunca cortar prova para gastar menos.
+- Conversa comprida: atualizar este arquivo, enviar e abrir outra.
 
 ## Recomeçar (cinco minutos)
-1. Partir do último commit de `claude/funny-faraday-k53wak` e criar o ramo da sua sessão a partir dele.
+1. Partir do último commit de `claude/hopeful-ptolemy-0qwgl8` e criar o ramo da sua sessão a partir dele.
 2. `bash motor10/projeto/etapa_variedade/guarda/SO_O_MESTRE/montar.sh PASTA_DE_RASCUNHO` recria as cópias (`wt/aNN`), os planos, as listas de defeitos e os roteiros.
-3. Com a ferramenta Workflow: rodar `area_04.js`, `area_06.js`, `area_07.js`, `area_08.js`, `area_09.js`, `area_11.js`, `area_16.js`, `arremate_03.js` e `arremate_05.js` só pelo `scriptPath` (os dados já vão dentro). Sem ela: um subagente por área, com o mesmo texto do roteiro.
+3. Um subagente por área, com a ordem escrita por `node gen.js area_NN.js FASE VOLTA` (FASE: conserto, jogo, codigo).
 4. A máquina tem 4 processadores: quatro ou cinco áreas ao mesmo tempo é o melhor; mais do que isso, as provas se atrasam umas às outras. Ordem: 6, 4, 16 e os dois arremates; depois 7, 8, 9, 11; por fim a 10 (`area_10_do_zero.js`, com a cópia `wt/a10` criada do ramo já junto).
 
 ## Juntar uma área (uma de cada vez)
@@ -44,6 +45,12 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 
 ## A onda final
 Bateria inteira com a máquina livre (caça, masmorra, únicas e mundo passam de 90 minutos com ela cheia); ensaio de 30 a 60 dias em cópia do save MAIS NOVO (o jogador pode ter jogado noutro ramo: procurar o mais recente, a começar por `claude/upbeat-gates-tk18yx`); ligar `etapa_variedade.entra` e `FRENTES`; Ferroem não perde nada (`eu_3` igual); ritmo da fila das novidades; miudezas de `abertos/` e de `SO_O_MESTRE/abertos/`; REGRAS, GUIA_MUNDO, LEIA e MUDANCAS em dia; apagar esta pasta `guarda/`.
+
+Da revisão de fora (31/12), também na onda final:
+- `etapa_variedade.pronta()` barra a entrada enquanto `FALTAM` não estiver vazio: tirar cada área de `FALTAM` só ao juntá-la com as duas notas.
+- No MESMO processo: mundo velho → novo → velho → novo, com todas as frentes de verdade (hoje `provas_ganchos.py` faz isso só com módulo de mentira). O velho sai igual, dado por dado.
+- Matriz cruzada: essência + matéria + núcleo na mesma peça; duas essências opostas no corpo; nível baixo com peça alta e o contrário; foco de silêncio/vazio ao lado de mago amigo (hoje custa uns 10 pontos: decidir se é o desenho).
+- Falhas da bateria: separar antiga, nova e mudada, contra o commit de antes da etapa. Tempo da virada por gancho, mediana e P95.
 
 ## O que nunca muda
 Nada escreve em `motor10/mundo/` antes da onda final. Nenhum dado a mais em fluxo antigo. Sem o marco da etapa, o jogo sai igual, dado por dado. A prata do mundo é constante. Segredo nunca em texto público.

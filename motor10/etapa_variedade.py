@@ -6,10 +6,21 @@ Nenhum dado do jogador rola, o relógio não anda, a prata do mundo só muda no 
 
   python3 etapa_variedade.py entrada      faz a entrada (a segunda recusa) e escreve a saída em mundo/saidas/entrada_variedade.txt (SÓ O MESTRE)
 """
-import sys, os, json, importlib
+import sys, os, json, importlib, importlib.util
 
 MARCO = 'entrada/variedade'
 FRENTES = ()          # os módulos já fechados, na ordem em que entram. Uma área só entra aqui com a nota dela.
+FALTAM = ('magia', 'habilidades ativas', 'habilidades passivas', 'classes', 'luta')   # as áreas sem a nota dos dois juízes. A entrada de verdade só abre com isto vazio
+
+
+def pronta(frentes=None, faltam=None):
+    """o que ainda impede a entrada no save ('' = nada). As provas entram com um pedaço por `entra(E, frentes=...)`, em memória; o save só entra inteiro"""
+    f, q = FRENTES if frentes is None else frentes, FALTAM if faltam is None else faltam
+    if q: return 'faltam áreas: ' + ', '.join(q)
+    if not f: return 'FRENTES está vazia'
+    if len(set(f)) != len(f): return 'FRENTES tem módulo repetido'
+    sem = [n for n in f if importlib.util.find_spec(n) is None]
+    return 'módulo que não existe: ' + ', '.join(sem) if sem else ''
 
 
 def prata(E):
@@ -42,6 +53,7 @@ def entra(E, frentes=None, conta=None):
 def main(a):
     import estado
     if a != ['entrada']: sys.exit('uso: python3 etapa_variedade.py entrada')
+    if pronta(): sys.exit(f'a etapa ainda não pode entrar no save: {pronta()}. Nada foi escrito')
     E = estado.carrega(); e = estado.valida(E)
     if e: sys.exit('o save já está torto antes da entrada: ' + '; '.join(map(str, e[:5])))
     L = entra(E); estado.grava(E)
