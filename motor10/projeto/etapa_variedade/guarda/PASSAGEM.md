@@ -16,13 +16,12 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 ## Onde está cada área
 | Área | Estado e o passo seguinte (a ordem está pronta em `ordens/`, na pasta montada também em `ped/`) |
 |---|---|
-| 1 a 8, 12 a 16 (as notas estão no PROGRESSO) | NO RAMO |
-| 9 Habilidades passivas | conserto 4 correndo (`a09_conserto_4.md`, sonnet, com a matriz de aprender pelo comando); depois o juiz do código, volta 4 |
+| 1 a 9, 12 a 16 (as notas estão no PROGRESSO) | NO RAMO |
 | 11 Luta | conserto 3 correndo (`a11_conserto_3.md`); depois o juiz do código, volta 3 |
 | 10 Classes | só o desenho; começa quando 9 e 11 fecharem (`area_10_do_zero.js`) |
 
 Cada ordem vai a um agente novo, com só isto: "Leia inteiro o arquivo X: é a sua ordem de serviço completa. Cumpra-a até o fim, sem perguntar nada e sem chamar outros agentes."
-As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva,ativas (faltam passivas, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
+As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva,ativas,passivas (faltam, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
 LE5, LE8 e LE14 falham no ramo até a área 11 entrar. Os defeitos leves de cada área estão em `relatorios/volta/aNN_*.json`: um conserto só, antes da onda final.
 Correr na junção: `provas_caca.py`, `provas_habilidades.py`, `provas_classes.py`, `provas_estrada.py` (longas: em segundo plano).
 Antes de usar `copia.sh` e `fecha.sh`: trocar neles a assinatura do commit (as duas últimas linhas) pela da sessão nova. `copia.sh` se recopia por cima do guardado: usar o da pasta montada.
