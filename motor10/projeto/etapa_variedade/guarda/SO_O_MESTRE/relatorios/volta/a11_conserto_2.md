@@ -41,7 +41,7 @@ Cópia do save em pasta temporária, com Ferroem (Dia 432) como está, as marcas
 ## Provas
 - Área: provas_cena 60/60 (44 s de processador); provas_cena_fala 0 falhas (35 s); provas_indole 0 falhas (40 s). Cada uma cabe em 60 s; as três juntas, não (2 min).
 - provas_leitura com 300 lutas: 17/17.
-- Antigas: provas_ganchos, provas_luta_cli, provas_ceu e provas_duelo saem com 0. @@MAS@@
+- Antigas: provas_ganchos, provas_luta_cli, provas_ceu e provas_duelo saem com 0. provas_masmorra: 15/15 com 30 rodadas; com as 300 de costume não terminou em 25 minutos (a única mudança da área ali é uma recusa para quem leva preso).
 - Varredura no mundo de prova: duas sementes, 316 comandos, 49 lutas, mais 100 dias no fim: 0 falhas. Param no limite de 10 minutos, antes dos 200 comandos pedidos; a terceira semente é a curta (40 comandos), dentro da prova rápida.
 - Nomes soltos (symtable): nenhum nos módulos da área.
 
