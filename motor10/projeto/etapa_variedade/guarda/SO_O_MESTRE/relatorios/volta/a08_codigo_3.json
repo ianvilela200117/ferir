@@ -1,0 +1,48 @@
+{
+ "nota": 8.6,
+ "resumo": "Os dois graves sumiram, com prova pelo comando: a peça crua e a resposta forjada, vestidas, chegam à luta aberta por ato.luta_nova (cadeia, cópia do save, semente 41), e Levantar e Ir Embora vale depois do 'não' e do 'com um preço' do fala.py, nos dois fins. Os seis menores também foram tratados (corda, `acampa N`, ferro em corpo que já traz ferro, Paga do Mato, veio de hoje). Rodei: provas_ativas (0 falhas), provas_ativas_mundo (tudo certo), cadeia das 40 habilidades no save (só Bater no Dois falhou, por azar da cena), ganchos 112/112, porta sem falha, coletor 11 de 11. Testes meus na cópia do save: 2 varreduras de 220 passos (261 e 191 dias), 3 de 110 passos no ermo e 120 lutas tentadas por ato.py (106 terminaram; as outras o cenário recusou por nome repetido): nenhuma exceção e estado.valida vazio. Força minha, sementes novas: par da têmpera +9,5 (Adepto) e +11,4 (Grão-Mestre), trio +11,1, teto 15; par da conta +6,1 e +6,9; 69% das contas chegam ao três; metade das lutas acaba em 5 rodadas; Deixar o Ferro com Arrancar +9,9 e +10,8, com Cobrar +4,1 e +6,4; Arrancar sozinho +0,1 e +0,7 (não piora); Bater no Dois +4,6 em média. O mundo da cópia não mudou. Não medi de novo: a Épica com o +8 da 9 (só a W17, que passa), a leitura, a corda e o mal em força. provas_caca inteira e provas_habilidades ficam para a junção.",
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "ativas_mundo.py: _f_muito (grava 'devo') e mesa_",
+   "o_que": "A dívida de Pedir para Ouvir Não não é cobrada nunca. A tela promete 'fica devendo um favor do mesmo tamanho em 30 dias', mas 'devo' só vira uma linha na MESA até o prazo. Prova na cópia do save: sim 'grande' de Gilela, 33 dias depois não há recado, a linha some da MESA, Gilela não guarda nada sobre a dívida, e o registro fica para sempre em marca.ativas.devo. Também não há comando para pagar. Não é grave: o mesmo sim sairia pelo fala.py com a mesma chance, sem dívida.",
+   "conserto": "Na virada, vencido o prazo sem pagamento: lembrança ruim (ou farpa) em quem fez o favor, recado ao jogador e o registro apagado. Dar um jeito de dizer que pagou (comando, ou `solta`) e pôr nota ao Mestre no dia do sim."
+  },
+  {
+   "grave": false,
+   "onde": "ativas.py: p_luta_opcoes (recolhe_corda; e os golpes de alcance)",
+   "o_que": "Opção com pode=True que é recusada. Em 120 lutas tentadas por `ato.py luta` na cópia do save, a tela ofereceu `chamar recolhe` com o companheiro já ao lado, e a ordem foi recusada 8 vezes ('já está ao seu lado'). Cobrar e balde também aparecem como prontos com o alvo fora do alcance: a ordem é aceita e a ação volta na hora, com o porquê. Nada se gasta na primeira recusa do turno (na segunda vira espera), mas a oferta ocupa uma das duas linhas que a tela mostra.",
+   "conserto": "Pôr em _falta (ou em p_luta_opcoes): recolher pede o par separado e arrastável; choque, crava, cobra e rebite pedem alvo em _alcanca; balde pede até 2 casas."
+  },
+  {
+   "grave": false,
+   "onde": "ativas.py: _bate_dois",
+   "o_que": "Bater no Dois está em cima do teto, não abaixo com folga. Medidas minhas, 1600 lutas por semente, Adepto com dois avisados: +4,8, +2,9, +5,7 e +5,0 (média +4,6); sem avisar ninguém +4,4, +5,1 e +3,4. Dentro do +5 na média, com erro de uns 2 pontos. Avisar quase não acrescenta: o ganho vem de cortar a conta e abrir o alvo.",
+   "conserto": "Pode ficar como está. Se mexer, tirar o alvo aberto quando ninguém foi avisado, para que avisar valha a pena, e medir de novo com duas sementes."
+  },
+  {
+   "grave": false,
+   "onde": "provas_ativas_cadeia.py: c_bate_dois",
+   "o_que": "A prova da cadeia falha por acaso: com `save semente=41` dá 3 falhas e um KeyError 'atv' (l. 234). Refiz com espia: o capitão sabe contar e a habilidade está certa, mas o personagem do save o derruba ou o faz render antes do dois em todas as tentativas. Sozinha, com 11 sementes (41 a 51), passa sempre.",
+   "conserto": "Dar ao capitão nível e PV que aguentem três rodadas (o `m.duro`), ler S.get('atv') com proteção, e dizer 'a cena não aconteceu' em vez de acusar a habilidade."
+  },
+  {
+   "grave": false,
+   "onde": "ativas.py: c_balde",
+   "o_que": "O balde diz que se enche em rio (AGUA_HABITAT), mas `estado.presente` recusa antes quem está no ermo ou na estrada ('não pode encher o balde'). O ramo da água no mato nunca é alcançado: só se enche em povoado.",
+   "conserto": "Aceitar o ermo de água durante a saída, ou tirar o ramo e a palavra 'rio' da recusa."
+  },
+  {
+   "grave": false,
+   "onde": "ativas_mundo.py: _f_ouve (metal mudo)",
+   "o_que": "Lido, não medido: em obra de metal mudo, Ouvir o Ferro gasta 1 bloco e a vez do dia e responde 'este metal não fala'. A conta mostrada antes não avisa.",
+   "conserto": "Avisar na conta quando ele já conhece o metal, ou não cobrar o bloco."
+  },
+  {
+   "grave": false,
+   "onde": "tabelas_ativas_mundo.py: TELA['levanta_vai']",
+   "o_que": "A tela da habilidade diz só 'Depois de um não'. O preço, que agora também vale, só aparece na recusa.",
+   "conserto": "'Depois de um não, ou de um preço que não aceita, agradece e sai...'."
+  }
+ ]
+}
