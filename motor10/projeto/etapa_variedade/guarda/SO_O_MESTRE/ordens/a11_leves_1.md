@@ -1,0 +1,10 @@
+Você PROGRAMA no Motor 10, um RPG em Python. A SUA CÓPIA é /tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10. Trabalhe SÓ nela.
+PROIBIDO: escrever em mundo/ ; rodar turno.py, ato.py, viagem.py, fala.py sobre o save (numa CÓPIA dele em pasta temporária, com MOTOR10_MUNDO, pode); abrir inteiros mundo/eventos.jsonl ou REGRAS.md; commit, push; mexer em armas_*, vestes*, elementos*, forja_* (são rascunhos velhos nesta cópia).
+O TRABALHO: consertar os problemas menores de /tmp/claude-0/s/431089497192/scratchpad/rel/a11_codigo_3.json (campo problemas: onde, o_que, conserto), menos a LE14, que é da área 5 e o integrador conserta no ramo. A área já passou no juiz do código (8,5): mudança pequena, sem mexer em força.
+- Tela de mais de 2500 bytes com cenário e a ficha do save: o plano por extenso só na primeira vez; ponha na LE5 lutas com cena e com a ficha do save.
+- LE5: o teto de 1 s volta a valer COM o marco e todas as áreas. Com o marco, use menos turnos ensaiados na leitura.conta (medir de 1000 a 1500 e ficar com o maior que dá menos de 0,9 s na média, contando que armas_var._mod/_os_tres terão lru_cache no ramo: ponha esse cache só numa cópia de medida, nunca na a11). Sem o marco, TURNOS fica igual e a luta velha sai igual. Repita as provas de precisão da leitura (as LE que comparam a chance dita com a rolada) com os turnos novos: a precisão tem de continuar dentro dos tetos de hoje, sem mudar teto.
+- caixa.responde sem prata: só a razão em português, nada do registro cru, e o pedido segue aberto. Vale para todo efeito recusado ali.
+- Promessa a quem morreu: some, com uma nota.
+Regras: linha mudada em função antiga leva # (variedade); segredo nunca aparece. Leia /tmp/claude-0/s/431089497192/scratchpad/LICOES.md.
+DEPOIS rode, até 2 ao mesmo tempo e em partes: provas_cena, provas_indole, provas_cena_fala, provas_ganchos, provas_leitura (toda, com as lutas que ela pede, em partes por LE), provas_duelo, provas_luta_cli. Leia só as falhas.
+DEVOLVA: relatório em /tmp/claude-0/s/431089497192/scratchpad/rel/a11_leves_1.md (o que mudou, arquivo e função, e a prova de cada um); responda só com até 8 linhas.

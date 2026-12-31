@@ -1,0 +1,36 @@
+{
+ "nota": 8.5,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10/provas_leitura.py, le5 e _sem_areas; causa em luta.py _golpe/_decide/_turno, ganchos.py e armas_var.py 25-31 (_mod, _os_tres)",
+   "o_que": "A LE5 ficou mais frouxa num ponto: o teto de 1 s só se cobra sem o marco (11 lutas, só a primeira parada), tela que o jogador da etapa nunca vê. Com o marco são 1,51 s em média (90% até 2,06) e a prova passa. O número é dito, não escondido. O resto da caminhada ficou mais duro (marco ligado, zero tela seca por erro). A lentidão não é da área 11: mesma amostra com var=True, commit de partida 1,59 s, cópia 1,52 s; sem o marco 0,54 e 0,46 s. De onde vem (cProfile, 10 paradas): leitura._monta > _bloco > conta > _ensaia > _ate_ele > luta.passo é quase tudo (76 de 84 s perfilados); cada parada ensaia uns 2150 turnos (TL.TURNOS = 2000) e cada turno ficou umas 3 vezes mais caro com os ganchos. Tempo próprio, sem -> com o marco: luta.py 8,1 -> 12,0; ganchos.py 0 -> 5,6; armas_var.py 0 -> 5,1; vestes.py e armas_ess.py 0 -> 2,4 cada; estados_var.py 0 -> 2,1; cena.py 0 -> 0,6. Maior desperdício isolado: armas_var._os_tres refaz importlib.import_module 910 mil vezes em 10 paradas (4,8 s dos 66).",
+   "conserto": "(1) armas_var.py (área 5): functools.lru_cache em _mod e _os_tres; medido: 1,51 -> 1,29 s, com as telas idênticas (mesmo md5). (2) Com o marco, TURNOS menor na leitura.conta: com 1000 medi 0,76 s, sem o cache; com o cache, uns 1400 devem ficar abaixo de 1 s (estimado, não medido). Isso muda os números das ordens: repetir as provas de precisão da leitura. (3) Na LE5, cobrar o teto também com var=True, sobre todas as paradas; até lá, a linha deve sair como pendência, e não como passa."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10/leitura.py _cabe e cena.py (linha do lugar)",
+   "o_que": "O teto de 2500 bytes vale nas builds da prova, sem cenário. Com o personagem do save, todas as áreas e coisas de cenário, por ato.luta_nova e ato.luta_roda, 7 de 98 telas passaram dele (maior 3484, média 2376). Nas três que abri a leitura está inteira, sem erro engolido: são o registro longo, o quadro e a linha do lugar, com o plano por extenso.",
+   "conserto": "Encurtar o plano na linha do lugar depois da primeira vez dita, e pôr na LE5 algumas lutas com `cena` e com a ficha do save."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10/armas_var.py (área 5), visto pela LE14",
+   "o_que": "A LE14 falha em 1 de 358 paradas: a tela diz que segue `esticar em guarda 1 se anda`, e a ordem reescrita é recusada com `a mão ainda não sabe: ?`. A ordem velha continua guardada. É da área 5, relatado por quem consertou; a bateria do integrador fica vermelha até lá.",
+   "conserto": "Na área 5: a escrita da ordem armada tem de ser aceita de volta pelo mesmo leitor."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10/cena.py _cobra (opção `a` sem prata) e caixa.py responde",
+   "o_que": "`pagar 2 de prata (hoje você tem 1)`: quem escolhe recebe `evento \"caixa\" recusado ... efeito [\"pessoa\", \"eu_3\", \"moedas\", \"soma\", -2]`. Nada se perde e o pedido segue aberto, mas o registro cru chega ao jogador. A frase é antiga, da caixa; a área agora a põe ao alcance sempre.",
+   "conserto": "Na caixa.responde, dizer só a razão: `você tem 1 de prata e não paga 2`."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/a11/motor10/cena_fala.py dia (linha 1149) e volta (763)",
+   "o_que": "O conserto prometido no meio da luta guarda a pessoa, e se ela morre antes do prazo o pedido nasce em nome do morto, e cobra fama. Visto pondo a marca à mão com uma pessoa morta do save.",
+   "conserto": "Se `quem` não está vivo, apagar a promessa e dizê-lo numa nota."
+  }
+ ],
+ "resumo": "Os três graves sumiram, com prova. Virada: IN11 e 200 dias na cópia do save sem prata nem metal: 0 exceções, 0 recusas, 3 voltas. Prazo: a conta sai para o Dia 439 a partir do 432, e pagar em trabalho vai até o fim pela linha de comando. `leva`: CK31 e CK32 passam. Rodado: provas_cena 69/69, provas_indole 0 falhas, provas_cena_fala 0 falhas, varredura de 200 comandos mais 100 dias 0 falhas, provas_ganchos 112/112; provas_leitura com 300: LE2, LE5 e LE8 passam, LE14 falha por defeito da área 5. Sem o marco, 60 lutas iguais ao commit de partida, letra por letra. Varredura minha na cópia do save com todas as áreas: 56 lutas, 154 ordens, 238 dias, 21 respostas de caixa: nenhuma exceção, oferta recusada ou erro engolido, mundo válido. A LE5 foi afrouxada no teto de tempo, às claras: 1,5 s com todas as áreas, custo que já existia na partida. Não vi: a grade grande de força (só as medidas pequenas das provas), provas_ceu, provas_masmorra, o resultado da provas_duelo, as outras LE e o caminho dos presos com a ficha do save."
+}
