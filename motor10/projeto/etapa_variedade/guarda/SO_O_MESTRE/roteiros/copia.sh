@@ -14,5 +14,5 @@ cp $S/gen.js $S/copia.sh $S/LICOES.md $S/roda_provas.sh $G/roteiros/; mkdir -p $
 git add $G; git commit -qm "Variedade: cópia de segurança dos rascunhos
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01FVsaoQrptQcMYPJWS2TBSX" && git push -q origin HEAD:claude/hopeful-ptolemy-0qwgl8
+Claude-Session: https://claude.ai/code/session_01FVsaoQrptQcMYPJWS2TBSX" && git push -q origin HEAD
 git log --oneline -1; du -h $G/rascunhos.bundle

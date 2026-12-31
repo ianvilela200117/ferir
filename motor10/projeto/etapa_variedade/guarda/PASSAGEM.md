@@ -26,6 +26,7 @@ Cada ordem vai a um agente novo, com só isto: "Leia inteiro o arquivo X: é a s
 As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva (faltam ativas, passivas, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
 LE5, LE8 e LE14 falham no ramo até a área 11 entrar. Os defeitos leves de cada área estão em `relatorios/volta/aNN_*.json`: um conserto só, antes da onda final.
 Correr na junção: `provas_caca.py`, `provas_habilidades.py`, `provas_classes.py`, `provas_estrada.py` (longas: em segundo plano).
+Antes de usar `copia.sh` e `fecha.sh`: trocar neles a assinatura do commit (as duas últimas linhas) pela da sessão nova. `copia.sh` se recopia por cima do guardado: usar o da pasta montada.
 O despertador: tarefa agendada de hora em hora na sessão nova (o jogador pediu que o trabalho volte sozinho quando o limite de uso acabar e voltar); apagar no fim de tudo.
 
 ## Gastar menos, com a mesma prova (31/12)
