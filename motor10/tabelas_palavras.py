@@ -24,7 +24,7 @@ PALAVRAS = {
                    larga=(1, (), (), 'larga OBRA'), consertar=(1, ('pago', 'pedra'), ('pontos', 'junto'), 'consertar ITEM [pago] [pontos=N]'), ajustar=(1, (), ('para', 'blocos', 'troca'), 'ajustar ITEM [para=ID] [troca=medida]'),
                    jornal=(1, (), ('oficio', 'junto'), 'jornal N [oficio=]'), efeito=(2, ('cheio', 'emprestado', 'perde', 'vidro'), ('contra', 'valor'), 'efeito ITEM EFEITO [cheio] [contra=]'), receita=(2, (), (), 'receita [ITEM] [EFEITO]'),
                    fecha=(1, (), (), 'fecha [OBRA]'),
-                   escolhe=(2, ('a', 'b', 'pressa'), (), 'escolhe OBRA a|b|pressa'), falha=(TEXTO, (), (), 'falha [OBRA|ITEM] [ATO]'), jeito=(TEXTO, (), ('bens',), 'jeito MATERIAL "NOME"')),      # (variedade)
+                   escolhe=(2, (), (), 'escolhe OBRA a|b|pressa'), falha=(TEXTO, (), (), 'falha [OBRA|ITEM] [ATO]'), jeito=(TEXTO, (), ('bens',), 'jeito MATERIAL "NOME"')),      # (variedade)
     'forja_alta': {      # (variedade)
         'ver': (0, (), ('quem',), 'ver'), 'cresce': (TEXTO, (), ('quem',), 'cresce ITEM [RUMO ...] [sim]'), 'entrega': (1, (), ('quem',), 'entrega ITEM'),      # (variedade)
         'saga': (TEXTO, (), ('paga', 'quem'), 'saga [PASSO]'), 'manda': (TEXTO, (), ('mat', 'prazo', 'olho', 'marca', 'para', 'quando', 'oque', 'quem'), 'manda PESSOA COISA mat=MATÉRIA [sim] | busca | desiste [sim]'), 'da': (TEXTO, (), ('mat', 'quem'), 'da'),      # (variedade)

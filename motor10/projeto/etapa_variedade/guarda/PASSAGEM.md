@@ -16,14 +16,13 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 ## Onde está cada área
 | Área | Estado e o passo seguinte (a ordem está pronta em `ordens/`, na pasta montada também em `ped/`) |
 |---|---|
-| 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16 (as notas estão no PROGRESSO) | NO RAMO |
-| 8 Habilidades ativas | conserto 3 entregue; agora o juiz do código: `a08_codigo_3.md` (opus); depois o do jogo |
-| 9 Habilidades passivas | conserto 2 entregue; agora o juiz do código: `a09_codigo_2.md` (opus); depois o do jogo |
-| 11 Luta | código 6,0 (3 graves pequenos); agora o conserto: `a11_conserto_3.md` (opus) |
-| 10 Classes | só o desenho; começa quando 8, 9 e 11 fecharem (`area_10_do_zero.js`) |
+| 1 a 8, 12 a 16 (as notas estão no PROGRESSO) | NO RAMO |
+| 9 Habilidades passivas | conserto 4 correndo (`a09_conserto_4.md`, sonnet, com a matriz de aprender pelo comando); depois o juiz do código, volta 4 |
+| 11 Luta | conserto 3 correndo (`a11_conserto_3.md`); depois o juiz do código, volta 3 |
+| 10 Classes | só o desenho; começa quando 9 e 11 fecharem (`area_10_do_zero.js`) |
 
 Cada ordem vai a um agente novo, com só isto: "Leia inteiro o arquivo X: é a sua ordem de serviço completa. Cumpra-a até o fim, sem perguntar nada e sem chamar outros agentes."
-As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva (faltam ativas, passivas, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
+As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva,ativas (faltam passivas, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
 LE5, LE8 e LE14 falham no ramo até a área 11 entrar. Os defeitos leves de cada área estão em `relatorios/volta/aNN_*.json`: um conserto só, antes da onda final.
 Correr na junção: `provas_caca.py`, `provas_habilidades.py`, `provas_classes.py`, `provas_estrada.py` (longas: em segundo plano).
 Antes de usar `copia.sh` e `fecha.sh`: trocar neles a assinatura do commit (as duas últimas linhas) pela da sessão nova. `copia.sh` se recopia por cima do guardado: usar o da pasta montada.
@@ -36,7 +35,7 @@ O despertador: tarefa agendada de hora em hora na sessão nova (o jogador pediu 
 - Conversa comprida: atualizar este arquivo, enviar e abrir outra.
 
 ## Recomeçar (cinco minutos)
-1. Partir do último commit de `claude/hopeful-ptolemy-0qwgl8` e criar o ramo da sua sessão a partir dele.
+1. Partir do último commit de `claude/kind-knuth-hip9yq` e criar o ramo da sua sessão a partir dele.
 2. `bash motor10/projeto/etapa_variedade/guarda/SO_O_MESTRE/montar.sh PASTA_DE_RASCUNHO` recria as cópias (`wt/aNN`), os planos, as listas de defeitos e os roteiros.
 3. Um subagente por área, com a ordem escrita por `node gen.js area_NN.js FASE VOLTA` (FASE: conserto, jogo, codigo).
 4. A máquina tem 4 processadores: quatro áreas ao mesmo tempo é o melhor.
