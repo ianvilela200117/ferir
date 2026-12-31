@@ -391,6 +391,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
         nome, cat = M.le_materia(alvo or '')
         if nome not in K.COLETA or cat is None or cat > M.MATERIA_ATE: sys.exit(f'não se coleta "{alvo}" (coleta-se: {", ".join(n + ":0" for n in K.COLETA)}; o número é a categoria, de 0 a {M.MATERIA_ATE})')
         if alvo not in coleta_teto(E, ermo): sys.exit(f"{_cap(l['nome'])} não {'dão' if l['nome'].startswith(('as ', 'os ')) else 'dá'} {_bem(alvo)}" + (f" ({'dão' if l['nome'].startswith(('as ', 'os ')) else 'dá'}: {', '.join(_bem(b) for b in coleta_teto(E, ermo))})" if coleta_teto(E, ermo) else ''))
+        if nao := G.primeiro('coleta.recusa', E, pid, ermo, alvo): sys.exit(f'{_cap(_bem(alvo))}: {nao}. Nada mudou.')      # (variedade)
         if tira == pid: tira = None
         t = p if tira is None else E['gente'].get(tira) or sys.exit(f'não há a pessoa "{tira}"')      # (a etapa do Dia 310) quem tira: quem comanda, ou o coletor que vai com ele (a trava é a da mão de quem tira)
         if tira and tira not in com: com = list(com) + [tira]
@@ -614,6 +615,7 @@ def _bloco_coleta(E, pid, L):
     p = E['gente'][pid]; s = dict(saida(p)); ermo = s['ermo']; bem = s['alvo']; nome, cat = M.le_materia(bem); tab = K.COLETA[nome]; escuro = E['relogio']['bloco'] in M.ESCUROS
     qt = _quem_tira(E, pid, s, L)                            # (a etapa do Dia 310) quem tira: a mão, o atributo, o dado, a sorte e o treino são dele (`tq`, `t`); a carga é de quem comanda (`pid`)
     if qt is None: return volta(E, pid, L)
+    if nao := G.primeiro('coleta.recusa', E, pid, ermo, bem): L.append(f'{_cap(_bem(bem))}: {nao}.'); return volta(E, pid, L)      # (variedade)
     tq, t = qt; s.update(restam=s['restam'] - 1, parou=None, sangue=None)
     import coleta_fx; b = coleta_fx.abre(E, t, bem, E['relogio']['dia']); aprende = coleta_fx.treino(b)      # (o Dia 417; REGRAS 38.10) os efeitos da ferramenta de coleta de quem tira
     _, pq = ato.passa(E, pid, 1, 'coletar', esforco=K.ESFORCO['coleta'], texto=f"{t['nome']} tira {tab['nome']} {_em(E, ermo)}", com=s['com'], uso='coleta',

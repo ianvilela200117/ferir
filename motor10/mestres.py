@@ -12,7 +12,7 @@ import estado, mare, novas, talento, habilidade as HB, tabelas_habilidades as H,
 MARCO = 'entrada/mestres'
 
 
-def antigas(): return [k for k, h in H.HABILIDADES.items() if 'Me' in h['origens'] and k not in N.ARTES_NOVAS and not H.apelao(k)]
+def antigas(): return [k for k, h in H.HABILIDADES.items() if 'Me' in h['origens'] and k not in N.ARTES_NOVAS and not H.apelao(k) and not h.get('atv')]      # (variedade) as ativas têm porta própria
 
 
 def quer(k): return 1 if k in H.ARTES_DE_ANTES and H.HABILIDADES[k].get('arte') else N.ENSINAM

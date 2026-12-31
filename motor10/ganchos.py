@@ -91,6 +91,7 @@ PONTOS = {
     # ---- matéria, coleta, despojo
     'materia.preco': ('passa', 'preco, E, lid, bem', 'o preço de um bem numa praça'),
     'coleta.chance': ('soma', 'E, p, lid, bem', 'o que soma na chance de colher'),
+    'coleta.recusa': ('primeiro', 'E, pid, lid, k', 'o porquê (texto) de não se poder tirar dali o veio ou a matéria k, antes de gastar o bloco, ou None; pid = quem comanda a coleta (None: o mundo)'),      # (variedade)
     'coleta.rendeu': ('junta', 'E, p, lid, bem, n, para', 'efeitos a mais no evento da coleta que deu certo; p é quem tirou, `para` o id de quem fica com a carga'),
     'coleta.depois': ('junta', 'E, pid, lid', 'linhas, depois do bloco de caça ou coleta (achado, sinal, perigo)'),
     'despojo': ('junta', 'E, corpos, quem, lid, como', 'efeitos a mais do que sobra dos corpos (partes de chefe, núcleo): corpos = [dict(especie, cat, nome, chefe?)]'),

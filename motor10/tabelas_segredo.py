@@ -126,6 +126,35 @@ ELEMENTOS = {'ONDE_PUXA': {'charneca_dos_sinos': 'som', 'grutas_do_vento': 'vent
                   'grutas_do_vento': 'o vento da gruta virou, e traz coisa de dentro',
                   'brejo_do_ferro': 'a água do brejo está mais vermelha, e há quem jure que brilha de noite'}}
 ATIVAS = {}
+ATIVAS['fixas'] = {
+ 'nuno': (('conta_tres', 3),), 'ursula': (('bate_dois', 2), ('segue_cava', 3)), 'herorino': (('corda_dois', 1),),
+ 'simao': (('ouve_ferro', 2),), 'herarina': (('ouve_ferro', 1),), 'tome': (('muda_forma', 2), ('poe_obra', 2)),
+ 'ines': (('bate_escuta', 3),), 'olimpia': (('arranca_uma', 3),), 'leonor': (('tapa_boca', 3),), 'lauro': (('le_agua', 3),),
+ 'nora': (('ceva', 3),), 'aldo': (('tira_vivo', 4),), 'felicia': (('paga_mato', 3),),
+ 'josefa': (('diz_errado', 2),), 'sancha': (('espera_curva', 2),), 'graca': (('dois_fogos', 2), ('paga_noticia', 2)), 'afonso': (('troca_rastro', 3),), 'tarvok': (('crava_marco', 3),),
+ 'fausto': (('cala_espera', 3), ('levanta_vai', 3)), 'urraca': (('verdade_troca', 3),), 'isabel': (('testemunha', 2),), 'tisso': (('pede_muito', 3),),
+}
+ATIVAS['mestres'] = {   # quem ensina por ofício (a `porta.mestre` do desenho): se ninguém vivo da lista fixa a tem, uma pessoa do primeiro destes papéis que tiver gente viva, por sorte fixa
+ 'conta_tres': ('capitão', 'guarda'), 'bate_dois': ('ladino', 'aventureiro'), 'canta_golpe': ('caçador', 'aventureiro'), 'eu_disse': ('aventureiro',), 'corda_dois': ('mineiro', 'guarda'),
+ 'balde_tempera': ('ferreiro',), 'choque_tempera': ('ferreiro',), 'deixa_ferro': ('ladino', 'aventureiro'), 'arranca_ferro': ('curandeiro', 'caçador'), 'toma_mal': ('curandeiro', 'benzedeira', 'bruxa'), 'cobra_junto': ('aventureiro',),
+ 'quebra_ler': ('ferreiro',), 'sei_onde': ('ferreiro',), 'forja_contra': ('ferreiro',), 'nasce_cru': ('ferreiro',), 'leva_brasa': ('ferreiro',),
+ # as da lista fixa: o próximo do mesmo papel, quando quem a tinha morre
+ 'ouve_ferro': ('ferreiro',), 'muda_forma': ('ferreiro',), 'poe_obra': ('ferreiro',), 'bate_escuta': ('mineiro',), 'arranca_uma': ('mineiro',), 'tapa_boca': ('ladino', 'mineiro'), 'le_agua': ('druida', 'benzedeira', 'lenhador'),
+ 'segue_cava': ('ladino', 'caçador'), 'ceva': ('caçador',), 'tira_vivo': ('druida', 'caçador'), 'paga_mato': ('ancião', 'druida'), 'diz_errado': ('bardo', 'ladino'), 'espera_curva': ('caçador',), 'dois_fogos': ('mercador',),
+ 'troca_rastro': ('caçador',), 'paga_noticia': ('mercador', 'taverneiro'), 'crava_marco': ('mineiro', 'guarda'), 'cala_espera': ('mercador',), 'verdade_troca': ('bardo', 'sacerdote'), 'testemunha': ('escriba', 'sacerdote'),
+ 'pede_muito': ('taverneiro', 'mercador'), 'levanta_vai': ('mercador',),
+}
+ATIVAS['de_quebrar'] = ('quebra_ler', 'sei_onde', 'forja_contra')      # quem está em nao_quebram não ensina estas
+ATIVAS['nao_quebram'] = ('eulalia', 'simao', 'davi', 'i1216', 'i1281')
+ATIVAS['entrada'] = (   # (chave, dias depois da etapa, o que corre na boca de taverna; um por vez, pela fila comum)
+ ('balcao', 2, 'um comprador fica calado tanto tempo do outro lado do balcão que o vendedor baixa o preço sozinho'),
+ ('destinos', 9, 'alguém se despede na taverna de três pessoas, e diz a cada uma um destino diferente'),
+ ('ouvido', 16, 'um ferreiro encosta o ouvido no ferro e manda todos calarem a boca'),
+ ('sal', 20, 'no ermo acharam sal no chão, limpo demais, ao lado de uma pegada'),
+ ('fogo', 30, 'há quem viu um fogo aceso longe da estrada, sem ninguém junto dele'),
+ ('pedra', 35, 'um mineiro jura que bateu numa pedra, ouviu resposta, e mandou todos para longe'),
+ ('obra', 91, 'uma obra vendida há pouco sumiu, e o comprador não se acha'),
+)
 PASSIVAS = {}
 RAMOS = {}
 CENA = {}

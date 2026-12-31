@@ -515,6 +515,7 @@ def pode_tirar(E, pid, lid, k):
     if not caderno.sabe(p, f'lugar/{lid}@{k}'): return f"{p['nome']} não viu isso {estado.em(E, lid)}"
     if n <= 0: return f"não há mais {nm} {estado.em(E, lid)}" + (': o que se arrancou não volta' if _e_planta(k) and teto_de(E, lid).get(k) == 0 else '')
     if (x := __import__('terras').nao_tira(E, lid, k)): return f"{nm}: {x[:1].lower() + x[1:].rstrip('.')}"
+    if x := G.primeiro('coleta.recusa', E, pid, lid, k): return f"{nm}: {x}"      # (variedade)
     ok, pq = aberta(E, lid, k, pid); return None if ok else f"{nm}: {pq}"
 
 
@@ -849,7 +850,7 @@ def _disputas(E):
         lid, _, k = c[8:].partition('@')
         if lid not in E['lugares'] or veios_de(E, lid).get(k, 0) <= 0: estado.aplica(E, 'variedade', [_poe(c, None)], texto='(segredo do Mestre) acabou o que se disputava'); continue
         if f: estado.aplica(E, 'variedade', [_poe(c, None)], onde=lid, texto='(segredo do Mestre) a disputa abre'); f(E, lid, k); continue
-        if (_dia(E) - d) % W.DISPUTA_DIAS or _dia(E) == d: continue
+        if (_dia(E) - d) % W.DISPUTA_DIAS or _dia(E) == d or G.primeiro('coleta.recusa', E, None, lid, k): continue      # (variedade) a boca tapada some da escolha dos outros
         v = _povoados(E); perto = sorted(v, key=lambda x: (0 if x in (E['lugares'][lid].get('vizinhos') or []) else 1, x))[0]
         ef = [['lugar', lid, 'veios.' + k, 'soma', -1], ['estoque', perto, bem(k), 'soma', 1]]
         estado.aplica(E, 'variedade', ef + noticias.nova(E, lid, f"mais gente foi buscar {_m(k)['visto']} {estado.em(E, lid)}, e um voltou com a mula carregada", 1, ('materia',), ja=ef), onde=lid, texto=f"alguém tira {_m(k)['visto']} {estado.em(E, lid)}")
@@ -1678,7 +1679,7 @@ def _encomendas(E):
         def tira():      # a matéria sai de onde existe: do estoque de outra praça, de um veio, ou da carga de alguém; nunca do nada
             falta = x['n']; ef = []
             for l in sorted(E['lugares']):
-                for campo, ha in (('estoque', int((E['lugares'][l].get('estoque') or {}).get(bem(k), 0))), ('veios', veios_de(E, l).get(k, 0))):
+                for campo, ha in (('estoque', int((E['lugares'][l].get('estoque') or {}).get(bem(k), 0))), ('veios', 0 if G.primeiro('coleta.recusa', E, None, l, k) else veios_de(E, l).get(k, 0))):      # (variedade)
                     n = min(falta, ha)
                     if n > 0: ef.append(['estoque', l, bem(k), 'soma', -n] if campo == 'estoque' else ['lugar', l, 'veios.' + k, 'soma', -n]); falta -= n
             for g, p in _npcs(E):
@@ -1930,6 +1931,7 @@ def _novidade(E, t, quem=None):
 def carta_recusa(E, x, letra):
     """(caixa.responde) a carta foi escrita com a conta do dia em que chegou: o que ele prometeria dar com esta letra (a matéria dele, a prata de quem pede) ainda existe? O porquê, em palavras, ou None"""
     if not G.vale(E): return None
+    if (nao := __import__('ativas_mundo').devo_recusa(E, x, letra)): return nao      # (variedade) o favor devido
     sai = {}
     for e in x['efeitos'].get(letra) or []:
         if e[0] == 'pessoa' and len(e) == 5 and e[3] == 'soma' and isinstance(e[4], (int, float)) and e[4] < 0 and (e[2] == 'moedas' or str(e[2]).startswith('carga.') and _m(_nome_de(e[2][6:]))): sai[e[1], e[2]] = sai.get((e[1], e[2]), 0) - e[4]
@@ -2022,7 +2024,7 @@ def _semana(E):
     for lid, l in sorted(E['lugares'].items()):
         for k, n in sorted(veios_de(E, lid).items()):
             c = _m(k)['cat']
-            if n > 1 and c in W.SEMANA['poda'] and l.get('tipo') == 'ermo' and not _eh_bicho(k) and aberta(E, lid, k)[0] and rs.random() < W.SEMANA['poda'][c]:
+            if n > 1 and c in W.SEMANA['poda'] and l.get('tipo') == 'ermo' and not _eh_bicho(k) and aberta(E, lid, k)[0] and rs.random() < W.SEMANA['poda'][c] and not G.primeiro('coleta.recusa', E, None, lid, k):      # (variedade)
                 v = _perto(E, lid); arr = _e_planta(k) and _faminto(E, v) and rs.random() < W.SEMANA['arranca'] and any(veios_de(E, o).get(k) for o in E['lugares'] if o != lid); q = n if arr else 1; ef += [['lugar', lid, 'veios.' + k, 'soma', -q], ['estoque', v, bem(k), 'soma', q]] + ([['lugar', lid, 'veios_teto.' + k, 'poe', 0]] if arr else []); ha.setdefault(k, v)
         if l.get('tipo') in M.POVOADOS:
             for b, n in (l.get('estoque') or {}).items():

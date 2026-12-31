@@ -266,6 +266,7 @@ def _dia_do_coletor(E, k):
     if dono['estado'] != 'vivo' or (dono.get('marca') or {}).get('oficina_propria') != o['lid'] or q['lugar'] != o['lid'] or estado.fora(E, k): return parado('a oficina não está à espera')
     estado.em_cena(E, k); q = E['gente'][k]
     if q['feridas'] or q['pv'] < estado.pv_max(q) * M.INTEIRO_PV: return parado('a ferida ainda não fechou')
+    if nao := G.primeiro('coleta.recusa', E, eu, ermo, bem): return parado(nao)      # (variedade)
     tab = K.COLETA[M.le_materia(bem)[0]]; feitos = aprende = 0; ganho, sai = {}, {}; b = None; bicho = None; rs = estado.sorte(E, f'coletor|{k}')
     import coleta_fx; tem_de = lambda x: caca.coleta_de(E, ermo).get(x, 0) - sai.get(x, 0)      # (o Dia 417; REGRAS 38.10) os efeitos da ferramenta que ele leva
     for _ in range(_blocos_dia(E, ermo)):

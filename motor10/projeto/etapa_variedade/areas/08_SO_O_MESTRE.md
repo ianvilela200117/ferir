@@ -41,7 +41,7 @@ Ninguém anuncia: mostra o gesto no meio de outra coisa.
 | `testemunha` | Isabel, escriba (Vale do Corvo) | molha a pena antes de perguntarem | ser citada (2.3) |
 | `pede_muito` | Tisso, taverneiro (Vale do Corvo) | pede a taverna inteira para ganhar uma cadeira | uma história que ninguém contou ali |
 
-As que não têm dono de propósito (a Corda recolhida, a Têmpera, o Ferro, o Mal, a crua, a panela, quebrar para ler) chegam por feito, por dor ou por alguém de passagem. O par da corda fica bem em Ferroem e Inês, se ele quiser: nunca sugerir; pôr a corda na mão dela numa cena, e calar.
+As que não têm dono nesta lista (o Ferro, o Mal, a crua, a panela, o Balde e o Choque, quebrar para ler) têm quem as ensine **pelo ofício**: uma pessoa do papel que a ficha dá, por `sorte_fixa` (`tabelas_segredo.ATIVAS['mestres']`), porque os feitos delas o motor não vê sozinho; também chegam por dor. Só a Corda recolhida e a Têmpera na luta não têm mestre nenhum: vêm por feito. O mesmo quadro repõe quem morre da lista de cima (o próximo do papel; não havendo outro, um da lista serve), e quem está em `nao_quebram` nunca ensina as que nascem de quebrar. O par da corda fica bem em Ferroem e Inês, se ele quiser: nunca sugerir; pôr a corda na mão dela numa cena, e calar.
 
 ## 2. O que está por baixo
 1. **A tampa de Leonor.** Não é veio: é gente. Um cobrador do leste, morto por ela em defesa própria. Quem abre acha o cordão de nós dele, com um nome por acabar. Entregar o corpo solta a família que ele cobrava, e ata Leonor. Se a alma (14) já lhe deu outro segredo, fica só o corpo sem nome.
