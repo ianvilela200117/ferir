@@ -10,7 +10,7 @@ A memória é f['av'] (JSON), criada só em quem tem o que usar. O que é pergun
   python3 armas_var.py aplaina IID            alisa a boca do martelo de dois ofícios (1 bloco)
   python3 armas_var.py le CORPO               lê a ferida de um morto (1 bloco)
 """
-import sys, math, copy, importlib
+import sys, math, copy, importlib, functools
 import ganchos as G
 import tabelas as T
 import tabelas_armas_var as A
@@ -22,12 +22,14 @@ PROPRIO = ('', 'a corda')          # o golpe que é do dono
 def _L(): import luta; return luta
 
 
+@functools.lru_cache(None)
 def _mod(nome):
     try: return importlib.import_module(nome)
     except ModuleNotFoundError as e:
         if e.name != nome: raise
 
 
+@functools.lru_cache(None)
 def _os_tres(ponto): return [fn for m in (sys.modules[__name__], _mod('armas_olho'), _mod('armas_ess')) if m and (fn := getattr(m, 'p_' + ponto, None))]
 
 
