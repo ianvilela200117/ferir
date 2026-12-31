@@ -14,14 +14,19 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 - Um juiz de cada vez: se o primeiro reprova, o segundo não roda. Para passar, os DOIS dão 8,5 ou mais e não resta nada grave. O mesmo problema duas vezes: outro caminho, e contar a ele.
 
 ## Onde está cada área
-| Área | Estado |
+| Área | Estado e o passo seguinte (a ordem está pronta em `ordens/`, na pasta montada também em `ped/`) |
 |---|---|
-| 1, 2, 3, 4, 5, 6, 12, 13, 14, 15, 16 (as notas estão no PROGRESSO) | NO RAMO |
-| 7 Magia | rascunho a07; conserto 3 entregue; juiz do jogo 3 |
-| 8 Habilidades ativas | rascunho a08; conserto 3 |
-| 9 Habilidades passivas | rascunho a09; conserto 2 |
-| 11 Luta | rascunho a11; conserto 2 |
-| 10 Classes | só o desenho; começa quando 8, 9 e 11 fecharem |
+| 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16 (as notas estão no PROGRESSO) | NO RAMO |
+| 8 Habilidades ativas | conserto 3 entregue; agora o juiz do código: `a08_codigo_3.md` (opus); depois o do jogo |
+| 9 Habilidades passivas | conserto 2 entregue; agora o juiz do código: `a09_codigo_2.md` (opus); depois o do jogo |
+| 11 Luta | código 6,0 (3 graves pequenos); agora o conserto: `a11_conserto_3.md` (opus) |
+| 10 Classes | só o desenho; começa quando 8, 9 e 11 fecharem (`area_10_do_zero.js`) |
+
+Cada ordem vai a um agente novo, com só isto: "Leia inteiro o arquivo X: é a sua ordem de serviço completa. Cumpra-a até o fim, sem perguntar nada e sem chamar outros agentes."
+As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva (faltam ativas, passivas, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
+LE5, LE8 e LE14 falham no ramo até a área 11 entrar. Os defeitos leves de cada área estão em `relatorios/volta/aNN_*.json`: um conserto só, antes da onda final.
+Correr na junção: `provas_caca.py`, `provas_habilidades.py`, `provas_classes.py`, `provas_estrada.py` (longas: em segundo plano).
+O despertador: tarefa agendada de hora em hora na sessão nova (o jogador pediu que o trabalho volte sozinho quando o limite de uso acabar e voltar); apagar no fim de tudo.
 
 ## Gastar menos, com a mesma prova (31/12)
 - Volta nova = agente NOVO com a ordem escrita em arquivo; não religar conversa comprida (só se o limite a cortou no meio). Quem procura ou conta é o Haiku.
@@ -33,7 +38,7 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 1. Partir do último commit de `claude/hopeful-ptolemy-0qwgl8` e criar o ramo da sua sessão a partir dele.
 2. `bash motor10/projeto/etapa_variedade/guarda/SO_O_MESTRE/montar.sh PASTA_DE_RASCUNHO` recria as cópias (`wt/aNN`), os planos, as listas de defeitos e os roteiros.
 3. Um subagente por área, com a ordem escrita por `node gen.js area_NN.js FASE VOLTA` (FASE: conserto, jogo, codigo).
-4. A máquina tem 4 processadores: quatro ou cinco áreas ao mesmo tempo é o melhor; mais do que isso, as provas se atrasam umas às outras. Ordem: 6, 4, 16 e os dois arremates; depois 7, 8, 9, 11; por fim a 10 (`area_10_do_zero.js`, com a cópia `wt/a10` criada do ramo já junto).
+4. A máquina tem 4 processadores: quatro áreas ao mesmo tempo é o melhor.
 
 ## Juntar uma área (uma de cada vez)
 - Cópia nova do ramo; `git diff --binary HEAD` da cópia da área; `git apply --3way --index`; as provas dela, `provas_ganchos.py` e as das áreas que ela toca (`roda_provas.sh`); `ensaio.py` em cópia do save; `entra60.py` (a entrada em 60 mundos). Depois commit, push e uma linha no PROGRESSO.
