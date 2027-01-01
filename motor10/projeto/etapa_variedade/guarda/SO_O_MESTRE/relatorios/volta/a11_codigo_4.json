@@ -1,0 +1,48 @@
+{
+ "nota": 8.6,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/indole.py _cenario, linhas 719 e 728 (S['ind']['lei']); cena_fala.py _lei_luta; reinos_leis.py 1564",
+   "o_que": "A lei continua calada dentro da luta quando o degrau da cena é 0 ou 1: `_cenario` volta antes de guardar `lei` (`if S.get('degrau', 9) < 2: return`), mas `reinos_leis` cobra em qualquer degrau. O save entra no degrau 0, então são justamente as primeiras lutas contra gente depois da entrada. Rodado por ato.luta_nova/luta_roda na cópia do save, em Vale do Corvo, degrau 0: a ordem diz `(acabar com Salteador 2: se ele se rendeu, fama −3 e ninguém mais se rende a você por aqui)`, e o fim da luta traz `A LEI, o rendido` e a detenção (2 lutas em 2 com morte nesse degrau). Do degrau 2 em diante a lei é dita em todas as que rodei.",
+   "conserto": "Guardar o fato antes da volta do degrau, e fora de S['ind'] (por exemplo S['lei_rendido'], lido por `_lei_luta`), já que `ind` não existe ali. Prova: degraus 0 e 1 em povoado, lei dita = lei cobrada, com a morte dada dentro da luta (a prova `lei` só mede as portas de depois)."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/desafeto.py nasce/decide e cena_fala.py depois (linha 923 em diante)",
+   "o_que": "Matou um rendido dentro da luta e outro ganhou nome: a mesma tela do fim diz `c) acabo com ela ali (tinha se rendido: custa 3 de fama, ... e a lei do lugar cobra)`, mas o pedido guardado já é `(tinha se rendido: por aqui ninguém mais se rende a você)`, e responder `c` custa 0 (fama 17 -> 17, sem lei). A linha é escrita antes de `depois` fechar a conta da luta e igualar o pedido. 2 casos em 2. O erro é contra a escolha, e não contra a bolsa; `caixa.py ver` mostra o certo.",
+   "conserto": "Montar a linha da caixa depois do `_iguala_ef`, ou `decide` já partir do que S['rendido_morto'] e S['quebrou_palavra'] custaram."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/cena_fala.py _lei_ve (linha 838)",
+   "o_que": "A lei dita não olha o reino: a do rendido só existe em r_hoje (nas outras quatro tabelas de LEI não há `rendido`). Com Vale do Corvo posto em r_quitania, `_lei_ve` dá True e `_crime` dá []. Hoje os 16 povoados são de Belogar; aparece quando ele lutar numa cidade de fora.",
+   "conserto": "Em `_lei_ve`, exigir também `rendido` em TL.LEI[reino_de(E, lid)] com `f`."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/caixa.py vence (linha 123) com cena_fala.da_caixa",
+   "o_que": "Se o jogador já respondeu a letra que mata o rendido e o Mestre não a cumpriu até o prazo, a virada a cumpre e chama a lei, mas as linhas ficam em `_aplica_opcao.linhas` e ninguém as lê. Medido com a letra dita forçada: fama 20 -> 17, 7 dias de cela, nenhuma palavra na saída do `passa` nem nas notas do turno. Caso raro.",
+   "conserto": "Em `vence`, depois do `_aplica_opcao`, passar as linhas para E['turno']['notas'] com `(à mesa)` e limpar a lista."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/desafeto.py decide e cena_fala.py mata_rendido (efeito de fama fixo no pedido)",
+   "o_que": "O preço de matar fica gravado com a fama do dia em que o pedido nasceu. Se ela cai antes da resposta, a fama vai abaixo de zero (1 -> -2; 0 -> -3); pelo `destino mata` o desconto para em zero. A fama foi posta à mão entre o pedido e a resposta.",
+   "conserto": "Em `_iguala_ef`, ou em caixa.responde, limitar a perda à fama que há na hora."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/cena_fala.py c_destino/destino e quedas.leva_preso",
+   "o_que": "Detido na cela, ele ainda decide os presos como se estivesse solto: com `detido` até o Dia 440, `indole.py destino entrega` responde `Belogar enforca salteador: os que você trouxe vão à corda (1 entregue; fama +1)`. Ou seja, no mesmo fim de luta é preso por matar rendido e premiado por entregar outro.",
+   "conserto": "Na cela, recusar tudo menos `presos` (ou a guarda recolhe os presos, sem fama), e dizê-lo."
+  },
+  {
+   "grave": false,
+   "onde": "/tmp/claude-0/s/431089497192/scratchpad/wt/j11/motor10/leitura.py (telas grandes)",
+   "o_que": "Como antes, e aceito antes: com a ficha do save e cenário a tela passa às vezes de 2500 bytes; a maior que vi teve 4177, somando o fecho da luta. Tempo por comando de luta: 0,46 a 0,87 s de média por partida, 1,78 s no pior.",
+   "conserto": "Nada obrigatório."
+  }
+ ],
+ "resumo": "Nenhum grave. Os dois graves da volta do conserto 3 sumiram: cada corpo tem um destino só, e a estrada conta à parte mortos e vivos (8 viagens, 8 lutas, bando e prata certos). ATENÇÃO: a pasta pj11 não tem prova nenhuma (rodou cena.py, e não provas_cena.py); só o ensaio de 30 dias e as 60 entradas valem. Rodei as verdadeiras: cena 69/69, cena_fala 0 falhas, indole 0, ganchos 114/114, luta_cli 7/7, tramas, quedas, duelo 18/18, porta 14/14, ceu 16/16, estrada 24/24. Sem o marco: 24 histórias na cópia do save (16 lutas, caixa, viagem, 3 dias cada) com o dado fixo, iguais letra por letra e no estado inteiro ao código do ramo. Com o marco e as 16 frentes: 155 lutas em 9 partidas curtas (3 a 11 dias cada), com destino, caixa, prende, entrega e pergunta sorteados: nenhuma exceção, campo recusado, prata criada, mundo inválido ou erro engolido pela leitura; na caixa, fama e lei ditas = cobradas. Nomes soltos: nenhum em 16 módulos. Das 3 leves: `rendidos:`/`acabar` e S['ind']['lei'] só valem do degrau 2 em diante; `_cobra_morte` está certa. Não vi: provas_leitura até o fim (parei a minha, está a correr em pj11b), masmorra, caca e fala; a grade grande de força; a matriz longa (só a curta)."
+}
