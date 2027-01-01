@@ -1,0 +1,48 @@
+{
+ "nota": 7.8,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "ramos.py:1083 _l_golpeou + ramos.py:1296 _l_volta (registro 'ramos/quebradas') + c_ferro",
+   "o_que": "O dever do Ferro Partido não pode ser cumprido, e usar o lado como ele manda custa falta. A arma partida é anotada pela chave que a peça tem DENTRO da luta ('p5'), e _l_volta só a grava se essa chave existir em E['itens']['itens'] (lá é 'i0299'). Resultado: 'ramos/quebradas' nunca se grava. Provado com ato.luta_nova e ato.luta_fecha: 6 lutas em 6 em que a arma partiu (gente do mundo e inimigo de cena) deixaram o registro vazio. Na cadeia inteira (escolhe; a arma de Hilda, i0299, parte no Dia 444), o dever abre no Dia 453, porque _quebrou_dia conta certo; `ramos.py ferro i0299 para PESSOA` responde 'essa não é arma que quebrou em luta com você'; `ramos.py cumpre` manda de volta a `ramos.py ferro`; e no Dia 461 vem a primeira falta. Não há outra saída: cada mês em que uma arma parte vale uma falta certa (na 2a o lado dorme 91 dias). A prova P1.7 passa porque põe 'ramos/quebradas' à mão; é antigo, e o primeiro juiz também não o viu.",
+   "conserto": "Guardar o id do mundo: S['itens'][k].get('id') (como faz ramos_oficio.py:893). Na arma do inimigo de cena, que não tem id, anotar a peça que o despojo cria, ou deixar que não conte para abrir o dever. Prova: partir a arma na luta de verdade, fechar com ato.luta_fecha e entregar com `ramos.py ferro`, sem pôr campo à mão."
+  },
+  {
+   "grave": false,
+   "onde": "ramos.py _l_acao 'remenda' (volta_zero) + _l_volta",
+   "o_que": "A mesma troca de chave no remate do Arraial: a tela diz que a arma posta de pé vale 'até o fim da luta', mas volta_zero guarda 'p5' e a comparação com o id do mundo falha. Provado: arma i1291 quebrada, remendada a 3, fecha a luta com 2 de 20 no mundo e continua servindo.",
+   "conserto": "O mesmo id do mundo em volta_zero, e prova pela luta_fecha."
+  },
+  {
+   "grave": false,
+   "onde": "ramos.py _l_ordem 'medir o ferro de' × TELA/ajuda/_l_opcoes",
+   "o_que": "O remate do Ferro Partido promete 'o golpe no ferro tira o dobro', mas isso só vale depois da ordem `medir o ferro de NOME`, que gasta a ação. Essa ordem não aparece em `ramos.py ver`, na ajuda nem nas opções da luta: o jogador não tem como saber dela.",
+   "conserto": "Escrever a ordem e o preço na TELA, na ajuda e em _l_opcoes (só no remate)."
+  },
+  {
+   "grave": false,
+   "onde": "ramos.py _desafia / _l_alvo × luta.py:1445",
+   "o_que": "O duelo agora fica de pé (40 aceitos em 40, nenhum rompido por fora), mas o desafiado quase não luta: _l_alvo só é ouvido quando não há 'cacado', e a cena já pôs a aliada como alvo dele. Em 16 duelos 2x2 no save, ele perdeu a vez 29 vezes e deu 0 golpes em Ferroem. O comandado que só escreve `desafiar X` também perde a vez às vezes (3 em 16 lutas). Não dá força: nível 18, 55 e 57 vitórias em 60; nível 60, 48 e 44 em 60.",
+   "conserto": "No aceite, pôr cada um como 'cacado' do outro (e como alvo da ordem do comandado), e devolver o de antes no fim."
+  },
+  {
+   "grave": false,
+   "onde": "provas_ramos_rua.py forca (Folha Rasgada e Selo contra mago)",
+   "o_que": "A medida da Folha no 1x1 e no 2x2 não media nada: mago contra mago acaba em impasse (58 de 60 lutas no 1x1, 50 de 60 no 2x2) e impasse vale meio ponto, daí o '0'. Medi com um guerreiro ao lado de cada mago, 600 lutas: nível 20 Firmada -1,2 / +1,2 / +4,7 e remate +5,4 / +4,4 / +4,5 (2x2, 2x3, 3x3); dentro do teto.",
+   "conserto": "Pôr guerreiros nos dois lados da medida e reprovar a célula com mais de 20% de impasse."
+  },
+  {
+   "grave": false,
+   "onde": "ramos_rua.py _vai_lancar × magia.decide",
+   "o_que": "Quem teve o feitiço arrancado (remate) ou selado e não é comandado insiste nele e perde a ação em todo turno até o fim: cerca de 29 tentativas por luta no nível 20, 1x1. O mago inimigo fica parado repetindo 'não lança seta'.",
+   "conserto": "Tirar o feitiço da escolha do robô enquanto estiver selado ou arrancado, para ele usar outro ou bater."
+  },
+  {
+   "grave": false,
+   "onde": "ramos_mundo.py cumpre × caixa",
+   "o_que": "Cumprido o dever que veio por carta, a carta continua aberta na caixa até o prazo, ainda com 'vou cumprir' e 'não vou (conta falta)'. Não gera falta (esperei passar o prazo), mas confunde e ocupa um lugar dos 5 da caixa. Visto em 7 de 7 deveres do Fogo Só num inverno.",
+   "conserto": "Fechar o xid quando o dever se cumpre."
+  }
+ ],
+ "resumo": "Os problemas do primeiro juiz estão consertados: o dever dormindo, a 3a falta, o fogo, o desafio e a força conferi com testes meus; o `fogo come`, o favor repetido e o aviso da voz, pela prova da área (P1.12), que os roda pelo comando. As sete provas da área, liga e ganchos deram 0 falhas com todas as áreas ligadas, e as 7 falhas antigas do ofício sumiram. Sobra um grave, antigo, que nenhuma prova via: o dever do Ferro Partido não tem como ser cumprido, porque a arma partida na luta nunca é registrada no mundo. O que faltava medir: o Fogo Só fecha a cadeia inteira (memória, segunda voz, carvão, 7 deveres num inverno, 0 faltas); a Própria Pele cumpre 5 deveres em 130 dias e fere 34 em 240 (1 em 8 dita) e 19 em 240 no remate (1 em 16 dita); a Folha Rasgada fica no teto. Deveres até o prazo: 16 lados ignorados por 170 dias, e 16 lados com motivo posto, acordados e dormindo, sem exceção nem campo recusado. Varredura: 37 lados no remate, 180 comandos e 110 dias cada, 0 ruins (dois terços dos comandos foram recusas bem ditas), nada novo em valida; a prata do mundo varia igual em todos os lados. Traidor com dois atos: no máximo +3 (2500 lutas). Ferro Partido nível 60 placa: +4 / +6. Grade do integrador: lida até onde estava (Praça até o nível 150), sem falha; não terminou enquanto eu julgava. Sem medir: o dever cumprido de ponta a ponta, com motivo nascido do mundo, em molde, raspa, pano velho, chave, altar e Flecha Só; Ferro Partido, Porta e Bainha na grade de níveis e armaduras (só por amostra); a auditoria item a item; a segunda voz em Lendária ou maior."
+}
