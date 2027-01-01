@@ -728,3 +728,55 @@ Ao capítulo dos acertos, cada linha no item dela:
 - **O caminho até a primeira peça Rara, medido** (um ferreiro anão, robô, 12 vidas por linha): contratando o coletor, 8 de 12 chegam, no dia 45 no meio (de 26 a 72), com 145 a 200 de prata em diárias e 3 mortes; colhendo sozinho, 8 de 12, no dia 86, e 3 mortes. Sem risco não há caminho.
 - **O que fica como está, por ser escolha do jogador:** levar mercadoria de vila em vila quase nunca paga; a encomenda de poção mal cobre a matéria comprada; o mago novo sozinho é frágil (vence um lobo em 28 de cada 100).
 - **O SORTEIO DOS EFEITOS (o jogador, Dia 323; REGRAS 7.16).** Toda peça forjada, a do personagem e a da gente do mundo, nasce com os efeitos sorteados, com a mesma chance para todos os que cabem; antes, ele escolhia. Liga-se por mundo (`oculto`, `regra/efeito_sorteado`); o save sem a marca segue escolhendo. A prova: `provas_oficio.py sorteio`.
+
+## A etapa da variedade: 16 áreas (26/12/2026 a 01/01/2027)
+
+**Por quê.** O jogador pediu mais variedade e mais fundo: materiais com característica própria, chefes que deixam matéria, núcleo obrigatório só na Mítica, efeitos no nível dos de coleta, muito mais habilidades, reinos e cidades. A regra do desenho: toda coisa nova muda o que se faz, tem defeito, alguém a quer, combina ou briga com outras e conta uma história.
+
+**O que entrou** (a regra: `REGRAS.md`, capítulo 50, e `projeto/etapa_variedade/regras/`):
+- A base: o quadro de ganchos, as 24 essências, o caderno, a fila das novidades e a porta de entrada no save.
+- 1: 54 matérias de nome, com ligas, e o jeito de saber o que se achou.
+- 2: 24 efeitos que mudam a regra, conversas entre peças, doze estados e a marca de cada categoria.
+- 3: a quebra de cada espécie, espécies novas, 14 chefes com nome e 22 núcleos.
+- 4: a obra que pergunta, os três jeitos de assentar o núcleo, a saga da Mítica e as obras pequenas.
+- 5 e 6: o jeito de cada arma, as essências em arma, roupa e foco, o coro e os cortes.
+- 7: o lugar puxa ou engole o elemento, cortar a palavra e 27 feitiços.
+- 8 e 9: habilidades ativas para cinco momentos e passivas, com combinados que rendem.
+- 10: os lados de cada classe.
+- 11: falar no meio da luta, pegar vivo, o chão que se usa, a índole e quem volta.
+- 12: quatro reinos de fora, com leis, mesa, guerra e pontes.
+- 13: 18 lugares com regra própria, veios disputados e masmorras com passado.
+- 14: a alma de cada pessoa, os laços que duram e a notícia que muda de boca.
+- 15: missões com motivo, casos e o cair sem morrer.
+- 16: a casa do ferro, a marca e o legado.
+
+**As notas dos juízes** (mínimo 8,5 dos dois, sem defeito grave):
+
+| Área | Nota |
+|---|---|
+| Base | 8,8 (a base) e 9,5 (o jogo de antes igual) |
+| 1 Materiais | 8,7 |
+| 2 Efeitos | 8,6; 8,8 no arremate |
+| 3 Monstros | 8,6 e 8,6; 9,0 no arremate |
+| 4 Ofícios | 8,6 e 8,8 |
+| 5 Armas | 8,6; 8,7 no arremate |
+| 6 Equipamentos | 8,6 e 8,6 |
+| 7 Magia | 8,7 (jogo) e 8,6 (código) |
+| 8 Ativas | 8,6 e 8,6 |
+| 9 Passivas | 8,6 e 8,6 |
+| 10 Classes | NOTA-CLASSES |
+| 11 Luta | 8,8 (jogo) e 8,6 (código) |
+| 12 Reinos e 14 Gente | 8,6 e 8,6; 9,0 e 8,9 no arremate |
+| 13 Lugares | 8,6; 8,7 no arremate |
+| 15 Missões | 8,7; 9,0 no arremate |
+| 16 Oficina | 8,6 e 8,7 |
+
+**O que mudou de número ou de regra** (só no mundo que recebeu a etapa; sem ela o jogo sai igual, dado por dado):
+- A obra da Épica à Lendária aceita matéria de nome da categoria no lugar do núcleo; só a Mítica exige núcleo, e passa a poder ser forjada.
+- O corpo Épico ou maior pode dar núcleo mesmo sem ser chefe; o núcleo posto a frio ou na mão não se gasta.
+- A peça de matéria de nome só passa de três quartos no conserto com 1 da matéria dela.
+- A leva, a gravação e a runa da Épica para cima pedem um núcleo ou 1 de matéria de nome.
+- As passivas de regra e os combinados têm vaga própria; as ativas de fora se escolhem.
+- Quem se rende a gente pode sair cativo, com preço e saída ditos pelo motor.
+
+**Os livros.** `REGRAS.md` 50, a seção A VARIEDADE do `GUIA_MUNDO.md`, o `LEIA.md` e as linhas antigas que a etapa contradiz. A fala da maré da espada mandava digitar um comando que não existe (`reinos_leis.py`): agora manda `ato.py duelo`.

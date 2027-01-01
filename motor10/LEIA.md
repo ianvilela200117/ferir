@@ -71,6 +71,31 @@ O jogador pediu uma equipe (um agente para cada coisa) e "não quero ter que, de
 
 A entrada no save é a mesma da etapa, uma vez só: o `python3 etapa310.py entrada` chama as frentes que precisam dela (`etapa310.FRENTES`).
 
+## A etapa da variedade: as 16 áreas
+
+O pedido do jogador: mais variedade e mais fundo. A regra está no capítulo 50 do `REGRAS.md` e, inteira, em `projeto/etapa_variedade/regras/`; o desenho e o contrato, em `projeto/etapa_variedade/`.
+Só vale no mundo com o marco da etapa: `python3 etapa_variedade.py entrada`, uma vez. Ela recusa enquanto faltar área. Sem o marco, o jogo sai igual, dado por dado.
+Os números moram nas páginas `tabelas_*.py` de mesmo nome. `tabelas_segredo.py` e os arquivos com SO_O_MESTRE no nome guardam o segredo da história: nunca vão ao jogador.
+
+Os módulos e as provas (a área · os módulos · as provas):
+- A base · `ganchos.py`, `essencias.py`, `caderno.py`, `fila.py`, `etapa_variedade.py` · `provas_ganchos.py`, `provas_liga.py`, `provas_cruzada.py`.
+- 1 Materiais · `materiais.py`, `materiais_mundo.py`, `materiais_defeito.py` · `provas_materiais.py`, `provas_materiais_mundo.py`.
+- 2 Efeitos · `reacoes.py`, `efeitos_var.py`, `combina_var.py`, `estados_var.py`, `marcas_var.py` · `provas_reacoes.py`, `provas_estados_var.py`, `provas_marcas_var.py`.
+- 3 Monstros · `feras.py`, `chefes.py`, `nucleos.py`, `nucleos_luta.py`, `nucleos_mundo.py` · `provas_feras.py`, `provas_chefes.py`, `provas_nucleos.py`.
+- 4 Ofícios · `forja_alta.py`, `forja_outros.py`, `forja_saga.py` · `provas_forja_alta.py`, `provas_forja_outros.py`, `provas_forja_saga.py`.
+- 5 Armas · `armas_var.py`, `armas_ess.py`, `armas_olho.py` · `provas_armas_var.py`, `provas_armas_ess.py`, `provas_armas_olho.py`.
+- 6 Equipamentos · `vestes.py`, `vestes_coro.py`, `vestes_foco.py` · `provas_vestes.py` e os `provas_vestes_*.py`.
+- 7 Magia · `elementos.py`, `elementos_var.py` · `provas_elementos.py`, `provas_elementos_var.py`, `provas_elementos_grade.py`.
+- 8 Ativas · `ativas.py`, `ativas_mundo.py` · `provas_ativas.py`, `provas_ativas_mundo.py`, `provas_ativas_cadeia.py`.
+- 9 Passivas · `passivas.py`, `passivas_renda.py` · `provas_passivas.py` e os `provas_passivas_*.py`.
+- 10 Classes · `ramos.py` e os `ramos_*.py` · os `provas_ramos*.py`.
+- 11 Luta · `cena.py`, `cena_fala.py`, `indole.py` · `provas_cena.py`, `provas_cena_fala.py`, `provas_indole.py`.
+- 12 Reinos · `reinos.py` e os `reinos_*.py` · `provas_reinos.py` e os `provas_reinos_*.py`.
+- 13 Lugares · `terras.py`, `terras_passado.py`, `terras_veios.py` · `provas_terras.py`, `provas_terras_passado.py`, `provas_terras_veios.py`.
+- 14 Gente · `alma.py`, `lacos_var.py`, `boca.py` · `provas_alma.py`, `provas_lacos_var.py`, `provas_boca.py`.
+- 15 Missões · `tramas.py`, `casos.py`, `quedas.py` · `provas_tramas.py`, `provas_casos.py`, `provas_quedas.py`.
+- 16 Oficina · `oficina_viva.py`, `legado.py`, `marca_viva.py` · `provas_oficina_viva.py`, `provas_legado.py`, `provas_marca_viva.py` e os `provas_casa_*.py`.
+
 ## O MUNDO NOVO (o jogo de verdade): `mundo/`
 
 **O mundo já está em jogo:** em que pé ele está, o `mundo/RETOMAR.md` diz. É a semente 5 (a primeira que passou em todas as faixas do banco do ano). O guia do Mestre: `GUIA_MUNDO.md`.

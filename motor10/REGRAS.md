@@ -3,7 +3,7 @@
 Este é o livro de regras do Motor 10. É um só, por assunto, sem história: o que mudou e quando fica no `MUDANCAS.md`.
 Os números moram todos nas páginas `tabelas*.py`. Nenhuma regra vale antes de passar no banco de provas (`python3 provas.py` e `python3 provas_mundo.py`).
 
-**Estado:** estão escritos e provados os capítulos 1 a 4 (a pessoa, os itens, a luta, o banco de provas), o capítulo 5 (o tempo, o corpo, o estado e o turno: a etapa 1 do mundo), os capítulos 6 a 9 (os bichos, o ofício, o mercado, a caça e a coleta: a etapa 2, "viver de um ofício") os capítulos 10 a 16 (a etapa da magia: os dons e os talentos, a magia na luta, a alquimia e o encanto, as maldições, a magia no mundo, as criaturas, os covis e a vila de teste com a magia) e os capítulos 17 a 20 (a etapa 4b: as masmorras, o ladino, os povos do personagem e os dragões). Todas as metas passam. Duas foram fechadas por decisão do jogador: a Lendária é difícil de propósito, e a meta dela é o dia da primeira tentativa (7.13); a loja paga 40% pelas peças, e com isso forjar para a loja deixou de ser mina (8.8, 8.13). Na etapa da magia, o mau-olhado tira 4 (o projeto dizia 2: 11.13), e dois chefes foram acertados por isso (15.8). Na etapa 4b, quem vê no escuro tira a metade do escuro no golpe, e no tiro o escuro pesa inteiro (o arqueiro que vê no escuro passava do Grande Dom de noite: 19.3). O plano do resto está no `PROJETO.md`. A vila de teste está no `GUIA_VILA.md`.
+**Estado:** estão escritos e provados os capítulos 1 a 4 (a pessoa, os itens, a luta, o banco de provas), o capítulo 5 (o tempo, o corpo, o estado e o turno: a etapa 1 do mundo), os capítulos 6 a 9 (os bichos, o ofício, o mercado, a caça e a coleta: a etapa 2, "viver de um ofício") os capítulos 10 a 16 (a etapa da magia: os dons e os talentos, a magia na luta, a alquimia e o encanto, as maldições, a magia no mundo, as criaturas, os covis e a vila de teste com a magia) e os capítulos 17 a 20 (a etapa 4b: as masmorras, o ladino, os povos do personagem e os dragões). Todas as metas passam. Duas foram fechadas por decisão do jogador: a Lendária é difícil de propósito, e a meta dela é o dia da primeira tentativa (7.13); a loja paga 40% pelas peças, e com isso forjar para a loja deixou de ser mina (8.8, 8.13). Na etapa da magia, o mau-olhado tira 4 (o projeto dizia 2: 11.13), e dois chefes foram acertados por isso (15.8). Na etapa 4b, quem vê no escuro tira a metade do escuro no golpe, e no tiro o escuro pesa inteiro (o arqueiro que vê no escuro passava do Grande Dom de noite: 19.3). O plano do resto está no `PROJETO.md`. A vila de teste está no `GUIA_VILA.md`. O capítulo 50, A VARIEDADE, é o índice da etapa das 16 áreas.
 
 **A equipe do Dia 310** escreveu os capítulos 40 a 49 e as partes 3.18 a 3.20, 29.12, 29.13 e 33.17: a magia nova, o céu, os gestos da arma, a bancada, a porta, o nome na lâmina, o duelo, a sombra, os acertos e o que jogar mostrou.
 
@@ -239,7 +239,7 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 - passam três rodadas sem novidade.
 
 O jogador então dá a ordem de quem ele comanda, e a ordem do grupo (só o lado dele recebe ordem; nome ou ação que não existe é recusado, com a lista do que vale):
-`atacar [alvo]` (se o alvo está longe, vai até ele, contornando se a linha deixar) · `segurar` (não anda; bate em quem chega) · `avancar` · `recuar` (a retirada: anda para trás até ficar a 8 casas de todo inimigo de pé, 3.15) · `folego` · `guardar NOME` · (fase 1b) `atar [ALIADO]` (1 ação, em si ou num aliado colado: corta o filete mais forte) · `animar` (o Escudo que Conta) · (a conferência do Dia 59) `render` (a rendição pela ordem, no molde da rendição pelo dado: vale já, quando a luta volta a andar, antes de qualquer um agir; rendido é prisioneiro, com nome, e sai da luta vivo, nas mãos do outro lado; o script grava a luta e as contas de sempre, e o que os vencedores fazem com ele é do Mestre; o líder que se rende abala os seus; **ninguém se rende a um bicho**: a ordem é recusada; quem jurou o Corpo de Pedra, a luta para e pergunta: `Nome: render quebra`, 31.6) · (a leitura) `fugir`, `fugir largando a carga`, `fugir largando a arma` (3.19), e no fim a postura.
+`atacar [alvo]` (se o alvo está longe, vai até ele, contornando se a linha deixar) · `segurar` (não anda; bate em quem chega) · `avancar` · `recuar` (a retirada: anda para trás até ficar a 8 casas de todo inimigo de pé, 3.15) · `folego` · `guardar NOME` · (fase 1b) `atar [ALIADO]` (1 ação, em si ou num aliado colado: corta o filete mais forte) · `animar` (o Escudo que Conta) · (a conferência do Dia 59) `render` (a rendição pela ordem, no molde da rendição pelo dado: vale já, quando a luta volta a andar, antes de qualquer um agir; rendido é prisioneiro, com nome, e sai da luta vivo, nas mãos do outro lado; o script grava a luta e as contas de sempre, e o que os vencedores fazem com ele é do Mestre; o líder que se rende abala os seus; **ninguém se rende a um bicho**: a ordem é recusada; quem jurou o Corpo de Pedra, a luta para e pergunta: `Nome: render quebra`, 31.6) · (a leitura) `fugir`, `fugir largando a carga`, `fugir largando a arma` (3.19), e no fim a postura. (com a variedade: quem se rende a gente pode sair cativo, e o motor diz o preço, cap. 50)
 A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
 **A ordem `folego` acaba quando o fôlego enche:** daí em diante a pessoa segura (bate em quem chega), e a luta para e pergunta. Ninguém fica tomando fôlego de fôlego cheio enquanto o inimigo chega.
 
@@ -625,7 +625,7 @@ A ficha que sai da conta, e o que o bicho inteiro rende:
 6.10 **O bando.** Quantos andam juntos sai do acaso do mundo, entre os dois números da espécie. No bando de alfa (o lobo), o primeiro é o líder: caído ou fugido ele, os outros testam a coragem contra 29.
 
 6.11 **O despojo** sai da tabela: de cada bem, **de metade (arredondada para cima) ao inteiro**, pelo acaso do mundo. A matéria tem a categoria do bicho, até o Raro; do Épico para cima, o corpo rende matéria Rara.
-**Só o chefe dá núcleo:** sempre um, da categoria dele. O núcleo é item do Livro de Itens (2.1; tipo `nucleo`), com a espécie de que veio, e nasce por evento, com dono ou com lugar. Não se veste, não gasta e não se vende em loja.
+**Só o chefe dá núcleo:** sempre um, da categoria dele. O núcleo é item do Livro de Itens (2.1; tipo `nucleo`), com a espécie de que veio, e nasce por evento, com dono ou com lugar. Não se veste, não gasta e não se vende em loja. (com a variedade: o corpo Épico ou maior pode dar núcleo mesmo sem ser chefe, e o núcleo tem vontade, se estuda, se vende a interessado e se dá a um lugar, cap. 50)
 Rende despojo o bicho que ficou no campo de quem venceu, morto ou caído. O que fugiu não rende. Tirar o bicho da contagem do ermo e pôr o despojo na carga é ato da caça, por evento.
 
 6.12 **A ameaça** é a frase que o caçador lê **antes** da luta (`bichos.ameaca`). Diz: o grau e o que ele quer dizer; a categoria; o tamanho e o que ele muda; quantos são; o corpo; cada traço, com os números; o que se sabe da espécie; se foge ou se é chefe; e a conta da regra de ouro. Com a categoria da arma e da armadura de quem lê, a conta já vem feita.
@@ -701,7 +701,7 @@ Cada parte tem a sua soma; o **TOTAL** é a soma das quatro; a peça sai na **ma
 - **O preparo e o dom** seguem com a tampa de hoje: os dois juntos, até +8. O dom que a pessoa ainda não viu entra só no total; a mesa não o mostra até ele decidir uma obra.
 - **O povo** que dá alguma coisa na obra (`povos.mod(p, 'obra', ...)`) soma na Matéria, no Processo e na Técnica, dito na mesa: na obra de metal, o anão soma 4 em cada parte de trabalho (19.1).
 - **A peça sai na MAIOR categoria cuja CD o total alcança**, até o teto: **Comum 80 · Incomum 120 · Rara 160 · Épica 204 · Única 260 · Lendária 324**. **Abaixo de 80, a matéria se perde**, e o núcleo junto. Os quatro dados somam 44 em média.
-- **O teto.** Com núcleo, a categoria dele. Sem núcleo, uma acima da matéria e nunca acima da Rara: **a Rara não nasce de matéria Comum**, e nada passa da Rara sem núcleo. O total que passa da CD do teto não sobe a peça.
+- **O teto.** Com núcleo, a categoria dele. Sem núcleo, uma acima da matéria e nunca acima da Rara: **a Rara não nasce de matéria Comum**, e nada passa da Rara sem núcleo. O total que passa da CD do teto não sobe a peça. (com a variedade: a matéria de nome leva a obra até a categoria dela, sem núcleo; acima disso pede núcleo no fogo. Da Épica à Lendária a porta é matéria de nome da categoria ou núcleo, e só a Mítica exige núcleo, cap. 50)
 - **O TETO DA LENDÁRIA: o dado conta sempre.** Nenhuma obra Lendária passa de **90%** de chance nos quatro dados, seja de quem for (`tabelas_oficio.LENDARIA_ATE`). Na obra que pode sair Lendária, a soma conta até **+296** (os quatro dados têm de dar **28** ou mais); com o capricho, até **+292** (**32** ou mais).
   O que passa disso **não conta**: sai da TÉCNICA, numa parcela com nome ("o teto da Lendária −8"), e a mesa diz quanto, antes ("do que ele soma (+304), 8 não contam nesta obra") e depois de rolar. O dom que a pessoa ainda não viu também não passa dele.
   O melhor ferreiro humano das metas (tudo em 100, ferramentas Lendárias) soma +292 e não perde nada (81%; 89% com o capricho). Quem o teto morde é o anão no topo: +301, e +304 com todos os atributos em 100 (sem o teto, de 95 a 97%; com o capricho, 98 a 99%): fica em **89%**, com o capricho ou sem ele.
@@ -710,7 +710,7 @@ Cada parte tem a sua soma; o **TOTAL** é a soma das quatro; a peça sai na **ma
 - **O preparo** compara o alcance com a categoria da OBRA (a da matéria; do Épico para cima, a do núcleo), como antes.
 - **O tempo** são 3^k blocos pela categoria da obra; a peça que sai acima ou abaixo não muda o tempo. A Lendária custa 243 blocos (uns 70 dias) e um núcleo Lendário por tentativa.
 - **A mão que a obra pede** (Iniciante na Rara, Treinado na Épica, Mestre na Única, Lendário na Lendária) segue como conselho, não tranca.
-- **O núcleo** é item do Livro de Itens (tipo `nucleo`), da categoria da obra, na mão de quem forja; um núcleo só entra numa obra por vez, e se gasta em qualquer saída.
+- **O núcleo** é item do Livro de Itens (tipo `nucleo`), da categoria da obra, na mão de quem forja; um núcleo só entra numa obra por vez, e se gasta em qualquer saída. (com a variedade: assentado a frio ou na mão, ele não se gasta, cap. 50)
 - **O encanto** (o foco e o amuleto, na mesa de runas), a alquimia, a gravação e o ajuste seguem com a categoria escolhida e o **teste de passar**: 2d20 + maestria + Afinidade ÷ 10 + a bancada + o preparo, contra 28 + 6 por categoria (7.6, a tabela de baixo); no ajuste, o atributo é a média dos dois da TÉCNICA do ofício (7.11).
 
 **As escolhas de quem forja** (ditas ao abrir a obra, guardadas nela: `oficio.py forjar ... quarto=paciencia capricho=tecnica`):
@@ -869,7 +869,7 @@ Sugestão para quem gera o mundo (não é regra): o fogo e a bigorna de uma forj
 
 A peça que sai uma categoria abaixo conta como obra da categoria em que saiu.
 
-7.10 **Consertar** devolve durabilidade a uma peça sua. Não tem teste.
+7.10 **Consertar** devolve durabilidade a uma peça sua. Não tem teste. (com a variedade: a peça de matéria de nome passa de três quartos só com 1 da matéria dela, cap. 50)
 - **Você, na bancada:** 5 pontos por bloco (com o REMENDO de uma ferramenta em uso, 8: 7.14), e 1 de matéria principal da peça (metal, couro ou madeira, na categoria dela; Rara, do Épico para cima) a cada 10 pontos ou parte. Pede a mão que a categoria pede (7.3).
 - **Pago ao ferreiro do lugar:** **2% do preço da peça por ponto**, em prata inteira (arredonda para cima: um ponto de uma peça Comum custa 1 de prata), que vai para o estoque do lugar; um bloco de espera a cada 10 pontos ou parte, **por peça** (mandar consertar quatro peças leva quatro blocos). A oficina conserta até a categoria do nível dela mais um (7.1). O preço da peça segue o tamanho dela (8.8): a armadura, o que cobre (consertar um elmo custa um quarto); a arma, a matéria que leva (consertar uma adaga custa um terço; um montante, cinco terços).
 
@@ -974,7 +974,7 @@ O robô leva, em cada degrau, a matéria, o núcleo, as ferramentas **e os atrib
 
 7.14b **O reforço e a runa de ofício** (o jogador, turnos 76 e 77). O REFORÇO: `forjar ferramenta FORMA CAT reforca=ITEM`: a ferramenta volta à bigorna com a matéria e a soma da obra nova; sai acima dela, sobe e guarda os efeitos; senão fica como estava e a matéria se gasta. A peça de luta só aceita o reforço quando já cresce com o dono (43.5). A RUNA DE OFÍCIO: `encanto.py runa ITEM EFEITO`: um efeito de ferramenta a mais, na porta da categoria, fora do teto, um por ferramenta; a essência, os blocos e o teste da gravação (12.7), com a falha por 5 (−5 de durabilidade) e por 10 (maldita).
 - **O REFORÇO** (`oficio.py forjar ferramenta FORMA CAT reforca=ITEM`): a ferramenta própria volta à bigorna com a matéria da obra (a da obra nova da mesma peça), os blocos e as MESMAS quatro partes da obra nova (o `quarto=` e o `capricho=` valem nele). Sai acima dela: ela sobe à categoria que saiu, guarda o nome (se tinha nome próprio), a história e os efeitos que tinha, e ganha os da faixa até o teto de efeitos (o que não cabe se perde). Sai igual, abaixo ou perdida: a peça fica como estava, a matéria se gasta (o recobro vale), e não há experiência. O ganho é não juntar ferramentas sem uso; a chance é a da obra nova. Só ferramenta, até o teto da obra.
-- **A RUNA DE OFÍCIO** (`encanto.py runa ITEM EFEITO [conta]`; `conta` mostra a chance sem rolar, e vai à mesa antes): a mesa de runas grava na ferramenta própria UM efeito de ferramenta que ela não tem, da força que a categoria dela abre, FORA do teto de efeitos (uma runa por ferramenta; a chave leva `runa: true`). Sem feitiço: a mão de encanto de quem grava. A essência e os blocos da gravação (até o Raro, 4 de osso e 2 de erva da categoria da peça; Incomum, 1 bloco) e o teste da gravação (2d20 + maestria de encanto + Afinidade ÷ 10 + runas + preparo, contra 28 + 6 por categoria). Falhou: a essência some; por 5 ou mais, −5 de durabilidade; por 10 ou mais, a peça sai MALDITA (quebra devolvendo-a à mesa onde se gravou). O prumo da runa soma com os outros (até 5); o mesmo efeito em duas ferramentas vale o maior.
+- **A RUNA DE OFÍCIO** (`encanto.py runa ITEM EFEITO [conta]`; `conta` mostra a chance sem rolar, e vai à mesa antes): a mesa de runas grava na ferramenta própria UM efeito de ferramenta que ela não tem, da força que a categoria dela abre, FORA do teto de efeitos (uma runa por ferramenta; a chave leva `runa: true`). Sem feitiço: a mão de encanto de quem grava. A essência e os blocos da gravação (até o Raro, 4 de osso e 2 de erva da categoria da peça; Incomum, 1 bloco) e o teste da gravação (2d20 + maestria de encanto + Afinidade ÷ 10 + runas + preparo, contra 28 + 6 por categoria). Falhou: a essência some; por 5 ou mais, −5 de durabilidade; por 10 ou mais, a peça sai MALDITA (quebra devolvendo-a à mesa onde se gravou). O prumo da runa soma com os outros (até 5); o mesmo efeito em duas ferramentas vale o maior. (com a variedade: em peça Épica ou maior, pede também um núcleo ou 1 de matéria de nome, cap. 50)
 
 7.15 **Os efeitos da forja e o do encanto.** Na forja e no couro, os efeitos vêm da **faixa** e dos dados (7.3 e 7.6): a régua pelo que faltou para a CD de cima, cada 20 (**dois no do acaso**), **menos um se um dado abriu em 1**, o quase, a fagulha; até o teto de efeitos (**Comum 2 · Incomum e Rara 4 · Épica e Única 5 · Lendária e Mítica 6 · Primordial 7**); o que passa vira cheio. **No encanto** (o foco e o amuleto, com a categoria escolhida), a obra-prima segue pela margem: a peça que passa por 10, 20 ou 30 ganha 1, 2 ou 3 efeitos, até o mesmo teto (o foco Comum pode levar 2). Na fase 1a, os do encanto também ficam por escolher, até o catálogo de luta.
 
@@ -3115,7 +3115,7 @@ Um jeito de fazer, com nome, que muda um número ou uma regra quando a pessoa ag
 | teto | a força no Grão-Mestre (fraco, normal, forte, apelão) |
 | origem | de onde veio: diz até que grau sobe (29.6) |
 
-- **As vagas:** **as do nível** (4 no começo, e as da faixa: 37.2; as de classe não ocupam vaga); a que passa delas pede esquecer uma (`habilidade.py esquece CHAVE`), e as marcas dela se perdem.
+- **As vagas:** **as do nível** (4 no começo, e as da faixa: 37.2; as de classe não ocupam vaga); a que passa delas pede esquecer uma (`habilidade.py esquece CHAVE`), e as marcas dela se perdem. (com a variedade: as passivas de regra e os combinados têm vaga própria, e as ativas de fora se escolhem em "o que levo", cap. 50)
 - **Uma acesa por vez:** acender outra apaga a primeira (na Sanha não se dança). **Uma de cargas por luta** (os Trunfos).
 - **A pilha:** o dano a mais vai ao grupo **TÉCNICA** (até +40%; 28.3); o acerto, a Defesa e a coragem, ao teto de **+8** de tudo o que é novo (P3); o fecho fundo multiplica os dados da arma (o maior entre ele, o crítico e o Golpe do Fim, nunca mais de 4); o **dado somado** (o trunfo no dano, o Rito de Veia) entra uma vez e não dobra no crítico; e tudo dentro do teto da pilha (×7).
 - O catálogo inteiro, grau a grau: `python3 habilidade.py ver` (a lista) e `python3 habilidade.py ver CHAVE` (uma habilidade: o que faz, os números por grau, a medida; o vizinho que descia por acaso vira a média: nenhuma técnica piora de um grau ao outro).
@@ -4583,7 +4583,7 @@ Na obra da forja e do couro a régua é a da 7.3: dez pontos a mais num atributo
 - **O custo e a porta:** I 1 ponto (mão Leigo), II 2 (Iniciante), III 3 (Treinado), IV 4 (Mestre), o selo 5, o cruzamento 3. O degrau pede o de baixo no mesmo ramo.
 - **O nó** dá uma **habilidade do catálogo** (29; só as que o motor já usa) nascida no grau do degrau (I Aprendiz, II Adepto, III Perito, IV Mestre sem o feito; a Roda, o apelão, nasce Iniciante), que depois sobe pelo uso como toda habilidade (origem `arvore`, teto Grão-Mestre; a de quem tem o talento negado no caminho nasce até o Adepto; a que a pessoa já tinha sobe um grau: 29.12); ou **soma num número** (o gancho): na luta, o acerto, a Defesa, o dano, o PV máximo, o fôlego, a iniciativa, a coragem, a Firmeza, a Mana, a Conjuração; fora dela, a soma da obra e o prumo do ofício da árvore, a coleta, o rastro, a manha, a fala, o preço de venda, o desconto da compra, os dias do tratar. Nas árvores de arma, o gancho da mão (o acerto, o dano, a Defesa, o fôlego, a iniciativa, a coragem, a Firmeza) vale só com a arma da família da árvore; o do corpo (o PV, a Mana, a Conjuração), com qualquer uma. Cada gancho tem teto (`tabelas_arvore.TETO`). Nas quatro árvores de arma, cada ramo tem mais dois nós, as **Artes** (29.11): a pequena no II e a grande no IV, sem forquilha.
 - **Nenhum nó morto:** o que o teto engole vira outra coisa, escrita no nó: o prumo que passa de 5 vira cheio.
-- **As vagas (3b):** **4, mais as da faixa** (acima); a habilidade que o nó dá ocupa vaga; o nó de número, não; a da classe, não. A regra vale para todos (quem já tinha mais segue com o que tem).
+- **As vagas (3b):** **4, mais as da faixa** (acima); a habilidade que o nó dá ocupa vaga; o nó de número, não; a da classe, não. A regra vale para todos (quem já tinha mais segue com o que tem). (com a variedade: as passivas de regra e os combinados têm vaga própria, e as ativas de fora se escolhem em "o que levo", cap. 50)
 - **Refazer (4a): nunca.** A forquilha é para a vida; o nó não se tira.
 - **A gente do mundo:** a build dela vem depois, pela semente e pela vida (a próxima parte da etapa); até lá, só o personagem tem árvore.
 
@@ -4686,7 +4686,7 @@ ganha em média, nas mesmas duas medidas, de 13,7 a 14,9 de prata por dia nos 30
 - Vale a ferramenta em uso de quem tira (a melhor inteira daquela matéria), também na mão do coletor da oficina; nele o Cabo Leve não muda nada, porque o contrato não conta o cansaço dele.
 - "Rende 10 vezes" é dez vezes o que o bloco daria (1 de metal, 2 de madeira, 1 de erva). Dois que multiplicam somam as vezes a mais (o dobro com o de 10 dá 11). O que a sorte e a classe dão é por fora, e não se multiplica.
 - "Sem gastar o veio": o ermo não perde nada, e o que resta nele não limita; basta haver 1. Esgotado, não rende.
-- Os da Lendária e da Mítica são apelões de regra: um só por peça (7.14). Ninguém forja a Mítica (a forja vai até a Lendária): os dela só saem na Mítica achada, ou, um deles, na Lendária que nasce com o degrau emprestado.
+- Os da Lendária e da Mítica são apelões de regra: um só por peça (7.14). Ninguém forja a Mítica (a forja vai até a Lendária): os dela só saem na Mítica achada, ou, um deles, na Lendária que nasce com o degrau emprestado. (com a variedade: a Mítica se forja, pela saga, cap. 50)
 - Nenhum tem número que cresce: o cheio se perde ao nascer. A chance que a mesa diz já conta todos, menos a Insistência, que é a mais.
 - Medido (metal Raro num dia de 4 blocos, mão de Treinado, nas Grutas com o veio cheio): sem efeito 3,6 · Veio Farto 5,4 · Terra Calma 19 · Veio Vivo 38 · as Míticas 117 a 120.
 - **Na luta, o exército já era assim** (medido no Dia 424, malha, espada e escudo da mesma categoria, nível 12, sozinho em campo aberto): o conjunto Lendário vence 300 soldados de nível 10 de Comum e 100 de nível 20 de Incomum; contra 60 veteranos de nível 50 de Raro cai, depois de derrubar 35. O Mítico vence esses 60 em 8 de cada 10. É o CONJUNTO que faz o exército: só a armadura Lendária ainda vence 50 soldados Comuns; só a arma Lendária, com armadura Rara, vence 20 em 4 de cada 10.
@@ -5799,3 +5799,93 @@ python3 provas_sombra.py [N]                         a boca da escada, o gesto e
 python3 provas_acertos.py [N] [ac1 ...]              os acertos: AC1 a AC12; a AC7 dá cada comando escrito neste livro (48)
 ```
 Com `MOTOR10_SEM_LEITURA=1` na frente, os bancos que jogam a luta parada a parada (`provas_luta_cli.py`, `provas_masmorra.py`, `provas_build.py`) andam mais depressa: a luta é a mesma.
+
+## 50. A VARIEDADE (a etapa das 16 áreas)
+
+Este capítulo é o índice da etapa. A regra inteira de cada área está em `projeto/etapa_variedade/regras/`. Para consultar, faça grep no arquivo da área e leia só o trecho. Nunca abra todos.
+
+Tudo aqui só vale no mundo que recebeu a etapa (`python3 etapa_variedade.py entrada`, uma vez só). Sem ela, valem os capítulos 1 a 49 como estão. Onde um capítulo antigo diz "(com a variedade: ..., cap. 50)", é este que manda no mundo que a recebeu.
+
+O que o personagem não sabe sai como "?" na tela e fica "?" na boca do Mestre. O que ele já descobriu está no caderno (`caderno.py ver`).
+
+Os arquivos com SO_O_MESTRE no nome guardam o segredo da história. Nada deles vai ao jogador.
+
+### 1. Materiais
+Há 54 matérias de nome, além das ligas. Cada uma tem uma essência, um defeito, um jeito de trabalhar com dois lados e gente que a quer. Só entra na obra quando se diz (`materia=NOME`).
+Comandos: `python3 materiais.py olha NOME`, `python3 materiais.py prova NOME`, `python3 materiais.py aqui`.
+Regra: `projeto/etapa_variedade/regras/01_materiais.md` e `01_materiais_mundo.md` (achar, tirar, ligas, comprar).
+
+### 2. Efeitos das peças
+Há 24 efeitos novos que mudam a regra da luta, cada um com defeito e resposta. Duas peças certas no mesmo corpo conversam. Há doze estados (molhado, gelado, preso e outros) que reagem entre si. A Rara lembra, a Única tem nome, a Lendária dita um decreto.
+Na luta: `chamar`, `apagar`, `juntar` e `soltar`. Fora dela: `python3 reacoes.py ver IID`.
+Regra: `02_efeitos.md`, `02_estados.md` e `02_marcas.md`, na mesma pasta.
+
+### 3. Monstros, chefes e núcleos
+Cada espécie se quebra por uma essência, e há espécies novas. Quatorze chefes têm nome, partes que mudam com o jeito de matar, e quatro fins (matar é só um). O núcleo de um corpo Épico ou maior tem um poder que se chama, um que fica ligado e uma vontade que cobra.
+Comandos: `python3 feras.py`, `python3 chefes.py chefe K`, `python3 nucleos.py ver`.
+Regra: `03_feras.md`, `03_chefes.md` e `03_nucleos.md`.
+
+### 4. Ofícios
+A obra Épica, Única ou Lendária pede matéria de nome da categoria ou um núcleo. Só a Mítica exige núcleo, e ela se faz numa saga de sete portas. O núcleo se assenta de três jeitos. A obra para em alguns marcos e pergunta. Há gole, flechas, bainha e outras obras pequenas.
+Comandos: `python3 forja_alta.py ver`, `python3 forja_alta.py saga`, `python3 forja_alta.py faz COISA`.
+Regra: `04_obra.md`, `04_outros_oficios.md` e `04_saga.md`.
+
+### 5. Armas
+Cada família de arma tem um jeito que muda a luta, e há 8 tipos finos. Quem tem mão 2 ou mais usa o jeito. O inimigo que conhece a arma responde. A arma fala uma essência por vez.
+Na luta, a ordem vem escrita nas ordens de agora. Fora dela: `python3 armas_var.py le CORPO`.
+Regra: `05_armas.md`, `05_armas_essencias.md` e `05_armas_olho.md`.
+
+### 6. Equipamentos
+Roupa e foco com essência falam em três níveis: sussurro, voz e lei. Três peças da mesma essência fazem coro. Há cortes de roupa, farda, brasão e ferramenta com voz na bancada. O preço se diz antes.
+Comandos: `python3 vestes.py veste`, `python3 vestes.py fala IID baixo`.
+Regra: `06_equipamentos.md`, `06_equipamentos_coro.md` e `06_foco_ferramenta_passos.md`.
+
+### 7. Magia
+O chão, o céu, o lugar e a roupa puxam ou engolem o elemento do feitiço. Dá para cortar a palavra de quem lança, há 27 feitiços novos, e a magia forte deixa resto.
+Comandos: `python3 elementos.py`, `python3 elementos.py prova LUGAR`; na luta, `cortar NOME` e `espreitar NOME`.
+Regra: `07_elementos.md` e `07_magia_var.md`.
+
+### 8. Habilidades ativas
+Gestos novos para lutar, forjar, coletar, viajar e falar, cada um com custo e hora ruim. Fora da luta, ele só usa os que leva, e a troca vale depois de dormir. Dá para criar o próprio.
+Comandos: `python3 ativas.py`, `python3 ativas.py usa NOME` (com `vai` no fim, paga e rola). Na luta, `chamar PALAVRA`.
+Regra: `08_ativas.md` e `08_ativas_mundo.md`.
+
+### 9. Habilidades passivas
+Há passivas que mudam uma regra, passivas do corpo e combinados que rendem por semana, com sinal de perigo antes da perda. As de regra e os combinados têm vaga própria.
+Comandos: `python3 passivas.py ver`, `python3 passivas.py aprende K`, `python3 passivas.py aceita K`.
+Regra: `09_passivas.md` e `09_passivas_renda.md`.
+
+### 10. Classes
+Quando a classe firma, o jogo faz uma pergunta sobre como a pessoa vive, com dois lados. A escolha é para sempre. Cada lado tem dom, dever e inimigo.
+Os comandos são os de `ramos.py`.
+Regra: `10_ramos.md`, `10_lados_mundo.md`, `10_ramos_chao.md`, `10_ramos_oficio.md` e `10_ramos_rua.md`.
+
+### 11. Luta
+No meio da luta se fala, e a hora decide. Dá para pegar vivo e escolher o destino do preso. O chão se usa, há objetivo que não é matar (passar ou segurar), o inimigo tem jeito, motivo e plano, e quem escapa pode voltar.
+Na luta: `Nome: falar JEITO com ALVO`, `de chapa`, `amarrar NOME`. Fora dela: `python3 indole.py presos`, `python3 cena.py lugar`.
+Regra: `11_luta.md` e `11_indole.md`.
+
+### 12. Reinos
+Quatro reinos em volta de Belogar, cada um com lei, moeda e cidades próprias. O nome chega antes da terra, por sinais. Há mesa dos reinos, guerra, pontes, cidadania e terra.
+Comandos: `python3 reinos.py ver`, `python3 reinos.py servico`.
+Regra: `12_reinos.md`, `12_reinos_leis.md`, `12_reinos_mesa.md` e `12_reinos_vida.md`.
+
+### 13. Lugares e exploração
+Dezoito lugares com regra própria, sempre com sinal e aviso antes do golpe, e com preparo que diminui o risco. Há veios disputados, quem vai no seu lugar, e masmorras com passado e mais de um fim.
+Comandos: `python3 terras.py`, `python3 terras.py olha K`.
+Regra: `13_terras.md`, `13_terras_passado.md` e `13_veios.md`.
+
+### 14. Gente
+Cada pessoa quer, teme, esconde, deve e tem um limite. Mágoa e favor duram e voltam. A mesma notícia muda conforme quem conta e quantas estradas andou.
+Comandos: `python3 alma.py cena`, `python3 alma.py entre PID`, `python3 alma.py repara PID`.
+Regra: `14_alma.md`, `14_lacos.md` e `14_boca.md`.
+
+### 15. Cenas, missões e arcos
+Há missão com motivo escondido, complicação e vários fins, e casos que se investigam por pistas. Perder não acaba o jogo: cativeiro, cela, dívida, osso torto, sem oficina e degredo, sempre com saída.
+Comandos: `python3 tramas.py ver`, `python3 tramas.py quedas`.
+Regra: `15_tramas.md`, `15_casos.md` e `15_quedas.md`.
+
+### 16. Oficina, marca e legado
+A casa do ferro cresce em cinco degraus, com cantos, gente, balcão e visitas. A marca ganha fama e imitador, a peça vendida volta em história, e o aprendiz e a escola ficam quando ele morre.
+Comandos: `python3 oficina_viva.py ver`, `python3 oficina_viva.py casa sobe` (com `sim`, paga).
+Regra: `16_oficina_viva.md`, `16_marca.md` e `16_legado.md`.

@@ -619,7 +619,7 @@ def vez(E, pid, a):
         presente = n['de'] in E['gente'] and E['gente'][n['de']]['lugar'] == lid; aceita = presente and estado.sorte(E, f'reinos|espada|{i}').random() < .5; n = dict(n, espada=_dia(E) // 28)
         if not presente: _nao(f"{_nm(E, n['de'])} não está neste porto: conta em pé é entre dois presentes.")
         _ap(E, 'reino', [_poe(pid, 'nos', {**m['nos'], i: n if aceita else dict(n, valor=math.ceil(n['valor'] / 2))})] + ([_poe(pid, 'espada', i)] if aceita else []), pid, f"{p['nome']} chama {_nm(E, n['de'])} a acertar em pé: " + ('aceita' if aceita else 'recusa, e perde metade'))
-        return f"{_nm(E, n['de'])} aceita: `duelo.py desafia {n['de']}`, até render. Vencendo, o nó se desfaz." if aceita else f"{_nm(E, n['de'])} recusa, e quem recusa perde metade: o nó desce a {math.ceil(n['valor'] / 2)}."
+        return f"{_nm(E, n['de'])} aceita: `ato.py duelo {_nm(E, n['de'])}`, até render. Vencendo, o nó se desfaz." if aceita else f"{_nm(E, n['de'])} recusa, e quem recusa perde metade: o nó desce a {math.ceil(n['valor'] / 2)}."
     _nao('nesta maré isso não se faz. ' + t)
 
 
