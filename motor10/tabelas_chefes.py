@@ -116,7 +116,7 @@ PREMIO = {2: 120, 3: 300, 4: 700, 5: 1500}      # o que a vila junta pela cabeç
 TRATO_FALTAS = 2; TRATO_DIAS = 28; DADA_DIAS = 364
 # ---------- a luta (os números de cada regra; qual é de quem, a luta mostra) ----------
 RAIO_DESCE = 1; AREIA_PARA = 1; AREIA_NU = 3      # em turnos: o que desce no ferro fincado, e os mortos quando a ampulheta se parte; e a proteção dele (×) daí em diante
-IMA = 1; CASCA = .10; CASCA_ATE = 3; TETO_PV = .25; TETO_CASAS = 4; ESCORAS = 2; RAIO_PV = .33; ESPORO = (.06, 3); ESPORO_CD = 15; BOCAS = 3; VOLTA_CADA = 3; VOLTA_ATRAS = 2; AMPULHETA = 2
+IMA = 1; CASCA = .15; CASCA_ATE = 3; TETO_PV = .25; TETO_CASAS = 4; ESCORAS = 2; RAIO_PV = .33; ESPORO = (.06, 3); ESPORO_CD = 15; BOCAS = 3; VOLTA_CADA = 3; VOLTA_ATRAS = 2; AMPULHETA = 2
 FOGE_CASAS = 1; GASTA_MAIS = 1 / 6; SOPROS = 2; SOPRO_ABRE = .75; AGUA = 1.5; BEBE_CADA = 3; BEBE = .5; OUVE_ACERTO = 8; CANTA = dict(acerto=-12, defesa=-6); SO_MAIS = 2; SOM = dict(impacto=3, feitico=2, golpe=1, passo=1, escudo=4)
 RONDA_DEF = 4; TRES = 3; RECUO_PROT = 1.2; SECO = 3; SALGADO = 3
 CONJ = dict(mastiga=5, coragem=-2, marca=-4, atordoa=3, ouve=3, longe=3, raio=.5, area=.5, teia=1, grave=3, foge=1, deve=4)

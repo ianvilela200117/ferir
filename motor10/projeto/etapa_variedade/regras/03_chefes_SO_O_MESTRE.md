@@ -9,7 +9,7 @@
 
 ### o Come-Ferro (`come-ferro`)
 - **Onde:** `matagal_de_vale_do_corvo` · nível 35 · rói-ferro
-- **Na luta:** o `rói` da espécie, e cada mordida em metal engrossa a casca: +10% de proteção, até +30%
+- **Na luta:** o `rói` da espécie, e cada mordida em metal engrossa a casca: +15% de proteção, até +45%
 - **A resposta:** madeira, osso, pedra e feitiço; ou um ímã atirado (1 ação e 1 de metal:1): ele perde 1 ação, fica preso 1 turno e a casca volta ao que era
 - **A coisa:** uma fateixa de ímã, 3 de metal:1, 2 blocos, Vigor
 - **Enganado:** segue um rastro de ferro (6 de metal:0) até outro ermo: some 60 dias; no caminho deixa a presa de arado

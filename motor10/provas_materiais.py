@@ -77,10 +77,10 @@ def gente_(nome, nv, c, que):
 
 
 def lados_da_cena(n, nv, d):
-    """(quem monta o lado A, quem monta o B, o céu e a surpresa) da cena em que o defeito de n fala; d: a dose (0: a mesma peça, sem a matéria)"""
+    """(quem monta o lado A, quem monta o B, o céu e a surpresa) da cena em que o defeito de n fala; d: a dose (0: a mesma peça, sem o defeito)"""
     x = dict(CENA[n]); c = MAT[n]['cat']; onde = x.pop('onde', 'arma'); am, ou, ct, vn = (x.pop(k, None) for k in ('amigo', 'outro', 'contra', 'veneno'))
     def a():
-        p = P('A', nv, c, n if d else None, d, onde)
+        p = P('A', nv, c, n, d, onde)      # dose 0: a mesma matéria com o defeito tirado. (Sem a matéria, como era antes das áreas 5 e 6, a conta misturava ao defeito o ganho da essência)
         if vn: p['equip']['arma']['veneno'] = dict(cat=min(c, 3))
         return [p] + ([gente_('C', nv, c, am)] if am else []) + ([P('D', nv, c)] if ou else [])
     def b(): return [dict(P(k, nv, c), tracos=['sem vida']) for k in 'BF'] if ct == 'mortos' else [gente_('B', nv, c, ct)] + ([gente_('F', nv, c, am)] if am else []) + ([P('G', nv, c)] if ou else [])
