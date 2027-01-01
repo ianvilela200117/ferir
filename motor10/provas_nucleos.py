@@ -32,7 +32,7 @@ import luta, bichos, estado, gera, itens, etapa_variedade, ganchos as G, tabelas
 import nucleos as N, nucleos_luta as NL, nucleos_mundo as NM, medidas_feras as MF
 from pessoas import padrao, veste
 
-FALHAS = []; T0 = time.process_time(); NV = {3: 100, 4: 150, 5: 220}; TETO = {3: 9, 4: 11, 5: 15}; PISO = {3: 2, 4: 3, 5: 4}; TETO_CENA = {('grifo', 5): 20}      # o Mergulho da Lendária, só na cena dele (o arqueiro que recua, a céu aberto): cair em cima de quem foge anula o arco. Passa do teto de propósito: a resposta é o teto baixo e a haste firmada
+FALHAS = []; T0 = time.process_time(); NV = {3: 100, 4: 150, 5: 220}; TETO = {3: 9, 4: 11, 5: 15}; PISO = {3: 2, 4: 3, 5: 4}; TETO_CENA = {('grifo', 5): (20, 21), ('grifo', 4): (11, 19), ('grifo', 3): (9, 19)}      # (na cena dele; nela e com fome) o Mergulho só contra o arqueiro que recua a céu aberto: cair em cima de quem foge anula o arco. Passa do teto de propósito, ali e em mais lugar nenhum (a neutra segue no teto de todos): a resposta é o teto baixo e a haste firmada
 NVM = {3: 60, 4: 215, 5: 310}; NVL = {3: 115, 4: 152, 5: 228}; NVP = {3: 240, 4: 300, 5: 400}; NVA = {3: 146, 4: 195, 5: 280}      # NV, o dono: na Épica, 100, que é quando a Vontade dele (60) acorda a armadura além da arma e do escudo (sintonia); com 90 ela lhe conta como Rara, e a medida mente. Os outros, o nível do mago (de longe), de quem enfrenta a lança, do mago (de perto) e do arqueiro
 
 
@@ -94,8 +94,8 @@ def de_longo(cat, n, e, semente=20000): return {k: round(media(cat, n, e, g, LON
 CARIMBO = lambda: MF.carimba([('nucleos_luta.py', '# ---------- a ordem e a tela')], TN.NUM, TN.FORCA, TN.RESISTE, CENA, NV, NVM, NVL, NVP, NVA, NVF, ALEM)      # o que a medida longa mediu
 def na_faixa(cat, x, esp=None):
     """uma linha medida está na faixa? SEM folga: o piso na cena que o favorece; o teto nela, na neutra e com fome; e nenhuma abaixo do teto virado do avesso"""
-    alto = TETO_CENA.get((esp, cat), TETO[cat]); v = [x['neutra']] + [x['fome']] * (alto == TETO[cat]) + [x[k] for k in (*ALEM, 'longo', 'longo_fome') if k in x]
-    return PISO[cat] <= x['favor'] <= alto and x['fome'] <= alto + 1 * (alto > TETO[cat]) and max(v) <= TETO[cat] and min(v) >= -TETO[cat]
+    alto, com_fome = TETO_CENA.get((esp, cat), (TETO[cat],) * 2); v = [x['neutra']] + [x[k] for k in (*ALEM, 'longo', 'longo_fome') if k in x]
+    return PISO[cat] <= x['favor'] <= alto and -TETO[cat] <= x['fome'] <= com_fome and max(v) <= TETO[cat] and min(v) >= -TETO[cat]
 
 
 SEMENTES = 3      # a medida longa é a média de três sementes (S, S + 100.000, S + 200.000): perto da borda, uma só muda o veredito
