@@ -56,5 +56,7 @@ Da revisão de fora (31/12), também na onda final:
 - Matriz cruzada: essência + matéria + núcleo na mesma peça; duas essências opostas no corpo; nível baixo com peça alta e o contrário; foco de silêncio/vazio ao lado de mago amigo (hoje custa uns 10 pontos: decidir se é o desenho).
 - Falhas da bateria: separar antiga, nova e mudada, contra o commit de antes da etapa. Tempo da virada por gancho, mediana e P95.
 
+A bateria do jogo de ANTES da etapa está inteira em `SO_O_MESTRE/antes/` (resumo e falhas antigas): falha igual lá é antiga, o resto é novo.
+
 ## O que nunca muda
 Nada escreve em `motor10/mundo/` antes da onda final. Nenhum dado a mais em fluxo antigo. Sem o marco da etapa, o jogo sai igual, dado por dado. A prata do mundo é constante. Segredo nunca em texto público.
