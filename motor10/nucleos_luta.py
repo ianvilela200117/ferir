@@ -429,14 +429,16 @@ def _papo(S, f, n, alvo):
 
 
 def _cura_se(S, e): return bool(_L().tem(e, 'regenera') or _L().efeito(S, e, 'regenera') or _L().efeito(S, e, 'mordida') or (e.get('elixires') or 0) or any(x in ('cura', 'cura-em-roda') for x in e.get('feiticos') or ()))
+def _fogo_nosso(S, f): return any(_tem_ess(_L().arma_de(S, o), 'fogo') for o in _L().de_pe(S, f['lado']))      # o fogo do próprio lado limparia a casa: isso se sabe antes de gastar
 def _canteiro_quando(S, f, n):
-    L = _L(); q = [e for e in L.inimigos(S, f) if L.dist(f, e) <= U['canteiro'] and not _em(S, e, 'canteiro')]; c = [e for e in q if _cura_se(S, e) and e['pv'] < e['pvmax'] * .8] or [e for e in q if L.arma_de(S, f)['distancia'] and 2 <= L.dist(f, e) <= 3 and not L.arma_de(S, e)['distancia']] or sorted((e for e in q if L.dist(f, e) <= 1 and not _sem_vida(e)), key=lambda e: -e['pv'])
+    L = _L(); q = [] if _fogo_nosso(S, f) else [e for e in L.inimigos(S, f) if L.dist(f, e) <= U['canteiro'] and not _em(S, e, 'canteiro')]; c = [e for e in q if _cura_se(S, e) and e['pv'] < e['pvmax'] * .8] or [e for e in q if L.arma_de(S, f)['distancia'] and 2 <= L.dist(f, e) <= 3 and not L.arma_de(S, e)['distancia']] or sorted((e for e in q if L.dist(f, e) <= 1 and not _sem_vida(e)), key=lambda e: -e['pv'])
     return c[0]['nome'] if c else None
 
 
 def _canteiro(S, f, n, alvo):
     L = _L(); e = L.por_nome(S, alvo) if isinstance(alvo, str) else None
     if e is None or L.dist(f, e) > U['canteiro']: L.diz(S, f"  o canteiro de {f['nome']} não chega lá"); return
+    if _fogo_nosso(S, f): L.diz(S, '  há uma arma de fogo do seu lado, e o fogo limparia a casa antes de ela abrir: o núcleo guarda a vez'); return
     if not gasta(S, f, n, f"o Canteiro: a casa de {e['nome']} floresce, cinza"): return
     if any(_tem_ess(L.arma_de(S, o), 'fogo') for o in L.de_pe(S)): L.diz(S, '    o fogo limpa a casa antes de ela abrir'); return
     x = e['x'] + (L.frente(f) if 'vento' in S['tempo'] else 0)
