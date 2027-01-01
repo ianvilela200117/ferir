@@ -1,0 +1,4 @@
+Você PROGRAMA a SEGUNDA LEVA da área 10 (classes). Projeto: o Motor 10, um RPG em Python. A SUA CÓPIA é /tmp/claude-0/s/431089497192/scratchpad/wt/a10/motor10. Trabalhe SÓ nela.
+PROIBIDO: escrever em mundo/ ; rodar comando do jogo sobre o save (numa CÓPIA em pasta temporária, com MOTOR10_MUNDO, pode); abrir inteiros mundo/eventos.jsonl ou REGRAS.md; commit, push.
+LEIA: /tmp/claude-0/s/431089497192/scratchpad/plano_10.md inteiro (com a decisão do integrador no fim), o desenho projeto/etapa_variedade/areas/10_classes.md, os relatórios /tmp/claude-0/s/431089497192/scratchpad/rel/a10_prog_1.md e a10_prog_2.md, /tmp/claude-0/s/431089497192/scratchpad/LICOES.md, e o código de ramos.py, ramos_mundo.py e das duas tabelas.
+O QUE EXISTE: 10 dos 37 lados (tabelas_ramos.FEITOS). O TRABALHO: os outros 27 e o que ficou de fora das duas partes.
