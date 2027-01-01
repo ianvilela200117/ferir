@@ -145,6 +145,8 @@ def nasce(E, S, arq=None):
     import caca; m = E['gente'][eu].get('marca') or {}; enc = (m.get('masmorra') or {}).get('encontro') or {}; fora = caca._nomes_chefes() | {enc.get('chefe_nome'), enc.get('dragao_nome')}
     onde, campo, mora, est = _de_onde(E, eu); seu = S.get('fim') == meu['lado']; cs = [f for f in S['L'] if f['lado'] != meu['lado'] and _serve(f, fora)]; caiu = not cs
     if caiu and (not onde or not seu): cs = [f for f in S['L'] if f['lado'] != meu['lado'] and _serve(f, fora, ('caido', 'rendido'))]      # quem caiu e não morreu: os dele o levantam, ou (na luta da cena) está na sua mão. Na estrada, no ermo e na masmorra, o caído de quem perdeu o campo é rematado (a conta de lá)
+    if S.get('var'):      # (variedade) quem não respira está morto; quem caiu lá embaixo é do `cena.py desce`; o cabeça do bando é o chefe
+        cs = [f for f in cs if not f.get('caiu_em') and not (f['estado'] == 'caido' and (f.get('morte') or (0, 0))[1] >= 3) and f['nome'] != (S.get('ind') or {}).get('cabo')]
     if not cs: return []
     na_mao = caiu and seu
     f = max(cs, key=lambda f: (bool(f.get('uni_solto')), f['nivel'], f['pvmax'] - f['pv'], f['nome'])); r = estado.sorte(E, f"desafeto|quem|{f['nome']}")
@@ -159,6 +161,7 @@ def nasce(E, S, arq=None):
     m = dict(de=eu, dia=hoje, ferida=[pior[0], bool(pior[1])] if pior else None, medo=medo, licao=licao, especie=povo, estrada=est, ermo=onde if campo == 'bichos.goblin' else None,
              volta=hoje + r.randint(*X.VOLTA), voltas=0, solto=1 if f.get('uni_solto') else 0, pronto=False, fim=None, **mol)
     if na_mao: m.update(fim=NA_MAO, ate=hoje + X.DECIDE + 1, para=E['gente'][eu]['lugar'], guarda=any(x in f['nome'].lower() for x in X.PROCURADOS))
+    if na_mao and S.get('var'): f['com_nome'] = pid; m['luta'] = __import__('cena_fala').da_luta(E, S, eu, f)      # (variedade) este corpo se decide na caixa, e não entre os presos
     reg = talento.nasce(E, pid, dict(nome=nome, nivel=f['nivel'], atributos=at, lugar=mora, grau_oficio='oficial', maestria=ma, treino=vila_teste.treino_da_mao(ma), moedas=0, papel='ladino',
                                      sobre=('goblin' if povo else 'ladino') + f"; escapou de {E['gente'][eu]['nome']}, e não esquece", marca=dict(desafeto=m)))
     ef = [['pessoa', 'nasce', pid, reg], ['pessoa', pid, f'afeto.{eu}', 'soma', dict(a=0, r=X.RANCOR)], ['mundo', 'oculto', 'desafeto/ult', 'poe', hoje]]
@@ -174,7 +177,8 @@ def nasce(E, S, arq=None):
     if not na_mao: E['turno']['notas'].append(f"(só o Mestre) {nome} volta no Dia {m['volta']}")
     marca = f"levou {cic[0]}" if cic and not cic[0].startswith('manca') else 'sai mancando, e vai mancar para sempre' if cic else ('escapou ' if not caiu else 'vai sarar ') + ('inteira' if ela else 'inteiro')
     cab = 'UM DELES FOI SOLTO' if f.get('uni_solto') else 'UM DELES SE RENDEU' if na_mao and f['estado'] == 'rendido' else 'UM DOS CAÍDOS AINDA RESPIRA' if na_mao else 'UM DOS CAÍDOS VIVEU' if caiu else 'UM DELES ESCAPOU'
-    return [f"{cab}, e tem nome: {nome}. {marca[:1].upper() + marca[1:]}, e não vai esquecer" + (f" ({_sabe(m)})" if _sabe(m) else '') + '.'] + (decide(E, eu, dict(desafeto=pid)) if na_mao else [])
+    era = f" (era {f['nome']})" if S.get('var') else ''
+    return [f"{cab}, e tem nome: {nome}{era}. {marca[:1].upper() + marca[1:]}, e não vai esquecer" + (f" ({_sabe(m)})" if _sabe(m) else '') + '.'] + (decide(E, eu, dict(desafeto=pid)) if na_mao else [])
 
 
 def _sabe(m):
@@ -212,6 +216,7 @@ def _cresce(E, d):
 def virada(E):
     """o dia virou: quem tem o dia marcado fica pronto, e espera"""
     if not (E.get('mundo') or {}).get('meta') or not duelo.vale(E) or not estado.eu(E) or estado.luta_aberta(E): return
+    if __import__('ganchos').vale(E): _sem_mao(E)      # (variedade)
     for d in todos(E):
         m = _m(E['gente'][d])
         if not m.get('pronto') and _dia(E) >= m['volta']: _cresce(E, d)
@@ -369,7 +374,7 @@ def contas(E, pid, v, enc, S, campo, ficaram, mortos):
             ef += [['pessoa', q, 'moedas', 'soma', cada + (1 if i < resto else 0)] for i, q in enumerate(ficaram) if cada + (1 if i < resto else 0)]; L.append(f"A bolsa de {nm}: {n} de prata.")
     voltas = m['voltas'] + 1
     if morto: L.append(f"{nm} não volta mais."); ef += noticias.nova(E, est, f"{E['gente'][pid]['nome']} acabou com {nm}, que o caçava na estrada", 1, ('estrada',), ja=ef, quem=pid if E['gente'][pid]['estado'] == 'vivo' else None)
-    elif na_mao: ef.append(_poe(d, dict(m, voltas=voltas, pronto=False, fim=NA_MAO, ate=hoje + X.DECIDE + 1, para=v['para']))); L.append(f"{nm} está {'viva' if _dela(p) else 'vivo'}, e na sua mão: a caixa pergunta o que fazer {'dela' if _dela(p) else 'dele'} (`caixa.py ver`).")
+    elif na_mao: ef.append(_poe(d, dict(m, voltas=voltas, pronto=False, fim=NA_MAO, ate=hoje + X.DECIDE + 1, para=v['para'], **(dict(luta=__import__('cena_fala').da_luta(E, S, pid, f)) if S.get('var') else {})))); L.append(f"{nm} está {'viva' if _dela(p) else 'vivo'}, e na sua mão: a caixa pergunta o que fazer {'dela' if _dela(p) else 'dele'} (`caixa.py ver`).")
     elif not campo and (E['gente'][pid]['estado'] != 'vivo' or voltas >= X.VOLTAS): ef += [_poe(d, dict(m, voltas=voltas, pronto=False, fim=CANSOU))] + _esfria(E, d, pid); L.append(f"{nm} cobrou o que veio cobrar. Não volta mais.")
     elif voltas >= X.VOLTAS: ef += [_poe(d, dict(m, voltas=voltas, pronto=False, fim=CANSOU))] + _esfria(E, d, pid); L.append(f"{nm} escapou pela última vez: desistiu de você.")
     else:
@@ -389,20 +394,54 @@ def decide(E, pid, enc):
     import caixa, dons
     d = enc['desafeto']; p = E['gente'].get(d) or {}; m = _m(p)
     if not m or m.get('fim') != NA_MAO or p.get('estado') != 'vivo' or E['gente'][pid]['estado'] != 'vivo': return []
-    hoje = _dia(E); r = estado.sorte(E, f'desafeto|solto|{d}'); solto = m.get('solto', 0) + 1; jura = solto >= 2 and r.random() < X.LADO; foge = r.random() < X.FOGE; base = {k: x for k, x in m.items() if k not in ('ate', 'para', 'guarda')}
+    hoje = _dia(E); r = estado.sorte(E, f'desafeto|solto|{d}'); solto = m.get('solto', 0) + 1; jura = solto >= 2 and r.random() < X.LADO; foge = r.random() < X.FOGE; base = {k: x for k, x in m.items() if k not in ('ate', 'para', 'guarda', 'luta')}; rendeu = bool((m.get('luta') or {}).get('rendeu'))
     para = m.get('para') if (E['lugares'].get(m.get('para')) or {}).get('pop') else E['gente'][pid]['lugar']; mais = m['voltas'] < X.VOLTAS; fama = (E['gente'][pid].get('fama') or 0) >= 1
     volta_ = lambda **k: [_poe(d, dict(base, fim=None, volta=hoje + r.randint(*X.VOLTA), **k) if mais else dict(base, fim=CANSOU, **k))] + ([] if mais else _esfria(E, d, pid))
     ef_s = [_poe(d, dict(base, solto=solto, fim=LADO, dizer='jurou')), ['pessoa', d, 'lugar', 'poe', para]] + _esfria(E, d, pid) + [['pessoa', d, f'afeto.{pid}', 'soma', dict(a=X.AFETO_DEVE, r=0)], ['pessoa', d, f'lacos.{pid}', 'poe', 'jurado'], ['pessoa', pid, f'lacos.{d}', 'poe', 'jurado']] if jura else volta_(solto=solto)
     ela = _dela(p); El = 'ela' if ela else 'ele'; So = 'solta' if ela else 'solto'; fim = f'e {El} volta' if mais else f'e {El} não volta mais'; morre = [['pessoa', d, 'estado', 'poe', 'morto']]; forca = [['pessoa', d, 'lugar', 'poe', para]] + morre; paga = [['pessoa', pid, 'fama', 'soma', X.FAMA_MATA]] if fama else []
     solta = f'{So} (' + (f'1 em 4 de jurar a vida a você, e vir junto; senão, {fim[2:]}' if solto >= 2 else fim) + ')'; mata = f'acabo com {El} ali' + (f' (custa {-X.FAMA_MATA} de fama: matou quem já não lutava)' if fama else '')
     nao = 'b'
-    if m.get('especie'): op = dict(a=solta, b=f'acabo com {El}'); ef = dict(a=ef_s, b=morre)      # (ninguém chora por um goblin)
+    if rendeu:      # (variedade) matar quem se rendeu é a palavra quebrada, pelo mesmo preço dos presos
+        import cena_fala
+        q_, mata = cena_fala.mata_rendido(E, pid, m['luta'].get('lid'), m['luta'].get('ja')); paga = q_; mata = f'acabo com {El} ali' + mata
+    if m.get('especie'): op = dict(a=solta, b=mata if rendeu else f'acabo com {El}'); ef = dict(a=ef_s, b=morre + (paga if rendeu else [])); nao = 'a' if rendeu else nao      # (ninguém chora por um goblin)
     elif m.get('guarda') is False: op = dict(a=solta, b=mata); ef = dict(a=ef_s, b=morre + paga); nao = 'a'
     else:
         op = dict(a=solta, b=f"entrego à guarda {estado.de(E, para)}: a forca{'' if dons.calado(E, pid) else f', e +{X.FAMA_PRESO} de fama'} (1 em 5 {El} foge da cadeia antes" + (', e volta)' if mais else ')'), c=mata)
         ef = dict(a=ef_s, b=(volta_(cadeia=True, dizer='fugiu', onde=para) if foge else [_poe(d, dict(base, dizer='forca'))] + forca) + dons.fama(E, pid, X.FAMA_PRESO), c=morre + paga)
-    x = caixa.nova(E, d, f"a vida: caiu na luta, está {'desarmada' if ela else 'desarmado'} e na sua mão", hoje + X.DECIDE, op, ef, nao, motivo=diz(E, d))
+    x = caixa.nova(E, d, f"a vida: {'se rendeu' if rendeu else 'caiu'} na luta, está {'desarmada' if ela else 'desarmado'} e na sua mão", hoje + X.DECIDE, op, ef, nao, motivo=diz(E, d))
+    if x and m.get('luta'): __import__('cena_fala').iguala(E, d); op = E['mundo']['caixa'][x]['opcoes']      # (variedade) o preço é um por luta
     return [f"{x}: " + ' · '.join(f'{k}) {t}' for k, t in op.items())] if x else []
+
+
+# ---------- (variedade) preso com você, e solto depois ----------
+def preso_ef(E, pid, d):
+    """(quedas.leva_preso) enquanto está preso com você, ele não caça ninguém"""
+    m = _m(E['gente'][d])
+    if not m or m.get('de') != pid or m.get('fim') not in (None, NA_MAO): return []
+    return [_poe(d, dict({k: x for k, x in m.items() if k not in ('ate', 'para', 'guarda', 'luta', 'dizer')}, fim=NA_MAO, pronto=False))]
+
+
+def solto_ef(E, pid, d, de_graca=False):
+    """(os efeitos, a frase) de quem estava na sua mão e já não está: volta a caçar você. De graça, conta como solto: na segunda vez, 1 em 4 jura a vida a você"""
+    p = E['gente'][d]; m = _m(p)
+    if not m or m.get('de') != pid or m.get('fim') != NA_MAO or p.get('estado') != 'vivo': return [], ''
+    r = estado.sorte(E, f'desafeto|livre|{d}'); El = 'ela' if _dela(p) else 'ele'; solto = m.get('solto', 0) + (1 if de_graca else 0); base = dict({k: x for k, x in m.items() if k not in ('ate', 'para', 'guarda', 'luta')}, solto=solto, pronto=False)
+    if de_graca and solto >= 2 and r.random() < X.LADO:
+        return [_poe(d, dict(base, fim=LADO)), ['pessoa', d, 'lugar', 'poe', E['gente'][pid]['lugar']]] + _esfria(E, d, pid) + [['pessoa', d, f'afeto.{pid}', 'soma', dict(a=X.AFETO_DEVE, r=0)], ['pessoa', d, f'lacos.{pid}', 'poe', 'jurado'], ['pessoa', pid, f'lacos.{d}', 'poe', 'jurado']], f' Na porta, {El} se vira e jura a vida a você: anda com você quando você chamar.'
+    if m['voltas'] >= X.VOLTAS: return [_poe(d, dict(base, fim=CANSOU))] + _esfria(E, d, pid), f' E {El} não volta mais.'
+    return [_poe(d, dict(base, fim=None, volta=_dia(E) + r.randint(*X.VOLTA)))], f' Mas não esquece: {El} ainda volta a caçar você.'
+
+
+def _sem_mao(E):
+    """quem ficou marcado como na sua mão, sem pedido aberto e sem estar preso (fugiu, outro o soltou, o pedido não pôde nascer): segue a vida dele"""
+    import cena_fala
+    eu = estado.eu(E)
+    for d, p in sorted(E['gente'].items()):
+        m = _m(p)
+        if not m or m.get('fim') != NA_MAO or p.get('estado') != 'vivo' or _dia(E) <= m.get('ate', 0) or cena_fala.destino_de(E, d) is not None: continue
+        ef, t = solto_ef(E, eu, d)
+        if ef: estado.aplica(E, 'mestre', ef, quem=[d], texto=f"{p['nome']} já não está na mão de ninguém"); E['turno']['notas'].append(f"(à mesa) {p['nome']} já não está na sua mão.{t}")
 
 
 # ==================== A MESA ====================

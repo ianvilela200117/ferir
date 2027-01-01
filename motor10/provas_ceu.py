@@ -305,6 +305,9 @@ def ce8(n):
         for q in ('limpo', 'chuva', 'vento', 'neblina', 'lama'):
             v = 100 * sum(um(molde, k, q, j) for j in range(n)) / n
             if base is None: base = v; out.append(f"{nm}: limpo {v:.0f}%"); continue
+            if abs(v - base) > 15 + folga and n < 800:      # (variedade) o teto é o mesmo (15 pontos); com n lutas a folga de 100/√n deixava uma célula estourar por sorte do dado: ela, e o limpo ao lado, se medem de novo em 800, com a folga de 800 (mais apertada)
+                l = 'limpo'; big = 800; v = 100 * sum(um(molde, k, q, j) for j in range(big)) / big; b2 = 100 * sum(um(molde, k, l, j) for j in range(big)) / big
+                out.append(f'{q} {v - b2:+.0f} (800)'); R[f'{nm}, {q} {v - b2:+.1f} em 800'] = abs(v - b2) <= 15 + 100 / big ** .5; continue
             out.append(f'{q} {v - base:+.0f}'); R[f'{nm}, {q} {v - base:+.1f}'] = -15 - folga <= v - base <= 15 + folga
     nome, deu, ok = _fim('CE8 O FREIO DE 15 PONTOS', R); return nome, deu + ' · ' + ' · '.join(out) + f' (folga da medida: {folga:.0f})', ok
 

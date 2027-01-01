@@ -397,13 +397,16 @@ def acerta(E, pid):
     if enc.get('desafeto'): ef, L, mortos = __import__('desafeto').contas(E, pid, v, enc, S, campo, ficaram, mortos)      # (a equipe, duelo) ele não é da conta do bando
     if enc['tipo'] == 'bando':
         antes = max(1, l.get('bando', 0)); saem = min(mortos, l.get('bando', 0))
-        if saem: ef.append(['lugar', est, 'bando', 'soma', -saem]); L.append(f"{estado.tantos(saem, 'salteador morreu: sai', 'salteadores morreram: saem')} do bando da estrada.")
-        if saem and acordo and any(f['estado'] in ('caido', 'rendido') for f in bs) and campo: L[-1] = f"{estado.tantos(saem, 'salteador ficou no campo: sai', 'salteadores ficaram no campo: saem')} do bando da estrada."      # (variedade)
+        vivos = sum(f['estado'] == 'rendido' or f['estado'] == 'caido' and (f.get('morte') or (0, 0))[1] < 3 for f in bs if not enc.get('desafeto') or f.get('id') != enc['desafeto']) if S.get('var') and campo else 0; idos = max(0, saem - vivos)      # (variedade) quem vive não é dito morto
+        if saem: ef.append(['lugar', est, 'bando', 'soma', -saem])
+        if S.get('var') and mortos > saem > 0: L.append(f"{estado.tantos(saem, 'salteador sai', 'salteadores saem')} do bando da estrada: era tudo o que ele tinha.")      # (variedade) a luta teve mais gente do que o bando
+        elif idos: L.append(f"{estado.tantos(idos, 'salteador morreu: sai', 'salteadores morreram: saem')} do bando da estrada.")
+        if saem - idos and mortos <= saem: L.append(f"{estado.tantos(saem - idos, 'salteador ficou vivo no campo: sai', 'salteadores ficaram vivos no campo: saem')} do bando da estrada.")      # (variedade)
         bolsa = int(l['estoque'].get('prata', 0) * saem / antes) if saem else 0
         if campo and bolsa and ficaram:
             cada, resto = divmod(bolsa, len(ficaram)); ef.append(['estoque', est, 'prata', 'soma', -bolsa])
             ef += [['pessoa', q, 'moedas', 'soma', cada + (1 if i < resto else 0)] for i, q in enumerate(ficaram) if cada + (1 if i < resto else 0)]
-            L.append(f"A bolsa dos salteadores mortos: {bolsa} de prata, repartida entre quem ficou com o campo.")
+            L.append(f"A bolsa dos salteadores {'vencidos' if saem - idos else 'mortos'}: {bolsa} de prata, repartida entre quem ficou com o campo.")
         if not campo and not acordo:      # (variedade) acordo
             for f in S['L']:
                 q = f.get('id')

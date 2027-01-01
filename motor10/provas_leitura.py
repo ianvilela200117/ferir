@@ -25,6 +25,7 @@ import tabelas as T, tabelas_leitura as TL
 import agora, bichos, criaturas, estado, leitura, luta, magia
 import provas_build as PB
 
+import ganchos as G_; G_.carrega()      # (variedade) as áreas penduradas, como no jogo
 quieto, recusa = PB.quieto, PB.recusa
 AQUI = os.path.dirname(os.path.abspath(__file__))
 def _fim(nome, R, diz=''): mau = [k for k, v in R.items() if not v]; return (nome, f"{len(R)} conferidas" + (f'; {diz}' if diz else '') + (': ERRADO: ' + ' · '.join(mau[:6]) if mau else ''), not mau)
@@ -162,13 +163,15 @@ _AND = {}
 def anda(n):
     """as 33 builds em luta contra os cinco adversários, com o robô que manda a primeira linha de luta da tela; em cada parada guarda o que as provas conferem. A mesma caminhada serve a cinco provas"""
     if n in _AND: return _AND[n]
+    leitura.ERROS.clear()
     D = dict(lutas=0, paradas=0, ordens=[], pesam=[], sem=[], bytes=[], linhas=[], tempo=[], recusas=[], dobradas=[], texto=[], vit=0, poucas=[], segue=0, agiu=0, aceitas=0); nomes = list(CONTRA)
     for j in range(max(len(PB.TODAS), n // 2)):
-        m, i, b = PB.TODAS[j % len(PB.TODAS)]; s = 4000 + j; _semeia(s); S = abre([heroi(m, i)], CONTRA[nomes[(j + j // len(PB.TODAS)) % len(nomes)]](), 'perto' if j % 3 else 'longe', quieto=False); k = 0; D['lutas'] += 1
+        m, i, b = PB.TODAS[j % len(PB.TODAS)]; s = 4000 + j; _semeia(s); S = abre([heroi(m, i)], CONTRA[nomes[(j + j // len(PB.TODAS)) % len(nomes)]](), 'perto' if j % 3 else 'longe', quieto=False, var=True); k = 0; D['lutas'] += 1
         while luta.corre(S, interativo=True) == 'parada' and k < 60:
             k += 1; f = luta.por_nome(S, 'Prova')
             if f['estado'] != 'pe': S['log'] = []; continue
-            t = time.process_time(); q = luta.situacao(S); D['tempo'].append(time.process_time() - t); tela = '\n'.join(S['log']) + '\n\n' + q; S['log'] = []; meu = q[q.index('PAROU PORQUE'):].split('\n')[1:]
+            # (variedade) `enxuga` entrou aqui porque a tela de verdade passa por ele: o `ato.luta_roda` junta os erros seguidos antes de imprimir, e a prova media uma tela que o jogador não vê
+            S['log'] = leitura.enxuga(S['log'], S); t = time.process_time(); q = luta.situacao(S); D['tempo'].append(time.process_time() - t); tela = '\n'.join(S['log']) + '\n\n' + q; S['log'] = []; meu = q[q.index('PAROU PORQUE'):].split('\n')[1:]
             _semeia(s * 100 + k)                            # (o dado da luta continua o mesmo do robô que só ataca? não importa: aqui cada um segue o seu caminho)
             X = leitura.esquece(S); ops = leitura.conta(S, f, leitura.opcoes(S, f), X); a, o = leitura.arruma(S, f, ops); vivas = a + o; onde = f"{b['nome']} ({j}, parada {k})"
             D['paradas'] += 1; D['ordens'].append(len(vivas)); D['pesam'].append(leitura.distintas(vivas)); D['sem'].append(leitura.distintas([x for x in vivas if not x.get('sem_conta')])); D['bytes'].append(len(tela.encode()) + TL.RODAPE); ls = [l for l in meu if l.startswith('  `')]; D['linhas'].append(len(ls))
@@ -183,14 +186,18 @@ def anda(n):
                 if '—' in l or 'None' in l or '{' in l or re.search(r'\b[a-zà-ú]+_[a-zà-ú]+', l) or ', ,' in l or '  ' in l.strip() or ' : ' in l: D['texto'].append(f'{onde}: {l[:110]}')
             cab = next(l for l in meu if l.startswith('ORDENS DE AGORA')); era = S['ordens'].get('Prova'); seg = re.search(r'segue `([^`]+)`', cab)
             if seg:                                         # a ordem que "segue" é a que segue: escrita de novo, dá a mesma ordem
-                Y = pickle.loads(pickle.dumps(S)); r = recusa(luta.ordem, Y, f'Prova: {seg.group(1)}'); z = Y['ordens'].get('Prova') or {}; D['segue'] += 1
-                if r or (z.get('acao'), z.get('alvo')) != (era.get('acao'), era.get('alvo')): D['texto'].append(f'{onde}: diz que segue `{seg.group(1)}`, e a de antes é {era}')
+                # (variedade) a medida antiga reescrevia a ordem com o fôlego que houvesse e acusava de mentira o "segue" de quem está sem fôlego: a ordem continua (vale quando ele respirar), só não se dá de novo agora. O caso antigo fica: sem fôlego cheio, a única recusa que se aceita é a de fôlego; com ele cheio confere-se que é a mesma ordem
+                r0 = recusa(luta.ordem, pickle.loads(pickle.dumps(S)), f'Prova: {seg.group(1)}')
+                cabe_ = not (' (agora não cabe)' in cab and era.get('acao') == 'fazer')      # (variedade) a técnica que pede o inimigo aberto: só se aceita a recusa se a linha o diz
+                if r0 and ' de fôlego (' not in r0 and cabe_: D['texto'].append(f'{onde}: diz que segue `{seg.group(1)}`, e a luta recusa: {r0}')
+                Y = pickle.loads(pickle.dumps(S)); x = luta.por_nome(Y, 'Prova'); x['fol'] = x['folmax']; r = recusa(luta.ordem, Y, f'Prova: {seg.group(1)}'); z = Y['ordens'].get('Prova') or {}; D['segue'] += 1
+                if (r and cabe_) or not r and (z.get('acao'), z.get('alvo')) != (era.get('acao'), None if leitura._alvo_caiu(S, f) else era.get('alvo')): D['texto'].append(f'{onde}: diz que segue `{seg.group(1)}`, e a de antes é {era}')      # (variedade) alvo caído: a mesma ordem, reescrita, sai sem nome
             elif era and era.get('acao') != 'unica': D['texto'].append(f'{onde}: há ordem de antes e o cabeçalho não diz qual')
             ja = any('já agiu nesta rodada' in l for l in meu); D['agiu'] += ja
             if ja != (bool(S['fila']) and 'Prova' not in S['fila'] and S['r'] >= 1): D['texto'].append(f'{onde}: "já agiu nesta rodada" fora de hora')
             manda = (o or vivas or [dict(ordem='atacar')])[0]['ordem']; luta.leva(S, [manda if ':' in manda else f'Prova: {manda}'])
         D['vit'] += S['fim'] == 'A'
-    _AND[n] = D; return D
+    D['erros'] = list(leitura.ERROS); _AND[n] = D; return D
 
 
 def le4(n):
@@ -209,17 +216,70 @@ def _passos(A, B):
     return n[0]
 
 
+def _sem_areas():
+    ts = []
+    for j in range(0, len(PB.TODAS), 3):
+        m, i, b = PB.TODAS[j]; _semeia(4000 + j); S = abre([heroi(m, i)], CONTRA[list(CONTRA)[j % len(CONTRA)]](), 'perto', quieto=False); luta.corre(S, interativo=True); t = time.process_time(); luta.situacao(S); ts.append(time.process_time() - t)
+    return sum(ts) / len(ts)
+
+
+def _com_save(N=12):      # (variedade)
+    """as telas da porta de verdade (ato.luta_nova e luta_roda) numa CÓPIA do save: a ficha do personagem como é, as coisas de cenário e o robô da primeira linha; em uma de cada duas lutas o inimigo traz um plano já visto. Devolve (os bytes de cada parada, (por extenso, em curto) do plano em cada luta, os
+    erros, e quantas telas passaram do teto quando ainda cabiam com as ordens no mínimo)"""
+    import copy, shutil, tempfile, ato, estado, etapa_variedade, indole
+    velho = os.environ.get('MOTOR10_MUNDO'); tmp = tempfile.mkdtemp(prefix='prova_leitura_save_'); tam = []; planos = []; erros = []; mal = []; era = leitura._cabe
+    def cabe(S, blocos, ler, gasto):
+        t = era(S, blocos, ler, gasto); n, menos, avisa = TL.TEXTO[-1]; minimo = leitura._desenha(S, blocos, ler, n, menos, avisa, 10**6)
+        if gasto + len('\n'.join(t).encode()) > TL.TELA and gasto + len('\n'.join(minimo).encode()) <= TL.TELA: mal.append(gasto)
+        return t
+    leitura._cabe = cabe
+    try:
+        pasta = os.path.join(tmp, 'mundo'); shutil.copytree(os.path.join(AQUI, 'mundo'), pasta, ignore=shutil.ignore_patterns('saidas', 'lutas')); os.makedirs(os.path.join(pasta, 'lutas')); os.environ['MOTOR10_MUNDO'] = pasta
+        E0 = estado.carrega()
+        if not E0['mundo']['oculto'].get(etapa_variedade.MARCO): etapa_variedade.entra(E0, frentes=('cena', 'indole'))
+        E0['turno']['lutas'] = []; E0['mundo']['oculto'].update({'cena/lutas': 40, 'cena/degrau': 5}); estado.grava(E0); eu = estado.eu(E0); shutil.copytree(pasta, pasta + '.0')
+        v = dict(arma=['lança', 'Comum'], armadura=['couro', 'Comum'])
+        coisas = (None, ['fogueira', 'porta', 'sino'], ['lustre', 'mesa', 'braseiro'], ['ponte', 'agua', 'altar'])
+        for j in range(N):
+            shutil.rmtree(pasta); shutil.copytree(pasta + '.0', pasta); E = estado.carrega(); semente = 7000 + j; _semeia(semente); a, b = ((1, 2), (2, 3), (3, 4), (1, 1))[j % 4]
+            C = dict(inicio='perto' if j % 3 else 'longe', luz=True, A=[dict(id=eu)] + [dict(nome=f'Amigo {i}', nivel=8, veste=v) for i in range(a - 1)], B=[dict(nome=f'Salteador {i + 1}', nivel=8, veste=v) for i in range(b)])
+            if coisas[j % len(coisas)]: C['cena'] = coisas[j % len(coisas)]
+            c, arq = (os.path.join(pasta, x) for x in ('c.json', 'l.json')); json.dump(C, open(c, 'w'))
+            try:
+                out = ato.luta_nova(E, c, arq); k = 0; ps = [0, 0]
+                if j % 2 == 0 and b > 1: S = json.load(open(arq, encoding='utf-8')); indole._poe_plano(S, 'levar', 'B'); S['plano_viu'] = 'levar'; luta.salva(S, arq)
+                while 'FIM' not in out and k < 12:
+                    k += 1; tam.append(len(out.encode()) + TL.RODAPE); ps[0] += 'plano deles, ' in out; ps[1] += 'plano deles: ' in out
+                    S = json.load(open(arq, encoding='utf-8'))
+                    if S['fim']: break
+                    l = next((x for x in out.split('\n') if x.startswith('  `')), None); o = l.split('`')[1] if l else 'atacar'
+                    out = ato.luta_roda(E, arq, [o if ':' in o else f"{next(f['nome'] for f in S['L'] if f.get('id') == eu)}: {o}"])
+                planos.append(ps)
+            except (SystemExit, Exception) as e: erros.append(f'luta {j}: {type(e).__name__}: {str(e)[:120]}')
+    finally:
+        leitura._cabe = era
+        if velho is None: os.environ.pop('MOTOR10_MUNDO', None)
+        else: os.environ['MOTOR10_MUNDO'] = velho
+        shutil.rmtree(tmp, ignore_errors=True)
+    return tam, planos, erros, len(mal)
+
+
 def le5(n):
-    D = anda(n); b, t = sorted(D['bytes']), sorted(D['tempo']); p = len(b)
+    D = anda(n); # (variedade) a caminhada anda com o marco (var=True), que é como se joga; sem ele a tela é a de antes, com a falha velha escrita: em 300 lutas a maior parada tem 2718 bytes
+    b, t = sorted(D['bytes']), sorted(D['tempo']); p = len(b)
     ps = {g: _passos([heroi('torre', 0)] + [homem(f'Um{i}', controla=i < c) for i in range(a)], criaturas.bando('goblin', n=e)) for g, a, c, e in ((2, 0, 0, 1), (4, 0, 0, 3), (8, 2, 0, 5), (10, 3, 2, 6), (16, 5, 0, 10))}
-    R = {f'a parada ensaia o mesmo tanto na luta de dois e na de dezesseis ({ps})': max(ps.values()) <= 1.5 * TL.TURNOS, f'cabe em {TL.TELA} bytes': b[-1] <= TL.TELA, 'de três a dez linhas de ordem': min(D['linhas']) >= 3 and max(D['linhas']) <= 10, 'menos de um segundo, em média': sum(t) / p < 1.0}
+    R = {f'a parada ensaia o mesmo tanto na luta de dois e na de dezesseis ({ps})': max(ps.values()) <= 1.5 * TL.TURNOS, f'cabe em {TL.TELA} bytes': b[-1] <= TL.TELA, f"nenhuma tela seca por erro ({D['erros'][:2]})": not D['erros'], 'de três a dez linhas de ordem': min(D['linhas']) >= 3 and max(D['linhas']) <= 10, 'menos de um segundo, em média, a tela sem o marco': _sem_areas() < 1.0, f'menos de um segundo, em média, a tela com o marco e todas as áreas ({sum(t) / p:.2f} s)': sum(t) / p < 1.0}      # (variedade) o teto vale nas duas
+    tam, planos, erros, mal = _com_save()
+    R[f'com o save e as coisas de cenário: nenhuma luta quebra ({erros[:2]})'] = not erros and len(tam) > 20
+    R[f'com o save e as coisas de cenário, a tela só passa de {TL.TELA} bytes quando o registro e o quadro já não deixam lugar para as ordens no mínimo ({mal} fora disso)'] = not mal      # (variedade)
+    R[f'o plano por extenso uma vez por luta, no máximo, e depois só o nome ({planos})'] = max((a for a, _ in planos), default=0) <= 1 and any(a for a, _ in planos) and any(c for _, c in planos)      # (variedade)
     # com o registro cada vez maior: a tela encolhe até caber, a saída nunca some, e nenhuma ordem se perde calada
     _semeia(6); S = abre([heroi(), homem('Ana')], CONTRA['dois goblins'](), 'colado'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); X = leitura.esquece(S); ler = leitura.le(S, X); b_ = [leitura._bloco(S, f, X, 1)]; todas = {o['ordem'] for o in b_[0]['ops']}; cortou = 0; mau = []
     for gasto in range(0, 2600, 10):
         t_ = leitura._cabe(S, b_, ler, gasto); tela = '\n'.join(t_); ls = [l for l in t_ if l.startswith(('  `', '  também'))]; mais = re.search(r'e mais (\d+)$', ls[-1]); fora = int(mais.group(1)) if mais else 0; cortou += bool(fora); escritas = {re.findall(r'`([^`]+)`', l)[0] for l in ls if l.startswith('  `')} | {x for l in ls if l.startswith('  também') for x in re.findall(r'`([^`]+)`', l)}
         if len(todas - escritas) != fora or not {'recuar', 'fugir'} <= escritas or sum(l.startswith('  `') for l in ls) < 3 or fora and gasto + len(tela.encode()) > TL.TELA: mau.append(gasto)
     R[f'com o registro crescendo, encolhe sem perder ordem calada (e a linha "também" se corta em {cortou} de 260 tamanhos)' + (f' (mal em {mau[:4]})' if mau else '')] = not mau and cortou > 0
-    return _fim('LE5 A TELA DO CELULAR: o registro, o quadro e as ordens', R, f"a parada tem {sum(b) // p} bytes em média, e a maior {b[-1]}; de {min(D['linhas'])} a {max(D['linhas'])} linhas de ordem; {sum(t) / p:.2f} s de processador em média, 90% em até {t[int(p * 0.9)]:.2f} s")
+    return _fim('LE5 A TELA DO CELULAR: o registro, o quadro e as ordens', R, f"a parada tem {sum(b) // p} bytes em média, e a maior {b[-1]}; de {min(D['linhas'])} a {max(D['linhas'])} linhas de ordem; {sum(t) / p:.2f} s de processador em média com todas as áreas, 90% em até {t[int(p * 0.9)]:.2f} s; com o save e o cenário, {sum(x > TL.TELA for x in tam)} de {len(tam)} telas passam de {TL.TELA} pelo registro e o quadro (a maior {max(tam, default=0)})")
 
 
 def le6(n):
@@ -304,7 +364,7 @@ def le8(n):
         leitura.LIGADA = liga
         try:
             for s in range(q):
-                m, i, b = PB.TODAS[s % len(PB.TODAS)]; _semeia(s); S = abre([heroi(m, i)], CONTRA[list(CONTRA)[s % len(CONTRA)]](), 'perto'); k = 0; na_r = {}
+                m, i, b = PB.TODAS[s % len(PB.TODAS)]; _semeia(s); S = abre([heroi(m, i)], CONTRA[list(CONTRA)[s % len(CONTRA)]](), 'perto', var=True); k = 0; na_r = {}      # (variedade) var=True: só com o marco o aviso sai quando o fim da rodada desfaz a abertura (leitura.fechou). Sem ele a tela é a de antes, com a exceção velha: a luta 242 anuncia aberto quem acabou de morrer
                 while luta.corre(S, interativo=True) == 'parada' and k < 80:
                     k += 1; ab = [p for p in S['paradas'] if 'está ABERTA' in p]
                     if ab:

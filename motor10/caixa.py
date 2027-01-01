@@ -9,7 +9,7 @@ VENCIDO O PRAZO, VALE O PADRÃO, sempre com custo (quem pediu lembra que você c
 (A PARTE 2, FASE 2: o pedido de quem tem nome se NEGOCIA pelo teste de fala, no pedido que o jogador declara: `fala.py caixa XID prazo|paga [DEGRAU]` (mais prazo: pequeno, +2 dias;
 mais paga: médio +25%, grande +50%). Ganhar muda o pedido; perder deixa como era. O capítulo 30.)
 """
-import sys
+import sys, json, re      # (variedade)
 import tabelas_mundo as M
 import tabelas_regiao as R
 import estado
@@ -43,25 +43,58 @@ def _de_quem(E, de):
 
 
 def _aplica_opcao(E, xid, letra, tipo='caixa', porque=''):
-    x = E['mundo']['caixa'][xid]; ef = list(x['efeitos'].get(letra) or []) + [['mundo', 'caixa', xid, 'fim', 'poe', letra]]
-    return estado.aplica(E, tipo, ef, onde=E['gente'][estado.eu(E)]['lugar'] if estado.eu(E) else None, quem=[k for k in (estado.eu(E),) if k],
+    x = E['mundo']['caixa'][xid]; ef = list(x['efeitos'].get(letra) or [])
+    if __import__('ganchos').viva(E) and (eu_ := estado.eu(E)):      # (variedade) a fama do dia da resposta: o preço nunca a leva abaixo de zero
+        tem_ = max(0, E['gente'][eu_].get('fama') or 0); ef = [[*y[:4], max(y[4], -tem_)] if y[:4] == ['pessoa', eu_, 'fama', 'soma'] and y[4] < 0 else y for y in ef]; ef = [y for y in ef if not (y[:4] == ['pessoa', eu_, 'fama', 'soma'] and y[4] == 0)]
+    ef += [['mundo', 'caixa', xid, 'fim', 'poe', letra]]
+    antes = ((E['gente'].get(x['de']) or {}).get('marca') or {}).get('desafeto', {}).get('luta')      # (variedade) o vencido da luta que ganhou nome
+    r = estado.aplica(E, tipo, ef, onde=E['gente'][estado.eu(E)]['lugar'] if estado.eu(E) else None, quem=[k for k in (estado.eu(E),) if k],
                          texto=f"o pedido {xid} ({_de_quem(E, x['de'])}: {x['pede']}): {x['opcoes'][letra]}" + (f" ({porque})" if porque else ''))
+    if antes is not None: _aplica_opcao.linhas = __import__('cena_fala').da_caixa(E, x['de'], letra, antes)      # (variedade)
+    return r
+
+
+_aplica_opcao.linhas = []
+
+
+def _razao(E, x, letra, erro):      # (variedade)
+    """o efeito recusado, dito a quem escolheu: o que falta, ou a razão do gravador sem o registro dele"""
+    pid = estado.eu(E); p = E['gente'].get(pid) or {}; soma = {}
+    for f in x['efeitos'].get(letra) or []:
+        if f[:1] == ['pessoa'] and len(f) == 5 and f[1] == pid and f[3] == 'soma' and (f[2] == 'moedas' or str(f[2]).startswith('carga.')): soma[f[2]] = soma.get(f[2], 0) + f[4]
+    for k, n in soma.items():
+        tem_ = p.get('moedas', 0) if k == 'moedas' else (p.get('carga') or {}).get(k[6:], 0)
+        if tem_ + n < 0:
+            que = 'de prata' if k == 'moedas' else f"de {estado.nome_bem(k[6:], p)}"
+            return f'você tem {tem_:g} {que} e não paga {-n:g}'
+    m = re.match(r'evento "[^"]*"[^:]*?(?:nada mudou[.:]?|recusado[.:]?)\s*', erro)
+    if not m: return erro.rstrip('.')
+    r = erro[m.end():]
+    if r.startswith('efeito '):
+        try: _, n = json.JSONDecoder().raw_decode(r, 7); r = r[n:].lstrip(': ')
+        except ValueError: r = 'o mundo não aceita isso agora'
+    return r.rstrip('.')
 
 
 def responde(E, xid, letra):
     x = (E['mundo'].get('caixa') or {}).get(xid) or sys.exit(f'não há o pedido "{xid}" na caixa (`caixa.py ver`)')
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu ({x["opcoes"][x["fim"]]})')
+    if __import__('ganchos').viva(E) and (ja := __import__('cena_fala').ja_decidido(E, x)): sys.exit(f'{ja}: o pedido {xid} já não decide nada, e sai sozinho da caixa. Nada mudou.')      # (variedade)
     if letra not in x['opcoes']: sys.exit(f'o pedido {xid} não tem a opção "{letra}" (tem: {", ".join(x["opcoes"])})')
     if __import__('porta').dela(E, xid):                   # (a equipe, porta) o pedido do fio e o de quem bate à porta
-        out = __import__('porta').responde(E, xid, letra); quita(E); return out
+        try: out = __import__('porta').responde(E, xid, letra); quita(E); return out      # (variedade)
+        except SystemExit as e:      # (variedade)
+            if not str(e).startswith('evento "'): raise      # (variedade)
+            sys.exit(f'a opção "{letra}" não cabe agora: {_razao(E, x, letra, str(e))}. O pedido continua aberto. Nada mudou.')      # (variedade)
     if (v := estado.da_etapa('oficina_viva') if estado.G.vale(E) else None) and v.da_caixa(E, xid): return v.responde_caixa(E, xid, letra)      # (variedade) quem bate à porta da oficina: a letra vale onde ele espera
     if (nao := __import__('materiais_mundo').carta_recusa(E, x, letra)): sys.exit(f'{nao.rstrip(".")}. A carta continua de pé até o Dia {x["prazo"]}. Nada mudou.')      # (variedade)
     import io, contextlib
+    _aplica_opcao.linhas = []
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
-    except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {e}')
+    except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {_razao(E, x, letra, str(e))}. O pedido continua aberto. Nada mudou.')      # (variedade) só a razão, nunca o registro cru
     d = next((f[4] for f in x['efeitos'].get(letra) or [] if isinstance(f, list) and f[2:4] == ['marca.duelo_marcado', 'poe'] and isinstance(f[4], dict)), None)      # (o jogador de magia) o duelo aceito dizia só "Feito", sem a ordem nem o prazo
-    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito." + __import__('materiais_mundo').carta_deu(E, x, letra) + (f" O duelo está marcado: `python3 ato.py duelo {d['com']}`, {estado.em(E, d['lugar'])}, até o Dia {d['ate']}." if d else '')      # (variedade) a prata da carta
+    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito." + __import__('materiais_mundo').carta_deu(E, x, letra) + (f" O duelo está marcado: `python3 ato.py duelo {d['com']}`, {estado.em(E, d['lugar'])}, até o Dia {d['ate']}." if d else '') + ''.join(f'\n{t}' for t in _aplica_opcao.linhas)      # (variedade) a prata da carta; o que a lei cobrou
 
 
 def quita(E):
@@ -87,9 +120,11 @@ def do_morto(E):
 def vence(E, xid, forcado=False):
     """o prazo venceu (ou a caixa encheu): vale o que o jogador já tinha respondido (dita), e sem isso o padrão. Se a opção não cabe mais (faltou a prata, a coisa), vale só o custo do padrão na opinião."""
     x = E['mundo']['caixa'][xid]; letra = dita(E, xid)
+    if __import__('ganchos').viva(E) and __import__('cena_fala').ja_decidido(E, x): estado.aplica(E, 'caixa', [['mundo', 'caixa', xid, 'fim', 'poe', x['padrao']]], texto=f'o pedido {xid} sai da caixa: outra porta já o decidiu'); return      # (variedade)
     if __import__('porta').dela(E, xid): __import__('porta').vence(E, xid, 'a caixa encheu' if forcado else 'o prazo venceu', letra); return      # (a equipe, porta)
     if letra and not __import__('materiais_mundo').carta_recusa(E, x, letra):      # (variedade) a carta da matéria que ele já não tem
-        try: _aplica_opcao(E, xid, letra, porque='o jogador já tinha respondido'); return
+        try:
+            _aplica_opcao.linhas = []; _aplica_opcao(E, xid, letra, porque='o jogador já tinha respondido'); E['turno']['notas'] += [f'(à mesa) {t}' for t in _aplica_opcao.linhas]; return      # (variedade) o que a lei cobrou não fica calado
         except SystemExit: pass
     try: _aplica_opcao(E, xid, x['padrao'], porque='a caixa encheu: o mais velho vence' if forcado else 'o prazo venceu: vale o padrão')
     except SystemExit:

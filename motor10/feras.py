@@ -238,7 +238,7 @@ def _rende(S, a, e, w):
     if _aberto(S, e): v += F.ABERTO['rende']
     m = 0
     for ess, n in _ess_do(S, a, w):      # (variedade)
-        if d.get('q') and ess == d['q'][0] or _oposta(d['ess']) == ess: m = max(m, F.RENDE[min(3, max(1, n + (1 if d.get('pb') == 'nuvem' and ess == 'fogo' else 0)))])
+        if d.get('q') and ess == d['q'][0] or d['ess'] and _oposta(d['ess']) == ess: m = max(m, F.RENDE[min(3, max(1, n + (1 if d.get('pb') == 'nuvem' and ess == 'fogo' else 0)))])
     return v + m
 
 
@@ -297,7 +297,7 @@ def _feitico(dano, S, a, e, k, el):
     import tabelas_magia as TM
     ess = F.ELEMENTO.get(el); n = _nivel_magia(k); m = 1; area = (TM.FEITICOS.get(k) or {}).get('tipo') == 'area'
     if ess and ess == d['ess']: m = F.TEIMA
-    elif ess and (d.get('q') and ess == d['q'][0] or _oposta(d['ess']) == ess): m = F.FEITICO[min(3, n + (1 if d.get('pb') == 'nuvem' else 0))]
+    elif ess and (d.get('q') and ess == d['q'][0] or d['ess'] and _oposta(d['ess']) == ess): m = F.FEITICO[min(3, n + (1 if d.get('pb') == 'nuvem' else 0))]
     elif d.get('pb') == 'nuvem' and area: m = F.FEITICO[min(3, n + 1)]
     if m > 1 and not _mod('elementos'):
         import magia, tabelas_feiticos as TF

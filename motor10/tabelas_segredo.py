@@ -159,7 +159,18 @@ PASSIVAS = dict(REGRA=dict(troca_palma='graca', um_por_vez='nuno', suor_reza='fa
     lei_fogo=('rolko','tania','mateus'), fiel_balanca='lino', ferro_primeiro='urko', ferro_pai='jorarado', sonho_ferro=('nara','feroria'), barganha_chao='ernesto'),
   CADEIRA=dict(tisso='pascoal', agueda=None), BANCO=('hugo','adelaide','gilo'), LARGOU=dict(ernesto='terinada'))
 RAMOS = {}
-CENA = {}
+CABOS_DO_SAVE = {
+ 'estrada_pedra_verde_ponte_da_cruz': dict(n='Belmiro da Foice', ind='sem_nada', mo='fome', teme='fogo', plano1='levar', outros=['arrastado', 'primeira'],
+    boca='os da estrada de Pedra Verde pediram pão antes de pedir prata'),
+ 'estrada_pedra_verde_varzea_brava': dict(n='Ourico', ind='couro_velho', mo='ordem', teme='sangue', plano1='tempo', outros=['segundo'],
+    boca='na estrada da Várzea Brava há dois homens que param carroça, olham a carga e deixam passar'),
+ 'estrada_castro_do_sal_pedra_verde': dict(n='Zulmira', ind='segundo', cabo='pe_leve', mo='divida', teme='agua', plano1='trapo', outros=[],
+    boca='quem vem do sal paga taxa a uma mulher de luva, e ela dá recibo') }
+FIXAS_MESTRE = {
+ 'estrada_pedra_verde_ponte_da_cruz': dict(k='lustre', ela=1, nome='o fardo na corda', sinal='sapé amarrado alto demais para secar'),
+ 'charneca_dos_sinos': dict(k='sino', nome='a corda que sai do chão', mestre=1, sinal='uma corda nova num lugar sem ninguém'),
+ 'covil_dos_sinos_2': dict(k='sino', nome='o que pende na galeria', mestre=1, despertar=2, sinal='um eco que chega antes do passo') }
+CENA = dict(CABOS_DO_SAVE=CABOS_DO_SAVE, FIXAS_MESTRE=FIXAS_MESTRE)
 REINOS = {'SEGREDO': {'altafonte': {'t': 'Isaura não lança nada há dois anos: a moça ao lado lança por ela',
                            'p': ['ela só atende à tarde (diz-se que é a idade)', 'o chão da Sala acende um passo à esquerda dela', 'a moça fica rouca no dia seguinte'],
                            'se': 'contado na Sala: a cadeira cai, e os Luzarte tomam a Mesa'},

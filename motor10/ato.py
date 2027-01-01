@@ -443,7 +443,9 @@ def luta_nova(E, arq_cenario, arq_luta):
     if S.get('var'): G.avisa('luta.cenario', E, S, C)      # (variedade)
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
-    return (tregua_ + '\n' if tregua_ else '') + (leva + '\n' if leva else '') + luta.situacao(S)      # (variedade) tregua_
+    q = luta.situacao(S)      # (variedade)
+    if S.get('plano_dito'): luta.salva(S, arq_luta)      # (variedade) o plano dito por extenso na abertura
+    return (tregua_ + '\n' if tregua_ else '') + (leva + '\n' if leva else '') + q      # (variedade) tregua_
 
 
 def _ermo_da_luta(E, C):
@@ -462,8 +464,9 @@ def luta_roda(E, arq_luta, ordens):
             return 'Esta luta já tinha acabado: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
         sys.exit('esta luta já acabou.')
     luta.leva(S, ordens); fim = luta.corre(S, interativo=True); luta.salva(S, arq_luta)      # (a leva limpa o registro ANTES das ordens: o que elas escrevem nele, a que ficou sem efeito, chega à mesa)
-    S['log'] = __import__('leitura').enxuga(S['log'])       # (a equipe, leitura) na luta de muita gente, os erros seguidos numa linha só: sobra tela para as ordens
-    out = '\n'.join(S['log']) + '\n\n' + luta.situacao(S)
+    S['log'] = __import__('leitura').enxuga(S['log'], S)       # (a equipe, leitura) na luta de muita gente, os erros seguidos numa linha só: sobra tela para as ordens
+    dito = S.get('plano_dito'); out = '\n'.join(S['log']) + '\n\n' + luta.situacao(S)      # (variedade) dito
+    if S.get('plano_dito') != dito: luta.salva(S, arq_luta)      # (variedade) o plano já dito por extenso fica na luta gravada
     if fim == 'fim': out += '\n\nFIM: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
     return out
 

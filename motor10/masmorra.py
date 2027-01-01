@@ -741,6 +741,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
     if (p.get('marca') or {}).get('masmorra') is not None: sys.exit(f"{p['nome']} já está numa descida")
     if isinstance((p.get('marca') or {}).get('caca'), dict): sys.exit(f"{p['nome']} tem uma saída ao ermo aberta: feche-a antes (`caca.py volta`)")
     if _passado(E) and (r := estado.da_etapa('terras').nao_parte(E, pid)): sys.exit(r)      # (variedade) o detido não parte
+    if G.vale(E) and (r := __import__('cena_fala').nao_leva(E, pid)): sys.exit(r)      # (variedade) com preso na mão não se desce
     ms = masmorras(E, aqui); boca = None if boca in (None, '', 'a') else boca      # (variedade) boca
     if boca:      # (variedade) por outra boca: ela pode ficar longe da entrada
         if not _passado(E) or porta_ is not None: sys.exit('por aí não se desce: `masmorra.py descer MASMORRA` vai pela entrada')      # (variedade)

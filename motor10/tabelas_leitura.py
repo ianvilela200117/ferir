@@ -34,6 +34,7 @@ SEMENTE = 310_000           # o dado do ensaio é outro, e sempre o mesmo: a mes
 ENSAIOS = 100               # quantas vezes cada ordem da tela se ensaia (com 40 o número pulava de uma parada para a outra)
 PENEIRA = 24                # a primeira passada, em todas: escolhe as que vão à tela
 TURNOS = 2000               # quantos turnos de luta uma parada ensaia ao todo (menos de um segundo de processador, mesmo com a máquina cheia): na luta grande os ensaios caem ...
+TURNOS_VAR = 1100             # (variedade) com o marco na luta (S['var']) cada turno custa mais (os ganchos das áreas): a parada ensaia menos, para a tela sair em menos de um segundo
 PISO, PISO_PENEIRA = 16, 6  # ... mas daqui não descem (os da tela, os da peneira)
 ARREDONDA = 5               # "tira uns 30"
 EM_DEZ = dict(acaba=2, abre=2, cai=1)      # "um a menos: 3 em 10": de quantas em dez para cima vale dizer (cair e morrer, sempre)

@@ -510,8 +510,8 @@ def _luta_fechou(E, S):
             for f in ds[:3]:
                 if f.get('q_quebrou'): continue
                 fam = f['q_arma']; ef.append(['item', 'nasce', dict(itens.item('arma', 0, f'{fam} de {_nm(E, x["mao"])}, feita preso', familia=fam, dono=pid), feito_por=x['mao'], historia=[f'Dia {d}: tomada de um salteador {estado.em(E, est)}'])]); L.append(f'A {fam} feita na prisão está de volta na mão de quem a fez.')
-        ds = [f['id'] for f in S['L'] if f.get('lado') != me['lado'] and f.get('id') in E['gente'] and caiu_(f, ('rendido', 'caido')) and _vivo(E, f['id'])]
-        if ds: ef.append(_ocp('tramas/rendidos', dict(dia=d, onde=estado.onde(E, pid), pids=ds))); L += [f"{_nm(E, k)} está na sua mão: `tramas.py prende {k}` leva em vez de largar." for k in ds]
+        ds = [f['id'] for f in S['L'] if f.get('lado') != me['lado'] and f.get('id') in E['gente'] and caiu_(f, ('rendido', 'caido')) and _vivo(E, f['id']) and not _cativo(E, f['id'])] if not S.get('duelo') else []      # (área 11) o duelo já decidiu os dois; quem já está preso segue preso
+        if ds: ef.append(_ocp('tramas/rendidos', dict(dia=d, onde=estado.onde(E, pid), pids=ds, caidos=[f['id'] for f in S['L'] if f.get('id') in ds and f.get('estado') == 'caido']))); L += [f"{_nm(E, k)} está na sua mão: `tramas.py prende {k}` leva em vez de largar" + (', e o pedido da caixa se fecha' if k == (S.get('desafeto') or {}).get('id') else '') + '.' for k in ds]
     x = _m(E, pid, 'queda_luta')
     if x:
         ef.append(_poe(pid, 'queda_luta', None)); vivo = _vivo(E, pid)
@@ -539,37 +539,41 @@ def liberta(E, k, por):
 
 # ---------- ao contrário: quem fica na mão dele ----------
 def leva_preso(E, pid, k):
-    x = _oc(E).get('tramas/rendidos') or {}
-    if k not in (x.get('pids') or []) or x.get('dia', 0) < _d(E) - 1 or not _vivo(E, k): sys.exit(f'{_nm(E, k)} não está rendido na sua mão. Nada mudou.')
+    x = _oc(E).get('tramas/rendidos') or {}; CF = __import__('cena_fala'); DF = __import__('desafeto'); q = CF.destino_de(E, k); caixa_ = q == 'caixa'      # (área 11) um corpo, um destino
+    if q == 'preso' and (_cativo(E, k) or {}).get('meu') and _cativo(E, k)['de'] == pid: sys.exit(f'{_nm(E, k)} já está pres{CF._oa(E, k)} com você. Nada mudou.')
+    if k not in (x.get('pids') or []) or x.get('dia', 0) < _d(E) - 1 or q not in ('mao', 'caixa'): sys.exit(f'{_nm(E, k)} não está rendid{CF._oa(E, k)} na sua mão. Nada mudou.')
     c = dict(por='casa', de=pid, onde=_p(E, pid)['lugar'], d=_d(E), disse=True, preco=max(Q.PRECO['minimo'], 7 * _diaria(E, k)), pago=0, olhou=0, vigia=3, meu=True)
-    _ap(E, 'viagem', [_poe(k, 'cativo', c), _ocp('tramas/rendidos', dict(x, pids=[q for q in x['pids'] if q != k]))] + _lembra(E, k, pid, 'me levou preso, e não me matou', 1), pid, f"{_nm(E, pid)} leva {_nm(E, k)} preso")
-    return f"{_nm(E, k)} vai com você, de mãos atadas: come 1 por dia. `entrega {k} casa` (a família paga até {c['preco']}) · `entrega {k} solta`. Mais de 14 dias, e o senhor do lugar pergunta."
+    _ap(E, 'viagem', [_poe(k, 'cativo', c), *CF.fecha_ef(E, k, 'vai preso com você'), *DF.preso_ef(E, pid, k)] + _lembra(E, k, pid, 'me levou preso, e não me matou', 1), pid, f"{_nm(E, pid)} leva {_nm(E, k)} preso")
+    return f"{_nm(E, k)} vai com você, de mãos atadas: come 1 por dia. `entrega {k} casa` (a família paga até {c['preco']}) · `entrega {k} solta`. Mais de 14 dias, e o senhor do lugar pergunta." + (f' Solt{CF._oa(E, k)}, devolvid{CF._oa(E, k)} ou fugid{CF._oa(E, k)}, ainda pode voltar a caçar você.' if (_m(E, k, 'desafeto') or {}).get('fim') == DF.NA_MAO else '') + (' O pedido da caixa se fechou.' if caixa_ else '')
+def _livre_ef(E, pid, k, de_graca=False): return __import__('desafeto').solto_ef(E, pid, k, de_graca)      # (área 11) o desafeto que sai da mão dele segue o caminho que tinha
 def _meus(E, pid): return [k for k, p in sorted(E['gente'].items()) if _vivo(E, k) and (_cativo(E, k) or {}).get('meu') and _cativo(E, k)['de'] == pid]
 def _meu_vira(E, pid, k):
     c = _cativo(E, k); d = _d(E); p = _p(E, pid); ef = []
     if p['lugar'] != c['onde'] and not estado.fora(E, pid): ef.append(_poe(k, 'cativo', dict(c, onde=p['lugar'])))
     if (p.get('carga') or {}).get('comida', 0) >= 1: ef.append(['pessoa', pid, 'carga.comida', 'soma', -1])
     elif p['moedas'] >= 1: ef += _prata(E, pid, -1) + _caixa_de(E, p['lugar'], 1)
-    else: _ap(E, 'variedade', [_poe(k, 'cativo', None)], k, f"{_nm(E, k)} some na noite: não havia o que lhe dar"); _nota(E, f"{_nm(E, k)} sumiu na noite: não havia o que lhe dar de comer."); return
+    else: e2, t2 = _livre_ef(E, pid, k); _ap(E, 'variedade', [_poe(k, 'cativo', None)] + e2, k, f"{_nm(E, k)} some na noite: não havia o que lhe dar"); _nota(E, f"{_nm(E, k)} sumiu na noite: não havia o que lhe dar de comer.{t2}"); return
     if d - c['d'] == 14:
-        v = estado.da_etapa('reinos_vida'); ef += v.procura(E, pid, TERRA, 1, 'guardou um rendido em casa') if v and hasattr(v, 'procura') else []; _nota(E, f"Há 14 dias {_nm(E, k)} está preso em casa de particular, e a lei perguntou.")
+        v = estado.da_etapa('reinos_vida'); ef += v.procura(E, pid, TERRA, 1, 'guardou um rendido em casa') if v and hasattr(v, 'procura') else []; _nota(E, f"Há 14 dias {_nm(E, k)} está pres{'a' if __import__('gente')._dela(E['gente'][k]) else 'o'} em casa de particular, e a lei perguntou.")
     _ap(E, 'variedade', ef, pid, f"{_nm(E, k)} come da mão de quem o prendeu")
-    if d - c['d'] >= Q.FREIO['dias']: _ap(E, 'variedade', [_poe(k, 'cativo', None)], k, f"{_nm(E, k)} foge"); _nota(E, f'{_nm(E, k)} fugiu esta noite.')
+    if d - c['d'] >= Q.FREIO['dias']: e2, t2 = _livre_ef(E, pid, k); _ap(E, 'variedade', [_poe(k, 'cativo', None)] + e2, k, f"{_nm(E, k)} foge"); _nota(E, f'{_nm(E, k)} fugiu esta noite.{t2}')
 def _c_entrega(E, pid, a):
     if len(a) < 2: sys.exit('`entrega PESSOA casa|solta`, ou `entrega PESSOA ITEM` (a peça da desforra). Nada mudou.')
     k = _acha(E, a[0]); x = _m(E, pid, 'desforra')
     if x and x['a'] == k and a[1] in E['itens']['itens']:
+        if __import__('cena_fala').destino_de(E, k) in ('caixa', 'preso', 'morto'): sys.exit(f'o destino de {_nm(E, k)} se decide por outra porta (a caixa, ou `entrega {k} casa|solta`). Nada mudou.')
         it = E['itens']['itens'][a[1]]
         if it.get('dono') != pid or it.get('tipo') not in ('arma', 'armadura', 'escudo') or it.get('feito_por') != pid: sys.exit('a palavra foi uma peça da sua mão. Nada mudou.')
         lv = estado.da_etapa('lacos_var'); m = _m(E, k, 'desafeto'); ef = [['item', a[1], 'dono', 'poe', k], _poe(pid, 'desforra', None)] + (lv.porta_ef(E, k, 'cansou') if lv else []) + ([_poe(k, 'desafeto', dict(m, fim='desistiu'))] if isinstance(m, dict) and not m.get('fim') else [])
         _ap(E, 'viagem', ef, pid, f"{_nm(E, pid)} entrega a {_nm(E, k)} a peça da desforra"); return f"{_nm(E, k)} fica com {it['nome']}. A conta entre os dois fechou."
     c = _cativo(E, k)
-    if not c or not c.get('meu') or c['de'] != pid: sys.exit(f'{_nm(E, k)} não está preso com você. Nada mudou.')
-    if a[1] == 'solta': _ap(E, 'viagem', [_poe(k, 'cativo', None)] + _lembra(E, k, pid, 'me soltou sem cobrar', 3), pid, f"{_nm(E, pid)} solta {_nm(E, k)}"); return f'{_nm(E, k)} esfrega os pulsos, e vai. Sem cobrar: isso vai junto.'
+    if not c or not c.get('meu') or c['de'] != pid: sys.exit(f'{_nm(E, k)} não está pres{'a' if __import__('gente')._dela(E['gente'].get(k) or {}) else 'o'} com você. Nada mudou.')
+    e2, t2 = _livre_ef(E, pid, k, a[1] == 'solta')
+    if a[1] == 'solta': _ap(E, 'viagem', [_poe(k, 'cativo', None)] + e2 + _lembra(E, k, pid, 'me soltou sem cobrar', 3), pid, f"{_nm(E, pid)} solta {_nm(E, k)}"); return f'{_nm(E, k)} esfrega os pulsos, e vai. Sem cobrar: isso vai junto.{t2}'
     if a[1] != 'casa': sys.exit(f'"{a[1]}": é `casa` ou `solta`. Nada mudou.')
     q = max([x for x in _sangue(E, k) if x != pid and _p(E, x)['moedas'] > Q.CARTA['fica']], key=lambda x: (_p(E, x)['moedas'], x), default=None); ps = q or k; n = min(c['preco'], max(0, _p(E, ps)['moedas'] - Q.CARTA['fica']))
-    _ap(E, 'viagem', [_poe(k, 'cativo', None)] + _prata(E, ps, -n) + _prata(E, pid, n) + _lembra(E, k, pid, 'me vendeu de volta à minha casa', -2), pid, f"{_nm(E, pid)} devolve {_nm(E, k)} à casa de onde veio por {n} de prata")
-    return f"{_nm(E, ps)} paga {n} de prata." if n else f'Ninguém tinha com que pagar: {_nm(E, k)} vai de graça.'
+    _ap(E, 'viagem', [_poe(k, 'cativo', None)] + e2 + _prata(E, ps, -n) + _prata(E, pid, n) + _lembra(E, k, pid, 'me vendeu de volta à minha casa', -2), pid, f"{_nm(E, pid)} devolve {_nm(E, k)} à casa de onde veio por {n} de prata")
+    return (f"{_nm(E, ps)} paga {n} de prata." if n else f'Ninguém tinha com que pagar: {_nm(E, k)} vai de graça.') + t2
 
 
 # ---------- a arma que ele fez, na estrada ----------

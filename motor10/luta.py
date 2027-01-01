@@ -1650,6 +1650,7 @@ def _turno(S, f):
             q = f.pop('var_mais', 0); pula = max(0, min(q, resta, base - feitas)); feitas += pula      # (variedade)
             if q > pula: f['var_deve'] = f.get('var_deve', 0) + q - pula      # (variedade)
         if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q; da_unica += q
+        if S.get('var') and f.pop('_livre', None): custos[i_ + 1:i_ + 1] = [1]; base += 1; resta += 1      # (variedade) mexer na coisa do cenário não custa o golpe
         _fim(S)
         if ac[0] == 'hab' and (f.get('ponta') or {}).get('k') == ac[1]: break      # (a etapa 310) a Guarda e o Muro de Pontas levam o resto do turno (nem a ação a mais do esforço)
     if f.get('peso') and not f['golpeou_t'] and f['estado'] == 'pe':      # (fase 3) o Peso da Mão: um turno inteiro sem golpear tira todos
@@ -1940,7 +1941,7 @@ def passo(S):
                 if S.get('duelo'): _duelo().a_meio(S, c)    # (a equipe, leitura) o duelo acaba na metade do PV: sem isto, quem o jogava mandava uma vez só
                 c['pv_visto'] = c['pv']
     __import__('leitura').abriu(S)                          # (a equipe, leitura) A ABERTA: um deles foi ao chão, ficou tonto, preso ou sem fôlego perto dos seus (não rola nem escreve: só para)
-    if not S['fila'] or S['fim']: S['fila'] = []; _fecha_rodada(S)
+    if not S['fila'] or S['fim']: S['fila'] = []; _fecha_rodada(S); S.get('var') and __import__('leitura').fechou(S)      # (variedade) fechou
 
 
 def rodada(S):
@@ -2032,7 +2033,7 @@ def situacao(S):
     if S.get('var'): lugar += G.junta('luta.lugar', S)      # (variedade)
     L = [f"RODADA {S['r']} · " + ' · '.join(S['tempo'] or ['tempo limpo']) + (f" · lugar: {', '.join(lugar)}" if lugar else '')]
     if S.get('duelo'): L.append(_duelo().quadro(S))            # (a equipe, duelo) o que acaba este duelo, ou a pergunta que o parou
-    if S.get('desafeto'): L.append(__import__('desafeto').quadro(S))      # (a equipe, duelo) quem voltou para cobrar
+    if S.get('desafeto') and (not S.get('var') or S['desafeto'].get('diz') or S['desafeto'].get('medo')): L.append(__import__('desafeto').quadro(S))      # (a equipe, duelo) quem voltou para cobrar
     for lado, nome in (('A', 'A CASA'), ('B', 'O OUTRO LADO')):
         L.append(nome + ':')
         for f in S['L']:
@@ -2047,7 +2048,7 @@ def situacao(S):
                      + (linha_1b(S, f) if f['estado'] == 'pe' else '') + TB.contrai((magia.linha(S, f) if S.get('magia') else '') + (habilidade.linha(S, f) if S.get('hab') else '')) + (unica_luta.linha(S, f) if S.get('unicas') else ''))
     if S.get('magia') and magia.campo(S): L.append(magia.campo(S))
     if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(__import__('leitura').avisos(S)))      # (a equipe, leitura) os do mesmo lado com a mesma falta, numa frase só
-    if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(S['paradas']))
+    if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(__import__('leitura').paradas_diz(S)))      # (variedade) sem repetir
     if S.get('boca'): L += __import__('sombra').diz_boca(S)      # (a equipe, sombra) quem segura a boca da escada, e as palavras que soltam
     if any(f.get('controla') and f['lado'] == 'A' and f['estado'] == 'pe' for f in S['L']) and not S.get('fim'):      # (a etapa 310, a parte 7) AS ORDENS DE AGORA de quem o jogador comanda (nada rola)
         import leitura; L += leitura.linhas(S, L)           # (a equipe, leitura) o que eles vão fazer, as ordens com a conta, no tamanho do celular (a tabela inteira de cada coisa segue no agora.linhas)
