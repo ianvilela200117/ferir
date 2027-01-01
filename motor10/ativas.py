@@ -1512,8 +1512,13 @@ def p_luta_golpeou(S, a, e, w, dano, parte):
         if L.D.d(20) + T.bonus_luta(a['atributos'].get('Vigor', 50)) + _n('toma_mal', 'teste', g_) >= L.D.d(20) + T.bonus_luta(e['atributos'].get('Vigor', 50)) and _move_mal(S, a, e, mal):
             L.diz(S, f"    o mal passa de {a['nome']} para {e['nome']}")
         else:
-            q = (a.get('rx') or {}).get(mal)
-            if q: q[0] += 1
+            if mal == 'fogo':      # (variedade) o sangue, o fogo e o veneno também duram uma rodada a mais, como a tela promete
+                q = [x for x in a.get('filetes') or () if x[2] == 'fogo']
+                for x in q: x[1] += 1
+            else:
+                q = a.get(dict(sangue='sangra', veneno='veneno').get(mal)) if mal in ('sangue', 'veneno') else (a.get('rx') or {}).get(mal)      # (variedade)
+                if q: q[mal in ('sangue', 'veneno')] += 1      # (variedade) [quanto, rodadas]; no rx o prazo vem primeiro
+            if q: L.diz(S, f"    {e['nome']} aguenta: o mal fica em {a['nome']}, uma rodada a mais")      # (variedade)
 
 
 def p_luta_errou(S, a, e, w):

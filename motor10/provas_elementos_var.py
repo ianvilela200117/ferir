@@ -920,5 +920,6 @@ if __name__ == '__main__':
     a = sys.argv[1:]; t0 = time.time(); c0 = time.process_time(); pt = next((int(x[7:]) for x in a if x.startswith('partes=')), 1); a = [x for x in a if not x.startswith('partes=')]
     if a[:1] == ['fundo']: fundo(partes=pt); sys.exit(0 if all(RES.values()) else 1)
     if a[:1] == ['mede']: mao = next((x for x in a if x in GR.MAOS), 'robo'); a = [x for x in a[1:] if x not in GR.MAOS]; n = int(a.pop(0)) if a and a[0].isdigit() else 400; s_ = int(a.pop(0)) if a and a[0].isdigit() else 11; sys.exit(0 if mede(n, a, mao, s_) else 1)
+    import elementos_var as EV_; diz('EV16 o sinal do resto se diz a quem o carrega', EV_._em_voce('esquecem de pôr o prato dele') == 'Esquecem de pôr o seu prato')      # (variedade)
     for f in [globals()[x] for x in a if x.startswith('ev')] or (ev1, ev12, ev2, ev10, ev11, ev3, ev4, ev5, ev6, ev7, ev8, ev9, ev13, ev14, ev15): f()
     print(f'{sum(RES.values())} de {len(RES)} · {time.process_time() - c0:.0f} s de conta, {time.time() - t0:.0f} no relógio'); sys.exit(0 if all(RES.values()) else 1)

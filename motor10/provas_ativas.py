@@ -469,6 +469,13 @@ def forca(so=None, ini=0, n=800):
                 for x in ('sangue', 'veneno', 'fogo'):
                     if x in ativas._tem_mal(S, por_nome(S, 'Bia')): return diz(S, f'Ana: chamar mal {x} em Bia')
         casos('o mal', t, gente, o, ('toma_mal',), ('toma_mal', 'cobra_junto'), ferida)
+        S = banco([pessoa('Ana', hab=('toma_mal',), grau=2)], [pessoa('Edu')]); a, e = por_nome(S, 'Ana'), por_nome(S, 'Edu'); D = luta.D.d; r0 = {}      # (variedade) o inimigo resiste: o mal fica, uma rodada a mais, nos três
+        for x, k, v in (('sangue', 'sangra', [8, 3]), ('veneno', 'veneno', [6, 3]), ('fogo', 'filetes', [[4, 3, 'fogo', False]])):
+            a[k] = v; a.setdefault('atv', {})['mal'] = (x, 0); n = iter((1, 20)); luta.D.d = lambda *q, **kk: next(n, 10)
+            try: ativas.p_luta_golpeou(S, a, e, a['arma'], 5, 'tronco')
+            finally: luta.D.d = D
+            r0[x] = a[k][0][1] if k == 'filetes' else a[k][1]
+        ok(r0 == dict(sangue=4, veneno=4, fogo=4), 'o mal: o inimigo que resiste deixa o sangue, o veneno e o fogo em quem tomou por uma rodada a mais', str(r0))
         def sujos(S):      # os males que os outros puseram
             for e in luta.de_pe(S, 'B'): e['sangra'] = [3, 3]; e.setdefault('filetes', []).append([3, 3, 'fogo', False])
         faixa('cobrar sozinho, dois males no alvo', m(t((), 2), gente, o, sujos), m(t(('cobra_junto',), 2), gente, o, sujos), 0)

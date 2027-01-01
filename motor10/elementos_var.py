@@ -370,6 +370,7 @@ def _ordem_lancar(S, f, pal):
     if f['mana'] < M.custo_ja(S, f, k) and not o['osso']: sys.exit(f"{f['nome']} não tem Mana para {M.nome(k)} ({f['mana']} de {M.custo_ja(S, f, k)}): lançar no osso custa PV{osso_diz(k)} (a ordem: lancar {t and k + ' ' + t or k} osso)")
     if k in V.PERGUNTA and 'vai' not in fl: sys.exit(_pergunta(S, f, k, a, ' '.join(['lancar', *pal])))
     if o['campo']: o['diz'] = ' '.join(['lancar', k] + [x for x in ([f'casa {c}' for c in o['campo']] if k == 'dobra' else [f"em {o['alvo']}", {'aposta': '', 'ferida-trocada': 'com ', 'voz-de-dentro': 'dizendo '}[k] + o['campo'][0]])] + [x for x in ('osso', 'sempre') if x in fl])      # como se escreveu: a tela que diz o que segue lê daqui
+    if k in V.PERGUNTA: o['diz'] = _L()._escrita(o) + ' vai'      # (variedade) copiada da tela, a ordem já leva o `vai`
     S['ordens'][f['nome']] = o; return ''
 
 
@@ -2082,7 +2083,7 @@ def _transborda(E, pid, p, r):
     """passou da conta: a noite em que acontece. O resto daquela família sai do corpo; quem joga ouve no ato o que se foi, também quando o corpo é de quem anda ou mora com ele"""
     q = _noite(E, pid, r); eu = _S().eu(E); toca = any(x[:2] == ['pessoa', eu] for x in q['ef']); lid = _S().onde(E, pid); perto = pid in _seus(E, eu) if eu in E['gente'] else False
     _ap(E, q['ef'], q['txt'], onde=lid, quem=[pid])
-    if toca or perto: _conta_no_ato(E, eu, 'À meia-noite, ' + ('o que você carregava' if pid == eu else f"o que {p['nome']} carregava") + f" no corpo passou da conta: {q['depois']}." if q['fam'] else q['depois'] + '.', bool(q['fam']))
+    if toca or perto: _conta_no_ato(E, eu, 'À meia-noite, ' + ('o que você carregava' if pid == eu else f"o que {p['nome']} carregava") + f" no corpo passou da conta: {q['depois']}." if q['fam'] else q['depois'] + '.', bool(q['fam']) and q['depois'] != 'nada que se note')
 
 
 def _recado(E, t):
@@ -2187,10 +2188,10 @@ def _f_limpa(E, pid, p, f, alvo, op):
     if (p.get('carga') or {}).get('sal', 0) < 1: sys.exit('falta 1 de sal na carga. Nada se gasta')
     if not resto(b): sys.exit(f"não há resto em {b['nome']} que se tire. Nada se gasta" if q == pid else f"{b['nome']} estende a mão, e não há nada nela. Nada se gasta")
     if _m(b).get('el_limpa') == hoje: sys.exit(f"{b['nome']} já teve a mão lavada hoje: uma vez por dia")
-    sai, fica = _tira(resto(b), 1); d = (p.get('carga') or {}).get('sal preto') and _m(p).get('el_preto') or {}; r = dict(d.get('r') or {}); e = next(iter(sai)); r[e] = r.get(e, 0) + 1
-    ef = _MC()._custo(E, p, pid, f) + [['pessoa', pid, 'carga.sal', 'soma', -1], ['pessoa', pid, 'carga.sal preto', 'soma', 1], ['pessoa', pid, 'marca.el_preto', 'poe', dict(d=hoje, r=r)], ['pessoa', q, 'marca.resto', 'poe', fica or None], ['pessoa', q, 'marca.el_limpa', 'poe', hoje]]
+    sai, fica = _tira(resto(b), 1); d = (p.get('carga') or {}).get('sal preto') and _m(p).get('el_preto') or {}; d0 = d.get('d', hoje); r = dict(d.get('r') or {}); e = next(iter(sai)); r[e] = r.get(e, 0) + 1
+    ef = _MC()._custo(E, p, pid, f) + [['pessoa', pid, 'carga.sal', 'soma', -1], ['pessoa', pid, 'carga.sal preto', 'soma', 1], ['pessoa', pid, 'marca.el_preto', 'poe', dict(d=d0, r=r)], ['pessoa', q, 'marca.resto', 'poe', fica or None], ['pessoa', q, 'marca.el_limpa', 'poe', hoje]]
     _ap(E, ef, f"{p['nome']} lava a mão de {b['nome']} com sal, e o sal fica preto", onde=lid, quem=[pid, q], tipo='lancar')
-    return _MC()._fim(E, pid, f, f"O sal passa pela palma de {b['nome']} e fica preto: um resto a menos. O sal preto se enterra longe de poço e horta (`elementos.py resto enterra`), ou se bate na bigorna; no Dia {hoje + V.RESTO['preto']}, ainda na carga, volta inteiro para o corpo de quem o leva.")
+    return _MC()._fim(E, pid, f, f"O sal passa pela palma de {b['nome']} e fica preto: um resto a menos. O sal preto se enterra longe de poço e horta (`elementos.py resto enterra`), ou se bate na bigorna; no Dia {d0 + V.RESTO['preto']}, ainda na carga, volta inteiro para o corpo de quem o leva.")
 
 
 def _f_moeda(E, pid, p, f, alvo, op):
@@ -2485,6 +2486,7 @@ def _c_bate(E, pid, a, op):
     f, pq = ato.passa(E, pid, 1, 'trabalhar', 'pesado', None, 'o malho desce ao lado dos dedos' if q else 'bate o resto na bigorna')
     if not f: sys.exit(f'não deu para começar: {pq}')
     if q and resto(_p(E, q)) != r: return 'O bloco passou, e já não há o que bater.'
+    if sal and (_p(E, pid).get('carga') or {}).get('sal preto', 0) < sal: return 'O bloco passou, e o sal já se desfez: voltou para o corpo de quem o levava. Não há o que bater.'      # (variedade) a meia-noite veio no meio do bloco
     d = teste.rola(E, 'bater o resto na bigorna', 'Vontade', contra, mais=2 * m, quem=pid, rotulo=None); ok = d['passou']; ef = []
     if q: ef += [['pessoa', q, 'marca.resto', 'poe', fica or None]] + ([['pessoa', q, 'moedas', 'soma', -preco], ['pessoa', pid, 'moedas', 'soma', preco], ['pessoa', pid, 'marca.el_bateu', 'poe', dict(gb, n=gb['n'] + preco)]] if preco else []) + ([['pessoa', q, 'memoria', 'junta', dict(dia=hoje, de=pid, o_que='tirou o peso da minha mão na bigorna', peso=5 if ok else 2)]] if q != pid else [])
     elif i: ef.append(_poe_pc(E, i, resto=fica or None))
@@ -2523,6 +2525,8 @@ def _c_fecha(E, pid, a, op):
     if not vai: return f"PERGUNTA, antes de gastar: {sinal}. Fecha-se assim: {como}. Leva {bl} bloco{_s(bl)} pesado{_s(bl)}" + (' e ' + ', '.join(f'{n} de {b}' for b, n in bens.items()) + ' da sua carga' if bens else '') + (f"; quem ouve é {_nm(E, q)}, que guarda o que você disser, e gosta um pouco menos de você" if f == 'fado' else '') + '. Para fazer: `elementos.py fecha' + (' verdade="..."' if f == 'fado' else '') + ' vai`'
     k, pq = ato.passa(E, pid, bl, 'trabalhar', 'pesado', None, 'fecha o chão')
     if k < bl: return f"Você para no meio ({pq}): o chão continua como estava."
+    cg = _p(E, pid).get('carga') or {}      # (variedade) a meia-noite do meio do trabalho pode ter levado o que o fecho gasta
+    if any(cg.get(x[2][6:], 0) < -x[4] for x in ef if x[0] == 'pessoa' and x[2].startswith('carga.')): return 'O trabalho passou da meia-noite, e o que ele pedia da sua carga já não está com você: o chão continua como estava.'      # (variedade)
     b = dict(_oc(E).get(f'elementos/{lid}') or {}); fam = {x: y for x, y in (b.get('fam') or {}).items() if x != f}; b['fam'] = fam
     if not fam: b.pop('fam')
     _ap(E, ef + [_poe(f'elementos/{lid}', b or None)], f"{p['nome']} fecha a nódoa", onde=lid, quem=[pid]); return f"O chão se fecha: {como}. O sinal some."
@@ -2558,6 +2562,11 @@ def comando(E, pid, a, op=None):
 
 
 # ---------- as telas ----------
+def _em_voce(t):      # (variedade) o sinal do resto, dito a quem o carrega (a tabela fala de fora)
+    for a, b in (('quando ele senta', 'quando você senta'), ('na mão dele', 'na sua mão'), ('o prato dele', 'o seu prato'), ('responde antes', 'você responde antes')): t = t.replace(a, b)
+    return t[0].upper() + t[1:]
+
+
 def voce(E, tudo=False):
     """o corpo: quanto carrega, de quantos cabem, o sinal; e o que fazer com isso"""
     if not G.vale(E): return []
@@ -2566,8 +2575,8 @@ def voce(E, tudo=False):
     r = resto(p); L = []
     if r:
         n, t = sum(r.values()), cabe(p); f = familia(_maior(r)); d = V.RESTO_CORPO[f]
-        L.append(f"Resto no corpo: {n} de {t} ({', '.join(f'{q} de {_ess_diz(e)}' for e, q in sorted(r.items()))}). {d[0][0].upper() + d[0][1:]}." if n <= t else f"Resto no corpo: {n} de {t} ({', '.join(f'{q} de {_ess_diz(e)}' for e, q in sorted(r.items()))}). {_aviso(E, eu)[2:]}. {d[0][0].upper() + d[0][1:]}.")
-        if n >= t: L[-1] += f" CHEIO: {d[1]}; mas {d[2]}."
+        L.append(f"Resto no corpo: {n} de {t} ({', '.join(f'{q} de {_ess_diz(e)}' for e, q in sorted(r.items()))}). {_em_voce(d[0])}." if n <= t else f"Resto no corpo: {n} de {t} ({', '.join(f'{q} de {_ess_diz(e)}' for e, q in sorted(r.items()))}). {_aviso(E, eu)[2:]}. {_em_voce(d[0])}.")
+        if n == t: L[-1] += f" CHEIO: {d[1]}; mas {d[2]}."      # (variedade) a quem já passou, o aviso de cima basta
         if n >= t and f == 'céu':
             import ceu; lid = _S().onde(E, eu); q = ceu.nome(E, lid, _S().agora(E) + _BD()) if ceu.vale(E) else None
             if q: L.append(f"O céu de amanhã a esta hora: {q}.")

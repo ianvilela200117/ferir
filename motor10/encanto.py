@@ -116,7 +116,7 @@ def risco(E, pid, o):      # (variedade)
     d = catalogo.estrago(E['gente'][pid], W.ESTRAGO)
     if o.get('runa'):
         _, passa, sem, dur, mal = conta_runa(E, pid, o['cat'], o['lugar'])
-        return f"passa {oficio._pct(passa)} · falha sem estrago {oficio._pct(sem)} · falha e a peça perde {d} de durabilidade {oficio._pct(dur)} · falha e a peça sai MALDITA {oficio._pct(mal)}"
+        return f"passa {oficio._pct(passa)} · falha sem estrago {oficio._pct(sem)} · falha e a peça perde {d} de durabilidade {oficio._pct(dur)} · falha e a peça sai MALDITA" + (f" e perde {d} de durabilidade" if d else '') + f" {oficio._pct(mal)}"
     k, mal = catalogo.conta_da_gravacao(E, pid, o['cat'], o.get('un'), o.get('decalque'), o['lugar'])
     return f"pega {oficio._pct(k['acerta'])} · sai um grau abaixo {oficio._pct(k['pouco'])} · se perde {oficio._pct(k['perde'])}" + (f", e a peça perde {d} de durabilidade" if d else '') + f"; dentro disso, falhar por {W.MALDITA_FALHA} ou mais ({oficio._pct(mal)}) a deixa MALDITA"
 
@@ -143,6 +143,7 @@ def runa(E, pid, iid, chave, blocos=None, so_conta=False, nucleo=None):
     conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {estado.tantos(W.blocos_gravar(cat), 'bloco')} na mesa de runas; a essência: {ess_}; "
                  f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')}) contra {k['contra']} · passa {oficio._pct(passa)} · "
                  f"falha sem estrago {oficio._pct(sem_)} · perde {catalogo.estrago(p, W.ESTRAGO)} de durabilidade {oficio._pct(dur_)} · MALDITA {oficio._pct(maldita)}")
+    if G.vale(E) and (d_ := catalogo.estrago(p, W.ESTRAGO)): conta_txt = conta_txt.replace(f'MALDITA {oficio._pct(maldita)}', f'sai MALDITA e perde {d_} de durabilidade {oficio._pct(maldita)}')      # (variedade)
     if so_conta: return dict(texto=conta_txt)
     carga = p.get('carga', {}); falta = {kk: n - carga.get(kk, 0) for kk, n in mat.items() if carga.get(kk, 0) < n}
     if falta: sys.exit(f"falta essência para a runa: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in falta.items())}")
@@ -181,6 +182,7 @@ def _remata_runa(E, o):
             import dons, tabelas_dons as TD
             estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))
             estrago = catalogo.estrago(p, estrago)      # (a equipe, catálogo) 
+            if G.vale(E): estrago = min(estrago, it['dur'][0])      # (variedade)
             if estrago: ef.append(['item', iid, 'dur', 'soma', -min(estrago, it['dur'][0])]); txt += f", e {it['nome']} perde {estrago} de durabilidade"
         if margem <= -W.MALDITA_FALHA:
             rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
@@ -231,6 +233,7 @@ def remata(E, o, fecha=False):
         import dons, tabelas_dons as TD
         po = unica_oficio.poupa(o); estrago = 0 if po else max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))      # (fase 3) a runa paciente (o vício do encanto): o encanto falho tira 5 a menos
         estrago = catalogo.estrago(p, estrago)      # (a equipe, catálogo) o Traço Fiel: a que se perde estraga menos a peça
+        if G.vale(E): estrago = min(estrago, it['dur'][0])      # (variedade) o texto diz a perda que houve
         if estrago: ef.append(['item', iid, 'dur', 'soma', -estrago])
         fim = 'perdeu'
         txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" ({', '.join(f'{n} de {estado.nome_bem(b)}' for b, n in o['materia'].items())})" if G.vale(E) and o.get('materia') else '') + (f" e o núcleo" if nid else '') + (f", e {it['nome']} perde {estrago} de durabilidade" if estrago else '')

@@ -420,7 +420,7 @@ def c_toma_mal(m):
             if not pode(m): break
             x = m.f('Aliado')
             if x['estado'] == 'pe' and x.get('sangra') and not (m.f()['atv'] if 'atv' in m.f() else {}).get('mal') and abs(x['x'] - m.f()['x']) <= 1: t += m.roda('chamar mal sangue em Aliado', 'Aliado: segurar')
-            else: t += m.roda('atacar' if 'muda de corpo' in t else 'segurar', 'Aliado: atacar')
+            else: t += m.roda('atacar' if 'muda de corpo' in t else 'segurar', *(['Aliado: atacar'] if x['estado'] == 'pe' else []))      # (variedade) ordem a quem caiu recusa a rodada inteira
             if ('o mal passa de' if q else 'muda de corpo') in t: break
         return t
     abre = lambda: m.luta(ban(1, 8 if SAVE else nv, 'Aliado', controla=True, armadura=('malha', 2) if SAVE else ('couro', 0)), ban(2, 14 if SAVE else nv, arma=('espada', 2), armadura=('malha', 1)))

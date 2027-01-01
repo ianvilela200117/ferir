@@ -1229,7 +1229,7 @@ def c_aprende(E, eu, pos, op, dobro=False):
     if falta > 0:
         m['aprende'] = dict(k=K, de=de, falta=falta, modo='copia' if dobro else 'mestre', d=_hoje(E))
         ap(E, 'habilidade', [poe_pas(eu, m)], f"{p['nome']} segue aprendendo", quem=[eu])
-        return f"{feitos} bloco(s) de {R['nome']}; faltam {falta}." + (f" Parou: {por}" if por else '') + (f' O preço no fim: {_a(q, frase)}.' if frase else '')
+        return f"{feitos} bloco(s) de {R['nome']}; faltam {falta}." + (f" Parou: {por.rstrip('.')}." if por else '') + (f' O preço no fim: {_a(q, frase)}.' if frase else '')
     if not dobro:      # o preço é o que há na hora de pagar, e não o de antes do treino
         try: efp, agora = _preco_mestre(E, eu, K, de)
         except SystemExit as nao: efp, agora = None, str(nao.code).removesuffix(' Nada mudou.')
@@ -1501,7 +1501,7 @@ def ver_linhas(E, eu, pid):
         if g: L.append(f"- {T['nome']} (grau {g - z}{', dormindo' if z else ''}): {T['g'][g - 1]}. Custa: {T['custa'][g - 1]}. Adiante: ? ({_passo(v, T['passos'])})")
         elif v.get('sinal'): L.append(f"- ? {FRASE_SINAL[K]} ({_passo(v, T['passos'])})")
     for K, n in m['visto'].items():
-        if K in TP.REGRA and K not in m['regra']: L.append(f"- ? {TP.REGRA[K]['sinal']}" + (f" (visto {n[0]} vezes: `passivas.py copia {K} de=PESSOA`{'; ou ' + TP.REGRA[K]['ganha']['come'] + f': `passivas.py aprende {K}`' if TP.REGRA[K]['ganha'].get('come') else ''})" if n[0] >= 3 else ''))
+        if K in TP.REGRA and K not in m['regra']: L.append(f"- ? {TP.REGRA[K]['sinal']}" + (f" (visto {n[0]} vezes: `passivas.py copia {K} de=PESSOA`{f'; com quem ensina, na hora: `passivas.py aprende {K} de=PESSOA`' if TP.REGRA[K]['ganha'].get('mestre') else ''}{'; ou ' + TP.REGRA[K]['ganha']['come'] + f': `passivas.py aprende {K}`' if TP.REGRA[K]['ganha'].get('come') else ''})" if n[0] >= 3 else ''))
     for K in m['feito']:
         if K in TP.REGRA and K not in m['regra']: L.append(f"- aconteceu, e ficou: {TP.REGRA[K]['nome']}? " + (f"({x})" if (x := _porque_nao(E, eu, K)) else f"(`passivas.py aprende {K}`)"))
     for k, d in m['perdeu'].items(): L.append(f"- perdido: {TP.PERDAS[k]['nome']} (Dia {d}).")

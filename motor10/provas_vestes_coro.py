@@ -340,7 +340,12 @@ def entrada():
     ok(not bad, f'a entrada entra em {len(sementes)} sementes (as 60 na `longa`), com gente de todo corpo ({len(bad)}: {bad[:2]})')
 
 
+def leves():      # (variedade) o remendo que veio da obra conta junto com o da peça
+    ok(C._remendos({'mundo': {'oculto': {'peca/i1.x': 0, 'peca/i1': {'remendos': 1}}}}, dict(id='i1', remendos=2)) == 3, 'o reforço leva os remendos da peça velha')
+
+
 if __name__ == '__main__':
+    leves()
     for fn in (porta, entrada, forma, quem, lutas, ordens, comida, cortes, medida, mundo_, neutro, varre):
         t = time.process_time()
         try: fn()

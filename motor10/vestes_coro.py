@@ -920,6 +920,10 @@ def cortes_de(E, pid):
     return out + ([cp['corte']] if cp else [])
 
 
+def _remendos(E, it):      # (variedade) os consertos que a peça leva: os dela e os que vieram da obra de que nasceu
+    return it.get('remendos', 0) + ((E['mundo'].get('oculto') or {}).get(f"peca/{it.get('id')}") or {}).get('remendos', 0)
+
+
 def _brasao(E, it):
     return it.get('brasao') or ((E['mundo'].get('oculto') or {}).get(f"peca/{it.get('id')}") or {}).get('brasao')
 
@@ -996,7 +1000,7 @@ def conjunto(E, pid):
         d = [it.get('de_onde') for it in P if it.get('de_onde')]
         if any(d.count(x) >= 3 for x in set(d)): return 'ermo'
         baixas = [it for it in P if it.get('cat', 0) <= 1]
-        if len(baixas) >= 3 and sum(1 for it in baixas if ((E['mundo'].get('oculto') or {}).get(f"peca/{it.get('id')}") or {}).get('remendos', 0) >= 3) >= 3 and not any(it.get('cat', 0) >= 3 for it in P): return 'remendado'
+        if len(baixas) >= 3 and sum(1 for it in baixas if _remendos(E, it) >= 3) >= 3 and not any(it.get('cat', 0) >= 3 for it in P): return 'remendado'
     return None
 
 
@@ -1053,7 +1057,7 @@ def sinais(E, pid):
     arm = [it for it in q['veste'] if it.get('id') not in esc and it.get('corte') not in ('legua', 'avental')]
     C = cortes_de(E, pid); O = E['mundo'].get('oculto') or {}; p = E['gente'][pid]; s = set()
     mat = {it.get('material') for it in arm}
-    if any((O.get(f"peca/{it.get('id')}") or {}).get('remendos') for it in vis): s.add('remendo')
+    if any(_remendos(E, it) for it in vis): s.add('remendo')
     if 'avental' in C: s.add('avental')
     if 'couro' in mat: s.add('couro')
     if mat and mat <= {'couro'}: s.add('so_couro')
@@ -1422,6 +1426,7 @@ def _nasce(E, pid, o, it):
     for k in ('corte', 'brasao'):
         x = o.get(k) or (_brasao(E, v) if k == 'brasao' and v else v.get(k))
         if x: it.setdefault(k, x)
+    if v and (r_ := _remendos(E, v)): it.setdefault('remendos', r_)      # (variedade) o reforço leva os remendos: a peça nova nasce com outro número
     c = CORTES.get(it.get('corte'))
     if c and c['tipo'] == 'por_cima': it.update(cobre=[], uso=None, efeitos=[]); [it.pop(x, None) for x in ('efeitos_livres', 'cheios_livres', 'degrau')]      # nenhum efeito agiria nela
     onde = (E['gente'][pid].get('marca') or {}).get('vs_ermo')

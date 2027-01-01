@@ -2002,10 +2002,15 @@ def f30(N=45):
     confere(not ruim and c['fim'] >= N // 9, f'F30 a varredura da mesa de runas e da botica, {sum(c[k] for k in ("pede", "fazer", "gravar", "runa", "continua", "larga"))} comandos com gravação: {dict(c)}: {ruim[:2]}')
 
 
+def f31():      # (variedade) os leves que sobraram: a porta solta só lista o núcleo que serve
+    t = F.porta_nao(_mundo26(), 'eu', 5, None, None, solta=True) or ''
+    confere('um núcleo' in t and '(nucleo=ID)' in t and 'Épico (i' not in t, f'F31 a porta solta diz o núcleo da categoria: {t[:200]}')
+
+
 if __name__ == '__main__':
     print(f'semente={SEM}'); t0 = time.time()
     so = [a for a in sys.argv[1:] if a.startswith('f')]
-    for f in (f1, f2, f3, f3b, f4, f5, f6, f8, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30):
+    for f in (f1, f2, f3, f3b, f4, f5, f6, f8, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, f31):
         if so and f.__name__ not in so: continue
         t = time.time(); dado_da_semente(f.__name__)
         try: f()

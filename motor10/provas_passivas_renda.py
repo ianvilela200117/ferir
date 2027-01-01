@@ -497,4 +497,6 @@ if __name__ == '__main__':
             except Exception as ex:
                 import traceback; traceback.print_exc(); confere(False, f'{f.__name__} estourou: {ex!r}')
         varre(110)
+        E_ = dict(gente=dict(a=dict(nome='Águeda', povo=None), b=dict(nome='Nuno', povo=None)))      # (variedade)
+        confere(PR._g_(E_, 'a', 'fazer dele sócio') == 'fazer dela sócia' and PR._g_(E_, 'b', 'fazer dele sócio') == 'fazer dele sócio', 'de uma mulher a tela diz sócia')
     print(f'{len(FALHAS)} falha(s) em {time.time() - T0:.0f}s'); [print('  ' + x) for x in FALHAS]; sys.exit(1 if FALHAS else 0)

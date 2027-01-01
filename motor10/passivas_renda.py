@@ -20,7 +20,12 @@ def _p1(nome, senao=None):
 
 
 # ---------- o miúdo ----------
-def _g_(E, k, t): return __import__('alma')._g(E['gente'].get(k), t)      # o molde diz "ele": de uma mulher, "ela"
+def _g_(E, k, t):      # (variedade) o molde diz "ele": de uma mulher, "ela" (e "sócia")
+    t = __import__('alma')._g(E['gente'].get(k), t)
+    return t.replace('sócio', 'sócia') if t and _mulher(E, k) else t
+
+
+def _mulher(E, k): p = E['gente'].get(k); return bool(p) and __import__('gente')._dela(p)      # (variedade)
 
 
 def _dia(E): return E['relogio']['dia']
@@ -597,7 +602,7 @@ def parte_pct(R, mao):      # (variedade)
 def mao_diz(E, R, K, mao):      # (variedade)
     """o que a mão rende HOJE, com o que o sócio, o falsário ou o silêncio já tiraram"""
     t = TR.MAO_DIZ[K][mao]; C = R.get('castigo') or {}; r = R.get(K) or {}
-    if K == 'bigorna_rua' and r.get('socio'): return f'{paga_bigorna(mao, True, True)} por semana que você passa fora, {paga_bigorna(mao, True, False)} em casa (a outra metade é do sócio)' + (', só para a semana da oficina' if mao == 'folga' else '')
+    if K == 'bigorna_rua' and r.get('socio'): return f'{paga_bigorna(mao, True, True)} por semana que você passa fora, {paga_bigorna(mao, True, False)} em casa (a outra metade é {"da sócia" if _mulher(E, r.get("com")) else "do sócio"})' + (', só para a semana da oficina' if mao == 'folga' else '')
     if K == 'parte' and C.get('metade'): return f'{parte_pct(R, mao):g}'.replace('.', ',') + '% de cada revenda (metade da parte é do falsário)' + (', e a loja paga menos pelas peças que você mesmo vende' if mao == 'aperto' else '')
     if K == 'punho' and C.get('calado', 0) > _dia(E): return t + f", mas nenhuma antes do Dia {C['calado']}"
     if K == 'ouvido' and r.get('mudo', 0) > _dia(E): return t + f", calado até o Dia {r['mudo']}"
@@ -889,7 +894,7 @@ def _sai(E, eu, K, letra, op):
         elif letra == 'b':
             vilas = [v for v, l in sorted(E['lugares'].items()) if l.get('pop') and v != lid and not any(E['gente'][k].get('papel') == 'ferreiro' for k in _gente(E, v))] or [lid]
             v = rs.choice(vilas); ef += [['pessoa', com, 'lugar', 'poe', v], ['pessoa', com, 'papel', 'poe', 'ferreiro']] + _lembra(E, com, eu, 'soltou-me com um martelo dele', 2)
-            R.setdefault('soltos', {})[com] = d; fim(); L.append(f'{_nome(E, com)} vai ser ferreiro {_em(E, v)}.')
+            R.setdefault('soltos', {})[com] = d; fim(); L.append(f"{_nome(E, com)} vai ser {'ferreira' if _mulher(E, com) else 'ferreiro'} {_em(E, v)}.")
         else:
             if rs.random() >= 1 - TR.BANCO_FICA / 10: r.update(passo=1, d=d, soube=d, quebrou=None); r.pop('sabia', None); L.append(f'{_nome(E, com)} fica, e cala.')      # (variedade) segurar antes de quebrar rola o mesmo dado
             else:
@@ -1381,7 +1386,7 @@ ZELO = {'banco': 'com o aprendiz, na oficina (1 de metal)', 'punho': 'com um dis
 
 def c_zela(E, eu, pos, op):
     p = _vivo_eu(E, eu); K = _a(pos, 0, 'zela K'); R, r = _meu(E, eu, K); d = _dia(E)
-    not r.get('socio') or _nao(f"{_nome(E, r['com'])} é sócio da sua bigorna, para sempre: não há o que zelar")      # (variedade)
+    not r.get('socio') or _nao(f"{_nome(E, r['com'])} é {_g_(E, r['com'], 'sócio')} da sua bigorna, para sempre: não há o que zelar")      # (variedade)
     sabido(E, r)[0] < 2 or _nao('o segundo sinal já veio: não há zelo que volte (`passivas.py acaba ' + K + ' a|b|c`)')
     cada = TR.MAO[r['mao']][2]
     r.get('zelo') is None or d - r['zelo'] >= cada or _nao(f'já zelou há pouco: só no Dia {r["zelo"] + cada}')
@@ -1432,7 +1437,7 @@ def larga_k(E, eu, K):
     p = _vivo_eu(E, eu); R, r = _meu(E, eu, K); _est().presente(E, eu, 'acabar um trato')
     passo = sabido(E, r)[0]
     passo == 0 or _nao('já há sinal: ' + ('zele primeiro (`passivas.py zela ' + K + '`)' if passo == 1 else 'escolha a saída (`passivas.py acaba ' + K + ' a|b|c`)'))
-    not r.get('socio') or _nao(f"{_nome(E, r['com'])} é sócio da sua bigorna: é para sempre")
+    not r.get('socio') or _nao(f"{_nome(E, r['com'])} é {_g_(E, r['com'], 'sócio')} da sua bigorna: é para sempre")
     ef = []
     if K == 'banco' and _guardadas(E, eu, r): _onde(E, eu) == r['onde'] or _nao(f'há peças guardadas para você {_em(E, r["onde"])}: é lá que se acaba'); ef += _entrega_guardadas(E, eu, R, r)
     if r.get('com'): ef += _lembra(E, r['com'], eu, 'acabamos bem o nosso trato', 1)
@@ -1689,7 +1694,7 @@ def ver(E, pid):
         passo, sin = sabido(E, r); sin = sin or 'nenhum'      # o que já chegou a ele
         z = r.get('zelo'); cada = TR.MAO[r['mao']][2]
         zl = f"Zelo já não volta: `passivas.py acaba {K} a|b|c`" if passo >= 2 else f"Zelo: {'pode agora' if z is None or d - z >= cada else f'no Dia {z + cada}'} ({ZELO[K]})"
-        if r.get('socio'): com += ', sócio para sempre (metade da paga é dele)'; zl = ''      # (variedade)
+        if r.get('socio'): com += _g_(E, r.get('com'), ', sócio para sempre (metade da paga é dele)'); zl = ''      # (variedade)
         L.append(f"  {_nm(K)} ({K}){com}, {_na(r['mao'])}. Sinal: {sin}." + (f' {zl}.' if zl else ''))      # (variedade)
         if K == 'ouvido' and r.get('mudo', 0) > d: L.append(f"    calado até o Dia {r['mudo']} (a fiança)")      # (variedade)
         if passo >= 2:      # as saídas, antes de ele ter de escolher: enquanto não quebrou, a c acaba sem perda
@@ -1708,12 +1713,14 @@ def ver(E, pid):
         if K == 'corvo' and r['achados']: L.append('    acabado o trato, os achados se vão com ele: resolva-os antes')
         if K == 'corvo': L += [f"    achado {i}: {TR.ACHADO[x['k']][0]}, de {_nome(E, x['dono'])}{' (guardado)' if x.get('guardado') else ''}; usa: {TR.ACHADO[x['k']][2]}" for i, x in enumerate(r['achados'], 1)]
     if L: L.insert(0, 'COM QUEM VOCÊ TEM TRATO')
-    L += _tirado(R, d)      # (variedade)
+    antes_ = len(L)      # (variedade)
     for lid, q in (R.get('espera') or {}).items(): L.append(f'  espera por você {_em(E, lid)}: ' + ', '.join(f'{n} de {_est().nome_bem(b)}' if b != 'prata' else f'{n} de prata' for b, n in q.items()))
     for k, n in (R.get('conta') or {}).items(): L.append(f'  {_nome(E, k)} ainda lhe deve {n} de prata')
     for i, (k, lid) in (R.get('pecas') or {}).items():
         if i in E['itens']['itens']: L.append(f"  {E['itens']['itens'][i]['nome']} espera por você com {_nome(E, k)}, {_em(E, E['gente'][k]['lugar'] if _vivo(E, k) else lid)}")
     if R.get('venda'): L.append(f"  {_nome(E, R['venda']['de'])} ainda paga a oficina: faltam {R['venda']['resta']} de prata, 15 por semana")
+    if len(L) > antes_: L.insert(antes_, 'O QUE É SEU E ESPERA')      # (variedade)
+    L += _tirado(R, d)      # (variedade) depois do que é dele: o que ainda lhe tiram não leva junto o que ele tem a receber
     if nt := [x for x in R.get('notas') or [] if x[0] >= d - 7]: L += ['O QUE HOUVE NOS ÚLTIMOS 7 DIAS'] + [f'  Dia {x[0]}: {x[1]}' for x in nt]
     if ativos(R) or R.get('portas'):
         L.append('AS CINCO PORTAS')

@@ -121,14 +121,14 @@ def _livres(E, pid):
     return [(i, x) for i, x in _I(E).items() if x.get('tipo') == 'nucleo' and x.get('dono') == pid and i not in presos]
 
 
-def _tem_diz(E, pid, cat):
+def _tem_diz(E, pid, cat, min_nuc=None):      # (variedade)
     """o que ele leva que abre uma obra desta categoria, pelos nomes que ele conhece"""
     import tabelas_materiais as TM
     p = E['gente'][pid]; L = []
     for k, n in (p.get('carga') or {}).items():
         nm, _, c = k.partition(':')
         if nm in TM.MATERIAL and n and c == str(cat): L.append(f"{n} de {_E().nome_bem(k, p)}")
-    L += [f"{x['nome']} ({i})" for i, x in _livres(E, pid) if cat_hoje(E, i) >= max(3, cat - 1)]
+    L += [f"{x['nome']} ({i})" for i, x in _livres(E, pid) if cat_hoje(E, i) >= (min_nuc or max(3, cat - 1))]
     return ', '.join(L) if L else 'nada disso'
 
 
@@ -319,7 +319,7 @@ def risco_diz(E, pid, o):
         import alquimia; L = [f"Hoje: {alquimia.risco(E, pid, o)}. Se a leva se perde, vai junto {vai}."]
     else:
         import encanto; L = [f"Hoje: {encanto.risco(E, pid, o)}. Se falha por {O.POR_POUCO if not o.get('runa') else 1} ou mais, some {vai}."]
-    if o.get('id') and not o.get('blocos'): L.append(f"Antes do primeiro bloco, `oficio.py larga {o['id']}` devolve a matéria{' e o núcleo' if nid else ''}; depois, a matéria não volta.")
+    if o.get('id') and not o.get('blocos') and (o.get('materia') or nid): L.append(f"Antes do primeiro bloco, `oficio.py larga {o['id']}` devolve a matéria{' e o núcleo' if nid else ''}; depois, a matéria não volta." if o.get('materia') else f"Antes do primeiro bloco, `oficio.py larga {o['id']}` devolve o núcleo.")      # (variedade)
     return L
 
 
@@ -359,15 +359,15 @@ def porta_nao(E, pid, cat, materia=None, nid=None, solta=False):
     """A PORTA das obras da Épica à Lendária, uma só para todo ofício (a peça de forja e de couro, a ferramenta, o foco, o amuleto, a leva, a gravação, a runa): matéria de nome DA CATEGORIA, ou um núcleo
     da categoria. Na Mítica, só o núcleo. O porquê de não abrir, ou None. `solta`: a unidade que entra na leva e na gravação (a da peça, quem confere a categoria é materiais._nao_pode, que não a conta a quem não a sabe)"""
     if not G.vale(E) or cat < 3: return None
-    if cat >= 6: return None if nid and (nid not in _I(E) or cat_hoje(E, nid) >= cat) else f"obra {_cat(cat, True)} só abre com um núcleo {_cat(cat)} (nucleo=ID): matéria de nome nenhuma o substitui. Você tem: {_tem_diz(E, pid, cat)}"
+    if cat >= 6: return None if nid and (nid not in _I(E) or cat_hoje(E, nid) >= cat) else f"obra {_cat(cat, True)} só abre com um núcleo {_cat(cat)} (nucleo=ID): matéria de nome nenhuma o substitui. Você tem: {_tem_diz(E, pid, cat, cat)}"
     if materia and not solta: return None
     if materia:
         import materiais
         k = materiais.chave(materia)
         return None if materiais.MAT[materia]['cat'] == cat and (E['gente'][pid].get('carga') or {}).get(k, 0) >= 1 else f"pede 1 de matéria de nome {_cat(cat, True)} na carga, ou um núcleo {_cat(cat)}. Você tem: {_tem_diz(E, pid, cat)}"
     como = 'nucleo=NOME da matéria' if solta else 'materia=NOME'
-    if not nid: return f"obra {_cat(cat, True)} pede matéria de nome da categoria ({como}), ou um núcleo (nucleo=ID). Você tem: {_tem_diz(E, pid, cat)}"
-    if nid in _I(E) and cat_hoje(E, nid) < cat: return 'um núcleo menor que a obra (ou que calou na mochila, e vale um degrau abaixo) ' + (f'não a abre: ela pede um núcleo {_cat(cat)}, ou 1 de matéria de nome da categoria ({como})' if solta else 'só entra por cima de uma matéria de nome da categoria') + f". Você tem: {_tem_diz(E, pid, cat)}"
+    if not nid: return f"obra {_cat(cat, True)} pede matéria de nome da categoria ({como}), ou um núcleo" + (f' {_cat(cat)}' if solta else '') + f" (nucleo=ID). Você tem: {_tem_diz(E, pid, cat, cat if solta else None)}"
+    if nid in _I(E) and cat_hoje(E, nid) < cat: return 'um núcleo menor que a obra (ou que calou na mochila, e vale um degrau abaixo) ' + (f'não a abre: ela pede um núcleo {_cat(cat)}, ou 1 de matéria de nome da categoria ({como})' if solta else 'só entra por cima de uma matéria de nome da categoria') + f". Você tem: {_tem_diz(E, pid, cat, cat if solta else None)}"
     return None
 
 

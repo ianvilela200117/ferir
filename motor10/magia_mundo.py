@@ -502,7 +502,7 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
     if f in __import__('tabelas_feiticos').CENA: return __import__('magia_cena').lanca(E, pid, f, alvo, paga_, op) + (__import__('elementos_var').usou_truque(E, pid, f) if f in T.TRUQUES else '')      # (a segunda leva) a magia da cena · (variedade) o segundo uso
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + {'quebrar-maldição': 'maldicao.py rito ALVO quem=ID', 'ler': 'magia_mundo.py ler maldicao|dom|peca ALVO', 'praga': 'magia_mundo.py praga ALVO'}[f] + '`')
     if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_) + __import__('elementos_var').usou_truque(E, pid, f)      # (variedade)
-    if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} " + ('só se lança na luta' if f in __import__('elementos_var').ROB else 'só muda número na luta') + " (a ordem `lancar`)")
+    if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} " + ('só se lança na luta' if f in __import__('elementos_var').ROB or __import__('tabelas_elementos_var').NOVOS_EL.get(f, {}).get('onde') == 'L' else 'só muda número na luta') + " (a ordem `lancar`)")
     p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])      # (a etapa 310, a parte 10) as únicas
     import dons, tabelas_dons as TD
     sangue = dons.jura(p) == 'sangue_feitico'               # (a conferência do Dia 59) A JURA DO SANGUE NO FEITIÇO fora da luta, como na luta: o feitiço não tira Mana, abre a ferida leve no braço; a cura, um degrau de dado acima
