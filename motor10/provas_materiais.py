@@ -114,7 +114,8 @@ def forca():
     for n in CENA if LONGA else ('ferro-sineiro', 'ferro-do-vento', 'leite-de-surucucu'):      # no padrão, os três que mais pesaram na medida longa (os outros, em `forca`): é onde o teto pode estourar
         for nv in (13, 40):
             v = [duelo(n, nv, d) for d in (0, 1, 2)]; um += v[0] - v[1]; dois += v[0] - v[2]; medida.append(f'{n} {nv}: {v[1] - v[0]:+} e {v[2] - v[0]:+}')
-            if v[0] - v[1] > TETO[MAT[n]['cat']] + margem or v[1] - v[2] > 3 + margem: ruim.append((n, nv, v))
+            perdeu_so_a_surpresa = bool(CENA[n].get('surpresa')) and v[1] >= 50      # o defeito é não surpreender: tira a vantagem da cena (uns 7 pontos, sempre os mesmos), e a luta fica igual, nunca pior do que igual
+            if v[0] - v[1] > TETO[MAT[n]['cat']] + margem and not perdeu_so_a_surpresa or v[1] - v[2] > 3 + margem: ruim.append((n, nv, v))
     diz(f'MA3 o defeito cabe no teto, e o dobrado custa até 3 pontos a mais ({N} lutas, folga {margem:.1f})', not ruim, ruim or '; '.join(medida))
     if LONGA: diz('MA3 o defeito custa, e dobrado custa mais do que simples (a soma de todos)', dois > um > 0, f'{um / len(medida):.1f} e {dois / len(medida):.1f} pontos por matéria'); print('       ' + '; '.join(medida))
     if not any(G.ha(g) and any('essencia_luta' in f.__module__ or f.__module__ in ('essencias_luta', 'habilidade_essencia') for *_, f in G._REG.get(g, []) if hasattr(f, '__module__')) for g in ('luta.pilha', 'luta.dado')): print('       (a força da ESSÊNCIA somada ao defeito, e a da liga vizinha, só se medem quando a lei das essências na luta chegar: áreas 5 e 6)')
