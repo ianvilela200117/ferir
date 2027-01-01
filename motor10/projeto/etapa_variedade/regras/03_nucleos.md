@@ -176,7 +176,7 @@ Conta-se em dias desde a última vez em que foi atendida: 28 na Épica, 21, 14, 
 ### O núcleo do lobisomem (`lobisomem`, essência de fome)
 - **Sinal:** o pelo do seu braço cresce onde ele encosta.
 - **Ligado.** Faro: com uma coisa da pessoa ou do bicho na mão, segue o rastro sem errar, no mesmo lugar ou ermo.
-- **Ativo.** A Fera: por 3 rodadas, um golpe a mais por turno (todos com um vigésimo a mais de força); mas você ataca o MAIS PERTO, amigo ou não, e não aceita ordem senão `calma` (Vontade).
+- **Ativo.** A Fera: por 3 rodadas, um golpe a mais por turno (todos com um décimo a mais de força); mas você ataca o MAIS PERTO, amigo ou não, e não aceita ordem senão `calma` (Vontade).
 - **O que o desfaz:** afastar-se e esperar; essência de gelo o prende.
 - **Quer** mato: uma noite em claro num ermo. Na lua cheia sobe 1 grau sozinho. **Cobra:** o sono não baixa inteiro. **Toma:** você acorda no ermo vizinho, com sangue na mão e um rebanho a menos na vila.
 - **Numa ferramenta**, no lugar dos dois: com uma peça na mão, sabe se quem a usa vive, e para que lado está.

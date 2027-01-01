@@ -109,6 +109,9 @@ def generico(S, f, w=None):
     return [y for y in out if y[0] not in coro and y[2] > 0]
 
 
+def _leve(y): return _num((1 if y[1] is None else 2) * y[2])      # o vento na Defesa: a parte de chefe cobra 2; o núcleo sozinho, que só toca e não fala, 1 (com 2 custava 10 pontos de vitória, e nenhum outro núcleo cobra mais de 5)
+
+
 def defeito(S, f, ess, w=None): return next((y for y in generico(S, f, w) if y[0] == ess), None)
 
 
@@ -639,7 +642,7 @@ def p_dado(j, S, a, e, w, df, bon):
     if not w.get('area') and not e.get('bicho') and (gs := generico(S, e)):      # o que a arma tira da Defesa se diz no primeiro golpe que o sente (a conta é a do p_fixo)
         for y in gs:
             if y[0] == 'fogo' and 'escuro' in S['tempo']: cobrei(S, e, y, '=fogo', 0, f"no escuro quem a leva é a tocha: {_tocha(y, False)} na Defesa ({_tocha(y, True)} contra tiro)")
-            elif y[0] == 'vento' and _num(2 * y[2]): cobrei(S, e, y, '=vento-def', 0, f"leve demais para segurar: -{_num(2 * y[2])} na Defesa")
+            elif y[0] == 'vento' and _leve(y): cobrei(S, e, y, '=vento-def', 0, f"leve demais para segurar: -{_leve(y)} na Defesa")
     if (q := _bencao_oca(S, a, w)) and not w.get('area'): cobrei(S, a, defeito(S, a, 'vazio', w), '=bencao', 0, f"oco dos dois lados: a bênção dá {q} a menos no acerto")
     passa = lambda q: not q['falha'] and (q['total'] >= df or q['crit'])
     def rola(): return L.jogada(bon, L.faixa_critico(w))
@@ -705,7 +708,7 @@ def p_fixo(S, f, qual, w, alvo):
         if alvo and (q := (alvo.get('av') or {}).get('elo')) and f['nome'] in q[:2] and q[2] >= S['r']: v += 2
     elif qual == 'defesa':
         if alvo and 'escuro' in S['tempo'] and (y := defeito(S, f, 'fogo')): v += _tocha(y, (w or {}).get('distancia'))
-        if (y := defeito(S, f, 'vento')): v -= _num(2 * y[2])
+        if (y := defeito(S, f, 'vento')): v -= _leve(y)
         q = (f.get('av') or {}).get('hesita')
         if q and alvo and alvo['nome'] == q[0]: v -= q[2]
     return v

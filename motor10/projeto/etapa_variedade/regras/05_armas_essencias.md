@@ -102,7 +102,7 @@ luz e som surpreendidos -6 e -4, -4 e 0; fome e vazio até -2; as outras ficam n
 
 ## Depois dos juízes (o que mudou)
 - O peso tirava 1 do fôlego do começo, e o fôlego que se toma no primeiro turno devolvia no ato: não custava nada. Agora sai do MÁXIMO, a luta inteira; a arma calada devolve, a acordada tira de novo. A fuga da terra também volta com a arma calada.
-- O vento (-2 na Defesa) e a sorte (-4 depois do crítico) saem na tela com o número, a cada vez que cobram.
+- O vento (-2 na Defesa; -1 se só o núcleo o traz) e a sorte (-4 depois do crítico) saem na tela com o número, a cada vez que cobram.
 - O fogo no escuro: metade da pena do escuro, e não a pena inteira.
 - Silêncio: quem está sem voz não ouve o golpe vir (+4 no acerto contra ele). Vazio: cada ponto de Mana arrancado tira 1% do PV. Terra, na lei: quem cai perde 12% do PV. Raio: na voz salta até 2 casas para outro inimigo, e só pega um dos seus se não há inimigo ao alcance.
 - A lei que não achou o que fazer deixa falar a voz.

@@ -27,7 +27,7 @@ ARMA_ESS = {
     f3='`chamar terra`: 1 ação: bate no chão, e todo mundo colado, os seus também, leva a carga da queda; quem cai perde 12% do PV máximo (chefe e bicho grande, até 8% por rodada)', n3=(3, 3, 2), lei='cada', defeito='pesa de ficar: a fuga leva 6 a menos', grupo='Serve em grupo: num duelo quase não muda nada',
     cena='corredor ou beira', quer='guarda de portão e de ponte', marca='o osso quebrado longe de onde bateu'),
 'vento': dict(f1='depois de ferir você pode recuar 1 casa sem golpe livre (quem você comanda pede: `chamar vento`)', n1=1, f2='corta 1 casa mais longe; na arma Única, o golpe a essa distância tem +1 no acerto', n2=(0, 1),
-    f3='quem erra você de perto leva um golpe seu na hora', n3=(1, 1, 2), lei='sempre', defeito='leve demais para segurar: apara com -2, e empurrão em você anda 1 casa a mais',
+    f3='quem erra você de perto leva um golpe seu na hora', n3=(1, 1, 2), lei='sempre', defeito='leve demais para segurar: apara com -2 (se só o núcleo a traz, -1), e empurrão em você anda 1 casa a mais',
     cena='duelo contra arma de alcance 1', quer='duelista, mensageiro', marca='corte fino, mais fundo do que devia'),
 'peso': dict(f1='contra quem apara (escudo ou arma), mais acerto: a guarda conta menos', n1=(1, 2), f2='o mesmo acerto; e todo golpe seu que chega ou é aparado gasta mais o aço dele', n2=(2, 3),
     f3='o mesmo; e quem está no chão e você fere não se levanta no próximo turno; de pé, fica pesado', n3=(1, 1, 2), lei='sempre', defeito='a luta inteira com 1 de fôlego a menos',

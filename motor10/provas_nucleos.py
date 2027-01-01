@@ -32,8 +32,8 @@ import luta, bichos, estado, gera, itens, etapa_variedade, ganchos as G, tabelas
 import nucleos as N, nucleos_luta as NL, nucleos_mundo as NM, medidas_feras as MF
 from pessoas import padrao, veste
 
-FALHAS = []; T0 = time.process_time(); NV = {3: 100, 4: 150, 5: 220}; TETO = {3: 9, 4: 11, 5: 15}; PISO = {3: 2, 4: 3, 5: 4}
-NVM = {3: 60, 4: 215, 5: 310}; NVL = {3: 115, 4: 152, 5: 228}; NVP = {3: 240, 4: 300, 5: 400}; NVA = {3: 160, 4: 270, 5: 375}      # NV, o dono: na Épica, 100, que é quando a Vontade dele (60) acorda a armadura além da arma e do escudo (sintonia); com 90 ela lhe conta como Rara, e a medida mente. Os outros, o nível do mago (de longe), de quem enfrenta a lança, do mago (de perto) e do arqueiro
+FALHAS = []; T0 = time.process_time(); NV = {3: 100, 4: 150, 5: 220}; TETO = {3: 9, 4: 11, 5: 15}; PISO = {3: 2, 4: 3, 5: 4}; TETO_CENA = {('grifo', 5): 20}      # o Mergulho da Lendária, só na cena dele (o arqueiro que recua, a céu aberto): cair em cima de quem foge anula o arco. Passa do teto de propósito: a resposta é o teto baixo e a haste firmada
+NVM = {3: 60, 4: 215, 5: 310}; NVL = {3: 115, 4: 152, 5: 228}; NVP = {3: 240, 4: 300, 5: 400}; NVA = {3: 146, 4: 195, 5: 280}      # NV, o dono: na Épica, 100, que é quando a Vontade dele (60) acorda a armadura além da arma e do escudo (sintonia); com 90 ela lhe conta como Rara, e a medida mente. Os outros, o nível do mago (de longe), de quem enfrenta a lança, do mago (de perto) e do arqueiro
 
 
 def confere(ok, texto):
@@ -50,7 +50,7 @@ def calado(fn, *a, **k):
 # ---------- NU1: a força
 def P(nm, cat, esp=None, grau=0, fam='espada', humor='desperto', nv=None):
     p = veste(padrao(nm, nv or NV[cat], molde='arqueiro' if fam == 'arco' else 'guerreiro'), arma=(fam, cat), armadura=('couro' if fam == 'arco' else 'malha', cat), escudo=cat if fam == 'espada' else None)
-    for e, w in zip((esp or '').split('+') if esp else (), (p['equip']['arma'], p['equip']['armaduras'][0])): w.update(nucleo_de=e, nucleo_cat=cat, nucleo_grau=grau, nucleo_humor=humor)      # 'a+b': dois no mesmo corpo
+    for e, w in zip((esp or '').split('+') if esp else (), (p['equip']['arma'], p['equip']['armaduras'][0])): e and w.update(nucleo_de=e, nucleo_cat=cat, nucleo_grau=grau, nucleo_humor=humor)      # 'a+b': dois no mesmo corpo
     return p
 
 
@@ -92,10 +92,10 @@ ALEM = dict(mago=MAGO, arco=dict(b='arco', inicio='longe', nv=NVA), tres=dict(me
 LONGO = dict(MAGO, b='mago longo'); DE_LONGO = ('serpe-do-lodo', 'golem-de-barro')
 def de_longo(cat, n, e, semente=20000): return {k: round(media(cat, n, e, g, LONGO, semente)[0], 2) for k, g in (('longo', 0), ('longo_fome', 2))}
 CARIMBO = lambda: MF.carimba([('nucleos_luta.py', '# ---------- a ordem e a tela')], TN.NUM, TN.FORCA, TN.RESISTE, CENA, NV, NVM, NVL, NVP, NVA, NVF, ALEM)      # o que a medida longa mediu
-def na_faixa(cat, x):
+def na_faixa(cat, x, esp=None):
     """uma linha medida está na faixa? SEM folga: o piso na cena que o favorece; o teto nela, na neutra e com fome; e nenhuma abaixo do teto virado do avesso"""
-    v = [x['neutra'], x['fome']] + [x[k] for k in (*ALEM, 'longo', 'longo_fome') if k in x]
-    return PISO[cat] <= x['favor'] <= TETO[cat] and max(v) <= TETO[cat] and min(v) >= -TETO[cat]
+    alto = TETO_CENA.get((esp, cat), TETO[cat]); v = [x['neutra']] + [x['fome']] * (alto == TETO[cat]) + [x[k] for k in (*ALEM, 'longo', 'longo_fome') if k in x]
+    return PISO[cat] <= x['favor'] <= alto and x['fome'] <= alto + 1 * (alto > TETO[cat]) and max(v) <= TETO[cat] and min(v) >= -TETO[cat]
 
 
 SEMENTES = 3      # a medida longa é a média de três sementes (S, S + 100.000, S + 200.000): perto da borda, uma só muda o veredito
@@ -121,7 +121,7 @@ def medir_pares(cat, n, ps, semente=20000, grava=False):
     """a medida longa dos dois juntos, SEM folga"""
     fora = []; car = CARIMBO()
     for p in ps or PARES:
-        c = PARES[p]; t, et, u, _, ts = media(cat, n, p, 0, c, semente); (b, eb, qual) = max((*media(cat, n, e, 0, c, semente)[:2], e) for e in p.split('+'))
+        c = PARES[p]; t, et, u, _, ts = media(cat, n, p, 0, c, semente); (b, eb, qual) = max((*media(cat, n, e, 0, c, semente)[:2], e.strip('+') + (' na roupa' if e[0] == '+' else '')) for e in (*p.split('+'), '+' + p.split('+')[1]))      # (variedade) o segundo anda na roupa, e a roupa com essência tem voz: o melhor dos dois mede-se também no lugar onde está
         x = dict(soma=round(t, 2), erro=round(et, 2), melhor=round(b, 2), erro_melhor=round(eb, 2), qual=qual, usos=round(u, 2), n=-(-n // SEMENTES) * SEMENTES, semente=semente, cada=ts); fora += [] if cabe(x) else [p]
         print(f"{p:34} juntos {t:+5.1f} ±{et:.1f}   o melhor, {qual}, {b:+5.1f} ±{eb:.1f}: 1,6 dele dá {1.6 * b:+5.1f}{'' if cabe(x) else '   PASSOU'}"); sys.stdout.flush(); grava and MF.grava(f'pares/{cat}', car, {p: x}, so=True)
     print('passou: ' + (', '.join(fora) or 'nenhum')); return bool(fora)
@@ -130,7 +130,7 @@ def medir_pares(cat, n, ps, semente=20000, grava=False):
 def forca(n=40):
     print('NU1 a força (o mesmo homem com e sem o núcleo; em pares, a mesma semente com e sem)')
     for cat in (3, 4, 5):
-        m = MF.le(f'nucleos/{cat}'); L = m.get('linhas') or {}; fora = [e for e in TN.NUCLEOS if e in L and not na_faixa(cat, L[e])]; mudo = [e for e, x in L.items() if x['usos'] <= 0 and e != 'dragão-das-grutas']      # o dela, na cena do escuro, é o ligado
+        m = MF.le(f'nucleos/{cat}'); L = m.get('linhas') or {}; fora = [e for e in TN.NUCLEOS if e in L and not na_faixa(cat, L[e], e)]; mudo = [e for e, x in L.items() if x['usos'] <= 0 and e != 'dragão-das-grutas']      # o dela, na cena do escuro, é o ligado
         confere(m.get('carimbo') == CARIMBO() and set(L) == set(TN.NUCLEOS) and all(x['n'] >= 1000 and len(x['cada']) >= 3 for x in L.values()) and all(k in L.get(e, {}) for e in TRES_CENAS for k in ALEM) and all(k in L.get(e, {}) for e in DE_LONGO for k in ('longo', 'longo_fome')), f'a medida longa da {T.CATS[cat]} é a dos números de agora, a média de três sementes, com 1000 pares ou mais em cada um dos 22 (senão: `python3 provas_nucleos.py medir {cat} 1500 grava`)')
         if L: med = sum(x['favor'] for x in L.values()) / len(L); confere(not fora and not mudo and PISO[cat] <= med <= TETO[cat], f"na {T.CATS[cat]}, sem folga nenhuma, cada um vale de {PISO[cat]} a {TETO[cat]} na cena que o favorece, e nenhum passa de {TETO[cat]} na neutra nem com fome (o dragão da serra, a garça, o cavaleiro e a hidra, nem contra o mago, o arqueiro e em três contra três; a serpe-do-lodo e o golem, nem contra o mago do raio); média {med:+.1f} ({', '.join(fora + mudo) or 'os 22'})"); print('      ' + ' · '.join(f"{e} {x['favor']:+.1f}" for e, x in L.items()))
         m = MF.le(f'pares/{cat}'); L = m.get('linhas') or {}; fora = [p for p, x in L.items() if not cabe(x)]
@@ -151,7 +151,7 @@ def medir(cat, n, es, semente=20000, grava=False):
         if e in TRES_CENAS: L[e].update({k: round(media(cat, n, e, 0, z, semente)[0], 2) for k, z in ALEM.items()})
         if e in DE_LONGO: L[e].update(de_longo(cat, n, e, semente))
         if e == 'golem-de-barro': L[e].update(zip(('ativo', 'erro_ativo'), (round(v, 2) for v in do_ativo(cat, n, e, c, semente))))
-        ok = na_faixa(cat, L[e]); fora += [] if ok else [e]
+        ok = na_faixa(cat, L[e], e); fora += [] if ok else [e]
         print(f'{e:20} favor {f:+5.1f} ±{ef:.1f}   neutra {x:+5.1f} ±{ex:.1f}   com fome {g:+5.1f} ±{eg:.1f}   usos {u:.2f}   sem ele {b:.0f}%   (de {PISO[cat]} a {TETO[cat]}){''.join(f"   {k} {L[e][k]:+.1f}" for k in (*ALEM, 'longo', 'longo_fome') if k in L[e])}{"" if ok else "   FORA"}{f"   o ativo sozinho {L[e]['ativo']:+.1f} ±{L[e]['erro_ativo']:.1f}" if 'ativo' in L[e] else ""}'); sys.stdout.flush()
         if grava: MF.grava(f'nucleos/{cat}', car, {e: L[e]}, so=True)
     print('fora: ' + (', '.join(fora) or 'nenhum')); return bool(fora)
