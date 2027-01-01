@@ -1,0 +1,30 @@
+{
+ "nota": 8.6,
+ "problemas": [
+  {
+   "grave": false,
+   "onde": "ramos_rua.py _selados × magia.escolhe (ponto novo luta.selados)",
+   "o_que": "Defeito que o conserto 6 trouxe: o remate da Folha Rasgada passou a prejudicar quem o usa. Calado o feitiço, o robô larga a 'seta' e bate com a arma, que fere mais. Mago e guerreiro de cada lado, mago com seta e cura, nível 120: sem o lado 48,3% e 52,3% de vitórias (500 e 900 lutas, sementes diferentes); com o remate, 36,2% e 40,4%. Desligando só luta.selados, o remate volta a 50,9%. No nível 60, 47,5 para 41,5; no nível 20, 51,9 para 47,4 (perto do erro). Com três feitiços (seta, lança-de-fogo, escudo) não há perda. A força medida no conserto foi só no nível 20. O remate é escolha para sempre.",
+   "conserto": "Dar ao arrancado um preço que valha também contra quem tem arma (por exemplo, perder a ação seguinte, ou ficar sem feitiço daquele grau), e medir nos níveis 20, 60 e 120 com mago de dois feitiços: o remate não pode ficar abaixo de quem não tem o lado."
+  },
+  {
+   "grave": false,
+   "onde": "ramos.py _l_recusa (duelo) × reações e ações combinadas",
+   "o_que": "A tela da Praça promete que 'os outros não batem em vocês dois por 2 rodadas', mas _l_recusa só barra golpe, atira, lanca e sopro. Passam as reações da lança ('o alcance bate primeiro', 'a lança que vinga'), a ação combinada 'rx_prepara' (o próprio companheiro de Ferroem golpeia o desafiado, sem ordem) e a mão da ação 'av'. Lutas abertas por ato.luta_nova, 30 duelos aceitos por caso, rompidos por gente de fora: 1 com espadas em 2x2, 10 com espadas em 3x3, 11 com lanças em 2x2, 15 em 3x3 com lança. O registro diz 'o duelo acabou: alguém de fora tocou um deles', e ninguém perde força, mas contra lança o lado perde um terço ou mais dos seus duelos.",
+   "conserto": "Barrar na entrada de luta.golpe (como a Flecha Só já faz) todo golpe entre quem está no duelo e quem está fora, enquanto ele corre; ou dizer na tela que a reação da lança passa. E tirar do robô aliado o rx_prepara contra o desafiado."
+  },
+  {
+   "grave": false,
+   "onde": "tabelas_ramos.py FERRO_PARTIR / FERRO_PISO",
+   "o_que": "A arma quase nunca parte: 1 luta em 140 no save (70 Firmada, 70 remate), porque só perto de 1 luta em 10 chega ao piso de 1/4 antes de alguém cair, e aí ainda se rola 1 em 14 ou 1 em 10. A tela diz a chance certa no piso, mas o ato que dá nome ao lado, e o dever que nasce dele, o jogador talvez nunca veja.",
+   "conserto": "Escolha do integrador: subir a chance no piso e tirar a força de outro lugar, ou dizer na tela que é coisa rara."
+  },
+  {
+   "grave": false,
+   "onde": "provas_ramos.py (tempo) e provas_ramos_rua.py forca",
+   "o_que": "A prova curta da área passa do minuto: 68 s com a máquina dividida. A medida da Folha Rasgada roda num nível só (20), e por isso não viu o primeiro problema.",
+   "conserto": "Cortar uns 10 s da prova curta e pôr os níveis 60 e 120 na medida da Folha."
+  }
+ ],
+ "resumo": "Os 7 problemas da volta 2 estão consertados. Ferro Partido: em lutas abertas e fechadas por ato.luta_nova e ato.luta_fecha, toda arma partida no ferro foi registrada (1 em 140 lutas com a chance real; 8 em 80 com a chance de partir forçada em 1); nos casos em que havia arma partida e Ferroem estava vivo, `ramos.py ferro` entregou (5 em 5), e a segunda entrega da mesma arma é recusada. Duelo: desafiado e desafiante se procuram e se batem, nenhuma vez 'só tem o desafiado', também com ordem de atacar outro, recuar ou fugir, contra arqueiro e mago. Carta, Arraial e `medir o ferro` passam pelas provas da área; o feitiço calado já não faz o robô insistir (de 29 recusas por luta para menos de 1).\nSem S['var'] a luta sai igual: 300 lutas sorteadas (1 a 3 por lado, níveis 5 a 120, 202 com feitiço) deram o mesmo registro e o mesmo estado do dado que o código de HEAD.\nProvas: as sete da área, liga, ganchos, magia e luta_cli, 0 falhas; a cadeia dos 27 lados com dever, 0 falhas em 323 s. As 7 falhas antigas do ofício não aparecem com todas as áreas ligadas. Varredura minha em cópia do save, com semente nova: 13 lados no remate, entre eles os 4 que o conserto deixou de fora (Conta Alheia, Molde Quebrado, Leito Contado, Adro), 180 comandos e 110 dias cada: 0 ruins, nada novo em valida, a mesma variação de prata em todos.\nGrade do integrador: forca10.txt sem falha; a da Praça, sem falha até o nível 150 malha 1x1 quando a li (pior: couro nível 20 1x1, +5 e +7, no teto), ainda rodando.\nSobra um defeito novo sem ser grave: o remate da Folha Rasgada piora quem o usa contra mago de poucos feitiços. E o duelo da Praça fura contra lança.\nSem medir: o fim da grade da Praça; provas_duelo inteira; a força dos pares de lados em níveis altos; a auditoria item a item; a segunda voz em Lendária ou maior; os outros 24 lados na varredura desta volta (passaram na anterior)."
+}
