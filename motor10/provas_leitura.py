@@ -188,11 +188,11 @@ def anda(n):
             if seg:                                         # a ordem que "segue" é a que segue: escrita de novo, dá a mesma ordem
                 # (variedade) a medida antiga reescrevia a ordem com o fôlego que houvesse e acusava de mentira o "segue" de quem está sem fôlego: a ordem continua (vale quando ele respirar), só não se dá de novo agora. O caso antigo fica: sem fôlego cheio, a única recusa que se aceita é a de fôlego; com ele cheio confere-se que é a mesma ordem
                 r0 = recusa(luta.ordem, pickle.loads(pickle.dumps(S)), f'Prova: {seg.group(1)}')
-                cabe_ = not (' (agora não cabe)' in cab and era.get('acao') == 'fazer')      # (variedade) a técnica que pede o inimigo aberto: só se aceita a recusa se a linha o diz
+                cabe_ = not (' (agora não cabe)' in cab and era.get('acao') in ('fazer', 'var'))      # (variedade) a técnica que pede o inimigo aberto: só se aceita a recusa se a linha o diz
                 if r0 and ' de fôlego (' not in r0 and cabe_: D['texto'].append(f'{onde}: diz que segue `{seg.group(1)}`, e a luta recusa: {r0}')
                 Y = pickle.loads(pickle.dumps(S)); x = luta.por_nome(Y, 'Prova'); x['fol'] = x['folmax']; r = recusa(luta.ordem, Y, f'Prova: {seg.group(1)}'); z = Y['ordens'].get('Prova') or {}; D['segue'] += 1
                 if (r and cabe_) or not r and (z.get('acao'), z.get('alvo')) != (era.get('acao'), None if leitura._alvo_caiu(S, f) else era.get('alvo')): D['texto'].append(f'{onde}: diz que segue `{seg.group(1)}`, e a de antes é {era}')      # (variedade) alvo caído: a mesma ordem, reescrita, sai sem nome
-            elif era and era.get('acao') != 'unica': D['texto'].append(f'{onde}: há ordem de antes e o cabeçalho não diz qual')
+            elif era and era.get('acao') != 'unica' and not (leitura._alvo_caiu(S, f) and era.get('acao') in ('lancar', 'fazer') and not era.get('antes') and 'segura e pergunta' in cab): D['texto'].append(f'{onde}: há ordem de antes e o cabeçalho não diz qual')      # (variedade) o feitiço cujo alvo caiu acabou com ele: 'segura e pergunta' é a verdade
             ja = any('já agiu nesta rodada' in l for l in meu); D['agiu'] += ja
             if ja != (bool(S['fila']) and 'Prova' not in S['fila'] and S['r'] >= 1): D['texto'].append(f'{onde}: "já agiu nesta rodada" fora de hora')
             manda = (o or vivas or [dict(ordem='atacar')])[0]['ordem']; luta.leva(S, [manda if ':' in manda else f'Prova: {manda}'])
