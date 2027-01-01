@@ -17,8 +17,8 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 | Área | Estado e o passo seguinte (a ordem está pronta em `ordens/`, na pasta montada também em `ped/`) |
 |---|---|
 | 1 a 9, 12 a 16 (as notas estão no PROGRESSO) | NO RAMO |
-| 11 Luta | código 8,5; conserto 4 entregue (matriz dos vencidos, 534 casos); agora o juiz do jogo: `a11_jogo_4.md` (opus) |
-| 10 Classes | plano em `plano_10.md`; primeira leva pronta (10 de 37 lados); segunda leva com 4 programadores: `a10_leva2_{oficio,chao,rua,mundo}.md` (sonnet); depois pôr a 11 na cópia, medir `provas_ramos.py forca 4000`, o testador `a10_teste.md` (sonnet) e os dois juízes `a10_codigo_1.md`, `a10_jogo_1.md` (opus) |
+| 11 Luta | FECHADA: código 8,6, jogo 8,8 |
+| 10 Classes | os 37 lados programados e juntos com tudo em `wt/n10` (backup a10.patch nos rascunhos); o testador corre (`ped/a10_teste_2.md`, sonnet); depois os dois juízes `a10_codigo_1.md`, `a10_jogo_1.md` (opus; trocar wt/a10 por wt/n10) |
 
 Cada ordem vai a um agente novo, com só isto: "Leia inteiro o arquivo X: é a sua ordem de serviço completa. Cumpra-a até o fim, sem perguntar nada e sem chamar outros agentes."
 As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva,ativas,passivas (faltam, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).

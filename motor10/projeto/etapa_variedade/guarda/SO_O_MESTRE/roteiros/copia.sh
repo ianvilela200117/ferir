@@ -3,7 +3,7 @@
 set -e
 S=$(cd "$(dirname "$0")" && pwd); R=/home/user/ferir; G=$R/motor10/projeto/etapa_variedade/guarda/SO_O_MESTRE; cd $R
 refs=""
-for d in $S/wt/a?? $S/wt/c??; do [ -d "$d" ] || continue; a=$(basename $d); [ -f $S/fechada_$a ] && continue
+for d in $S/wt/n??; do [ -d "$d" ] || continue; a=$(basename $d); [ -f $S/fechada_$a ] && continue
  I=$(mktemp -u $S/idx.XXXX); cp "$(git -C $d rev-parse --git-path index)" $I
  T=$(cd $d; GIT_INDEX_FILE=$I git add -A >/dev/null; GIT_INDEX_FILE=$I git write-tree); rm -f $I
  C=$(git commit-tree $T -p $(git -C $d rev-parse HEAD) -m "rascunho $a"); git update-ref refs/rascunhos/$a $C; refs="$refs refs/rascunhos/$a"; done
