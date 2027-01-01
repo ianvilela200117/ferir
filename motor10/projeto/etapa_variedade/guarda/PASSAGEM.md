@@ -18,7 +18,7 @@ Lê no celular, não programa. Português simples e curto: o que entrou, a nota,
 |---|---|
 | 1 a 9, 12 a 16 (as notas estão no PROGRESSO) | NO RAMO |
 | 11 Luta | FECHADA: código 8,6, jogo 8,8 |
-| 10 Classes | os 37 lados programados e juntos com tudo em `wt/n10` (backup a10.patch nos rascunhos); o testador corre (`ped/a10_teste_2.md`, sonnet); depois os dois juízes `a10_codigo_1.md`, `a10_jogo_1.md` (opus; trocar wt/a10 por wt/n10) |
+| 10 Classes | juntas com o ramo em `wt/j10` (backup nos rascunhos). Código: 6,0 · 7,8 · 8,6 (passou). Jogo: 7,2; o conserto 3 corre (`ped/a10_conserto_3.md`, opus). Depois: juiz do jogo 2, e um olhar do código no que mudou. Da onda final já feito: medidas longas de núcleos, chefes e matérias; provas de conjunto (troca, cruzada, tempo); habilidades e únicas inteiras; os livros (falta trocar NOTA-CLASSES no MUDANCAS) |
 
 Cada ordem vai a um agente novo, com só isto: "Leia inteiro o arquivo X: é a sua ordem de serviço completa. Cumpra-a até o fim, sem perguntar nada e sem chamar outros agentes."
 As duas notas de 8,5 ou mais, sem grave: `une.sh aNN jNN`, resolver os conflitos, `prova_j.sh jNN FRENTES provas...`, tirar a área de `FALTAM`, `fecha.sh`. As frentes de hoje: materiais,reacoes,feras,forja_alta,armas_var,vestes,elementos,reinos,alma,terras,tramas,oficina_viva,ativas,passivas (faltam, cena, indole, ramos: conferir os nomes em `ganchos.MODULOS`).
