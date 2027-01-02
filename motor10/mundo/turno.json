@@ -19,15 +19,17 @@
   },
   {
    "n": 2,
-   "texto": "Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada). O que faz agora?",
+   "texto": "Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada; a matéria custa uns 160). O que faz agora?",
    "opcoes": {
-    "a": "compra a matéria e forja as três, com uma hora de conserto por dia quando der",
-    "b": "primeiro termina os 8 dias de bancada da Firmada, e depois forja as três"
+    "a": "compra a matéria e faz tudo junto: todo dia um bloco de conserto e dois de forja, até a Firmada e as três peças",
+    "b": "primeiro só o conserto, até a Firmada; as três peças depois"
    }
   }
  ],
  "respondidas": [],
- "notas": [],
+ "notas": [
+  "o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada). O que faz agora?  a) compra a matéria e forja as três, com uma hora de conserto por dia quando der · b) primeiro termina os 8 dias de bancada da Firmada, e depois forja as três"
+ ],
  "conta": [
   {
    "n": 161,

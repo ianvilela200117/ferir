@@ -184,9 +184,10 @@ SUA MARCA: aqui: "O que ele faz aguenta."
 
 ## Perguntas abertas
 1. [cx0031] Graça pede uma espada, Comum ou melhor: uma peça para acertar contas com Gilela (prazo: Dia 473; calar vale "diz não")  **a)** faz de graça, e a pessoa fica devendo a você (prata ela não tem): entrega até o Dia 487 · **b)** diz não
-2. Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada). O que faz agora?  **a)** compra a matéria e forja as três, com uma hora de conserto por dia quando der · **b)** primeiro termina os 8 dias de bancada da Firmada, e depois forja as três
+2. Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada; a matéria custa uns 160). O que faz agora?  **a)** compra a matéria e faz tudo junto: todo dia um bloco de conserto e dois de forja, até a Firmada e as três peças · **b)** primeiro só o conserto, até a Firmada; as três peças depois
 
 ## SÓ O MESTRE
+- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada). O que faz agora?  a) compra a matéria e forja as três, com uma hora de conserto por dia quando der · b) primeiro termina os 8 dias de bancada da Firmada, e depois forja as três
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
 - os dons de quem está aqui (os talentos: `talento.py mestre aqui`): Isabel: Dom em arcano (escondido) · Alba: Dom em manha (escondido) · Lourenço: Dom em pacto (escondido)
 - talento e dom de Ferroem: Negado em haste, Jeitoso em couro, Prodígio em pacto · inclinação do jogador: forja
