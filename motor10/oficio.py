@@ -1775,6 +1775,16 @@ def _remata_ajuste(E, o):
 
 
 # ---------- o jornal: a bancada a serviço da oficina do lugar ----------
+def _leu_no_jornal(E, pid, oficio):
+    """(o jogador, Dia 464: "3a"; REGRAS 29.14) consertar a peça dos outros na bancada treina o LER A PEÇA: a dureza de conserto (1), uma marca por dia; a dureza 1 para de ensinar no Adepto"""
+    import habilidade
+    if oficio != 'forja' or 'ler_peca' not in (E['gente'][pid].get('habilidades') or {}): return ''
+    ef = habilidade.marca_uso(E, pid, 'ler_peca', None, False, 'leu a peça dos outros no conserto', dureza=habilidade.H.DUREZA_OBRA_SEM_RISCO)
+    if not ef: return ''
+    estado.aplica(E, 'habilidade', ef, onde=E['gente'][pid]['lugar'], quem=[pid], texto=f"{E['gente'][pid]['nome']}: o Ler a Peça treina no conserto da peça dos outros")
+    L = habilidade.sobe_mesa(E, pid); return '. O Ler a Peça: +1 marca' + (f". {'; '.join(L)}" if L else '')
+
+
 def jornal(E, pid, blocos, oficio='forja', junto=None):
     """N blocos de bancada no serviço miúdo da oficina (a ferramenta do povo): o lugar paga o salário do grau de ofício da pessoa, e os blocos contam como bancada.
     A paga segue a JORNADA (tabelas_mundo: 2 blocos pagos por dia, junto com o `ato.py trabalhar`); passado isso, ou sem prata na oficina, o bloco é só bancada."""
@@ -1792,8 +1802,8 @@ def jornal(E, pid, blocos, oficio='forja', junto=None):
     if junto: import unica_oficio; por_junto, diz_junto = unica_oficio.junto(E, pid, junto, fregues=True); so_jornal = mais; mais = lambda i: so_jornal(i) + por_junto(i)      # (a parte 10) Dois Ferros no Fogo: de freguês, só aqui
     onde_serve = dict(encanto='na mesa de runas', alquimia='na botica', fé='no santuário').get(oficio, 'na bancada da oficina')
     n, pq = ato.passa(E, pid, int(blocos), 'trabalhar', esforco=O.JORNAL_ESFORCO if oficio in ('forja', 'couro') else 'leve', mais=mais, texto=f"{p['nome']} serve {onde_serve} ({grau})", uso=('bancada', oficio))
-    ganhou = E['gente'][pid]['moedas'] - tinha
-    sobe_txt = sobe(E, pid, oficio) if oficio in ('forja', 'couro', 'alquimia', 'encanto') else __import__('magia_mundo').sobe(E, pid, oficio)       # a fé sobe pela tabela das armas (magia_mundo)
+    ganhou = E['gente'][pid]['moedas'] - tinha; leu_txt = _leu_no_jornal(E, pid, oficio) if n else ''
+    sobe_txt = leu_txt + sobe(E, pid, oficio) if oficio in ('forja', 'couro', 'alquimia', 'encanto') else __import__('magia_mundo').sobe(E, pid, oficio)       # a fé sobe pela tabela das armas (magia_mundo)
     return dict(feitos=n, parou=pq, ganhou=ganhou, texto=f"{p['nome']} serve {tantos(n, 'bloco')} {onde_serve}" + (f" e recebe {ganhou} de prata" if ganhou or not tr else '') + (porta.jornal_diz(E, pid, tr) if tr else '' if ganhou == n * paga else f' (o lugar paga {M.JORNADA} blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga)')
                 + (diz_junto() if junto else '') + sobe_txt + (f'. PAROU: {pq}' if pq else '.'))
 

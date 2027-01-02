@@ -3395,6 +3395,11 @@ As que não são de luta (a de fala, a de casa e a de oficina que se mandam faze
 
 **Os comandos.** `evolui.py ver` (os jeitos, o que falta escolher e quem anda junto) · `cumpre [nome="..."|nome=nao]` · `pendor CHAVE a|b` (dito de viva voz) · `volta CHAVE com=PID [blocos=N]` · `tranca A B` · `treina [blocos=N]` · `larga` · `nome "..."` · `entrada`. A entrada no save que já existe é só o marco `entrada/evolui` (o mundo novo já nasce com ele; num save em que a etapa 310 já entrou, o `etapa310.py entrada` recusa a segunda vez e não o põe: roda-se `python3 evolui.py entrada`, uma vez): a prata é a mesma, e as perguntas das técnicas que já estão no Adepto abrem no primeiro turno que fechar.
 
+### 29.14 O Ler a Peça na bancada (o jogador, Dia 464: "3a")
+- O Ler a Peça também treina no conserto da peça dos outros: o dia de serviço na bancada da forja (`oficio.py jornal N`) dá 1 marca (a dureza do conserto, 1), uma por dia, por mais blocos que se sirva.
+- Até o Adepto: dali em diante a dureza 1 não ensina (29.2), e só a luta o sobe. A peça que é dele não conta.
+- O motor: `oficio._leu_no_jornal`. A prova: `provas_ler_peca.py` (LP1 a LP5), numa cópia do save.
+
 ## 30. O teste de fala (a parte 2, fase 2)
 
 O contrato é o `projeto/etapa_efeitos/DESENHO.md` (6.6, e a resposta 5a do jogador); os números moram no `tabelas_habilidades.py`; o `fala.py` faz o teste.
