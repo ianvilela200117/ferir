@@ -207,6 +207,9 @@ def _linha(k, grupo, v):
                 g=g, medido=None, mede='m', cena=v.get('uso') or v.get('cena') or 'uma cena', faz=_tela(k)[0] if grupo != 'criada' else v.get('faz', ''), atv=True, fora=bool(fora_))
 
 
+_MEUS_NOMES = set()      # os números que esta etapa ensinou ao catálogo a dizer
+
+
 def registra(E):
     """(o quadro) as ativas entram no catálogo do mundo com a etapa; sem ela, saem; as criadas de outro mundo saem"""
     HB = _HB()
@@ -217,12 +220,15 @@ def registra(E):
     for k in [k for k, h in H.HABILIDADES.items() if h.get('atv') and k not in quer]:
         H.HABILIDADES.pop(k); HB.NOMES.pop(k, None)
         for n in [n for n, x in H.APELIDOS.items() if x == k]: H.APELIDOS.pop(n)
+    for c in _MEUS_NOMES: H.TC.DIZ.pop(c, None)      # o nome dos números volta com as habilidades: o mundo velho não os conhece
+    _MEUS_NOMES.clear()
     for k, h in quer.items():
         H.HABILIDADES[k] = h; HB.NOMES[k] = h['nome']; nome = h['nome']
         curto = nome.split(' ', 1)[1] if nome.split(' ', 1)[0].lower() in ('o', 'a', 'os', 'as') else nome
         H.APELIDOS[H._liso(curto)] = k
         if hasattr(getattr(H, 'TC', None), 'DIZ'):
-            for c in h['g']: H.TC.DIZ.setdefault(c, A.CAMPO_DIZ.get(c, (c, 'n')))
+            for c in h['g']:
+                if c not in H.TC.DIZ: H.TC.DIZ[c] = A.CAMPO_DIZ.get(c, (c, 'n')); _MEUS_NOMES.add(c)
 
 
 def _info(E, k):

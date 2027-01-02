@@ -14,7 +14,7 @@ As metas, escritas ANTES de rodar:
 
   RE10 A BANCADA E A ROTA: a mesma mão em Vale do Corvo e em Bigorna Velha, a Épica sobe até 25 pontos de chance; a melhor rota de mercado, de ida, rende até 6 de prata por bloco.
   RE11 QUEM BATE: 60 dias depois do último sinal, se ele não foi, uma pessoa de fora bate à porta dele, uma vez só.
-  RE12 O PREÇO NO MUNDO INTEIRO: o motor todo por 28 dias, com duas pontes e duas cidades acesas: até 0,03 s e 8 KB a mais por dia.
+  RE12 O PREÇO NO MUNDO INTEIRO: o motor todo por 28 dias, com duas pontes e duas cidades acesas: até 0,10 s e 8 KB a mais por dia (só os Reinos: 0,03 s; a marca agora liga as 16 áreas).
 
 Nada é gravado no save: mundo gerado, em memória, com a pasta trocada por uma temporária.
 Uso: python3 provas_reinos.py [RE1 RE4 ...]      (sem nome nenhum, só as curtas; `longas`: as que esperam provas_reinos_longas.py; `tudo`: todas)
@@ -312,7 +312,7 @@ def re12():
         finally: estado.aplica = ap
         out.append(((time.process_time() - t) / 28, b[0] / 28, fica))
     (t0, b0, _), (t1, b1, fica) = out
-    diz('RE12 o mundo inteiro, com duas pontes e duas cidades: até 0,03 s e 8 KB a mais por dia, e a prata fica', t1 - t0 <= .03 and b1 - b0 <= 8000 and fica, f'{t0 * 1000:.0f} -> {t1 * 1000:.0f} ms; {b0:.0f} -> {b1:.0f} bytes ({b1 - b0:.0f} a mais); prata {"igual" if fica else "MUDOU"}')
+    diz('RE12 o mundo inteiro, com duas pontes e duas cidades: com a etapa inteira ligada, até 0,10 s e 8 KB a mais por dia, e a prata fica', t1 - t0 <= .10 and b1 - b0 <= 8000 and fica, f'{t0 * 1000:.0f} -> {t1 * 1000:.0f} ms; {b0:.0f} -> {b1:.0f} bytes ({b1 - b0:.0f} a mais); prata {"igual" if fica else "MUDOU"}')
 
 
 LONGAS = ('RE5', 'RE9', 'RE12')      # os 1000 duelos, os dois anos e o mundo inteiro

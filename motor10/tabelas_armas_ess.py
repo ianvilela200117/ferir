@@ -23,8 +23,8 @@ ARMA_ESS = {
 'raio': dict(f1='o crítico salta para um inimigo a 1 casa do alvo (prefere metal ou molhado)', n1=(.30, .40), f2='todo golpe que fere salta, uma vez por rodada, para quem veste metal ou está molhado: um inimigo a até 2 casas do alvo; não havendo, um dos seus que esteja a 1', n2=(.75, .80),
     f3='salta como na voz; e quem leva o golpe de arma de metal tem de a segurar (2d20 + a mão contra 22) ou a larga; uma vez por luta cada um (chefe: só no crítico)', n3=(.85, .90, .95), lei='sempre', defeito='feitiço de raio dói 25% a mais em você',
     cena='3 contra 3 de malha', quer='capitão que enfrenta linha de placa', marca='um risco em galho, da ferida até o metal mais perto'),
-'terra': dict(f1='o primeiro golpe do turno que fere empurra o alvo uma casa para longe de você', n1=1, f2='empurra igual; empurrado contra parede, coisa ou gente, os que se bateram se ferem e podem ir ao chão', n2=(.50, .60),
-    f3='`chamar terra`: 1 ação: bate no chão, e todo mundo colado, os seus também, leva a carga da queda; quem cai perde 12% do PV máximo (chefe e bicho grande, até 8% por rodada)', n3=(3, 3, 2), lei='cada', defeito='pesa de ficar: a fuga leva 6 a menos', grupo='Serve em grupo: num duelo quase não muda nada',
+'terra': dict(f1='o primeiro golpe do turno que fere empurra o alvo uma casa para longe de você', n1=1, f2='empurra igual; empurrado contra parede, coisa ou gente, os que se bateram se ferem e podem ir ao chão', n2=(.80, .95),
+    f3='`chamar terra`: 1 ação: bate no chão, e todo mundo colado, os seus também, leva a carga da queda; quem cai perde 25% do PV máximo, quem fica de pé 12% (chefe e bicho grande, até 8% por rodada)', n3=(3, 3, 2), lei='cada', defeito='pesa de ficar: a fuga leva 6 a menos', grupo='Serve em grupo: num duelo quase não muda nada',
     cena='corredor ou beira', quer='guarda de portão e de ponte', marca='o osso quebrado longe de onde bateu'),
 'vento': dict(f1='depois de ferir você pode recuar 1 casa sem golpe livre (quem você comanda pede: `chamar vento`)', n1=1, f2='corta 1 casa mais longe; na arma Única, o golpe a essa distância tem +1 no acerto', n2=(0, 1),
     f3='quem erra você de perto leva um golpe seu na hora', n3=(1, 1, 2), lei='sempre', defeito='leve demais para segurar: apara com -2 (se só o núcleo a traz, -1), e empurrão em você anda 1 casa a mais',
@@ -64,13 +64,13 @@ ARMA_ESS = {
 'passagem': dict(f1='depois de ferir alguém a até 2 casas, você aparece do outro lado dele, sem golpe livre (quem você comanda pede: `chamar passagem`)', n1=(2, 4),
     f2='`chamar passagem em ALVO`: 1 ação: atira a arma a até tantas casas, e ela volta à mão', n2=(4, 5), f3='`chamar passagem em ALVO`: 1 ação, uma vez por rodada: o golpe alcança quem está longe, através de gente', n3=(2, 3, 4),
     lei='sempre', defeito='abaixo de 1/4 do PV você cai na casa errada', cena='contra linha com guarda e mago', quer='mensageiro e ladrão; Quitânia taxa', marca='furo de entrada, e nenhum de saída'),
-'espinho': dict(f1='quem se afasta de você leva um golpe mesmo com a sua reação gasta', n1=1, f2='o golpe em quem se afasta; e quem fere fica preso a você (ancorado) 1 turno; cada alvo, uma vez a cada tantas rodadas', n2=(3, 2),
+'espinho': dict(f1='quem se afasta de você leva um golpe mesmo com a sua reação gasta', n1=1, f2='o golpe em quem se afasta; e quem leva golpe fundo (30% do PV máximo ou mais) fica preso a você (ancorado) 1 turno; cada alvo, uma vez a cada tantas rodadas', n2=(3, 2),
     f3='o espinho fica 3 rodadas: cada casa que ele anda ou é levado tira PV; `arrancar espinho` tira', n3=(.03, .04, .05), lei='sempre', defeito='o cabo também tem: no começo da luta fere você em 2% do PV máximo',
     cena='contra quem recua ou atira', quer='caçador de recompensa, guarda de gado', marca='a ferida puxa para fora, com ponta dentro'),
 'vazio': dict(f1='quem ela fere perde Mana', n1=(1, 2), f2='quem ela fere perde mais Mana, e cada ponto que se vai lhe tira 1% do PV; e o golpe que acerta quebra uma proteção mágica (casca, escudo, bênção)', n2=(5, 6),
     f3='a Mana se vai e dói como na voz; e, até o próximo turno dele, nenhuma magia sai dele nem entra nele, cura inclusive; nunca dois turnos seguidos no mesmo', n3=(2, 3, 4), lei='luta',
     defeito='oco dos dois lados: poção e bênção em você valem metade', cena='contra conjurador', quer='caçador de mago; Orvália proíbe, e paga quem entregar o ferreiro', marca='nada em volta: vela acesa ao lado apaga'),
-'elo': dict(f1='o óleo posto na lâmina dura mais golpes', n1=(1, 2), f2='se um aliado feriu o mesmo alvo desde o seu último turno, os dois acertam e batem melhor contra ele', n2=(.25, .30),
+'elo': dict(f1='o óleo posto na lâmina dura mais golpes', n1=(1, 2), f2='se um aliado feriu o mesmo alvo desde o seu último turno, os dois acertam e batem melhor contra ele', n2=(.60, .75),
     f3='`chamar elo em ALVO`: 1 ação: sai da arma o último feitiço que feriu você nesta luta, pela metade', n3=(1, 1, 2), lei='luta', defeito='o que cai ao seu lado dói em você: aliado caído, 5% do PV máximo', grupo='Serve em grupo: num duelo quase não muda nada',
     cena='2 contra 2', quer='irmãos de armas e casais; em Orvália é coisa de templo', marca='dois cortes de armas diferentes que se encontram'),
 'veneno': dict(f1='a ferida envenena por 2 rodadas; não soma, vale o maior', n1=(.08, .10), f2='soma: cada ferida põe mais, até um teto, e renova 3 rodadas', n2=(.12, .15),
@@ -120,7 +120,10 @@ CHAMA = {
 
 SEM_OUVIR = 4               # o silêncio: o acerto a mais em quem está sem voz (não ouve o golpe vir), e no golpe depois de uma queda sem som
 OCO_DOI = .01               # o vazio: o que cada ponto de Mana arrancado tira do PV
-TOMBO = .12                 # a terra na lei: a parte do PV máximo que perde quem cai
+ESPINHO_FUNDO = .30         # o espinho 2: o golpe que não tira ao menos isto do PV máximo arranha e não prende (medido: +12 contra arqueiro na Épica, teto 9)
+ELO_ACERTO = 4              # o elo: o acerto a mais dos dois contra quem ambos feriram
+ABALO = .12                 # ... e a de quem fica de pé
+TOMBO = .25                 # a terra na lei: a parte do PV máximo que perde quem cai
 SALTO = 2                   # o raio na voz: até onde salta de um inimigo para outro
 MAO_FRIA = 5                # o gelo na voz: o que a mão gelada tira da guarda
 CURA_LEI = 2.5             # a vida na lei: o PV que o `chamar` devolve, em golpes dela

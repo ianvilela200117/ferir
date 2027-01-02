@@ -73,7 +73,7 @@ Tetos: a essência sozinha até 9 na Épica e 15 na Lendária; com o jeito, até
 | fogo | 3 contra 3 | +2 | +4 |
 | gelo | com um malho dos seus | +4 | +3 |
 | raio | 3 contra 3 (num duelo, a Lendária soma +11 contra malha e +19 contra placa) | 0 | +3 |
-| terra | corredor, contra três mais fracos | -2 | 0 (2.400 lutas) |
+| terra | 3 contra 3 (no corredor contra três fracos a luta já estava ganha: 0 e +1) | 0 | +3,5 (2.400 lutas) |
 | vento | duelo | +9 | +10 |
 | peso, água | placa contra placa | +4, +3 | +7, +4 |
 | sal | contra morto-vivo ou trasgo | +4 | +6 |
@@ -86,13 +86,15 @@ Tetos: a essência sozinha até 9 na Épica e 15 na Lendária; com o jeito, até
 | tempo | 2 contra 2 | +4 | +12 |
 | sorte | duelo | +4 | +4 |
 | passagem | de trás dos seus, em corredor | +4 | +1 |
-| espinho | contra arqueiro | +9 | +12 |
+| espinho | contra arqueiro | +11 | +15 (2.400 lutas) |
 | vazio | contra clérigo | +4 | +4 |
-| elo | 2 contra 2 | +1,5 | +2 |
+| elo | 2 contra 2 | +2 | +2,5 |
 | veneno | duelo | +7 | +9 |
 | sangue | duelo | +1 | +7 |
 | fome | contra três mais fracos; peça com efeito | +3; 0 | 0; +6 |
 | mente | couro contra placa | +4 | +5 |
+
+Na bateria final: o tremor da terra tira 25% do PV máximo de quem cai e 12% de quem fica de pé (era 12% e nada), e só empurra quem de fato bate em algo; o elo dá +4 no acerto e 60% / 75% no dano da conta dele (era +2 e 25% / 30%); o espinho da Épica só prende com golpe de 30% do PV máximo ou mais.
 
 As mais fracas são terra, vida, passagem e elo: movem pouco a vitória (2 a 4), e o que dão está no lugar e na ordem da luta.
 No 3 contra 3, a terra já não custa vitória ao próprio lado (0 e +1).
@@ -104,7 +106,7 @@ luz e som surpreendidos -6 e -4, -4 e 0; fome e vazio até -2; as outras ficam n
 - O peso tirava 1 do fôlego do começo, e o fôlego que se toma no primeiro turno devolvia no ato: não custava nada. Agora sai do MÁXIMO, a luta inteira; a arma calada devolve, a acordada tira de novo. A fuga da terra também volta com a arma calada.
 - O vento (-2 na Defesa; -1 se só o núcleo o traz) e a sorte (-4 depois do crítico) saem na tela com o número, a cada vez que cobram.
 - O fogo no escuro: metade da pena do escuro, e não a pena inteira.
-- Silêncio: quem está sem voz não ouve o golpe vir (+4 no acerto contra ele). Vazio: cada ponto de Mana arrancado tira 1% do PV. Terra, na lei: quem cai perde 12% do PV. Raio: na voz salta até 2 casas para outro inimigo, e só pega um dos seus se não há inimigo ao alcance.
+- Silêncio: quem está sem voz não ouve o golpe vir (+4 no acerto contra ele). Vazio: cada ponto de Mana arrancado tira 1% do PV. Terra, na lei: quem cai perde 25% do PV, quem fica de pé 12%. Raio: na voz salta até 2 casas para outro inimigo, e só pega um dos seus se não há inimigo ao alcance.
 - A lei que não achou o que fazer deixa falar a voz.
 
 ## O arremate

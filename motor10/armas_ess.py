@@ -256,7 +256,7 @@ def _choque(S, e):
 def _terra(S, a, e, w, dano, parte, m, cat):
     if dano <= 0 or e['estado'] != 'pe' or aess(a).get('empurrou') == a['turnos_n']: return
     L = _L(); H = _H(); dx = 1 if e['x'] > a['x'] else -1 if e['x'] < a['x'] else L.frente(a)
-    bate = e['x'] + dx < 0 or e['x'] + dx >= (S['lugar'].get('largura') or 99) or any(o is not e and o['x'] == e['x'] + dx for o in L.de_pe(S))
+    bate = L._livre(S, e, e['x'] + dx, False) != 'sim'      # parede, coisa ou gente: a mesma conta de quem empurra (a `largura` é quantos cabem lado a lado, não o fim do chão)
     dos_meus = any(o['lado'] == a['lado'] and o['x'] == e['x'] + dx for o in L.de_pe(S))      # empurrar em cima de um dos seus derruba os dois: quem não é comandado não o faz
     if dos_meus and not a.get('controla'): return
     if not (m >= 2 and bate or w['alcance'] > arma(S, e)['alcance'] or arma(S, e).get('distancia') and w.get('distancia')): return      # quem empurra escolhe: só quando lhe serve
@@ -429,7 +429,7 @@ def _cerca(S, a, e):
 
 def _espinho(S, a, e, w, dano, parte, m, cat):
     if dano <= 0 or e['estado'] != 'pe': return
-    if m == 2 and _cada_alvo(S, a, e, 'espinho', val('espinho', 2, cat)) and _poe1(S, e, 'ancorado', 1, a['nome']): _diz(S, 'espinho', f"{e['nome']} fica preso ao dono")
+    if m == 2 and dano >= X.ESPINHO_FUNDO * e['pvmax'] and _cada_alvo(S, a, e, 'espinho', val('espinho', 2, cat)) and _poe1(S, e, 'ancorado', 1, a['nome']): _diz(S, 'espinho', f"{e['nome']} fica preso ao dono")
     if m == 3: e.setdefault('av', {})['espinho'] = [S['r'] + 2, val('espinho', 3, cat), a['nome'], None, 0]; _diz(S, 'espinho', f"o espinho fica em {e['nome']}: cada casa que andar tira {_num(100 * val('espinho', 3, cat))}% do PV máximo (`arrancar espinho` tira)")
 
 
@@ -705,7 +705,7 @@ def p_fixo(S, f, qual, w, alvo):
             elif k == 'luz' and 'escuro' in S['tempo']: v += _num(-T.TEMPO['escuro']['tiro' if w.get('distancia') else 'acerto'] * val('luz', 1, cat))
             elif k == 'mente' and m == 2: v += min(6, (u.get('li') or {}).get(alvo['nome'], 0) * val('mente', 2, cat))
             elif k == 'silêncio' and (u.get('costas') or m >= 2 and _surdo(S, alvo)): v += X.SEM_OUVIR
-        if alvo and (q := (alvo.get('av') or {}).get('elo')) and f['nome'] in q[:2] and q[2] >= S['r']: v += 2
+        if alvo and (q := (alvo.get('av') or {}).get('elo')) and f['nome'] in q[:2] and q[2] >= S['r']: v += X.ELO_ACERTO
     elif qual == 'defesa':
         if alvo and 'escuro' in S['tempo'] and (y := defeito(S, f, 'fogo')): v += _tocha(y, (w or {}).get('distancia'))
         if (y := defeito(S, f, 'vento')): v -= _leve(y)
@@ -1126,7 +1126,7 @@ def p_acao(S, f, ac):
         _usa(S, f, k); _diz(S, k, f"{f['nome']} bate no chão")
         for q in [q for q in L.de_pe(S) if q is not f and L.dist(q, f) <= 1]:
             em_pe = not q['chao']; L._carga(S, q, w, 'pernas', 8, q['partes'].get('pernas'), False, False)
-            if em_pe and q['chao'] and q['estado'] == 'pe': _A().fere(S, f, q, max(1, _num(X.TOMBO * q['pvmax'])), 'o tombo')      # e quem cai se machuca
+            if em_pe and q['estado'] == 'pe': _A().fere(S, f, q, max(1, _num((X.TOMBO if q['chao'] else X.ABALO) * q['pvmax'])), 'o tombo' if q['chao'] else 'o tremor')      # quem cai se machuca mais; quem fica de pé leva o tremor nas pernas
     elif k == 'sal':
         _usa(S, f, k); x_ = f['x'] + L.frente(f); S.setdefault('av_casa', []).append([x_, f['nome'], w.get('item'), 'sal', S['r'] + 2]); _diz(S, k, f"{f['nome']} risca a casa à frente: morto e espírito não passam por 3 rodadas")
     elif k == 'vida': _usa(S, f, k); aess(f)['curar'] = [o['nome']]; _diz(S, k, f"o próximo golpe de {f['nome']} que ferir cura {o['nome']}")
