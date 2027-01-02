@@ -1,5 +1,5 @@
 {
- "seq": 1328,
+ "seq": 1342,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -11557,7 +11557,7 @@
    "dono": "mushag",
    "onde": null,
    "id": "i0625",
-   "uso": "escudo"
+   "uso": null
   },
   "i0626": {
    "tipo": "arma",
@@ -14791,7 +14791,7 @@
    "cat": 1,
    "nome": "Besta de Ferord",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [],
@@ -14799,7 +14799,8 @@
    "historia": [
     "Dia 73: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
     "Dia 73: Ferord vendeu à loja de Vale do Corvo, por 49 de prata",
-    "Dia 449: Valter comprou em Vale do Corvo, por 240 de prata"
+    "Dia 449: Valter comprou em Vale do Corvo, por 240 de prata",
+    "Dia 452: Valter aparou um golpe com ela"
    ],
    "dono": "valter",
    "onde": null,
@@ -15162,7 +15163,7 @@
    "cat": 1,
    "nome": "Alabarda de Ferord",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [],
@@ -15174,7 +15175,8 @@
     "Dia 342: Salvador matou a sós um javali no Brejo do Ferro",
     "Dia 377: Salvador matou a sós um javali no Brejo do Ferro",
     "Dia 405: Salvador matou a sós um javali no Brejo do Ferro",
-    "Dia 439: Salvador matou a sós um javali no Brejo do Ferro"
+    "Dia 439: Salvador matou a sós um javali no Brejo do Ferro",
+    "Dia 452: Salvador aparou um golpe com ela"
    ],
    "dono": "salvador",
    "onde": null,
@@ -15190,7 +15192,7 @@
    "cat": 1,
    "nome": "Alabarda de Ferord",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [],
@@ -15200,7 +15202,9 @@
     "Dia 89: Ferord vendeu à loja de Pedra Velha, por 120 de prata",
     "Dia 323: Sebastião comprou em Pedra Velha, por 300 de prata (pagou Orlando)",
     "Dia 400: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava",
-    "Dia 428: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava"
+    "Dia 428: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava",
+    "Dia 452: Sebastião aparou um golpe com ela",
+    "Dia 456: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava"
    ],
    "dono": "sebastiao",
    "onde": null,
@@ -15478,7 +15482,7 @@
    "cat": 1,
    "nome": "Besta de Ferord",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [],
@@ -15487,7 +15491,8 @@
     "Dia 93: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 97: Ferord vendeu à loja de Souto Negro, por 108 de prata",
     "Dia 344: Celão comprou em Souto Negro, por 240 de prata",
-    "Dia 347: Celão matou a sós um javali no Rossio de Castro do Sal"
+    "Dia 347: Celão matou a sós um javali no Rossio de Castro do Sal",
+    "Dia 452: Celão aparou um golpe com ela"
    ],
    "dono": "celao",
    "onde": null,
@@ -16920,7 +16925,7 @@
    "cat": 1,
    "nome": "Besta de Ferord",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [
@@ -16938,7 +16943,8 @@
     "Dia 157: Ferord deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas",
     "Dia 157: Ferord vendeu à loja de Castro Branco, por 106 de prata",
     "Dia 358: Mendo comprou em Castro Branco, por 240 de prata",
-    "Dia 363: Mendo matou a sós um javali no Souto das Águas"
+    "Dia 363: Mendo matou a sós um javali no Souto das Águas",
+    "Dia 452: Mendo aparou um golpe com ela"
    ],
    "dono": "mendo",
    "onde": null,
@@ -19017,7 +19023,7 @@
    "cat": 0,
    "nome": "Malha de Fenrir",
    "dur": [
-    7,
+    5,
     10
    ],
    "efeitos": [
@@ -19034,7 +19040,8 @@
     "Dia 204: Fenrir deu à peça o efeito: Leve: pede 20 a menos de atributo",
     "Dia 204: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%",
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
-    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))",
+    "Dia 452: Danano aparou um golpe com ela"
    ],
    "dono": "danano",
    "onde": null,
@@ -20965,7 +20972,7 @@
    "cat": 0,
    "nome": "elmo de malha Comum",
    "dur": [
-    5,
+    3,
     10
    ],
    "efeitos": [
@@ -20982,7 +20989,8 @@
    "historia": [
     "Dia 270: Fenrir forjou em Vale do Corvo (a soma: 49; a obra era de matéria Comum); a peça saiu tosca; faltaram 6 para a Incomum (55) (com o prumo 4, contam 2): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número); um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)",
     "Dia 279: Fenrir deu à peça o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 22 (cheio: o número da categoria de cima)",
-    "Dia 279: Fenrir deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)"
+    "Dia 279: Fenrir deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)",
+    "Dia 452: Boskul aparou um golpe com ela"
    ],
    "dono": "boskul",
    "onde": null,
@@ -21001,7 +21009,7 @@
    "cat": 0,
    "nome": "elmo de malha Comum",
    "dur": [
-    10,
+    8,
     10
    ],
    "efeitos": [
@@ -21018,7 +21026,8 @@
    "historia": [
     "Dia 272: Fenrir forjou em Vale do Corvo (a soma: 51; a obra era de matéria Comum); faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número)",
     "Dia 279: Fenrir deu à peça o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 22 (cheio: o número da categoria de cima)",
-    "Dia 279: Fenrir deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)"
+    "Dia 279: Fenrir deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)",
+    "Dia 452: Serafina aparou um golpe com ela"
    ],
    "dono": "serafina",
    "onde": null,
@@ -21264,7 +21273,7 @@
    "cat": 1,
    "nome": "elmo de malha Incomum",
    "dur": [
-    18,
+    16,
     20
    ],
    "efeitos": [
@@ -21277,7 +21286,8 @@
     "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 279: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 10%",
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
-    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))",
+    "Dia 452: Danano aparou um golpe com ela"
    ],
    "dono": "danano",
    "onde": null,
@@ -21296,7 +21306,7 @@
    "cat": 1,
    "nome": "armadura de malha Incomum",
    "dur": [
-    15,
+    13,
     20
    ],
    "efeitos": [],
@@ -21304,7 +21314,8 @@
    "historia": [
     "Dia 278: Fenrir forjou em Vale do Corvo (a soma: 56; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 24 para a Rara (80) (com o prumo 4, contam 20): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
     "Dia 310: ficou com o corpo de Fenrir no Brejo do Ferro",
-    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))"
+    "Dia 365: Ferroem recolheu do corpo de Fenrir, no Brejo do Ferro (era de Fenrir; Ferroem guarda para a família (Branca e Danano))",
+    "Dia 452: Danano aparou um golpe com ela"
    ],
    "dono": "danano",
    "onde": null,
@@ -26509,7 +26520,7 @@
    "cat": 2,
    "nome": "maça Rara",
    "dur": [
-    30,
+    28,
     30
    ],
    "efeitos": [
@@ -26523,7 +26534,9 @@
     "Dia 411: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
     "Dia 411: Ferroem vendeu à loja de Vale do Corvo, por 419 de prata",
     "Dia 421: Braggok comprou em Vale do Corvo, por 1080 de prata",
-    "Dia 425: Braggok matou a sós um javali no Matagal de Vale do Corvo"
+    "Dia 425: Braggok matou a sós um javali no Matagal de Vale do Corvo",
+    "Dia 452: Braggok aparou um golpe com ela",
+    "Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "braggok",
    "onde": null,
@@ -27819,7 +27832,7 @@
    "cat": 1,
    "nome": "escudo Incomum",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [
@@ -27839,7 +27852,9 @@
     "Dia 444: o fogo deu à peça o efeito: Guarda-Trovão: cada golpe aparado carrega o escudo (até 3). Chamado em alguém colado: 0,5 de G por carga, e TOCA raio; se a reação não faz o salto, metade salta para um vizinho dele que vista metal (no sorteio)",
     "Dia 444: o fogo deu à peça o efeito: Escudo que Conta: uma vez por luta (1 ação, a ordem `animar`), os aliados a 2 casas descem um degrau do medo e ganham +2 na coragem (no sorteio)",
     "Dia 444: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)",
-    "Dia 444: Ferroem a entregou a Braggok, pela parceria com a Ordem da Raposa"
+    "Dia 444: Ferroem a entregou a Braggok, pela parceria com a Ordem da Raposa",
+    "Dia 452: Braggok aparou um golpe com ela",
+    "Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "braggok",
    "onde": null,
@@ -27866,7 +27881,8 @@
    "sob_medida": null,
    "historia": [
     "Dia 445: Ferroem forjou em Vale do Corvo (a soma: 163; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 41 para a Épica (204) (com o prumo 3, contam 36): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 445: Ferroem a entregou a Braggok, pela parceria com a Ordem da Raposa"
+    "Dia 445: Ferroem a entregou a Braggok, pela parceria com a Ordem da Raposa",
+    "Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "braggok",
    "onde": null,
@@ -27891,7 +27907,7 @@
    "cat": 1,
    "nome": "Adaga de Moninho",
    "dur": [
-    20,
+    18,
     20
    ],
    "efeitos": [
@@ -27907,7 +27923,8 @@
     "Dia 448: Ferroem forjou em Vale do Corvo (a soma: 147; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (160) (com o prumo 1, contam 12): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
     "Dia 448: o fogo deu à peça o efeito: Vampira: cura 25% do dano que faz (no teto da cura do dia) (no sorteio)",
     "Dia 448: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 2 (no sorteio)",
-    "Dia 448: Ferroem entregou a encomenda em Vale do Corvo: o nome do morto"
+    "Dia 448: Ferroem entregou a encomenda em Vale do Corvo: o nome do morto",
+    "Dia 452: Tisso mandou consertar em Vale do Corvo, por 10 de prata"
    ],
    "dono": "tisso",
    "onde": null,
@@ -28169,8 +28186,340 @@
    "familia": "lança",
    "id": "i1328",
    "uso": null
+  },
+  "i1329": {
+   "tipo": "escudo",
+   "cat": 1,
+   "nome": "Escudo da Raposa",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 452: Ferroem forjou em Vale do Corvo (a soma: 142; a obra era de matéria Incomum); faltaram 18 para a Rara (160) (com o prumo 2, contam 15): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 452: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)",
+    "Dia 452: Ferroem a entregou a Mushag, pela parceria com a Ordem da Raposa"
+   ],
+   "dono": "mushag",
+   "onde": null,
+   "feito_por": "eu_3",
+   "dia": 452,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "madeira:1": 2,
+    "metal:1": 1
+   },
+   "id": "i1329",
+   "uso": "escudo"
+  },
+  "i1330": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "martelo Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "agueda",
+   "onde": null,
+   "familia": "martelo",
+   "tipo_fino": "bico-de-corvo",
+   "da_parede": true,
+   "id": "i1330",
+   "uso": null
+  },
+  "i1331": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 456: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 456: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 1 (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1331",
+   "uso": null
+  },
+  "i1332": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1332",
+   "uso": null
+  },
+  "i1333": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 456: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1333",
+   "uso": null
+  },
+  "i1334": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1334",
+   "uso": null
+  },
+  "i1335": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 456: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 456: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1335",
+   "uso": null
+  },
+  "i1336": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1336",
+   "uso": null
+  },
+  "i1337": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "cacadora",
+     "contra": "bicho"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 456: o fogo deu à peça o efeito: Caçadora: dano a mais contra o bicho: +10% (soma com o Gume) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1337",
+   "uso": null
+  },
+  "i1338": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "atar"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 456: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)",
+    "Dia 456: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1338",
+   "uso": null
+  },
+  "i1339": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Alinina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "alinina",
+   "onde": null,
+   "id": "i1339",
+   "uso": "foco"
+  },
+  "i1340": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Alinina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "alinina",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1340",
+   "uso": "veste"
+  },
+  "i1341": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Lança de Rafaela",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "rafaela",
+   "onde": null,
+   "familia": "lança",
+   "id": "i1341",
+   "uso": "arma"
+  },
+  "i1342": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Rafaela",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "rafaela",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1342",
+   "uso": "veste"
   }
  },
- "oseq": 91,
+ "oseq": 92,
  "obras": {}
 }

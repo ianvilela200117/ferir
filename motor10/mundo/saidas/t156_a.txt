@@ -1,0 +1,18 @@
+Obra o0092 aberta: Escudo da Raposa (Incomum). Entraram 2 de madeira Incomum, 1 de metal Incomum.
+Ferroem trabalha 1 bloco na obra o0092, Escudo da Raposa (Incomum): 1 de 3
+Dia 450, manhã (8h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 359 de prata · céu: chuva, para à noite e deixa lama
+==
+Ferroem espera 2 blocos
+Dia 450, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 2) · 359 de prata · céu: chuva, para à noite e deixa lama
+==
+Ferroem come (fome 0; 358 de prata)
+Dia 450, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 2) · 358 de prata · céu: chuva, para à noite e deixa lama
+==
+Ferroem descansa 1 bloco
+Dia 450, noite (20h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 1) · 358 de prata · céu: limpo, o chão em lama, a neblina desce na alvorada
+==
+Tibalde conta que a lança de um bicho do brejo lhe comeu a cota: ferro do brejo, barrento, com cheiro de fruta passada.
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 451, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 451, alvorada (4h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 356 de prata · céu: neblina, abre de manhã
+
+O treino de cada um (o que já tem, contra o custo do próximo ponto): Força 292/317 · Agilidade 1/17 · Vigor 425/480 · Vontade 47/182 · Percepção 15/91 · Afinidade 0/120 · Inteligência 20/120 · Sabedoria 3/97 · Carisma 5/30 · Astúcia 27/42 · Empatia 10/64 · Sorte 22/49

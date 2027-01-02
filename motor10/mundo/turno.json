@@ -1,31 +1,39 @@
 {
- "n": 156,
+ "n": 157,
  "aberto": {
-  "dia": 450,
+  "dia": 456,
   "bloco": 1
  },
- "evento0": 38529,
+ "evento0": 39226,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0028] Herorino pede que você guarde o que prometeu, e alguém pergunta, do nada, por aquilo que lhe confiaram (prazo: Dia 452; calar vale \"calar\")",
+   "texto": "[cx0029] Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (prazo: Dia 457; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "calar",
-    "b": "contar"
+    "a": "aceitar, por ensino (4 blocos de forja com Simão) (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1)",
+    "b": "aceitar sem cobrar: Tisso não esquece",
+    "c": "dizer não"
    },
-   "caixa": "cx0028"
+   "caixa": "cx0029"
   },
   {
    "n": 2,
-   "texto": "A prova contra Valora é até o Dia 468. Como Ferroem passa os próximos dias?",
+   "texto": "A horda tomou Várzea da Névoa, a 4 blocos daqui. E a prova contra Valora, quando? (até o Dia 468)",
    "opcoes": {
-    "a": "caça o javali do quintal de Leandro (luta de verdade, atrasa o repouso) e depois treina até a prova",
-    "b": "só treina e forja o escudo de Mushag até a prova"
+    "a": "treina até a Força chegar a 75 (uns 5 ou 6 dias) e aí encara Valora, com uns 67 por cento",
+    "b": "encara Valora hoje, com 55 por cento, e fica livre para o que vier da horda",
+    "c": "antes de tudo, procura Nuno e se oferece para forjar para a defesa da vila; a prova fica para depois"
    }
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [],
+ "conta": [
+  {
+   "n": 156,
+   "t": "Tibalde conta que a lança de um bicho do brejo lhe comeu a cota: ferro do brejo, barrento, com cheiro de fruta passada."
+  }
+ ]
 }

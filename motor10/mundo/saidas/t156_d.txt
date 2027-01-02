@@ -1,0 +1,70 @@
+=== 454
+Ferroem treina 2 blocos com malho
+Dia 454, tarde (12h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 450 de prata · céu: limpo, a neblina desce na alvorada
+Ferroem come (fome 0; 449 de prata)
+Dia 454, tarde (12h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 449 de prata · céu: limpo, a neblina desce na alvorada
+Ferroem treina 1 bloco com malho
+Dia 454, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 449 de prata · céu: limpo, a neblina desce na alvorada
+Ferroem descansa 1 bloco
+Dia 454, noite (20h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 449 de prata · céu: limpo, a neblina desce na alvorada
+Ferroem come (fome 0; 448 de prata)
+Dia 454, noite (20h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 448 de prata · céu: limpo, a neblina desce na alvorada
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 455, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 455, alvorada (4h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 446 de prata · céu: neblina, abre de manhã
+=== 455
+Ferroem treina 2 blocos com malho
+Dia 455, tarde (12h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 446 de prata · céu: limpo, esquenta amanhã à tarde
+Ferroem come (fome 0; 445 de prata)
+Dia 455, tarde (12h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 445 de prata · céu: limpo, esquenta amanhã à tarde
+Ferroem treina 1 bloco com malho
+Dia 455, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 445 de prata · céu: limpo, esquenta amanhã à tarde
+Ferroem descansa 1 bloco
+Dia 455, noite (20h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 445 de prata · céu: limpo, esquenta à tarde
+Ferroem come (fome 0; 444 de prata)
+Dia 455, noite (20h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 444 de prata · céu: limpo, esquenta à tarde
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 456, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 456, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 442 de prata · céu: limpo, esquenta à tarde
+O treino de cada um (o que já tem, contra o custo do próximo ponto): Força 301/317 · Agilidade 2/17 · Vigor 434/480 · Vontade 54/182 · Percepção 18/91 · Afinidade 0/120 · Inteligência 20/120 · Sabedoria 4/97 · Carisma 5/30 · Astúcia 27/42 · Empatia 10/64 · Sorte 23/49
+> # MESA · turno 156 · Dia 456, alvorada (4h) · verão · céu: limpo, esquenta à tarde
+> Na luta a céu aberto, agora: a fé corre cheia: cada feitiço seu custa 1 de Mana a menos.
+> **Ferroem**, nível 14 · PV 163/163 · 442 de prata · em Vale do Corvo
+> Treino: forja: 313 blocos (Treinado) · malho: 68 blocos (Iniciante) · comércio: 27 dias de negócio (Iniciante) · coleta: 9 blocos (Leigo) · fé: 15 blocos (Leigo) · caça: 1 bloco (Leigo)
+> NÍVEL 14 · 60 de 100 de experiência (hoje 0 de 100) · subida posta: Percepção +4, Inteligência +1, Força +4
+> PEDIDO: Nara confia em você e pede: dizer, se perguntarem, que ela esteve com você naquela noite (até o Dia 546; queria pagar 25 de prata, e hoje tem 10)
+> PEDIDO: Pedro confia em você e pede: calar o nome que ele tinha antes (até o Dia 547; queria pagar 25 de prata, e hoje tem 1)
+> **Vale do Corvo** · comida no lugar: 53.273 · há cama
+> - dormir: cama por 2 de prata, e a sua está paga até o Dia 456, noite (20h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+> **Vale do Corvo** · 3.977 de povo · a loja tem 2.621 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 2% a menos
+> **Os bens, um a um** (o que você paga/o que a loja paga): pano 6/3 · remédio 10/5 · ferramenta 14/7 · metal Incomum 21/11 · couro Incomum 14/7 · osso Incomum 7/3 · madeira Incomum 15/7 · erva Incomum 15/7
+> **A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 6, a 309 (paga 160) · couro Raro 12, a 143 (paga 77) · osso Raro 8, a 63 (paga 33) · madeira Rara 24, a 141 (paga 77) · erva Rara 11, a 150 (paga 80)
+> **As poções, os óleos, os frascos e as pedras** (o preço de um; todos: `mercado.py ver`): **Comum:** frasco de fumo, pedra de medo, de prender, poção de Mana, de cinza, de cura, de sapo, a 8; antídoto, frasco de fogo, pedra de bênção, de escudo, poção de coruja, de vigília, óleo de fera, a 7; poção de fúria, de guarda, a 10; frasco de ácido, poção de quebra-maldição, a 9; poção de fôlego, a 13; frasco de visgo, óleo de brasa, a 6; pedra de seta, a 11 · **Incomum:** poção de cura, a 35; mais 20, de 19 a 84 · **Rara:** 10, de 160 a 820.
+> - Comum, a 30: espada i0032 (14) · maça i0033 (25) · machado i0034 (15) · lança i0035 (7) · arco i0036 · armadura de couro i0037 (66) · armadura de malha i0039 · escudo i0041 · varinha i0057 · símbolo i0058 · Cartilha do arcano i0059 · talismã i0061 · Breviário da fé i0065 · Folhas do verde i0066 · Manual do guarda-arcano i0070
+> **O balcão** hoje paga 49% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 2 lugares ocupados; desocupa um a cada 7 dias, e volta ao preço inteiro em 11 dias). **As suas peças**, o que a loja paga hoje por uma: i1147 Couro de Ferroem (Comum, 5/10): 0 · i1149 Elmo de Ferroem (Comum, 10/10): 1 · i1157 malho Comum (10/10): 10 · i1167 elmo de malha Comum (10/10): 1 · i1314 escudo Raro (30/30): 199
+> - **o Matagal de Vale do Corvo** (floresta, borda), a 1 bloco [`matagal_de_vale_do_corvo`] · caça: corça (há fartura), javali (é raro ver), ratazana (há fartura) · tira-se: madeira Comum (há fartura; você: 100% por bloco), erva Comum (quase sumiu; você: 42% por bloco) · você viu: carvalho partido
+> - Na rua, agora: Daninina anda de mão aberta atrás de uma moeda perdida; Simão corre a mão por cima do peixe da banca, para durar mais um dia.
+> - Herorino: gosta de você (+2) — deixou o pedido de confiança sem fazer; trouxe Pedro de volta; ouviu falar de Ferroem, o Sangue de Urka
+> - m0245 · limpar a Cripta dos Miraves, até o chefe do fundo · 24 de prata · prazo: Dia 471 · de Gilela · são muitas salas, e quem conhece não vai só: o que costuma morar lá, e a conta, `masmorra.py ver` em Várzea da Névoa · cumprida, segura uma ameaça do mundo
+> - m0246 · trazer 1 de couro Comum a Alba · 10 de prata · prazo: Dia 470 · de Alba · cumprida, segura uma ameaça do mundo
+> **O ranking da semana 66** (fama e peças): 1. Nynena (352) · 2. Ernesto (118) · 3. Aerion (104) · 4. Aemine (98) · 5. Mushag (88) · você: 42
+> - f22 · uma vaca amanhece morta em Castro Real
+> - f13 · a serra treme de noite em Ribeira do Lobo
+> - cx0029 · Tisso: é a pergunta 3, abaixo · prazo: Dia 457 (amanhã) · calar: c · (dá para fazer até o Dia 463)
+> - Dia 456 (de Várzea da Névoa): A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta.
+> - Dia 456: **Isabel, do livro:** Juro que foi assim: no ano 1133, começa a guerra do Sal de 1133: os Terigar contra os Astasal; as Grutas do Vento são saqueadas, e quem duvida não era nascido
+> - Dia 455 (de Ribeira do Lobo): **Feroria, das runas:** Dizem que os bichos da serra fogem para o vale em Ribeira do Lobo. Perguntei da porta, e me olharam torto, e tranca Rara, ninguém ali tem
+> - Dia 455 (de Castro Real): **Úrsula, do beco:** Eu não disse nada, mas é a segunda vez que ouço: o gado adoece no pasto em Castro Real, e há mais gente nisso
+> - Dia 455: Uma caravana grande chega de Várzea da Névoa a Vale do Corvo, com 3 de madeira Rara, 3 de osso Raro, 30 de metal Incomum
+> - Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo, com a sua maça. Dizem o seu nome em Vale do Corvo.
+> - Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo, com o seu escudo. Dizem o seu nome em Vale do Corvo.
+> - Em mão alheia (31). Aqui: Gilino (4 feitos), com a besta de Ferord; Braggok (6 feitos), com a sua maça, o seu escudo e a sua armadura de malha; Duarte (1 feito), com a sua maça. Com mais 23 pessoas: `nome_lamina.py`
+> Vesanado conta duas vezes na frente dos outros.
+> 
+> - nota: o nome dele na lâmina (Braggok matou a sós um javali no Matagal de Vale do Corvo): +1 de fama; +5 de experiência (60 de 100)
+> - nota: (só o Mestre) a Lâmina-Mor passa a Nynena
+> - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 1/6 · ratazana 12/12 · acaso 0% por bloco
+> - a manha de quem está aqui: Úrsula, Treinado (292 blocos; gazua Comum) · Duarte, Iniciante (40 blocos; gazua Comum)
+> - as frentes, pelo passo de 6 (`frentes.py mestre` diz o nome e o que cada uma faz): f03 5 · f09 4 · f13 2 · f14 4 · f15 4 · f19 1 · f20 1 · f21 3 · f22 2; 5 barradas; 8 no desfecho
+> - a pauta do diretor (o que pode entrar em cena hoje): a guerra dos Astolan (passo 4, a 0 estradas daqui, toca gente dele) · os mortos da Cripta dos Miraves (passo 5, a 1 estrada daqui) · o herdeiro do erro (passo 4, a 1 estrada daqui)
+> - dois fatos que não tocam o personagem (para a cena): O metal e o pão sobem de preço em Castro do Sal · O que se esperava andou na noite certa, e ninguém tinha avisado (em Vale do Corvo)
+> - duelo: o mundo volta a olhar no Dia 463
+> - o ritmo: 4 de 3 eventos grandes na semana que começou no Dia 451 (cada um merece o seu parágrafo no MUNDO, quando a notícia chega)

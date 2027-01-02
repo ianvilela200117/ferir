@@ -1,0 +1,25 @@
+Ferroem trabalha 1 bloco na obra o0092, Escudo da Raposa (Incomum): 2 de 3
+Dia 451, manhã (8h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 356 de prata · céu: limpo, venta amanhã na alvorada
+Ferroem espera 2 blocos
+Dia 451, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 2) · 356 de prata · céu: limpo, venta na alvorada
+Ferroem come (fome 0; 355 de prata)
+Dia 451, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 2) · 355 de prata · céu: limpo, venta na alvorada
+Ferroem descansa 1 bloco
+Dia 451, noite (20h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 1) · 355 de prata · céu: limpo, venta na alvorada
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 452, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 452, alvorada (4h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 348 de prata · céu: vento forte, acalma ao entardecer
+=== 452
+Ferroem trabalha 1 bloco na obra o0092, Escudo da Raposa (Incomum): 3 de 3
+#1 Ferroem, forjar Escudo da Raposa (Incomum): quatro partes, um dado em cada
+  MATÉRIA   11 +39 = 50: firme
+  PROCESSO  7 +26 = 33: fraca
+  TÉCNICA   13 +29 = 42: firme
+  ACASO     5 +12 = 17: fraca
+  TOTAL     50 + 33 + 42 + 17 = 142
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 2 (da árvore e da classe)
+Ferroem forja Escudo da Raposa: soma 142, a peça sai Incomum; faltaram 18 para a Rara (160) (com o prumo 2, contam 15): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; leva o seu sinete. Entrou no Livro de Itens: i1329. No sorteio, o fogo deu: Leve: pede 20 a menos de atributo
++10 de experiência (55 de 100)
+A limalha fica na caixa: 3 raspas Incomum de 5. A caixa guarda o nome do que ele forjou.
+Saiu com o seu sinal. `oficina_viva.py sinal i1329 poe` ou `tira` muda isso, e `sinal i1329 costura` só antes de ela sair da sua mão.
+Dia 452, manhã (8h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 348 de prata · céu: vento forte, acalma ao entardecer
+O treino de cada um (o que já tem, contra o custo do próximo ponto): Força 294/317 · Agilidade 2/17 · Vigor 427/480 · Vontade 47/182 · Percepção 18/91 · Afinidade 0/120 · Inteligência 20/120 · Sabedoria 4/97 · Carisma 5/30 · Astúcia 27/42 · Empatia 10/64 · Sorte 23/49

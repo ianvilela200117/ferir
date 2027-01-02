@@ -1,0 +1,36 @@
+Entregue: Escudo da Raposa, a Mushag, por 108 de prata.
+Dia 452, manhã (8h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 456 de prata · céu: vento forte, acalma ao entardecer
+Ferroem espera 2 blocos
+Dia 452, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 2) · 456 de prata · céu: limpo, chove de manhã
+Ferroem come (fome 0; 455 de prata)
+Dia 452, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 2) · 455 de prata · céu: limpo, chove de manhã
+Ferroem descansa 1 bloco
+Dia 452, noite (20h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 1) · 455 de prata · céu: limpo, chove de manhã
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 453, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 453, alvorada (4h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 453 de prata · céu: limpo, chove de manhã
+=== 453
+Ferroem treina 1 bloco com malho
+Dia 453, manhã (8h) · primavera · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 453 de prata · céu: chuva, para de madrugada e deixa lama
+O treino de cada um (o que já tem, contra o custo do próximo ponto): Força 295/317 · Agilidade 2/17 · Vigor 428/480 · Vontade 48/182 · Percepção 18/91 · Afinidade 0/120 · Inteligência 20/120 · Sabedoria 4/97 · Carisma 5/30 · Astúcia 27/42 · Empatia 10/64 · Sorte 23/49
+Ferroem espera 2 blocos
+Dia 453, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 2) · 453 de prata · céu: chuva, para de madrugada e deixa lama
+Ferroem come (fome 0; 452 de prata)
+Dia 453, entardecer (16h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 2) · 452 de prata · céu: chuva, para de madrugada e deixa lama
+Ferroem descansa 1 bloco
+Dia 453, noite (20h) · primavera · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 1) · 452 de prata · céu: chuva, para de madrugada e deixa lama
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 454, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 454, alvorada (4h) · primavera · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 450 de prata · céu: limpo, o chão em lama, seca de manhã
+== 454
+133:- Taskar: confia em você (+4) — entregou a encomenda no prazo; ouviu falar de Ferroem, o Sangue de Urka
+153:- cx0029 · Tisso: é a pergunta 3, abaixo · prazo: Dia 457 (em 3 dias) · calar: c · (dá para fazer até o Dia 463)
+155:**Notícias que chegaram aqui** (as mais novas):
+156:- Dia 454 (de Pedra Verde): **Graça, da banca:** Dizem que o celeiro está no fim em Pedra Verde. Quem vai para lá paga mais. Havia 40 de prata no meio
+157:- Dia 454 (de Souto Negro): **Urraca, do altar:** Dizem que no ano 546, morre Nicolau (num desabamento); Violeta assume a casa dos Valedel, e quem perdeu devia missa
+158:- Dia 453 (de Castro do Sal): **Grurkok, do altar:** Dizem que as estradas fecham para o exército em Castro do Sal. Há castigo nisso, e quem perdeu devia missa
+159:- Dia 453 (de Pedra Verde): **Petronila, da roça:** Dizem que gente nova aí voltou com o serviço feito, em Pedra Verde: matar 3 javalis na Devesa de Pedra Verde. Era o Dia 441, ou perto
+160:- Dia 452 (de Ribeira da Névoa): **Leandro, da roça:** Dizem que o erro se fecha sobre o sangue: não tem volta em Ribeira da Névoa. Foi o que me disseram no poço. Pelas minhas contas, no Dia 456
+166:## Encomendas
+176:- Dia 452: Mendo aparou um golpe com ela, com a besta de Ferord.
+177:- Dia 452: Braggok aparou um golpe com ela, com a sua maça. Dizem o seu nome em Vale do Corvo.
+185:3. [cx0029] Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (prazo: Dia 457; calar vale "dizer não")  **a)** aceitar, por ensino (4 blocos de forja com Simão) (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1) · **b)** aceitar sem cobrar: Tisso não esquece · **c)** dizer não
+187:**Respondido neste turno (cumprir antes de fechar):** [cx0028] Herorino pede que você guarde o que prometeu, e alguém pergunta, do nada, por aquilo que lhe confiaram → a) calar · A prova contra Valora é até o Dia 468. Como Ferroem passa os próximos dias? → b) só treina e forja o escudo de Mushag até a prova
