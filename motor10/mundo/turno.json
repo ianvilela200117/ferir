@@ -1,27 +1,27 @@
 {
- "n": 152,
+ "n": 153,
  "aberto": {
   "dia": 445,
-  "bloco": 2
+  "bloco": 4
  },
- "evento0": 37920,
+ "evento0": 37925,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A armadura de malha saiu Rara. O que fazer com ela?",
+   "texto": "Ferroem está no quintal de Leandro. O que faz?",
    "opcoes": {
-    "a": "entrega a Braggok já, por 108, e fecha essa linha do pedido",
-    "b": "guarda a Rara e forja outra Incomum (faltam 2 de metal, cerca de 46)"
+    "a": "pergunta o que houve e olha os rastros",
+    "b": "oferece vigiar o quintal esta noite (pode virar luta; as feridas do braço e do tronco não sararam)"
    }
   },
   {
    "n": 2,
-   "texto": "Ferroem está esgotado, e a criação de Leandro morreu no quintal, depois do não à guarda. E agora?",
+   "texto": "E o escudo de Mushag (prazo: Dia 470)?",
    "opcoes": {
-    "a": "dorme e forja o escudo de Mushag (a matéria já está com você)",
-    "b": "dorme e vai ver Leandro antes da forja"
+    "a": "forja na próxima manhã",
+    "b": "deixa para depois e descansa para sarar as feridas"
    }
   }
  ],

@@ -5,7 +5,7 @@
   "tipo": "capital",
   "cama": true,
   "estoque": {
-   "comida": 53286,
+   "comida": 53285,
    "lenha": 26850,
    "carvão": 2386,
    "sal": 2389,
@@ -22,7 +22,7 @@
    "osso:1": 105,
    "madeira:1": 390,
    "erva:1": 194,
-   "prata": 2403,
+   "prata": 2404,
    "cura:0": 60,
    "cura:1": 14,
    "cura:2": 0,

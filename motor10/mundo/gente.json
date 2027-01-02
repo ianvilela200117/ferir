@@ -26688,7 +26688,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 20,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31029,7 +31029,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 1333,
+  "moedas": 1245,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -39307,11 +39307,11 @@
    "fé": 15,
    "caça": 1
   },
-  "moedas": 264,
+  "moedas": 371,
   "corpo": {
-   "fome": 2,
-   "sono": 3,
-   "cansaco": 10
+   "fome": 0,
+   "sono": 0,
+   "cansaco": 4
   },
   "pv": 163,
   "feridas": [
@@ -39859,7 +39859,8 @@
      441,
      442,
      443,
-     444
+     444,
+     445
     ]
    },
    "coleta_fx": {
@@ -39878,22 +39879,6 @@
       "pede": {
        "tipo": "escudo",
        "cat": 1
-      },
-      "paga": 108,
-      "ate": 470
-     },
-     {
-      "id": "p443c1",
-      "para": "braggok",
-      "pede": {
-       "tipo": "armadura",
-       "cat": 1,
-       "material": "malha",
-       "cobre": [
-        "tronco",
-        "braços",
-        "pernas"
-       ]
       },
       "paga": 108,
       "ate": 470
