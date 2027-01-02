@@ -1,30 +1,38 @@
 {
- "n": 144,
+ "n": 145,
  "aberto": {
-  "dia": 437,
+  "dia": 443,
   "bloco": 1
  },
- "evento0": 37044,
+ "evento0": 37717,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Agora há prata para o metal. Como forja a espada de Taskar?",
+   "texto": "[cx0025] Leandro pede uma noite de guarda: um javali do Matagal de Vale do Corvo ronda a casa depois que escurece, e ninguém lá dentro dorme (prazo: Dia 445; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "come, dorme, compra o metal e forja com paciência e capricho (19 blocos, 100% de sair Rara)",
-    "b": "come, dorme, compra o metal e forja simples (9 blocos, 95%)"
-   }
+    "a": "aceitar, por cama e comida por 5 dias (de 100 noites destas, só atacando, você vence 99 e morre em 1)",
+    "b": "aceitar sem cobrar: Leandro não esquece",
+    "c": "dizer não"
+   },
+   "caixa": "cx0025"
   },
   {
    "n": 2,
-   "texto": "Pronta a espada, entrega na hora?",
+   "texto": "Como dar saída às suas peças?",
    "opcoes": {
-    "a": "entrega a Taskar (358 de prata)",
-    "b": "me mostra a espada antes"
+    "a": "criar a parceria de ferreiro com uma companhia (regra nova, a aprovar)",
+    "b": "usar um mercador que leva as peças a outra cidade (já existe)"
    }
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [],
+ "conta": [
+  {
+   "n": 144,
+   "t": "Tomé mostra dois torrões cinzentos, iguais à vista, e de peso diferente. O pesado tem nome: chumbo manso. Ensina a riscar na pedra, a provar no fogo, e a encostar no que se conhece o que não se conhece. Deixa um deles na sua mão."
+  }
+ ]
 }
