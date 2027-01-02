@@ -39148,11 +39148,11 @@
    "fé": 15,
    "caça": 1
   },
-  "moedas": 95,
+  "moedas": 93,
   "corpo": {
-   "fome": 3,
-   "sono": 5,
-   "cansaco": 8
+   "fome": 1,
+   "sono": 0,
+   "cansaco": 2
   },
   "pv": 163,
   "feridas": [
@@ -39312,7 +39312,7 @@
     }
    },
    "cama": {
-    "ate": 2592,
+    "ate": 2599,
     "onde": "vale_do_corvo"
    },
    "pesados_dia": 432,
@@ -39623,10 +39623,14 @@
      "limpa": 0,
      "armadas": 8
     }
+   },
+   "renda": {
+    "noites": [
+     433
+    ]
    }
   },
   "carga": {
-   "comida": 1,
    "couro:0": 7,
    "metal:0": 5,
    "madeira:0": 4

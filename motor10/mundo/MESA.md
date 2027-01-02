@@ -1,20 +1,19 @@
-# MESA · turno 137 · Dia 433, alvorada (4h) · primavera · céu: limpo, venta de manhã
-Na luta a céu aberto, agora: a fé corre cheia: cada feitiço seu custa 1 de Mana a menos.
+# MESA · turno 138 · Dia 433, tarde (12h) · primavera · céu: vento forte, acalma à noite
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
-**Ferroem**, nível 13 · PV 163/163 · 95 de prata · em Vale do Corvo
-Corpo: sem fome (fome 3) · sem sono (sono 5) · com forças (cansaço 8) · fôlego máximo −2
+**Ferroem**, nível 13 · PV 163/163 · 93 de prata · em Vale do Corvo
+Corpo: sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 2)
 Ferida: braços · −2 no acerto (Dia 375; 3,5 de 7 dias de repouso)
 Ferida: tronco · −3 de fôlego ao começar a luta (Dia 402; 0 de 7 dias de repouso) · conta o dia sem luta, sem ermo nem estrada, e com menos de 2 blocos pesados
 ```
-Ferroem (nível 13, mão de Iniciante) · PV 163/163 · fôlego 14 · 2 ações (a mais: 1 pelo dobro do fôlego)
+Ferroem (nível 13, mão de Iniciante) · PV 163/163 · fôlego 16 · 2 ações (a mais: 1 pelo dobro do fôlego)
   malho Raro: acerto +12,5 · 1d12 × 11,25 (impacto), força × 1,21 · 2 de fôlego por golpe
   Defesa 32,5 · proteção: cabeça 3 · tronco 9 · braços 9 · pernas 9 · vê no escuro, resiste a veneno
   magia (fé): Mana 12/12 · sabe: cura, amparo · Conjuração −1 · Firmeza 31 · sem foco (lança com as mãos: Comum, −4) · sem amuleto: contra a magia, a armadura guarda 0,6
 ```
 Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i1147 Couro de Ferroem (Comum, 5/10) · na guarda · i1148 martelo de forja Incomum (16/20) · ferramenta, na carga · afinada · i1149 Elmo de Ferroem (Comum, 10/10) · na guarda · Temível 20 · Robusta +3 · i1157 malho Comum (10/10) · na guarda · Gume +10% · Segundo Golpe ×1 · i1167 elmo de malha Comum (10/10) · na guarda · Não Quebra · Temível 20 · i1168 Tenaz de Ferroem (Incomum, 20/20) · ferramenta, na carga · remendo 8 · i1169 elmo de malha Incomum (20/20) · EM USO, na cabeça · Robusta +4 · Não Quebra · i1206 malho Raro (26/30) · EM USO, na mão · Segundo Golpe ×2 · e mais 4
-Carga: 1 de comida, 7 de couro Comum, 5 de metal Comum, 4 de madeira Comum (`ato.py comer carga` come da sua comida)
+Carga: 7 de couro Comum, 5 de metal Comum, 4 de madeira Comum
 Treino: forja: 275 blocos (Treinado) · malho: 59 blocos (Iniciante) · comércio: 22 dias de negócio (Iniciante) · coleta: 4 blocos (Leigo) · fé: 15 blocos (Leigo) · caça: 1 bloco (Leigo)
 Magia: Mana 12 de 12 · a fé: Leigo (15 blocos) · sabe: remendar, cura, amparo · voto da lâmina (em Várzea Brava)
 O VOTO da lâmina (feito em Várzea Brava): não pôr em uso arma de corte nem de ponta. QUEBRAR o voto apaga a Mana, tira a magia da fé e deixa uma marca (o Voto Quebrado), que só sai com a penitência de um clérigo Mestre. Das suas peças de hoje, nenhuma o quebra; quebra a arma de corte ou de ponta (adaga, espada, machado, lança, montante, alabarda, arco, besta): guardar pode, pôr em uso não.
@@ -45,14 +44,14 @@ Improviso (`magia_mundo.py improviso`): mexe em corpo, medo, palavra e mortos, e
 Quem está aqui: Gilela, senhora (Talhador; No Mesmo Corte), Hilda (da casa dos Orirena; Pelejador; o Convite), Nuno, capitão (Hasteiro; a Ponta e o Conto), Leandro, lavrador, Herorino, guarda (Lanceiro; o Salto da Vara), Pedro, criança, Osoro, guarda (Lanceiro; o Salto da Vara), Simão (o mestre ferreiro da capital; Mestre de Molde; o Molde), Tomé, ferreiro (Malhador; a Última Martelada), Urko, coureiro (Curtidor; o Avesso), Graça, mercadora (Mascate; de Porta em Porta), Fausto, mercador (Mascate; de Porta em Porta), Tisso, taverneiro (Cambista; o Papel que Vale Prata), Águeda, taverneira (Esgrimeiro; a Meia-Volta), Fábio, sacerdote (Romeiro; palavra verdadeira, cura; a Promessa de Estrada), Nara, maga (Conjurador; lança de fogo, estilhaço; a Palavra na Boca) e mais 22
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
-- comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, que vale 6 blocos (um dia) a contar de quando se paga; cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- comer: 1 de prata, fome −3 (`ato.py comer`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 434, alvorada (4h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar uma arma (pesado: `ato.py treinar N ARMA`) · descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Vale do Corvo** · 3.977 de povo · a loja tem 624 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 3% a menos
-**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 25/13 (caro hoje, você leva 1) · lenha 13/6 · carvão 24/13 · sal 36/19 · metal Comum 43/23 (caro hoje, você leva 5) · couro Comum 22/12 (você leva 7) · osso Comum 12/6 · madeira Comum 24/13 (você leva 4) · erva Comum 24/13 · água benta 37/18 · tocha 12/6
+**Vale do Corvo** · 3.977 de povo · a loja tem 626 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 3% a menos
+**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 25/13 (caro hoje) · lenha 13/6 · carvão 24/13 · sal 36/19 · metal Comum 43/23 (caro hoje, você leva 5) · couro Comum 22/12 (você leva 7) · osso Comum 12/6 · madeira Comum 24/13 (você leva 4) · erva Comum 24/13 · água benta 37/18 · tocha 12/6
 **Os bens, um a um** (o que você paga/o que a loja paga): pano 6/3 · remédio 10/5 · ferramenta 15/7 · metal Incomum 22/12 · couro Incomum 15/7 · osso Incomum 7/3 · madeira Incomum 15/7 · erva Incomum 15/7
 **A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 7, a 285 (paga 147) · couro Raro 9, a 166 (paga 87) · osso Raro acabou (paga 70) · madeira Rara 19, a 159 (paga 86) · erva Rara 11, a 150 (paga 79)
 **De nome, nesta loja**: 5 de chumbo estranho, a ?
@@ -94,7 +93,7 @@ Quem tira a Rara, aqui não há: o mais perto é Olímpia [`olimpia`], mineira, 
 
 ## A magia daqui
 Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz pela gente do mundo sai sem cobrança): ler 10 · cura 3 o lance · bênção 5 por pessoa · tratar 2 e o remédio · benzer a arma 5 · o rito de quebrar: Comum 10, Incomum 60, Rara 360 de prata. Cada um ensina a 6 de prata por bloco (quem cobra outro preço, a linha diz), até 2 blocos por dia
-- Na rua, agora: Águeda acende os lampiões da rua com o dedo; Laura cola uma jarra quebrada com o polegar.
+- Na rua, agora: Tarvok estica um fio de luz na porta de casa; Alba corre a mão por cima do peixe da banca, para durar mais um dia.
 - Fábio: palavra verdadeira, cura, bênção e mais 5 · lê maldição, dom e peça
 - Nara: lança de fogo, estilhaço, seta e mais 5 · ensina a 10 de prata por bloco
 - Rodrigo: lança de fogo, seta, escudo e mais 5
@@ -167,8 +166,8 @@ Alba o chama, na cara, de "o Ferro da Terra".
 m0233: 1 de 2 pistas
 
 ## Perguntas abertas
-1. Você volta moído ao amanhecer. E agora?  **a)** come da carga e dorme 2 blocos (cama: 2 de prata) · **b)** volta já ao Matagal, cansado
-2. Na próxima ida ao mato, e o carvalho partido?  **a)** tira a madeira que falta e também um pouco do carvalho partido · **b)** só a madeira de Tisso
+1. Vento forte à tarde. Vai ao Matagal agora?  **a)** vai: a madeira que falta e um pouco do carvalho partido · **b)** fica na vila e trabalha na forja por jornal (12 de prata)
+2. A sua comida acabou. Compra?  **a)** compra 10 de comida (uns 25 de prata) · **b)** não, come na vila quando precisar
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
@@ -189,6 +188,7 @@ m0233: 1 de 2 pistas
 - duelo: o mundo volta a olhar no Dia 435
 - não seguram a mão num duelo, aqui: Mushag, Úrsula, Vesanado
 - o caminho da classe: o elo 2 abre no Dia 448
+- céu (vento forte): vale em toda luta ao ar livre daqui; a luta debaixo de teto (taverna, casa, templo) leva `"teto": true` no cenário
 - o próximo da fila: rói-ferro, do Dia 438 em diante
 - Passivas que a gente já tem:
 - Nuno: Um de Cada Vez

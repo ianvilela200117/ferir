@@ -1,27 +1,27 @@
 {
- "n": 137,
+ "n": 138,
  "aberto": {
   "dia": 433,
-  "bloco": 1
+  "bloco": 3
  },
- "evento0": 36532,
+ "evento0": 36536,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Você volta moído ao amanhecer. E agora?",
+   "texto": "Vento forte à tarde. Vai ao Matagal agora?",
    "opcoes": {
-    "a": "come da carga e dorme 2 blocos (cama: 2 de prata)",
-    "b": "volta já ao Matagal, cansado"
+    "a": "vai: a madeira que falta e um pouco do carvalho partido",
+    "b": "fica na vila e trabalha na forja por jornal (12 de prata)"
    }
   },
   {
    "n": 2,
-   "texto": "Na próxima ida ao mato, e o carvalho partido?",
+   "texto": "A sua comida acabou. Compra?",
    "opcoes": {
-    "a": "tira a madeira que falta e também um pouco do carvalho partido",
-    "b": "só a madeira de Tisso"
+    "a": "compra 10 de comida (uns 25 de prata)",
+    "b": "não, come na vila quando precisar"
    }
   }
  ],
