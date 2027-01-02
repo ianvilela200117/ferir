@@ -1,28 +1,31 @@
 {
- "n": 154,
+ "n": 155,
  "aberto": {
-  "dia": 445,
-  "bloco": 4
+  "dia": 448,
+  "bloco": 0
  },
- "evento0": 37927,
+ "evento0": 38198,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Os rastros sumiram na lama. Leandro acha que foi o javali. O que Ferroem faz?",
+   "texto": "[cx0027] Valora pede a prova do caminho do Temperador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas (prazo: Dia 458; calar vale \"recuso (o elo fecha por 91 dias, e Valora leva a fama)\")",
    "opcoes": {
-    "a": "vigia o quintal esta noite (luta de verdade)",
-    "b": "deixa Leandro e vai descansar"
-   }
+    "a": "aceito: aqui, até o Dia 468 (vencida, é o feito que a Firmada pede)",
+    "b": "recuso (o elo fecha por 91 dias, e Valora leva a fama)"
+   },
+   "caixa": "cx0027"
   },
   {
    "n": 2,
-   "texto": "Quantos dias de repouso?",
+   "texto": "[cx0026] Tisso pede uma adaga, Comum ou melhor: uma peça com o nome de Moninho (prazo: Dia 453; calar vale \"diz não\")",
    "opcoes": {
-    "a": "7 dias: saram o braço e o tronco",
-    "b": "4 dias: sara só o braço"
-   }
+    "a": "aceita, por 7 de prata: entrega até o Dia 467",
+    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 467",
+    "c": "diz não"
+   },
+   "caixa": "cx0026"
   }
  ],
  "respondidas": [],

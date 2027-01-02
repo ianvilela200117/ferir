@@ -10069,12 +10069,14 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "iroro",
+   "historia": [
+    "Dia 447: ficou com o corpo de Iroro em Várzea da Névoa"
+   ],
+   "dono": "kaggul",
    "onde": null,
    "familia": "machado",
    "id": "i0549",
-   "uso": "arma"
+   "uso": null
   },
   "i0550": {
    "tipo": "armadura",
@@ -10086,8 +10088,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "iroro",
+   "historia": [
+    "Dia 447: ficou com o corpo de Iroro em Várzea da Névoa"
+   ],
+   "dono": "kaggul",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -10096,7 +10100,7 @@
     "pernas"
    ],
    "id": "i0550",
-   "uso": "veste"
+   "uso": null
   },
   "i0551": {
    "tipo": "escudo",
@@ -10108,11 +10112,13 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "iroro",
+   "historia": [
+    "Dia 447: ficou com o corpo de Iroro em Várzea da Névoa"
+   ],
+   "dono": "kaggul",
    "onde": null,
    "id": "i0551",
-   "uso": "escudo"
+   "uso": null
   },
   "i0552": {
    "tipo": "foco",
@@ -14617,7 +14623,8 @@
     "Dia 70: Ferord forjou em Vale do Corvo (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
     "Dia 70: Ferord vendeu à loja de Vale do Corvo, por 76 de prata",
     "Dia 330: Dora comprou em Vale do Corvo, por 240 de prata",
-    "Dia 377: Dora matou a sós um lobo no Souto das Águas"
+    "Dia 377: Dora matou a sós um lobo no Souto das Águas",
+    "Dia 448: Dora matou a sós um lobo no Souto das Águas"
    ],
    "dono": "dora",
    "onde": null,
@@ -18006,7 +18013,8 @@
     "Dia 344: Gilino comprou em Castro Real, por 240 de prata",
     "Dia 354: Gilino matou a sós um javali no Matagal de Vale do Corvo",
     "Dia 384: Gilino matou a sós um javali no Matagal de Vale do Corvo",
-    "Dia 412: Gilino matou a sós um javali no Matagal de Vale do Corvo"
+    "Dia 412: Gilino matou a sós um javali no Matagal de Vale do Corvo",
+    "Dia 448: Gilino matou a sós um javali no Matagal de Vale do Corvo"
    ],
    "dono": "gilino",
    "onde": null,
