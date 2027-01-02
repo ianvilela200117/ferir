@@ -1,4 +1,4 @@
-# MESA · turno 159 · Dia 464, noite (20h) · verão · céu: limpo
+# MESA · turno 160 · Dia 464, noite (20h) · verão · céu: limpo
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -16,7 +16,7 @@ Treino: forja: 326 blocos (Treinado) · malho: 83 blocos (Iniciante) · comérci
 Magia: Mana 12 de 12 · a fé: Leigo (15 blocos) · sabe: remendar, cura, amparo · voto da lâmina (em Várzea Brava)
 O VOTO da lâmina (feito em Várzea Brava): não pôr em uso arma de corte nem de ponta. QUEBRAR o voto apaga a Mana, tira a magia da fé e deixa uma marca (o Voto Quebrado), que só sai com a penitência de um clérigo Mestre. PÔR EM USO quebra na hora, sem volta (`ato.py vestir`): i1343 adaga Incomum · i1344 adaga Incomum · i1345 adaga Incomum · i1354 adaga Incomum · i1355 adaga Incomum · i1356 adaga Incomum · i1357 adaga Incomum · i1358 adaga Incomum · i1359 adaga Incomum.
 Povo: anão, 31 anos (o que muda: `povos.py ver anão`).
-HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de luta: pronta) · **O Giro do Malho** Aprendiz, 15 de 30 marcas (Arte pequena, `fazer giro do malho`: 1 de fôlego (além do da arma), 1 ação) · **O Malho Quente** Adepto, 36 de 80 marcas (calor até 3: prumo 0) · **A Têmpera Certa** Aprendiz, 20 de 30 marcas (uma vez por dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **A Paciência** Adepto, 30 de 80 marcas (uma vez por dia: acesa hoje) · **O Ler a Peça** Aprendiz, 16 de 30 marcas
+HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de luta: pronta) · **O Giro do Malho** Aprendiz, 15 de 30 marcas (Arte pequena, `fazer giro do malho`: 1 de fôlego (além do da arma), 1 ação) · **O Malho Quente** Adepto, 36 de 80 marcas (calor até 3: prumo 0) · **A Têmpera Certa** Aprendiz, 20 de 30 marcas (uma vez por dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **A Paciência, caprichosa** Adepto, 30 de 80 marcas (uma vez por dia: acesa hoje) · **O Ler a Peça** Aprendiz, 16 de 30 marcas
 BUILD: 2 pontos livres; da mão: o Comércio 2 (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra); vagas 4 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme, a Guarda de Bigorna, o Malho Quente, a Liga Dura, o Prumo da Têmpera
 Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): Fábio [fabio] o Empurrão (empurrao: joga para longe), de graça · Gilela [gilela] a Varrida (varrida: pega dois) e a Ombrada (ombrada: empurra e tonteia) e mais 1, de graça · Nuno [nuno] a Rasteira (rasteira: vai derrubando), de graça · e mais 9 (`habilidade.py ensina`)
 CORPO: Força 75 (+10, 3d6+1d3), Agilidade 32 (+1), Vigor 80 (+11, 4d6)
@@ -176,10 +176,9 @@ SUA MARCA: aqui: "O que ele faz aguenta."
 Armado: fica com Temperar na Luta? (`ativas.py aceita`)
 
 ## Perguntas abertas
-1. A Paciência quer um jeito, e é para a vida toda:  **a)** CAPRICHOSA: 1 a mais de prumo nas obras do dia · **b)** LEVE: a obra que fecha tira 1 a mais de cansaço
-2. Nível 15: onde vai o ponto novo?  **a)** Percepção (ajuda a matéria na forja) · **b)** Força · **c)** Vigor
-3. Para pegar Temperar na Luta é preciso esquecer um golpe. Qual?  **a)** a Guarda de Bigorna · **b)** o Giro do Malho · **c)** nenhum: recusa o Temperar
-4. O Ler a Peça só sobe lutando contra gente armada. Como?  **a)** duelos na vila, que param no primeiro sangue · **b)** a missão da guerra dos Astolan (54 de prata, perigosa) · **c)** deixa para depois e vai limpar a cova de Daninina (até o Dia 469)
+1. Nível 15: onde vai o ponto novo? (a Sorte não pode: o nível subiu pela forja)  **a)** Percepção · **b)** Força · **c)** Vigor
+2. Temperar na Luta pede esquecer um golpe, e só serve com uma peça crua, que você não tem. O que faz?  **a)** esquece a Guarda de Bigorna · **b)** esquece o Giro do Malho · **c)** recusa o Temperar · **d)** esquece o Tranco de Luta · **e)** esquece a Têmpera Certa
+3. O Ler a Peça quase não tem como subir neste motor (só mirando armadura de categoria acima da sua arma). Como fica?  **a)** regra nova: ler peça dos outros também treina: cada peça de outra pessoa que você conserta na bancada dá marca, pela dureza que o motor já usa (1), uma por dia · **b)** fica como está: só em luta, e a Firmada demora
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 0/6 · ratazana 12/12 · acaso 0% por bloco

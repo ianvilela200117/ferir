@@ -40324,7 +40324,8 @@
     "desde": 390,
     "dia_grau": 464,
     "feitos": [],
-    "classe": true
+    "classe": true,
+    "pendor": "caprichoso"
    },
    "ler_peca": {
     "grau": 1,

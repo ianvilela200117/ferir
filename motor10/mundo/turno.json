@@ -1,53 +1,39 @@
 {
- "n": 159,
+ "n": 160,
  "aberto": {
   "dia": 464,
   "bloco": 5
  },
- "evento0": 40145,
+ "evento0": 40148,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A Paciência quer um jeito, e é para a vida toda:",
+   "texto": "Nível 15: onde vai o ponto novo? (a Sorte não pode: o nível subiu pela forja)",
    "opcoes": {
-    "a": "CAPRICHOSA: 1 a mais de prumo nas obras do dia",
-    "b": "LEVE: a obra que fecha tira 1 a mais de cansaço"
-   },
-   "evolui": {
-    "tipo": "pendor",
-    "pid": "eu_3",
-    "k": "paciencia",
-    "a": "caprichoso",
-    "b": "leve"
-   }
-  },
-  {
-   "n": 2,
-   "texto": "Nível 15: onde vai o ponto novo?",
-   "opcoes": {
-    "a": "Percepção (ajuda a matéria na forja)",
+    "a": "Percepção",
     "b": "Força",
     "c": "Vigor"
    }
   },
   {
-   "n": 3,
-   "texto": "Para pegar Temperar na Luta é preciso esquecer um golpe. Qual?",
+   "n": 2,
+   "texto": "Temperar na Luta pede esquecer um golpe, e só serve com uma peça crua, que você não tem. O que faz?",
    "opcoes": {
-    "a": "a Guarda de Bigorna",
-    "b": "o Giro do Malho",
-    "c": "nenhum: recusa o Temperar"
+    "a": "esquece a Guarda de Bigorna",
+    "b": "esquece o Giro do Malho",
+    "c": "recusa o Temperar",
+    "d": "esquece o Tranco de Luta",
+    "e": "esquece a Têmpera Certa"
    }
   },
   {
-   "n": 4,
-   "texto": "O Ler a Peça só sobe lutando contra gente armada. Como?",
+   "n": 3,
+   "texto": "O Ler a Peça quase não tem como subir neste motor (só mirando armadura de categoria acima da sua arma). Como fica?",
    "opcoes": {
-    "a": "duelos na vila, que param no primeiro sangue",
-    "b": "a missão da guerra dos Astolan (54 de prata, perigosa)",
-    "c": "deixa para depois e vai limpar a cova de Daninina (até o Dia 469)"
+    "a": "regra nova: ler peça dos outros também treina: cada peça de outra pessoa que você conserta na bancada dá marca, pela dureza que o motor já usa (1), uma por dia",
+    "b": "fica como está: só em luta, e a Firmada demora"
    }
   }
  ],
