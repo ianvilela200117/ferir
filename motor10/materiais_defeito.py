@@ -264,13 +264,20 @@ def _quebra(S, f, rende):
     if _itens(S, f) and _ela_manda(S, f): sofreu(S, f, 'pele-do-lobisomem'); return 'fica'
 
 
+@G.em('luta.selados', 60)
+def _mudo_nao_tenta(S, f):
+    """quem o chumbo calou de todo não fica tentando: o robô larga a palavra e usa o que tem na mão"""
+    import tabelas_magia as TMG
+    return [k for k in f.get('feiticos') or () if k in TMG.FEITICOS] if (f.get('sem_voz') or 0) >= 1 else []
+
+
 @G.em('luta.vai_lancar', 40)
 def _lancar(S, f, k, alvo):
     if not f.get('mat_i') and not _itens(S, f): return None
     import tabelas_magia as TMG
     if sem_voz(f) and k in TMG.FEITICOS and f['sem_voz'] >= 1: sofreu(S, f, 'chumbo-mudo'); return 'a palavra não sai da boca'
     d = dose_de(S, f, 'ferro-cego')
-    if d and (f.get('mana') or 0) > 0: x = min(f['mana'], max(1, _num(d))); f['mana'] -= x; sofreu(S, f, 'ferro-cego', 'mana', x)
+    if d and (x := min(max(0, (f.get('mana') or 0) - __import__('magia').custo(f, k)), max(1, _num(d)))) > 0: f['mana'] -= x; sofreu(S, f, 'ferro-cego', 'mana', x)      # come do que sobra depois do feitiço: o que ele mandou lançar com a Mana que tinha não vai ao osso
     return None
 
 

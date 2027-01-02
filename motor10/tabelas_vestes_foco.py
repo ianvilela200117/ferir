@@ -64,6 +64,7 @@ HORA = {      # as duas se leem depois de "quando": cada uma é uma oração int
  'mente': ('há quem esteja com medo ou confuso', 'só há bicho e morto'),
 }
 
+SEM_PAO = ('sal',)                     # (medida: +7,0 em 600 duelos, teto 3) a hora boa do sal é a ferida aberta, que quase toda luta tem: nele a seta nunca desconta
 HORA_CURTA = ('raio',)                 # (medida: +8,0 sob chuva em 500 duelos, teto 3) a hora do raio só desconta na hora boa, 1, e só no primeiro feitiço que o leva: é o feitiço mais lançado e o de Mana mais curta
 
 def na_luta(t):

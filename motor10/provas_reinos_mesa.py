@@ -341,7 +341,7 @@ def me7():
     # os ganchos: a peça vendida que o capitão leva, o duelo do próprio jogador, o capitão de fora que morre, a peça dele que mata nobre, o lance que morre com o noivo
     ruim = []; A, pid = mundo(); W6 = guerra(A); o = W6['f']['onde']; vai(A, pid, o); cta6 = Conta(A); levou = 0; q6 = ME._campeao(A, W6, 'def'); da(A, q6, 5000); cta6.zera()
     for _ in range(12): i = peca(A, pid, 1); estado.aplica(A, 'mestre', [['item', i, 'dono', 'poe', None], ['item', i, 'onde', 'poe', o]], texto='na loja'); q(G.junta, 'peca.vendida', A, pid, i, o); levou += A['itens']['itens'][i]['dono'] == q6
-    cta6('loja'); ruim += [] if 1 <= levou <= 9 else [('a loja', levou)]; c6 = W6['g']['cap']; A['gente'][c6]['lugar'] = o; A['mundo']['frentes'][W6['fid']]['passo'] = 3; n1, n2 = A['gente'][pid]['nome'], A['gente'][c6]['nome']; x = q(G.junta, 'luta.depois', A, dict(duelo=dict(A=n1, B=n2, venceu=n1, perdeu=n2, ids=[pid, c6]), L=[dict(id=pid, nome=n1), dict(id=c6, nome=n2)]))
+    cta6('loja'); ruim += [] if 1 <= levou <= 9 else [('a loja', levou)]; c6 = W6['g']['cap']; A['gente'][c6]['lugar'] = o; A['mundo']['frentes'][W6['fid']]['passo'] = 3; n1, n2 = A['gente'][pid]['nome'], A['gente'][c6]['nome']; x = q(G.junta, 'luta.depois', A, dict(duelo=dict(A=n1, B=n2, venceu=n1, perdeu=n2, ids=[pid, c6]), L=[dict(id=pid, nome=n1, lado='A', estado='pe', pv=9, pvmax=9), dict(id=c6, nome=n2, lado='B', estado='caido', pv=0, pvmax=9)]))
     ruim += [] if A['mundo']['frentes'][W6['fid']]['passo'] == 1 and any('campeões' in str(y) for y in x or []) else [('duelo dele', x)]; cta6('duelo dele'); i = peca(A, c6, 1, feito=pid); G.avisa('peca.feito', A, i, 'matou o capitão Fulano', o); ruim += [] if 'sangue' in ME.motivos(A, 'r_quitania', 'r_hoje') else ['a peça que matou capitão']; cta6('feito')
     nv = ME._solteiro(A)[0]; lanca(A, 'casamento', 'r_orvalia', 'r_hoje', nv); estado.aplica(A, 'mestre', [['pessoa', nv, 'estado', 'poe', 'morto'], ['pessoa', c6, 'estado', 'poe', 'morto']], texto='x'); ME._morreu(A, nv); ME._morreu(A, c6); ruim += [] if not ME.lances(A) else ['o casamento do morto segue']; cta6('morte'); diz('ME7 os ganchos: a loja, o duelo dele, a peça que mata capitão, o noivo morto', not ruim + cta6.ruim, (ruim + cta6.ruim)[:3] or f'{levou} de 12 levadas da loja')
 
@@ -382,9 +382,9 @@ def me9():
 
 # ---------- ME10 ----------
 def me10():
-    A, _ = mundo(entra=False); B, _ = mundo(); guerra(B); R_ = []; x = y = next(k for k, g in sorted(A['gente'].items()) if g['estado'] == 'vivo' and g.get('papel') == 'capitão')
+    A, _ = mundo(); B, _ = mundo(); guerra(B); R_ = []; x = y = next(k for k, g in sorted(A['gente'].items()) if g['estado'] == 'vivo' and g.get('papel') == 'capitão')
     for E in (A, B): luta.semente(4); R_.append(luta.duelos(lambda: [estado.lutador(E, x)], lambda: [estado.lutador(E, y, nome='o outro')], n=300, inicio='perto', var=True))
-    luta.D = luta.Dados(); diz('ME10 0 ponto de força na luta: 300 duelos iguais, com a guerra em curso e sem a etapa', R_[0] == R_[1], R_)
+    luta.D = luta.Dados(); diz('ME10 0 ponto de força na luta: 300 duelos iguais, com a guerra em curso e sem ela', R_[0] == R_[1], R_)
 
 
 LONGAS = ('ME2', 'ME3', 'ME6')      # os anos sem jogador, os doze lances nos dez pares, as 24 essências nos dois lados

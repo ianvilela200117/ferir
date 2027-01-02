@@ -426,5 +426,8 @@ for negou in (False, True):
     m = RM._atual(E, EU); m['faltas'] = 0; m['dev'] = dict(lado='todo_leito', abre=1, vence=E['relogio']['dia'] - 1, quem=q, **({'negou': True} if negou else {})); m['lado'] = 'todo_leito'; ap(E, RM._poe_ramo(EU, m))
     E['gente'][q]['estado'] = 'morto'; RM._relogio(E, EU); n = RM._atual(E, EU).get('faltas', 0); confere(n == int(negou), f'quem pedia morreu{", e ele já tinha negado" if negou else ""}: {n} falta(s)')
 
+E = novo(); cid = [l for l, x in E['lugares'].items() if x.get('tipo') in ('cidade', 'capital')]; da = [[k for k in E['gente'] if any('a rua daqui' in y for y in RM.gente_ver(E, k)) and E['gente'][k]['lugar'] == l] for l in cid]
+confere(all(len(x) <= 1 for x in da) and any(da), f'cada cidade tem uma pessoa a quem a rua deu nome, e a tela do Mestre a mostra de toda a gente sem quebrar: {[len(x) for x in da]}')
+
 print(f'\n{len(FALHAS)} falhas · {time.process_time() - T0:.0f} s de processador')
 sys.exit(1 if FALHAS else 0)

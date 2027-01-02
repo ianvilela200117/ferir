@@ -331,6 +331,13 @@ def venda_recusa(E, pid, iid, a_quem): return None
 def passiva(E, p, gancho, ctx): return 0
 
 
+def _dada_da_cidade(E, lid):
+    """em cada cidade há uma pessoa que a rua pôs num lugar (§10): a mesma enquanto viver ali"""
+    if (E['lugares'].get(lid) or {}).get('tipo') not in ('cidade', 'capital'): return None
+    L = sorted(k for k, x in E['gente'].items() if x.get('lugar') == lid and x.get('estado') == 'vivo' and not x.get('jogador') and _anos(x) >= 20)
+    return min(L, key=lambda k: estado.sorte_fixa(E, f'ramos|dada|{lid}|{k}').random(), default=None)
+
+
 def gente_ver(E, pid):
     """linhas do Mestre: o lado que a pessoa tem, e o que se vê nela"""
     p = _g(E, pid)

@@ -5,7 +5,7 @@ Código: `vestes_foco.py`, `tabelas_vestes_foco.py`. Prova: `python3 provas_vest
 ## O foco
 
 - O nível vem da categoria, como na veste. Linha que não existe no nível: fala o de baixo.
-- A hora (nível 1 onde diz "hora"): o feitiço da essência custa 1 de Mana a menos; 2 na hora boa; nada na hora má; nunca menos de 1; o truque segue de graça. O raio é a exceção: só desconta na hora boa, 1, e só no primeiro feitiço da luta que o leva (medido sob chuva, 500 duelos: +8 sem o limite, +1 com ele; teto 3). O feitiço de pão paga pela hora do foco que está na mão e reage como a essência dele.
+- A hora (nível 1 onde diz "hora"): o feitiço da essência custa 1 de Mana a menos; 2 na hora boa; nada na hora má; nunca menos de 1; o truque segue de graça. O raio é a exceção: só desconta na hora boa, 1, e só no primeiro feitiço da luta que o leva (medido sob chuva, 500 duelos: +8 sem o limite, +1 com ele; teto 3). O feitiço de pão (seta, espinho, juízo) reage como a essência do foco que está na mão, mas só desconta na hora boa, e 1 (no sal, nunca): com o corte da palavra a Mana passou a valer mais, e a seta pela metade dava de +7 a +9 no Incomum, teto 3.
 - 1/L: uma vez por luta. O [g] gasta durabilidade do foco (`poupar` paga uma vez por feitiço, e só se alguém foi poupado de fato; acaba com esse feitiço).
 - O `custa` do foco vale quando a essência vem de núcleo ou de parte de chefe; a matéria de nome comum cobra o defeito dela.
 - Verbos: `chamar VERBO em NOME`. Antes do feitiço, sem ação: `suspender`, `poupar em NOME, NOME`, `arriscar`: manda-se junto do feitiço, no mesmo comando.

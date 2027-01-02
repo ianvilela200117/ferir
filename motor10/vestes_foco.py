@@ -37,8 +37,9 @@ def _t7(nome, meu):
 @functools.lru_cache(None)
 def ess_do_feitico(k):
     """as essências do feitiço (para o foco): da área 7 se ela existe"""
-    d = _t7('FEITICO_ESS', TF.FEITICO_ESS_LOCAL)
-    return tuple(e for e, nomes in d.items() if k in (nomes.split() if isinstance(nomes, str) else nomes))
+    d = _t7('ESS_FEITICOS', TF.FEITICO_ESS_LOCAL)      # {essência: feitiços}; a FEITICO_ESS dela é o avesso {feitiço: essência}, e só serve aos feitiços novos, que se registram lá
+    r = tuple(e for e, nomes in d.items() if k in (nomes.split() if isinstance(nomes, str) else nomes))
+    return r or tuple(x for x in (_t7('FEITICO_ESS', {}).get(k),) if x)
 
 
 def de_fogo(k): return 'fogo' in ess_do_feitico(k) or (_TM().FEITICOS.get(k) or {}).get('elem') == 'fogo'
@@ -156,7 +157,7 @@ def mana(S, f):
         if e in TF.HORA_CURTA: d = 0 if f.get('vs_hora_gasta') else max(0, d - 1)      # (medida) o que mais se lança paga menos desconto, e uma vez por luta
         if d:
             for k in f.get('feiticos') or ():
-                if e in ess_do_feitico(k) or pao(k): out[k] = max(out.get(k, 0), d)
+                if (q := d if e in ess_do_feitico(k) else 0 if not pao(k) or e in TF.SEM_PAO else d if e in TF.HORA_CURTA else d - 1) > 0: out[k] = max(out.get(k, 0), q)      # (medida, com a área 7: +7 a +9 no Incomum, teto 3) a seta custa 2: o pão só desconta na hora boa, e 1
     if sorte:                                    # o custa da sorte: o primeiro feitiço da luta custa 1 a mais
         for k in f.get('feiticos') or (): out[k] = out.get(k, 0) - 1
     if (k := f.get('vs_aprendido')): out[k] = out.get(k, 0) - 1      # mente 3: o que se aprendeu olhando custa 1 a mais
@@ -1061,7 +1062,7 @@ def _robo(S, f, fora=()):
         elif v == 'juntos': al = next(([o, perto] for o in meus if o is not f and not o.get('controla') and _porque(S, f, v, [o, perto]) is None), None)
         elif v == 'marcar': al = [] if d >= 3 and f.get('vs_sombra') is None else None
         elif v == 'trocar': al = [] if d <= 1 and f.get('vs_sombra') is not None and abs(f['vs_sombra'] - perto['x']) >= 3 else None
-        elif v == 'guardar': al = guarda_padrao(S, f) if S['r'] == 1 and d >= 3 and not f.get('vs_guarda') else None
+        elif v == 'guardar': al = guarda_padrao(S, f) if S['r'] == 1 and d >= 3 and not f.get('vs_guarda') and not any(o.get('feiticos') or L.arma_de(S, o)['distancia'] for o in inim) else None      # (medida com a área 7: -8,5 entre magos) só enquanto eles ainda andam: contra quem fere de longe a ação e a Mana fazem falta
         if al is None or v != 'guardar' and _porque(S, f, v, al): continue
         return v, al if v == 'guardar' else [o['nome'] for o in al]
     return None

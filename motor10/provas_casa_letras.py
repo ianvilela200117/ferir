@@ -165,7 +165,7 @@ def _difere(a, b, c=()):
         for k in (a or {}).keys() | (b or {}).keys(): yield from _difere((a or {}).get(k), (b or {}).get(k), c + (str(k),))
     else: yield c, a, b
 # o que uma resposta pode mexer sem lhe tirar nada (a fala, o relógio, o corpo, o que a casa anota); o que não está aqui nem em `perdas` derruba a prova
-NEUTRO = r"""turno/|relogio/|_|mundo/(caixa|seq|noticias)|itens/seq|gente/[^/]+/(corpo|treino|treino_at|afeto|marca/(cena|vinculo|pesados|pesados_dia|caderno|cartas))|gente/eu/marca/(escola/(L|viu)|missoes|vistos|vistos_ev)|gente/eu/marca/oficina_x/(selo_nao|comprador_dia|parede)|lugares/[^/]+/(estoque|produz|pop)|
+NEUTRO = r"""turno/|relogio/|_|mundo/(caixa|seq|noticias)|itens/seq|gente/[^/]+/(corpo|treino|treino_at|afeto|marca/(cena|vinculo|pesados|pesados_dia|caderno|cartas|ramo_conta|renda/tav))|gente/eu/marca/(escola/(L|viu)|missoes|vistos|vistos_ev)|gente/eu/marca/oficina_x/(selo_nao|comprador_dia|parede)|lugares/[^/]+/(estoque|produz|pop)|
     mundo/oculto/(alma/|fila|oficina/(dilema|volta|visita|ritmo|gesto|viu|quebrador|assinou|acima|praca)|peca/|lamina)|itens/itens/i\d+/(historia|uso|maldita|onde|solto|sinete)""".replace('\n    ', '')
 def perdas(A, E):
     """{(o que se perdeu, de quem ou qual, quanto)} entre dois mundos, pelo save inteiro; ('?', caminho) no que não se sabe o que é"""

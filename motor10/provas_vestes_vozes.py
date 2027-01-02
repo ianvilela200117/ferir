@@ -90,11 +90,11 @@ def repetir():
         dado(300 + i); k = ('seta', 'lança-de-fogo', 'raio')[i % 3]
         S = calado(nova, [mago('A', 'tempo', 5, nv=60, controla=True, feiticos=['seta', 'lança-de-fogo', 'raio'])], [mago('B', None, 3, nv=60)], quieto=False); a, b = S['L']; b['pv'] = b['pvmax'] = 90000
         def um(S):
-            a['pv'] = a['pvmax']; b['pv'] = b['pvmax']; a['mana'] = a['mana_max']
+            a['pv'] = a['pvmax']; b['pv'] = b['pvmax']; a['mana'] = a['mana_max']; b['mana'] = 0      # sem Mana ele não corta a palavra (área 7): aqui se mede só o repetir
             calado(luta.ordem, S, 'A: chamar repetir'); calado(luta.ordem, S, f'A: lancar {k} em B'); return True
         if not ate(S, um): continue
         pedidas += 1; m0 = len(S['log'])
-        def dois(S): a['pv'] = a['pvmax']; b['pv'] = b['pvmax']; return True if 'o tempo repete' in log(S) or S['r'] > 9 else None
+        def dois(S): a['pv'] = a['pvmax']; b['pv'] = b['pvmax']; b['mana'] = 0; return True if 'o tempo repete' in log(S) or S['r'] > 9 else None
         ate(S, dois, 9); t = log(S); q = t[t.find('o tempo repete'):] if 'o tempo repete' in t else ''
         if q and f'lança {magia.nome(k)}' in q.replace(magia._que(k), magia.nome(k)): saiu += 1
         else: ruins.append((k, q[:200]))
@@ -226,6 +226,7 @@ def passivas():
         dado(3); S = P.aberta([mago('A', e, 5, controla=True)], [mago('B')], quieto=False); a, b = S['L']; S['r'] = 1; calado(magia.lanca, S, a, 'seta', b)
         if any(x[0] == 'foco' and x[2] == 3 for x in a.get('vs_viu') or ()): ruins.append(f'{e}: um feitiço qualquer ensinou a lei')
     for e, cat, faz in (('raio', 3, lambda S, a, b: F._feiticou(S, a, b, 40, 'raio', None)), ('gelo', 5, lambda S, a, b: F._feitico(100, S, b, a, 'seta', None)), ('fome', 5, lambda S, a, b: F._feitico(100, S, b, a, 'seta', None)),
+                        ('terra', 3, lambda S, a, b: magia.lanca(S, a, 'escudo')), ('gelo', 3, lambda S, a, b: (a.update(vs_pre=dict(v='suspender', t=99)), magia.lanca(S, a, 'granizo', b['nome']))),
                         ('sangue', 1, lambda S, a, b: (a.update(mana=0), magia.lanca(S, a, 'lança-de-fogo', b)))):      # as que o robô raras vezes põe em cena
         dado(3); S = P.aberta([mago('A', e, cat)], [guerreiro('B', cat=3), guerreiro('D', cat=3)], quieto=False); a, b, d = S['L']; S['r'] = 1; b['x'] = d['x'] = a['x'] + 2; calado(faz, S, a, b); vistas |= {(x[1], x[2]) for x in a.get('vs_viu') or () if x[0] == 'foco'}
     for x in (('raio', 2), ('terra', 2), ('tempo', 1), ('peso', 2), ('elo', 2), ('vento', 3), ('vida', 2), ('espinho', 2), ('gelo', 2), ('gelo', 3), ('fome', 3), ('sangue', 1)):

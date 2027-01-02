@@ -520,6 +520,7 @@ def _no_fim(E, mid, pid, ja=()):
     m = _todas(E).get(mid) or {}
     if not m.get('trama'):      # sem história só há a paga e a cláusula `testemunha`: o adiantamento que o lugar prometeu entra aqui, se o fim (`fecha`) já não o traz
         if mid in _AGORA: return list(_AGORA[mid][2])
+        if m.get('cl') != 'testemunha': return []
         c = _adianta(E, m, 1, int(min(m['paga'], _bolsa(E, m['de'])))); return [['estoque', m['onde'], 'prata', 'soma', -c], ['pessoa', pid, 'moedas', 'soma', c]] if c else []
     f, d, mais = _AGORA.get(mid) or ('feito', fins_de(mid, m)[0][2], [])
     return list(mais) + efeitos(E, mid, pid, d, m, list(ja or ()) + list(mais), f) + _aposta_ef(E, pid, m, mid)

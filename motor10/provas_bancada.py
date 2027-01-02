@@ -261,7 +261,7 @@ def _motivos(E0, pid):
 
 def ba7():
     E0, pid = mundo(); R = {}; ex = _motivos(E0, pid); n = 0; so_ele = []; daqui = lambda E: E['gente'][pid]
-    R[f'as sete histórias têm motivo (há {len(ex)})'] = len(ex) == len(X.MODELOS)
+    R[f'as sete histórias têm motivo (há {len(ex)}; a do lado só nasce com a variedade)'] = set(ex) | {'lado'} == set(X.MODELOS) | {'lado'} and len(ex) >= 7
     for mod, (de, mais) in ex.items():
         for of in X.PEDE[mod]:
             for como in ('entrega', 'recusa', 'falta', 'morre'):
