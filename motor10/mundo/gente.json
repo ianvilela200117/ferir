@@ -31200,6 +31200,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 445,
+    "de": "eu_3",
+    "o_que": "disse que a armadura Rara, entregue pela paga da Incomum, foi um agrado para começar a parceria com o pé direito",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -31219,6 +31225,13 @@
     "lanca_sem_volta"
    ],
    "ps": []
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 6,
+    "r": 0,
+    "da": 445
+   }
   }
  },
  "quirino": {
@@ -40001,7 +40014,7 @@
   "treino_at": {
    "Força": 288,
    "Vigor": 421,
-   "Percepção": 11,
+   "Percepção": 12,
    "Carisma": 5,
    "Astúcia": 27,
    "Agilidade": 0,

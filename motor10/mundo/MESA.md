@@ -1,4 +1,4 @@
-# MESA · turno 153 · Dia 445, entardecer (16h) · primavera · céu: chuva, para de madrugada e deixa lama
+# MESA · turno 154 · Dia 445, entardecer (16h) · primavera · céu: chuva, para de madrugada e deixa lama
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -122,7 +122,7 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 - para Várzea da Névoa: 4 blocos; tranquila (você já andou nela)
 
 **O que a gente daqui lembra de você:**
-- Gilela, Hilda, Nuno e mais 24: gostam de você (+2) — ouviram falar de Ferroem, o Sangue de Urka
+- Gilela, Hilda, Nuno e mais 23: gostam de você (+2) — ouviram falar de Ferroem, o Sangue de Urka
 - Leandro e Tomé: gostam de você (+1) — ouviram falar de Ferroem, o Sangue de Urka; disse não quando eu bati à porta
 - Herorino: confia em você (+5) — trouxe Pedro de volta; ouviu falar de Ferroem, o Sangue de Urka
 - Pedro: confia em você (+6) — me achou no mato; ouviu falar de Ferroem, o Sangue de Urka
@@ -132,6 +132,7 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 - Úrsula: faria tudo por você (+8) — me deu adaga Rara; Dia 389: Ferroem avisou que Sancho procura quem lhe faça uma espada para acertar contas, que disse não a Sancho, e que vai forjar uma adaga para Úrsula se proteger; ouviu falar de Ferroem, o Sangue de Urka
 - Petronila: confia em você (+5) — cumpriu a missão que eu paguei (levar uma carta lacrada a Petronila); ouviu falar de Ferroem, o Sangue de Urka
 - Taskar: confia em você (+4) — entregou a encomenda no prazo; ouviu falar de Ferroem, o Sangue de Urka
+- Mushag: gosta de você (+3) — ouviu falar de Ferroem, o Sangue de Urka; disse que a armadura Rara, entregue pela paga da Incomum, foi um agrado para começar a parceria com o pé direito
 - Daninina: confia em você (+6) — devo-lhe a vida; ouviu falar de Ferroem, o Sangue de Urka
 
 **O quadro de missões daqui** (`missoes.py toma MID`):
@@ -173,8 +174,8 @@ Entrega-se na sede: `parceria.py entrega ITEM`.
 - Em mão alheia (23). Aqui: Gilino (3 feitos), com a besta de Ferord; Braggok (1 feito), com a sua maça, a sua armadura de malha e o seu escudo; Duarte (1 feito), com a sua maça. Com mais 17 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. Ferroem está no quintal de Leandro. O que faz?  **a)** pergunta o que houve e olha os rastros · **b)** oferece vigiar o quintal esta noite (pode virar luta; as feridas do braço e do tronco não sararam)
-2. E o escudo de Mushag (prazo: Dia 470)?  **a)** forja na próxima manhã · **b)** deixa para depois e descansa para sarar as feridas
+1. Os rastros sumiram na lama. Leandro acha que foi o javali. O que Ferroem faz?  **a)** vigia o quintal esta noite (luta de verdade) · **b)** deixa Leandro e vai descansar
+2. Quantos dias de repouso?  **a)** 7 dias: saram o braço e o tronco · **b)** 4 dias: sara só o braço
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco

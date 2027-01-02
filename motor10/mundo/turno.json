@@ -1,27 +1,27 @@
 {
- "n": 153,
+ "n": 154,
  "aberto": {
   "dia": 445,
   "bloco": 4
  },
- "evento0": 37925,
+ "evento0": 37927,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Ferroem está no quintal de Leandro. O que faz?",
+   "texto": "Os rastros sumiram na lama. Leandro acha que foi o javali. O que Ferroem faz?",
    "opcoes": {
-    "a": "pergunta o que houve e olha os rastros",
-    "b": "oferece vigiar o quintal esta noite (pode virar luta; as feridas do braço e do tronco não sararam)"
+    "a": "vigia o quintal esta noite (luta de verdade)",
+    "b": "deixa Leandro e vai descansar"
    }
   },
   {
    "n": 2,
-   "texto": "E o escudo de Mushag (prazo: Dia 470)?",
+   "texto": "Quantos dias de repouso?",
    "opcoes": {
-    "a": "forja na próxima manhã",
-    "b": "deixa para depois e descansa para sarar as feridas"
+    "a": "7 dias: saram o braço e o tronco",
+    "b": "4 dias: sara só o braço"
    }
   }
  ],
