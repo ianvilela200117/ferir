@@ -1,5 +1,5 @@
 {
- "seq": 1314,
+ "seq": 1315,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10057,7 +10057,7 @@
    "dono": "braggok",
    "onde": null,
    "id": "i0548",
-   "uso": "escudo"
+   "uso": null
   },
   "i0549": {
    "tipo": "arma",
@@ -27804,8 +27804,48 @@
    },
    "id": "i1314",
    "uso": null
+  },
+  "i1315": {
+   "tipo": "escudo",
+   "cat": 1,
+   "nome": "escudo Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "guarda_trovao"
+    },
+    {
+     "chave": "escudo_que_conta"
+    },
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 444: Ferroem forjou em Vale do Corvo (a soma: 149; a obra era de matéria Incomum); faltaram 11 para a Rara (160) (com o prumo 3, contam 6): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher",
+    "Dia 444: o fogo deu à peça o efeito: Guarda-Trovão: cada golpe aparado carrega o escudo (até 3). Chamado em alguém colado: 0,5 de G por carga, e TOCA raio; se a reação não faz o salto, metade salta para um vizinho dele que vista metal (no sorteio)",
+    "Dia 444: o fogo deu à peça o efeito: Escudo que Conta: uma vez por luta (1 ação, a ordem `animar`), os aliados a 2 casas descem um degrau do medo e ganham +2 na coragem (no sorteio)",
+    "Dia 444: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)",
+    "Dia 444: Ferroem a entregou a Braggok, pela parceria com a Ordem da Raposa"
+   ],
+   "dono": "braggok",
+   "onde": null,
+   "feito_por": "eu_3",
+   "dia": 444,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "madeira:1": 2,
+    "metal:1": 1
+   },
+   "id": "i1315",
+   "uso": "escudo"
   }
  },
- "oseq": 88,
+ "oseq": 89,
  "obras": {}
 }

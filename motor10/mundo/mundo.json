@@ -4645,25 +4645,6 @@
    "desde": 372,
    "cat": 1
   },
-  "m0184": {
-   "onde": "castro_branco",
-   "prazo": 383,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 372,
-   "perto": true,
-   "para": "eu_3",
-   "de": "droggash",
-   "com": "irene",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "um sino sem badalo",
-   "n": 1,
-   "paga": 12,
-   "cat": 0,
-   "porque": "Irene tem o sino, e o badalo ficou lá"
-  },
   "m0185": {
    "onde": "castro_real",
    "prazo": 387,
@@ -4682,28 +4663,6 @@
    "ermo": "hortas_velhas_de_castro_real",
    "porque": "há febre na rua de baixo, e o pote está vazio",
    "colhe": true
-  },
-  "m0186": {
-   "onde": "ribeira_da_nevoa",
-   "prazo": 383,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 375,
-   "perto": true,
-   "para": "eu_3",
-   "de": "rosarado",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 1,
-   "paga": 14,
-   "cat": 0,
-   "ermo": "brejo_do_ferro",
-   "porque": "revira a roça",
-   "briga": [
-    1.0,
-    0.0
-   ]
   },
   "m0187": {
    "onde": "castro_do_sal",
@@ -12367,6 +12326,14 @@
     "castro_real": [
      443,
      4
+    ],
+    "varzea_da_nevoa": [
+     444,
+     5
+    ],
+    "coval_do_vento": [
+     444,
+     5
     ]
    },
    "janela": false
@@ -12435,6 +12402,14 @@
     "coval_do_vento": [
      443,
      4
+    ],
+    "vale_do_corvo": [
+     444,
+     5
+    ],
+    "penha_das_rosas": [
+     444,
+     5
     ]
    },
    "janela": false
@@ -12503,6 +12478,14 @@
     "ribeira_do_lobo": [
      443,
      3
+    ],
+    "ermida_verde": [
+     444,
+     4
+    ],
+    "pinhal_do_ferro": [
+     444,
+     4
     ]
    },
    "janela": false
@@ -12535,6 +12518,26 @@
     "castro_do_sal": [
      443,
      1
+    ],
+    "ermida_verde": [
+     444,
+     2
+    ],
+    "souto_negro": [
+     444,
+     2
+    ],
+    "pinhal_do_ferro": [
+     444,
+     2
+    ],
+    "pedra_velha": [
+     444,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     444,
+     2
     ]
    },
    "janela": false,
@@ -12563,6 +12566,22 @@
     "castro_real": [
      443,
      1
+    ],
+    "pedra_velha": [
+     444,
+     2
+    ],
+    "castro_do_sal": [
+     444,
+     2
+    ],
+    "varzea_da_nevoa": [
+     444,
+     2
+    ],
+    "coval_do_vento": [
+     444,
+     2
     ]
    },
    "janela": false,
@@ -12595,6 +12614,22 @@
     "ponte_da_cruz": [
      443,
      1
+    ],
+    "castro_do_sal": [
+     444,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     444,
+     2
+    ],
+    "pedra_verde": [
+     444,
+     2
+    ],
+    "ermida_verde": [
+     444,
+     2
     ]
    },
    "janela": false,
@@ -12628,6 +12663,18 @@
     "castro_real": [
      443,
      1
+    ],
+    "ribeira_da_nevoa": [
+     444,
+     2
+    ],
+    "castro_branco": [
+     444,
+     2
+    ],
+    "coval_do_vento": [
+     444,
+     2
     ]
    },
    "janela": false
@@ -12644,6 +12691,10 @@
     "coval_do_vento": [
      443,
      0
+    ],
+    "castro_real": [
+     444,
+     1
     ]
    },
    "janela": false
@@ -12660,6 +12711,10 @@
     "vale_do_corvo": [
      443,
      0
+    ],
+    "varzea_da_nevoa": [
+     444,
+     1
     ]
    },
    "janela": false
@@ -14121,11 +14176,15 @@
     ],
     "oficios": [
      440,
-     440
+     444
     ],
     "ramos": [
      441,
      441
+    ],
+    "oficina_viva": [
+     444,
+     444
     ]
    }
   },
@@ -14214,14 +14273,20 @@
    "fam": {}
   },
   "elementos/penha_das_rosas": {
-   "n": [],
+   "n": [
+    444
+   ],
    "acordado": null,
-   "fam": {}
+   "fam": {},
+   "dele": []
   },
   "elementos/castro_do_sal": {
-   "n": [],
+   "n": [
+    444
+   ],
    "acordado": null,
-   "fam": {}
+   "fam": {},
+   "dele": []
   },
   "elementos/livro": {
    "sopro-do-cogumelo": "souto_das_aguas",
@@ -14544,7 +14609,7 @@
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
-   "obra": 443
+   "obra": 444
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -15234,7 +15299,7 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 443,
+  "ramos/altar_dia": 444,
   "ramos/altar_mundo": {
    "fabio": {
     "prox": 447
@@ -15246,7 +15311,7 @@
     "prox": 468
    }
   },
-  "ramos/vira2": 443,
+  "ramos/vira2": 444,
   "ramos/recado": [
    [
     438,
@@ -15254,9 +15319,9 @@
     144
    ]
   ],
-  "ramos/vira_rua": 443,
+  "ramos/vira_rua": 444,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 443,
+  "ramos/vira_chao": 444,
   "chegou/marcas": [
    "raio"
   ],
@@ -15275,11 +15340,11 @@
     ],
     "materiais": [
      440,
-     440
+     444
     ],
     "terras": [
      440,
-     440
+     444
     ],
     "feras": [
      441,
@@ -15421,7 +15486,7 @@
    ]
   },
   "indole/bocas": 2,
-  "alma/fila_n": 140,
+  "alma/fila_n": 150,
   "ativas/sinais": [
    "balcao"
   ],
@@ -15501,13 +15566,6 @@
     }
    ]
   },
-  "alma/fila": [
-   {
-    "n": 144,
-    "d": 442,
-    "t": "Gilino acende vela em dia que não é de ninguém"
-   }
-  ],
   "boca/n00423": {
    "vale_do_corvo": [
     "isabel",
@@ -15543,6 +15601,27 @@
     443,
     "viu"
    ]
+  },
+  "boca/n00425": {
+   "vale_do_corvo": [
+    "petronila",
+    "roca",
+    null,
+    null,
+    25,
+    "Dizem que Afonso e Benedita brigaram na rua, e a rua ouviu. Eu vi de longe. Era o Dia 432, ou perto"
+   ]
+  },
+  "peca/i1313": {
+   "ult": "taskar"
+  },
+  "peca/i1314": {
+   "ult": "eu_3"
+  },
+  "elementos/fundo": {
+   "n": 2,
+   "dele": 0,
+   "dias": []
   }
  },
  "feitos": {

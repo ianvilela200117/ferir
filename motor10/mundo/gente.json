@@ -10507,7 +10507,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10950,7 +10950,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 17,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11130,7 +11130,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11988,7 +11988,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12273,7 +12273,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 13,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26691,7 +26691,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 43,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31044,7 +31044,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 1398,
+  "moedas": 1333,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -36105,7 +36105,7 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -39309,7 +39309,7 @@
    "Agilidade": 31,
    "Vigor": 80,
    "Vontade": 66,
-   "Percepção": 55,
+   "Percepção": 56,
    "Afinidade": 60,
    "Inteligência": 60,
    "Sabedoria": 57,
@@ -39324,17 +39324,17 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 303,
+   "forja": 306,
    "malho": 59,
    "comércio": 26,
    "coleta": 9,
    "fé": 15,
    "caça": 1
   },
-  "moedas": 219,
+  "moedas": 324,
   "corpo": {
-   "fome": 2,
-   "sono": 5,
+   "fome": 1,
+   "sono": 3,
    "cansaco": 10
   },
   "pv": 163,
@@ -39467,8 +39467,8 @@
     "encanto"
    ],
    "vistos": {
-    "obras": 26,
-    "vendas": 13,
+    "obras": 28,
+    "vendas": 14,
     "viagens": 41,
     "colheitas": 8,
     "bencaos": 2,
@@ -39476,7 +39476,7 @@
     "saidas_ermo": 1,
     "lutas": 4
    },
-   "vistos_ev": 37694,
+   "vistos_ev": 37789,
    "encomendas": {
     "L": [],
     "prox": 445,
@@ -39524,24 +39524,24 @@
     }
    },
    "cama": {
-    "ate": 2654,
+    "ate": 2662,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 443,
-   "pesados": 4,
+   "pesados_dia": 444,
+   "pesados": 3,
    "jornada_dia": 436,
    "jornada": 2,
    "negocio_dia": 443,
    "tempera_certa": 428,
    "malho": null,
    "xp_dia": [
-    443,
-    40
+    444,
+    10
    ],
    "desperta": {
     "pecas": 8,
     "graus": 2,
-    "obra3": 4,
+    "obra3": 5,
     "escuro": 2
    },
    "viagem": null,
@@ -39575,7 +39575,7 @@
     "varzea_da_nevoa"
    ],
    "postos": {
-    "Percepção": 3,
+    "Percepção": 4,
     "Inteligência": 1,
     "Força": 4
    },
@@ -39785,15 +39785,19 @@
     "gente/mushag@fala": {
      "d": 443,
      "t": "Mushag: ofende quem estima"
+    },
+    "comb/nada_se_perde": {
+     "d": 444,
+     "t": "Nada se Perde: a limalha se junta sozinha no canto, e guarda o nome do que eu forjei. (1 de 35)"
     }
    },
    "passivas": {
     "regra": {},
     "vida": {
      "mao_brasa": {
-      "n": 27,
+      "n": 28,
       "g": 0,
-      "u": 443,
+      "u": 444,
       "z": 0,
       "sinal": 433,
       "pronta": 435
@@ -39807,15 +39811,15 @@
      "ferro_so": {
       "n": 2,
       "g": 0,
-      "u": 437,
+      "u": 444,
       "z": 0,
       "tipos": {
        "malho": 2,
        "serrote": 1,
        "espada": 1,
-       "escudo": 1
+       "escudo": 2
       },
-      "fora": 2,
+      "fora": 0,
       "banca": 3
      },
      "cicatriz": {
@@ -39839,17 +39843,17 @@
     "aberta": [],
     "passado": 433
    },
-   "obras_metal": 5,
+   "obras_metal": 6,
    "ramo_conta": {
-    "obra_direta": 5,
+    "obra_direta": 6,
     "obra_mesmo_fogo": {
-     "vale_do_corvo": 9
+     "vale_do_corvo": 10
     },
     "tipo_igual": {
      "arma~malho~": 2,
      "ferramenta~serrote~": 1,
      "arma~espada~": 1,
-     "escudo~~": 1
+     "escudo~~": 2
     },
     "_ditos": [
      "fogo_so"
@@ -39877,10 +39881,10 @@
    "vs_ermo": "matagal_de_vale_do_corvo",
    "dada": {
     "armeiro": {
-     "passo": 2,
+     "passo": 3,
      "onde": "vale_do_corvo",
-     "dia": 438,
-     "visto": 7,
+     "dia": 444,
+     "visto": 8,
      "fez": null,
      "limpa": 0,
      "armadas": 8
@@ -39897,7 +39901,8 @@
      439,
      440,
      441,
-     442
+     442,
+     443
     ]
    },
    "coleta_fx": {
@@ -39910,16 +39915,6 @@
     "desde": 443,
     "falhas": 0,
     "L": [
-     {
-      "id": "p443a1",
-      "para": "braggok",
-      "pede": {
-       "tipo": "escudo",
-       "cat": 1
-      },
-      "paga": 108,
-      "ate": 470
-     },
      {
       "id": "p443b1",
       "para": "mushag",
@@ -39952,23 +39947,18 @@
      "2": 499
     }
    },
-   "par": [
-    [
-     "Força",
-     "Vigor",
-     "Percepção"
-    ]
-   ],
    "comb_viu": {
     "nada_se_perde": 1
-   }
+   },
+   "raspas": [
+    "metal:1"
+   ]
   },
   "carga": {
    "metal:0": 2,
    "madeira:0": 4,
    "chumbo-manso:1": 1,
-   "madeira:1": 2,
-   "metal:1": 4
+   "metal:1": 3
   },
   "jogador": true,
   "povo": "anão",
@@ -40065,19 +40055,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 282,
-   "Vigor": 415,
-   "Percepção": 3,
+   "Força": 285,
+   "Vigor": 418,
+   "Percepção": 7,
    "Carisma": 4,
    "Astúcia": 26,
-   "Agilidade": 14,
-   "Sabedoria": 0,
-   "Sorte": 19,
+   "Agilidade": 15,
+   "Sabedoria": 1,
+   "Sorte": 20,
    "Inteligência": 20,
    "Vontade": 45,
    "Empatia": 10
   },
-  "experiencia": 5,
+  "experiencia": 15,
   "fama": 20,
   "tradicao": "fé",
   "voto": {
@@ -40118,7 +40108,6 @@
    "linha": [
     "malhador"
    ]
-  },
-  "pontos": 1
+  }
  }
 }
