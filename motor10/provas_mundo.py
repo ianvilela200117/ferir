@@ -347,7 +347,7 @@ def provas_alicerce2(n=300):
         for _ in range(2): quieto(dia, E)
         turno.pergunta(E, 'a?', ['a=x', 'b=y']); turno.pergunta(E, 'b?', ['a=x', 'b=y']); todos = turno._eventos_desde(E['turno']['evento0']) + E['_novos']
         with contextlib.redirect_stdout(io.StringIO()): turno.fecha(E, 'dois dias de rotina')
-        ret = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read(); linhas = [x for x in ret.split('**Os fatos do turno**')[1].split('## PERGUNTAS')[0].splitlines() if x.startswith('- ')]
+        ret = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read(); linhas = [x for x in ret.split('**Os fatos do turno**')[1].split('## COMBINADOS')[0].splitlines() if x.startswith('- ')]
         tipos = {e['tipo'] for e in todos}; rotina = [x for x in linhas if 'a rotina:' in x]; n_curto = len(linhas)
         curto = ('O PRIMEIRO FATO' in ret and 'ficaram de fora' not in ret and len(rotina) == 2 and all('come' in x and 'paga a cama' in x and 'dorme (na cama) (× 2)' in x for x in rotina)
                  and {'producao', 'consumo', 'ninhada', 'virada'} <= tipos and 'se refaz' not in ret and 'o dia vira' not in ret and len(linhas) == 1 + 2 + 2)        # o primeiro fato, a rotina de cada dia, o trabalho de cada dia
@@ -357,7 +357,7 @@ def provas_alicerce2(n=300):
             for k in range(8): estado.aplica(E, 'mestre', [['pessoa', 'eu', 'moedas', 'soma', 1]], texto=f'fato {k + 1} do dia {j + 1} do turno comprido')
         turno.pergunta(E, 'c?', ['a=x', 'b=y']); todos = turno._eventos_desde(E['turno']['evento0']) + E['_novos']; inteiras = turno.fatos(todos, teto=10 ** 9)
         with contextlib.redirect_stdout(io.StringIO()): turno.fecha(E, 'seis dias cheios')
-        ret = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read(); linhas = [x for x in ret.split('**Os fatos do turno**')[1].split('## PERGUNTAS')[0].splitlines() if x.startswith('- ')]
+        ret = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read(); linhas = [x for x in ret.split('**Os fatos do turno**')[1].split('## COMBINADOS')[0].splitlines() if x.startswith('- ')]
         fora = len(inteiras) - (len(linhas) - 1); aviso = linhas[0] if linhas else ''
         comprido = (len(inteiras) > M.RETOMAR_FATOS and len(linhas) == M.RETOMAR_FATOS and f'ficaram de fora {fora} fatos mais antigos' in aviso and f'estado.py eventos {len(todos)}' in aviso and linhas[1:] == inteiras[fora:]
                     and 'O FATO MAIS ANTIGO' not in ret and 'fato 8 do dia 6' in ret)
@@ -443,12 +443,12 @@ def provas_alicerce2(n=300):
         r2 = turno.responde(E, '2b'); resp = [(r['n'], r['cod'], r['texto']) for r in E['turno']['respondidas']]; n3 = turno.pergunta(E, 'E amanhã?', ['a=dorme', 'b=treina']); mesa = turno.mesa(E)
         turno.pergunta(E, 'E depois?', ['a=fica', 'b=parte']); quieto(ato.esperar, E, 'eu', 1); quieto(turno.fecha, E, 'respondeu as duas'); ret2 = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read(); E = estado.carrega()
         certo = (lido and 'Ficam abertas: 2.' in r1 and 'já foi respondida' in de_novo and 'já foi respondida' in outra and 'não bate em nenhuma pergunta aberta' in fora and r2.startswith('2b: Segue na forja? → vai caçar')
-                 and resp == [(1, 'a', 'Forja ou caça?'), (2, 'b', 'Segue na forja?')] and n3.startswith('pergunta 1 aberta: é o número dela na lista do RETOMAR') and 'guarda como 3' in n3 and '3. E amanhã?' in mesa and '1. E amanhã?' in ret2 and '2. E depois?' in ret2 and [q['n'] for q in E['turno']['perguntas']] == [1, 2])
+                 and resp == [(1, 'a', 'Forja ou caça?'), (2, 'b', 'Segue na forja?')] and n3.startswith('pergunta 3 aberta') and '3. E amanhã?' in mesa and '3. E amanhã?' in ret2 and '4. E depois?' in ret2 and [q['n'] for q in E['turno']['perguntas']] == [3, 4])      # (o conserto 1) o fechar não renumera
     finally:
         os.environ.pop('MOTOR10_MUNDO', None); shutil.rmtree(d, ignore_errors=True)
-    ok('AS PERGUNTAS GUARDAM O NÚMERO com que foram abertas até o turno fechar: responder uma não muda o número das outras; a já respondida recusa segunda resposta; a pergunta nova ganha o número seguinte; no fechar, as que ficam são numeradas de novo, de 1 em diante',
+    ok('AS PERGUNTAS GUARDAM O NÚMERO com que foram abertas até o turno fechar: responder uma não muda o número das outras; a já respondida recusa segunda resposta; a pergunta nova ganha o primeiro número livre; (o conserto 1) o fechar NÃO renumera: o número da MESA é o do RETOMAR e o do save',
        f"com as perguntas 1 e 2 do RETOMAR abertas: `responde 1a` deixa a outra como 2 («{r1.splitlines()[-1]}»); `responde 1a` de novo e `responde 1b`: {'recusados' if de_novo and outra else 'ACEITOS'} («{de_novo[:44]}...»); `responde 2b` marca a segunda («{r2}»); "
-       f"a pergunta aberta depois fica no caderno como 3 até o turno fechar, e o comando diz o número que ela terá na lista do RETOMAR («{n3.split(':')[0]}»); fechado o turno, o RETOMAR as lista como 1 e 2: {'sim' if certo else 'NÃO'}", certo)
+       f"a pergunta aberta depois é a 3 («{n3.split(":")[0]}»); fechado o turno, o RETOMAR a lista como 3 e a seguinte como 4 (o fechar não renumera): {'sim' if certo else 'NÃO'}", certo)
     return out
 
 
@@ -579,10 +579,10 @@ def provas_volta3(n=300):
     def com_duas():
         X = vila(); turno.pergunta(X, 'A?', ['a=sim', 'b=não']); turno.pergunta(X, 'B?', ['a=sim', 'b=não']); return X
     ruins = {c: (recusa(lambda c=c: turno.responde(com_duas(), c)) or '') for c in ('1x', '2', 'abc', '1a.9b', '1a zz', '1a.1b')}
-    certo = (quatro == [(1, 'c'), (2, 'a'), (3, 'a'), (4, 'c')] and len(E['turno']['respondidas']) == 2 and n3.startswith('pergunta 1 aberta') and 'guarda como 3' in n3 and n4.startswith('pergunta 2 aberta') and 'guarda como 4' in n4
+    certo = (quatro == [(1, 'c'), (2, 'a'), (3, 'a'), (4, 'c')] and len(E['turno']['respondidas']) == 2 and n3.startswith('pergunta 3 aberta') and n4.startswith('pergunta 4 aberta')
              and all(ruins.values()) and 'falta a letra' in ruins['2'] and 'não entendi' in ruins['abc'])
     ok('AS PERGUNTAS, COMO O JOGADOR ESCREVE: o `responde` aceita espaço entre o número e a letra, e ponto, vírgula ou espaço entre os códigos; o `pergunta` diz o número que a pergunta terá na lista do RETOMAR (o do código)',
-       f"«1c.2 a» e «3 a, 4 c» marcam as quatro: {sn(quatro == [(1, 'c'), (2, 'a'), (3, 'a'), (4, 'c')])}; «1b 2a» marca as duas; com a 1 e a 2 respondidas, a pergunta nova: «{n3.split(':')[0]}» (o caderno a guarda como 3 até fechar) e «{n4.split(':')[0]}»; "
+       f"«1c.2 a» e «3 a, 4 c» marcam as quatro: {sn(quatro == [(1, 'c'), (2, 'a'), (3, 'a'), (4, 'c')])}; «1b 2a» marca as duas; com a 1 e a 2 respondidas, a pergunta nova: «{n3.split(':')[0]}» e «{n4.split(':')[0]}»; "
        f"os códigos tortos seguem recusados ({len([x for x in ruins.values() if x])} de {len(ruins)}: «{ruins['2'][:44]}...»)", certo)
     # 8 a MESA de quem morreu diz o que ficou com o corpo e para onde foi a prata (J13)
     E = vila(prata=13); estado.aplica(E, 'mestre', [['pessoa', 'eu', 'carga.comida', 'soma', 2], ['pessoa', 'eu', 'carga.couro:0', 'soma', 1]], texto='a carga'); p0 = prata_do_mundo(E); cx = E['lugares']['vila']['estoque']['prata']

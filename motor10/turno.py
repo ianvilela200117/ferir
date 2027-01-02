@@ -13,6 +13,7 @@
   python3 turno.py fecha "o que houve" [parado] [git]             fecha o turno. `parado`: o turno foi só conversa, o relógio não andou. `git`: guarda no git e envia.
 
 `fecha` RECUSA se: há luta aberta · há menos de 2 perguntas abertas
+· um prazo do personagem vence em até 3 dias sem ter virado pergunta (`combinados.py ver`)
 · o relógio não andou (e não foi dito `parado`) · o estado quebrou um invariante (moeda negativa, peça com dono que não existe, peça de quem morreu, saída torta...)
 · um módulo do mundo recusa (recusa_fecha: a maldição do personagem no passo 4 sem pergunta aberta sobre ela, etapa da magia).
 O RETOMAR NUNCA CORTA CALADO: o que se repete todo dia (comer, dormir, a cama, esperar) vira uma linha por dia; se os fatos ainda passam do teto, a primeira linha
@@ -50,7 +51,8 @@ def _voce(E):
     if p['feridas']: L[-1] += f" · conta o dia sem luta, sem ermo nem estrada, e com menos de {corpo.M.PESADOS_SEM_REPOUSO} blocos pesados"      # (a equipe, o jogador de ofício) 27 dias de bigorna, e a ferida em "1,5 de 7", sem a mesa dizer por quê
     L.append('```'); L.append(pessoas.linha(pessoas.ficha(estado.lutador(E, pid, visivel=True)))); L.append('```')       # a ficha que vai à mesa: só o dom que a pessoa já viu
     pecas = ato.diz_pecas(E, pid)
-    L.append('Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): ' + ' · '.join(pecas[:10]) + (f' · e mais {len(pecas) - 10}' if len(pecas) > 10 else ''))
+    uso = [x for x in pecas if 'EM USO' in x]; resto = [x for x in pecas if 'EM USO' not in x]; cabe = max(0, PECAS_MESA - len(uso))      # (o conserto 1) A PEÇA EM USO NUNCA SE CORTA: todas saem; o corte, se houver, é só do que está na guarda
+    L.append('Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): ' + ' · '.join(uso + resto[:cabe]) + (f' · e mais {len(resto) - cabe} na guarda (`ato.py pecas`)' if len(resto) > cabe else ''))
     if _carga_diz(p): L.append('Carga: ' + _carga_diz(p) + (' (`ato.py comer carga` come da sua comida)' if (p.get('carga') or {}).get('comida', 0) >= 1 and p['corpo']['fome'] > 0 else ''))
     conta = lambda a, b: estado.tantos(b, 'dia de negócio', 'dias de negócio') if a == 'comércio' else estado.tantos(b, 'bloco')        # o comércio conta dias de negócio; o resto, blocos
     tr = [f"{a}: {conta(a, b)}" + (f" ({pessoas.T.MAESTRIAS[p.get('maestria', {}).get(a, 0)]})") for a, b in p.get('treino', {}).items()]
@@ -101,6 +103,7 @@ def _aqui(E):
     return L
 
 
+PECAS_MESA = 10         # quantas peças a MESA diz; as EM USO saem todas, mesmo passando disto
 OCULTAS = 4             # quantas das rolagens ocultas do turno a MESA conta por inteiro (as últimas)
 def _titulo(r):
     """o título da pergunta respondida: até o ponto de interrogação ou o primeiro parêntese; a da caixa, com quem pede"""
@@ -207,11 +210,10 @@ def lista_perguntas(t, E=None):
 def pergunta(E, texto, opcoes):
     ops = dict(o.split('=', 1) for o in opcoes if '=' in o); t = E['turno']
     if len(ops) < 2 or any(len(k) != 1 or not k.isalpha() for k in ops): sys.exit('a pergunta pede pelo menos duas opções, cada uma com uma letra: "a=..." "b=..."')
-    n = max([q['n'] for q in numera(t)] + [r['n'] for r in t.get('respondidas', []) if isinstance(r.get('n'), int)] + [0]) + 1      # o número seguinte ao maior já usado neste turno (aberto ou respondido)
-    t['perguntas'].append(dict(n=n, texto=texto, opcoes=ops)); lista = len(t['perguntas'])
-    # o número que vale para o jogador é o da LISTA do RETOMAR (no fechar, as que ficam são numeradas de novo, de 1 em diante): é com ele que o código da resposta vem ("1a")
-    if lista == n: return f"pergunta {n} aberta."
-    return f"pergunta {lista} aberta: é o número dela na lista do RETOMAR, e é com ele que o jogador responde ({lista}{next(iter(ops))}, {lista}{list(ops)[1]}...). Até este turno fechar, o caderno a guarda como {n}."
+    usados = {q['n'] for q in numera(t)} | {r['n'] for r in t.get('respondidas', []) if isinstance(r.get('n'), int)}
+    n = next(k for k in range(1, len(usados) + 2) if k not in usados)      # (o conserto 1) UM NÚMERO SÓ: o primeiro livre (nem aberto, nem respondido neste turno). É o mesmo na MESA, no RETOMAR e no save, até a resposta
+    t['perguntas'].append(dict(n=n, texto=texto, opcoes=ops))
+    return f"pergunta {n} aberta: é com esse número que o jogador responde ({n}{next(iter(ops))}, {n}{list(ops)[1]}...)."
 
 
 def responde(E, codigos):
@@ -375,10 +377,15 @@ def fecha(E, resumo, parado=False, git=False):
     if len(t['perguntas']) < 2: R.append(('não há pergunta aberta' if not t['perguntas'] else 'há uma pergunta aberta só') + ': o turno fecha com pelo menos duas (`turno.py pergunta`)')
     if estado.agora(E) == (t['aberto']['dia'] - 1) * M.BLOCOS_DIA + t['aberto']['bloco'] and not parado: R.append('o relógio não andou neste turno. Todo ato custa tempo; se foi só conversa, feche com `parado`')
     R += [f'o estado quebrou: {x}' for x in estado.valida(E)]
+    import combinados
+    if not sem_vivo: R += combinados.recusa_fecha(E)         # (o conserto 1) o prazo do personagem que vence em até 3 dias sem ter virado pergunta ao jogador
     R += [x for linhas in _modulos(E, 'recusa_fecha') for x in linhas]       # o que os módulos do mundo recusam (a maldição no passo 4 sem pergunta aberta)
     if not resumo.strip(): R.append('falta dizer o que houve no turno')
     if R: sys.exit('O TURNO NÃO FECHA:\n  - ' + '\n  - '.join(R))
-    for i, q in enumerate(t['perguntas']): q['n'] = i + 1         # o turno fecha: as perguntas que ficam abertas são numeradas de novo, de 1 em diante. É com esse número que o jogador as lê no RETOMAR.md e responde
+    if sem_vivo:
+        for i, q in enumerate(t['perguntas']): q['n'] = i + 1     # só na criação (ninguém nasceu) as perguntas voltam a 1, 2, 3...: é a ficha de nascimento, sempre na mesma ordem
+    else: numera(t)                                           # (o conserto 1) O NÚMERO NÃO MUDA NO FECHAR: a pergunta que a MESA mostrou como 7 sai no RETOMAR e fica no save como 7
+    t['perguntas'].sort(key=lambda q: q['n'])
     pid = estado.eu(E); p = E['gente'][pid] if pid else None; evs = _eventos_desde(t.get('evento0', 0)) + E['_novos']; f = estado.fora(E, pid) if pid else None
     if not p: agora = 'o personagem ainda não nasceu (a criação está aberta)'
     elif p['estado'] != 'vivo': agora = f"**{p['nome']} MORREU** ({estado.morte_diz(E, p).replace('morreu no', 'no').replace('já morreu', 'antes deste turno')})"
@@ -386,7 +393,16 @@ def fecha(E, resumo, parado=False, git=False):
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
-    L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E), lid=(E['gente'].get(estado.eu(E)) or {}).get('lugar'))
+    meus = fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E), lid=(E['gente'].get(estado.eu(E)) or {}).get('lugar'))
+    if meus == ['- (nenhum fato registrado neste turno)']: meus = []
+    L += ['', '**Os fatos do turno** (do registro de eventos):'] + (meus or ['- (nenhum fato registrado neste turno)'])
+    antes = t.get('antes') if isinstance(t.get('antes'), dict) else None      # (o conserto 1) O SEGUNDO `fecha` NÃO APAGA O PRIMEIRO: o turno sem fato próprio (só conversa) repete, inteiros, o resumo e os fatos do turno de antes
+    leva = antes if antes and not meus else None
+    if leva: L += ['', f"**O turno de antes ({leva['n']}), que continua valendo:** {leva['resumo']}"] + (['', f"**Os fatos do turno {leva['n']}:**"] + leva['fatos'] if leva.get('fatos') else [])
+    elif antes: L += ['', f"**O turno de antes ({antes['n']}):** {antes['resumo']} (inteiro em `turnos/turno_{antes['n']:04d}.md`)"]
+    combinados.no_fecho(E, respondido)
+    L += ['', '## COMBINADOS VIVOS (só saem quando o jogador mandar: `combinados.py`)'] + [f'- {x}' for x in combinados.linhas()]
+    L += ['', '## PRAZOS DOS PRÓXIMOS 7 DIAS'] + combinados.linhas_prazos(E)
     L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t, E)
     ocultas = [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- {n}" for n in t['notas']]
     houve = any(e.get('tipo') == 'entrada' for e in evs)    # a entrada de uma etapa rodou NESTE turno (o mundo novo do gera.py já nasce com ela: as coletoras dele são o gerador a fazer o mundo, e o primeiro RETOMAR falava de uma entrada que não houve)
@@ -402,8 +418,12 @@ def fecha(E, resumo, parado=False, git=False):
     segue = f(E) if estado.G.vale(E) and (f := getattr(estado.da_etapa('materiais'), 'conta_passa', None)) else []      # (variedade) o que as peças cobraram e o que houve de novo: fica na MESA até o próximo turno fechar
     E['turno'] = dict(n=t['n'] + 1, aberto=dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco']), evento0=E['relogio']['eventos'], dados=[], lutas=[], perguntas=t['perguntas'], respondidas=[], notas=[])
     if segue: E['turno']['conta'] = segue      # (variedade)
+    E['turno']['antes'] = dict(n=leva['n'], resumo=f"{leva['resumo']} · depois (turno {t['n']}): {resumo}", fatos=leva.get('fatos') or []) if leva else dict(n=t['n'], resumo=resumo, fatos=meus)
     estado.grava(E); open(os.path.join(estado.pasta(), 'RETOMAR.md'), 'w', encoding='utf-8').write(txt); abre(E)
-    out = f"Turno {t['n']} fechado. RETOMAR.md e MESA.md gerados."
+    os.makedirs(os.path.join(estado.pasta(), 'turnos'), exist_ok=True)      # (o conserto 1) cada turno fechado fica guardado para sempre, num arquivo dele: nenhum `fecha` escreve por cima
+    arq_t = os.path.join(estado.pasta(), 'turnos', f"turno_{t['n']:04d}.md")
+    if not os.path.exists(arq_t): open(arq_t, 'w', encoding='utf-8').write(txt)
+    out = f"Turno {t['n']} fechado. RETOMAR.md e MESA.md gerados; o turno ficou guardado em turnos/turno_{t['n']:04d}.md."
     if git:
         raiz = estado.pasta(); cmds = [['git', 'add', '-A', '.'], ['git', 'commit', '-q', '-m', f"Dia {E['relogio']['dia']}: {resumo[:120]}"], ['git', 'push']]
         for c in cmds:

@@ -17,6 +17,8 @@ O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por 
    no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
    O `turno.py fecha` escreve o RETOMAR e a MESA sozinho; a `mundo/HISTORIA.md` é do `python3 historia_publica.py` (rodar quando nasce alguém ou quando a história anda). O Mestre não reescreve esses livros à mão.
    O `mundo/eventos.jsonl` (15 MB) e as `saidas/` velhas nunca se abrem inteiros: grep, ou o arquivista.
+   COMBINADOS E PRAZOS (REGRAS 53.1): o RETOMAR traz os COMBINADOS VIVOS e os PRAZOS DOS PRÓXIMOS 7 DIAS. Favor, promessa, recusa ou nota que ainda vale entra com
+   `python3 combinados.py novo TIPO "texto" [ate DIA]` e só sai quando o jogador mandar. Prazo que vence em até 3 dias vira pergunta com a chave ("[c3] ..."), ou o `fecha` recusa.
 6. O ARQUIVISTA (subagente; pedido do jogador, Dia 128): a leitura pesada que só serve para ACHAR uma resposta (um capítulo do `REGRAS.md`, os `projeto/`,
    saídas e eventos velhos, o cânone do Ferir) vai ao subagente `arquivista` (`.claude/agents/arquivista.md`; só leitura), que devolve o trecho literal com arquivo:linha.
    O Mestre confere o trecho citado (Read só daquelas linhas) antes de aplicar a regra. Se o tipo `arquivista` não estiver na lista da sessão, usar o `Explore` com o mesmo pedido.

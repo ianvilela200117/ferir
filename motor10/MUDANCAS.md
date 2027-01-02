@@ -784,3 +784,7 @@ Ao capítulo dos acertos, cada linha no item dela:
 **No save:** entrou no Dia 432 (turno 133), com a ficha do personagem, o relógio e a prata do mundo iguais. Falhas antigas que seguem, de antes da etapa: B0, HB13, CU7, CU11, VE10 e o ermo com gente a soldo (8% de mortes, meta 6%).
 
 **Os livros.** `REGRAS.md` 50, a seção A VARIEDADE do `GUIA_MUNDO.md`, o `LEIA.md` e as linhas antigas que a etapa contradiz. A fala da maré da espada mandava digitar um comando que não existe (`reinos_leis.py`): agora manda `ato.py duelo`.
+
+## Os consertos da revisão de fora (02/01/2027; nota do revisor: 5,5)
+
+- **Conserto 1, prazos e combinados.** O RETOMAR ganhou as listas COMBINADOS VIVOS (só sai com a palavra do jogador) e PRAZOS DOS PRÓXIMOS 7 DIAS. O `fecha` recusa prazo do personagem que vence em até 3 dias sem pergunta. O segundo `fecha` repete os fatos do primeiro, e cada turno fica em `turnos/`. A MESA não corta peça em uso. A pergunta tem um número só (o `fecha` não renumera mais). Entraram `combinados.py` e `provas_consertos.py`. Regra: REGRAS 53.1. Provas: C1, 19 de 19.
