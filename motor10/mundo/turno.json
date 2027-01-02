@@ -1,30 +1,28 @@
 {
- "n": 140,
+ "n": 141,
  "aberto": {
-  "dia": 435,
-  "bloco": 0
+  "dia": 436,
+  "bloco": 1
  },
- "evento0": 36880,
+ "evento0": 36958,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Madrugada do Dia 435, cansado. E amanhã?",
+   "texto": "Você volta no limite ao amanhecer do Dia 436. E o dia?",
    "opcoes": {
-    "a": "come, dorme e vai ao Matagal estrear o serrote",
-    "b": "come, dorme e trabalha na forja por jornal (12 de prata)"
+    "a": "come, dorme e trabalha na forja por jornal (12 de prata)",
+    "b": "come, dorme e volta ao mato com o serrote (treina a coleta)"
    }
   },
   {
    "n": 2,
-   "texto": "[cx0023] Constança pede que você guarde o que prometeu, e um homem educado, de luva, que não passa da soleira, oferece 20 de prata só para ver a caixa por fora (prazo: Dia 436; calar vale \"calar\")",
+   "texto": "Tem 7 de couro parado na carga. Vende?",
    "opcoes": {
-    "a": "calar",
-    "b": "contar",
-    "c": "usar o que sabe: 20 de prata"
-   },
-   "caixa": "cx0023"
+    "a": "vende na loja",
+    "b": "guarda para forjar"
+   }
   }
  ],
  "respondidas": [],

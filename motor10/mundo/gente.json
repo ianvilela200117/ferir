@@ -1775,6 +1775,12 @@
     "de": "eu_3",
     "o_que": "disse não quando eu bati à porta",
     "peso": -1
+   },
+   {
+    "dia": 436,
+    "de": "leandro",
+    "o_que": "me deve, e não paga",
+    "peso": -2
    }
   ],
   "classe": {
@@ -21182,7 +21188,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 53,
+  "moedas": 52,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21427,7 +21433,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 79,
+  "moedas": 77,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21625,7 +21631,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 301,
+  "moedas": 291,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21906,7 +21912,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 105,
+  "moedas": 103,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -37029,7 +37035,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 63,
+  "moedas": 62,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -39274,15 +39280,15 @@
    "forja": 278,
    "malho": 59,
    "comércio": 24,
-   "coleta": 5,
+   "coleta": 9,
    "fé": 15,
    "caça": 1
   },
-  "moedas": 22,
+  "moedas": 20,
   "corpo": {
    "fome": 3,
-   "sono": 3,
-   "cansaco": 7
+   "sono": 4,
+   "cansaco": 9
   },
   "pv": 163,
   "feridas": [
@@ -39328,23 +39334,7 @@
     "prox": 442,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": {
-     "id": "b434",
-     "xid": "cx0022",
-     "mod": "divida",
-     "onde": "vale_do_corvo",
-     "desde": 434,
-     "ate": 443,
-     "fase": "sem",
-     "ev0": 36599,
-     "de": "tome",
-     "alvo": "leandro",
-     "valor": 13,
-     "contra": 32,
-     "paga": 3,
-     "troca": null,
-     "depois": 436
-    },
+    "L": null,
     "ult": 434,
     "quem": [
      "terelao",
@@ -39366,11 +39356,11 @@
     ],
     "mortos": [],
     "fim": [
-     "Dia 382: Jorano não pagou, e Lucinda já não vende fiado a ninguém",
      "Dia 395: Ferroem achou Pedro no Matagal de Vale do Corvo, com vida",
      "Dia 405: um javali voltou à casa de Rute",
      "Dia 422: Ferroem levou Danano até Várzea da Névoa, sem faltar um pedaço",
-     "Dia 429: Zeno e Estela já não se falam: a faca de um morto ficou onde estava"
+     "Dia 429: Zeno e Estela já não se falam: a faca de um morto ficou onde estava",
+     "Dia 436: Leandro não pagou, e Tomé já não vende fiado a ninguém"
     ],
     "pagos": [
      {
@@ -39407,16 +39397,16 @@
     "encanto"
    ],
    "vistos": {
-    "obras": 24,
+    "obras": 25,
     "vendas": 11,
     "viagens": 41,
     "colheitas": 7,
     "bencaos": 2,
-    "servicos": 17,
+    "servicos": 18,
     "saidas_ermo": 1,
     "lutas": 4
    },
-   "vistos_ev": 36857,
+   "vistos_ev": 36946,
    "encomendas": {
     "L": [],
     "prox": 445,
@@ -39464,11 +39454,11 @@
     }
    },
    "cama": {
-    "ate": 2605,
+    "ate": 2611,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 434,
-   "pesados": 3,
+   "pesados_dia": 435,
+   "pesados": 2,
    "jornada_dia": 410,
    "jornada": 1,
    "negocio_dia": 434,
@@ -39485,7 +39475,7 @@
     "escuro": 2
    },
    "viagem": null,
-   "ermo_dia": 433,
+   "ermo_dia": 436,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_castro_do_sal_pedra_verde",
@@ -39761,10 +39751,10 @@
      "fogo_so"
     ],
     "colheu_ali": {
-     "matagal_de_vale_do_corvo": 3
+     "matagal_de_vale_do_corvo": 5
     },
     "noite_ali": {
-     "matagal_de_vale_do_corvo": 2
+     "matagal_de_vale_do_corvo": 4
     }
    },
    "terras": {
@@ -39790,15 +39780,20 @@
    "renda": {
     "noites": [
      433,
-     434
+     434,
+     435
     ]
+   },
+   "coleta_fx": {
+    "dia": 435,
+    "insiste": 0
    }
   },
   "carga": {
    "couro:0": 7,
    "metal:0": 5,
-   "madeira:0": 1,
-   "comida": 9
+   "madeira:0": 5,
+   "comida": 8
   },
   "jogador": true,
   "povo": "anão",
@@ -39895,13 +39890,13 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 255,
-   "Vigor": 386,
-   "Percepção": 50,
+   "Força": 257,
+   "Vigor": 390,
+   "Percepção": 54,
    "Carisma": 0,
    "Astúcia": 24,
    "Agilidade": 11,
-   "Sabedoria": 84,
+   "Sabedoria": 88,
    "Sorte": 17,
    "Inteligência": 20,
    "Vontade": 42,
