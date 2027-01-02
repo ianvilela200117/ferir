@@ -1,0 +1,48 @@
+{
+ "nota": 8.1,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "ramos.py efeitos_entrada (1483) × ramos_mundo.py conta (129-140): o contador do Fogo Só",
+   "o_que": "É a primeira escolha do personagem do save. Ao entrar, a área dá a Ferroem um crédito de 4 obras (obra_mesmo_fogo = 4), e a tela diz 'do Fogo Só: falta 5 obras seguidas na mesma forja (você tem 4 de 5)'. O crédito nunca se soma às obras novas: ele fica na chave vazia, e a obra nova entra na chave do lugar. Rodado em cópia do save, forjando em casa: depois da 1ª, 2ª, 3ª e 4ª obra a tela segue em 'você tem 4 de 5' e `escolhe fogo_so` recusa; só a 5ª abre. O jogador faz 'a que falta' e nada muda. `caminhos` não vê, porque zera ramos/conta antes de andar.",
+   "conserto": "Gravar o crédito já no lugar da última obra ({lugar: 4}), ou, em conta(), somar a chave vazia ao lugar corrente. Prova: a cópia do save como ela é, uma obra em casa, e o Fogo Só chama."
+  },
+  {
+   "grave": true,
+   "onde": "FORA DA ÁREA 10, não pesa na nota: forja_alta.py:508 (_pesos da área 4), já no HEAD",
+   "o_que": "A virada do dia morre. Quando existe no mundo uma 'bigorna que lembra' (uma das falhas da forja alta, dura 91 dias) e um ferreiro do mundo forja, oficio.sorteia chama 'obra.pesos' com a obra = None, e _pesos faz o.get('lugar'): AttributeError, e o dia não passa. Aconteceu uma vez sozinho na minha varredura; refeito com a bigorna posta à mão: 25 dias sem ela, sem erro; com ela, erro em 6 dias.",
+   "conserto": "Em _pesos da forja_alta: `if not o: return pesos` na primeira linha (o ramos.py já faz assim). Prova: uma bigorna viva no mundo e 30 dias de virada."
+  },
+  {
+   "grave": false,
+   "onde": "ramos_mundo.py 523, 573, 606: dever da Porta e do Arraial (o leve 6 da volta 1, meio consertado)",
+   "o_que": "A tela e a opção 'a' dizem que basta 'estar onde você mora no dia em que vence'. Ferroem parado em casa, sem responder a carta: no dia seguinte ao prazo, 'atacaram onde você mora e você não estava', e falta. Com o Arraial, a mesma coisa. Causa: a carta calada vale 'b', que marca `negou`. Respondendo 'a', funciona ('Você estava lá quando chegaram'). A carta avisa que calar vale 'não vou', por isso não o dou por grave, mas a frase é falsa, também para quem responde 'b' estando em casa.",
+   "conserto": "Para Porta e Arraial, o padrão da carta ser 'a'; ou só marcar `negou` quando o jogador respondeu. E uma frase própria para quem recusou: 'você disse que não ia'."
+  },
+  {
+   "grave": false,
+   "onde": "segunda voz em arma Rara e Épica sem matéria de nome: TR.NAO_CABE, medido só nos níveis 28 e 40",
+   "o_que": "No nível 100 (o nível que a prova de núcleos usa para a Épica), espada Épica sem matéria de nome, 6000 lutas por linha, erro perto de 1: fome em sussurro +13,5; veneno em sussurro +11,5 (a Água do Brejo dá); vida em voz +10,5 (retempera). O teto da matéria é 9. Com o núcleo na mesma arma, a peça inteira ficou entre 3 e 11 (400 lutas), abaixo de 18: por isso não é grave. Na Rara, nível 60: fogo em sussurro +8, +8 e +6 (três medidas de 6000, 3000 e 3000 lutas), com teto 5; mas a matéria cobre de brasa sozinha dá o mesmo +8 e +6, ou seja, o lado não passa do que a matéria já dá: o excesso vem do efeito da essência nesse nível. Podridão em voz daria +22, mas não achei caminho para pô-la em arma.",
+   "conserto": "Medir `agua` também nos níveis 60 e 100 e pôr na lista a fome e o veneno na Épica (o fogo na Rara é conversa com a área 1); proibir já a podridão em voz vinda do Calor Alheio."
+  },
+  {
+   "grave": false,
+   "onde": "textos do solto: ramos_mundo.py c_dever (1449-1454); ramos_oficio.py 129, 274, 602",
+   "o_que": "Quem está solto digita `dever` e lê o dever inteiro, com 'Quem faz sabendo conta falta' (visto na Bainha, na Raspa, na Condição e na Porta). O Molde Quebrado solto, ao mentir, é avisado de 'uma falta' que não existe; pela leitura, o mesmo em `condicao cala` e `neve cala`. A regra está certa (quebra_ef não conta), só o texto assusta.",
+   "conserto": "Em c_dever, solto responde 'você está solto: não há dever'. Nas três frases, tirar a falta quando R.solto."
+  },
+  {
+   "grave": false,
+   "onde": "Estaca sem estaca fincada",
+   "o_que": "Quem escolhe a Estaca e ainda não fincou recebe, aos 28 dias, 'a estaca ficou um mês sem ronda', e o aviso manda `estaca ronda`, que recusa com 'você não tem estaca fincada'. Duas faltas em 75 dias.",
+   "conserto": "Sem estaca, o aviso e a falta dizerem 'você ainda não fincou estaca', e fincar cumprir o primeiro dever."
+  },
+  {
+   "grave": false,
+   "onde": "texto miúdo: obra de neve",
+   "o_que": "Ao abrir: 'Entraram  (o poupa-ferro poupou 1 de metal)': nada entrou e nada havia a poupar.",
+   "conserto": "Calar a linha das matérias quando a obra é de neve."
+  }
+ ],
+ "resumo": "Os 3 graves da volta 1 estão consertados. Solto: na luta, a Porta foge e a Bainha deixa de recusar; o Molde Quebrado repete a combinação, a Neve forja na primavera e vende, o Remendo fecha sem pano; a prova `solto`, 0 falhas. Águas: andei o caminho inteiro com o personagem do save (viagem, 3 obras fora, contador 1, 2, 3, `escolhe aguas sim`, barril cheio). Raspa: o caminho novo está na tabela e no código (consertos ou gravações); não o andei de novo.\nOs 8 leves: 7 feitos (vistos na tela, na luta ou, no caso da causa do fogo apagado e das frases de falta que não saíram, só no diff), o 6 pela metade (acima). A Bainha agora tem um só 'seu' na Firmada (0 de 25 lutas com dois) e o próximo no remate. O remate da Praça tem graça: 30 desafios aceitos, 18 vencidos com o outro vivo, nenhum furado por gente de fora, em 3x3.\nO grave novo é da mesma família do das Águas: a tela da primeira escolha do save conta errado.\nMedido: 3x3 nos 6 lados de luta, níveis 20, 60 e 150, 1500 lutas por célula: pior para cima +4; um -5 da Praça no nível 60 era sorte (3600 lutas em três sementes: +0,3 e +0,7). Segunda voz: em arma com matéria de nome, nas linhas da Incomum e da Épica que medi, soma zero no golpe (a tela avisa e pede 'sim'); na veste Épica com núcleo, até +7,2.\nVida: os 37 lados, na Firmada, no remate e no solto, andando, caçando, coletando, forjando e usando os comandos do lado, 20 dias (18 lados) ou 14 (19 lados), em cópia do save com tudo ligado, com o erro da área 4 tapado na prova: 0 exceções, 0 recusas sem 'Nada mudou', estado.valida sem nada novo. Mais 75 dias, parado e andando, em 8 lados com dever. Vistos por dentro: Molde Quebrado, Neve, Calor Alheio, Remendo, Pele Alheia. A pasta mundo/ ficou intacta.\nSEM MEDIR: segunda voz na Rara com matéria, na Incomum sem matéria acima do nível 18 e na veste sem núcleo (a medida não acabou a tempo); a Pele Inteira até fechar a veste (em 24 saídas o meu robô não trouxe carcaça; a prova `caminhos` diz que se alcança); o feitiço da Folha Rasgada em luta; a retempera e o remate do Molde Quebrado até o fim; a frequência da arma partida contra inimigo duro (60 lutas fáceis por degrau: 0 na Firmada, 5 no remate); o valor das obras em 20 sementes."
+}
