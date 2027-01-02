@@ -1,4 +1,4 @@
-# MESA · turno 134 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
+# MESA · turno 135 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -23,10 +23,10 @@ HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de l
 BUILD: 1 ponto livre; da mão: o Comércio 2 (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra); vagas 4 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme, a Guarda de Bigorna, o Malho Quente, a Liga Dura, o Prumo da Têmpera
 Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): Fábio [fabio] o Empurrão (empurrao: joga para longe), de graça · Gilela [gilela] a Varrida (varrida: pega dois) e a Ombrada (ombrada: empurra e tonteia) e mais 1, de graça · Nuno [nuno] a Rasteira (rasteira: vai derrubando), de graça · e mais 10 (`habilidade.py ensina`)
 CORPO: Força 74 (+9, 3d6), Agilidade 31 (+1), Vigor 80 (+11, 4d6)
-MENTE: Inteligência 60 (+7, 2d6), Sabedoria 56 (+6, 1d6+1d3), Percepção 53 (+5, 1d6)
+MENTE: Inteligência 60 (+7, 2d6), Sabedoria 56 (+6, 1d6+1d3), Percepção 54 (+5, 1d6)
 PRESENÇA: Carisma 39 (+2), Astúcia 45 (+4, 1d3), Empatia 51 (+5, 1d6)
 ESPÍRITO: Vontade 66 (+8, 2d6+1d3), Sorte 47 (+4, 1d3), Afinidade 60 (+7, 2d6)
-NÍVEL 13 · 25 de 100 de experiência (hoje 10 de 100) · PONTOS POR PÔR: 1 (1 ponto em Força ou Vigor ou Percepção: `nivel.py poe ATRIBUTO`) · subida posta: Percepção +2, Inteligência +1, Força +4
+NÍVEL 13 · 25 de 100 de experiência (hoje 10 de 100) · subida posta: Percepção +3, Inteligência +1, Força +4
 ALCUNHAS: o Sangue de Urka (a boa se recusa: `dons.py alcunha tira NOME`)
 TÍTULO: nenhum vale agora. Pode valer: o Sangue de Urka (+2 de coragem na luta) (`dons.py titulo NOME`, num povoado)
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
@@ -155,8 +155,8 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninin
 - Em mão alheia (19). Aqui: Gilino (3 feitos), com a besta de Ferord; Braggok (1 feito), com a sua maça; Duarte (1 feito), com a sua maça. Com mais 15 pessoas: `nome_lamina.py`
 
 ## Perguntas abertas
-1. O ponto do nível 13 não pode ir para Força (ela já levou 4 dos 7, e a regra só deixa metade). Vai para onde?  **a)** Percepção (53 → 54; com 55, +1 na bancada) · **b)** Vigor (80 → 81)
-2. Taskar está em Vale do Corvo, com prata de sobra. A espada leva 2 de metal Raro: 565 de prata, e você tem 9. Pede adiantamento?  **a)** manso, falando do ofício: 88% (69% limpo; 19% ele cede com um preço), e não ofende · **b)** não pede: junta a prata trabalhando, a encomenda vai até o Dia 470
+1. Manhã na forja. O que Ferroem faz?  **a)** forja um malho agora, simples (1 bloco; 96% de sair Incomum, a loja paga uns 91) · **b)** forja o malho com paciência e capricho (3 blocos; 100% Incomum, um pouco mais de efeito)
+2. Tisso pede 5 de madeira Comum do mato, por 15 de prata, até o Dia 444. Pega a missão?  **a)** pega · **b)** deixa
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco

@@ -1,27 +1,27 @@
 {
- "n": 134,
+ "n": 135,
  "aberto": {
   "dia": 432,
   "bloco": 2
  },
- "evento0": 36416,
+ "evento0": 36417,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O ponto do nível 13 não pode ir para Força (ela já levou 4 dos 7, e a regra só deixa metade). Vai para onde?",
+   "texto": "Manhã na forja. O que Ferroem faz?",
    "opcoes": {
-    "a": "Percepção (53 → 54; com 55, +1 na bancada)",
-    "b": "Vigor (80 → 81)"
+    "a": "forja um malho agora, simples (1 bloco; 96% de sair Incomum, a loja paga uns 91)",
+    "b": "forja o malho com paciência e capricho (3 blocos; 100% Incomum, um pouco mais de efeito)"
    }
   },
   {
    "n": 2,
-   "texto": "Taskar está em Vale do Corvo, com prata de sobra. A espada leva 2 de metal Raro: 565 de prata, e você tem 9. Pede adiantamento?",
+   "texto": "Tisso pede 5 de madeira Comum do mato, por 15 de prata, até o Dia 444. Pega a missão?",
    "opcoes": {
-    "a": "manso, falando do ofício: 88% (69% limpo; 19% ele cede com um preço), e não ofende",
-    "b": "não pede: junta a prata trabalhando, a encomenda vai até o Dia 470"
+    "a": "pega",
+    "b": "deixa"
    }
   }
  ],

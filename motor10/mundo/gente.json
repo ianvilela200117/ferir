@@ -39063,7 +39063,7 @@
    "Agilidade": 31,
    "Vigor": 80,
    "Vontade": 66,
-   "Percepção": 53,
+   "Percepção": 54,
    "Afinidade": 60,
    "Inteligência": 60,
    "Sabedoria": 56,
@@ -39300,7 +39300,7 @@
     "varzea_da_nevoa"
    ],
    "postos": {
-    "Percepção": 2,
+    "Percepção": 3,
     "Inteligência": 1,
     "Força": 4
    },
@@ -39445,13 +39445,6 @@
    "oficina_propria": "vale_do_corvo",
    "oficina_paga": 431,
    "paciencia": 420,
-   "par": [
-    [
-     "Força",
-     "Vigor",
-     "Percepção"
-    ]
-   ],
    "u_obra": {
     "L": [
      {
@@ -39624,7 +39617,6 @@
    "linha": [
     "malhador"
    ]
-  },
-  "pontos": 1
+  }
  }
 }

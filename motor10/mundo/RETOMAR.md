@@ -1,99 +1,17 @@
-# RETOMAR · depois do turno 133
+# RETOMAR · depois do turno 134
 
 **Agora:** Dia 432, manhã (8h) · primavera · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 9 de prata
 
-**O que houve no turno 133:** A etapa da variedade entrou no mundo; nada andou no relógio.
+**O que houve no turno 134:** Ferroem pôs o ponto do nível 13 em Percepção (54) e decidiu não pedir adiantamento a Taskar: junta a prata trabalhando. O relógio não andou.
+
+**Respondido:** O ponto do nível 13 não pode ir para Força (ela já levou 4 dos 7, e a regra só deixa metade). Vai para onde? → Percepção (53 → 54; com 55, +1 na bancada) · Taskar está em Vale do Corvo, com prata de sobra. A espada leva 2 de metal Raro: 565 de prata, e você tem 9. Pede adiantamento? → não pede: junta a prata trabalhando, a encomenda vai até o Dia 470
 
 **Os fatos do turno** (do registro de eventos):
-- (nenhum fato registrado neste turno)
+- Dia 432, manhã: Ferroem põe um ponto de subida em Percepção
 
 ## PERGUNTAS ABERTAS
-1. O ponto do nível 13 não pode ir para Força (ela já levou 4 dos 7, e a regra só deixa metade). Vai para onde?  **a)** Percepção (53 → 54; com 55, +1 na bancada) · **b)** Vigor (80 → 81)
-2. Taskar está em Vale do Corvo, com prata de sobra. A espada leva 2 de metal Raro: 565 de prata, e você tem 9. Pede adiantamento?  **a)** manso, falando do ofício: 88% (69% limpo; 19% ele cede com um preço), e não ofende · **b)** não pede: junta a prata trabalhando, a encomenda vai até o Dia 470
+1. Manhã na forja. O que Ferroem faz?  **a)** forja um malho agora, simples (1 bloco; 96% de sair Incomum, a loja paga uns 91) · **b)** forja o malho com paciência e capricho (3 blocos; 100% Incomum, um pouco mais de efeito)
+2. Tisso pede 5 de madeira Comum do mato, por 15 de prata, até o Dia 444. Pega a missão?  **a)** pega · **b)** deixa
 
 ## SÓ O MESTRE
-- A etapa da variedade (as 16 áreas) já está no save: a obra acabou e pode-se jogar. A cola: GUIA_MUNDO.md, A VARIEDADE. O que entrou, só para o Mestre: mundo/saidas/entrada_variedade.txt
-- Dia 432, manhã: (segredo do Mestre) o mundo ficou maior: a etapa da variedade (evento #36295, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente materiais entrou (evento #36324, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente reacoes entrou (evento #36329, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) os que têm nome, e a fila do que chega (evento #36330, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente feras entrou (evento #36331, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente forja_alta entrou (evento #36333, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente armas_var entrou (evento #36335, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Alorada tem uma peça que responde (evento #36336, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Iraria tem uma peça que responde (evento #36337, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Noémia tem uma peça que responde (evento #36338, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Terina herdou três peças (evento #36339, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a capital tem a sua moda (evento #36340, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) os lugares que pedem preparo (evento #36341, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) quem sabe os cortes (evento #36342, do gerador: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente vestes entrou (evento #36343, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Aldo já sabia caminho de raiz, e não dizia (evento #36345, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Droggash já sabia mão de chumbo, e não dizia (evento #36346, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Fábio já sabia mão limpa, e não dizia (evento #36347, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Lauro já sabia raiz-mestra, e não dizia (evento #36348, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Lesoril já sabia parede de terra, e não dizia (evento #36349, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Mararada já sabia aposta falada, e não dizia (evento #36350, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Mécia já sabia de sombra a sombra e moeda quente, e não dizia (evento #36351, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Noreu já sabia carrapicho, e não dizia (evento #36352, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Roque já sabia chama-mão, e não dizia (evento #36353, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Terina já sabia enxurrada, e não dizia (evento #36354, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Tomásia já sabia contra-palavra, e não dizia (evento #36355, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Urraca já sabia risco de sal, e não dizia (evento #36356, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente elementos entrou (evento #36358, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente reinos entrou (evento #36361, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as almas de quem já existia (evento #36362, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) os laços começam a contar (evento #36363, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) o que já havia entre as pessoas (evento #36364, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente alma entrou (evento #36365, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) dezoito lugares com regra, ainda por achar (evento #36366, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as estradas têm o que mostrar (evento #36367, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas da Cripta dos Miraves (evento #36368, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas da Cripta dos Vericor (evento #36369, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas da Mina da Névoa (evento #36370, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas das Ruínas da Garça (evento #36371, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas das Ruínas do Urso (evento #36372, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas da Toca do Sal (evento #36373, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas da Toca do Touro (evento #36374, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as outras bocas do Covil dos Sinos (evento #36375, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) o que ficou riscado na pedra (evento #36376, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) o que ficou riscado na pedra (evento #36377, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a folha de quem morreu (evento #36378, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a folha de quem morreu (evento #36379, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a folha de quem morreu (evento #36380, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente terras entrou (evento #36381, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) por que cada papel foi posto (evento #36382, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as quedas (evento #36383, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) os casos, a marca e quem paga (evento #36384, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente tramas entrou (evento #36385, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a oficina passa a ter porta, memória e herança (evento #36386, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente oficina_viva entrou (evento #36387, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a etapa põe as ativas (evento #36388, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Ernesto já sabe um jeito (evento #36389, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Aldo já sabe um jeito (evento #36390, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Mushag já sabe um jeito (evento #36391, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Simão já sabe um jeito (evento #36392, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Jorarado já sabe um jeito (evento #36393, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Urko já sabe um jeito (evento #36394, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Lino já sabe um jeito (evento #36395, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Tânia já sabe um jeito (evento #36396, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Úrsula já sabe um jeito (evento #36397, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Feroria já sabe um jeito (evento #36398, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Fábio já sabe um jeito (evento #36399, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Graça já sabe um jeito (evento #36400, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Nuno já sabe um jeito (evento #36401, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) as cadeiras das tavernas têm dono (evento #36402, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente passivas entrou (evento #36403, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) o chão tem nome (evento #36404, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente cena entrou (evento #36405, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) há quem mande nas estradas (evento #36406, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente indole entrou (evento #36407, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) os lados contam daqui (evento #36408, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Eulália já tem o seu lado (evento #36409, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Herarina já tem o seu lado (evento #36410, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Inácio já tem o seu lado (evento #36411, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Simão já tem o seu lado (evento #36412, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Tomé já tem o seu lado (evento #36413, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Urko já tem o seu lado (evento #36414, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) Valora já tem o seu lado (evento #36415, do Mestre: fora dos fatos)
-- Dia 432, manhã: (segredo do Mestre) a frente ramos entrou (evento #36416, do Mestre: fora dos fatos)
+- nada oculto neste turno.
