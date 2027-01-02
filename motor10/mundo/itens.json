@@ -1,5 +1,5 @@
 {
- "seq": 1342,
+ "seq": 1359,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -28518,8 +28518,521 @@
    ],
    "id": "i1342",
    "uso": "veste"
+  },
+  "i1343": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 462: Ferroem forjou em Vale do Corvo (a soma: 126; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 34 para a Rara (160) (com o prumo 1, contam 33): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 462,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1343",
+   "uso": null
+  },
+  "i1344": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "aturdir"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 462: Ferroem forjou em Vale do Corvo (a soma: 144; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 16 para a Rara (160) (com o prumo 1, contam 15): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 462: o fogo deu à peça o efeito: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 462,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1344",
+   "uso": null
+  },
+  "i1345": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "expoe"
+    },
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "medo"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 462: Ferroem forjou em Vale do Corvo (a soma: 172; a obra era de matéria Comum); a Incomum é o teto desta obra e a soma passou da CD trancada (Rara 160): 2 da faixa, 1 dos 20 = 3: 3 efeitos por escolher",
+    "Dia 462: o fogo deu à peça o efeito: Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada (no sorteio)",
+    "Dia 462: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)",
+    "Dia 462: o fogo deu à peça o efeito: Medo: quem ela fere testa a coragem contra 17 (uma vez por rodada, junto das outras fontes) (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 462,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1345",
+   "uso": null
+  },
+  "i1346": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "vampira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Vampira: cura 15% do dano que faz (no teto da cura do dia) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1346",
+   "uso": null
+  },
+  "i1347": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: o fogo deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1347",
+   "uso": null
+  },
+  "i1348": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1348",
+   "uso": null
+  },
+  "i1349": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1349",
+   "uso": null
+  },
+  "i1350": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1350",
+   "uso": null
+  },
+  "i1351": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1351",
+   "uso": null
+  },
+  "i1352": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "cacadora",
+     "contra": "morto"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Caçadora: dano a mais contra o morto (quem não tem vida): +10% (soma com o Gume) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1352",
+   "uso": null
+  },
+  "i1353": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Gume: dano a mais: +10% (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1353",
+   "uso": null
+  },
+  "i1354": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "expoe"
+    },
+    {
+     "chave": "medo"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: Ferroem forjou em Vale do Corvo (a soma: 149; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 11 para a Rara (160) (com o prumo 1, contam 10): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 463: o fogo deu à peça o efeito: Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Medo: quem ela fere testa a coragem contra 17 (uma vez por rodada, junto das outras fontes) (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 463,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1354",
+   "uso": null
+  },
+  "i1355": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "le_na_ferida"
+    },
+    {
+     "chave": "expoe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: Ferroem forjou em Vale do Corvo (a soma: 146; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 14 para a Rara (160) (com o prumo 1, contam 13): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 463: o fogo deu à peça o efeito: Lê na Ferida: cada golpe que fere mostra UMA coisa que o alvo escondia (técnica, elixir, efeito de peça, feitiço; na ordem do que ele usaria primeiro). Enquanto ele não a gasta, o lado do dono bate nele com +1 no acerto por coisa lida (até +3). Quando ele a usar pela primeira vez, isso lhe tira 1 ação, e o +1 se acaba (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 463,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1355",
+   "uso": null
+  },
+  "i1356": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "ponta_certa"
+    },
+    {
+     "chave": "aturdir",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 463: Ferroem forjou em Vale do Corvo (a soma: 184; a obra era de matéria Comum); a Incomum é o teto desta obra e a soma passou da CD trancada (Rara 160): 2 da faixa, 3 dos 20, 1 da obra-prima no teto = 6: 5 efeitos por escolher (o teto da Incomum: 4), e 1 cheio (o número da categoria de cima num efeito de número); OBRA-PRIMA, dois dados abrindo em 20: no teto, +1 efeito",
+    "Dia 463: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta (no sorteio)",
+    "Dia 463: o fogo deu à peça o efeito: Aturdir: carga de cabeça 4 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 463,
+   "teto_efeitos": 5,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1356",
+   "uso": null
+  },
+  "i1357": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 464: Ferroem forjou em Vale do Corvo (a soma: 130; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 30 para a Rara (160) (com o prumo 1, contam 29): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 464,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1357",
+   "uso": null
+  },
+  "i1358": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 464: Ferroem forjou em Vale do Corvo (a soma: 131; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 29 para a Rara (160) (com o prumo 1, contam 28): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 464,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1358",
+   "uso": null
+  },
+  "i1359": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "adaga Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "sangria"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 464: Ferroem forjou em Vale do Corvo (a soma: 150; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 10 para a Rara (160) (com o prumo 1, contam 9): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 464: o fogo deu à peça o efeito: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (no sorteio)",
+    "Dia 464: o fogo deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 464,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1359",
+   "uso": null
   }
  },
- "oseq": 92,
+ "oseq": 101,
  "obras": {}
 }

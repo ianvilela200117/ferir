@@ -1,0 +1,90 @@
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,38 → 3,38.
+Ferroem forja adaga Incomum: soma 144, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 16 para a Rara (160) (com o prumo 1, contam 15): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; leva o seu sinete. Entrou no Livro de Itens: i1344. No sorteio, o fogo deu: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto)
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (90 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1344 poe` ou `tira` muda isso, e `sinal i1344 costura` só antes de ela sair da sua mão.
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,38 → 3,38.
+Ferroem forja adaga Incomum: soma 172, a peça sai Incomum; a Incomum é o teto desta obra e a soma passou da CD trancada (Rara 160): 2 da faixa, 1 dos 20 = 3: 3 efeitos por escolher; leva o seu sinete. Entrou no Livro de Itens: i1345. No sorteio, o fogo deu: Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada e Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) e Medo: quem ela fere testa a coragem contra 17 (uma vez por rodada, junto das outras fontes)
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (0 de 100); ★ SUBIU AO NÍVEL 15; por pôr: 1 ponto em Força ou Vigor ou Percepção (`nivel.py poe ATRIBUTO`)
+Saiu com o seu sinal. `oficina_viva.py sinal i1345 poe` ou `tira` muda isso, e `sinal i1345 costura` só antes de ela sair da sua mão.
+A Paciência** Aprendiz, 18 de 30 marcas
+Ferroem come (fome 0; 401 de prata)
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 400 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 464, madrugada (0h)). PAROU: Ferroem acorda com o sono em dia
+=== 463
+A Paciência acesa: vale nas obras de hoje.
+Dia 463, manhã (8h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 398 de prata · céu: limpo, esquenta à tarde
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,38 → 3,38.
+Ferroem forja adaga Incomum: soma 149, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 11 para a Rara (160) (com o prumo 1, contam 10): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete. Entrou no Livro de Itens: i1354. No sorteio, o fogo deu: Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada e Medo: quem ela fere testa a coragem contra 17 (uma vez por rodada, junto das outras fontes)
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (10 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1354 poe` ou `tira` muda isso, e `sinal i1354 costura` só antes de ela sair da sua mão.
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,38 → 3,38.
+Ferroem forja adaga Incomum: soma 146, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 14 para a Rara (160) (com o prumo 1, contam 13): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete. Entrou no Livro de Itens: i1355. No sorteio, o fogo deu: Lê na Ferida: cada golpe que fere mostra UMA coisa que o alvo escondia (técnica, elixir, efeito de peça, feitiço; na ordem do que ele usaria primeiro). Enquanto ele não a gasta, o lado do dono bate nele com +1 no acerto por coisa lida (até +3). Quando ele a usar pela primeira vez, isso lhe tira 1 ação, e o +1 se acaba e Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (20 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1355 poe` ou `tira` muda isso, e `sinal i1355 costura` só antes de ela sair da sua mão.
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,38 → 3,38.
+Ferroem forja adaga Incomum: soma 184, a peça sai Incomum; a Incomum é o teto desta obra e a soma passou da CD trancada (Rara 160): 2 da faixa, 3 dos 20, 1 da obra-prima no teto = 6: 5 efeitos por escolher (o teto da Incomum: 4), e 1 cheio (o número da categoria de cima num efeito de número); OBRA-PRIMA, dois dados abrindo em 20: no teto, +1 efeito; leva o seu sinete. Entrou no Livro de Itens: i1356. No sorteio, o fogo deu: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) e Arrancada: uma ação a mais na primeira rodada e Leve: pede 20 a menos de atributo e Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta e Aturdir: carga de cabeça 4 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (cheio: o número da categoria de cima)
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (30 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1356 poe` ou `tira` muda isso, e `sinal i1356 costura` só antes de ela sair da sua mão.
+A Paciência** Aprendiz, 24 de 30 marcas
+Ferroem come (fome 0; 385 de prata)
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 384 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 465, madrugada (0h)). PAROU: Ferroem acorda com o sono em dia
+=== 464
+A Paciência acesa: vale nas obras de hoje.
+Dia 464, manhã (8h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 382 de prata · céu: limpo
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,36 → 3,36.
+Ferroem forja adaga Incomum: soma 130, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 30 para a Rara (160) (com o prumo 1, contam 29): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete. Entrou no Livro de Itens: i1357
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (40 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1357 poe` ou `tira` muda isso, e `sinal i1357 costura` só antes de ela sair da sua mão.
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,36 → 3,36.
+Ferroem forja adaga Incomum: soma 131, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 29 para a Rara (160) (com o prumo 1, contam 28): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete. Entrou no Livro de Itens: i1358
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (50 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1358 poe` ou `tira` muda isso, e `sinal i1358 costura` só antes de ela sair da sua mão.
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,36 → 3,36.
+Ferroem forja adaga Incomum: soma 150, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 10 para a Rara (160) (com o prumo 1, contam 9): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete. Entrou no Livro de Itens: i1359. No sorteio, o fogo deu: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) e Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas
+★ A PACIÊNCIA SOBE: Aprendiz → Adepto (prumo 0 → 1)
+A Paciência está no Adepto e quer um jeito: pergunta 1 aberta: é o número dela na lista do RETOMAR, e é com ele que o jogador responde (1a, 1b...). Até este turno fechar, o caderno a guarda como 4
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (60 de 100)
+Saiu com o seu sinal. `oficina_viva.py sinal i1359 poe` ou `tira` muda isso, e `sinal i1359 costura` só antes de ela sair da sua mão.
+A Paciência** Adepto, 30 de 80 marcas
+HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de luta: pronta) · **O Giro do Malho** Aprendiz, 15 de 30 marcas (Arte pequena, `fazer giro do malho`: 1 de fôlego (além do da arma), 1 ação) · **O Malho Quente** Adepto, 36 de 80 marcas (calor até 3: prumo 0) · **A Têmpera Certa** Aprendiz, 20 de 30 marcas (uma vez por dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **A Paciência** Adepto, 30 de 80 marcas (uma vez por dia: acesa hoje) · **O Ler a Peça** Aprendiz, 16 de 30 marcas
+HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de luta: pronta) · **O Giro do Malho** Aprendiz, 15 de 30 marcas (Arte pequena, `fazer giro do malho`: 1 de fôlego (além do da arma), 1 ação) · **O Malho Quente** Adepto, 36 de 80 marcas (calor até 3: prumo 0) · **A 
+CLASSE: o Temperador (Incomum) · Recebida · a Paciência no Aprendiz, o Ler a Peça no Aprendiz · para Firmada: a Paciência no Adepto; o Ler a Peça no Adepto
+- Dia 464: Urko foi a Várzea da Névoa sem companhia, e chegou
+- Dia 462 (de Castro Real): **Úrsula, do beco:** Eu não disse nada, mas é a segunda vez que ouço: o couro some da feira em Castro Real, e quem abriu a porta foi outro
+- Dia 462: **Osoro, da ronda:** A gente de Vale do Corvo reage, e a guerra dos Astolan perde terreno. Fechem a porta cedo
+- Dia 462: Ferroem, Temperador, mediu-se com Valora e venceu
+- Dia 461 (de Souto Negro): **Úrsula, do beco:** Eu não disse nada, mas dizem que no ano 1093, começa a guerra dos Dois Rios de 1093: os Astasal contra os Terigar; as Grutas do Vento são saqueadas. 30 de prata, em moeda velha
+## Perguntas abertas
+**Respondido neste turno (cumprir antes de fechar):** [cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta → c) dizer não · O que Ferroem faz depois da prova? → a) forja dias seguidos para levar a Paciência e o Ler a Peça ao Adepto (class
+# ====================================================================== A TELA
+def c_ver(E, pid, palavra=None):
+    p = E['gente'][pid]; hb = p.get('habilidades') or {}; import arvore
+    cad = (p.get('marca') or {}).get('caderno') or {}
+    if palavra:
+        k = _k(E, palavra)
+        if not k or (k not in hb and f'hab/{k}' not in cad): sys.exit(NAO_SABE)
+        pg = cad.get(f'hab/{k}') or {}; info = _info(E, k); tem = set(pg.get('o') or ())
+        if k in hb:
+            L = [f"{_nome_hab(k)[:1].upper() + _nome_hab(k)[1:]} · {H.GRAUS[_HB().grau_de(hb[k])]}" + ('' if pronta(p, k) else ' · guardada')]
+            L.append(f"  {info.get('faz_tela') or info.get('faz', '?')}")
+            if (x := no_grau(k, _HB().grau_de(hb[k]))): L.append(f'  No seu grau: {x}.')
+            L.append(f"  Cobra: {info.get('defeito', '?') if 'defeito' in tem or k.startswith('jeito_') else '?'}")
+            L.append(f"  Responde-se: {info.get('resposta', '?') if 'resposta' in tem else '?'}")
+            x = next((a for a, b in _PAL.items() if b == k), None) or dict(tempera_luta='têmpera em NOME', leva_brasa='panela em NOME').get(k)
+            if x: L.append(f"  Na luta: `chamar {x}`")
+            return '\n'.join(L)
+        return pg.get('t', '?')
+    mine = [k for k in hb if (H.HABILIDADES.get(k) or {}).get('atv')]
+    golpes = [k for k in hb if not (H.HABILIDADES.get(k) or {}).get('fora') and not (hb[k] or {}).get('classe')]
+    fora_ = [k for k in mine if fora(k)]

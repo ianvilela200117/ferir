@@ -1,70 +1,70 @@
-# RETOMAR · depois do turno 157
+# RETOMAR · depois do turno 158
 
-**Agora:** Dia 462, manhã (8h) · verão · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 1) · 414 de prata
+**Agora:** Dia 464, noite (20h) · verão · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 0) · 370 de prata
 
-**O que houve no turno 157:** Ferroem matou o javali de Tisso em 1 rodada (ganhou 4 blocos de ensino com Simão). Treinou até Força 75 (Dia 462). Venceu Valora na prova do Temperador (63 contra 52): segundo elo cumprido; Firmada pede a Paciência e o Ler a Peça no Adepto. A vila reagiu e a guerra dos Astolan recua. Urko pede companhia até Várzea da Névoa (cx0030, até o Dia 465). Pendente: aceitar ou não Temperar na Luta.
-
-**Novidade:** Tibalde conta que a lança de um bicho do brejo lhe comeu a cota: ferro do brejo, barrento, com cheiro de fruta passada.
+**O que houve no turno 158:** Ferroem disse não a Urko (que foi sozinho e chegou). Forjou 8 adagas em série com a Paciência (uma obra-prima, i1356); a Paciência subiu ao Adepto e pede o jeito. Nível 15, um ponto por pôr. O Ler a Peça (16 de 30) só sobe em luta contra gente armada. Temperar na Luta espera esquecer um golpe. Daninina espera a cova até o Dia 469.
 
 Há uma oferta de jeito novo sem resposta.
 
-**Respondido:** [cx0029] Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (prazo: Dia 457; calar vale "dizer não") → aceitar, por ensino (4 blocos de forja com Simão) (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1) · A horda tomou Várzea da Névoa, a 4 blocos daqui. E a prova contra Valora, quando? (até o Dia 468) → treina até a Força chegar a 75 (uns 5 ou 6 dias) e aí encara Valora, com uns 67 por cento
+**Respondido:** [cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (prazo: Dia 465; calar vale "dizer não") → dizer não · O que Ferroem faz depois da prova? → forja dias seguidos para levar a Paciência e o Ler a Peça ao Adepto (classe Firmada) · O corpo guardou um jeito da luta com o javali: Temperar na Luta (a peça crua bebe o que há de forte no inimigo colado; 2 ações). Fica com ele? → sim
 
 **Os fatos do turno** (do registro de eventos):
-- (ficaram de fora 2 fatos mais antigos, do Dia 456: o registro inteiro do turno sai com `python3 estado.py eventos 511`)
-- Dia 456, alvorada: Ferroem vai ao ermo (o Matagal de Vale do Corvo)
-- Dia 456, manhã: Ferroem: atravessa a água sem pé
-- Dia 456, manhã: Ferroem procura rastro no Matagal de Vale do Corvo
-- Dia 456, tarde: Ferroem repara em uma coisa no Matagal de Vale do Corvo
-- Dia 456, tarde: Ferroem procura rastro no Matagal de Vale do Corvo
-- Dia 456, entardecer: aparece o javali no Matagal de Vale do Corvo
-- Dia 456, entardecer: Ferroem luta com o javali no Matagal de Vale do Corvo (começa colado, cerco, o bicho surpreendido)
-- Dia 456, entardecer: luta: a casa fica com o campo, em 1 rodada · morreram: o javali
-- Dia 456, entardecer: Ferroem guarda o que viu na luta
-- Dia 456, entardecer: Ferroem fica com o campo no Matagal de Vale do Corvo: 1 javali a menos; leva 6 de comida, 2 de couro Comum, 2 de osso Comum
-- Dia 456, entardecer: Ferroem volta do ermo
-- Dia 456, noite: Ferroem matou o que rondava a casa de Tisso: um javali
-- Dia 456, a rotina: Ferroem come em Vale do Corvo · Ferroem paga a cama · Ferroem dorme (na cama)
-- Dia 457, madrugada: Fábio reparte o cansaço de Ferroem
-- Dia 457, madrugada: Urraca reparte o cansaço de Ferroem
-- Dia 457, madrugada: alguém se despede na taverna de três pessoas, e diz a cada uma um destino diferente
-- Dia 457, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 457, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 458, madrugada: a missão m0241 venceu no quadro, sem ninguém
-- Dia 458, madrugada: Ferroem: o corpo aprende
-- Dia 458, madrugada: (segredo do Mestre) o sinal espera a vez
-- Dia 458, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 458, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 459, madrugada: Ferroem paga 5 de prata pela oficina, em Vale do Corvo
-- Dia 459, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 459, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 460, madrugada: Ferroem: o corpo aprende
-- Dia 460, madrugada: (segredo do Mestre) um trato espera a vez
-- Dia 460, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 460, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 461, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 461, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 462, madrugada: a missão m0238 venceu no quadro, sem ninguém
-- Dia 462, madrugada: pedido na caixa (cx0030): Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (até o Dia 465)
-- Dia 462, madrugada: (segredo do Mestre) o sinal espera a vez
-- Dia 462, a rotina: Ferroem dorme (na cama)
-- Dia 462, alvorada: o segundo elo do caminho do Temperador: venceu Valora na obra contra a obra
-- Dia 462, alvorada: o feito: venceu Valora na obra contra a obra
-- Dia 462, alvorada: a prova do Temperador
+- (ficaram de fora 41 fatos mais antigos, do Dia 462 ao Dia 463: o registro inteiro do turno sai com `python3 estado.py eventos 408`)
+- Dia 463, entardecer: Ferroem forja adaga Incomum: soma 146, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 14 para a Rara (160) (com o prumo 1, contam 13): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete
+- Dia 463, entardecer: o fogo dá a adaga Incomum, de Ferroem, o efeito: Lê na Ferida: cada golpe que fere mostra UMA coisa que o alvo escondia (técnica, elixir, efeito de peça, feitiço; na ordem do que ele usaria primeiro). Enquanto ele não a gasta, o lado do dono bate nele com +1 no acerto por coisa lida (até +3). Quando ele a usar pela primeira vez, isso lhe tira 1 ação, e o +1 se acaba (no sorteio)
+- Dia 463, entardecer: o fogo dá a adaga Incomum, de Ferroem, o efeito: Expõe: o golpe que fere deixa o alvo exposto (+50% de dano) até o fim da rodada (no sorteio)
+- Dia 463, entardecer: Ferroem: o que a obra deixa
+- Dia 463, entardecer: Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo
+- Dia 463, entardecer: Ferroem abre a obra: adaga Comum; entram 1 de metal Comum
+- Dia 463, entardecer: Ferroem trabalha na obra: adaga Comum
+- Dia 463, noite: o Malho Quente de Ferroem: calor 1
+- Dia 463, noite: Ferroem forja adaga Incomum: soma 184, a peça sai Incomum; a Incomum é o teto desta obra e a soma passou da CD trancada (Rara 160): 2 da faixa, 3 dos 20, 1 da obra-prima no teto = 6: 5 efeitos por escolher (o teto da Incomum: 4), e 1 cheio (o número da categoria de cima num efeito de número); OBRA-PRIMA, dois dados abrindo em 20: no teto, +1 efeito; leva o seu sinete
+- Dia 463, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)
+- Dia 463, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Arrancada: uma ação a mais na primeira rodada (no sorteio)
+- Dia 463, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Leve: pede 20 a menos de atributo (no sorteio)
+- Dia 463, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta (no sorteio)
+- Dia 463, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Aturdir: carga de cabeça 4 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (cheio: o número da categoria de cima) (no sorteio)
+- Dia 463, noite: Ferroem: o que a obra deixa
+- Dia 464, madrugada: (segredo do Mestre) um trato espera a vez
+- Dia 464, a rotina: Ferroem come em Vale do Corvo · Ferroem paga a cama · Ferroem dorme (na cama) (× 2)
+- Dia 464, manhã: Ferroem acende a Paciência (vale hoje)
+- Dia 464, manhã: Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo
+- Dia 464, manhã: Ferroem abre a obra: adaga Comum; entram 1 de metal Comum
+- Dia 464, manhã: Ferroem trabalha na obra: adaga Comum
+- Dia 464, tarde: o Malho Quente de Ferroem: calor 1
+- Dia 464, tarde: Ferroem forja adaga Incomum: soma 130, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 30 para a Rara (160) (com o prumo 1, contam 29): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete
+- Dia 464, tarde: Ferroem: o que a obra deixa
+- Dia 464, tarde: Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo
+- Dia 464, tarde: Ferroem abre a obra: adaga Comum; entram 1 de metal Comum
+- Dia 464, tarde: Ferroem trabalha na obra: adaga Comum
+- Dia 464, entardecer: o Malho Quente de Ferroem: calor 1
+- Dia 464, entardecer: Ferroem forja adaga Incomum: soma 131, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 29 para a Rara (160) (com o prumo 1, contam 28): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete
+- Dia 464, entardecer: Ferroem: o que a obra deixa
+- Dia 464, entardecer: Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo
+- Dia 464, entardecer: Ferroem abre a obra: adaga Comum; entram 1 de metal Comum
+- Dia 464, entardecer: Ferroem trabalha na obra: adaga Comum
+- Dia 464, noite: o Malho Quente de Ferroem: calor 1
+- Dia 464, noite: Ferroem forja adaga Incomum: soma 150, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 10 para a Rara (160) (com o prumo 1, contam 9): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete
+- Dia 464, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (no sorteio)
+- Dia 464, noite: o fogo dá a adaga Incomum, de Ferroem, o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (no sorteio)
+- Dia 464, noite: Ferroem: a Paciência sobe a Adepto
+- Dia 464, noite: Ferroem: o que a obra deixa
 
 ## PERGUNTAS ABERTAS
-1. [cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (prazo: Dia 465; calar vale "dizer não")  **a)** aceitar, por 16 de prata (4 blocos de estrada tranquila) · **b)** aceitar sem cobrar: Urko não esquece · **c)** dizer não
-2. O que Ferroem faz depois da prova?  **a)** forja dias seguidos para levar a Paciência e o Ler a Peça ao Adepto (classe Firmada) · **b)** procura Nuno e oferece forja para a defesa da vila contra a horda
-3. O corpo guardou um jeito da luta com o javali: Temperar na Luta (a peça crua bebe o que há de forte no inimigo colado; 2 ações). Fica com ele?  **a)** sim · **b)** não
+1. A Paciência quer um jeito, e é para a vida toda:  **a)** CAPRICHOSA: 1 a mais de prumo nas obras do dia · **b)** LEVE: a obra que fecha tira 1 a mais de cansaço
+2. Nível 15: onde vai o ponto novo?  **a)** Percepção (ajuda a matéria na forja) · **b)** Força · **c)** Vigor
+3. Para pegar Temperar na Luta é preciso esquecer um golpe. Qual?  **a)** a Guarda de Bigorna · **b)** o Giro do Malho · **c)** nenhum: recusa o Temperar
+4. O Ler a Peça só sobe lutando contra gente armada. Como?  **a)** duelos na vila, que param no primeiro sangue · **b)** a missão da guerra dos Astolan (54 de prata, perigosa) · **c)** deixa para depois e vai limpar a cova de Daninina (até o Dia 469)
 
 ## SÓ O MESTRE
-- A MÃO DE BRASA (grau 1): o primeiro fogo de cada luta tira dele metade. O que custa: gelo morde um quarto a mais nele
-- Dia 457, madrugada: (segredo do Mestre) o que a mesa já disse (evento #39312, do Mestre: fora dos fatos)
-- Dia 457, madrugada: (segredo do Mestre) o que o dia deixou entre as pessoas (evento #39313, do Mestre: fora dos fatos)
-- Dia 458, madrugada: (segredo do Mestre) o que já se pediu (evento #39387, do Mestre: fora dos fatos)
-- Dia 458, madrugada: (segredo do Mestre) um caso espera a vez (evento #39388, do Mestre: fora dos fatos)
-- Dia 460, madrugada: (segredo do Mestre) alguém mede o mesmo caminho (evento #39562, do Mestre: fora dos fatos)
-- Dia 461, madrugada: (segredo do Mestre) quem paga, paga (evento #39642, do Mestre: fora dos fatos)
-- Dia 462, madrugada: (segredo do Mestre) o que já se pediu (evento #39720, do Mestre: fora dos fatos)
-- Dia 462, madrugada: (segredo do Mestre) um caso espera a vez (evento #39721, do Mestre: fora dos fatos)
-- Dia 462, madrugada: (segredo do Mestre) o ritmo do mundo: vira (evento #39733, do Mestre: fora dos fatos)
+- alguma coisa está mudando em você: o martelo acha sozinho o caminho dessa peça
+- Dia 462, tarde: (segredo do Mestre) a obra que ele fechou (evento #39749, do Mestre: fora dos fatos)
+- Dia 463, madrugada: (segredo do Mestre) quem o viu (evento #39999, do Mestre: fora dos fatos)
+- Dia 463, madrugada: (segredo do Mestre) o que cresce do outro lado da rua (evento #40000, do Mestre: fora dos fatos)
+- Dia 463, madrugada: (segredo do Mestre) o que cresceu calado (evento #40001, do Mestre: fora dos fatos)
+- Dia 463, madrugada: (segredo do Mestre) uma alma anda (evento #40003, do Mestre: fora dos fatos)
+- Dia 463, madrugada: (segredo do Mestre) uma alma anda (evento #40004, do Mestre: fora dos fatos)
+- Dia 463, madrugada: (segredo do Mestre) o que já se pediu (evento #40006, do Mestre: fora dos fatos)
+- Dia 463, tarde: (segredo do Mestre) a obra que ele fechou (evento #40022, do Mestre: fora dos fatos)
+- Dia 464, madrugada: (segredo do Mestre) o ritmo do mundo: nasce (evento #40112, do Mestre: fora dos fatos)
+- Dia 464, tarde: (segredo do Mestre) a obra que ele fechou (evento #40126, do Mestre: fora dos fatos)

@@ -4013,9 +4013,9 @@
   }
  },
  "seq": {
-  "frente": 22,
-  "missao": 249,
-  "noticia": 470,
+  "frente": 23,
+  "missao": 250,
+  "noticia": 473,
   "caixa": 30
  },
  "frentes": {
@@ -4637,6 +4637,32 @@
    "ult": 460,
    "alvo_missao": "entrega",
    "alvo": "couro:0",
+   "cat": 0,
+   "barra": "entregue"
+  },
+  "f23": {
+   "nome": "a falta de sal de Ribeira da Névoa",
+   "publico": "o sal some da feira em Ribeira da Névoa",
+   "tipo": "falta",
+   "molde": "sal",
+   "dono": "lugar:ribeira_da_nevoa",
+   "onde": "ribeira_da_nevoa",
+   "meta": "acabar com o sal da terra",
+   "passo": 1,
+   "forca": 2,
+   "passos": [
+    "o sal some da feira",
+    "a carne apodrece sem sal",
+    "o mercador de sal não vem mais",
+    "o povo briga pelo que sobra",
+    "a carne do inverno se perde",
+    "o lugar fica sem sal"
+   ],
+   "fim": null,
+   "desde": 464,
+   "ult": 464,
+   "alvo_missao": "entrega",
+   "alvo": "sal",
    "cat": 0,
    "barra": "entregue"
   }
@@ -5564,7 +5590,7 @@
    "paga": 15,
    "prazo": 463,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 442,
    "cat": 0,
@@ -5799,237 +5825,36 @@
     "k": "oficina",
     "t": "Jorarado quer ter porta própria com o nome em cima"
    }
+  },
+  "m0250": {
+   "de": "vasco",
+   "onde": "pinhal_do_ferro",
+   "tipo": "caça",
+   "alvo": "javali",
+   "n": 3,
+   "paga": 24,
+   "prazo": 478,
+   "frente": null,
+   "estado": "tomada",
+   "quem": "nynena",
+   "desde": 463,
+   "cat": 0,
+   "ermo": "baldios_de_pinhal_do_ferro",
+   "vs_pede": "luz",
+   "vs_boca": "juiz de feira: \"quero ver a cara por trás da cara\"",
+   "alma": {
+    "k": "coroa",
+    "t": "Vasco quer que a próxima guerra passe longe, seja de quem for a coroa"
+   },
+   "trama": {
+    "m": "terra_vazia",
+    "c": null,
+    "q": null,
+    "v": 0
+   }
   }
  },
  "noticias": {
-  "n00359": {
-   "dia": 372,
-   "onde": "castro_real",
-   "texto": "Boskul conta da história: no ano 803, morre Celora (num desabamento); Sílvia assume a casa dos Orirena.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_real": [
-     372,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     373,
-     1
-    ],
-    "castro_branco": [
-     373,
-     1
-    ],
-    "varzea_da_nevoa": [
-     373,
-     1
-    ],
-    "coval_do_vento": [
-     373,
-     1
-    ],
-    "pedra_velha": [
-     374,
-     2
-    ],
-    "castro_do_sal": [
-     374,
-     2
-    ],
-    "vale_do_corvo": [
-     374,
-     2
-    ],
-    "penha_das_rosas": [
-     374,
-     2
-    ],
-    "souto_negro": [
-     375,
-     3
-    ],
-    "varzea_brava": [
-     375,
-     3
-    ],
-    "pedra_verde": [
-     375,
-     3
-    ],
-    "ponte_da_cruz": [
-     376,
-     4
-    ],
-    "ribeira_do_lobo": [
-     376,
-     4
-    ],
-    "ermida_verde": [
-     377,
-     5
-    ],
-    "pinhal_do_ferro": [
-     377,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00360": {
-   "dia": 372,
-   "onde": "varzea_brava",
-   "texto": "Felícia conta da história: no ano 706, morre Ermelinda (num duelo); Tomé assume a casa dos Valedel.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "varzea_brava": [
-     372,
-     0
-    ],
-    "ponte_da_cruz": [
-     373,
-     1
-    ],
-    "pedra_velha": [
-     373,
-     1
-    ],
-    "souto_negro": [
-     373,
-     1
-    ],
-    "pedra_verde": [
-     373,
-     1
-    ],
-    "ermida_verde": [
-     374,
-     2
-    ],
-    "castro_do_sal": [
-     374,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     374,
-     2
-    ],
-    "ribeira_do_lobo": [
-     374,
-     2
-    ],
-    "castro_branco": [
-     375,
-     3
-    ],
-    "castro_real": [
-     375,
-     3
-    ],
-    "pinhal_do_ferro": [
-     375,
-     3
-    ],
-    "varzea_da_nevoa": [
-     376,
-     4
-    ],
-    "coval_do_vento": [
-     376,
-     4
-    ],
-    "vale_do_corvo": [
-     377,
-     5
-    ],
-    "penha_das_rosas": [
-     377,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00361": {
-   "dia": 372,
-   "onde": "castro_branco",
-   "texto": "Selelina conta da história: no ano 961, morre Hilda (num duelo); Alino assume a casa dos Astasal.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_branco": [
-     372,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     373,
-     1
-    ],
-    "castro_real": [
-     373,
-     1
-    ],
-    "pedra_velha": [
-     374,
-     2
-    ],
-    "castro_do_sal": [
-     374,
-     2
-    ],
-    "varzea_da_nevoa": [
-     374,
-     2
-    ],
-    "coval_do_vento": [
-     374,
-     2
-    ],
-    "souto_negro": [
-     375,
-     3
-    ],
-    "varzea_brava": [
-     375,
-     3
-    ],
-    "pedra_verde": [
-     375,
-     3
-    ],
-    "vale_do_corvo": [
-     375,
-     3
-    ],
-    "penha_das_rosas": [
-     375,
-     3
-    ],
-    "ponte_da_cruz": [
-     376,
-     4
-    ],
-    "ribeira_do_lobo": [
-     376,
-     4
-    ],
-    "ermida_verde": [
-     377,
-     5
-    ],
-    "pinhal_do_ferro": [
-     377,
-     5
-    ]
-   },
-   "janela": false
-  },
   "n00362": {
    "dia": 375,
    "onde": "castro_branco",
@@ -13296,6 +13121,14 @@
     "ribeira_do_lobo": [
      462,
      6
+    ],
+    "ermida_verde": [
+     463,
+     7
+    ],
+    "pinhal_do_ferro": [
+     463,
+     7
     ]
    },
    "janela": false,
@@ -13835,6 +13668,14 @@
     "ribeira_do_lobo": [
      462,
      6
+    ],
+    "ermida_verde": [
+     463,
+     7
+    ],
+    "pinhal_do_ferro": [
+     463,
+     7
     ]
    },
    "janela": false
@@ -13895,6 +13736,22 @@
     "pedra_verde": [
      462,
      5
+    ],
+    "ponte_da_cruz": [
+     463,
+     6
+    ],
+    "ribeira_do_lobo": [
+     463,
+     6
+    ],
+    "ermida_verde": [
+     464,
+     7
+    ],
+    "pinhal_do_ferro": [
+     464,
+     7
     ]
    },
    "janela": false
@@ -13944,6 +13801,26 @@
     "penha_das_rosas": [
      462,
      2
+    ],
+    "souto_negro": [
+     463,
+     3
+    ],
+    "varzea_brava": [
+     463,
+     3
+    ],
+    "pedra_verde": [
+     463,
+     3
+    ],
+    "ponte_da_cruz": [
+     464,
+     4
+    ],
+    "ribeira_do_lobo": [
+     464,
+     4
     ]
    },
    "janela": false
@@ -13972,6 +13849,26 @@
     "castro_real": [
      462,
      2
+    ],
+    "ribeira_da_nevoa": [
+     463,
+     3
+    ],
+    "castro_branco": [
+     463,
+     3
+    ],
+    "coval_do_vento": [
+     463,
+     3
+    ],
+    "pedra_velha": [
+     464,
+     4
+    ],
+    "castro_do_sal": [
+     464,
+     4
     ]
    },
    "janela": false
@@ -13986,6 +13883,30 @@
     "castro_branco": [
      462,
      0
+    ],
+    "ribeira_da_nevoa": [
+     463,
+     1
+    ],
+    "castro_real": [
+     463,
+     1
+    ],
+    "pedra_velha": [
+     464,
+     2
+    ],
+    "castro_do_sal": [
+     464,
+     2
+    ],
+    "varzea_da_nevoa": [
+     464,
+     2
+    ],
+    "coval_do_vento": [
+     464,
+     2
     ]
    },
    "janela": false
@@ -14003,6 +13924,18 @@
     "vale_do_corvo": [
      462,
      0
+    ],
+    "varzea_da_nevoa": [
+     463,
+     1
+    ],
+    "penha_das_rosas": [
+     464,
+     2
+    ],
+    "castro_real": [
+     464,
+     2
     ]
    },
    "janela": false
@@ -14019,13 +13952,94 @@
     "vale_do_corvo": [
      462,
      0
+    ],
+    "varzea_da_nevoa": [
+     463,
+     1
+    ],
+    "penha_das_rosas": [
+     464,
+     2
+    ],
+    "castro_real": [
+     464,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00471": {
+   "dia": 463,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 752, morre Osarada (de peste); Pascoal assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     463,
+     0
+    ],
+    "ponte_da_cruz": [
+     464,
+     1
+    ],
+    "pedra_velha": [
+     464,
+     1
+    ],
+    "souto_negro": [
+     464,
+     1
+    ],
+    "pedra_verde": [
+     464,
+     1
+    ]
+   },
+   "janela": false,
+   "f": {
+    "m": "historia",
+    "quem": "felicia"
+   }
+  },
+  "n00472": {
+   "dia": 464,
+   "onde": "vale_do_corvo",
+   "texto": "Urko foi a Várzea da Névoa sem companhia, e chegou",
+   "peso": 1,
+   "tags": [
+    "porta"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     464,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00473": {
+   "dia": 464,
+   "onde": "ribeira_da_nevoa",
+   "texto": "O sal some da feira em Ribeira da Névoa",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f23"
+   ],
+   "chegou": {
+    "ribeira_da_nevoa": [
+     464,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 66,
+  "semana": 67,
   "lista": [
    [
     "nynena",
@@ -15673,7 +15687,7 @@
    "espera": {
     "alma": [
      437,
-     459
+     463
     ],
     "reinos": [
      438,
@@ -15681,7 +15695,7 @@
     ],
     "oficios": [
      440,
-     460
+     464
     ],
     "ramos": [
      441,
@@ -15689,7 +15703,7 @@
     ],
     "oficina_viva": [
      444,
-     460
+     464
     ],
     "tramas": [
      446,
@@ -15701,7 +15715,7 @@
     ],
     "passivas": [
      460,
-     460
+     464
     ]
    }
   },
@@ -16120,10 +16134,10 @@
     "boca_de_outro",
     "herda_a_briga",
     "fome_calada",
-    "quem_foi_antes"
+    "quem_foi_antes",
+    "terra_vazia"
    ],
    "com": [
-    1,
     0,
     1,
     0,
@@ -16142,14 +16156,15 @@
     0,
     0,
     0,
-    0
+    0,
+    1
    ],
-   "n": 249
+   "n": 250
   },
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
-   "obra": 452
+   "obra": 464
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -16842,7 +16857,7 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 462,
+  "ramos/altar_dia": 464,
   "ramos/altar_mundo": {
    "fabio": {
     "prox": 485
@@ -16854,7 +16869,7 @@
     "prox": 468
    }
   },
-  "ramos/vira2": 462,
+  "ramos/vira2": 464,
   "ramos/recado": [
    [
     438,
@@ -16872,9 +16887,9 @@
     0
    ]
   ],
-  "ramos/vira_rua": 462,
+  "ramos/vira_rua": 464,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 462,
+  "ramos/vira_chao": 464,
   "chegou/marcas": [
    "raio",
    "estranha"
@@ -16886,7 +16901,7 @@
    "espera": {
     "reacoes": [
      448,
-     460
+     464
     ],
     "oficina_viva": [
      449,
@@ -16894,7 +16909,7 @@
     ],
     "materiais": [
      452,
-     460
+     464
     ],
     "ativas": [
      458,
@@ -17003,15 +17018,17 @@
    240,
    222,
    150,
-   223
+   223,
+   89
   ],
   "ramo_perto/eu_3": 435,
-  "alma/xp": 1460,
+  "alma/xp": 1500,
   "alma/ruas": [
    "rodrigo",
    "gilino",
    "feroria",
-   "vesanado"
+   "vesanado",
+   "violeta"
   ],
   "boca/n00415": {
    "vale_do_corvo": [
@@ -17236,7 +17253,8 @@
   "ritmo/usou": [
    458,
    [
-    "vira"
+    "vira",
+    "nasce"
    ]
   ],
   "boca/n00427": {
@@ -17730,6 +17748,28 @@
     23,
     "Eu não disse nada, mas é a segunda vez que ouço: o couro some da feira em Castro Real, e quem abriu a porta foi outro"
    ]
+  },
+  "alma/fila": [
+   {
+    "n": 158,
+    "d": 463,
+    "t": "Tisso perdeu o que ia dizer quando você entrou"
+   },
+   {
+    "n": 158,
+    "d": 463,
+    "t": "Violeta tem duas trancas e nada a roubar"
+   }
+  ],
+  "boca/n00469": {
+   "vale_do_corvo": [
+    "osoro",
+    "quartel",
+    null,
+    null,
+    18,
+    "A gente de Vale do Corvo reage, e a guerra dos Astolan perde terreno. Fechem a porta cedo"
+   ]
   }
  },
  "feitos": {
@@ -17797,7 +17837,7 @@
   },
   "caca": {
    "valores": {
-    "eu_3": 3
+    "eu_3": 4
    },
    "lider": "eu_3",
    "desde": 456
@@ -19478,7 +19518,7 @@
    "padrao": "c",
    "motivo": "dá para fazer até o Dia 470",
    "desde": 462,
-   "fim": null
+   "fim": "c"
   }
  },
  "fora": {

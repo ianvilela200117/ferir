@@ -1,0 +1,23 @@
+A Paciência acesa: vale nas obras de hoje.
+Dia 462, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 1) · 414 de prata · céu: calor forte, refresca ao entardecer
+Ferroem compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,38 → 3,38.
+Dia 462, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 1) · 410 de prata · céu: calor forte, refresca ao entardecer
+Obra o0093 aberta: adaga Comum. Entraram 1 de metal Comum.
+Ferroem trabalha 1 bloco na obra o0093, adaga Comum: 1 de 1
+#1 Ferroem, forjar adaga Comum: quatro partes, um dado em cada
+  MATÉRIA   3 +23 = 26: fraca
+  PROCESSO  13 +30 = 43: firme
+  TÉCNICA   3 +34 = 37: fraca
+  ACASO     6 +14 = 20: fraca
+  TOTAL     26 + 43 + 37 + 20 = 126
+  as CDs: Comum 80 · Incomum 120 (o teto: Incomum) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 1 (da árvore)
+Ferroem forja adaga Incomum: soma 126, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 34 para a Rara (160) (com o prumo 1, contam 33): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete. Entrou no Livro de Itens: i1343
+(as habilidades: a Paciência: 1 de cansaço a menos quando a obra fecha)
++10 de experiência (80 de 100)
+A limalha fica na caixa: 2 raspas Comum de 5. A caixa guarda o nome do que ele forjou.
+Três adaga das suas mãos: você entende Dentro da Guarda por dentro (o caderno).
+Saiu com o seu sinal. `oficina_viva.py sinal i1343 poe` ou `tira` muda isso, e `sinal i1343 costura` só antes de ela sair da sua mão.
+Dia 462, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 1) · 410 de prata · céu: calor forte, refresca ao entardecer
+A Paciência** Aprendiz, 14 de 30 marcas (uma vez por dia: acesa hoje) 
+ativas.py:2116:    L = [f"GOLPES {len(golpes)} de {arvore.vagas(p) - p_vagas(p, False)} · O QUE LEVO {sum(1 for k in fora_ if pronta(p, k))} de {leva(p)}"]
+{'habilidades': ['tranco', 'giro_malho', 'malho_quente', 'tempera_certa', 'bigorna', 'paciencia', 'ler_peca']} ['nome', 'lugar', 'grau_oficio', 'nivel', 'atributos', 'maestria', 'treino', 'moedas', 'corpo', 'pv', 'feridas', 'estado', 'marca', 'carga', 'jogador', 'povo', 'talento', 'inclinacao', 'idade', 'sobre', 'casa', 'pais', 'lacos', 'arvore', 'habilidades', 'feiticos', 'treino_at', 'experiencia', 'fama', 'tradicao', 'voto', 'vicios', 'memoria', 'mana', 'alcunhas', 'classe']

@@ -1,37 +1,53 @@
 {
- "n": 158,
+ "n": 159,
  "aberto": {
-  "dia": 462,
-  "bloco": 2
+  "dia": 464,
+  "bloco": 5
  },
- "evento0": 39737,
+ "evento0": 40145,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (prazo: Dia 465; calar vale \"dizer não\")",
+   "texto": "A Paciência quer um jeito, e é para a vida toda:",
    "opcoes": {
-    "a": "aceitar, por 16 de prata (4 blocos de estrada tranquila)",
-    "b": "aceitar sem cobrar: Urko não esquece",
-    "c": "dizer não"
+    "a": "CAPRICHOSA: 1 a mais de prumo nas obras do dia",
+    "b": "LEVE: a obra que fecha tira 1 a mais de cansaço"
    },
-   "caixa": "cx0030"
+   "evolui": {
+    "tipo": "pendor",
+    "pid": "eu_3",
+    "k": "paciencia",
+    "a": "caprichoso",
+    "b": "leve"
+   }
   },
   {
    "n": 2,
-   "texto": "O que Ferroem faz depois da prova?",
+   "texto": "Nível 15: onde vai o ponto novo?",
    "opcoes": {
-    "a": "forja dias seguidos para levar a Paciência e o Ler a Peça ao Adepto (classe Firmada)",
-    "b": "procura Nuno e oferece forja para a defesa da vila contra a horda"
+    "a": "Percepção (ajuda a matéria na forja)",
+    "b": "Força",
+    "c": "Vigor"
    }
   },
   {
    "n": 3,
-   "texto": "O corpo guardou um jeito da luta com o javali: Temperar na Luta (a peça crua bebe o que há de forte no inimigo colado; 2 ações). Fica com ele?",
+   "texto": "Para pegar Temperar na Luta é preciso esquecer um golpe. Qual?",
    "opcoes": {
-    "a": "sim",
-    "b": "não"
+    "a": "a Guarda de Bigorna",
+    "b": "o Giro do Malho",
+    "c": "nenhum: recusa o Temperar"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "O Ler a Peça só sobe lutando contra gente armada. Como?",
+   "opcoes": {
+    "a": "duelos na vila, que param no primeiro sangue",
+    "b": "a missão da guerra dos Astolan (54 de prata, perigosa)",
+    "c": "deixa para depois e vai limpar a cova de Daninina (até o Dia 469)"
    }
   }
  ],
