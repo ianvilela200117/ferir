@@ -1,27 +1,29 @@
 {
- "n": 147,
+ "n": 148,
  "aberto": {
   "dia": 443,
   "bloco": 1
  },
- "evento0": 37718,
+ "evento0": 37720,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Mushag está em Vale do Corvo. Como Ferroem pede a parceria, falando do ofício?",
+   "texto": "Mushag aceita o pedido (a parceria de ferreiro com a Ordem da Raposa), com um preço: qual?",
    "opcoes": {
-    "a": "manso: 73% (49% limpo; 24% com um preço), e nunca ofende",
-    "b": "firme: 65% (40% limpo; 25% com um preço), e ofende em 8%"
+    "a": "um favor (ele cobra depois)",
+    "b": "um prazo (fica para outro dia)",
+    "c": "prata (o que ele pedir, dentro do justo)",
+    "d": "desisto do pedido"
    }
   },
   {
    "n": 2,
-   "texto": "Regra que falta: se a matéria que o grupo comprou para a Rara se perder no fogo, quem paga?",
+   "texto": "Firmado o trato, como começa o dia? (os pedidos prováveis: 2 escudos e 1 armadura de malha Incomuns, 108 de prata cada)",
    "opcoes": {
-    "a": "o grupo arca: é o risco da encomenda (já está assim)",
-    "b": "Ferroem paga a matéria perdida"
+    "a": "compra a matéria dos três (cerca de 170 de prata) e abre o primeiro escudo",
+    "b": "compra só a dos dois escudos (cerca de 105) e guarda o resto"
    }
   }
  ],

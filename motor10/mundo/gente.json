@@ -39743,8 +39743,8 @@
    },
    "fala_cena": {
     "lugar": "vale_do_corvo",
-    "dia": 437,
-    "dureza": 1,
+    "dia": 443,
+    "dureza": 2,
     "usos": {},
     "dadas": {}
    },
@@ -39781,6 +39781,10 @@
     "hab/jeito-espada": {
      "d": 443,
      "t": "As Três Bocas: escolhe com que parte da espada bate. CORTE, o de sempre. PONTA, com a mão na lâmina: conta como golpe de ponta (acha o elo da malha). POMO, virada ao contrário: conta como impacto (amassa a placa), com 7/10 do dano. Ruim: na ponta e no pomo, -2 na Defesa e o escudo não apara até o próximo turno dele; o pomo gasta 1 de durabilidade por golpe que acerta. Contra couro, trocar só perde. O que a cala: bater enquanto a mão está na lâmina; vestir couro; armadura misturada; quem conhece fecha os braços sobre a junta (1 de fôlego) e a ponta e o pomo não acham mais que o corte."
+    },
+    "gente/mushag@fala": {
+     "d": 443,
+     "t": "Mushag: ofende quem estima"
     }
    },
    "passivas": {
@@ -39896,6 +39900,12 @@
    "coleta_fx": {
     "dia": 435,
     "insiste": 0
+   },
+   "parceria": {
+    "g": "g_a_ordem_da_raposa",
+    "lider": "mushag",
+    "espera": true,
+    "L": []
    }
   },
   "carga": {
@@ -40002,13 +40012,13 @@
    "Força": 279,
    "Vigor": 412,
    "Percepção": 78,
-   "Carisma": 2,
+   "Carisma": 3,
    "Astúcia": 25,
    "Agilidade": 13,
    "Sabedoria": 90,
    "Sorte": 18,
    "Inteligência": 20,
-   "Vontade": 44,
+   "Vontade": 45,
    "Empatia": 10
   },
   "experiencia": 85,

@@ -1,4 +1,4 @@
-# MESA · turno 147 · Dia 443, alvorada (4h) · primavera · céu: limpo, venta à tarde
+# MESA · turno 148 · Dia 443, alvorada (4h) · primavera · céu: limpo, venta à tarde
 Na luta a céu aberto, agora: a fé corre cheia: cada feitiço seu custa 1 de Mana a menos.
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
@@ -163,6 +163,9 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 
 **A sua oficina** em Vale do Corvo: 5 de prata no Dia 445
 
+## A parceria de ferreiro
+Mushag aceita, com um preço: falta acertá-lo (`parceria.py firma`, ou `desiste`).
+
 **SUAS PEÇAS NO MUNDO**
 - Dia 440: Brites matou a sós um javali no Brejo do Ferro, com a besta de Ferord.
 - Dia 439: Salvador matou a sós um javali no Brejo do Ferro, com a alabarda de Ferord.
@@ -171,8 +174,8 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 Gilino acende vela em dia que não é de ninguém.
 
 ## Perguntas abertas
-1. Mushag está em Vale do Corvo. Como Ferroem pede a parceria, falando do ofício?  **a)** manso: 73% (49% limpo; 24% com um preço), e nunca ofende · **b)** firme: 65% (40% limpo; 25% com um preço), e ofende em 8%
-2. Regra que falta: se a matéria que o grupo comprou para a Rara se perder no fogo, quem paga?  **a)** o grupo arca: é o risco da encomenda (já está assim) · **b)** Ferroem paga a matéria perdida
+1. Mushag aceita o pedido (a parceria de ferreiro com a Ordem da Raposa), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+2. Firmado o trato, como começa o dia? (os pedidos prováveis: 2 escudos e 1 armadura de malha Incomuns, 108 de prata cada)  **a)** compra a matéria dos três (cerca de 170 de prata) e abre o primeiro escudo · **b)** compra só a dos dois escudos (cerca de 105) e guarda o resto
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
