@@ -1,0 +1,31 @@
+=== dia 1
+Ferroem serve 2 blocos na bancada da oficina e recebe 6 de prata; o caixa daqui não tem a prata, e Simão paga em cama e comida: você come e dorme sem pagar em Vale do Corvo até o Dia 470. O Ler a Peça: +1 marca.
+Dia 468, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 394 de prata · céu: calor forte, refresca ao entardecer
+Ferroem come na casa de Simão, até o Dia 470, sem pagar (fome 0; 394 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come na casa de Simão, até o Dia 470, sem pagar (fome 0; 394 de prata)
+Ferroem dorme 2 blocos na cama (na casa de Simão, até o Dia 470, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 469, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 394 de prata · céu: limpo
+a loja de Vale do Corvo tem 5 de prata e não paga 406 por escudo Raro (30/30)
+=== dia 2
+Ferroem serve 2 blocos na bancada da oficina; o caixa daqui não tem a prata, e Simão paga em cama e comida: você come e dorme sem pagar em Vale do Corvo até o Dia 474. O Ler a Peça: +1 marca.
+Dia 469, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 394 de prata · céu: limpo
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 394 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 394 de prata)
+Ferroem dorme 2 blocos na cama (na casa de Simão, até o Dia 474, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 470, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 394 de prata · céu: limpo
+a loja de Vale do Corvo tem 52 de prata e não paga 406 por escudo Raro (30/30)
+=== dia 3
+Ferroem serve 2 blocos na bancada da oficina e recebe 12 de prata. O Ler a Peça: +1 marca.
+Dia 470, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 406 de prata · céu: limpo
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 406 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 406 de prata)
+Graça abre uma banca de matéria de nome na feira, e tem um lote que não sabe dizer o que é.
+Ferroem dorme 2 blocos na cama (na casa de Simão, até o Dia 474, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 471, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 406 de prata · céu: limpo, chove ao entardecer
+a loja de Vale do Corvo tem 40 de prata e não paga 406 por escudo Raro (30/30)

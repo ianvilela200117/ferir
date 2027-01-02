@@ -1,10 +1,10 @@
 {
- "n": 161,
+ "n": 162,
  "aberto": {
-  "dia": 468,
+  "dia": 471,
   "bloco": 0
  },
- "evento0": 40485,
+ "evento0": 40898,
  "dados": [],
  "lutas": [],
  "perguntas": [
@@ -19,13 +19,19 @@
   },
   {
    "n": 2,
-   "texto": "O Ler a Peça está em 19 de 30 (faltam 11 dias de bancada). Como Ferroem segue?",
+   "texto": "Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada). O que faz agora?",
    "opcoes": {
-    "a": "segue na bancada até a classe virar Firmada, parando se alguém bater à porta",
-    "b": "vai falar com Gilela sobre a guerra e a horda, e a bancada espera"
+    "a": "compra a matéria e forja as três, com uma hora de conserto por dia quando der",
+    "b": "primeiro termina os 8 dias de bancada da Firmada, e depois forja as três"
    }
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [],
+ "conta": [
+  {
+   "n": 161,
+   "t": "Graça abre uma banca de matéria de nome na feira, e tem um lote que não sabe dizer o que é."
+  }
+ ]
 }

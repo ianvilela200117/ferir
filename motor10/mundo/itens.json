@@ -1,5 +1,5 @@
 {
- "seq": 1360,
+ "seq": 1366,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -63,9 +63,11 @@
     }
    ],
    "sob_medida": null,
-   "historia": [],
-   "dono": null,
-   "onde": "cripta_dos_vericor_5",
+   "historia": [
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
+   ],
+   "dono": "vesanado",
+   "onde": null,
    "id": "i0004",
    "uso": null
   },
@@ -79,9 +81,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": null,
-   "onde": "cripta_dos_vericor_9",
+   "historia": [
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
+   ],
+   "dono": "vesanado",
+   "onde": null,
    "familia": "lança",
    "id": "i0005",
    "uso": null
@@ -7335,15 +7339,14 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Fernão na escada"
+    "Dia 206: ficou com o corpo de Fernão na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "familia": "martelo",
    "id": "i0407",
-   "uso": null,
-   "solto": true,
-   "corpo": "fernao"
+   "uso": null
   },
   "i0408": {
    "tipo": "armadura",
@@ -7356,10 +7359,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Fernão na escada"
+    "Dia 206: ficou com o corpo de Fernão na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "couro",
    "cobre": [
     "tronco",
@@ -7367,9 +7371,7 @@
     "pernas"
    ],
    "id": "i0408",
-   "uso": null,
-   "solto": true,
-   "corpo": "fernao"
+   "uso": null
   },
   "i0409": {
    "tipo": "arma",
@@ -7433,15 +7435,14 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Erarina na escada"
+    "Dia 206: ficou com o corpo de Erarina na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "familia": "lança",
    "id": "i0412",
-   "uso": null,
-   "solto": true,
-   "corpo": "erarina"
+   "uso": null
   },
   "i0413": {
    "tipo": "armadura",
@@ -7454,10 +7455,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Erarina na escada"
+    "Dia 206: ficou com o corpo de Erarina na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "tronco",
@@ -7465,9 +7467,7 @@
     "pernas"
    ],
    "id": "i0413",
-   "uso": null,
-   "solto": true,
-   "corpo": "erarina"
+   "uso": null
   },
   "i0414": {
    "tipo": "armadura",
@@ -7480,18 +7480,17 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Erarina na escada"
+    "Dia 206: ficou com o corpo de Erarina na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "cabeça"
    ],
    "id": "i0414",
-   "uso": null,
-   "solto": true,
-   "corpo": "erarina"
+   "uso": null
   },
   "i0415": {
    "tipo": "escudo",
@@ -7504,14 +7503,13 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Erarina na escada"
+    "Dia 206: ficou com o corpo de Erarina na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "id": "i0415",
-   "uso": null,
-   "solto": true,
-   "corpo": "erarina"
+   "uso": null
   },
   "i0416": {
    "tipo": "arma",
@@ -7524,15 +7522,14 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Teresa na escada"
+    "Dia 206: ficou com o corpo de Teresa na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "familia": "arco",
    "id": "i0416",
-   "uso": null,
-   "solto": true,
-   "corpo": "teresa"
+   "uso": null
   },
   "i0417": {
    "tipo": "arma",
@@ -7545,15 +7542,14 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Teresa na escada"
+    "Dia 206: ficou com o corpo de Teresa na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "familia": "adaga",
    "id": "i0417",
-   "uso": null,
-   "solto": true,
-   "corpo": "teresa"
+   "uso": null
   },
   "i0418": {
    "tipo": "armadura",
@@ -7566,10 +7562,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 206: ficou com o corpo de Teresa na escada"
+    "Dia 206: ficou com o corpo de Teresa na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "couro",
    "cobre": [
     "tronco",
@@ -7577,9 +7574,7 @@
     "pernas"
    ],
    "id": "i0418",
-   "uso": null,
-   "solto": true,
-   "corpo": "teresa"
+   "uso": null
   },
   "i0419": {
    "tipo": "arma",
@@ -12977,10 +12972,11 @@
    "sob_medida": null,
    "historia": [
     "Dia 1: da casa dos Dorneles",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "couro",
    "cobre": [
     "tronco",
@@ -12988,9 +12984,7 @@
     "pernas"
    ],
    "id": "i0659",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0660": {
    "tipo": "armadura",
@@ -13004,10 +12998,11 @@
    "sob_medida": null,
    "historia": [
     "Dia 1: Ferord forjou em Pedra Velha",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "cabeça"
@@ -13015,9 +13010,7 @@
    "feito_por": "eu",
    "dia": 1,
    "id": "i0660",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": "veste"
   },
   "i0661": {
    "tipo": "arma",
@@ -13322,17 +13315,16 @@
     "Dia 18: Ferord forjou em Pedra Velha",
     "Dia 24: pela regra nova da obra-prima (REGRAS 7.15), a obra que passou por 40 é obra-prima; o Incomum leva 1 efeito",
     "Dia 25: Ferord deu à peça de obra-prima o efeito: o 19 também é crítico",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "familia": "martelo",
    "feito_por": "eu",
    "dia": 18,
    "id": "i0677",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0678": {
    "tipo": "armadura",
@@ -13434,16 +13426,15 @@
    "historia": [
     "Dia 24: Ferord forjou em Pedra Velha; OBRA-PRIMA: passou por 17, 1 efeito por escolher",
     "Dia 24: Ferord deu à peça de obra-prima o efeito: +1 no teste do ofício dela",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 24,
    "id": "i0682",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0683": {
    "tipo": "ferramenta",
@@ -13813,17 +13804,16 @@
    "historia": [
     "Dia 39: Ferord forjou em Pedra Velha (a soma: 43; a obra era de matéria Incomum); faltaram 12 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 39: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 39,
    "teto_efeitos": 2,
    "id": "i0701",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0702": {
    "tipo": "arma",
@@ -14042,17 +14032,16 @@
    "efeitos": [],
    "historia": [
     "Dia 45: Ferord forjou em Pedra Velha (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 45,
    "teto_efeitos": 4,
    "id": "i0713",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0714": {
    "tipo": "arma",
@@ -14385,10 +14374,11 @@
    "sob_medida": null,
    "historia": [
     "Dia 58: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "tronco",
@@ -14399,9 +14389,7 @@
    "dia": 58,
    "teto_efeitos": 4,
    "id": "i0731",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0733": {
    "tipo": "arma",
@@ -14833,10 +14821,11 @@
     "Dia 74: Ferord forjou em Vale do Corvo (a soma: 51; a obra era de matéria Incomum); faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)",
     "Dia 79: Ferord deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)",
     "Dia 79: Ferord deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "material": "malha",
    "cobre": [
     "cabeça"
@@ -14845,9 +14834,7 @@
    "dia": 74,
    "teto_efeitos": 2,
    "id": "i0753",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0754": {
    "tipo": "arma",
@@ -17036,17 +17023,16 @@
    "efeitos": [],
    "historia": [
     "Dia 154: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 1, contam 24): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 154,
    "teto_efeitos": 4,
    "id": "i0861",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0862": {
    "tipo": "arma",
@@ -17200,17 +17186,16 @@
    "historia": [
     "Dia 155: Ferord forjou em Ribeira da Névoa (a soma: 70; a obra era de matéria Incomum); faltaram 10 para a Rara (80) (com o prumo 1, contam 9): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 155: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 155,
    "teto_efeitos": 4,
    "id": "i0869",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0870": {
    "tipo": "ferramenta",
@@ -17230,17 +17215,16 @@
    "historia": [
     "Dia 156: Ferord forjou em Ribeira da Névoa (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80) (com o prumo 1, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 156: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 156,
    "teto_efeitos": 4,
    "id": "i0870",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0871": {
    "tipo": "escrito",
@@ -17287,9 +17271,11 @@
     1
    ],
    "cat": 4,
-   "historia": [],
-   "dono": null,
-   "onde": "cripta_dos_vericor_8",
+   "historia": [
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
+   ],
+   "dono": "vesanado",
+   "onde": null,
    "id": "i0873",
    "uso": null
   },
@@ -17340,17 +17326,16 @@
    "efeitos": [],
    "historia": [
     "Dia 159: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 2, contam 23): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 159,
    "teto_efeitos": 4,
    "id": "i0876",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0877": {
    "tipo": "ferramenta",
@@ -17374,17 +17359,16 @@
     "Dia 160: Ferord forjou em Ribeira da Névoa (a soma: 72; a obra era de matéria Incomum); faltaram 8 para a Rara (80) (com o prumo 2, contam 6): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
     "Dia 160: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
     "Dia 160: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 160,
    "teto_efeitos": 4,
    "id": "i0877",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0878": {
    "tipo": "ferramenta",
@@ -17412,17 +17396,16 @@
     "Dia 161: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
     "Dia 161: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
     "Dia 161: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 161,
    "teto_efeitos": 4,
    "id": "i0878",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0879": {
    "tipo": "arma",
@@ -17606,17 +17589,16 @@
    "historia": [
     "Dia 162: Ferord forjou em Ribeira da Névoa (a soma: 68; a obra era de matéria Incomum); faltaram 12 para a Rara (80) (com o prumo 2, contam 10): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 162: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 162,
    "teto_efeitos": 4,
    "id": "i0886",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0887": {
    "tipo": "ferramenta",
@@ -17636,17 +17618,16 @@
    "historia": [
     "Dia 163: Ferord forjou em Ribeira da Névoa (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80) (com o prumo 2, contam 16): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 163: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 163,
    "teto_efeitos": 4,
    "id": "i0887",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0888": {
    "tipo": "ferramenta",
@@ -17679,17 +17660,16 @@
     "Dia 164: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
     "Dia 164: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)",
     "Dia 165: Ferord deu à peça o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 164,
    "teto_efeitos": 4,
    "id": "i0888",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0889": {
    "tipo": "ferramenta",
@@ -17709,17 +17689,16 @@
    "historia": [
     "Dia 165: Ferord forjou em Ribeira da Névoa (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80) (com o prumo 5, contam 9): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 165: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 165,
    "teto_efeitos": 4,
    "id": "i0889",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0890": {
    "tipo": "ferramenta",
@@ -17739,17 +17718,16 @@
    "historia": [
     "Dia 166: Ferord forjou em Ribeira da Névoa (a soma: 64; a obra era de matéria Incomum); faltaram 16 para a Rara (80) (com o prumo 5, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 166: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 183: ficou com o corpo de Ferord na escada"
+    "Dia 183: ficou com o corpo de Ferord na escada",
+    "Dia 469: tirada da Cripta dos Vericor por Vesanado"
    ],
-   "dono": null,
-   "onde": "cripta_dos_vericor_1",
+   "dono": "vesanado",
+   "onde": null,
    "feito_por": "eu",
    "dia": 166,
    "teto_efeitos": 4,
    "id": "i0890",
-   "uso": null,
-   "solto": true,
-   "corpo": "eu"
+   "uso": null
   },
   "i0891": {
    "tipo": "arma",
@@ -29054,6 +29032,147 @@
    "onde": null,
    "id": "i1360",
    "uso": "pescoco"
+  },
+  "i1361": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1361",
+   "uso": null
+  },
+  "i1362": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "gume",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 470: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)",
+    "Dia 470: o fogo deu à peça o efeito: Gume: dano a mais: +15% (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1362",
+   "uso": null
+  },
+  "i1363": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1363",
+   "uso": null
+  },
+  "i1364": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "cacadora",
+     "contra": "gente"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 470: o fogo deu à peça o efeito: Caçadora: dano a mais contra a gente: +10% (soma com o Gume) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1364",
+   "uso": null
+  },
+  "i1365": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1365",
+   "uso": null
+  },
+  "i1366": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1366",
+   "uso": null
   }
  },
  "oseq": 101,
