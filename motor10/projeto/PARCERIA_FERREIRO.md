@@ -1,4 +1,4 @@
-# A parceria de ferreiro com um grupo (PROPOSTA, Dia 443; ainda não vale: falta o sim do jogador)
+# A parceria de ferreiro com um grupo (APROVADA pelo jogador, Dia 443; a regra que vale: REGRAS 51)
 
 Pedido do jogador: ter para quem vender o que forja; "pode ser também com uma guilda, companhia de mercenários ou até mesmo um grupo de aventureiros".
 
@@ -10,4 +10,4 @@ Pedido do jogador: ter para quem vender o que forja; "pode ser também com uma g
 - **Falha:** peça pedida e não entregue no prazo, −2 com o líder. Dois prazos perdidos, acaba a parceria.
 
 Referências usadas: valor 180 (Incomum de uma mão), 300 (Incomum de duas mãos), 1.080 (Rara); a carta paga 0,9 do valor (45.2); a loja, de 0,4 a 0,6.
-Falta fazer: o módulo, a linha na MESA, as provas, a regra no GUIA_MUNDO.md.
+Feito: `parceria.py`, a linha na MESA, `provas_parceria.py`, a regra no GUIA_MUNDO.md e no REGRAS 51.

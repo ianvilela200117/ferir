@@ -5889,3 +5889,16 @@ Regra: `15_tramas.md`, `15_casos.md` e `15_quedas.md`.
 A casa do ferro cresce em cinco degraus, com cantos, gente, balcão e visitas. A marca ganha fama e imitador, a peça vendida volta em história, e o aprendiz e a escola ficam quando ele morre.
 Comandos: `python3 oficina_viva.py ver`, `python3 oficina_viva.py casa sobe` (com `sim`, paga).
 Regra: `16_oficina_viva.md`, `16_marca.md` e `16_legado.md`.
+
+## 51. A parceria de ferreiro com uma guilda (o jogador, Dia 443)
+
+- **Com quem:** uma das 6 guildas do mundo que tenha líder vivo. Uma parceria por vez.
+- **Como entra:** um pedido GRANDE ao líder, pela fala (30), falando do ofício. O "não" vale no dia. O sim com um preço só começa depois do preço acertado.
+- **As Incomuns:** até 3 a cada 28 dias; o primeiro pedido vem ao fechar. São do que os membros vivos têm em uso e a forja faz, até o Incomum; primeiro o pior, e só o que a mão dele acerta (a régua da 43). Pagam 60% do valor da peça pedida, sem passar pelo balcão. Peça melhor serve, pela mesma paga.
+- **A Rara:** no máximo 1 a cada 56 dias, a primeira 56 dias depois de fechar. O grupo compra a matéria na loja da sede e o líder a guarda até ele buscar; a mão de obra é 25% do valor. Sem a matéria na loja, não há pedido.
+- **A prata** sai da bolsa dos membros (primeiro de quem recebe), e cada um promete no máximo 60% do que tem. Sem bolsa, não há pedido. Nenhuma prata e nenhuma matéria nascem.
+- **O prazo** vai até a véspera do pedido seguinte. Peça não entregue: −2 com o líder, cada uma, e a matéria da Rara que não foi ao fogo volta. Dois prazos perdidos, seguidos ou não, acabam a parceria.
+- **A morte:** morto quem ia receber, o pedido dele cai sem falha; morto o líder, a parceria acaba.
+- **Sem regra ainda:** quem paga a matéria do grupo que se perde no fogo. Até o jogador decidir, o grupo arca com ela.
+
+O motor: `parceria.py`. As provas: `provas_parceria.py` (PC1 a PC21), numa cópia do save.
