@@ -4014,9 +4014,9 @@
  },
  "seq": {
   "frente": 22,
-  "missao": 242,
-  "noticia": 442,
-  "caixa": 27
+  "missao": 244,
+  "noticia": 448,
+  "caixa": 28
  },
  "frentes": {
   "f01": {
@@ -4371,7 +4371,7 @@
    "dono": "dragao:covil_dos_sinos_3",
    "onde": "ribeira_do_lobo",
    "meta": "acordar",
-   "passo": 1,
+   "passo": 2,
    "forca": 3,
    "passos": [
     "a serra treme de noite",
@@ -4383,7 +4383,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 348,
+   "ult": 449,
    "alvo_missao": null,
    "alvo": "covil_dos_sinos",
    "cat": 5,
@@ -4457,7 +4457,7 @@
    "dono": "iria",
    "onde": "ribeira_da_nevoa",
    "meta": "fechar o que o antepassado abriu, e tomar a herança",
-   "passo": 5,
+   "passo": 6,
    "forca": 4,
    "passos": [
     "alguém compra todo o metal da praça",
@@ -4467,9 +4467,9 @@
     "a herança muda de mão",
     "o erro se fecha sobre o sangue: não tem volta"
    ],
-   "fim": null,
+   "fim": "desfecho",
    "desde": 183,
-   "ult": 414,
+   "ult": 449,
    "alvo_missao": "matar",
    "alvo": "iria",
    "cat": 2,
@@ -4569,7 +4569,7 @@
    "dono": "lugar:pedra_verde",
    "onde": "pedra_verde",
    "meta": "esvaziar o celeiro",
-   "passo": 0,
+   "passo": 1,
    "forca": 3,
    "passos": [
     "o celeiro está no fim",
@@ -4581,7 +4581,7 @@
    ],
    "fim": null,
    "desde": 393,
-   "ult": null,
+   "ult": 449,
    "alvo_missao": "entrega",
    "alvo": "comida",
    "cat": 0,
@@ -4595,7 +4595,7 @@
    "dono": "casa:c_astolan",
    "onde": "castro_do_sal",
    "meta": "tomar a terra pela espada",
-   "passo": 1,
+   "passo": 2,
    "forca": 5,
    "passos": [
     "os recrutadores levam os moços",
@@ -4607,7 +4607,7 @@
    ],
    "fim": null,
    "desde": 435,
-   "ult": 435,
+   "ult": 449,
    "alvo_missao": "matar",
    "alvo": "valada",
    "cat": 2,
@@ -5736,465 +5736,48 @@
     "k": "terra",
     "t": "Prisca quer comprar de volta o chão que a família perdeu e que hoje é de Lesoril"
    }
+  },
+  "m0243": {
+   "de": "louao",
+   "onde": "pedra_verde",
+   "tipo": "escolta",
+   "alvo": "ponte_da_cruz",
+   "n": 1,
+   "paga": 5,
+   "prazo": 466,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 449,
+   "cat": 0,
+   "quem_vai": "louao",
+   "alma": {
+    "k": "nome_casa",
+    "t": "Louão quer pôr o nome da casa outra vez na boca do povo"
+   }
+  },
+  "m0244": {
+   "de": "orlando",
+   "onde": "varzea_brava",
+   "tipo": "limpar",
+   "alvo": "toca_do_sal",
+   "n": 1,
+   "paga": 105,
+   "prazo": 465,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 449,
+   "cat": 1,
+   "vs_pede": "vento",
+   "vs_boca": "mensageiro gordo: \"quero placa, e quero correr\"",
+   "alma": {
+    "k": "saber_morte",
+    "t": "Orlando quer saber quem deixou Raul morrer"
+   }
   }
  },
  "noticias": {
-  "n00343": {
-   "dia": 358,
-   "onde": "vale_do_corvo",
-   "texto": "Isabel conta da história: no ano 1127, Brarku, dos meio-orcs, desceu à Cripta dos Miraves e voltou com o que ninguém trouxe.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     358,
-     0
-    ],
-    "varzea_da_nevoa": [
-     359,
-     1
-    ],
-    "coval_do_vento": [
-     360,
-     2
-    ],
-    "penha_das_rosas": [
-     360,
-     2
-    ],
-    "castro_real": [
-     360,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     361,
-     3
-    ],
-    "castro_branco": [
-     361,
-     3
-    ],
-    "pedra_velha": [
-     362,
-     4
-    ],
-    "castro_do_sal": [
-     362,
-     4
-    ],
-    "souto_negro": [
-     363,
-     5
-    ],
-    "varzea_brava": [
-     363,
-     5
-    ],
-    "pedra_verde": [
-     363,
-     5
-    ],
-    "ponte_da_cruz": [
-     364,
-     6
-    ],
-    "ribeira_do_lobo": [
-     364,
-     6
-    ],
-    "ermida_verde": [
-     365,
-     7
-    ],
-    "pinhal_do_ferro": [
-     365,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00344": {
-   "dia": 358,
-   "onde": "vale_do_corvo",
-   "texto": "Josefa conta da história: no ano 996, morre Madalena (num desabamento); Bernardo assume a casa dos Orirena.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     358,
-     0
-    ],
-    "varzea_da_nevoa": [
-     359,
-     1
-    ],
-    "coval_do_vento": [
-     360,
-     2
-    ],
-    "penha_das_rosas": [
-     360,
-     2
-    ],
-    "castro_real": [
-     360,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     361,
-     3
-    ],
-    "castro_branco": [
-     361,
-     3
-    ],
-    "pedra_velha": [
-     362,
-     4
-    ],
-    "castro_do_sal": [
-     362,
-     4
-    ],
-    "souto_negro": [
-     363,
-     5
-    ],
-    "varzea_brava": [
-     363,
-     5
-    ],
-    "pedra_verde": [
-     363,
-     5
-    ],
-    "ponte_da_cruz": [
-     364,
-     6
-    ],
-    "ribeira_do_lobo": [
-     364,
-     6
-    ],
-    "ermida_verde": [
-     365,
-     7
-    ],
-    "pinhal_do_ferro": [
-     365,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00345": {
-   "dia": 358,
-   "onde": "castro_real",
-   "texto": "Boskul conta da história: no ano 1146, morre Rodrigo (de uma flecha na estrada); Ferelino assume a casa dos Orirena.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_real": [
-     358,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     359,
-     1
-    ],
-    "castro_branco": [
-     359,
-     1
-    ],
-    "varzea_da_nevoa": [
-     359,
-     1
-    ],
-    "coval_do_vento": [
-     359,
-     1
-    ],
-    "pedra_velha": [
-     360,
-     2
-    ],
-    "castro_do_sal": [
-     360,
-     2
-    ],
-    "vale_do_corvo": [
-     360,
-     2
-    ],
-    "penha_das_rosas": [
-     360,
-     2
-    ],
-    "souto_negro": [
-     361,
-     3
-    ],
-    "varzea_brava": [
-     361,
-     3
-    ],
-    "pedra_verde": [
-     361,
-     3
-    ],
-    "ponte_da_cruz": [
-     362,
-     4
-    ],
-    "ribeira_do_lobo": [
-     362,
-     4
-    ],
-    "ermida_verde": [
-     363,
-     5
-    ],
-    "pinhal_do_ferro": [
-     363,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00346": {
-   "dia": 358,
-   "onde": "castro_do_sal",
-   "texto": "Ofélia conta da história: no ano 556, o mestre Ninkel forja o Martelo do Rei Velho (Épica).",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_do_sal": [
-     358,
-     0
-    ],
-    "pedra_velha": [
-     359,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     359,
-     1
-    ],
-    "pedra_verde": [
-     359,
-     1
-    ],
-    "souto_negro": [
-     360,
-     2
-    ],
-    "varzea_brava": [
-     360,
-     2
-    ],
-    "castro_branco": [
-     360,
-     2
-    ],
-    "castro_real": [
-     360,
-     2
-    ],
-    "ponte_da_cruz": [
-     360,
-     2
-    ],
-    "ribeira_do_lobo": [
-     360,
-     2
-    ],
-    "varzea_da_nevoa": [
-     361,
-     3
-    ],
-    "coval_do_vento": [
-     361,
-     3
-    ],
-    "ermida_verde": [
-     361,
-     3
-    ],
-    "pinhal_do_ferro": [
-     361,
-     3
-    ],
-    "vale_do_corvo": [
-     362,
-     4
-    ],
-    "penha_das_rosas": [
-     362,
-     4
-    ]
-   },
-   "janela": false
-  },
-  "n00347": {
-   "dia": 358,
-   "onde": "pedra_verde",
-   "texto": "Celinia conta da história: no ano 954, morre Berela (num desabamento); Fernão assume a casa dos Terigar.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_verde": [
-     358,
-     0
-    ],
-    "ponte_da_cruz": [
-     359,
-     1
-    ],
-    "ribeira_do_lobo": [
-     359,
-     1
-    ],
-    "varzea_brava": [
-     359,
-     1
-    ],
-    "castro_do_sal": [
-     359,
-     1
-    ],
-    "ermida_verde": [
-     360,
-     2
-    ],
-    "souto_negro": [
-     360,
-     2
-    ],
-    "pinhal_do_ferro": [
-     360,
-     2
-    ],
-    "pedra_velha": [
-     360,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     360,
-     2
-    ],
-    "castro_branco": [
-     361,
-     3
-    ],
-    "castro_real": [
-     361,
-     3
-    ],
-    "varzea_da_nevoa": [
-     362,
-     4
-    ],
-    "coval_do_vento": [
-     362,
-     4
-    ],
-    "vale_do_corvo": [
-     363,
-     5
-    ],
-    "penha_das_rosas": [
-     363,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00348": {
-   "dia": 358,
-   "onde": "varzea_brava",
-   "texto": "Felícia conta da história: no ano 780, Aldo venceu o torneio do rei três anos seguidos.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "varzea_brava": [
-     358,
-     0
-    ],
-    "ponte_da_cruz": [
-     359,
-     1
-    ],
-    "pedra_velha": [
-     359,
-     1
-    ],
-    "souto_negro": [
-     359,
-     1
-    ],
-    "pedra_verde": [
-     359,
-     1
-    ],
-    "ermida_verde": [
-     360,
-     2
-    ],
-    "castro_do_sal": [
-     360,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     360,
-     2
-    ],
-    "ribeira_do_lobo": [
-     360,
-     2
-    ],
-    "castro_branco": [
-     361,
-     3
-    ],
-    "castro_real": [
-     361,
-     3
-    ],
-    "pinhal_do_ferro": [
-     361,
-     3
-    ],
-    "varzea_da_nevoa": [
-     362,
-     4
-    ],
-    "coval_do_vento": [
-     362,
-     4
-    ],
-    "vale_do_corvo": [
-     363,
-     5
-    ],
-    "penha_das_rosas": [
-     363,
-     5
-    ]
-   },
-   "janela": false
-  },
   "n00349": {
    "dia": 360,
    "onde": "ponte_da_cruz",
@@ -12537,6 +12120,14 @@
     "ribeira_do_lobo": [
      448,
      5
+    ],
+    "ermida_verde": [
+     449,
+     6
+    ],
+    "pinhal_do_ferro": [
+     449,
+     6
     ]
    },
    "janela": false
@@ -12597,6 +12188,22 @@
     "pedra_verde": [
      448,
      5
+    ],
+    "ponte_da_cruz": [
+     449,
+     6
+    ],
+    "ribeira_do_lobo": [
+     449,
+     6
+    ],
+    "ermida_verde": [
+     450,
+     7
+    ],
+    "pinhal_do_ferro": [
+     450,
+     7
     ]
    },
    "janela": false
@@ -12637,6 +12244,26 @@
     "coval_do_vento": [
      448,
      3
+    ],
+    "pedra_velha": [
+     449,
+     4
+    ],
+    "castro_do_sal": [
+     449,
+     4
+    ],
+    "souto_negro": [
+     450,
+     5
+    ],
+    "varzea_brava": [
+     450,
+     5
+    ],
+    "pedra_verde": [
+     450,
+     5
     ]
    },
    "janela": false
@@ -12705,6 +12332,14 @@
     "ribeira_do_lobo": [
      448,
      3
+    ],
+    "ermida_verde": [
+     449,
+     4
+    ],
+    "pinhal_do_ferro": [
+     449,
+     4
     ]
    },
    "janela": false
@@ -12754,6 +12389,26 @@
     "penha_das_rosas": [
      448,
      2
+    ],
+    "souto_negro": [
+     449,
+     3
+    ],
+    "varzea_brava": [
+     449,
+     3
+    ],
+    "pedra_verde": [
+     449,
+     3
+    ],
+    "ponte_da_cruz": [
+     450,
+     4
+    ],
+    "ribeira_do_lobo": [
+     450,
+     4
     ]
    },
    "janela": false
@@ -12783,6 +12438,26 @@
     "castro_real": [
      448,
      1
+    ],
+    "ribeira_da_nevoa": [
+     449,
+     2
+    ],
+    "castro_branco": [
+     449,
+     2
+    ],
+    "coval_do_vento": [
+     449,
+     2
+    ],
+    "pedra_velha": [
+     450,
+     3
+    ],
+    "castro_do_sal": [
+     450,
+     3
     ]
    },
    "janela": false
@@ -12799,6 +12474,18 @@
     "penha_das_rosas": [
      448,
      0
+    ],
+    "varzea_da_nevoa": [
+     449,
+     1
+    ],
+    "vale_do_corvo": [
+     450,
+     2
+    ],
+    "castro_real": [
+     450,
+     2
     ]
    },
    "janela": false
@@ -12815,6 +12502,42 @@
     "pedra_verde": [
      448,
      0
+    ],
+    "ponte_da_cruz": [
+     449,
+     1
+    ],
+    "ribeira_do_lobo": [
+     449,
+     1
+    ],
+    "varzea_brava": [
+     449,
+     1
+    ],
+    "castro_do_sal": [
+     449,
+     1
+    ],
+    "ermida_verde": [
+     450,
+     2
+    ],
+    "souto_negro": [
+     450,
+     2
+    ],
+    "pinhal_do_ferro": [
+     450,
+     2
+    ],
+    "pedra_velha": [
+     450,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     450,
+     2
     ]
    },
    "janela": false
@@ -12831,6 +12554,18 @@
     "vale_do_corvo": [
      448,
      0
+    ],
+    "varzea_da_nevoa": [
+     449,
+     1
+    ],
+    "penha_das_rosas": [
+     450,
+     2
+    ],
+    "castro_real": [
+     450,
+     2
     ]
    },
    "janela": false
@@ -12845,6 +12580,18 @@
     "vale_do_corvo": [
      448,
      0
+    ],
+    "varzea_da_nevoa": [
+     449,
+     1
+    ],
+    "penha_das_rosas": [
+     450,
+     2
+    ],
+    "castro_real": [
+     450,
+     2
     ]
    },
    "janela": false
@@ -12862,6 +12609,30 @@
     "varzea_da_nevoa": [
      448,
      0
+    ],
+    "vale_do_corvo": [
+     449,
+     1
+    ],
+    "penha_das_rosas": [
+     449,
+     1
+    ],
+    "castro_real": [
+     449,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     450,
+     2
+    ],
+    "castro_branco": [
+     450,
+     2
+    ],
+    "coval_do_vento": [
+     450,
+     2
     ]
    },
    "janela": false
@@ -12878,13 +12649,201 @@
     "vale_do_corvo": [
      448,
      0
+    ],
+    "varzea_da_nevoa": [
+     449,
+     1
+    ],
+    "penha_das_rosas": [
+     450,
+     2
+    ],
+    "castro_real": [
+     450,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00443": {
+   "dia": 449,
+   "onde": "castro_branco",
+   "texto": "Selelina conta da história: no ano 644, morre Dimas (de peste); Gilão assume a casa dos Valedel.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_branco": [
+     449,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     450,
+     1
+    ],
+    "castro_real": [
+     450,
+     1
+    ]
+   },
+   "janela": false,
+   "f": {
+    "m": "historia",
+    "quem": "selelina"
+   }
+  },
+  "n00444": {
+   "dia": 449,
+   "onde": "souto_negro",
+   "texto": "Vicente conta da história: no ano 546, morre Nicolau (num desabamento); Violeta assume a casa dos Valedel.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "souto_negro": [
+     449,
+     0
+    ],
+    "pedra_velha": [
+     450,
+     1
+    ],
+    "varzea_brava": [
+     450,
+     1
+    ],
+    "ponte_da_cruz": [
+     450,
+     1
+    ]
+   },
+   "janela": false,
+   "f": {
+    "m": "historia",
+    "quem": "vicente"
+   }
+  },
+  "n00445": {
+   "dia": 449,
+   "onde": "ribeira_do_lobo",
+   "texto": "Os bichos da serra fogem para o vale em Ribeira do Lobo",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f13"
+   ],
+   "chegou": {
+    "ribeira_do_lobo": [
+     449,
+     0
+    ],
+    "pinhal_do_ferro": [
+     450,
+     1
+    ],
+    "pedra_verde": [
+     450,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00446": {
+   "dia": 449,
+   "onde": "ribeira_da_nevoa",
+   "texto": "O erro se fecha sobre o sangue: não tem volta em Ribeira da Névoa",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f16"
+   ],
+   "chegou": {
+    "ribeira_da_nevoa": [
+     449,
+     0
+    ],
+    "pedra_velha": [
+     450,
+     1
+    ],
+    "castro_branco": [
+     450,
+     1
+    ],
+    "castro_real": [
+     450,
+     1
+    ],
+    "castro_do_sal": [
+     450,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00447": {
+   "dia": 449,
+   "onde": "pedra_verde",
+   "texto": "O celeiro está no fim em Pedra Verde",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f20"
+   ],
+   "chegou": {
+    "pedra_verde": [
+     449,
+     0
+    ],
+    "ponte_da_cruz": [
+     450,
+     1
+    ],
+    "ribeira_do_lobo": [
+     450,
+     1
+    ],
+    "varzea_brava": [
+     450,
+     1
+    ],
+    "castro_do_sal": [
+     450,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00448": {
+   "dia": 449,
+   "onde": "castro_do_sal",
+   "texto": "As estradas fecham para o exército em Castro do Sal",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f21"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     449,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     450,
+     1
+    ],
+    "pedra_verde": [
+     450,
+     1
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 64,
+  "semana": 65,
   "lista": [
    [
     "nynena",
@@ -13646,6 +13605,18 @@
       "que": "fera"
      }
     ]
+   },
+   "i0752": {
+    "dia": 449,
+    "onde": "vale_do_corvo",
+    "como": "comprada",
+    "quem": "valter",
+    "contra": [
+     "lobo",
+     1
+    ],
+    "antes": 0.198,
+    "depois": 0.344
    }
   },
   "lamina_conta": {
@@ -14333,11 +14304,11 @@
    "espera": {
     "armas_var": [
      433,
-     445
+     449
     ],
     "passivas": [
      434,
-     446
+     450
     ],
     "alma": [
      437,
@@ -14353,7 +14324,7 @@
     ],
     "ramos": [
      441,
-     445
+     449
     ],
     "oficina_viva": [
      444,
@@ -14361,7 +14332,7 @@
     ],
     "tramas": [
      446,
-     446
+     450
     ]
    }
   },
@@ -14648,7 +14619,8 @@
    "irania",
    "nara",
    "pedro",
-   "simao"
+   "simao",
+   "tisso"
   ],
   "entrada/alma": 432,
   "terras/caldeiras": {
@@ -14739,7 +14711,7 @@
   "terras/achado/procissao": 1,
   "entrada/terras": 432,
   "tramas/ritmo": {
-   "caixa": 437
+   "caixa": 450
   },
   "tramas/pedidos": [],
   "tramas/ult": {
@@ -14764,8 +14736,6 @@
     0,
     0,
     0,
-    0,
-    0,
     1,
     1,
     0,
@@ -14775,18 +14745,20 @@
     1,
     1,
     1,
+    0,
+    0,
     0,
     0,
     0,
     0,
     0
    ],
-   "n": 242
+   "n": 244
   },
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
-   "obra": 445
+   "obra": 448
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -15477,19 +15449,19 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 448,
+  "ramos/altar_dia": 450,
   "ramos/altar_mundo": {
    "fabio": {
-    "prox": 449
+    "prox": 451
    },
    "urraca": {
-    "prox": 449
+    "prox": 451
    },
    "zeno": {
     "prox": 468
    }
   },
-  "ramos/vira2": 448,
+  "ramos/vira2": 450,
   "ramos/recado": [
    [
     438,
@@ -15497,9 +15469,9 @@
     144
    ]
   ],
-  "ramos/vira_rua": 448,
+  "ramos/vira_rua": 450,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 448,
+  "ramos/vira_chao": 450,
   "chegou/marcas": [
    "raio",
    "estranha"
@@ -15523,11 +15495,15 @@
     ],
     "ativas": [
      441,
-     445
+     449
     ],
     "reacoes": [
      448,
      448
+    ],
+    "oficina_viva": [
+     449,
+     449
     ]
    }
   },
@@ -15632,13 +15608,16 @@
    28,
    262,
    132,
-   83
+   83,
+   53,
+   19
   ],
   "ramo_perto/eu_3": 435,
-  "alma/xp": 1365,
+  "alma/xp": 1445,
   "alma/ruas": [
    "rodrigo",
-   "gilino"
+   "gilino",
+   "feroria"
   ],
   "boca/n00415": {
    "vale_do_corvo": [
@@ -15660,7 +15639,7 @@
     "No ano 1207, morre Jorelada (num duelo); Gilela assume a casa dos Orirena, e está escrito"
    ]
   },
-  "indole/bocas": 2,
+  "indole/bocas": 3,
   "alma/fila_n": 150,
   "ativas/sinais": [
    "balcao"
@@ -15681,9 +15660,22 @@
      "i1307": [
       1,
       437
+     ],
+     "i1326": [
+      0,
+      449
+     ],
+     "i1327": [
+      0,
+      449
+     ],
+     "i1328": [
+      0,
+      449
      ]
     },
-    "atq": {}
+    "atq": {},
+    "mexeu": 0
    }
   },
   "boca/n00418": {
@@ -15813,7 +15805,8 @@
    "gas"
   ],
   "tramas/espera": {
-   "guerra_de_barriga": 446
+   "guerra_de_barriga": 446,
+   "os_que_subiram": 449
   },
   "tramas/chegou": [
    "tibalde"
@@ -15912,6 +15905,34 @@
     null,
     32,
     "Gilino trouxe um javali morto do Matagal de Vale do Corvo, com a besta de Ferord na mão, e a peça, voltou inteira?"
+   ]
+  },
+  "alma/fila": [
+   {
+    "n": 155,
+    "d": 449,
+    "t": "Feroria dorme com luz"
+   }
+  ],
+  "boca/n00441": {
+   "vale_do_corvo": [
+    "urko",
+    "bancada",
+    null,
+    null,
+    18,
+    "Os mortos fecham a estrada em Várzea da Névoa. Perguntei da porta, e me olharam torto"
+   ]
+  },
+  "volta/hortas_velhas_de_castro_real@barrilheira": 450,
+  "boca/n00437": {
+   "vale_do_corvo": [
+    "nuno",
+    "quartel",
+    null,
+    null,
+    13,
+    "Dora deitou um lobo no Souto das Águas, com a besta de Ferord na mão. Veio de outra terra, pelo rastro"
    ]
   }
  },
@@ -17492,7 +17513,7 @@
    "padrao": "c",
    "motivo": "O nome do morto. Moninho morreu, e Tisso não quer que o nome suma",
    "desde": 448,
-   "fim": null
+   "fim": "b"
   },
   "cx0027": {
    "de": "valora",
@@ -17581,6 +17602,49 @@
    "padrao": "b",
    "motivo": "Temperador como você, nível 25, de Pedra Verde; a sua chance, com o corpo descansado: 55%",
    "desde": 448,
+   "fim": "a"
+  },
+  "cx0028": {
+   "de": "herorino",
+   "pede": "que você guarde o que prometeu, e alguém pergunta, do nada, por aquilo que lhe confiaram",
+   "prazo": 452,
+   "opcoes": {
+    "a": "calar",
+    "b": "contar"
+   },
+   "efeitos": {
+    "a": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/herorino",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "herorino",
+       "l": "a",
+       "dia": 450
+      }
+     ]
+    ],
+    "b": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/herorino",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "herorino",
+       "l": "b",
+       "dia": 450
+      }
+     ]
+    ]
+   },
+   "padrao": "a",
+   "motivo": "quem pediu não está aqui para ouvir",
+   "desde": 450,
    "fim": null
   }
  },

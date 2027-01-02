@@ -1,5 +1,5 @@
 {
- "seq": 1316,
+ "seq": 1328,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10997,7 +10997,7 @@
    "onde": null,
    "familia": "espada",
    "id": "i0596",
-   "uso": "arma"
+   "uso": null
   },
   "i0597": {
    "tipo": "armadura",
@@ -14798,16 +14798,17 @@
    "sob_medida": null,
    "historia": [
     "Dia 73: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
-    "Dia 73: Ferord vendeu à loja de Vale do Corvo, por 49 de prata"
+    "Dia 73: Ferord vendeu à loja de Vale do Corvo, por 49 de prata",
+    "Dia 449: Valter comprou em Vale do Corvo, por 240 de prata"
    ],
-   "dono": null,
-   "onde": "vale_do_corvo",
+   "dono": "valter",
+   "onde": null,
    "familia": "besta",
    "feito_por": "eu",
    "dia": 73,
    "teto_efeitos": 4,
    "id": "i0752",
-   "uso": null
+   "uso": "arma"
   },
   "i0753": {
    "tipo": "armadura",
@@ -18493,7 +18494,7 @@
    "onde": null,
    "familia": "espada",
    "id": "i0922",
-   "uso": "arma"
+   "uso": null
   },
   "i0923": {
    "tipo": "armadura",
@@ -27785,7 +27786,7 @@
     "metal:2": 2
    },
    "id": "i1313",
-   "uso": null
+   "uso": "arma"
   },
   "i1314": {
    "tipo": "escudo",
@@ -27884,8 +27885,292 @@
    },
    "id": "i1316",
    "uso": "veste"
+  },
+  "i1317": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Adaga de Moninho",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "vampira"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 448: Ferroem forjou em Vale do Corvo (a soma: 147; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (160) (com o prumo 1, contam 12): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 448: o fogo deu à peça o efeito: Vampira: cura 25% do dano que faz (no teto da cura do dia) (no sorteio)",
+    "Dia 448: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 2 (no sorteio)",
+    "Dia 448: Ferroem entregou a encomenda em Vale do Corvo: o nome do morto"
+   ],
+   "dono": "tisso",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu_3",
+   "dia": 448,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 1
+   },
+   "id": "i1317",
+   "uso": null
+  },
+  "i1318": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 449: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 449: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio) (1 cheio se perde: não há mais efeito de número onde cair)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1318",
+   "uso": null
+  },
+  "i1319": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 449: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)",
+    "Dia 449: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1319",
+   "uso": null
+  },
+  "i1320": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1320",
+   "uso": null
+  },
+  "i1321": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1321",
+   "uso": null
+  },
+  "i1322": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "desforra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 449: o fogo deu à peça o efeito: Desforra: ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1322",
+   "uso": null
+  },
+  "i1323": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1323",
+   "uso": null
+  },
+  "i1324": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 449: o fogo deu à peça o efeito: Gume: dano a mais: +10% (no sorteio)",
+    "Dia 449: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1324",
+   "uso": null
+  },
+  "i1325": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1325",
+   "uso": null
+  },
+  "i1326": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "nuno",
+   "onde": null,
+   "familia": "lança",
+   "id": "i1326",
+   "uso": null
+  },
+  "i1327": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "nuno",
+   "onde": null,
+   "familia": "lança",
+   "id": "i1327",
+   "uso": null
+  },
+  "i1328": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "nuno",
+   "onde": null,
+   "familia": "lança",
+   "id": "i1328",
+   "uso": null
   }
  },
- "oseq": 90,
+ "oseq": 91,
  "obras": {}
 }

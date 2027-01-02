@@ -1,31 +1,29 @@
 {
- "n": 155,
+ "n": 156,
  "aberto": {
-  "dia": 448,
-  "bloco": 0
+  "dia": 450,
+  "bloco": 1
  },
- "evento0": 38198,
+ "evento0": 38529,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0027] Valora pede a prova do caminho do Temperador: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas (prazo: Dia 458; calar vale \"recuso (o elo fecha por 91 dias, e Valora leva a fama)\")",
+   "texto": "[cx0028] Herorino pede que você guarde o que prometeu, e alguém pergunta, do nada, por aquilo que lhe confiaram (prazo: Dia 452; calar vale \"calar\")",
    "opcoes": {
-    "a": "aceito: aqui, até o Dia 468 (vencida, é o feito que a Firmada pede)",
-    "b": "recuso (o elo fecha por 91 dias, e Valora leva a fama)"
+    "a": "calar",
+    "b": "contar"
    },
-   "caixa": "cx0027"
+   "caixa": "cx0028"
   },
   {
    "n": 2,
-   "texto": "[cx0026] Tisso pede uma adaga, Comum ou melhor: uma peça com o nome de Moninho (prazo: Dia 453; calar vale \"diz não\")",
+   "texto": "A prova contra Valora é até o Dia 468. Como Ferroem passa os próximos dias?",
    "opcoes": {
-    "a": "aceita, por 7 de prata: entrega até o Dia 467",
-    "b": "faz de graça, e a pessoa fica devendo a você: entrega até o Dia 467",
-    "c": "diz não"
-   },
-   "caixa": "cx0026"
+    "a": "caça o javali do quintal de Leandro (luta de verdade, atrasa o repouso) e depois treina até a prova",
+    "b": "só treina e forja o escudo de Mushag até a prova"
+   }
   }
  ],
  "respondidas": [],
