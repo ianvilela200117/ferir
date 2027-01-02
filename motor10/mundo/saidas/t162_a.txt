@@ -1,0 +1,109 @@
+1b: [cx0031] Graça pede uma espada, Comum ou melhor: uma peça para acertar contas com Gilela (prazo: Dia 473; calar vale "diz não") → diz não
+2a: Mushag quer três peças Incomuns até o Dia 498 (108 de prata cada; a matéria custa uns 160). O que faz agora? → compra a matéria e faz tudo junto: todo dia um bloco de conserto e dois de forja, até a Firmada e as três peças
+Para cumprir o pedido: `python3 caixa.py responde cx0031 b`.
+cx0031: diz não. Feito.
+Ferroem compra 5 de metal Incomum por 103 de prata em Vale do Corvo. O preço do dia: 18,44 → 18,66.
+Dia 471, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 303 de prata · céu: limpo, chove ao entardecer
+Ferroem compra 4 de madeira Incomum por 57 de prata em Vale do Corvo. O preço do dia: 12,63 → 12,69.
+Dia 471, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 246 de prata · céu: limpo, chove ao entardecer
+=== dia 1
+A Paciência acesa: vale nas obras de hoje.
+Ferroem serve 1 bloco na bancada da oficina e recebe 6 de prata. O Ler a Peça: +1 marca.
+Dia 471, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 2) · 252 de prata · céu: limpo, chove ao entardecer
+Obra o0102 aberta: escudo Incomum. Entraram 2 de madeira Incomum, 1 de metal Incomum.
+Ferroem trabalha 2 blocos na obra o0102, escudo Incomum: 2 de 3
+Dia 471, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 252 de prata · céu: limpo, chove ao entardecer
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 252 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 252 de prata)
+Ferroem dorme 2 blocos na cama (na casa de Simão, até o Dia 474, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 472, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 252 de prata · céu: limpo, o chão em lama, seca de manhã
+=== dia 2
+A Paciência acesa: vale nas obras de hoje.
+Ferroem serve 1 bloco na bancada da oficina e recebe 6 de prata. O Ler a Peça: +1 marca.
+Dia 472, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 258 de prata · céu: limpo, venta amanhã na alvorada
+Ferroem trabalha 1 bloco na obra o0102, escudo Incomum: 3 de 3
+#1 Ferroem, forjar escudo Incomum: quatro partes, um dado em cada
+  MATÉRIA   4 +39 = 43: fraca
+  PROCESSO  7 +26 = 33: fraca
+  TÉCNICA   13 +30 = 43: firme
+  ACASO     12 +12 = 24: firme
+  TOTAL     43 + 33 + 43 + 24 = 143
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 4 (das habilidades e da árvore e da classe)
+Ferroem forja escudo Incomum: soma 143, a peça sai Incomum; faltaram 17 para a Rara (160) (com o prumo 4, contam 10): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher; leva o seu sinete. Entrou no Livro de Itens: i1367. No sorteio, o fogo deu: Não Quebra: não perde durabilidade e Guarda-Trovão: cada golpe aparado carrega o escudo (até 3). Chamado em alguém colado: 0,5 de G por carga, e TOCA raio; se a reação não faz o salto, metade salta para um vizinho dele que vista metal
+(as habilidades: a Paciência: prumo 2 e 1 de cansaço a menos quando a obra fecha)
++10 de experiência (75 de 100)
+A limalha fica na caixa: 4 raspas Incomum de 5. A caixa guarda o nome do que ele forjou.
+Saiu com o seu sinal. `oficina_viva.py sinal i1367 poe` ou `tira` muda isso, e `sinal i1367 costura` só antes de ela sair da sua mão.
+Dia 472, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 2) · 258 de prata · céu: limpo, venta na alvorada
+Obra o0103 aberta: escudo Incomum. Entraram 2 de madeira Incomum, 1 de metal Incomum.
+Ferroem trabalha 1 bloco na obra o0103, escudo Incomum: 1 de 3
+Dia 472, entardecer (16h) · verão · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 258 de prata · céu: limpo, venta na alvorada
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 258 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 253 de prata)
+Ferroem dorme 2 blocos na cama (na casa de Simão, até o Dia 474, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 473, manhã (8h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 253 de prata · céu: vento forte, acalma à tarde
+=== dia 3
+A Paciência acesa: vale nas obras de hoje.
+Ferroem serve 1 bloco na bancada da oficina e recebe 6 de prata. O Ler a Peça: +1 marca.
+Dia 473, tarde (12h) · verão · PV 165/165 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 2) · 259 de prata · céu: limpo, chove amanhã à tarde
+Ferroem trabalha 2 blocos na obra o0103, escudo Incomum: 3 de 3
+#2 Ferroem, forjar escudo Incomum: quatro partes, um dado em cada
+  MATÉRIA   8 +39 = 47: firme
+  PROCESSO  20+17 +26 = 63: BRILHOU
+  TÉCNICA   3 +30 = 33: fraca
+  ACASO     14 +12 = 26: boa
+  TOTAL     47 + 63 + 33 + 26 = 169
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 5 (das habilidades e da árvore e da classe)
+Ferroem forja escudo Raro: soma 169, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 35 para a Épica (204) (com o prumo 5, contam 26): 0 da faixa, 1 dos 20 = 1: 1 efeito por escolher; leva o seu sinete. Entrou no Livro de Itens: i1368. No sorteio, o fogo deu: Guardiã: guardar um aliado colado não gasta a reação, uma vez por rodada
+(as habilidades: o Malho Quente, calor 2: prumo 1; a Paciência: prumo 2 e 1 de cansaço a menos quando a obra fecha)
++20 de experiência (95 de 100)
+A limalha fica na caixa: 5 raspas Incomum (`reacoes.py raspas eu_3`: 1 bloco, e viram 1 de matéria). A caixa guarda o nome do que ele forjou.
+Saiu com o seu sinal. `oficina_viva.py sinal i1368 poe` ou `tira` muda isso, e `sinal i1368 costura` só antes de ela sair da sua mão.
+Dia 473, noite (20h) · verão · PV 165/165 · sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 259 de prata · céu: limpo, chove à tarde
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 259 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come na casa de Simão, até o Dia 474, sem pagar (fome 0; 259 de prata)
+Ferroem dorme 2 blocos na cama (na casa de Simão, até o Dia 474, sem pagar). PAROU: Ferroem acorda com o sono em dia
+Dia 474, tarde (12h) · verão · PV 165/165 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 259 de prata · céu: chuva, para de madrugada e deixa lama
+=== dia 4
+A Paciência acesa: vale nas obras de hoje.
+Ferroem serve 1 bloco na bancada da oficina e recebe 6 de prata. O Ler a Peça: +1 marca.
+Dia 474, entardecer (16h) · verão · PV 165/165 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 2) · 265 de prata · céu: chuva, para de madrugada e deixa lama
+Obra o0104 aberta: armadura de malha Incomum. Entraram 3 de metal Incomum (o poupa-ferro poupou 1 de metal).
+Ferroem trabalha 2 blocos na obra o0104, armadura de malha Incomum: 2 de 3
+Dia 475, madrugada (0h) · verão · PV 165/165 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 265 de prata · céu: limpo, o chão em lama, seca de manhã
+Ferroem come (fome 0; 264 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 263 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 476, manhã (8h)). PAROU: Ferroem acorda com o sono em dia
+Dia 475, entardecer (16h) · verão · PV 165/165 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 261 de prata · céu: calor forte, refresca à noite
+=== dia 5
+A Paciência acesa: vale nas obras de hoje.
+Ferroem serve 1 bloco na bancada da oficina e recebe 6 de prata. O Ler a Peça: +1 marca.
+Dia 475, noite (20h) · verão · PV 165/165 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 2) · 267 de prata · céu: limpo, esquenta à tarde
+Ferroem trabalha 1 bloco na obra o0104, armadura de malha Incomum: 3 de 3
+#3 Ferroem, forjar armadura de malha Incomum: quatro partes, um dado em cada
+  MATÉRIA   16 +43 = 59: boa
+  PROCESSO  6 +30 = 36: fraca
+  TÉCNICA   13 +34 = 47: firme
+  ACASO     15 +12 = 27: boa
+  TOTAL     59 + 36 + 47 + 27 = 169
+  as CDs: Comum 80 · Incomum 120 · Rara 160 (o teto: Rara) · os efeitos das suas ferramentas: recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2) · nesta obra valeu: prumo 2 (da árvore e da classe)
+Ferroem forja armadura de malha Rara: soma 169, a peça sai Rara; a Rara é o teto desta obra (a régua para em 2): faltaram 35 para a Épica (204) (com o prumo 2, contam 32): 0 da faixa, 0 dos 20 = 0: nenhum efeito; leva o seu sinete. Entrou no Livro de Itens: i1369
++20 de experiência (15 de 100); ★ SUBIU AO NÍVEL 16; por pôr: 1 ponto em Força ou Vigor ou Percepção (`nivel.py poe ATRIBUTO`)
+A limalha fica na caixa: 6 raspas Incomum (`reacoes.py raspas eu_3`: 1 bloco, e viram 1 de matéria). A caixa guarda o nome do que ele forjou.
+Saiu com o seu sinal. `oficina_viva.py sinal i1369 poe` ou `tira` muda isso, e `sinal i1369 costura` só antes de ela sair da sua mão.
+Dia 476, madrugada (0h) · verão · PV 166/166 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 3) · fôlego máximo −1 · 267 de prata · céu: limpo, esquenta à tarde
+Ferroem come (fome 0; 266 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 265 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 477, manhã (8h)). PAROU: Ferroem acorda com o sono em dia
+Dia 476, entardecer (16h) · verão · PV 166/166 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 263 de prata · céu: calor forte, refresca à noite
+O Ler a Peça** Aprendiz, 27 de 30 marcas 

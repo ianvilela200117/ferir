@@ -128,12 +128,6 @@
     "peso": 2
    },
    {
-    "dia": 310,
-    "de": "gilela",
-    "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo limpar",
-    "peso": 1
-   },
-   {
     "dia": 335,
     "de": "lesoril",
     "o_que": "tomou a minha missão e largou",
@@ -149,6 +143,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -339,6 +339,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -543,6 +549,12 @@
     "de": "leandro",
     "o_que": "pôs num papel o que devia ter dito a mim",
     "peso": -2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -729,6 +741,12 @@
     "de": "eu_3",
     "o_que": "disse não quando eu bati à porta",
     "peso": -1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -1007,6 +1025,12 @@
     "de": "eu_3",
     "o_que": "deixou o pedido de confiança sem fazer",
     "peso": -3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -1178,6 +1202,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "afeto": {
@@ -1315,6 +1345,12 @@
     "dia": 452,
     "de": "gilela",
     "o_que": "julgou a meu favor (a causa: machado)",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -1561,12 +1597,6 @@
    {
     "dia": 250,
     "de": "eu_2",
-    "o_que": "Fenrir contou como Ferord morreu na escada dos Vericor e como as ferramentas dele chegaram de Castro Branco à sua mão",
-    "peso": 1
-   },
-   {
-    "dia": 250,
-    "de": "eu_2",
     "o_que": "a conversa: ensinar-lhe a Têmpera Certa (grande, não)",
     "peso": -1
    },
@@ -1604,6 +1634,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -1825,6 +1861,12 @@
     "de": "leandro",
     "o_que": "me deve, e não paga",
     "peso": -2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2118,7 +2160,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 12,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2126,7 +2168,7 @@
   },
   "pv": 109,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "comércio": 80
@@ -2267,6 +2309,12 @@
     "de": "gilela",
     "o_que": "julgou contra mim (a causa: machado)",
     "peso": -3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -2288,6 +2336,13 @@
    "ps": [
     "meio_pedagio"
    ]
+  },
+  "morte": {
+   "dia": 476,
+   "bloco": 0,
+   "onde": "vale_do_corvo",
+   "prata": 12,
+   "carga": {}
   }
  },
  "fausto": {
@@ -2442,6 +2497,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -2844,12 +2905,6 @@
     "peso": 3
    },
    {
-    "dia": 310,
-    "de": "tisso",
-    "o_que": "a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo acender e vigiar",
-    "peso": 1
-   },
-   {
     "dia": 380,
     "de": "eu_3",
     "o_que": "ouviu falar de Ferroem, o Sangue de Urka",
@@ -2884,6 +2939,12 @@
     "de": "eu_3",
     "o_que": "matou o que rondava a minha casa",
     "peso": 3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -3052,6 +3113,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -3401,6 +3468,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "voto": {
@@ -3613,6 +3686,12 @@
     "de": "eu_3",
     "o_que": "devo-lhe a vida de Daninina",
     "peso": 4
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3834,6 +3913,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3973,6 +4058,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -4103,6 +4194,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -4290,6 +4387,12 @@
     "de": "nynena",
     "o_que": "não cumpriu a missão no prazo",
     "peso": -2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -4444,6 +4547,12 @@
     "de": "eu_3",
     "o_que": "cumpriu a missão que eu paguei (levar uma carta lacrada a Petronila)",
     "peso": 3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -8945,6 +9054,12 @@
     "de": "vesanado",
     "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
+   },
+   {
+    "dia": 475,
+    "de": "eu_3",
+    "o_que": "ouviu de Gilanado o que houve",
+    "peso": -1
    }
   ],
   "feiticos": [
@@ -8966,6 +9081,12 @@
    "ps": [
     "meio_pedagio"
    ]
+  },
+  "afeto": {
+   "eu_3": {
+    "a": 0,
+    "r": 8
+   }
   }
  },
  "pascoal": {
@@ -10319,7 +10440,7 @@
       "p": 3,
       "quem": null,
       "erros": 0,
-      "ult": 432,
+      "ult": 475,
       "morto": "Justa",
       "peca": "i1218"
      }
@@ -10517,7 +10638,7 @@
       "p": 3,
       "quem": null,
       "erros": 0,
-      "ult": 432,
+      "ult": 475,
       "morto": "Justa",
       "peca": "i1218"
      }
@@ -10820,7 +10941,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11109,7 +11230,7 @@
       "p": 3,
       "quem": null,
       "erros": 0,
-      "ult": 432
+      "ult": 475
      }
     ],
     "teve": [
@@ -11263,7 +11384,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 17,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11449,7 +11570,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12325,7 +12446,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12622,7 +12743,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12967,7 +13088,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 227,
+  "moedas": 216,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15128,6 +15249,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -15248,7 +15375,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 20,
+  "moedas": 16,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15406,6 +15533,12 @@
     "de": "eu_3",
     "o_que": "mediu a arte comigo, e venceu",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -15459,7 +15592,7 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 101,
+  "pv": 61,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -15488,7 +15621,12 @@
     ],
     "f": "alto",
     "n": "mal_feito"
-   }
+   },
+   "u_doente": {
+    "desde": 476,
+    "dano": 40
+   },
+   "cena": 2850
   },
   "carga": {},
   "talento": {
@@ -15542,6 +15680,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -15572,13 +15716,13 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 16,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 104,
+  "pv": 63,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -15615,7 +15759,12 @@
      "A",
      "pedra_verde"
     ]
-   }
+   },
+   "u_doente": {
+    "desde": 476,
+    "dano": 41
+   },
+   "cena": 2850
   },
   "carga": {},
   "talento": {
@@ -15669,6 +15818,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -15820,7 +15975,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 18,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15960,12 +16115,6 @@
     "peso": 2
    },
    {
-    "dia": 323,
-    "de": "eu_3",
-    "o_que": "fez a peça de que eu precisava",
-    "peso": 1
-   },
-   {
     "dia": 331,
     "de": "eu_3",
     "o_que": "devo-lhe a vida de Hugo",
@@ -16006,6 +16155,12 @@
     "de": "nynena",
     "o_que": "cumpriu a missão que eu paguei (matar 3 javalis na Devesa de Pedra Verde)",
     "peso": 3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -16052,7 +16207,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 17,
+  "moedas": 14,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16159,6 +16314,12 @@
     "de": "afonso",
     "o_que": "disse o que não se diz",
     "peso": -2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -16312,6 +16473,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -16352,7 +16519,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 12,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16448,6 +16615,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -16508,13 +16681,13 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 15,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 107,
+  "pv": 65,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -16551,7 +16724,12 @@
      "pedra_verde"
     ],
     "b": 0
-   }
+   },
+   "u_doente": {
+    "desde": 476,
+    "dano": 42
+   },
+   "cena": 2850
   },
   "carga": {},
   "talento": {
@@ -16632,6 +16810,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -16774,6 +16958,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -16908,6 +17098,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -17202,7 +17398,8 @@
       "p": 3,
       "quem": null,
       "erros": 0,
-      "ult": 432
+      "ult": 475,
+      "venceu": 474
      }
     ],
     "grato": {
@@ -17232,12 +17429,6 @@
    "eu": "parente"
   },
   "memoria": [
-   {
-    "dia": 1,
-    "de": "eu",
-    "o_que": "é do meu sangue",
-    "peso": 2
-   },
    {
     "dia": 97,
     "de": "drastum",
@@ -17302,6 +17493,12 @@
     "dia": 471,
     "de": "vesanado",
     "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
+   },
+   {
+    "dia": 474,
+    "de": "herarina",
+    "o_que": "fez o que eu tinha pedido",
     "peso": 2
    }
   ],
@@ -18702,6 +18899,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -18854,6 +19057,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -19082,6 +19291,12 @@
     "de": "eu_3",
     "o_que": "deixou o pedido de confiança sem fazer",
     "peso": -3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -19267,6 +19482,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -19451,6 +19672,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -19666,6 +19893,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -19833,6 +20066,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -20035,6 +20274,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -20165,6 +20410,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -20607,7 +20858,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 17,
+  "moedas": 13,
   "corpo": {
    "fome": 2,
    "sono": 4,
@@ -20841,7 +21092,7 @@
    "martelo": 40,
    "coleta": 174
   },
-  "moedas": 20,
+  "moedas": 14,
   "corpo": {
    "fome": 2,
    "sono": 4,
@@ -21277,6 +21528,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -21457,6 +21714,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "classe": {
@@ -21597,6 +21860,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -21726,6 +21995,12 @@
     "dia": 432,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ],
@@ -21867,6 +22142,12 @@
     "de": "nynena",
     "o_que": "mexeu com a gente daqui",
     "peso": -3
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -21982,6 +22263,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ]
@@ -22173,6 +22460,12 @@
     "de": "nynena",
     "o_que": "cumpriu a missão que eu paguei (matar 3 javalis nos Baldios de Pinhal do Ferro (quem pede resmunga: \"quero ver a cara por trás da cara\"; quem for vestido do que ele pede ganha um quarto a mais))",
     "peso": 3
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "classe": {
@@ -22327,6 +22620,12 @@
     "de": "nynena",
     "o_que": "mexeu com a gente daqui",
     "peso": -3
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -22480,6 +22779,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ]
  },
@@ -22605,6 +22910,12 @@
     "de": "nynena",
     "o_que": "mexeu com a gente daqui",
     "peso": -3
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -23514,6 +23825,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -23645,6 +23962,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -23818,6 +24141,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -24118,6 +24447,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "classe": {
@@ -24255,6 +24590,12 @@
     "dia": 432,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ],
@@ -24412,6 +24753,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -24567,6 +24914,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "feiticos": [
@@ -24706,6 +25059,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "classe": {
@@ -24844,6 +25203,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ],
@@ -25029,6 +25394,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -25181,6 +25552,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ],
@@ -25354,6 +25731,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ],
@@ -25546,6 +25929,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -25676,6 +26065,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -25787,6 +26182,12 @@
     "dia": 428,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -25944,6 +26345,12 @@
     "dia": 428,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -26110,6 +26517,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -26268,6 +26681,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -26320,7 +26739,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 83,
+  "moedas": 85,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26337,10 +26756,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -26416,6 +26832,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -26476,7 +26898,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1222,
+  "moedas": 1249,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26492,10 +26914,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "duelo_casa": null,
    "alma": {
     "v": 1,
@@ -26784,7 +27203,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 850,
+  "moedas": 865,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26800,10 +27219,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -26959,7 +27375,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 441,
+  "moedas": 464,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -26976,10 +27392,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa"
    ],
@@ -27131,7 +27544,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1257,
+  "moedas": 1259,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27147,10 +27560,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -27259,6 +27669,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -27316,7 +27732,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 18,
+  "moedas": 19,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27332,10 +27748,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 476
-   },
+   "plano": null,
    "cena": 2226,
    "andou": [
     "estrada_castro_real_castro_branco",
@@ -27417,6 +27830,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -27627,7 +28046,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1199,
+  "moedas": 1201,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27643,10 +28062,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 474
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
@@ -27755,6 +28171,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ],
@@ -28016,7 +28438,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 473,
+  "moedas": 489,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28032,10 +28454,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -28125,6 +28544,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -28187,7 +28612,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 449,
+  "moedas": 463,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28203,10 +28628,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -28363,7 +28785,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 1025,
+  "moedas": 1026,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28379,10 +28801,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 476
-   },
+   "plano": null,
    "cena": 1134,
    "alma": {
     "v": 1,
@@ -28465,6 +28884,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -28525,7 +28950,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 781,
+  "moedas": 802,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28541,10 +28966,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 476
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -28623,6 +29045,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -28683,7 +29111,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 845,
+  "moedas": 857,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28699,10 +29127,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 474
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -28854,7 +29279,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 754,
+  "moedas": 770,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28870,10 +29295,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 474
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -28965,6 +29387,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -29442,7 +29870,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 222,
+  "moedas": 223,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29458,10 +29886,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -29580,6 +30005,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "classe": {
@@ -29625,7 +30056,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 1001,
+  "moedas": 1014,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29642,10 +30073,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -29794,7 +30222,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 597,
+  "moedas": 604,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29810,10 +30238,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -29983,7 +30408,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 1742,
+  "moedas": 1749,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29999,10 +30424,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -30088,6 +30510,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -30148,7 +30576,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 300,
+  "moedas": 194,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30164,10 +30592,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -30310,6 +30735,12 @@
     "de": "eu_3",
     "o_que": "entregou a encomenda no prazo",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -30365,7 +30796,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 924,
+  "moedas": 933,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30381,10 +30812,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -30558,7 +30986,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 830,
+  "moedas": 853,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -30574,10 +31002,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -31122,7 +31547,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 1472,
+  "moedas": 1482,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31138,10 +31563,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -31196,7 +31618,7 @@
     "aberta": []
    },
    "resto": {
-    "sal": 2
+    "sal": 1
    },
    "resto_dia": 469
   },
@@ -31358,7 +31780,7 @@
   "treino": {
    "machado": 500
   },
-  "moedas": 912,
+  "moedas": 930,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31374,10 +31796,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 476
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -31544,7 +31963,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 1322,
+  "moedas": 1332,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31560,10 +31979,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 474
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -31600,9 +32016,9 @@
     "b": 89
    },
    "resto": {
-    "sal": 1
+    "sal": 2
    },
-   "resto_dia": 469
+   "resto_dia": 476
   },
   "carga": {},
   "talento": {
@@ -31769,7 +32185,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 1160,
+  "moedas": 1162,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -31785,10 +32201,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
@@ -31946,6 +32359,12 @@
     "de": "eu_3",
     "o_que": "disse que a armadura Rara, entregue pela paga da Incomum, foi um agrado para começar a parceria com o pé direito",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "feiticos": [
@@ -32539,7 +32958,7 @@
   "treino": {
    "martelo": 1500
   },
-  "moedas": 719,
+  "moedas": 746,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -32555,10 +32974,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 474
-   },
+   "plano": null,
    "cena": 336,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -33151,7 +33567,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 657,
+  "moedas": 668,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -33167,10 +33583,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 476
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -33316,8 +33729,15 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 146,
-  "feridas": [],
+  "pv": 83,
+  "feridas": [
+   {
+    "parte": "tronco",
+    "grave": false,
+    "dia": 473,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -33326,11 +33746,8 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
-   "cena": 2520,
+   "plano": null,
+   "cena": 2832,
    "alma": {
     "v": 1,
     "q": [
@@ -33449,7 +33866,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 531,
+  "moedas": 532,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -33465,10 +33882,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "cena": 2100,
    "xp_dia": [
     448,
@@ -33564,6 +33978,12 @@
     "de": "eu_3",
     "o_que": "Tisso fala bem dele",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "afeto": {
@@ -33599,7 +34019,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 27,
+  "moedas": 53,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -33615,10 +34035,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -33732,7 +34149,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 436,
+  "moedas": 448,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -33748,10 +34165,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   },
+   "plano": null,
    "xp_dia": [
     347,
     10
@@ -34208,10 +34622,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -34349,10 +34760,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -34480,10 +34888,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -34732,6 +35137,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -34887,6 +35298,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -35030,6 +35447,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ]
@@ -35202,6 +35625,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -35330,6 +35759,12 @@
     "dia": 426,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ]
@@ -35490,6 +35925,12 @@
     "de": "eu_3",
     "o_que": "deixou o pedido de confiança sem fazer",
     "peso": -3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "afeto": {
@@ -37006,7 +37447,7 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 10,
+  "moedas": 9,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -37290,7 +37731,7 @@
    "cura": 40,
    "verde": 40
   },
-  "moedas": 12,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -37399,6 +37840,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -37704,6 +38151,12 @@
     "de": "eu_3",
     "o_que": "deixou o pedido de confiança sem fazer",
     "peso": -3
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ],
   "afeto": {
@@ -37996,6 +38449,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ]
  },
@@ -38134,6 +38593,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ]
@@ -38279,6 +38744,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 1
+   },
+   {
+    "dia": 473,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 1
    }
   ]
  },
@@ -38414,6 +38885,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ]
@@ -38558,6 +39035,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -38647,8 +39130,10 @@
     "feito": {},
     "aberta": []
    },
-   "resto": null,
-   "resto_dia": 455
+   "resto": {
+    "passagem": 1
+   },
+   "resto_dia": 476
   },
   "carga": {},
   "talento": {
@@ -38748,6 +39233,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ]
@@ -38885,6 +39376,12 @@
     "dia": 433,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 1
+   },
+   {
+    "dia": 474,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 1
    }
   ]
@@ -39061,6 +39558,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
    }
   ]
  },
@@ -39200,6 +39703,12 @@
     "dia": 428,
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
+    "peso": 2
+   },
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
    }
   ]
@@ -39372,8 +39881,20 @@
     "de": "vesanado",
     "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
     "peso": 2
+   },
+   {
+    "dia": 475,
+    "de": "eu_3",
+    "o_que": "ouviu de Davi o que houve",
+    "peso": -1
    }
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 0,
+    "r": 8
+   }
+  }
  },
  "urbano": {
   "nome": "Urbano",
@@ -39853,7 +40374,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 319,
+  "moedas": 331,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -39869,10 +40390,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "duelo_casa": null,
    "alma": {
     "v": 1,
@@ -40005,7 +40523,7 @@
    "pacto": 40,
    "adaga": 40
   },
-  "moedas": 423,
+  "moedas": 440,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -40022,10 +40540,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -40171,10 +40686,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -40290,11 +40802,11 @@
   "nome": "Ferroem",
   "lugar": "vale_do_corvo",
   "grau_oficio": "aprendiz",
-  "nivel": 15,
+  "nivel": 16,
   "atributos": {
    "Força": 75,
    "Agilidade": 32,
-   "Vigor": 80,
+   "Vigor": 81,
    "Vontade": 66,
    "Percepção": 57,
    "Afinidade": 60,
@@ -40311,20 +40823,20 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 338,
+   "forja": 352,
    "malho": 83,
-   "comércio": 27,
+   "comércio": 28,
    "coleta": 9,
    "fé": 15,
    "caça": 3
   },
-  "moedas": 406,
+  "moedas": 371,
   "corpo": {
    "fome": 1,
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 163,
+  "pv": 166,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -40352,28 +40864,43 @@
    ],
    "porta": {
     "desde": 310,
-    "prox": 475,
+    "prox": 483,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": null,
-    "ult": 462,
+    "L": {
+     "id": "b475",
+     "xid": "cx0032",
+     "mod": "volta",
+     "onde": "vale_do_corvo",
+     "desde": 475,
+     "ate": 483,
+     "fase": "pedida",
+     "ev0": 41253,
+     "de": "agueda",
+     "alvo": "ursula",
+     "objeto": "a chave do baú",
+     "contra": 26,
+     "paga": 7,
+     "troca": null
+    },
+    "ult": 475,
     "quem": [
-     "herorino",
      "rute",
      "danano",
      "zeno",
      "tome",
      "leandro",
      "tisso",
-     "urko"
+     "urko",
+     "agueda"
     ],
     "mods": [
-     "acompanha",
      "volta",
      "divida",
      "vigia",
      "fera",
-     "acompanha"
+     "acompanha",
+     "volta"
     ],
     "mortos": [],
     "fim": [
@@ -40424,35 +40951,19 @@
     "encanto"
    ],
    "vistos": {
-    "obras": 41,
+    "obras": 43,
     "vendas": 18,
     "viagens": 41,
     "colheitas": 8,
     "bencaos": 2,
-    "servicos": 25,
+    "servicos": 26,
     "saidas_ermo": 2,
     "lutas": 5
    },
-   "vistos_ev": 40885,
+   "vistos_ev": 41332,
    "encomendas": {
-    "L": [
-     {
-      "id": "h468",
-      "mod": "vinganca",
-      "de": "graca",
-      "lugar": "vale_do_corvo",
-      "pede": {
-       "tipo": "arma",
-       "familia": "espada",
-       "cat": 0
-      },
-      "prata": 0,
-      "ate": 473,
-      "fase": "pedida",
-      "alvo": "gilela"
-     }
-    ],
-    "prox": 467,
+    "L": [],
+    "prox": 493,
     "quem": [
      "afonso",
      "berareu",
@@ -40463,14 +40974,14 @@
      "graca"
     ],
     "fim": [
-     "Dia 351: O nome do morto. Berareu pôs uma espada Comum à vista de quem entra, com o nome de Ferord, e conta quem fez",
      "Dia 376: A lâmina da conta velha. Baltasar matou Justa em Ribeira da Névoa: levava uma espada Incomum, obra de Ferroem",
      "Dia 394: A lâmina da conta velha. Úrsula matou Sancho em Vale do Corvo (Sancho foi com o que tinha)",
      "Dia 428: O filho que vai. Daninina, da casa de Nara, voltou da estrada: quem levou o golpe foi a peça (Elmo de Daninina, obra de Ferroem)",
-     "Dia 452: O nome do morto. Tisso saiu atrás do que levou Moninho, e voltou sem falar: Adaga de Moninho, obra de Ferroem, veio com o gume comido até o meio"
+     "Dia 452: O nome do morto. Tisso saiu atrás do que levou Moninho, e voltou sem falar: Adaga de Moninho, obra de Ferroem, veio com o gume comido até o meio",
+     "Dia 476: A lâmina da conta velha. Gilela matou Graça em Vale do Corvo (Graça foi com o que tinha)"
     ],
-    "soube": 452,
-    "ult": "tisso"
+    "soube": 476,
+    "ult": null
    },
    "duelo": {
     "prox": 477,
@@ -40503,19 +41014,19 @@
     "feito": 462
    },
    "cama": {
-    "ate": 2824,
+    "ate": 2858,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 470,
+   "pesados_dia": 475,
    "pesados": 2,
-   "jornada_dia": 470,
-   "jornada": 2,
-   "negocio_dia": 444,
+   "jornada_dia": 475,
+   "jornada": 1,
+   "negocio_dia": 471,
    "tempera_certa": 428,
    "malho": null,
    "xp_dia": [
-    467,
-    5
+    476,
+    20
    ],
    "desperta": {
     "pecas": 8,
@@ -40569,7 +41080,8 @@
     "Sabedoria": 2,
     "Agilidade": 2,
     "Carisma": 1,
-    "Força": 1
+    "Força": 1,
+    "Vigor": 1
    },
    "caca": null,
    "feito_coleta": 0,
@@ -40714,8 +41226,8 @@
    "brasas": null,
    "oficina_obra": null,
    "oficina_propria": "vale_do_corvo",
-   "oficina_paga": 473,
-   "paciencia": 464,
+   "oficina_paga": 480,
+   "paciencia": 475,
    "u_obra": null,
    "caderno": {
     "gente/taskar@fala": {
@@ -40775,9 +41287,9 @@
     "regra": {},
     "vida": {
      "mao_brasa": {
-      "n": 36,
+      "n": 41,
       "g": 1,
-      "u": 464,
+      "u": 475,
       "z": 0,
       "sinal": 433,
       "pronta": 435
@@ -40797,11 +41309,11 @@
        "malho": 2,
        "serrote": 1,
        "espada": 1,
-       "escudo": 3,
-       "armadura": 1,
+       "escudo": 5,
+       "armadura": 2,
        "adaga": 10
       },
-      "fora": 0,
+      "fora": 3,
       "banca": 3,
       "sinal": 463,
       "pronta": 467
@@ -40840,18 +41352,18 @@
     "entregou": "h448",
     "subiu": 460
    },
-   "obras_metal": 18,
+   "obras_metal": 21,
    "ramo_conta": {
-    "obra_direta": 18,
+    "obra_direta": 21,
     "obra_mesmo_fogo": {
-     "vale_do_corvo": 22
+     "vale_do_corvo": 25
     },
     "tipo_igual": {
      "arma~malho~": 2,
      "ferramenta~serrote~": 1,
      "arma~espada~": 1,
-     "escudo~~": 3,
-     "armadura~malha~": 1,
+     "escudo~~": 5,
+     "armadura~malha~": 2,
      "arma~adaga~": 10
     },
     "_ditos": [
@@ -40894,12 +41406,6 @@
    },
    "renda": {
     "noites": [
-     443,
-     444,
-     445,
-     446,
-     447,
-     448,
      449,
      450,
      451,
@@ -40921,14 +41427,21 @@
      467,
      468,
      469,
-     470
+     470,
+     471,
+     472,
+     473,
+     474,
+     475,
+     476
     ],
     "tav": {
      "vale_do_corvo": [
       63,
       64,
       65,
-      66
+      66,
+      67
      ]
     }
    },
@@ -40942,16 +41455,6 @@
     "desde": 443,
     "falhas": 0,
     "L": [
-     {
-      "id": "p471a1",
-      "para": "taskar",
-      "pede": {
-       "tipo": "escudo",
-       "cat": 1
-      },
-      "paga": 108,
-      "ate": 498
-     },
      {
       "id": "p471b1",
       "para": "mushag",
@@ -41000,14 +41503,17 @@
     "metal:0",
     "metal:0",
     "metal:0",
-    "metal:0"
+    "metal:0",
+    "metal:1",
+    "metal:1",
+    "metal:1"
    ],
    "feras.lutas.javali": 1,
    "mat.luta": 456,
    "mat.venceu": 456,
    "ativas": null,
    "uso_cena": {
-    "dia": 470,
+    "dia": 475,
     "dadas": {
      "ler_peca": 1
     }
@@ -41017,7 +41523,14 @@
      "ate": 474,
      "de": "simao"
     }
-   }
+   },
+   "par": [
+    [
+     "Força",
+     "Vigor",
+     "Percepção"
+    ]
+   ]
   },
   "carga": {
    "metal:0": 1,
@@ -41101,7 +41614,7 @@
    },
    "ler_peca": {
     "grau": 1,
-    "marcas": 22,
+    "marcas": 27,
     "origem": "classe:temperador",
     "desde": 390,
     "dia_grau": null,
@@ -41123,19 +41636,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 22,
-   "Vigor": 473,
-   "Percepção": 54,
-   "Carisma": 5,
-   "Astúcia": 27,
-   "Agilidade": 13,
-   "Sabedoria": 17,
-   "Sorte": 32,
+   "Força": 36,
+   "Vigor": 7,
+   "Percepção": 71,
+   "Carisma": 6,
+   "Astúcia": 28,
+   "Agilidade": 16,
+   "Sabedoria": 20,
+   "Sorte": 35,
    "Inteligência": 20,
    "Vontade": 70,
    "Empatia": 10
   },
-  "experiencia": 65,
+  "experiencia": 15,
   "fama": 25,
   "tradicao": "fé",
   "voto": {
@@ -41176,7 +41689,8 @@
    "linha": [
     "malhador"
    ]
-  }
+  },
+  "pontos": 1
  },
  "tibalde": {
   "nome": "Tibalde",
@@ -41252,7 +41766,15 @@
   },
   "idade": 44,
   "sobre": "guarda dispensado: a perna fechou torta, e a casa não paga quem não corre",
-  "papel": "guarda"
+  "papel": "guarda",
+  "memoria": [
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
+   }
+  ]
  },
  "alinina": {
   "nome": "Alinina",
@@ -41279,7 +41801,7 @@
   "treino": {
    "verde": 40
   },
-  "moedas": 44,
+  "moedas": 66,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -41318,10 +41840,7 @@
     "n": "para_tras",
     "b": []
    },
-   "plano": {
-    "o_que": "caca",
-    "ate": 475
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -41375,7 +41894,15 @@
     "feitos": [],
     "classe": true
    }
-  }
+  },
+  "memoria": [
+   {
+    "dia": 472,
+    "de": "vesanado",
+    "o_que": "ouviu falar de Vesanado, o que limpou a Cripta dos Vericor",
+    "peso": 2
+   }
+  ]
  },
  "rafaela": {
   "nome": "Rafaela",
@@ -41402,7 +41929,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 37,
+  "moedas": 47,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -41441,10 +41968,7 @@
     "n": "de_pobre",
     "b": "pedra_velha"
    },
-   "plano": {
-    "o_que": "caca",
-    "ate": 473
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
