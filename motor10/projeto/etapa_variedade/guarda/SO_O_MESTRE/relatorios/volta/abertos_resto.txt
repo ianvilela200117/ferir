@@ -1,0 +1,100 @@
+abertos_1#1 DEIXAR — ruído na MESA só em turno muito longo
+abertos_1#2 DEIXAR — tempo de prova
+abertos_1#3 DEIXAR — medida de força (não reconferida)
+abertos_1#6 DEIXAR — só quem escreve o nome verdadeiro (Mestre)
+abertos_1#8 DEIXAR — só com erro de digitação
+abertos_13#2 DEIXAR — dois lugares, olhar repetido sem chance dita
+abertos_13#5 DEIXAR — ainda vale no código, raro (dias após a Boca)
+abertos_13#6 DEIXAR — prova (não reconferida)
+abertos_13#7 DEIXAR — coleta já passa por _ano_nao
+abertos_15#3 DEIXAR — raro: bolsa zerada (não reconferido a fundo)
+abertos_15#4 DEIXAR — pontuação
+abertos_15#5 DEIXAR — 'ele quer' só no texto do registro
+abertos_2#2 DEIXAR — posição da linha na tela (não reconferido)
+abertos_2#3 DEIXAR — teto por 1 a 4 pontos (não remedido)
+abertos_11#1 FEITO — robô devolve oferta/passagem
+abertos_11#2 FEITO — provas_indole com teto +12 e piso -6 (não remedi)
+abertos_11#3 FEITO — quem sobra fica por decidir
+abertos_11#4 DEIXAR — equilíbrio (não remedido)
+abertos_11#5 FEITO — sem reserva ninguém vem
+abertos_11#6 FEITO — preparo se gasta; armação dele não é cobrada
+abertos_11#7 FEITO — CK12 reescrita
+abertos_11#8 DEIXAR — sem efeito medido, só código (não reconferido)
+abertos_11#9 DEIXAR — provas (não reconferido)
+abertos_11#10 FEITO — voltas estrada/mao_de_ferro e recusa no ermo existem (objetivos não conferidos)
+abertos_16#1 FEITO — sai_ef é a única porta e tira do legado
+abertos_16#2 FEITO — legado usa na_casa; ausente não trabalha nem recebe
+abertos_16#3 FEITO — concorda [[a|o]]
+abertos_16#4 FEITO — usa estado.de_nome
+abertos_16#5 DEIXAR — só provas
+abertos_16#6 FEITO — _baixa guarda a obra e avisa
+abertos_16#7 FEITO — c_conserta diz que ficou sem objeto
+abertos_16#8 FEITO — dote sem letra b
+abertos_16#9 FEITO — _ops diz o custo na entrega
+abertos_16#10 FEITO — _pagina_para + caderno.aprende
+abertos_3#1 FEITO — texto diz poção de cura
+abertos_3#2 FEITO — perde só no caminho sem reacoes
+abertos_3#3 FEITO — tela e livro dizem que não derruba
+abertos_3#4 DEIXAR — cobertura de prova (não reconferido)
+abertos_3#5 DEIXAR — raro; tela não avisa que a própria peça bebe (não reconferido a fundo)
+abertos_3#6 FEITO — 'nem ordem' saiu do texto
+abertos_3#7 FEITO — _esta(S,e,...) junto
+abertos_4#1 FEITO — vigília contada em evento próprio, depois do bloco
+abertos_4#2 FEITO — largada com volta não cobra outro preço
+abertos_4#3 FEITO — frase do continua
+abertos_4#4 FEITO — recusa lista quem aceita
+abertos_5#1 DEIXAR — equilíbrio (não remedido)
+abertos_5#2 DEIXAR — equilíbrio (não remedido)
+abertos_5#3 DEIXAR — equilíbrio, exceção escrita (não remedido)
+abertos_5#4 FEITO — NAO_SABE única
+abertos_5#5 FEITO — nome e descrição de desligar
+abertos_5#6 FEITO — total formatado; 'e ele faz' saiu
+abertos_5#7 FEITO — condição com parênteses
+abertos_5#8 FEITO — exige e em pé
+abertos_5#9 DEIXAR — robô usa pouco (não remedido)
+abertos_5#10 DEIXAR — equilíbrio do robô (não remedido)
+abertos_5#11 DEIXAR — equilíbrio (não remedido)
+abertos_5#12 FEITO — página diz que a ação a mais não conta
+abertos_5#13 DEIXAR — minúscula no nome; a outra frase foi consertada
+abertos_5#14 DEIXAR — provas antigas: é da bateria
+abertos_6#1 FEITO — cerca cai com o foco
+abertos_6#2 FEITO — poupar cobra uma vez
+abertos_6#3 FEITO — ordem e tela perguntam a recusa
+abertos_6#4 FEITO — sorte/fome 1 fora da tabela GASTA não cobram peça
+abertos_6#5 FEITO — arquivo no git
+abertos_6#6 DEIXAR — ofertas recusadas fora da área; não confirmei hoje, nada se gasta
+abertos_6#8 FEITO — recusa baixar repetido
+abertos_6#9 FEITO — vazio 3 agora fere 40% menos
+abertos_6#10 FEITO — concordância corrigida (aviso repetido não conferido)
+abertos_6#11 FEITO — quedas mostra diz_atravessa na cela e cativeiro
+abertos_7#1 FEITO — vento limitado a 4 tiros
+abertos_7#2 FEITO — mão-de-chumbo redesenhada (não remedi)
+abertos_7#3 FEITO — usa magia.dito
+abertos_7#4 DEIXAR — peneira da grade (não reconferido)
+abertos_7#5 FEITO — raio da trovoada não salta
+abertos_7#6 FEITO — nao_mata no virado
+abertos_7#7 DEIXAR — arrumação de arquivo de regra (não reconferido)
+abertos_7#8 DEIXAR — grade já tem chuva; resto é prova
+abertos_7#9 DEIXAR — no limite do erro (não remedido)
+abertos_7#10 DEIXAR — escolha antes do sinal, uma magia só (não reconferido)
+abertos_8#1 FEITO — chão compara com o dia
+abertos_8#2 FEITO — chave do veio sem categoria e recusa antes do bloco
+abertos_8#3 FEITO — herança não exige jogador
+abertos_8#4 FEITO — rival só tapa veio de nome
+abertos_8#5 FEITO — exige fôlego
+abertos_8#6 DEIXAR — provas de força (não reconferido)
+abertos_8#7 DEIXAR — provas (não reconferido)
+abertos_8#8 FEITO — dia anotado pela área
+abertos_8#9 DEIXAR — escopo reduzido, documentação (não reconferido)
+abertos_9#1 FEITO — pas_feridas guarda a causa
+abertos_9#2 FEITO — peça muda perde efeito e é lida
+abertos_9#3 FEITO — encontro leva 'acampou'
+abertos_9#4 FEITO — conta por dia; veneno contado
+abertos_9#5 FEITO — poupado só com o campo
+abertos_9#6 FEITO — mete exige o id; sem_ate lido
+abertos_9#7 FEITO — comando chama sombra.palavras
+abertos_9#8 FEITO — ferro primeiro coerente (outras linhas não conferidas)
+abertos_9#9 DEIXAR — provas (não reconferido)
+final_3#1 DEIXAR — dentro do erro (não remedido)
+final_5#1 FEITO — frase do óleo saiu; o equilíbrio terra/elo é gosto (não remedido)
+final_5#2 DEIXAR — um ponto, dentro do erro (não remedido)

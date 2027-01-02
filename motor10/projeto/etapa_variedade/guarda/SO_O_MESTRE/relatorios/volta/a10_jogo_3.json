@@ -1,0 +1,42 @@
+{
+ "nota": 8.2,
+ "problemas": [
+  {
+   "grave": true,
+   "onde": "ramos.py c_retempera, linhas 496-497 (o remate das Águas)",
+   "o_que": "O remate das Águas não funciona na mão do personagem do save. `retempera IID sim` pede 6 blocos pesados de uma vez, e cada um soma 2 de cansaço, com limite 10: ele para no quinto. Rodado em cópia do save, com ele descansado, sem fome e sem sono antes de cada tentativa e começando em horas diferentes do dia: 23 tentativas, 22 vezes 'Parou depois de 5 blocos: a peça não voltou ao fogo até o fim. O barril e a peça ficam como estavam'. Uma só fechou, por um alívio de cansaço cuja causa não achei. Ele tem Vigor 80: não é falta de corpo. Cada tentativa gasta 5 blocos e nada fica guardado, e a tela de antes do 'sim' não avisa. Ferroem é Temperador: as Águas são um dos dois lados que se abrem para ele, e a Plena é escolha para sempre. Com o limite do corpo tirado na prova, o resto do comando está certo: a voz entra, a lavagem tira, a durabilidade cai o que foi dito, e a terceira vez é recusada.",
+   "conserto": "Usar o mesmo `_trabalha` da Raspa e do Molde Quebrado (o feito fica guardado e repete-se o comando), ou baixar para 4 blocos. Prova: a cópia do save, Plena no remate, o comando dado de verdade até a peça sair do barril. É o único `_passa` da área acima de 5 blocos pesados."
+  },
+  {
+   "grave": false,
+   "onde": "ramos_oficio.py 135, 279, 607 (resto do conserto dos textos do solto)",
+   "o_que": "Quem está solto confirma sabendo que 'não conta falta', e a resposta seguinte diz o contrário: 'Você mente a Gilela. A falta ficou contada.' e 'Calado. Pode entregar; a falta ficou contada.' (rodados; o da Neve, só lido, é igual). A conta está certa: faltas 0.",
+   "conserto": "Nas três frases, trocar o fim quando R.solto."
+  },
+  {
+   "grave": false,
+   "onde": "ramos_oficio.py c_condicao (peça que já tem condição)",
+   "o_que": "Ao solto, que pode tirar a condição (`condicao tira IID`), a recusa ainda diz 'já tem condição escrita, e ela não sai'.",
+   "conserto": "Para o solto, dizer o comando que tira."
+  },
+  {
+   "grave": false,
+   "onde": "Raspa: o que há para raspar no mundo (ramos_oficio._motivo e _raspaveis)",
+   "o_que": "O caminho até a Raspa agora existe e foi andado. Depois de escolhida, há pouco a fazer: no save, de 1294 peças, nenhuma tem encanto e 3 têm defeito, todas longe. O dever pede o dono de uma peça gravada a até 1 estrada, e em 100 dias não veio nenhum. Resta raspar o defeito da própria obra de matéria de nome (66% na Comum, 32% na Incomum, 15% na Rara).",
+   "conserto": "Deixar o dever vir também de quem tem peça com defeito a até 3 estradas, e a tela da escolha dizer quantas peças assim ele conhece."
+  },
+  {
+   "grave": false,
+   "onde": "Estaca: aviso do dia em que vence",
+   "o_que": "Sem estaca fincada, o aviso de abertura e a falta já dizem o certo. O do próprio dia ('Hoje vence o dever do lado da Estaca (ramos.py estaca ronda)') e a tela `dever` ainda mandam a ronda, que recusa.",
+   "conserto": "Usar o mesmo teste `_sem_estaca` nessas duas frases."
+  },
+  {
+   "grave": false,
+   "onde": "oficio.py 1108: abertura da obra de neve",
+   "o_que": "O 'Entraram' vazio sumiu, mas sobrou ponto dobrado: 'Obra o0084 aberta: espada Incomum..'.",
+   "conserto": "Não pôr o ponto quando a linha das matérias está calada."
+  }
+ ],
+ "resumo": "Os consertos da volta 2, conferidos pelo comando em cópia do save:\n- Fogo Só: antes, 4 de 5; uma obra em casa, 5 de 5, e `escolhe fogo_so sim` passa (com a classe posta em Firmada). Obra fora: 1 de 5 lá; de volta a casa, 1 de 5. Depois da escolha, 24 dias com 4 obras, sem erro.\n- Bigorna: uma em cada um dos 16 povoados, 28 dias de virada, sem erro.\n- Porta e Arraial, calando e parado em casa, 80 dias: 'Você estava lá quando chegaram', sem falta. O Arraial faltou uma vez, e certo: a guerra era em Castro do Sal e ele não foi.\n- Estaca: a falta e o aviso de abertura dizem que não há estaca. Solto: `dever` diz que não há dever, em 9 lados. Neve: sem 'Entraram' vazio. Segunda voz: não a medi; li a medida do integrador até onde ela ia.\n\nRaspa andada de verdade (classe posta pelo Mestre): 3 consertos na bancada, alguém nota, `escolhe raspa sim`, e 6 raspagens, na própria peça e na de outra pessoa: 2 saíram, 4 falharam e travaram 28 dias.\n\nO que faltava medir:\n- Pele Inteira: caçou uma corça de verdade, fez a veste de couro, a pele ficou nela. Na luta (24 por caso, com a carcaça de lobo posta à mão), vestindo lobo: contra lobos, 81 golpes no companheiro e 31 nele; contra javalis, 53 nele e 7 no companheiro. Funciona, e muda a luta.\n- Molde Quebrado: o remate vai até o fim (parou em 5 de 8, guardou, fechou no dia seguinte); o ferreiro do mundo passa a ser recusado, e em 45 dias não nasceu outra peça igual.\n- Retempera: o grave acima.\n- Folha Rasgada: a tela oferece, a ordem é aceita, o feitiço sai pelo dobro da Mana, às vezes escapa para outro, a segunda vez no dia é recusada, e no remate o outro perde o turno. As ordens que não saíram foram de luta acabada ou de Ferroem caído antes da vez dele. Com a Conjuração baixa dele, nenhum dos 11 feitiços arrancados, na amostra de nível 30 a 34, feriu o alvo.\n\nAo fim de cada prova que chegou ao fim: nenhuma exceção do jogo e estado.valida sem nada novo. A pasta mundo/ está intacta.\nSEM MEDIR: a Folha no solto contra inimigo forte e o caminho de quem ainda não é da Folha (a prova passou do tempo); a luta com a pele ausente, para comparar; o `cala` da Neve no solto; o valor das obras em 20 sementes."
+}
