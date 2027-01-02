@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 20,
-  "missao": 233,
-  "noticia": 413,
+  "missao": 234,
+  "noticia": 414,
   "caixa": 21
  },
  "frentes": {
@@ -4633,21 +4633,6 @@
    "cat": 2,
    "nome_alvo": "a guerra dos Astolan"
   },
-  "m0170": {
-   "de": "oselino",
-   "onde": "ponte_da_cruz",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 3,
-   "paga": 8,
-   "prazo": 372,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "nynena",
-   "desde": 358,
-   "cat": 0,
-   "ermo": "capoeiras_de_ponte_da_cruz"
-  },
   "m0173": {
    "onde": "varzea_brava",
    "prazo": 374,
@@ -4744,21 +4729,6 @@
    "desde": 365,
    "cat": 0,
    "nome_alvo": "a seca de Pedra Verde"
-  },
-  "m0179": {
-   "de": "sancha",
-   "onde": "castro_do_sal",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 3,
-   "paga": 18,
-   "prazo": 372,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "nynena",
-   "desde": 365,
-   "cat": 0,
-   "ermo": "rossio_de_castro_do_sal"
   },
   "m0180": {
    "onde": "castro_do_sal",
@@ -5486,7 +5456,7 @@
    "onde": "castro_real",
    "prazo": 432,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 422,
    "perto": true,
@@ -5809,86 +5779,36 @@
     "v": 0,
     "p": 1
    },
-   "ev0": 36419
+   "ev0": 36419,
+   "la": 432,
+   "sei": [
+    "mao"
+   ]
+  },
+  "m0234": {
+   "onde": "varzea_da_nevoa",
+   "prazo": 447,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 433,
+   "perto": true,
+   "para": "eu_3",
+   "de": "varzea_da_nevoa",
+   "tipo": "caça",
+   "alvo": "urso",
+   "n": 1,
+   "paga": 48,
+   "cat": 1,
+   "ermo": "souto_das_aguas",
+   "porque": "abriu o celeiro como quem abre um pão",
+   "briga": [
+    0.97,
+    0.01
+   ]
   }
  },
  "noticias": {
-  "n00320": {
-   "dia": 342,
-   "onde": "ribeira_da_nevoa",
-   "texto": "Salvador matou a sós um javali no Brejo do Ferro, com a alabarda de Ferord na mão",
-   "peso": 1,
-   "tags": [
-    "rival"
-   ],
-   "chegou": {
-    "ribeira_da_nevoa": [
-     342,
-     0
-    ],
-    "pedra_velha": [
-     343,
-     1
-    ],
-    "castro_branco": [
-     343,
-     1
-    ],
-    "castro_real": [
-     343,
-     1
-    ],
-    "castro_do_sal": [
-     343,
-     1
-    ],
-    "souto_negro": [
-     344,
-     2
-    ],
-    "varzea_brava": [
-     344,
-     2
-    ],
-    "varzea_da_nevoa": [
-     344,
-     2
-    ],
-    "coval_do_vento": [
-     344,
-     2
-    ],
-    "pedra_verde": [
-     344,
-     2
-    ],
-    "ponte_da_cruz": [
-     345,
-     3
-    ],
-    "vale_do_corvo": [
-     345,
-     3
-    ],
-    "penha_das_rosas": [
-     345,
-     3
-    ],
-    "ribeira_do_lobo": [
-     345,
-     3
-    ],
-    "ermida_verde": [
-     346,
-     4
-    ],
-    "pinhal_do_ferro": [
-     346,
-     4
-    ]
-   },
-   "janela": false
-  },
   "n00321": {
    "dia": 343,
    "onde": "vale_do_corvo",
@@ -12279,6 +12199,14 @@
     "ribeira_do_lobo": [
      432,
      6
+    ],
+    "ermida_verde": [
+     433,
+     7
+    ],
+    "pinhal_do_ferro": [
+     433,
+     7
     ]
    },
    "janela": false,
@@ -12408,6 +12336,18 @@
     "castro_do_sal": [
      432,
      4
+    ],
+    "souto_negro": [
+     433,
+     5
+    ],
+    "varzea_brava": [
+     433,
+     5
+    ],
+    "pedra_verde": [
+     433,
+     5
     ]
    },
    "janela": false
@@ -12476,6 +12416,14 @@
     "ribeira_do_lobo": [
      432,
      4
+    ],
+    "ermida_verde": [
+     433,
+     5
+    ],
+    "pinhal_do_ferro": [
+     433,
+     5
     ]
    },
    "janela": false
@@ -12544,6 +12492,14 @@
     "coval_do_vento": [
      432,
      4
+    ],
+    "vale_do_corvo": [
+     433,
+     5
+    ],
+    "penha_das_rosas": [
+     433,
+     5
     ]
    },
    "janela": false
@@ -12605,6 +12561,14 @@
     "pedra_verde": [
      432,
      4
+    ],
+    "ponte_da_cruz": [
+     433,
+     5
+    ],
+    "ribeira_do_lobo": [
+     433,
+     5
     ]
    },
    "janela": false
@@ -12653,6 +12617,18 @@
     "castro_do_sal": [
      432,
      4
+    ],
+    "souto_negro": [
+     433,
+     5
+    ],
+    "varzea_brava": [
+     433,
+     5
+    ],
+    "pedra_verde": [
+     433,
+     5
     ]
    },
    "janela": false
@@ -12721,6 +12697,14 @@
     "ribeira_do_lobo": [
      432,
      3
+    ],
+    "ermida_verde": [
+     433,
+     4
+    ],
+    "pinhal_do_ferro": [
+     433,
+     4
     ]
    },
    "janela": false
@@ -12741,6 +12725,18 @@
     "varzea_da_nevoa": [
      432,
      1
+    ],
+    "coval_do_vento": [
+     433,
+     2
+    ],
+    "penha_das_rosas": [
+     433,
+     2
+    ],
+    "castro_real": [
+     433,
+     2
     ]
    },
    "janela": false
@@ -12756,6 +12752,38 @@
    "chegou": {
     "varzea_da_nevoa": [
      432,
+     0
+    ],
+    "coval_do_vento": [
+     433,
+     1
+    ],
+    "vale_do_corvo": [
+     433,
+     1
+    ],
+    "penha_das_rosas": [
+     433,
+     1
+    ],
+    "castro_real": [
+     433,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00414": {
+   "dia": 433,
+   "onde": "vale_do_corvo",
+   "texto": "na estrada do pinhal, o raio caiu num carreteiro molhado e matou o que ia ao lado; o de couro seco, no meio, não sentiu nada",
+   "peso": 1,
+   "tags": [
+    "marca"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     433,
      0
     ]
    },
@@ -14186,7 +14214,20 @@
    "dia": 432,
    "area": "armas_var",
    "k": "gola",
-   "espera": {}
+   "espera": {
+    "oficios": [
+     433,
+     433
+    ],
+    "tramas": [
+     433,
+     433
+    ],
+    "armas_var": [
+     433,
+     433
+    ]
+   }
   },
   "entrada/armas_var": 432,
   "vestes/moda": 432,
@@ -14557,7 +14598,42 @@
   "entrada/terras": 432,
   "tramas/ritmo": {},
   "tramas/pedidos": [],
-  "tramas/ult": {},
+  "tramas/ult": {
+   "ate": {
+    "hora_escondida": 470,
+    "fera_de_casa": 473,
+    "boca_de_outro": 473
+   },
+   "fila": [
+    "ferro_que_conta",
+    "hora_escondida",
+    "fera_de_casa",
+    "boca_de_outro"
+   ],
+   "com": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "n": 233
+  },
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
@@ -15222,7 +15298,65 @@
     1,
     432
    ]
-  }
+  },
+  "ramos/dia_ermo/eu_3": [
+   "matagal_de_vale_do_corvo",
+   433
+  ],
+  "peca/i1292": {
+   "mao": [
+    "alorada",
+    433
+   ]
+  },
+  "peca/i1293": {
+   "mao": [
+    "iraria",
+    433
+   ]
+  },
+  "peca/i1294": {
+   "mao": [
+    "noemia",
+    433
+   ],
+   "bebeu": 433
+  },
+  "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
+  "volta/brejo_do_ferro@boca-do-brejo": 433,
+  "ramos/altar_dia": 433,
+  "ramos/altar_mundo": {
+   "fabio": {
+    "prox": 447
+   },
+   "urraca": {
+    "prox": 446
+   },
+   "zeno": {
+    "prox": 440
+   }
+  },
+  "ramos/vira2": 433,
+  "ramos/recado": [
+   [
+    433,
+    "Alba o chama, na cara, de \"o Ferro da Terra\".",
+    136
+   ]
+  ],
+  "ramos/vira_rua": 433,
+  "ramos/rua_em": "vale_do_corvo",
+  "ramos/vira_chao": 433,
+  "chegou/marcas": [
+   "raio"
+  ],
+  "variedade/miuda": {
+   "dia": 433,
+   "area": "reacoes",
+   "k": "raio",
+   "espera": {}
+  },
+  "indole/mundo": 433
  },
  "feitos": {
   "laco_nucleo": {

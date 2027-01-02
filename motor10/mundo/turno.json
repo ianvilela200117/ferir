@@ -1,27 +1,27 @@
 {
- "n": 136,
+ "n": 137,
  "aberto": {
-  "dia": 432,
-  "bloco": 3
+  "dia": 433,
+  "bloco": 1
  },
- "evento0": 36434,
+ "evento0": 36532,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O malho Incomum: o que fazer?",
+   "texto": "Você volta moído ao amanhecer. E agora?",
    "opcoes": {
-    "a": "vende na loja (91 de prata)",
-    "b": "guarda"
+    "a": "come da carga e dorme 2 blocos (cama: 2 de prata)",
+    "b": "volta já ao Matagal, cansado"
    }
   },
   {
    "n": 2,
-   "texto": "E a tarde?",
+   "texto": "Na próxima ida ao mato, e o carvalho partido?",
    "opcoes": {
-    "a": "vai ao Matagal colher a madeira de Tisso",
-    "b": "trabalha na forja por jornal (12 de prata, 2 blocos)"
+    "a": "tira a madeira que falta e também um pouco do carvalho partido",
+    "b": "só a madeira de Tisso"
    }
   }
  ],

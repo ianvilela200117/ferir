@@ -27329,10 +27329,11 @@
     "Dia 432: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 2 (no sorteio)",
     "Dia 432: o fogo deu à peça o efeito: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (no sorteio)",
     "Dia 432: o fogo deu à peça o efeito: Certeira: acerto: +2 (no sorteio)",
-    "Dia 432: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)"
+    "Dia 432: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)",
+    "Dia 432: Ferroem vendeu à loja de Vale do Corvo, por 91 de prata"
    ],
-   "dono": "eu_3",
-   "onde": null,
+   "dono": null,
+   "onde": "vale_do_corvo",
    "familia": "malho",
    "feito_por": "eu_3",
    "dia": 432,
