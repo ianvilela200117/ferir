@@ -4014,9 +4014,9 @@
  },
  "seq": {
   "frente": 20,
-  "missao": 234,
+  "missao": 235,
   "noticia": 414,
-  "caixa": 21
+  "caixa": 23
  },
  "frentes": {
   "f01": {
@@ -5522,7 +5522,7 @@
    "onde": "castro_branco",
    "prazo": 433,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 423,
    "perto": true,
@@ -5806,85 +5806,41 @@
     0.97,
     0.01
    ]
+  },
+  "m0235": {
+   "onde": "vale_do_corvo",
+   "prazo": 442,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 434,
+   "perto": true,
+   "para": "eu_3",
+   "de": "leandro",
+   "tipo": "caça",
+   "alvo": "javali",
+   "n": 1,
+   "paga": 14,
+   "cat": 0,
+   "ermo": "matagal_de_vale_do_corvo",
+   "porque": "abriu a cova dos nabos",
+   "briga": [
+    1.0,
+    0.0
+   ],
+   "alma": {
+    "k": "voz_deus",
+    "t": "Leandro quer ouvir outra vez o que ouviu uma noite, sozinho, no mato"
+   },
+   "trama": {
+    "m": "herda_a_briga",
+    "c": null,
+    "q": "nuno",
+    "v": 0
+   }
   }
  },
  "noticias": {
-  "n00321": {
-   "dia": 343,
-   "onde": "vale_do_corvo",
-   "texto": "Lesoril cumpriu a missão de Vale do Corvo: descobrir o que há por trás do cartel de Selina",
-   "peso": 1,
-   "tags": [
-    "missão"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     343,
-     0
-    ],
-    "varzea_da_nevoa": [
-     344,
-     1
-    ],
-    "coval_do_vento": [
-     345,
-     2
-    ],
-    "penha_das_rosas": [
-     345,
-     2
-    ],
-    "castro_real": [
-     345,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     346,
-     3
-    ],
-    "castro_branco": [
-     346,
-     3
-    ],
-    "pedra_velha": [
-     347,
-     4
-    ],
-    "castro_do_sal": [
-     347,
-     4
-    ],
-    "souto_negro": [
-     348,
-     5
-    ],
-    "varzea_brava": [
-     348,
-     5
-    ],
-    "pedra_verde": [
-     348,
-     5
-    ],
-    "ponte_da_cruz": [
-     349,
-     6
-    ],
-    "ribeira_do_lobo": [
-     349,
-     6
-    ],
-    "ermida_verde": [
-     350,
-     7
-    ],
-    "pinhal_do_ferro": [
-     350,
-     7
-    ]
-   },
-   "janela": false
-  },
   "n00322": {
    "dia": 344,
    "onde": "vale_do_corvo",
@@ -12348,6 +12304,14 @@
     "pedra_verde": [
      433,
      5
+    ],
+    "ponte_da_cruz": [
+     434,
+     6
+    ],
+    "ribeira_do_lobo": [
+     434,
+     6
     ]
    },
    "janela": false
@@ -12569,6 +12533,14 @@
     "ribeira_do_lobo": [
      433,
      5
+    ],
+    "ermida_verde": [
+     434,
+     6
+    ],
+    "pinhal_do_ferro": [
+     434,
+     6
     ]
    },
    "janela": false
@@ -12629,6 +12601,14 @@
     "pedra_verde": [
      433,
      5
+    ],
+    "ponte_da_cruz": [
+     434,
+     6
+    ],
+    "ribeira_do_lobo": [
+     434,
+     6
     ]
    },
    "janela": false
@@ -12737,6 +12717,14 @@
     "castro_real": [
      433,
      2
+    ],
+    "ribeira_da_nevoa": [
+     434,
+     3
+    ],
+    "castro_branco": [
+     434,
+     3
     ]
    },
    "janela": false
@@ -12769,6 +12757,14 @@
     "castro_real": [
      433,
      1
+    ],
+    "ribeira_da_nevoa": [
+     434,
+     2
+    ],
+    "castro_branco": [
+     434,
+     2
     ]
    },
    "janela": false
@@ -12785,6 +12781,10 @@
     "vale_do_corvo": [
      433,
      0
+    ],
+    "varzea_da_nevoa": [
+     434,
+     1
     ]
    },
    "janela": false
@@ -13146,14 +13146,15 @@
   },
   "boato": {
    "eu": "eu_3",
-   "dia": 403,
-   "k": "punho_malho",
-   "onde": "castro_branco",
+   "dia": 434,
+   "k": "voltou_fundo",
+   "onde": "vale_do_corvo",
    "ditos": {
     "maos_puxam": 318,
     "nome_praca": 346,
     "ferro_nao_matou": 375,
-    "punho_malho": 403
+    "punho_malho": 403,
+    "voltou_fundo": 434
    }
   },
   "lamina": {
@@ -14018,12 +14019,6 @@
     462
    ],
    [
-    "núcleo",
-    "rival",
-    null,
-    474
-   ],
-   [
     "chefe",
     "come-ferro",
     "matagal_de_vale_do_corvo",
@@ -14226,6 +14221,10 @@
     "armas_var": [
      433,
      433
+    ],
+    "passivas": [
+     434,
+     434
     ]
    }
   },
@@ -14596,19 +14595,23 @@
   "terras/achado/pegada": 1,
   "terras/achado/procissao": 1,
   "entrada/terras": 432,
-  "tramas/ritmo": {},
+  "tramas/ritmo": {
+   "caixa": 434
+  },
   "tramas/pedidos": [],
   "tramas/ult": {
    "ate": {
     "hora_escondida": 470,
     "fera_de_casa": 473,
-    "boca_de_outro": 473
+    "boca_de_outro": 473,
+    "herda_a_briga": 476
    },
    "fila": [
     "ferro_que_conta",
     "hora_escondida",
     "fera_de_casa",
-    "boca_de_outro"
+    "boca_de_outro",
+    "herda_a_briga"
    ],
    "com": [
     0,
@@ -14624,15 +14627,15 @@
     0,
     0,
     0,
-    0,
     1,
     1,
     0,
     1,
     0,
+    1,
     1
    ],
-   "n": 233
+   "n": 235
   },
   "tramas/caidos": [],
   "tramas/casos": {
@@ -15324,7 +15327,7 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 433,
+  "ramos/altar_dia": 434,
   "ramos/altar_mundo": {
    "fabio": {
     "prox": 447
@@ -15336,7 +15339,7 @@
     "prox": 440
    }
   },
-  "ramos/vira2": 433,
+  "ramos/vira2": 434,
   "ramos/recado": [
    [
     433,
@@ -15344,9 +15347,9 @@
     136
    ]
   ],
-  "ramos/vira_rua": 433,
+  "ramos/vira_rua": 434,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 433,
+  "ramos/vira_chao": 434,
   "chegou/marcas": [
    "raio"
   ],
@@ -15354,9 +15357,105 @@
    "dia": 433,
    "area": "reacoes",
    "k": "raio",
-   "espera": {}
+   "espera": {
+    "materiais": [
+     434,
+     434
+    ],
+    "ativas": [
+     434,
+     434
+    ]
+   }
   },
-  "indole/mundo": 433
+  "indole/mundo": 433,
+  "boca/n00401": {
+   "vale_do_corvo": [
+    "ursula",
+    "beco",
+    null,
+    null,
+    9,
+    "Eu não disse nada, mas dizem que no ano 1201, acaba a guerra do Trigo de 1194: vencem os Astolan, e a paga foi 60 de prata, metade antes"
+   ]
+  },
+  "boca/n00406": {
+   "vale_do_corvo": [
+    "josefa",
+    "balcao",
+    null,
+    null,
+    19,
+    "Juro que foi assim: no ano 752, morre Osarada (de peste); Pascoal assume a casa dos Orirena, e quem ouviu pagou a bebida"
+   ]
+  },
+  "boca/n00409": {
+   "vale_do_corvo": [
+    "leandro",
+    "roca",
+    null,
+    null,
+    6,
+    "A horda ataca de dia em Várzea da Névoa. Quem me disse não parou"
+   ]
+  },
+  "boca/n00407": {
+   "vale_do_corvo": [
+    "urraca",
+    "altar",
+    null,
+    null,
+    7,
+    "Boskul jura que foi assim: no ano 462, Alba faz forjar a Lança da Promessa (Épica). Era promessa que não se pagou"
+   ]
+  },
+  "boca/n00412": {
+   "vale_do_corvo": [
+    "simao",
+    "bancada",
+    "magoado",
+    "eu_3",
+    9,
+    "Duarte matou um javali no Matagal de Vale do Corvo, com a maça de Ferroem na mão, e Ferroem vende a qualquer um"
+   ]
+  },
+  "boca/n00408": {
+   "vale_do_corvo": [
+    "fausto",
+    "carga",
+    null,
+    null,
+    22,
+    "Dizem que no ano 858, morre Mafalda (num duelo); Iranado assume a casa dos Terigar, e 65 de prata mudaram de mão"
+   ]
+  },
+  "boca/n00413": {
+   "vale_do_corvo": [
+    "simao",
+    "bancada",
+    "magoado",
+    "eu_3",
+    13,
+    "Ferroem deu conta do que se pediu em Várzea da Névoa: levar uma carta lacrada a Petronila, em Vale do Corvo. Da ferramenta, como sempre, nem uma palavra"
+   ]
+  },
+  "ativas/chao": {
+   "souto_das_aguas@tapado@carvalho-do-raio": {
+    "t": "tapado",
+    "de": "leonor",
+    "dia": 434,
+    "ate": 464
+   },
+   "charneca_dos_sinos@ceva@corça": {
+    "t": "ceva",
+    "de": "nora",
+    "dia": 434,
+    "ate": 439
+   }
+  },
+  "ativas/descanso": {
+   "souto_das_aguas@carvalho-do-raio": 524
+  }
  },
  "feitos": {
   "laco_nucleo": {
@@ -16615,6 +16714,97 @@
    "motivo": "escreve de Vale do Corvo: ouviu que Braggok matou a sós um javali no Matagal de Vale do Corvo com a sua maça; entrega-se lá, com `oficio.py entrega ITEM`",
    "desde": 428,
    "fim": "a"
+  },
+  "cx0022": {
+   "de": "tome",
+   "pede": "que você cobre Leandro: deve 13 de prata, e ri de quem pede",
+   "prazo": 437,
+   "opcoes": {
+    "a": "aceitar, por 3 de prata (no Dia 434, 42% na conversa, 71% pelo medo)",
+    "b": "aceitar sem cobrar: Tomé não esquece",
+    "c": "dizer não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "padrao": "c",
+   "motivo": "dá para fazer até o Dia 443; no Dia 434, na conversa: `porta.py faz`, Empatia, 42% (com `calma` no fim, 55%) · pelo medo: `porta.py faz aperta`, Força, 71% (com `calma` no fim, 81%)",
+   "desde": 434,
+   "fim": null
+  },
+  "cx0023": {
+   "de": "constanca",
+   "pede": "que você guarde o que prometeu, e um homem educado, de luva, que não passa da soleira, oferece 20 de prata só para ver a caixa por fora",
+   "prazo": 436,
+   "opcoes": {
+    "a": "calar",
+    "b": "contar",
+    "c": "usar o que sabe: 20 de prata"
+   },
+   "efeitos": {
+    "a": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/constanca",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "constanca",
+       "l": "a",
+       "dia": 434
+      }
+     ]
+    ],
+    "b": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/constanca",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "constanca",
+       "l": "b",
+       "dia": 434
+      }
+     ]
+    ],
+    "c": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/constanca",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "constanca",
+       "l": "c",
+       "dia": 434
+      }
+     ],
+     [
+      "estoque",
+      "vale_do_corvo",
+      "prata",
+      "soma",
+      -20
+     ],
+     [
+      "pessoa",
+      "eu_3",
+      "moedas",
+      "soma",
+      20
+     ]
+    ]
+   },
+   "padrao": "a",
+   "motivo": "quem pediu não está aqui para ouvir",
+   "desde": 434,
+   "fim": null
   }
  },
  "fora": {

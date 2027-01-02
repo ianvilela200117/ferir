@@ -20014,7 +20014,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 44,
+  "moedas": 35,
   "corpo": {
    "fome": 2,
    "sono": 4,
@@ -20248,7 +20248,7 @@
    "martelo": 40,
    "coleta": 174
   },
-  "moedas": 113,
+  "moedas": 84,
   "corpo": {
    "fome": 2,
    "sono": 4,
@@ -25805,7 +25805,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 1092,
+  "moedas": 1106,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -25821,10 +25821,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 434
-   },
+   "plano": null,
    "duelo_casa": null,
    "alma": {
     "v": 1,
@@ -27307,7 +27304,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 384,
+  "moedas": 398,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -27323,10 +27320,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 434
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -28886,7 +28880,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 889,
+  "moedas": 897,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -28903,10 +28897,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 434
-   },
+   "plano": null,
    "andou": [
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -28936,7 +28927,11 @@
     ],
     "f": "de_fora",
     "n": "mentir_morto"
-   }
+   },
+   "resto": {
+    "terra": 1
+   },
+   "resto_dia": 434
   },
   "carga": {},
   "talento": {
@@ -29216,7 +29211,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 1262,
+  "moedas": 1275,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29232,10 +29227,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 434
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -30363,7 +30355,11 @@
     "saindo": {},
     "feito": {},
     "aberta": []
-   }
+   },
+   "resto": {
+    "sal": 1
+   },
+   "resto_dia": 434
   },
   "carga": {},
   "talento": {
@@ -30745,7 +30741,11 @@
      "ribeira_da_nevoa"
     ],
     "b": 89
-   }
+   },
+   "resto": {
+    "sal": 1
+   },
+   "resto_dia": 434
   },
   "carga": {},
   "talento": {
@@ -32657,7 +32657,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 200,
+  "moedas": 216,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -32673,10 +32673,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 434
-   },
+   "plano": null,
    "alma": {
     "v": 1,
     "q": [
@@ -37529,7 +37526,11 @@
     "saindo": {},
     "feito": {},
     "aberta": []
-   }
+   },
+   "resto": {
+    "passagem": 1
+   },
+   "resto_dia": 434
   },
   "carga": {},
   "talento": {
@@ -39143,16 +39144,16 @@
   "treino": {
    "forja": 275,
    "malho": 59,
-   "comércio": 22,
-   "coleta": 4,
+   "comércio": 23,
+   "coleta": 5,
    "fé": 15,
    "caça": 1
   },
-  "moedas": 93,
+  "moedas": 68,
   "corpo": {
-   "fome": 1,
-   "sono": 0,
-   "cansaco": 2
+   "fome": 3,
+   "sono": 3,
+   "cansaco": 9
   },
   "pv": 163,
   "feridas": [
@@ -39195,28 +39196,43 @@
    ],
    "porta": {
     "desde": 310,
-    "prox": 433,
+    "prox": 442,
     "criou": "eulalia",
     "fio": "cx0001",
-    "L": null,
-    "ult": 425,
+    "L": {
+     "id": "b434",
+     "xid": "cx0022",
+     "mod": "divida",
+     "onde": "vale_do_corvo",
+     "desde": 434,
+     "ate": 443,
+     "fase": "pedida",
+     "ev0": 36599,
+     "de": "tome",
+     "alvo": "leandro",
+     "valor": 13,
+     "contra": 32,
+     "paga": 3,
+     "troca": null
+    },
+    "ult": 434,
     "quem": [
-     "orlando",
      "terelao",
      "louania",
      "lucinda",
      "herorino",
      "rute",
      "danano",
-     "zeno"
+     "zeno",
+     "tome"
     ],
     "mods": [
-     "vigia",
      "divida",
      "perdido",
      "fera",
      "acompanha",
-     "volta"
+     "volta",
+     "divida"
     ],
     "mortos": [],
     "fim": [
@@ -39258,13 +39274,13 @@
     "obras": 24,
     "vendas": 11,
     "viagens": 41,
-    "colheitas": 5,
+    "colheitas": 7,
     "bencaos": 2,
-    "servicos": 15,
+    "servicos": 17,
     "saidas_ermo": 1,
     "lutas": 4
    },
-   "vistos_ev": 36506,
+   "vistos_ev": 36596,
    "encomendas": {
     "L": [],
     "prox": 445,
@@ -39315,11 +39331,11 @@
     "ate": 2599,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 432,
-   "pesados": 3,
+   "pesados_dia": 433,
+   "pesados": 1,
    "jornada_dia": 410,
    "jornada": 1,
-   "negocio_dia": 432,
+   "negocio_dia": 433,
    "tempera_certa": 428,
    "malho": null,
    "xp_dia": [
@@ -39394,7 +39410,8 @@
      "alvo": "vale_do_corvo",
      "dia": 349,
      "ate": 440,
-     "abates0": 0
+     "abates0": 0,
+     "tenta": 434
     },
     "eulalia": {
      "tipo": "segredo",
@@ -39598,7 +39615,7 @@
      "fogo_so"
     ],
     "colheu_ali": {
-     "matagal_de_vale_do_corvo": 2
+     "matagal_de_vale_do_corvo": 3
     },
     "noite_ali": {
      "matagal_de_vale_do_corvo": 2
@@ -39633,7 +39650,8 @@
   "carga": {
    "couro:0": 7,
    "metal:0": 5,
-   "madeira:0": 4
+   "madeira:0": 6,
+   "comida": 10
   },
   "jogador": true,
   "povo": "anão",
@@ -39730,13 +39748,13 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 251,
-   "Vigor": 380,
-   "Percepção": 43,
-   "Carisma": 26,
-   "Astúcia": 22,
+   "Força": 252,
+   "Vigor": 383,
+   "Percepção": 46,
+   "Carisma": 27,
+   "Astúcia": 23,
    "Agilidade": 10,
-   "Sabedoria": 80,
+   "Sabedoria": 83,
    "Sorte": 16,
    "Inteligência": 20,
    "Vontade": 42,
