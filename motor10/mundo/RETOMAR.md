@@ -1,17 +1,22 @@
-# RETOMAR · depois do turno 147
+# RETOMAR · depois do turno 148
 
-**Agora:** Dia 443, alvorada (4h) · primavera · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 3) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 386 de prata
+**Agora:** Dia 443, manhã (8h) · primavera · Ferroem em Vale do Corvo · PV 163/163 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 6) · pena −2 em todo teste · fôlego máximo −2 · 219 de prata
 
-**O que houve no turno 147:** Ferroem pediu a parceria a Mushag, manso, e ganhou com um preço (41 contra 37); falta escolher o preço. A matéria perdida no fogo é risco do grupo (REGRAS 51).
+**O que houve no turno 148:** Ferroem pagou o preço em forma de favor e firmou a parceria com a Ordem da Raposa: 2 escudos e 1 armadura de malha, Incomuns, 108 cada, até o Dia 470. Comprou a matéria (167 de prata) e fez 1 de 3 blocos do primeiro escudo; parou com fome.
 
-**Respondido:** Mushag está em Vale do Corvo. Como Ferroem pede a parceria, falando do ofício? → manso: 73% (49% limpo; 24% com um preço), e nunca ofende · Regra que falta: se a matéria que o grupo comprou para a Rara se perder no fogo, quem paga? → o grupo arca: é o risco da encomenda (já está assim)
+**Respondido:** Mushag aceita o pedido (a parceria de ferreiro com a Ordem da Raposa), com um preço: qual? → um favor (ele cobra depois) · Firmado o trato, como começa o dia? (os pedidos prováveis: 2 escudos e 1 armadura de malha Incomuns, 108 de prata cada) → compra a matéria dos três (cerca de 170 de prata) e abre o primeiro escudo
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 443, alvorada: Ferroem pede a Mushag: a parceria de ferreiro com a Ordem da Raposa (grande, manso): ganha com um preço
+- Dia 443, alvorada: Ferroem fecha a parceria de ferreiro com a Ordem da Raposa
+- Dia 443, alvorada: Ferroem compra 4 de madeira Incomum por 57 de prata em Vale do Corvo
+- Dia 443, alvorada: Ferroem compra 5 de metal Incomum por 110 de prata em Vale do Corvo
+- Dia 443, alvorada: Ferroem abre a obra: escudo Incomum; entram 2 de madeira Incomum, 1 de metal Incomum
+- Dia 443, alvorada: Ferroem trabalha na obra: escudo Incomum
+- Dia 443, manhã: o Malho Quente de Ferroem: calor 1
 
 ## PERGUNTAS ABERTAS
-1. Mushag aceita o pedido (a parceria de ferreiro com a Ordem da Raposa), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
-2. Firmado o trato, como começa o dia? (os pedidos prováveis: 2 escudos e 1 armadura de malha Incomuns, 108 de prata cada)  **a)** compra a matéria dos três (cerca de 170 de prata) e abre o primeiro escudo · **b)** compra só a dos dois escudos (cerca de 105) e guarda o resto
+1. O escudo está em 1 de 3 e Ferroem está com fome. Como segue?  **a)** come da própria carga (de graça) e termina o escudo · **b)** compra uma refeição (1 de prata), guarda a comida e termina o escudo
+2. Pronto o primeiro escudo, o que vem?  **a)** o segundo escudo e depois a armadura · **b)** uns dias de repouso para sarar as feridas (o prazo é o Dia 470)
 
 ## SÓ O MESTRE
-- Dia 443, alvorada: (segredo do Mestre) o que a conversa deixou (evento #37720, do Mestre: fora dos fatos)
+- parceria firmada no Dia 443: Mushag cobra UM FAVOR de Ferroem (o preço do pedido); o Mestre o cobra numa cena depois

@@ -39309,7 +39309,7 @@
    "Agilidade": 31,
    "Vigor": 80,
    "Vontade": 66,
-   "Percepção": 54,
+   "Percepção": 55,
    "Afinidade": 60,
    "Inteligência": 60,
    "Sabedoria": 56,
@@ -39324,18 +39324,18 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 300,
+   "forja": 301,
    "malho": 59,
-   "comércio": 25,
+   "comércio": 26,
    "coleta": 9,
    "fé": 15,
    "caça": 1
   },
-  "moedas": 386,
+  "moedas": 219,
   "corpo": {
-   "fome": 3,
-   "sono": 2,
-   "cansaco": 4
+   "fome": 4,
+   "sono": 3,
+   "cansaco": 6
   },
   "pv": 163,
   "feridas": [
@@ -39528,12 +39528,17 @@
     "onde": "vale_do_corvo"
    },
    "pesados_dia": 443,
-   "pesados": 1,
+   "pesados": 2,
    "jornada_dia": 436,
    "jornada": 2,
-   "negocio_dia": 437,
+   "negocio_dia": 443,
    "tempera_certa": 428,
-   "malho": null,
+   "malho": {
+    "obra": "o0088",
+    "dia": 443,
+    "calor": 1,
+    "ate": 2654
+   },
    "xp_dia": [
     443,
     20
@@ -39586,7 +39591,7 @@
     ]
    },
    "uso": {
-    "Percepção": 6,
+    "Percepção": 7,
     "Sabedoria": 1,
     "Agilidade": 1,
     "Carisma": 1
@@ -39904,15 +39909,59 @@
    "parceria": {
     "g": "g_a_ordem_da_raposa",
     "lider": "mushag",
-    "espera": true,
-    "L": []
+    "desde": 443,
+    "falhas": 0,
+    "L": [
+     {
+      "id": "p443a1",
+      "para": "braggok",
+      "pede": {
+       "tipo": "escudo",
+       "cat": 1
+      },
+      "paga": 108,
+      "ate": 470
+     },
+     {
+      "id": "p443b1",
+      "para": "mushag",
+      "pede": {
+       "tipo": "escudo",
+       "cat": 1
+      },
+      "paga": 108,
+      "ate": 470
+     },
+     {
+      "id": "p443c1",
+      "para": "braggok",
+      "pede": {
+       "tipo": "armadura",
+       "cat": 1,
+       "material": "malha",
+       "cobre": [
+        "tronco",
+        "braços",
+        "pernas"
+       ]
+      },
+      "paga": 108,
+      "ate": 470
+     }
+    ],
+    "prox": {
+     "1": 471,
+     "2": 499
+    }
    }
   },
   "carga": {
    "metal:0": 2,
    "madeira:0": 4,
    "comida": 1,
-   "chumbo-manso:1": 1
+   "chumbo-manso:1": 1,
+   "madeira:1": 2,
+   "metal:1": 4
   },
   "jogador": true,
   "povo": "anão",
@@ -40009,11 +40058,11 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 279,
-   "Vigor": 412,
-   "Percepção": 78,
-   "Carisma": 3,
-   "Astúcia": 25,
+   "Força": 280,
+   "Vigor": 413,
+   "Percepção": 0,
+   "Carisma": 4,
+   "Astúcia": 26,
    "Agilidade": 13,
    "Sabedoria": 90,
    "Sorte": 18,

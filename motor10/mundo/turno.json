@@ -1,29 +1,27 @@
 {
- "n": 148,
+ "n": 149,
  "aberto": {
   "dia": 443,
-  "bloco": 1
+  "bloco": 2
  },
- "evento0": 37720,
+ "evento0": 37727,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Mushag aceita o pedido (a parceria de ferreiro com a Ordem da Raposa), com um preço: qual?",
+   "texto": "O escudo está em 1 de 3 e Ferroem está com fome. Como segue?",
    "opcoes": {
-    "a": "um favor (ele cobra depois)",
-    "b": "um prazo (fica para outro dia)",
-    "c": "prata (o que ele pedir, dentro do justo)",
-    "d": "desisto do pedido"
+    "a": "come da própria carga (de graça) e termina o escudo",
+    "b": "compra uma refeição (1 de prata), guarda a comida e termina o escudo"
    }
   },
   {
    "n": 2,
-   "texto": "Firmado o trato, como começa o dia? (os pedidos prováveis: 2 escudos e 1 armadura de malha Incomuns, 108 de prata cada)",
+   "texto": "Pronto o primeiro escudo, o que vem?",
    "opcoes": {
-    "a": "compra a matéria dos três (cerca de 170 de prata) e abre o primeiro escudo",
-    "b": "compra só a dos dois escudos (cerca de 105) e guarda o resto"
+    "a": "o segundo escudo e depois a armadura",
+    "b": "uns dias de repouso para sarar as feridas (o prazo é o Dia 470)"
    }
   }
  ],

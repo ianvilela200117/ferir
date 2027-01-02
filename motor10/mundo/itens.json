@@ -27780,6 +27780,29 @@
    "uso": null
   }
  },
- "oseq": 87,
- "obras": {}
+ "oseq": 88,
+ "obras": {
+  "o0088": {
+   "quem": "eu_3",
+   "lugar": "vale_do_corvo",
+   "tipo": "forjar",
+   "oficio": "forja",
+   "peca": {
+    "tipo": "escudo",
+    "cat": 1,
+    "nome": "escudo Incomum"
+   },
+   "cat": 1,
+   "blocos": 1,
+   "pede": 3,
+   "materia": {
+    "madeira:1": 2,
+    "metal:1": 1
+   },
+   "nucleo": null,
+   "quarto": "acaso",
+   "id": "o0088",
+   "dia": 443
+  }
+ }
 }
