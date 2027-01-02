@@ -627,7 +627,7 @@ def ac10():
 
 
 # ---------- AC11 a mesa só oferece o que aceita ----------
-_TELAS = [['turno.py', 'abre']] + [[x + '.py', 'ver'] for x in ('mercado', 'missoes', 'oficio', 'magia_mundo', 'arvore', 'habilidade', 'unica', 'dons', 'caca', 'masmorra', 'nivel', 'alquimia', 'classe', 'contrato', 'talento')]
+_TELAS = [['turno.py', 'abre', 'inteira']] + [[x + '.py', 'ver'] for x in ('mercado', 'missoes', 'oficio', 'magia_mundo', 'arvore', 'habilidade', 'unica', 'dons', 'caca', 'masmorra', 'nivel', 'alquimia', 'classe', 'contrato', 'talento')]
 
 
 def _oferecidos(t):

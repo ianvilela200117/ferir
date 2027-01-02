@@ -25,7 +25,7 @@ def sabe(E, pid, chave):
 
 def aprende(E):
     """(turno.fecha) marca, por evento, o que a MESA deste turno explicou. Sem personagem vivo, sem MESA.md ou sem nada de novo: nada"""
-    pid = estado.eu(E); arq = os.path.join(estado.pasta(), 'MESA.md')
+    pid = estado.eu(E); arq = os.path.join(estado.pasta(), 'MESA_INTEIRA.md'); arq = arq if os.path.exists(arq) else os.path.join(estado.pasta(), 'MESA.md')      # (o conserto 4) o que se explicou está na MESA inteira
     if not pid or E['gente'][pid]['estado'] != 'vivo' or not os.path.exists(arq): return
     txt = open(arq, encoding='utf-8').read(); ja = list((E['gente'][pid].get('marca') or {}).get('explicado') or [])
     if f"**{E['gente'][pid]['nome']}**" not in txt: return     # a MESA de antes dele (a da criação, ou a de quem morreu)

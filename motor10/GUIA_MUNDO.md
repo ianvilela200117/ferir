@@ -1,197 +1,47 @@
-# GUIA DO MUNDO NOVO (o Motor 10 inteiro)
+# GUIA DO MUNDO NOVO: A COLA DO MESTRE (curta; lê-se inteira ao abrir)
 
-O mundo mora em `motor10/mundo/` (a semente 5 do `gera.py`). A regra: `REGRAS.md`, pelo capítulo.
+O save é `motor10/mundo/`; os comandos rodam de dentro de `motor10/`. O resto do guia mora no `GUIA_CAPITULOS.md` e NÃO se lê inteiro: `python3 guia.py PALAVRA` traz o capítulo (`python3 guia.py` lista). A regra, no `REGRAS.md`, pelo capítulo (grep).
 
 ## Abrir a sessão
-De dentro de `motor10/` (o mundo novo é o padrão):
-1. `cat mundo/RETOMAR.md` (o que houve, as PERGUNTAS ABERTAS, o SÓ O MESTRE).
-2. `python3 turno.py responde "1a.2b"` (os códigos do jogador) e `python3 turno.py abre` (a saída já é a `mundo/MESA.md`: não reler o arquivo; ela é curta, e `turno.py abre tudo` mostra as listas e as explicações inteiras).
-3. Jogar pelos comandos abaixo; todo dado sai de script e rola uma vez.
-4. Fechar: duas perguntas (`turno.py pergunta "..." "a=..." "b=..."`), `python3 turno.py fecha "o que houve" git` (guarda e envia).
+1. `cat mundo/RETOMAR.md`: o que houve, a prata do turno, os COMBINADOS VIVOS, os PRAZOS DOS PRÓXIMOS 7 DIAS, as PERGUNTAS ABERTAS, o SÓ O MESTRE.
+2. `python3 turno.py responde "1a.2b"` (os códigos do jogador; por extenso: `turno.py livre N "..."`) e `python3 turno.py abre`.
+3. A saída do `abre` é a MESA CURTA (até 8 KB): a ficha, a prata, as perguntas, os prazos e só o que mudou. Quando a cena pede uma parte: `turno.py abre parte mercado` (oficina, caça, magia, quadro, notícias, estradas, mestre...). Tudo: `turno.py abre inteira`.
 
-## A criação (o começo)
-- As perguntas de hoje (REGRAS 27.1 e 27.2): 1 o povo · 2 o berço · 3 a inclinação · 4 a build (três por berço: a arma, duas técnicas e uma classe Comum com a única dela) · 5 a segunda inclinação (só o humano, que a diz sempre: um caminho, ou `5r`, nenhuma) · 6 o veio da única (à escolha: o seu jeito de usá-la); e o nome. Nascido, abrem as da ÚLTIMA LIÇÃO (a letra já aplica) e, na caixa, o fio.
-- `python3 cria.py ofertas` (com `curto`, a enxuta para o celular) · `python3 cria.py ofertas berco=LETRA` (mostrar ao jogador o berço dele e as três builds, não a oferta inteira; dito o berço, a MESA já as traz) · `python3 cria.py perguntas`.
-- OS POVOS (REGRAS 19; `python3 povos.py lista`): cada um é o melhor numa coisa e o pior noutra; na escolha, o Mestre lê ao jogador os dois lados. Na cena o povo aparece (a gente de outro povo desconfia do meio-orc: −4 em todo pedido, −2 na opinião de quem o conhece, e a loja cobra 10% a mais; o anão fica para trás na fuga; o pequenino passa sem ser visto); o motor soma sozinho, nada à mão.
-- `python3 turno.py responde "1a.2c.3e.4b"` (e a 5 do humano; resposta por extenso: `turno.py livre 1 "anão"`) e `python3 cria.py nasce nome=NOME`; depois `turno.py abre` e `python3 historia_publica.py` (refaz a HISTORIA.md). Nada se completa sozinho: o que falta, o `nasce` recusa e diz. O texto do nascimento traz a build inteira, a prata e o voto, o laço ou a dívida do berço: contar ao jogador.
-- Os códigos num turno e o nome no outro: fechar com `parado` (o relógio não andou); o SÓ O MESTRE do RETOMAR diz como repetir.
-- Em vida: `python3 cria.py herdeiro PID`. Morto o personagem: `python3 cria.py herda`; sem herdeiro, `python3 cria.py reabre` (abre as perguntas de hoje; nada rola). O `reabre` também se a MESA avisar que a pergunta do berço já não é a de hoje, antes de o jogador responder.
+## A mensagem do turno (a ordem é esta)
+1. **🎯 PERGUNTAS, NO TOPO.** As perguntas abertas, com o número da MESA e as letras. O jogador lê no celular: a decisão vem antes da leitura.
+2. **📢 A VOZ:** os fatos que ele tem direito de saber, entre colchetes, com os números copiados do script (`guia.py voz`).
+3. **A CENA:** NÃO se encurta. Cada dia que importa ganha a sua vinheta; em turno de vários dias, de 6 a 12 parágrafos (`guia.py cena`).
+4. **🌍 O MUNDO:** de 3 a 8 parágrafos; só o que o personagem pode ver ou ouvir.
+5. **🎲 Os dados** do turno e **a prata** (a linha "A prata do turno" do RETOMAR: a cama e a comida aparecem, e a conta fecha).
+- **NO MÁXIMO 3 DIAS DE JOGO POR MENSAGEM.** Chegou ao terceiro dia, o Mestre fecha o turno e pergunta. Ordem longa do jogador ("segue até...") vira vários turnos de até 3 dias, cada um com as suas perguntas. A MESA conta os dias e avisa.
+- O oculto não vai à mesa: nada do SÓ O MESTRE, rolagem oculta sai como "[rolagem oculta]".
 
 ## A cada turno
-- A MESA mostra você, o lugar, as ESTRADAS, o que a gente lembra de você, as NOTÍCIAS, a CAIXA (pedidos com prazo), o QUADRO e as suas missões, as FRENTES que você conhece, o RANKING; e no SÓ O MESTRE, a pauta do diretor e dois fatos de fora.
-- O SÓ O MESTRE vem enxuto: a própria linha diz o comando que mostra o resto.
-- Viajar: `viagem.py ir DESTINO [com=ID,ID]`; no encontro, `pagar`, `atacar` (e `luta "Nome: ordem"`), `fugir`; `segue`, `volta`, `acampa N`.
-- **A matéria Rara** (REGRAS 38): compra-se na feira rara da capital e das cidades (`mercado.py comprar metal:2 N`; pouca e cara) ou busca-se com gente a soldo. A MESA diz **quem se contrata aqui**: `caca.py contrata ID dias=N` (por menos, com a fala: `jeito=firme conta`, depois sem o `conta`), e `caca.py coletar metal:2 ERMO blocos=4 tira=COLETOR com=ESCOLTA` (quem tira é ele; a carga é do personagem). Estranho não vai de graça ao ermo nem à masmorra: a soldo, ou dos seus (família, companheiro, guilda, opinião 7); SÓ O MESTRE, por outra razão da cena: `contrato.py favor ID dias=N "por quê"`. Quem leva o contratado e não o traz de volta fica na memória da família dele.
-- **COMBINADOS E PRAZOS (REGRAS 53.1).** Favor, promessa, recusa ou nota que ainda vale: `combinados.py novo favor|promessa|recusa|nota "texto" [ate DIA]`. Fica em todo RETOMAR e **só sai quando o jogador mandar** (`combinados.py sai N "o que ele disse"`). O RETOMAR traz também os PRAZOS DOS PRÓXIMOS 7 DIAS (`combinados.py ver`). Prazo do personagem que vence em até 3 dias tem de virar pergunta com a chave no texto (`turno.py pergunta "[c3] ..." "a=..." "b=..."`): sem isso o `fecha` recusa.
-- **O DADO (REGRAS 53.2).** Todo dado e toda resposta do jogador ficam para sempre no `dados.jsonl`. O `teste.py` recusa a mesma tentativa duas vezes no mesmo bloco e treina o atributo uma vez por bloco. O `estado.py mestre` que mexe em prata, nível, vida ou item sai no RETOMAR com a marca DO MESTRE e a quantia; a luta largada também. **Save não se volta para rolar de novo.**
-- **O SAVE (REGRAS 53.3).** Se um comando disser que um arquivo está quebrado ou falta: `python3 confere.py` (só lê) e `python3 confere.py conserta` (refaz do registro de eventos, guardando cópia em `quebrados/`). Se disser "OUTRO COMANDO ESTÁ MEXENDO NESTE SAVE", esperar e rodar de novo: nunca dois comandos do jogo ao mesmo tempo. Todo conserto de save se conta ao jogador.
-- **O número da pergunta é um só:** o que a MESA mostra é o que sai no RETOMAR e o que o jogador responde. O `fecha` não renumera.
-- A caixa: pedido vencendo amanhã vira pergunta (`caixa.py pergunta XID`); a resposta do jogador, `caixa.py responde XID LETRA`. O `fecha` recusa sem isso.
-- Missões: `missoes.py ver`, `toma MID`, `entrega MID`, `larga MID`.
-- Frentes: `frentes.py ver`, `investigar FID`; SÓ O MESTRE: `frentes.py mestre`.
-- Gente: `gente.py ver PID`, `quem`, `lembra PID "fato" PESO` (o Mestre põe na memória o que a cena fez).
-- Rivais: `rivais.py ranking`, `ver PID`, `leilao`, `lance ITEM PRATA`; SÓ O MESTRE: `rivais.py mestre`.
-- O resto é o de sempre: `ato.py` (comer, dormir, trabalhar, treinar, vestir, luta), `mercado.py`, `oficio.py`, `caca.py`, `masmorra.py`, `magia_mundo.py`, `alquimia.py`...
-- Habilidades (REGRAS 29): `habilidade.py mao` (a linha do turno), `ver CHAVE`, `copia CHAVE de=PID chance` (a chance, sem rolar) e `copia CHAVE de=PID` (a tentativa), `ensina PID CHAVE` (quem tem o Aprendiz ensina: de graça com a opinião 0, 1 ou 3, pela força da técnica, ou a quem lhe pediu pela fala e ganhou (`marca.ensino_aceito`, por evento do Mestre); senão, pelo salário dele por bloco, dentro da jornada dele; 6, 10 ou 20 blocos; a MESA diz quem ensina o quê no lugar), `estuda ITEM`, `ferro PACIENTE`,
-  `paciencia`, `tempera`; na luta, `luta "Nome: fazer roda em ALVO"` e as outras palavras de 29.4; SÓ O MESTRE: `licao CHAVE "como"`, e o estalo e a subida da gente nas notas do turno.
-- **As ORDENS DE AGORA** (REGRAS 3.17; no quadro, depois do PAROU PORQUE): a cada parada a mesa escreve a ordem exata de cada técnica, Arte, feitiço, poção, encanto e única, com o preço inteiro (também o que o uso tira dele no acerto, no dano ou na Defesa), o que resta e o motivo da que não pode. O Mestre conta ao jogador as que podem, em vez de perguntar só "ataca?", e a ordem vai como está escrita ali: o feitiço de ataque, com o `sempre` (sem ele sai um só, e volta a ordem de antes). A que não gasta ação vai junto do golpe: as duas no mesmo comando, seja qual for a primeira. A que se arma sozinha não se pergunta (só o `sem PALAVRA`).
-- A fala (REGRAS 30; a resposta 5a): o teste só no pedido que o jogador declara, em dois passos. `fala.py conta PID DEGRAU [jeito=] [caminho=]` mostra o degrau e a chance, sem rolar
-  (vai à mesa, e o jogador decide: a pergunta do turno); `fala.py pede PID DEGRAU "o quê"` só rola o pedido que acabou de ser mostrado (no turno seguinte, depois do código dele,
-  roda o `conta` de novo, que não rola nada, e o `pede`). O regateio, a caixa e a missão: `regateia|caixa|missao ... conta`, depois sem o `conta`. SÓ O MESTRE: `fala.py gente PID DEGRAU "o quê"`.
-  O Mestre nunca rola fala pelo personagem sem a ordem dele; a conversa comum segue pela opinião e pela memória.
-- O nível e os dons (REGRAS 31; a resposta 3a): `nivel.py ver` (a linha do nível). Com PONTOS POR PÔR e sem a ordem do par que os cubra, o Mestre faz a pergunta no 🎯 do turno (`nivel.py poe ATRIBUTO`),
-  ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`; o ponto vai a um dos TRÊS do caminho: a forja é Força, Vigor, Percepção, REGRAS 32.4); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. O ponto que o Couro de Bigorna
-  prende (a linha diz "espera o próximo nível": Força e Agilidade custam dois) NÃO vira pergunta: ele entra com o ponto do nível seguinte. O Couro ESCONDIDO não se nomeia
-  (nem o custo dobrado): ele se mostra sozinho, na primeira vez que o fardo muda o que acontece com um ponto (REGRAS 31.2). `dons.py ver` · `dons.py juras` · `dons.py jura CHAVE testemunha=PID` ·
-  `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento; o núcleo que está numa obra aberta não paga: `oficio.py larga OBRA` antes) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
-  para e pergunta (`Nome: recuar quebra`, `Nome: render quebra`, `grupo: recuar quebra|fica`); na estrada, na caça e na masmorra (a jura de quem vai junto também), `viagem.py fugir quebra`,
-  `caca.py fugir quebra`, `masmorra.py recuar quebra` e `masmorra.py atacar passagem quebra`. A ordem de render-se: `luta "Nome: render"` (quem o jogador comanda se rende já, antes de
-  qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho ou a um morto que anda, ninguém se rende). (com a variedade: contra gente, o motor decide quem prende e o preço; `tramas.py quedas`, cap. 50)
-  SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, com o "o primeiro a ..." de cada aberto
-  e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA não os traz: é o comando que os diz.
-  O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.
+- Todo dado sai de script e rola UMA vez. Fica para sempre no `dados.jsonl`. **Save não se volta para rolar de novo** (REGRAS 53.2).
+- `teste.py "o que se tenta" ATRIBUTO contra=N`: 23 fácil · 27 comum · 31 difícil · 37 duro · 43 quase impossível. A mesma tentativa não se repete no mesmo bloco; o atributo treina uma vez por bloco.
+- O que a cena inventa entra por `estado.py mestre '[...]' "o que houve"`. Se mexe em prata, nível, vida ou item, sai no RETOMAR com a marca DO MESTRE e a quantia, à vista do jogador. A luta largada também.
+- **COMBINADOS:** favor, promessa, recusa ou nota que ainda vale: `combinados.py novo favor|promessa|recusa|nota "texto" [ate DIA]`. Só sai quando o JOGADOR mandar: `combinados.py sai N "o que ele disse"`.
+- **PRAZOS:** `combinados.py ver`. Prazo do personagem que vence em até 3 dias vira pergunta com a chave no texto (`turno.py pergunta "[cx0031] ..." "a=..." "b=..."`), ou o `fecha` recusa. Pedido da caixa: `caixa.py pergunta XID`, e a resposta `caixa.py responde XID LETRA`.
+- **O número da pergunta é um só:** o da MESA é o do RETOMAR e o do save. O `fecha` não renumera.
+- Fechar: pelo menos duas perguntas abertas, e `python3 turno.py fecha "o que houve" git` (só conversa: `parado`). O `fecha` escreve o RETOMAR e a MESA e guarda o turno em `mundo/turnos/`. Se o push falhar, dizer ao jogador.
+- Mudança de regra: perguntar ao jogador antes; aceita, vira regra escrita (REGRAS e `GUIA_CAPITULOS.md`) e linha no `MUDANCAS.md`.
 
-## O QUE A EQUIPE TROUXE (Dia 310; uma linha por parte; a regra, pelo capítulo)
-- **A LEITURA** (REGRAS 3.18): na parada, o Mestre conta em prosa O QUE ELES VÃO FAZER e oferece as três primeiras ordens com a conta ("tira uns 30, leva uns 20"); as outras, se ele pedir. No aperto, as saídas primeiro. `Nome: fugir`: a chance já está na linha; falhou, um golpe livre; perde o campo. A conta não sabe o que o inimigo esconde: o Mestre não avisa. Tudo: `python3 leitura.py LUTA.json`.
-- **As ordens** (REGRAS 48): entram como se fala (`no javali`, `goblin` se só há um, `tranco no goblin` sem o `fazer`); duas no mesmo comando valem as duas, e a que não sai o registro diz. Quem vence de feitiço pode pôr o ponto do nível no atributo da tradição. `larga "por quê"` diz o que a luta da saída já fez. Na árvore, a linha SÓ O MESTRE não se lê à mesa, e o nó que o teto já engoliu pede `mesmo`.
-- **OS GESTOS (42):** quem o jogador comanda tem sempre o gesto da arma, a Guarda Fechada e a HORA CERTA (só em quem está no chão, tonto, preso, sem fôlego ou errou na guarda). Quando alguém se abre, a luta para: narrar a brecha e oferecer a cobrança. As 19 técnicas novas (`habilidade.py ver`) têm quem as ensine: a MESA do lugar diz quem.
-- **As que se pedem (REGRAS 29.12):** `fala.py pede PID DEGRAU "o quê" ouvem=PID,PID` (a Praça) · `penhor="o que prometo" ate=DIA`, e depois, noutro bloco, `habilidade.py cumpre PID "feito"` · `oferta` (o Avaliador, no topo) · `habilidade.py benze` · `habilidade.py talho PEÇA` · `oficio.py pede ... molde=EFEITO` · `encanto.py gravar ITEM FEITIÇO conta` · `arvore.py poe NÓ mesmo`. As outras valem sozinhas: a chance já as conta.
-- **A TÉCNICA QUE É SÓ DELE (REGRAS 29.13):** no Adepto ela pergunta o jeito (a ou b, para a vida); duas que ganham 3 lutas juntas pedem para virar uma, com o nome que ele der. A pergunta abre sozinha: `turno.py responde "4b"` (ou `livre 4 "NOME"`) e logo `evolui.py cumpre`; a trança pede `evolui.py treina`. Narre com o nome inteiro. O rival que levar a trança três vezes e fugir volta sabendo.
-- **O VEIO DA ÚNICA (REGRAS 33.17):** a 6ª pergunta da criação, à escolha: FUNDO (mais forte, o dobro do preço, exposto), LARGO (um uso a mais, em dobro), LEVE (metade do preço, sem ação, mais fraca); calou, é a de todo mundo. No caderno que só tem cinco: `cria.py nasce nome=X veio=fundo`. Na Firmada troca-se uma vez: `python3 veio.py ver` e `troca`. Narrar o uso pelo veio: o fundo custa ao corpo e abre a guarda.
-- **A MAGIA NOVA** (REGRAS 40): 42 feitiços; o CHEIO (`lancar seta cheia em X`); a combinação (molhado e raio, breu e fogo). A mesa só oferece o que faria algo: contar as ordens como estão. O feitiço que rola fora da luta diz a chance com `conta` no fim da ordem: dizer antes do dado. A ÚLTIMA LIÇÃO é a primeira pergunta do jogo (a letra a aplica). Lição de graça: `fala.py pede X ensina=F`. A mão de Treinado faz feitiço próprio, com nome (`tempero.py ver`). Quem ensina o quê: `leva_magia.py ver` (SÓ O MESTRE).
-- **O céu e o improviso** (REGRAS 41): Narre o céu da 1ª linha da MESA. Luta em casa ou taverna: `"teto": true` no cenário. Quem sabe magia improvisa, 3 por dia: quando couber, uma opção da pergunta é "(magia) o que ele faz: Mana, chance", que `magia_mundo.py improviso COISA TAMANHO PARA "o que ele faz"` escreve pronta. Escolhida, o mesmo comando com `rola`. A verdade ganha é verdade: responda-a.
-- **A BANCADA (REGRAS 43):** a MESA diz o que a bolsa já paga, com a chance e a ordem: tire daí uma pergunta na vila. A **encomenda** vem na caixa: narre quem bate e por quê; `oficio.py entrega`; o desfecho chega dias depois, como notícia. Quem mente: SÓ O MESTRE. Na luta, `atirar fogo em NOME` (pega os seus na casa) e `usar pedra de seta em NOME`. Fora: `alquimia.py oleo brasa`, `ato.py comer assado`, `oficio.py batiza ITEM "Nome"`.
-- **A porta (REGRAS 44):** quem nasce tem um pedido do fio na caixa. Quem bate traz a chance ao lado de aceitar: ler as duas ao jogador. `porta.py ver` · `faz [JEITO] [calma]` · `larga`. Se ele não vai, acontece, e a rua conta: narrar com o nome. A caça do quadro é contra o MENOR bando e de DIA: o maior, `caca.py deixar`; a que foge ferida, `caca.py sangue`. Cama e prato são de graça na casa de quem o criou.
-- **O NOME NA LÂMINA** (REGRAS 45): o bloco SUAS PEÇAS NO MUNDO é notícia que chegou: vira cena, por quem conta. Dar peça a quem está junto: `gente.py dar PID ITEM`. Uma alcunha por vez vale: `dons.py titulo NOME`. O boato do mês é dito por alguém; o nome do dom, nunca. Peça com o bando é SÓ O MESTRE (`nome_lamina.py mestre`).
-- **O duelo, quem volta e a missão da classe** (REGRAS 46): chegam pela caixa, com a chance dita. O desafio só vem com MOTIVO (rixa, rivalidade de classe, inveja da fama; o Dia 360): contar o porquê na cena. O duelo (`ato.py duelo NOME`) corre como luta e para na metade do PV; com quem não segura a mão, espera `parar` ou `seguir`. Quem escapou volta na estrada: narre a cicatriz, o medo e a lição (`desafeto.py ver`). `caminho.py ver` diz o elo e o que falta. Quem é o mestre, o rival e o inimigo tem nome e casa: use-os na cena.
-- **A sombra** (REGRAS 47): na boca da escada todos seguram até a ordem do jogador. Escondido com gente na sala: `abrir`, `procurar`, `desarmar`, `pegar`, `contornar SALA`, a chance na mesa; falhou, acordam. Na vila: `manha.py furtar [NOME]`; pego, `multa` ou `cepo`, e nada anda antes (a cena mudou: `solta "por quê"`). Sem prata: `recado`, `olheiro`, `achado`. O furto sem dono está no SÓ O MESTRE: vire cena.
+## Se algo quebrar
+- "o arquivo X do save está quebrado" ou "falta": `python3 confere.py` (só lê) e `python3 confere.py conserta` (refaz do registro de eventos; guarda cópia em `quebrados/`). Contar ao jogador.
+- "OUTRO COMANDO ESTÁ MEXENDO NESTE SAVE": esperar e rodar de novo. Um comando do jogo por vez.
+- "DEFEITO DO MOTOR": é erro de programa; o save em disco é o de antes do comando. Dizer ao jogador; não contornar à mão.
 
-## A VOZ (a resposta 3a do jogador, Dia 59)
-Todo fato que o jogador tem direito de saber chega também como mensagem da VOZ, entre colchetes, no bloco 📢 A VOZ do turno, na ordem em que aconteceu.
-- **O que entra:** o que o personagem vê, ouve ou sente, e o que a parte do jogador da MESA mostra: a experiência ganha e a subida ("[+20 de experiência: 80 de 100.]", "[Nível 7.]", "[+1 em Força, pela sua ordem: 66.]"), o grau novo de maestria, a habilidade que nasce ou sobe, o dom que se mostra (a frase do motor), a alcunha, a jura e o preço dela, a peça que nasce ou muda de mão, a missão tomada, cumprida ou perdida, o pedido ganho ou perdido, a notícia que chegou, o feito primeiro que ele fechou.
-- **As janelas:** a peça que nasce ou entra na mão dele sai na JANELA DA PEÇA (um bloco de código com o nome, a categoria, a durabilidade, os efeitos e o que pede: do `oficio.py efeito ITEM` e da linha da MESA); a missão tomada ou oferecida, na JANELA DA MISSÃO (o quê, onde, o prazo, a paga, quem posta e o custo da falha: do `missoes.py ver`); a subida de nível, e quando o jogador pedir, na JANELA DA FICHA (o bloco "Você" da MESA).
-- **Os números saem do script:** a VOZ copia o número do comando ou da MESA; nunca faz conta de cabeça.
-- **O oculto segue oculto:** a rolagem que o personagem não pode saber sai como "[rolagem oculta]"; o dom escondido, o segredo da frente e tudo o que só o SÓ O MESTRE diz nunca entram; a VOZ não anuncia o que não aconteceu à vista (a falta de um dom também é segredo).
-- **O tom:** curto, no presente, uma mensagem por fato, em português; sem nome de jogo ou de sistema de fora.
-- **Para voltar:** tirar esta seção e o bloco 📢 do turno.
+## Os comandos de todo dia
+- O corpo e o dia: `ato.py comer|dormir N|trabalhar N|treinar N ARMA|descansar N|esperar N|vestir ITEM|tirar ITEM|pecas`.
+- A luta: `ato.py luta nova CENARIO ARQ`, `ato.py luta roda ARQ "Nome: ordem"`. Com luta aberta o mundo não anda.
+- A loja e o ofício: `mercado.py ver|comprar BEM N|vender ITEM`, `oficio.py` (forjar, consertar, jornal), `bancada.py`, `oficina_propria.py ver`.
+- O mato e a estrada: `caca.py`, `viagem.py ir DESTINO`, `masmorra.py`, `mapa.py`.
+- A gente: `gente.py ver PID|quem|lembra`, `fala.py` (o pedido e o regateio), `missoes.py ver|toma|entrega|larga`, `frentes.py ver`, `rivais.py ranking`.
+- A ficha: `nivel.py ver`, `atributos.py ver`, `habilidade.py`, `arvore.py`, `classe.py ver|pista`, `dons.py`, `magia_mundo.py`, `alquimia.py`, `passivas.py ver`.
+- A história e o mapa: `historia_publica.py` (quando nasce alguém ou a história anda) e `mapa.py`.
 
-## A CENA E O MUNDO (o jogador, Dia 74: "por que as cenas estão pequenas? e o mundo dá resumido")
-O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os fatos; a cena e o mundo contam).
-- **A CENA:** cada dia que importa ganha a sua vinheta (o lugar, a luz, o barulho; quem estava; uma fala de cada pessoa com nome que aparece; o que o personagem sente ou pensa). Os dias de rotina não somem num "seis dias de bancada": cada um ganha ao menos duas ou três frases que mostrem alguma coisa (uma conversa, um rosto, um cheiro, um pequeno acaso). O dado entra na cena (o ferro que canta ou trinca, a peça que sai torta ou limpa), e não só no 🎲. Num turno de vários dias, a CENA tem de 6 a 12 parágrafos.
-- **🌍 O MUNDO:** um bloco próprio do turno. Cada notícia que chegou vira um parágrafo, e não uma linha de lista: de onde veio, quem a trouxe, o que se diz na estalagem e no mercado, o que muda para quem vive ali. A gente com nome do lugar aparece viva (o que Simão, Tomé, Nuno, Gilela e os outros fazem nesses dias), e os rivais que passam ganham rosto. De 3 a 8 parágrafos. O oculto segue oculto: só o que o personagem pode ver ou ouvir, sem nada do SÓ O MESTRE (o dono de uma frente, o dom de alguém, o plano de um rival).
-- **Para voltar:** tirar esta seção (a VOZ e o formato ficam).
-
-## O MAPA E A HISTÓRIA (o jogador, Dia 85: "queria ver um mapa do mundo"; "o mundo deve ter uma história antes do meu personagem ter nascido")
-- **O mapa:** `python3 mapa.py` escreve `mundo/MAPA.svg` (os povoados pelo tamanho, as estradas com os blocos e o perigo, os ermos, as masmorras junto do vizinho, a estrela onde o personagem está, o ✓ onde já esteve). Só o público: nem frente, nem dragão, nem o que há numa masmorra. Refazer quando o personagem andar estrada nova, e mandar ao jogador quando ele pedir.
-- **A história:** `python3 historia_publica.py` escreve `mundo/HISTORIA.md` (os reinos, a linha do tempo, as guerras, as casas e a linhagem, as lendas, as pestes e as fomes, os lugares). Fica fora o que a crônica marca `ruína` (a origem das masmorras), `peça` (os mestres ferreiros e as peças de nome) e `feito` (o primeiro de cada feito), e a peça que ficou com o corpo da lenda. Dois blocos são do Mestre e sobrevivem quando o livro é refeito: a história contada (`MESTRE:contada`) e o que o personagem já ouviu (`MESTRE:ouviu`). O que ele ouvir de novo (das peças, das masmorras, dos mestres) entra no bloco `ouviu`, com quem contou e o dia.
-
-## OS DOZE ATRIBUTOS (o jogador, Dia 157: "tem que ser alguma coisa mais complexa"; REGRAS 1.1 e 32)
-- Doze em quatro grupos; os seis novos não entram na luta. Na **forja e no couro**, nove dos doze contam (a seção do Dia 310). O resto entra pelas portas do 32.3 e soma por cima (atributo − 50) ÷ 5 (a receita, o estudo, a loja, a barganha, o achado...).
-- Sobem pelo nível (um dos três do caminho) e pelo USO (o que se faz treina; o custo dobra a cada 10). A linha "Pelo uso: ..." da MESA vai à VOZ ([+1 em Percepção, pelo uso: 53.]). `atributos.py ver` mostra o treino e o custo do próximo ponto.
-
-## AS CLASSES E A MISSÃO OCULTA (o jogador, Dia 157: "habilidades, classes secretas, épicas, lendárias, míticas"; REGRAS 33)
-- O mundo reconhece e OFERECE a classe quando as chaves fecham (o `reconhece` do fim do ato); o jogador aceita (`classe.py aceita CHAVE`) ou recusa. A oferta e a pista vão à mesa; a secreta, o feito torto e o selado, nunca.
-- **O Temperador fora da própria oficina (o jogador, Dia 395):** o motor agora cobra a fraqueza: na oficina dos outros o prumo de todas as fontes vale 0 (só os efeitos mudam, nunca a categoria) e A Paciência não acende. A oficina própria é o lugar em `marca.oficina_propria` do personagem.
-- **A OFICINA PRÓPRIA (o jogador, Dia 398: "vale"):** uma por vez; só devolve o prumo e A Paciência do Temperador. Erguer do zero e a paga da semana são do programa desde o Dia 412 (`oficina_propria.py ver|ergue [N]`, REGRAS 38.9); tomar uma forja parada e melhorar entram por evento do Mestre.
-- **A PARCERIA DE FERREIRO (o jogador, Dia 443: "1a"; REGRAS 51):** uma por vez, com uma das guildas, por pedido GRANDE ao líder: `parceria.py pede GUILDA conta` mostra a chance, sem o `conta` rola. Sim com um preço: acertado, `parceria.py firma`. Os pedidos vêm sozinhos e a MESA os mostra; `parceria.py entrega ITEM` na sede, `parceria.py materia` busca a matéria da Rara.
-- **O LER A PEÇA NA BANCADA (o jogador, Dia 464: "3a"; REGRAS 29.14):** servir na bancada da forja (`oficio.py jornal N`, conserto da peça dos outros) dá 1 marca por dia, só até o Adepto.
-- **O RITMO DO MUNDO (o jogador, Dia 444: "mais dinâmico e agitado"; REGRAS 52):** pelo menos 3 eventos grandes a cada 7 dias; o motor os causa sozinho na virada. O SÓ O MESTRE diz quantos já houve; cada um ganha o seu parágrafo no 🌍 O MUNDO, no turno em que a notícia chega ao personagem.
-  - Tomar uma forja parada (povoado com forja, +1 ou mais, e sem ferreiro com nome vivo): 100 de prata ao lugar, 6 blocos pesados e a licença do lugar (pedido médio, pela fala). (com a variedade: a casa do ferro cresce por `oficina_viva.py casa sobe`, cap. 50)
-  - Erguer do zero (qualquer povoado): 300 de prata e 18 blocos pesados. Onde já há forja com ferreiro, a dele fica ao lado e vale o nível, o fogo e a bigorna do lugar (suposição do Mestre, dita ao jogador).
-  - Manter: 5 de prata por semana; 28 dias sem pagar, perde. Melhorar: +2 por 400 de prata e 9 blocos; +3 por 1.200 e 27 blocos; a +4 só em cena.
-- **O VENDEDOR (o jogador, Dia 398: "3a", vale):** um mercador com nome (mão de comércio, opinião 0 ou mais), do lugar onde ele está, um por vez, leva até 4 peças ou 20 de matéria ao povoado que o jogador disser e vende na loja de lá, pelas regras de sempre (a mão de comércio é a DELE; o balcão cai a cada peça; a loja só paga o que tem). Fica com um quinto do que vender; não vendeu, não recebe. Leva a ida e a volta da estrada; assaltado (o risco da estrada, no dado, a cada bloco), a carga se perde. Entra por evento do Mestre.
-- **O COLETOR DA OFICINA (o jogador, Dia 402; no motor desde o Dia 412; REGRAS 38.8):** com a oficina própria aberta, e os dois nela: `contrato.py coletor ID MATÉRIA conta` (o preço e a chance, para a pergunta) e depois sem o `conta` (paga a semana). O programa faz o resto a cada dia que vira: um dado por bloco, o que sai do ermo, o bicho, a ferida e a morte (a família lembra, −3). O que ele tira espera na oficina e entra na carga quando o personagem está lá (`contrato.py pega`). A MESA mostra os dias que faltam.
-- **A FERRAMENTA DE COLETA (o mesmo dia; REGRAS 38.8):** `oficio.py forjar ferramenta picareta|serrote|foice CATEGORIA` (metal, madeira, erva): a matéria e a obra do martelo de forja. Soma sozinha no teste de quem a leva: Comum +1, Incomum +3, Rara +5, Épica +7, Única +9, Lendária +11, Mítica +13. Para o coletor usar: `gente.py dar PID ITEM`. Os efeitos sorteados nela são só os de coleta (dois por categoria, da Comum à Mítica; o jogador, Dia 417; REGRAS 38.10), e o programa os faz sozinho; a saída diz quando acontecem: narrar. São fortes de propósito (o jogador, Dia 424): a Lendária tira num dia o que dez coletores tiram, a Mítica o que trinta.
-- A missão oculta: o pedido de confiança de cada nomeado abre com a opinião +4 e o feito (a mão de Treinado no caminho dele); `classe.py missao` mostra a janela; o recado, o segredo e a vingança o Mestre julga (`classe.py missao cumpre PID` num evento do Mestre).
-- **A HABILIDADE ÚNICA (REGRAS 33.12):** cada classe tem uma que só ela dá. A MESA mostra a linha `ÚNICA:` do jogador; a de cada classe, com a ordem, o preço e o limite: `python3 unica.py ver CLASSE`. Na luta, `luta "Nome: fazer PALAVRA [escolha] [em ALVO | casa N] [sempre]"` e `luta "Nome: sem PALAVRA"` (as ordens de um comando valem todas, em qualquer ordem: a de uma vez vai na frente e volta à que fica; a que ficou sem efeito, a saída diz); fora dela, o comando da ficha ou `python3 unica.py usa CHAVE`. O Mestre diz o preço antes da ordem, oferece-a quando ela cabe e narra a dos outros pelo que se vê (o nome, só de quem o personagem conhece). Onde a mesa disser "[o motor ainda não faz]", não se usa nem se promete.
-- **As únicas fora da luta.** A PALAVRA ESCRITA: passado o dia de uma linha do caderno, o SÓ O MESTRE pergunta se o outro cumpriu; decidir pela cena e fechar: `fala.py caderno QUEM cumpriu|quebrou` (passados 7 dias, quebra sozinha). A VERDADE ARRANCADA: quando o SÓ O MESTRE diz que alguém deve uma verdade, a resposta na cena é verdadeira (ou "não sei"). As que dão verdades ou leem o chão e o rastro: só o que o save sabe. As do ofício se dizem ao abrir, ao sair ou no meio (`oficio.py forjar ... rebite`, `caca.py sair ... lua`, `caca.py toco ...`; a saída `devagar` para a cada bloco). A JURA GRAVADA: quebrada na cena, `encanto.py quebra ITEM` (na dúvida, avisar antes).
-
-## O PESO E A BUILD (o jogador, turnos 41 a 43: "os atributos e as habilidades são fracos"; "quero montar a build"; REGRAS 37)
-- **O peso (Dia 310: ligado fora da luta; REGRAS 37.1).** O atributo põe no teste 5 + (atributo − 50) ÷ 5 **e os dados**: 1d6 a cada 10 acima de 40, e 1d3 no 5 do meio. O script rola e escreve; o Mestre só escolhe o número do teste solto: **23** fácil · **27** comum · **31** difícil · **37** duro · **43** quase impossível (o 50 passa em 4 de 5 · 2 de 3 · quase metade · 1 de 4 · 1 de 9; o 70, sempre · 9 de 10 · 6 de 7 · 2 de 3 · 2 de 5). Na luta segue o atributo ÷ 10; a obra tem a conta dela.
-- **Na cena, o atributo aparece:** quem tem 70 faz bem o que o mediano faz às vezes, e quem tem 40 falha no que os outros acham fácil. O conselho ao jogador: mandar quem tem o atributo.
-- O nível vai até **500** (turno 48). Os AVANÇOS DE CLASSE no 100, 200, 300, 400 e 500 estão decididos e ainda não estão no motor (`projeto/etapa_ramos/RASCUNHO_AVANCO.md`).
-- A build: `arvore.py ver [CAMINHO]`, `pontos`, `poe CHAVE` (a forquilha é para a vida). Os pontos: os livres pela FAIXA do nível (até o 150, 1 a cada 2 níveis; do 151 ao 300, 1 por nível; do 301 ao 500, 2 por nível) e 1 por ponto de maestria na árvore do caminho. As vagas: 4, e +1 a cada 25 níveis até o 150, a cada 15 até o 300, a cada 10 até o 500. (com a variedade: passivas de regra e combinados têm vaga própria; ativas de fora, só as que ele leva, cap. 50)
-  A escolha é do jogador: o Mestre mostra a árvore e os pontos na pergunta, e só compra o nó que ele disser. Quando o nível ou a mão dão pontos novos, a linha BUILD da MESA mostra, e o Mestre pergunta.
-- **AS ARTES (a magia do guerreiro; REGRAS 29.11):** 24 golpes com nome, dois por ramo das árvores de arma: a pequena paga fôlego, a grande paga Mana. `arvore.py ver fio|haste|peso|tiro` mostra o nó. Na luta: `luta "Nome: fazer corte de brasa em ALVO"`, `"Nome: fazer chuva de setas casa 7"`, `sempre` para repetir. O rival e o mestre de armas podem saber uma (a lição: 29.6).
-
-## AS PEÇAS DO MUNDO E OS PREÇOS (a fase 5a; REGRAS 35)
-- As peças altas da crônica têm efeitos pela semente (`pecas.py ver|semente`, SÓ O MESTRE); da Lendária para cima, um poder de lenda. O jogador descobre o que cada uma tem ao VER a peça ou por boato.
-- O tesouro Raro ou melhor pode sair com efeito (rolagem oculta). O rival e o ferreiro do mundo forjam pelos mesmos quatro dados, com a oficina da mão deles.
-- A SEDE (`oficio.py forjar arma ... rancor=QUEM`): a arma do rancor, +50% de dano ao acordar, a mão não larga e a maldição anda por luta; sai com a contrapeça. O VIDRO (`oficio.py efeito ITEM CHAVE vidro`): o efeito de cima que se parte quando o dono cai.
-
-## O GRAU 5 DA MAGIA (a fase 5b; REGRAS 36; o jogador: 1a · 2a · 3a)
-- Cinco feitiços de grau 5 (a Hora Parada, a Chuva de Brasa, o Chamado de Volta, o Ermo em Armas, a Dívida Passada): ninguém vivo os ensina; os cinco escritos jazem em tesouros e túmulos (onde, `magia5.py ver`, SÓ O MESTRE). O jogador sabe que existem.
-- O preço, fora da luta, a cada lance: um núcleo Lendário ou maior, um décimo da vida do povo em anos, ou a Mana máxima à metade por 28 dias; na luta, 10 de Mana. O lance deixa o lugar maldito e vira notícia.
-- O Modo Rubro e a Jura do Sangue param no grau 4 (no grau 5, só pagam os 10 de Mana). A lança de fogo é 2d10. A Refletora devolve o feitiço a um quarto do dano; o Domínio dá +3 na Conjuração.
-
-## O PESO DA HISTÓRIA (o jogador, Dia 157: "as primeiras histórias tinham peso demais"; o relato em `projeto/inspiracao/AS_DUAS_PRIMEIRAS_HISTORIAS.md`)
-O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora do estado (o que a cena cria entra por evento do Mestre):
-- **O mundo chega até ele.** O que o MUNDO conta não fica longe: a frente que anda puxa alguém, um preço, uma estrada ou um pedido até o lugar do personagem
-  quando houver motivo no estado. O ofício dele toca o mundo: quem usa a arma dele volta, ajuda, cobra ou quer o que é dele.
-- **A gente quer e esconde.** Toda pessoa com nome que aparece quer uma coisa e esconde outra; a mestra cobra, o aliado tem ganância, o amigo discorda.
-  A opinião e a memória (`gente.py`) pesam no tom: quem foi magoado responde seco, quem gosta diz a verdade que dói.
-- **Um retorno por turno:** um nome, uma peça, uma dívida, um favor ou uma ofensa de mais de 30 dias volta com consequência.
-- **Toda vitória mostra o custo** na mesma cena, e **a morte tem nome**: quem morre deixa alguém, e o Mestre mostra quem.
-- **O segredo vem em camadas:** o rastro aparece antes da resposta (uma conta que não fecha, um silêncio, uma marca numa peça velha).
-- **A rotina não engole a história:** num turno de muitos dias de bancada, o mundo interrompe ao menos uma vez com algo que pede escolha.
-- **O motor do peso (REGRAS 34):** o FIO (`fio.py ver/investigar/mestre`: o antepassado da crônica, o erro, o inimigo em camadas com relógio que anda sozinho; as cinco chaves abrem
-  pelo estado), os LAÇOS (`gente.py presente/corte/pede/paga`: o afeto e o rancor de cada nomeado, o cônjuge, o companheiro que quer e pode trair; a mesa mostra o GESTO, nunca o número)
-  e o PERIGO (o diretor escolhe pelo peso; a frente no passo 4 se espalha; o mundo não fica quieto perto dele). A frente do fio não vai às "frentes que você conhece":
-  o Mestre mostra o EFEITO do passo (o metal comprado, o aprendiz levado, o preço na cabeça), e o nome do inimigo só depois da terceira camada.
-- **Para voltar:** tirar esta seção (o motor do peso fica; só a voz muda).
-
-## O REFORÇO E A RUNA DE OFÍCIO (o jogador, turnos 76 e 77; REGRAS 7.14b)
-- **O REFORÇO** (`oficio.py forjar ferramenta FORMA CAT reforca=ITEM`): a ferramenta própria volta à bigorna com a matéria, os blocos e os quatro dados da obra nova. Sai acima dela, sobe e guarda o nome, a história e os efeitos; senão fica como estava, e a matéria se gasta. A peça de luta, só a que já cresce com o dono (43.5).
-- **A RUNA DE OFÍCIO** (`encanto.py runa ITEM EFEITO [conta]`; o `conta` mostra a chance, que vai à mesa antes): um efeito de ferramenta a mais, fora do teto, um por ferramenta. Falhou, a essência some; por 5, −5 de durabilidade; por 10, a peça sai MALDITA. (com a variedade: em peça Épica ou maior, pede também um núcleo ou matéria de nome, cap. 50)
-
-## A ETAPA DO DIA 310 (o jogador, turno 88: a build, as únicas, a forja de quatro partes, os povos, a matéria Rara, o mundo mágico)
-- **A entrada no save:** `python3 etapa310.py entrada`, UMA vez (a saída, SÓ O MESTRE, vai a `mundo/saidas/entrada_310.txt`); `python3 etapa310.py ver` diz se já rodou. Só depois, `python3 cria.py reabre`: sem a entrada, a criação recusa.
-- **A FORJA DE QUATRO PARTES (REGRAS 7.3 e 7.6):** quatro dados, um por parte: MATÉRIA (Percepção, Inteligência, a matéria, o núcleo, a receita) · PROCESSO (Vigor, Sabedoria, a oficina, o fogo; com núcleo, a Afinidade no lugar do Vigor) · TÉCNICA (Força, Agilidade, o martelo e a tenaz, a bigorna) · ACASO (a Sorte em dobro, o ajudante) ou PACIÊNCIA (a Vontade em dobro). Antes de abrir a obra, o Mestre roda `oficio.py pede PEÇA CAT` e leva à mesa a chance, o que mais paga e as duas escolhas do jogador: `quarto=acaso|paciencia` e `capricho=PARTE` (cada uma, metade a mais dos blocos; sem resposta, o acaso, sem capricho). Um 1 tira um efeito; dois 1, uma categoria; três 1 perdem tudo; dois 20, obra-prima. Sem a mão de Treinado, a peça para na categoria da matéria (o `oficio.py ver` diz o teto de quem o lê).
-- **OS EFEITOS SAEM NO SORTEIO (o jogador, Dia 323; REGRAS 7.16):** toda peça forjada (a dele, a ferramenta, a do ferreiro do mundo e a do rival) nasce com os efeitos já sorteados, todos com a mesma chance entre os que cabem. O Mestre NÃO pergunta quais, não escolhe e não rola de novo: conta o que saiu, na cena e na janela da peça. A peça de antes com efeito por escolher: `oficio.py efeito ITEM sorteia`.
-- **A Lendária:** uma tentativa são 243 blocos (cerca de 70 dias) e um núcleo Lendário, e o dado rola uma vez, no fim. O Lendário de build comum acerta 1 em 8; o melhor possível, 4 em 5; nos quatro dados, ninguém passa de 90% (quando o teto morde, o `pede` diz quanto da soma não conta: levar à mesa como vem). Falhou, sai Única. (com a variedade: matéria de nome Lendária serve no lugar do núcleo, cap. 50)
-- **A PEÇA RUBRA:** quem tem a Última Martelada, o Avesso, a Brasa na Cinza ou o Ferro com Sede vê os quatro dados antes de a obra fechar: o Mestre mostra a mesa, com as ordens e os preços, e PERGUNTA (`oficio.py fecha` fecha como está; nada se rola outra vez). Largar ali perde a matéria E o núcleo (a linha LARGAR AGORA): dizer antes. Antes dos dados, o núcleo fica. (com a variedade: o núcleo posto a frio ou na mão não se perde, cap. 50)
-- **A LOJA E O BALCÃO (REGRAS 8.8):** a loja paga **40%** pelas peças (mais 5 pontos por grau de comércio; 20% a menos por igual que já tem). A primeira peça sai inteira; cada lugar ocupado no balcão tira 30% da seguinte, seja qual for: a OBRA NOVA (de autor vivo) ocupa 1, 2, 4 ou 8 lugares pela categoria; a peça achada, tomada, herdada ou antiga, 1. O balcão esvazia um lugar a cada 7 a 14 dias. A linha **O balcão** da MESA diz quanto ela paga hoje e quando volta ao inteiro: o Mestre diz isso ANTES de o jogador vender a segunda peça. Vende-se a melhor primeiro; o resto espera ou vai a outra loja. Comprar e vender de volta sempre perde.
-- **As únicas de venda:** a Medida do Freguês só vende a quem vai USAR a peça (uma de cada tipo por estação, até um terço da bolsa dele); a encomenda (`oficio.py entrega`) pede peça nova, e a da loja ocupa o balcão; o Gole de Prova não vale para a dose comprada ali no dia.
-- **O MUNDO É MÁGICO** (REGRAS 39): quase todos sabem um truque da casa, e um em cinco, magia de luta; na cena a magia é ofício, e só a que "Quem está aqui" e "A magia daqui" dizem. Há poção de cura em todo lugar de povo (aldeia e posto: 2 a 4); o truque, qualquer um que saiba ensina (3 blocos). A Noite da Maré (Dia 310) é fato do mundo: todos ouviram, e quem acordou com um truque se lembra.
-
-## A VARIEDADE (REGRAS 50; a regra inteira por área em `projeto/etapa_variedade/regras/`, por grep)
-Só vale no save que recebeu a etapa (`python3 etapa_variedade.py entrada`, UMA vez). Sem ela, ignorar esta seção.
-
-**Na cena, lembrar:**
-- O chão, o céu, a roupa e a essência contam na luta: ler as linhas do lugar antes de narrar e dizer o que se vê.
-- No meio da luta se fala (`luta "Nome: falar JEITO com ALVO"`). Quem sobra vivo pede destino: é a pergunta do fim do turno, com prazo de um bloco.
-- Todo preço, chance e perda que a tela diz vai à mesa ANTES de o jogador escolher.
-- Nos lugares há sempre sinal e AVISO antes do golpe: narrar os dois.
-- Cada pessoa quer, teme e esconde uma coisa. Notícia vem por uma boca, e pode vir torta: dizer quem contou.
-- Quem perde pode cair preso, dever ou perder a oficina. Narrar a porta de saída que a tela mostra.
-
-**Os comandos que mais se usam:**
-- `python3 caderno.py ver`: o que ele já sabe.
-- `python3 materiais.py aqui`: as matérias vistas aqui.
-- `python3 feras.py`: o que se sabe das feras daqui.
-- `python3 nucleos.py ver`: os núcleos dele.
-- `python3 forja_alta.py ver`: a obra que pergunta.
-- `python3 vestes.py veste`: o que a roupa faz e cobra.
-- `python3 elementos.py`: o chão e o céu daqui.
-- `python3 ativas.py` e `python3 passivas.py ver`: as habilidades novas.
-- `python3 indole.py presos`: os vivos da última luta.
-- `python3 cena.py lugar`: o que há no chão para usar.
-- `python3 reinos.py ver`: o que se sabe dos reinos.
-- `python3 terras.py`: os lugares que ele conhece.
-- `python3 alma.py cena`: quem está aqui e como fala (SÓ O MESTRE).
-- `python3 tramas.py ver`: as missões com escolha em aberto.
-- `python3 tramas.py quedas`: o que caiu sobre ele.
-- `python3 oficina_viva.py ver`: a casa e quem espera à porta.
-
-**O "?" e o que não se sabe:** nunca dizer o nome de essência, voz, feito, efeito, índole, fraqueza ou poder que o personagem não conhece, nem na cena, nem na pergunta, nem na VOZ. Contar o SINAL: o que se vê, se ouve e se cheira ("o escudo dele estala"). O nome só vale depois que a tela o disser. O que sai de comando SÓ O MESTRE não se lê à mesa.
-
-**As novidades chegam aos poucos:** o motor põe na fila o que o mundo abre sozinho (uma grande por semana; uma miúda a cada três dias). O Mestre não despeja o resto: uma ou duas por turno, dentro da história, pela boca de alguém, sem explicar regra. O que o jogador provoca não espera. Na pergunta, só o que dá para fazer agora.
-
-## O que o Mestre lembra
-- **A reencarnação (o jogador, Dia 378):** é verdade na história: na Noite da Maré do Dia 310, as lembranças de Ferord e de Fenrir acordaram em Ferroem. Não dá força, peça nem bônus: muda a cena e como a gente o trata. Quem ele quer que acredite, pela fala (REGRAS 30). O martelo de Ferord (i0691) fica com ele, como lembrança: não se vende nem se dá sem ele dizer. Fenrir já sabia do martelo de Ferord, e por isso foi buscá-lo em Castro Branco no Dia 205, mas naquela época não sabia de tudo (o jogador, Dia 380).
-- **Os eventos grandes não param (o jogador, Dia 329; REGRAS 25.1):** a frente parada há 8 semanas ganha +1 de força por semana, até andar. Os eventos grandes que já chegaram ao lugar (a coroa, a guerra, a horda, a calamidade) entram no 🌍 do turno quando algo muda neles, e não só a notícia pequena do dia.
-- O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
-- O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
-- A ECONOMIA DE TOKENS (o jogador, Dia 128: "economizar tokens sem perder a qualidade"): abrir lê só o RETOMAR, este guia e a saída do `abre`;
-  o `REGRAS.md` e os `projeto/` só pelo capítulo (grep, ou o arquivista); o `eventos.jsonl` e as `saidas/` velhas nunca inteiros; saída que decide a cena vai a `mundo/saidas/` e é lida inteira;
-  o `fecha` escreve o RETOMAR e a MESA (o Mestre não os relê); e a cada uns 8 turnos (ou depois de um resumo da conversa) o Mestre sugere sessão nova.
+## O que o Mestre não esquece
+- Mundo vivo e duro, consequência real, dado de verdade. O Mestre não facilita.
+- O mundo anda sozinho a cada dia que vira; o personagem só sabe o que chegou aonde ele está.
+- Economia: abrir lê o RETOMAR, esta cola e a saída do `abre`. O `REGRAS.md`, o `GUIA_CAPITULOS.md` e os `projeto/` só por busca; o `eventos.jsonl` nunca inteiro. Sessão nova a cada uns 8 turnos.
+- Os capítulos que mais se pedem: `guia.py criação` · `voz` · `cena` · `classes` · `variedade` · `atributos` · `peso` · `magia` · `mapa` · `lembra` (o que o Mestre lembra deste personagem: a reencarnação, os eventos grandes).

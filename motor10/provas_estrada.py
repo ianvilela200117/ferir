@@ -469,17 +469,17 @@ def et23():
         try:
             for i, molde in enumerate(('guarda', 'forja', 'torre')):
                 d = os.path.join(raiz, f'm{i}'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d
-                E, pid = mundo(berco=_berco(molde), build='a'); m = _Mesa(d, E); vai = lambda c: m.da(c, volta=False); um = vai(['turno.py', 'abre'])[1]
+                E, pid = mundo(berco=_berco(molde), build='a'); m = _Mesa(d, E); vai = lambda c: m.da(c, volta=False); um = vai(['turno.py', 'abre', 'inteira'])[1]      # (o conserto 4) a MESA inteira: o `abre` sozinho dá a curta
                 for x in ('pergunta "Aonde ir?" "a=lá" "b=cá"', 'pergunta "E depois?" "a=lá" "b=cá"'): vai(['turno.py'] + __import__('shlex').split(x))
                 vai(['ato.py', 'esperar', '1']); f = vai(['turno.py', 'fecha', 'a noite passou'])[1]; ret = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read()
-                dois = vai(['turno.py', 'abre'])[1]; rc, tudo, mudou = vai(['turno.py', 'abre', 'tudo']); G = estado.carrega(); p = G['gente'][pid]; sabe = p['marca'].get('explicado') or []
+                dois = vai(['turno.py', 'abre', 'inteira'])[1]; rc, tudo, mudou = vai(['turno.py', 'abre', 'tudo']); G = estado.carrega(); p = G['gente'][pid]; sabe = p['marca'].get('explicado') or []
                 tem = [k for k, x in explica.TRECHOS.items() if x in um]; volta = [k for k in tem if explica.TRECHOS[k] in dois]; tams.append((len(um.encode()), len(dois.encode()), len(tudo.encode())))
                 Q = {}
                 Q['fecha e o estado inteiro'] = 'fechado' in f and not estado.valida(G)
                 Q[f'explica na primeira ({len(tem)} trechos)'] = len(tem) >= 5 and '`turno.py abre tudo`' in um
                 Q[f'e não volta a explicar{": " + str(volta) if volta else ""}'] = not volta and set(sabe) == set(tem)
                 Q['a marca não é fato do turno, nem o seguinte'] = 'já explicou' not in ret and 'já explicou' not in dois
-                Q['`abre tudo` traz tudo de volta, sem mudar o save'] = rc == 0 and not mudou and all(explica.TRECHOS[k] in tudo for k in tem) and '| bem | no lugar |' in tudo and open(os.path.join(d, 'MESA.md'), encoding='utf-8').read().strip() == dois.strip()
+                Q['`abre tudo` traz tudo de volta, sem mudar o save'] = rc == 0 and not mudou and all(explica.TRECHOS[k] in tudo for k in tem) and '| bem | no lugar |' in tudo and open(os.path.join(d, 'MESA_INTEIRA.md'), encoding='utf-8').read().strip() == dois.strip()
                 falta = [x for x in ([f"PV {p['pv']}/{estado.pv_max(p)}", f"{p['moedas']} de prata", '`ato.py dormir N`', '`ato.py trabalhar N`', '`ato.py treinar N ARMA`', '## Perguntas abertas', '## SÓ O MESTRE', 'a pauta do diretor', '`viagem.py ir DESTINO`']
                          + [q['texto'] for q in G['turno']['perguntas']] + [v for q in G['turno']['perguntas'] for v in q['opcoes'].values()]
                          + [f"{estado.nome_bem(b)} {mercado._m(mercado.custa(G, p['lugar'], b, 10 if mercado.C.base(b) < 5 else 1, pid))}/" for b in ('comida', 'lenha', 'remédio') if G['lugares'][p['lugar']]['estoque'].get(b, 0) >= 10]) if x not in dois]

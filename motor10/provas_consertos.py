@@ -13,6 +13,9 @@ C2 O DADO E A JUSTIÇA: a mesma tentativa não se rola duas vezes no mesmo bloco
 C3 PROTEGER O SAVE: o arquivo quebrado e o que falta recusam em português (sem erro de Python); o `confere.py conserta` refaz do registro o arquivo igual ao que
    era, guarda a cópia do quebrado, devolve o caderno do turno com as perguntas do RETOMAR e corta a última linha cortada; com o save ocupado o segundo comando
    recusa; cinco comandos ao mesmo tempo entram um de cada vez.
+C4 O GASTO E A TELA: a MESA curta cabe em 8 KB (com doze peças em uso também) e traz a ficha, as perguntas e só o que mudou; `abre parte` e `abre inteira` trazem
+   o resto; o RETOMAR diz a prata do turno (a cama e a comida) e a conta fecha; no terceiro dia a MESA manda parar; a cola do GUIA cabe em 8 KB e o `guia.py`
+   acha o capítulo; o COMO_JOGAR cabe numa tela.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -159,7 +162,51 @@ def c3():
     return _fim('C3 PROTEGER O SAVE', R)
 
 
-PROVAS = [c1, c2, c3]
+def c4():
+    m = Mesa(); R = {}
+    try:
+        kb = lambda x: len(x.encode('utf-8'))
+        m.da('turno.py', 'pergunta', 'Aonde ir?', 'a=lá', 'b=cá'); m.da('turno.py', 'pergunta', 'E depois?', 'a=lá', 'b=cá')
+        rc, um = m.da('turno.py', 'abre'); R['a primeira MESA curta cabe em 8 KB'] = rc == 0 and kb(um) <= 8000 and 'abre inteira' in um
+        m.da('ato.py', 'esperar', '1'); m.da('turno.py', 'fecha', 'o primeiro turno (o do nascimento)')
+        prata0 = m.js('gente')[m.pid]['moedas']; m.da('ato.py', 'esperar', '4'); m.da('ato.py', 'comer'); m.da('ato.py', 'dormir', '2'); m.da('mercado.py', 'comprar', 'comida', '2')
+        rc, t = m.da('turno.py', 'fecha', 'um dia'); ret = m.le('RETOMAR.md'); prata1 = m.js('gente')[m.pid]['moedas']; curta = m.le('MESA.md'); inteira = m.le('MESA_INTEIRA.md')
+        linha = next((x for x in ret.splitlines() if x.startswith('**A prata do turno:**')), '')
+        R['o RETOMAR diz a prata do turno, e ela fecha'] = f'começou com {prata0}' in linha and f'acabou com {prata1}' in linha and 'compras −' in linha and prata1 < prata0
+        nums = [int(x.replace('−', '-')) for x in re.findall(r' ([+−]\d+)(?: \(| ·)', linha.split('acabou')[0])]; R['a soma das partes dá a diferença'] = sum(nums) == prata1 - prata0
+        R['a MESA depois do fecha cabe em 8 KB'] = kb(curta) <= 8000 and kb(inteira) > kb(curta)
+        R['a curta tem a ficha, as perguntas e o que mudou'] = all(x in curta for x in ('## Você', '## Perguntas abertas', '1. ', '## O que mudou desde o turno anterior', '## SÓ O MESTRE', f'{prata1} de prata'))
+        R['o que mudou aparece (a comida da carga, a prata da loja)'] = 'comida' in curta.split('## O que mudou')[1].split('## SÓ O MESTRE')[0]
+        R['e o que não mudou fica só com o nome'] = 'Sem mudança' in curta
+        rc, t = m.da('turno.py', 'abre'); R['abrir de novo sem nada novo mostra a mesma MESA'] = t.strip().split('\n', 1)[1] == curta.strip().split('\n', 1)[1]
+        rc, t = m.da('turno.py', 'abre', 'parte', 'mercado'); R['`abre parte mercado` traz o mercado inteiro'] = rc == 0 and t.startswith('## O mercado') and 'a loja tem' in t
+        rc, t = m.da('turno.py', 'abre', 'parte', 'xyzw'); R['a parte que não existe diz as que há'] = 'As partes:' in t
+        rc, t = m.da('turno.py', 'abre', 'inteira'); R['`abre inteira` é a MESA de antes do conserto'] = t.strip() == m.le('MESA_INTEIRA.md').strip()
+        # quatro dias num turno: a MESA manda parar e o RETOMAR marca
+        def anda(dias):
+            alvo = m.js('relogio')['dia'] + dias
+            for _ in range(40):
+                if m.js('relogio')['dia'] >= alvo: break
+                m.da('ato.py', 'esperar', '3'); m.da('ato.py', 'comer'); m.da('ato.py', 'dormir', '2')
+        anda(3); t = m.da('turno.py', 'abre')[1]; R['no terceiro dia a MESA manda parar e perguntar'] = 'PARE' in t
+        anda(1); m.da('turno.py', 'fecha', 'quatro dias'); R['o turno de mais de 3 dias fica marcado no RETOMAR'] = 'o teto é 3' in m.le('RETOMAR.md')
+        # doze peças em uso não se cortam nem na curta
+        def veste(E):
+            from provas_acertos import item
+            import estado
+            for k in range(12):
+                estado.aplica(E, 'gera', [['item', 'nasce', item('amuleto', 0, dono=m.pid, feito_por=m.pid, nome=f'Pingente {k}')]], texto='obra da prova'); E['itens']['itens'][f"i{E['itens']['seq']:04d}"]['uso'] = 'pescoco'
+        m.poe(veste); t = m.da('turno.py', 'abre')[1]; R['a curta diz as doze peças em uso e ainda cabe'] = all(f'Pingente {k}' in t for k in range(12)) and kb(t) <= 8000
+        # os livros
+        cola = open(os.path.join(AQUI, 'GUIA_MUNDO.md'), encoding='utf-8').read(); R['a cola do GUIA cabe em 8 KB'] = kb(cola) <= 8000
+        r = subprocess.run([sys.executable, os.path.join(AQUI, 'guia.py'), 'voz'], capture_output=True, text=True).stdout; R['`guia.py voz` traz o capítulo da VOZ'] = 'entre colchetes' in r and kb(r) < 6000
+        r = subprocess.run([sys.executable, os.path.join(AQUI, 'guia.py')], capture_output=True, text=True).stdout; R['`guia.py` lista os capítulos'] = r.count('\n- ') >= 10
+        como = open(os.path.join(AQUI, 'COMO_JOGAR.md'), encoding='utf-8').read(); R['o COMO_JOGAR cabe numa tela (até 40 linhas e 2,5 KB)'] = len(como.splitlines()) <= 40 and kb(como) <= 2500
+    finally: m.fim()
+    return _fim('C4 O GASTO E A TELA', R)
+
+
+PROVAS = [c1, c2, c3, c4]
 def main(so=None):
     ruim = 0
     for f in PROVAS:

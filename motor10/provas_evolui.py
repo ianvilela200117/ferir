@@ -612,7 +612,7 @@ def ev17():
         if len(qs) != 2: return _fim('EV17 PELA LINHA DE COMANDO', R)
         rc, t = cmd('turno.py', 'responde', f"{qs[0]['n']}a.{qs[1]['n']}b"); R['ele responde pelas letras, e a mesa lembra o comando'] = rc == 0 and 'evolui.py cumpre' in t; rc, t = cmd('turno.py', 'fecha', 'a prova'); R['o turno não fecha por cumprir'] = rc != 0 and 'evolui.py cumpre' in t
         rc, t = cmd('evolui.py', 'cumpre'); R['um comando grava os dois, e a trança pergunta'] = rc == 0 and 'O CORTE FUNDO, FUNDO' in t and 'O PASSO FANTASMA, FECHADO' in t and 'andam se procurando' in t; E = estado.carrega(); hb = E['gente'][pid]['habilidades']; R['ficou no save'] = [hb[k].get('pendor') for k in ks] == ['fundo', 'fechado']
-        rc, t = cmd('turno.py', 'abre'); R['a MESA diz os nomes inteiros'] = rc == 0 and '**O Corte Fundo, fundo**' in t and '**O Passo Fantasma, fechado**' in t; q = (perguntas(E, 'tranca') or [dict(n=0)])[0]
+        rc, t = cmd('turno.py', 'abre', 'inteira'); R['a MESA diz os nomes inteiros'] = rc == 0 and '**O Corte Fundo, fundo**' in t and '**O Passo Fantasma, fechado**' in t; q = (perguntas(E, 'tranca') or [dict(n=0)])[0]
         rc, t = cmd('turno.py', 'livre', str(q['n']), 'mordida da cobra'); rc2, t2 = cmd('evolui.py', 'cumpre'); R['o nome é o que ele escreveu'] = rc == rc2 == 0 and 'a Mordida da Cobra' in t2 and 'evolui.py treina' in t2; saidas = []
         for _ in range(9):
             rc, t = cmd('evolui.py', 'treina', 'blocos=4'); saidas.append(t)

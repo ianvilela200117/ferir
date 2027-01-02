@@ -9,11 +9,13 @@ O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por 
 
 ### Abrir o mundo novo (a leitura enxuta: economizar tokens sem perder qualidade)
 1. `cat motor10/mundo/RETOMAR.md`: o que houve, as PERGUNTAS ABERTAS e o SÓ O MESTRE.
-2. `motor10/GUIA_MUNDO.md` (a cola do Mestre: a VOZ, a CENA E O MUNDO, os comandos) e, no `motor10/LEIA.md`, a seção "O MUNDO NOVO".
-3. Com o código do jogador: `python3 turno.py responde "..."` e `python3 turno.py abre`. A saída do `abre` JÁ É a `mundo/MESA.md` inteira: ler essa saída toda antes de narrar e não abrir o arquivo de novo.
+2. `motor10/GUIA_MUNDO.md` inteiro (a cola do Mestre, 5 KB: abrir, a ordem da mensagem do turno, os comandos, o que fazer se quebrar). Os capítulos (a VOZ, a CENA E O MUNDO,
+   as classes, a criação...) moram no `motor10/GUIA_CAPITULOS.md` e NÃO se leem inteiros: `python3 guia.py PALAVRA`. Na primeira sessão do dia: `python3 guia.py voz` e `python3 guia.py cena`.
+3. Com o código do jogador: `python3 turno.py responde "..."` e `python3 turno.py abre`. A saída do `abre` JÁ É a `mundo/MESA.md` (curta, até 8 KB: a ficha, a prata, as perguntas, os prazos e só o que mudou): ler toda antes de narrar e não abrir o arquivo de novo.
+   Quando a cena pede mais: `python3 turno.py abre parte NOME` (mercado, oficina, caça, magia, quadro, notícias, mestre). Tudo: `python3 turno.py abre inteira`.
 4. Para o mundo novo NÃO se lê nada do Ferir (`MESTRE.md`, `protocolo_do_turno.md`, `BRIEFING.md`, `estado_vivo.md`, `RETOMAR_DIA407.md`, `compendio/`).
    O `motor10/REGRAS.md` (cerca de 780 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/mundo/saidas/` e é lida inteira quando decide algo.
-5. O que nunca muda: todo dado sai de script e rola uma vez (fica no `dados.jsonl`; SAVE NÃO SE VOLTA PARA ROLAR DE NOVO: REGRAS 53.2); o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
+5. O que nunca muda: todo dado sai de script e rola uma vez (fica no `dados.jsonl`; SAVE NÃO SE VOLTA PARA ROLAR DE NOVO: REGRAS 53.2); o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA (`guia.py cena`); A MENSAGEM DO TURNO TRAZ AS PERGUNTAS NO TOPO e a cena inteira depois; NO MÁXIMO 3 DIAS DE JOGO POR MENSAGEM (REGRAS 53.4);
    no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
    O `turno.py fecha` escreve o RETOMAR e a MESA sozinho; a `mundo/HISTORIA.md` é do `python3 historia_publica.py` (rodar quando nasce alguém ou quando a história anda). O Mestre não reescreve esses livros à mão.
    O `mundo/eventos.jsonl` (15 MB) e as `saidas/` velhas nunca se abrem inteiros: grep, ou o arquivista.

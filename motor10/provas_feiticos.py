@@ -1124,7 +1124,7 @@ def fe14(n):
     E = _antigo()
     with pasta(E):
         r, t, D = comando('leva_magia', 'entrada'); fundo = [(i, it) for i, it in D['itens']['itens'].items() if it.get('tipo') == 'escrito' and it.get('onde') in D['lugares'] and D['lugares'][it['onde']].get('masmorra') and i not in E['itens']['itens']]
-        r2, _, D = comando('turno', 'abre'); tela = open(os.path.join(os.environ['MOTOR10_MUNDO'], 'MESA.md'), encoding='utf-8').read() if os.path.exists(os.path.join(os.environ['MOTOR10_MUNDO'], 'MESA.md')) else ''
+        r2, _, D = comando('turno', 'abre'); tela = open(os.path.join(os.environ['MOTOR10_MUNDO'], 'MESA_INTEIRA.md'), encoding='utf-8').read() if os.path.exists(os.path.join(os.environ['MOTOR10_MUNDO'], 'MESA_INTEIRA.md')) else ''      # (o conserto 4) a inteira
         jogador = [x for x in tela.split('\n') if 'só o Mestre' not in x]; ruins = [it['nome'] for _, it in fundo if any(it['nome'] in x and D['lugares'][D['lugares'][it['onde']]['masmorra']]['nome'] in x for x in jogador)]
         Q[f'o escrito que dorme no fundo de uma masmorra ({len(fundo)}) não aparece na mesa'] = not ruins and bool(tela); Q['a lista de quem ensina cada um é do Mestre (e o diz)'] = 'SÓ O MESTRE' in t and '(SÓ O MESTRE)' in (LM.ver.__doc__ or '')
     F_ = _frases(); Q[f'nenhuma frase velha ({len(F_)} frases da leva)'] = not (v := [k for k, x in F_.items() if any(re.search(p, x) for p in VELHAS)]) or print(v)

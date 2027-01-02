@@ -100,7 +100,7 @@ Os módulos e as provas (a área · os módulos · as provas):
 
 ## O MUNDO NOVO (o jogo de verdade): `mundo/`
 
-**O mundo já está em jogo:** em que pé ele está, o `mundo/RETOMAR.md` diz. É a semente 5 (a primeira que passou em todas as faixas do banco do ano). O guia do Mestre: `GUIA_MUNDO.md`.
+**O mundo já está em jogo:** em que pé ele está, o `mundo/RETOMAR.md` diz. É a semente 5 (a primeira que passou em todas as faixas do banco do ano). O guia do Mestre: `GUIA_MUNDO.md` (a cola curta) e `GUIA_CAPITULOS.md` (os capítulos, por busca: `python3 guia.py PALAVRA`).
 Para nascer um personagem, de dentro de `motor10/` (o mundo novo é o padrão: sem `MOTOR10_MUNDO`; depois de uma morte sem herdeiro, antes de tudo, `python3 cria.py reabre`, que abre as perguntas de hoje):
 1. `python3 turno.py abre` mostra a MESA da criação: os povos (cada um com a vantagem, a desvantagem, os números e os caminhos fortes), os onze berços (famílias do mundo, e quem cria o filho dos outros; uma linha cada, com a prata que a casa dá hoje), com as três builds de cada um (também uma linha cada), os caminhos e as perguntas. Dito o berço, as três builds dele saem por inteiro. A oferta inteira: `python3 cria.py ofertas`.
 2. O jogador responde por código ("1a.2c.3e.4b.5h": povo, berço, inclinação, build; a 5, só o humano, que a diz sempre: um caminho, ou "5r", nenhuma; a 6, à escolha, o veio da única) e diz o nome: `python3 turno.py responde "..."` e `python3 cria.py nasce nome=NOME`. Nada se completa sozinho: o que falta, o nascimento recusa e diz. Depois, `python3 historia_publica.py` refaz a `mundo/HISTORIA.md`.

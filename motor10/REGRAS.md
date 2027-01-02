@@ -5947,3 +5947,14 @@ O motor: `parceria.py`. As provas: `provas_parceria.py` (PC1 a PC21), numa cópi
 - **O que não volta do registro:** os dados e as notas do turno que estava em curso, e o `combinados.json` (esse se recupera do git). O registro quebrado no meio também não se conserta sozinho: recupera-se o `eventos.jsonl` do git.
 - **O Mestre conta ao jogador** todo conserto de save, no mesmo turno.
 - O motor: `confere.py`, `estado.py` (trava, le_eventos). As provas: `provas_consertos.py c3` (15 conferências).
+
+### 53.4 O gasto e a tela (o conserto 4)
+
+- **A MESA curta, até 8 KB.** O `turno.py abre` mostra (e grava na `MESA.md`): a ficha curta (quem é, o corpo, as feridas, a ficha de luta, TODAS as peças em uso, a carga), a prata do turno, as perguntas abertas, os prazos, e de cada parte da MESA **só o que mudou desde o turno anterior**. O que não mudou fica numa linha com o nome das partes. Nunca se cortam: a ficha, as peças em uso, as perguntas, os prazos, as rolagens ocultas e as notas do Mestre.
+- **O resto, por busca.** `turno.py abre parte NOME` traz uma parte inteira (mercado, oficina, caça, magia, quadro, notícias, estradas, mestre). `turno.py abre inteira` traz tudo (fica também em `MESA_INTEIRA.md`).
+- **A prata fecha.** O RETOMAR e a MESA trazem a linha "A prata do turno": começou com quanto, a cama, a comida e cada outro gasto ou ganho somado por tipo de ato, e acabou com quanto.
+- **O GUIA em duas partes.** O `GUIA_MUNDO.md` é a cola curta (até 8 KB), lida inteira ao abrir. Os capítulos moram no `GUIA_CAPITULOS.md` e saem por busca: `python3 guia.py PALAVRA` (sem palavra, a lista).
+- **A mensagem do turno.** As perguntas vêm NO TOPO; depois a VOZ, a CENA, o MUNDO, os dados e a prata. A cena não se encurta (as regras de tamanho seguem as do capítulo "A CENA E O MUNDO").
+- **No máximo 3 dias de jogo por mensagem.** No terceiro dia o Mestre fecha o turno e pergunta. A MESA conta os dias do turno e manda parar; o turno que passa de 3 dias fica marcado no RETOMAR, à vista do jogador. Ordem longa do jogador vira vários turnos de até 3 dias.
+- **`COMO_JOGAR.md`:** uma tela, para o jogador.
+- O motor: `turno.py` (mesa_curta, prata_do_turno, parte), `guia.py`. As provas: `provas_consertos.py c4` (18 conferências).

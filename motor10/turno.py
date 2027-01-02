@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """turno.py — MOTOR 10: O TURNO EM DOIS COMANDOS. `abre` gera a página do Mestre a partir do estado; `fecha` recusa fechar se algo ficou solto.
 
-  python3 turno.py abre [tudo]                  só lê. Gera e mostra a MESA.md: o relógio, o corpo, o lugar, o que dá para fazer, as perguntas abertas, e o SÓ O MESTRE.
+  python3 turno.py abre                         só lê. Gera e mostra a MESA.md CURTA (até 8 KB): a ficha, a prata do turno, as perguntas, os prazos e só o que mudou desde o turno anterior.
+  python3 turno.py abre parte NOME              uma parte da MESA inteira (mercado, oficina, caça, magia, quadro, notícias, mestre...)
+  python3 turno.py abre inteira                 a MESA inteira (também fica em MESA_INTEIRA.md) · `abre tudo`: a inteira com todas as explicações de novo
   python3 turno.py responde "1a.2b"             confere os códigos do jogador contra as perguntas abertas e diz o que cada um quer dizer
                                                 (cada pergunta guarda o número com que foi aberta até o turno fechar; a já respondida recusa segunda resposta;
                                                  vale como o jogador escreve: "1c.2 a", "1c, 2a", "1c 2a")
@@ -186,8 +188,151 @@ def _mesa_criacao(E):
     return '\n'.join(L) + '\n'
 
 
-def abre(E):
-    txt = mesa(E); open(os.path.join(estado.pasta(), 'MESA.md'), 'w', encoding='utf-8').write(txt); return txt
+# ---------- (o conserto 4) A MESA CURTA: a ficha, as perguntas e SÓ O QUE MUDOU desde o turno anterior, em até 8 KB ----------
+MESA_TETO = 8000        # bytes: o teto da MESA.md que o Mestre lê a cada `abre`
+GASTO_NOME = dict(comer='comida', dormir='cama', trabalhar='trabalho', compra='compras', venda='vendas', servico='serviços (a oficina e outros)', mestre='a mão do Mestre', gera='o nascimento', missao='missões', forjar='a forja',
+                  viagem='a estrada', treinar='treino', cura='cura', fala='fala', contrato='gente a soldo', leilao='leilão', despojo='despojo', cacar='caça', coletar='coleta', alquimia='a botica', encantar='o encanto')
+
+
+def prata_do_turno(E, evs):
+    """A PRATA FECHA: de onde a prata do personagem saiu e entrou neste turno, somada por tipo de ato (a cama e a comida à frente), do começo ao fim. Uma linha, ou None"""
+    pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
+    if not p: return None
+    tot = {}; vezes = {}; posta = False
+    for e in evs:
+        for f in e.get('efeitos') or []:
+            if not (isinstance(f, list) and len(f) == 5 and f[0] == 'pessoa' and f[1] == pid and f[2] == 'moedas'): continue
+            if f[3] == 'soma' and isinstance(f[4], (int, float)): tot[e['tipo']] = tot.get(e['tipo'], 0) + f[4]; vezes[e['tipo']] = vezes.get(e['tipo'], 0) + 1
+            else: posta = True
+    if not tot and not posta: return f"**A prata do turno:** {p['moedas']} de prata, sem gasto nem ganho."
+    ordem = [k for k in ('dormir', 'comer') if k in tot] + sorted((k for k in tot if k not in ('dormir', 'comer')), key=lambda k: tot[k])
+    partes = [f"{GASTO_NOME.get(k, k)} {tot[k]:+g}".replace('-', '−') + (f" ({vezes[k]} vezes)" if vezes[k] > 1 else '') for k in ordem]
+    fim = p['moedas']; ini = fim - sum(tot.values())
+    return (f"**A prata do turno:** " + (f"começou com {ini:g}" if not posta else 'houve prata posta à mão (a conta não fecha sozinha)') + ' · ' + ' · '.join(partes) + f" · acabou com {fim:g}"
+            + ('' if posta else f" (saldo do turno: {fim - ini:+g})".replace('-', '−')))
+
+
+def _chave_bloco(b):
+    """o nome de um bloco da MESA inteira: o começo da primeira linha, sem números (o que muda de turno para turno não muda o nome)"""
+    l = b.strip().splitlines()[0] if b.strip() else ''; l = re.sub(r'[`*#]', '', l).strip(); l = re.split(r'[(:]', l)[0]; return re.sub(r'\d+', '', l).strip()[:48]
+
+
+def _blocos(txt):
+    """a MESA inteira em blocos {nome: [linhas]}, na ordem; o título (# MESA) fica de fora"""
+    out = {}
+    for b in txt.split('\n\n'):
+        if not b.strip() or b.startswith('# MESA'): continue
+        k = _chave_bloco(b); out.setdefault(k, []).extend(b.strip().splitlines())
+    return out
+
+
+def _mudou(novo, velho, teto_linha=420):
+    """as linhas de um bloco que mudaram: de cada linha, só os pedaços (entre " · ") que o bloco de antes não tinha"""
+    tinha = {x.strip() for l in velho for x in l.split(' · ')}; out = []
+    for l in novo:
+        if l in velho or l.strip() in ('```',): continue
+        ps = l.split(' · '); novos = [x for x in ps if x.strip() not in tinha]
+        if not novos: continue
+        txt = ' · '.join(novos) if len(novos) == len(ps) or ps[0] in novos else _corta(ps[0].split(': ')[0], 60) + ': … ' + ' · '.join(novos)
+        out.append(_corta(txt, teto_linha))
+    return out
+
+
+def _ficha_curta(E):
+    """(o conserto 4) A FICHA CURTA: quem é, o corpo, as feridas, a ficha de luta, TODAS as peças em uso (nunca se cortam) e a carga"""
+    import ato
+    V = _voce(E); pid = estado.eu(E); p = E['gente'][pid]
+    if p['estado'] != 'vivo': return V
+    L = [x for x in V if not x.startswith(('Peças (', 'Carga:', 'Treino:'))]
+    pecas = ato.diz_pecas(E, pid); uso = [' · '.join(x.split(' · ')[:2]) for x in pecas if 'EM USO' in x]; resto = len([x for x in pecas if 'EM USO' not in x and x != '(nenhuma peça)'])
+    L.append('Em uso: ' + (' | '.join(uso) if uso else 'nada') + (f" · e {resto} na guarda ou na carga (`ato.py pecas`)" if resto else ''))
+    if _carga_diz(p): L.append('Carga: ' + _carga_diz(p))
+    return L
+
+
+def mesa_curta(E, inteira, base):
+    """(o conserto 4) a MESA que o Mestre lê a cada `abre`, em até MESA_TETO bytes: a ficha curta, a prata, as perguntas, os prazos, e de cada parte da MESA inteira SÓ O QUE MUDOU
+    desde o turno anterior (`base`: a MESA inteira de quando o turno anterior fechou). O que não mudou fica numa linha com os nomes das partes: `turno.py abre parte NOME` mostra
+    uma, `turno.py abre inteira` mostra tudo. Nunca se cortam: a ficha, as peças em uso, as perguntas, os prazos, as rolagens ocultas e as notas do Mestre."""
+    import combinados
+    t = E['turno']; pid = estado.eu(E); vivo = E['gente'][pid]['estado'] == 'vivo'; topo = inteira.splitlines()[0]
+    L = [topo, '(MESA curta: a ficha, as perguntas e só o que mudou. Uma parte: `turno.py abre parte NOME` · tudo: `turno.py abre inteira`)']
+    if estado.luta_aberta(E): L += ['', f"**LUTA ABERTA.** {estado.luta_diz(E)[0].upper() + estado.luta_diz(E)[1:]}"]
+    L += ['', '## Você'] + _ficha_curta(E)
+    dias = E['relogio']['dia'] - t['aberto']['dia']
+    if vivo:
+        pr = prata_do_turno(E, _eventos_desde(t.get('evento0', 0)) + E['_novos'])
+        if pr: L.append(pr)
+        L.append(f"Este turno já andou {estado.tantos(dias, 'dia')} de jogo" + (f": PARE. O teto é {DIAS_POR_MENSAGEM} dias por mensagem: feche o turno e pergunte ao jogador." if dias >= DIAS_POR_MENSAGEM else f" (o teto é {DIAS_POR_MENSAGEM} por mensagem)."))
+    L += ['', '## Perguntas abertas'] + (lista_perguntas(t, E) or ['(nenhuma: o turno precisa abrir pelo menos duas antes de fechar)'])
+    if t['respondidas']: L += ['', '**Respondido neste turno (cumprir antes de fechar):** ' + ' · '.join(f"{_titulo(r)} → {r['cod']}) {_corta(str(r['opcao']), 70)}" for r in t['respondidas'])]
+    if vivo:
+        pz = [x for x in combinados.linhas_prazos(E) if 'não é seu' not in x and not x.startswith('(')]; nv = len(combinados.vivos())
+        if pz or nv: L += ['', '## Prazos e combinados'] + pz + ([f"- {estado.tantos(nv, 'combinado vivo', 'combinados vivos')} (a lista está no RETOMAR; `combinados.py ver`)"] if nv else [])
+    # o SÓ O MESTRE que nunca se corta: as rolagens ocultas, as notas, a luta aberta, o estado quebrado
+    B = _blocos(inteira); A = _blocos(base) if base else {}; so = B.pop('SÓ O MESTRE', []); so_a = A.pop('SÓ O MESTRE', [])
+    for k in ('Você', 'Perguntas abertas', 'Respondido neste turno'): B.pop(k, None)
+    fixo = [x for x in so[1:] if x.startswith(('- #', '- nota:', '- LUTA ABERTA', '- ESTADO QUEBRADO', '- as ocultas de antes'))] or []
+    fim = ['', '## SÓ O MESTRE'] + fixo
+    cabe = lambda: MESA_TETO - len('\n'.join(L + fim).encode('utf-8')) - 700          # o que sobra para o que mudou (700: a linha das partes sem mudança e a folga)
+    # o que mudou, parte por parte
+    mud = []; iguais = []; cortou = 0
+    if not base: mud.append('(primeira MESA curta deste save: não há turno anterior para comparar. Leia a inteira uma vez: `turno.py abre inteira`.)')
+    else:
+        ja = ('**', 'Corpo:', 'Carga:', 'Peças (', 'Ferida', '  ', '```'); ficha_i = [x for x in _blocos(inteira).get('Você', []) if not x.startswith(ja) and ' · PV ' not in x[:80]]; ficha_a = _blocos(base).get('Você', [])      # o que a ficha curta já diz não se repete
+        for nome, novo, velho in [('Você (o resto da ficha)', ficha_i, ficha_a)] + [(k, v, A.get(k, [])) for k, v in B.items()]:
+            d = _mudou(novo[1:] if novo and _chave_bloco(novo[0]) == nome else novo, velho) if velho else [_corta(x, 300) for x in novo[:6]] + ([f'(parte nova, com {len(novo)} linhas)'] if len(novo) > 6 else [])
+            if not d: iguais.append(nome); continue
+            bloco = [f'**{nome}:**'] + [x if x.startswith('- ') else '- ' + x for x in d[:8]] + ([f'- (e mais {len(d) - 8} linhas mudadas: `turno.py abre parte {nome.split()[-1].lower()}`)'] if len(d) > 8 else [])
+            if len('\n'.join(mud + bloco).encode('utf-8')) > cabe() * 0.78: cortou += 1; continue
+            mud += bloco
+        sm = _mudou(so[1:], so_a) if so_a else []
+        sm = [x for x in sm if not any(x.lstrip('- ').startswith(f.lstrip('- ')[:30]) for f in fixo)]
+    L += ['', '## O que mudou desde o turno anterior'] + (mud or ['(nada mudou nas partes da MESA)'])
+    if cortou: L.append(f"(mais {estado.tantos(cortou, 'parte mudou', 'partes mudaram')} e não {'coube' if cortou == 1 else 'couberam'} aqui: `turno.py abre inteira`)")
+    if base:
+        for x in sm:
+            x = x if x.startswith('- ') else '- ' + x
+            if len('\n'.join(L + fim + [x]).encode('utf-8')) > MESA_TETO - 500: fim.append('- (o SÓ O MESTRE mudou em mais pontos: `turno.py abre parte mestre`)'); break
+            fim.append(x)
+    P = estado.valida(E); fim += [] if any(x.startswith('- ESTADO QUEBRADO') for x in fim) else ([f'- ESTADO QUEBRADO: {x}' for x in P] or ['- o estado está inteiro.'])
+    if iguais: fim += ['', _corta('Sem mudança (`turno.py abre parte NOME`): ' + ' · '.join(iguais), 600)]
+    return '\n'.join(L + fim) + '\n'
+
+
+DIAS_POR_MENSAGEM = 3   # (o conserto 4) quantos dias de jogo cabem numa mensagem do Mestre sem parar para perguntar ao jogador
+
+
+def _mesa_pasta(): return os.path.join(estado.pasta(), 'mesa')
+def _le(arq): return open(arq, encoding='utf-8').read() if os.path.exists(arq) else ''
+def _sem_topo(txt): return txt.split('\n', 1)[1] if '\n' in txt else ''
+
+
+def abre(E, fechou=False):
+    """gera a MESA. A inteira fica em MESA_INTEIRA.md; a MESA.md é a curta (até 8 KB). Na criação e com o personagem morto, a MESA é a inteira (já é curta).
+    `fechou`: o turno acabou de fechar; a MESA inteira de agora vira a base da comparação do turno seguinte."""
+    inteira = mesa(E); p = estado.pasta(); pid = estado.eu(E)
+    if not pid or E['gente'][pid]['estado'] != 'vivo':
+        for arq in ('MESA.md', 'MESA_INTEIRA.md'): open(os.path.join(p, arq), 'w', encoding='utf-8').write(inteira)
+        return inteira
+    os.makedirs(_mesa_pasta(), exist_ok=True); b = os.path.join(_mesa_pasta(), 'base.md'); a = os.path.join(_mesa_pasta(), 'base_antes.md')
+    base = _le(b)
+    if not fechou and base and _sem_topo(base) == _sem_topo(inteira) and os.path.exists(a): base = _le(a)      # nada mudou desde que o turno fechou (a sessão nova): mostra o que mudou no turno que fechou
+    curta = mesa_curta(E, inteira, base)
+    open(os.path.join(p, 'MESA_INTEIRA.md'), 'w', encoding='utf-8').write(inteira); open(os.path.join(p, 'MESA.md'), 'w', encoding='utf-8').write(curta)
+    if fechou or not os.path.exists(b):
+        if os.path.exists(b): os.replace(b, a)
+        open(b, 'w', encoding='utf-8').write(inteira)
+    return curta
+
+
+def parte(E, palavra):
+    """(o conserto 4) uma parte da MESA inteira, achada pelo nome: `turno.py abre parte mercado`"""
+    inteira = mesa(E); w = palavra.lower().strip(); B = _blocos(inteira)
+    if w in ('mestre', 'so o mestre', 'só o mestre'): w = 'só o mestre'
+    achou = [(k, v) for k, v in B.items() if w in k.lower()] or [(k, v) for k, v in B.items() if any(w in x.lower() for x in v)]
+    if not achou: return f'nenhuma parte da MESA tem "{palavra}". As partes: ' + ' · '.join(B)
+    return '\n\n'.join('\n'.join(v) for k, v in achou)
 
 
 def numera(t):
@@ -392,6 +537,10 @@ def fecha(E, resumo, parado=False, git=False):
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
+    pr = prata_do_turno(E, evs) if p and p['estado'] == 'vivo' else None      # (o conserto 4) a prata fecha: a cama e a comida, com a quantia
+    if pr: L += ['', pr]
+    andou = E['relogio']['dia'] - t['aberto']['dia']
+    if andou > DIAS_POR_MENSAGEM: L += ['', f"**ATENÇÃO:** este turno andou {andou} dias de jogo; o teto é {DIAS_POR_MENSAGEM} por mensagem sem perguntar ao jogador (REGRAS 53.4)."]
     mao = [f"- DO MESTRE · Dia {e['dia']}" + ('' if secreto(e) or not e.get('texto') else f": {e['texto']}") + ' → ' + ' · '.join(e['mao']) for e in evs if e.get('mao')] + [f'- DO MESTRE · {x}' for x in t.get('do_mestre') or []]
     if mao: L += ['', '**DO MESTRE** (a mão do Mestre em prata, nível, vida ou item, e a luta largada; com a quantia):'] + mao      # (o conserto 2)
     meus = fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E), lid=(E['gente'].get(estado.eu(E)) or {}).get('lugar'))
@@ -421,7 +570,7 @@ def fecha(E, resumo, parado=False, git=False):
     if isinstance(t.get('testes'), dict): E['turno']['testes'] = t['testes']      # (o conserto 2) o que já se testou neste bloco não se esquece ao fechar com o relógio parado
     if segue: E['turno']['conta'] = segue      # (variedade)
     E['turno']['antes'] = dict(n=leva['n'], resumo=f"{leva['resumo']} · depois (turno {t['n']}): {resumo}", fatos=leva.get('fatos') or []) if leva else dict(n=t['n'], resumo=resumo, fatos=meus)
-    estado.grava(E); open(os.path.join(estado.pasta(), 'RETOMAR.md'), 'w', encoding='utf-8').write(txt); abre(E)
+    estado.grava(E); open(os.path.join(estado.pasta(), 'RETOMAR.md'), 'w', encoding='utf-8').write(txt); abre(E, fechou=True)
     os.makedirs(os.path.join(estado.pasta(), 'turnos'), exist_ok=True)      # (o conserto 1) cada turno fechado fica guardado para sempre, num arquivo dele: nenhum `fecha` escreve por cima
     arq_t = os.path.join(estado.pasta(), 'turnos', f"turno_{t['n']:04d}.md")
     if not os.path.exists(arq_t): open(arq_t, 'w', encoding='utf-8').write(txt)
@@ -442,7 +591,9 @@ if __name__ == '__main__':
     E = estado.carrega()
     if a[0] == 'abre':
         if a[1:] == ['tudo']: __import__('explica').TUDO = True; print(mesa(E)); sys.exit()      # (as pequenas coisas) a MESA inteira, com o que já foi explicado: só mostra
-        if a[1:]: sys.exit(f"não entendi \"{' '.join(a[1:])}\": `turno.py abre` ou `turno.py abre tudo`. Nada mudou.")
+        if a[1:] == ['inteira']: abre(E); print(mesa(E)); sys.exit()      # (o conserto 4) a MESA inteira de agora (a de antes do conserto)
+        if a[1:2] == ['parte'] and len(a) >= 3: print(parte(E, ' '.join(a[2:]))); sys.exit()
+        if a[1:]: sys.exit(f"não entendi \"{' '.join(a[1:])}\": `turno.py abre`, `turno.py abre inteira`, `turno.py abre parte NOME` ou `turno.py abre tudo`. Nada mudou.")
         print(abre(E)); sys.exit()
     if a[0] == 'pergunta':
         if len(a) < 2 or not a[1].strip(): sys.exit('diga a pergunta e as opções: `turno.py pergunta "O que fazer de manhã?" "a=trabalhar" "b=treinar"`')
