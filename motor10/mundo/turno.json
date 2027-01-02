@@ -1,29 +1,27 @@
 {
- "n": 143,
+ "n": 144,
  "aberto": {
   "dia": 437,
-  "bloco": 0
+  "bloco": 1
  },
- "evento0": 37032,
+ "evento0": 37044,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Forja um malho Comum com o que já tem, para vender?",
+   "texto": "Agora há prata para o metal. Como forja a espada de Taskar?",
    "opcoes": {
-    "a": "forja e vende (a loja paga pouco agora)",
-    "b": "forja e guarda para vender quando o balcão voltar ao normal"
+    "a": "come, dorme, compra o metal e forja com paciência e capricho (19 blocos, 100% de sair Rara)",
+    "b": "come, dorme, compra o metal e forja simples (9 blocos, 95%)"
    }
   },
   {
    "n": 2,
-   "texto": "Taskar aceita o pedido (um adiantamento de 565 de prata pela espada Rara, para comprar o metal Raro), com um preço: qual?",
+   "texto": "Pronta a espada, entrega na hora?",
    "opcoes": {
-    "a": "um favor (ele cobra depois)",
-    "b": "um prazo (fica para outro dia)",
-    "c": "prata (o que ele pedir, dentro do justo)",
-    "d": "desisto do pedido"
+    "a": "entrega a Taskar (358 de prata)",
+    "b": "me mostra a espada antes"
    }
   }
  ],

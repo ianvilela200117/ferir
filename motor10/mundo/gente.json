@@ -403,7 +403,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 9,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -29446,7 +29446,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 1177,
+  "moedas": 612,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -39277,18 +39277,18 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 280,
+   "forja": 281,
    "malho": 59,
-   "comércio": 24,
+   "comércio": 25,
    "coleta": 9,
    "fé": 15,
    "caça": 1
   },
-  "moedas": 38,
+  "moedas": 639,
   "corpo": {
    "fome": 3,
-   "sono": 2,
-   "cansaco": 4
+   "sono": 3,
+   "cansaco": 6
   },
   "pv": 163,
   "feridas": [
@@ -39457,19 +39457,19 @@
     "ate": 2617,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 436,
-   "pesados": 2,
+   "pesados_dia": 437,
+   "pesados": 1,
    "jornada_dia": 436,
    "jornada": 2,
-   "negocio_dia": 434,
+   "negocio_dia": 437,
    "tempera_certa": 428,
    "malho": null,
    "xp_dia": [
-    435,
+    437,
     10
    ],
    "desperta": {
-    "pecas": 7,
+    "pecas": 8,
     "graus": 2,
     "obra3": 3,
     "escuro": 2
@@ -39667,7 +39667,7 @@
       "familia": "espada",
       "cat": 2,
       "cobre": null,
-      "prata": 972,
+      "prata": 358,
       "ate": 470,
       "falha": -2,
       "fama": 0
@@ -39692,9 +39692,9 @@
     "regra": {},
     "vida": {
      "mao_brasa": {
-      "n": 20,
+      "n": 21,
       "g": 0,
-      "u": 434,
+      "u": 437,
       "z": 0,
       "sinal": 433,
       "pronta": 435
@@ -39706,12 +39706,12 @@
       "z": 0
      },
      "ferro_so": {
-      "n": 1,
+      "n": 2,
       "g": 0,
-      "u": 435,
+      "u": 437,
       "z": 0,
       "tipos": {
-       "malho": 1,
+       "malho": 2,
        "serrote": 1
       },
       "fora": 0,
@@ -39738,14 +39738,14 @@
     "aberta": [],
     "passado": 433
    },
-   "obras_metal": 2,
+   "obras_metal": 3,
    "ramo_conta": {
-    "obra_direta": 2,
+    "obra_direta": 3,
     "obra_mesmo_fogo": {
-     "vale_do_corvo": 6
+     "vale_do_corvo": 7
     },
     "tipo_igual": {
-     "arma~malho~": 1,
+     "arma~malho~": 2,
      "ferramenta~serrote~": 1
     },
     "_ditos": [
@@ -39792,8 +39792,8 @@
    }
   },
   "carga": {
-   "metal:0": 5,
-   "madeira:0": 5,
+   "metal:0": 2,
+   "madeira:0": 4,
    "comida": 7
   },
   "jogador": true,
@@ -39891,19 +39891,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 259,
-   "Vigor": 392,
-   "Percepção": 56,
-   "Carisma": 1,
-   "Astúcia": 24,
-   "Agilidade": 11,
-   "Sabedoria": 88,
-   "Sorte": 17,
+   "Força": 260,
+   "Vigor": 393,
+   "Percepção": 58,
+   "Carisma": 2,
+   "Astúcia": 25,
+   "Agilidade": 12,
+   "Sabedoria": 89,
+   "Sorte": 18,
    "Inteligência": 20,
    "Vontade": 43,
    "Empatia": 10
   },
-  "experiencia": 55,
+  "experiencia": 65,
   "fama": 19,
   "tradicao": "fé",
   "voto": {

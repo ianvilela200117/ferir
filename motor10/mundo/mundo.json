@@ -14620,7 +14620,7 @@
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
-   "obra": 435
+   "obra": 437
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -15480,6 +15480,17 @@
     34,
     "Boskul jura que foi assim: no ano 1112, a cripta onde os Valedel enterravam os seus, selada no ano 1112 depois da peste. Era promessa que não se pagou"
    ]
+  },
+  "reinos/armas": {
+   "f15": {
+    "def": {
+     "i1307": [
+      1,
+      437
+     ]
+    },
+    "atq": {}
+   }
   }
  },
  "feitos": {

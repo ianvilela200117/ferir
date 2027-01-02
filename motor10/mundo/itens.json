@@ -1,5 +1,5 @@
 {
- "seq": 1306,
+ "seq": 1307,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -27582,8 +27582,41 @@
    },
    "id": "i1306",
    "uso": null
+  },
+  "i1307": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "malho Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "le_na_ferida"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 437: Ferroem forjou em Vale do Corvo (a soma: 137; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 23 para a Rara (160) (com o prumo 1, contam 22): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 437: o fogo deu à peça o efeito: Lê na Ferida: cada golpe que fere mostra UMA coisa que o alvo escondia (técnica, elixir, efeito de peça, feitiço; na ordem do que ele usaria primeiro). Enquanto ele não a gasta, o lado do dono bate nele com +1 no acerto por coisa lida (até +3). Quando ele a usar pela primeira vez, isso lhe tira 1 ação, e o +1 se acaba (no sorteio)",
+    "Dia 437: Ferroem vendeu à loja de Vale do Corvo, por 36 de prata"
+   ],
+   "dono": "nuno",
+   "onde": null,
+   "familia": "malho",
+   "feito_por": "eu_3",
+   "dia": 437,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 3,
+    "madeira:0": 1
+   },
+   "id": "i1307",
+   "uso": null
   }
  },
- "oseq": 85,
+ "oseq": 86,
  "obras": {}
 }

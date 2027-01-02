@@ -22,7 +22,7 @@
    "osso:1": 104,
    "madeira:1": 394,
    "erva:1": 197,
-   "prata": 1416,
+   "prata": 1389,
    "cura:0": 60,
    "cura:1": 13,
    "cura:2": 0,
@@ -209,7 +209,7 @@
    "matagal_de_vale_do_corvo"
   ],
   "balcao": {
-   "n": 3,
+   "n": 5,
    "dia": 432
   }
  },
