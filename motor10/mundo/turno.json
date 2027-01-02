@@ -1,39 +1,28 @@
 {
- "n": 160,
+ "n": 161,
  "aberto": {
-  "dia": 464,
-  "bloco": 5
+  "dia": 468,
+  "bloco": 0
  },
- "evento0": 40148,
+ "evento0": 40485,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Nível 15: onde vai o ponto novo? (a Sorte não pode: o nível subiu pela forja)",
+   "texto": "[cx0031] Graça pede uma espada, Comum ou melhor: uma peça para acertar contas com Gilela (prazo: Dia 473; calar vale \"diz não\")",
    "opcoes": {
-    "a": "Percepção",
-    "b": "Força",
-    "c": "Vigor"
-   }
+    "a": "faz de graça, e a pessoa fica devendo a você (prata ela não tem): entrega até o Dia 487",
+    "b": "diz não"
+   },
+   "caixa": "cx0031"
   },
   {
    "n": 2,
-   "texto": "Temperar na Luta pede esquecer um golpe, e só serve com uma peça crua, que você não tem. O que faz?",
+   "texto": "O Ler a Peça está em 19 de 30 (faltam 11 dias de bancada). Como Ferroem segue?",
    "opcoes": {
-    "a": "esquece a Guarda de Bigorna",
-    "b": "esquece o Giro do Malho",
-    "c": "recusa o Temperar",
-    "d": "esquece o Tranco de Luta",
-    "e": "esquece a Têmpera Certa"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "O Ler a Peça quase não tem como subir neste motor (só mirando armadura de categoria acima da sua arma). Como fica?",
-   "opcoes": {
-    "a": "regra nova: ler peça dos outros também treina: cada peça de outra pessoa que você conserta na bancada dá marca, pela dureza que o motor já usa (1), uma por dia",
-    "b": "fica como está: só em luta, e a Firmada demora"
+    "a": "segue na bancada até a classe virar Firmada, parando se alguém bater à porta",
+    "b": "vai falar com Gilela sobre a guerra e a horda, e a bancada espera"
    }
   }
  ],

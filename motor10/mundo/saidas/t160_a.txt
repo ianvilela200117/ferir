@@ -1,0 +1,31 @@
+Ferroem come (fome 0; 369 de prata)
+Ferroem dorme 1 bloco na cama (a cama já estava paga). PAROU: Ferroem acorda com o sono em dia
+Dia 465, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 369 de prata · céu: limpo
+=== dia 1
+Ferroem serve 2 blocos na bancada da oficina e recebe 12 de prata. O Ler a Peça: +1 marca.
+Dia 465, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 381 de prata · céu: limpo, esquenta amanhã de manhã
+Ferroem come (fome 0; 380 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 379 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 466, entardecer (16h)). PAROU: Ferroem acorda com o sono em dia
+Dia 466, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 372 de prata · céu: limpo, esquenta de manhã
+=== dia 2
+Ferroem serve 2 blocos na bancada da oficina e recebe 12 de prata. O Ler a Peça: +1 marca.
+Dia 466, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 384 de prata · céu: calor forte, refresca ao entardecer
+Ferroem come (fome 0; 383 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 382 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 467, entardecer (16h)). PAROU: Ferroem acorda com o sono em dia
+Dia 467, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 380 de prata · céu: limpo, esquenta de manhã
+=== dia 3
+Ferroem serve 2 blocos na bancada da oficina e recebe 12 de prata. O Ler a Peça: +1 marca.
+Dia 467, manhã (8h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 392 de prata · céu: calor forte, refresca ao entardecer
+Ferroem come (fome 0; 391 de prata)
+Ferroem espera 1 bloco
+Ferroem descansa 1 bloco
+Ferroem come (fome 0; 390 de prata)
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 468, entardecer (16h)). PAROU: Ferroem acorda com o sono em dia
+Dia 468, madrugada (0h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 388 de prata · céu: limpo, esquenta de manhã
+PAROU_PEDIDO

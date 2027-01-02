@@ -1,9 +1,9 @@
-# MESA · turno 160 · Dia 464, noite (20h) · verão · céu: limpo
+# MESA · turno 161 · Dia 468, madrugada (0h) · verão · céu: limpo, esquenta de manhã
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
-**Ferroem**, nível 15 · PV 163/163 · 370 de prata · em Vale do Corvo
-Corpo: sem fome (fome 2) · sem sono (sono 3) · com forças (cansaço 0)
+**Ferroem**, nível 15 · PV 163/163 · 388 de prata · em Vale do Corvo
+Corpo: sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0)
 ```
 Ferroem (nível 15, mão de Iniciante) · PV 163/163 · fôlego 16 · 2 ações (a mais: 1 pelo dobro do fôlego)
   malho Raro: acerto +12,5 · 1d12 × 11,25 (impacto), força × 1,21 · 2 de fôlego por golpe
@@ -12,18 +12,18 @@ Ferroem (nível 15, mão de Iniciante) · PV 163/163 · fôlego 16 · 2 ações 
 ```
 Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i1147 Couro de Ferroem (Comum, 5/10) · na guarda · i1148 martelo de forja Incomum (16/20) · ferramenta, na carga · afinada · i1149 Elmo de Ferroem (Comum, 10/10) · na guarda · Temível 20 · Robusta +3 · i1157 malho Comum (10/10) · na guarda · Gume +10% · Segundo Golpe ×1 · i1167 elmo de malha Comum (10/10) · na guarda · Não Quebra · Temível 20 · i1168 Tenaz de Ferroem (Incomum, 20/20) · ferramenta, na carga · remendo 8 · i1169 elmo de malha Incomum (20/20) · EM USO, na cabeça · Robusta +4 · Não Quebra · i1206 malho Raro (25/30) · EM USO, na mão · Segundo Golpe ×2 · e mais 15
 Carga: 1 de metal Comum, 4 de madeira Comum, 1 de chumbo manso Incomum, 6 de comida, 2 de couro Comum, 2 de osso Comum (`ato.py comer carga` come da sua comida)
-Treino: forja: 326 blocos (Treinado) · malho: 83 blocos (Iniciante) · comércio: 27 dias de negócio (Iniciante) · coleta: 9 blocos (Leigo) · fé: 15 blocos (Leigo) · caça: 3 blocos (Leigo)
+Treino: forja: 332 blocos (Treinado) · malho: 83 blocos (Iniciante) · comércio: 27 dias de negócio (Iniciante) · coleta: 9 blocos (Leigo) · fé: 15 blocos (Leigo) · caça: 3 blocos (Leigo)
 Magia: Mana 12 de 12 · a fé: Leigo (15 blocos) · sabe: remendar, cura, amparo · voto da lâmina (em Várzea Brava)
 O VOTO da lâmina (feito em Várzea Brava): não pôr em uso arma de corte nem de ponta. QUEBRAR o voto apaga a Mana, tira a magia da fé e deixa uma marca (o Voto Quebrado), que só sai com a penitência de um clérigo Mestre. PÔR EM USO quebra na hora, sem volta (`ato.py vestir`): i1343 adaga Incomum · i1344 adaga Incomum · i1345 adaga Incomum · i1354 adaga Incomum · i1355 adaga Incomum · i1356 adaga Incomum · i1357 adaga Incomum · i1358 adaga Incomum · i1359 adaga Incomum.
 Povo: anão, 31 anos (o que muda: `povos.py ver anão`).
-HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de luta: pronta) · **O Giro do Malho** Aprendiz, 15 de 30 marcas (Arte pequena, `fazer giro do malho`: 1 de fôlego (além do da arma), 1 ação) · **O Malho Quente** Adepto, 36 de 80 marcas (calor até 3: prumo 0) · **A Têmpera Certa** Aprendiz, 20 de 30 marcas (uma vez por dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **A Paciência, caprichosa** Adepto, 30 de 80 marcas (uma vez por dia: acesa hoje) · **O Ler a Peça** Aprendiz, 16 de 30 marcas
+HABILIDADES (4 de 4 vagas): **O Tranco de Luta** Aprendiz, 10 de 30 marcas (de luta: pronta) · **O Giro do Malho** Aprendiz, 15 de 30 marcas (Arte pequena, `fazer giro do malho`: 1 de fôlego (além do da arma), 1 ação) · **O Malho Quente** Adepto, 36 de 80 marcas (calor até 3: prumo 0) · **A Têmpera Certa** Aprendiz, 20 de 30 marcas (uma vez por dia: pronta) · **A Paciência, caprichosa** Adepto, 30 de 80 marcas (uma vez por dia: pronta) · **O Ler a Peça** Aprendiz, 19 de 30 marcas · **Temperar na Luta** Iniciante, 0 de 10 marcas (de luta: pronta)
 BUILD: 2 pontos livres; da mão: o Comércio 2 (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra); vagas 4 de 4; nós: o Tranco de Luta, o Olho de Matéria, a Têmpera Certa, a Batida Firme, a Guarda de Bigorna, o Malho Quente, a Liga Dura, o Prumo da Têmpera
 Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): Fábio [fabio] o Empurrão (empurrao: joga para longe), de graça · Gilela [gilela] a Varrida (varrida: pega dois) e a Ombrada (ombrada: empurra e tonteia) e mais 1, de graça · Nuno [nuno] a Rasteira (rasteira: vai derrubando), de graça · e mais 9 (`habilidade.py ensina`)
 CORPO: Força 75 (+10, 3d6+1d3), Agilidade 32 (+1), Vigor 80 (+11, 4d6)
-MENTE: Inteligência 60 (+7, 2d6), Sabedoria 57 (+6, 1d6+1d3), Percepção 56 (+6, 1d6+1d3)
+MENTE: Inteligência 60 (+7, 2d6), Sabedoria 57 (+6, 1d6+1d3), Percepção 57 (+6, 1d6+1d3)
 PRESENÇA: Carisma 40 (+3), Astúcia 45 (+4, 1d3), Empatia 51 (+5, 1d6)
 ESPÍRITO: Vontade 66 (+8, 2d6+1d3), Sorte 48 (+4, 1d3), Afinidade 60 (+7, 2d6)
-NÍVEL 15 · 60 de 100 de experiência (hoje 30 de 100) · PONTOS POR PÔR: 1 (1 ponto em Força ou Vigor ou Percepção: `nivel.py poe ATRIBUTO`) · subida posta: Percepção +4, Inteligência +1, Força +4
+NÍVEL 15 · 65 de 100 de experiência (hoje 0 de 100) · subida posta: Percepção +5, Inteligência +1, Força +4
 ALCUNHAS: o Sangue de Urka (a boa se recusa: `dons.py alcunha tira NOME`)
 TÍTULO: nenhum vale agora. Pode valer: o Sangue de Urka (+2 de coragem na luta) (`dons.py titulo NOME`, num povoado)
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
@@ -38,24 +38,24 @@ Improviso (`magia_mundo.py improviso`): mexe em corpo, medo, palavra e mortos, e
 Passivas: A Mão de Brasa 1 (`passivas.py ver`)
 
 ## Aqui
-**Vale do Corvo** · comida no lugar: 82.181 · há cama
+**Vale do Corvo** · comida no lugar: 92.735 · há cama
 Quem está aqui: Gilela, senhora (Talhador; No Mesmo Corte), Hilda (da casa dos Orirena; Pelejador; o Convite), Nuno, capitão (Hasteiro; a Ponta e o Conto), Leandro, lavrador, Herorino, guarda (Lanceiro; o Salto da Vara), Pedro, criança, Osoro, guarda (Lanceiro; o Salto da Vara), Simão (o mestre ferreiro da capital; Mestre de Molde; o Molde), Tomé, ferreiro (Malhador; a Última Martelada), Graça, mercadora (Mascate; de Porta em Porta), Fausto, mercador (Mascate; de Porta em Porta), Tisso, taverneiro (Cambista; o Papel que Vale Prata), Águeda, taverneira (Esgrimeiro; a Meia-Volta), Fábio, sacerdote (Romeiro; palavra verdadeira, cura; a Promessa de Estrada), Nara, maga (Conjurador; lança de fogo, estilhaço; a Palavra na Boca), Úrsula, ladina (Esgueiro; o Casaco Vazio) e mais 22
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 465, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 468, entardecer (16h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar uma arma (pesado: `ato.py treinar N ARMA`) · descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Vale do Corvo** · 3.977 de povo · a loja tem 136 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 2% a menos
-**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 20/11 (caro hoje, você leva 6) · lenha 12/6 · carvão 24/13 · sal 35/19 · metal Comum 38/21 (você leva 1) · couro Comum 22/12 (você leva 2) · osso Comum 12/6 (você leva 2) · madeira Comum 24/13 (você leva 4) · erva Comum 24/13 · água benta 37/18 · tocha 12/6
+**Vale do Corvo** · 3.977 de povo · a loja tem 11 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 2% a menos
+**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 19/10 (caro hoje, você leva 6) · lenha 12/6 · carvão 24/13 · sal 35/19 · metal Comum 37/20 (você leva 1) · couro Comum 22/12 (você leva 2) · osso Comum 12/6 (você leva 2) · madeira Comum 24/13 (você leva 4) · erva Comum 24/13 · água benta 37/18 · tocha 12/6
 **Os bens, um a um** (o que você paga/o que a loja paga): pano 6/3 · remédio 10/5 · ferramenta 14/7 · metal Incomum 21/11 · couro Incomum 14/7 · osso Incomum 7/3 · madeira Incomum 15/7 · erva Incomum 15/7
-**A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 6, a 309 (paga 160) · couro Raro 11, a 150 (paga 80) · osso Raro 6, a 73 (paga 37) · madeira Rara 22, a 148 (paga 81) · erva Rara 12, a 143 (paga 77)
+**A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 5, a 342 (paga 174) · couro Raro 11, a 150 (paga 80) · osso Raro 7, a 67 (paga 35) · madeira Rara 23, a 145 (paga 79) · erva Rara 11, a 150 (paga 80)
 **De nome, nesta loja**: 3 de chumbo manso Incomum, a 13
 
 **O que o balcão conta** (a sua mão em comércio): hoje nada daqui, levado a um lugar a até 8 blocos, paga a compra.
-**As poções, os óleos, os frascos e as pedras** (o preço de um; todos: `mercado.py ver`): **Comum:** frasco de fumo, poção de Mana, de cinza, de cura, óleo de fera, a 8; antídoto, frasco de fogo, pedra de escudo, de medo, de prender, poção de coruja, a 7; pedra de seta, poção de fôlego, de fúria, de guarda, a 10; frasco de visgo, pedra de bênção, poção de vigília, óleo de brasa, a 6; poção de quebra-maldição, a 9; poção de sapo, a 12; frasco de ácido, a 11 · **Incomum:** poção de cura, a 33; mais 21, de 20 a 87 · **Rara:** 10, de 160 a 917.
+**As poções, os óleos, os frascos e as pedras** (o preço de um; todos: `mercado.py ver`): **Comum:** frasco de fumo, poção de Mana, de cinza, de cura, de quebra-maldição, de sapo, óleo de fera, a 8; antídoto, frasco de fogo, pedra de escudo, de medo, de prender, poção de coruja, de vigília, a 7; pedra de seta, poção de fúria, de guarda, a 10; frasco de ácido, poção de fôlego, a 9; pedra de bênção, óleo de brasa, a 6; frasco de visgo, a 5 · **Incomum:** poção de cura, a 35; mais 21, de 20 a 101 · **Rara:** 10, de 160 a 1.005.
 **A prateleira** (cada uma nova, com um id de cada feitio; no parêntese, quantas iguais):
 - Comum, a 8: elmo de couro i0038 · elmo de malha i0040
 - Comum, a 10: adaga i0031 (22) · amuleto i0055 (2) · gazua i0071 (2)
@@ -68,12 +68,12 @@ Quem está aqui: Gilela, senhora (Talhador; No Mesmo Corte), Hilda (da casa dos 
 - Raro, a 360: amuleto i0068 · gazua i0074
 - gastas: i0948 maça Comum (5/10), a 27 · i0994 maça Comum (5/10), a 27
 - acima da sua bolsa: Raro (a 1.080): arco, armadura de malha, escudo, espada, O Raio e o Chão
-**O balcão** hoje paga 70% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 1 lugar ocupado; desocupa um a cada 7 dias, e volta ao preço inteiro em 3 dias). **As suas peças**, o que a loja paga hoje por uma: i1147 Couro de Ferroem (Comum, 5/10): 0 · i1149 Elmo de Ferroem (Comum, 10/10): 1 · i1157 malho Comum (10/10): 15 · i1167 elmo de malha Comum (10/10): 1 · i1314 escudo Raro (30/30): 284 · i1343 adaga Incomum (20/20): 19 · i1344 adaga Incomum (20/20): 19 · i1345 adaga Incomum (20/20): 19 · e mais 6
+**O balcão** livre: paga o preço inteiro pela primeira peça. **As suas peças**, o que a loja paga hoje por uma: i1147 Couro de Ferroem (Comum, 5/10): 0 · i1149 Elmo de Ferroem (Comum, 10/10): 2 · i1157 malho Comum (10/10): 22 · i1167 elmo de malha Comum (10/10): 2 · i1314 escudo Raro (30/30): 406 · i1343 adaga Incomum (20/20): 28 · i1344 adaga Incomum (20/20): 28 · i1345 adaga Incomum (20/20): 28 · e mais 6
 Negociar não gasta bloco (`mercado.py ...`): `comprar BEM N` · `vender BEM N` · `vender tudo` · `comprar ITEM` · `vender ITEM` · `preco BEM N` · tudo, com os ids e os preços: `mercado.py ver`
 
 ## A oficina
 **Vale do Corvo:** grande forja (+3) · conserta, pago, até o Único
-Mão: forja Treinado (326 blocos de bancada; Mestre aos 375 e uma obra Épica)
+Mão: forja Treinado (332 blocos de bancada; Mestre aos 375 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: até o Comum · fogo: até o Raro · bigorna: até o Raro
 Ferramentas (somam na Lei do Valor): martelo de forja: i1241 martelo de forja Raro, +5 · tenaz: i1251 tenaz Rara, +5 · poder: a matéria só se perde 8 abaixo da CD do Comum (a peça sai Comum, tosca)
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2)
@@ -84,10 +84,10 @@ Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma 
 Outras ordens: `oficio.py forjar arma espada Comum` · `consertar ITEM` (ou `consertar ITEM pago`) · `ajustar ITEM` (grau 2) · `jornal N`, 6 de prata por bloco (hoje: 0 de 2)
 
 ## A caça e a coleta
-- **o Matagal de Vale do Corvo** (floresta, borda), a 1 bloco [`matagal_de_vale_do_corvo`] · caça: corça (há fartura), javali (sumiu), ratazana (há fartura) · tira-se: madeira Comum (há fartura; você: 100% por bloco), erva Comum (quase sumiu; você: 42% por bloco) · você viu: carvalho partido, cobre folhado
+- **o Matagal de Vale do Corvo** (floresta, borda), a 1 bloco [`matagal_de_vale_do_corvo`] · caça: corça (há fartura), javali (há, mas rareou), ratazana (há fartura) · tira-se: madeira Comum (há fartura; você: 100% por bloco), erva Comum (é raro ver; você: 51% por bloco) · você viu: carvalho partido, cobre folhado
 - A sua mão: caça Leigo, coleta Leigo (a conta do rastro e da coleta: `caca.py ver`) · `caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` · `caca.py coletar BEM [ERMO] [blocos=N]`
 
-Os bichos daqui, pelo grau (`bichos.py ameaca ESPECIE` diz o que se sabe): ratazana F · corça F
+Os bichos daqui, pelo grau (`bichos.py ameaca ESPECIE` diz o que se sabe): ratazana F · corça F · javali E
 
 **Quem se contrata aqui** (`caca.py contrata ID dias=N`; todos os 10: `contrato.py ver`): Fábio [`fabio`], nível 32, maça Iniciante, 24 por dia · Osoro [`osoro`], nível 30, lança Iniciante, 24 por dia
 Quem tira a Rara, aqui não há: o mais perto é Olímpia [`olimpia`], mineira, em Ribeira do Lobo (4 dias de estrada; metal Raro: 35% por bloco nos Penhascos das Águas, a 2 blocos).
@@ -132,75 +132,77 @@ De outros povos, aqui (pequeninos: Tisso; meio-orcs: Braggok, Mushag, Grurkok; a
 - Daninina: confia em você (+6) — devo-lhe a vida; ouviu falar de Ferroem, o Sangue de Urka
 
 **O quadro de missões daqui** (`missoes.py toma MID`):
-- m0237 · acabar com a guerra dos Astolan (quem pede resmunga: "que gastem a espada em mim"; quem for vestido do que ele pede ganha um quarto a mais) · 54 de prata · prazo: Dia 464 · de Gilela · cumprida, segura uma ameaça do mundo
 - m0245 · limpar a Cripta dos Miraves, até o chefe do fundo · 24 de prata · prazo: Dia 471 · de Gilela · são muitas salas, e quem conhece não vai só: o que costuma morar lá, e a conta, `masmorra.py ver` em Várzea da Névoa · cumprida, segura uma ameaça do mundo
 - m0246 · trazer 1 de couro Comum a Alba · 10 de prata · prazo: Dia 470 · de Alba · cumprida, segura uma ameaça do mundo
 - m0248 · colher no mato 4 de madeira Comum para Gilela (a da loja não serve) · 12 de prata · prazo: Dia 468 · de Gilela · a ponte do riacho perdeu duas tábuas
 
-**O ranking da semana 67** (fama e peças): 1. Nynena (352) · 2. Ernesto (118) · 3. Aerion (104) · 4. Aemine (98) · 5. Mushag (88) · você: 44
+**O ranking da semana 67** (fama e peças): 1. Nynena (352) · 2. Ernesto (118) · 3. Aerion (104) · 4. Aemine (98) · 5. Mushag (88) · você: 45
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
+- f23 · o sal some da feira em Ribeira da Névoa
 - f15 · os recrutadores levam os moços em Vale do Corvo
 - f22 · uma vaca amanhece morta em Castro Real
 - f21 · os recrutadores levam os moços em Castro do Sal
 - f13 · a serra treme de noite em Ribeira do Lobo
-- f20 · o celeiro está no fim em Pedra Verde
+
+**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):
+- cx0031 · Graça: é a pergunta 1, abaixo · prazo: Dia 473 (em 5 dias) · calar: b · (A lâmina da conta velha. "julgou contra mim (a causa: machado)": é o que Graça conta de Gilela, e cansou de esperar pela guarda)
 
 **Notícias que chegaram aqui** (as mais novas):
-- Dia 464: Urko foi a Várzea da Névoa sem companhia, e chegou
-- Dia 462 (de Castro Real): **Úrsula, do beco:** Eu não disse nada, mas é a segunda vez que ouço: o couro some da feira em Castro Real, e quem abriu a porta foi outro
-- Dia 462: **Osoro, da ronda:** A gente de Vale do Corvo reage, e a guerra dos Astolan perde terreno. Fechem a porta cedo
-- Dia 462: Ferroem, Temperador, mediu-se com Valora e venceu
-- Dia 461 (de Souto Negro): **Úrsula, do beco:** Eu não disse nada, mas dizem que no ano 1093, começa a guerra dos Dois Rios de 1093: os Astasal contra os Terigar; as Grutas do Vento são saqueadas. 30 de prata, em moeda velha
+- Dia 468 (de Várzea Brava): **Hilda, da casa grande:** Dizem que no ano 752, morre Osarada (de peste); Pascoal assume a casa dos Orirena, e o povo todo desceu a rua
+- Dia 467 (de Ribeira da Névoa): **Petronila, da roça:** Dizem que o sal some da feira em Ribeira da Névoa. Quem me disse não parou. Era o Dia 457, ou perto
+- Dia 467: Três javalis a menos no Matagal de Vale do Corvo, contados em 28 dias: Duarte, Braggok e Gilino
+- Dia 465 (de Castro Branco): Um mineiro que desceu do posto diz que lá faltam pregos, e ninguém os vendeu
+- Dia 465: Gilela vai buscar por conta própria (em Vale do Corvo)
 
 ## O que é seu
 **As peças que crescem com você** (a luta fácil não conta): malho Raro (i1206), nova na mão: 1 de 5 pontos para o grau 1 · Couro de Ferroem (i1147), nova na mão: 1 de 5 pontos para o grau 1; fora de uso, segura uma das 2 vagas (`bancada.py larga i1147` abre a vaga)
 **A bancada de agora** (o que a matéria que você leva já dá aqui, e a chance): escudo Comum 100% · elmo de malha Comum 100%; falta pouco: malho Comum (faltam 2 de metal Comum) (`oficio.py forjar escudo Comum`)
 
-**A sua oficina** em Vale do Corvo: 5 de prata no Dia 466
+## Encomendas
+**O pedido de Graça** está na caixa, à espera da resposta: a obra faz-se com `oficio.py forjar arma espada Comum` (hoje, aqui: 100%; falta 1 de metal Comum)
+
+**A sua oficina** em Vale do Corvo: 5 de prata no Dia 473
 
 ## A parceria de ferreiro
 Com a Ordem da Raposa (Mushag), em Vale do Corvo · o próximo pedido: Incomuns no Dia 471, Rara no Dia 499
 Nada pedido agora.
 
 **SUAS PEÇAS NO MUNDO**
+- Dia 467: Duarte matou a sós um javali no Matagal de Vale do Corvo, com a sua maça. Dizem o seu nome em Vale do Corvo.
 - Dia 456: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava, com a alabarda de Ferord.
-- Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo, com a sua maça. Dizem o seu nome em Vale do Corvo.
-- Em mão alheia (31). Aqui: Gilino (4 feitos), com a besta de Ferord; Braggok (6 feitos), com a sua maça, o seu escudo e a sua armadura de malha; Duarte (1 feito), com a sua maça. Com mais 23 pessoas: `nome_lamina.py`
+- Em mão alheia (31). Aqui: Gilino (4 feitos), com a besta de Ferord; Braggok (6 feitos), com a sua maça, o seu escudo e a sua armadura de malha; Duarte (2 feitos), com a sua maça. Com mais 23 pessoas: `nome_lamina.py`
 **O que se conta:** Um mercador que fecha cedo diz que loja nenhuma pagou mil de prata por peça feita por gente desta terra. No dia em que pagar, ele diz, todo balcão do reino aprende o nome.
 
-Tisso perdeu o que ia dizer quando você entrou. Violeta tem duas trancas e nada a roubar.
+Simão já não conta com você.
 
 SUA MARCA: aqui: "O que ele faz aguenta."
 
-Armado: fica com Temperar na Luta? (`ativas.py aceita`)
-
 ## Perguntas abertas
-1. Nível 15: onde vai o ponto novo? (a Sorte não pode: o nível subiu pela forja)  **a)** Percepção · **b)** Força · **c)** Vigor
-2. Temperar na Luta pede esquecer um golpe, e só serve com uma peça crua, que você não tem. O que faz?  **a)** esquece a Guarda de Bigorna · **b)** esquece o Giro do Malho · **c)** recusa o Temperar · **d)** esquece o Tranco de Luta · **e)** esquece a Têmpera Certa
-3. O Ler a Peça quase não tem como subir neste motor (só mirando armadura de categoria acima da sua arma). Como fica?  **a)** regra nova: ler peça dos outros também treina: cada peça de outra pessoa que você conserta na bancada dá marca, pela dureza que o motor já usa (1), uma por dia · **b)** fica como está: só em luta, e a Firmada demora
+1. [cx0031] Graça pede uma espada, Comum ou melhor: uma peça para acertar contas com Gilela (prazo: Dia 473; calar vale "diz não")  **a)** faz de graça, e a pessoa fica devendo a você (prata ela não tem): entrega até o Dia 487 · **b)** diz não
+2. O Ler a Peça está em 19 de 30 (faltam 11 dias de bancada). Como Ferroem segue?  **a)** segue na bancada até a classe virar Firmada, parando se alguém bater à porta · **b)** vai falar com Gilela sobre a guerra e a horda, e a bancada espera
 
 ## SÓ O MESTRE
-- a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 0/6 · ratazana 12/12 · acaso 0% por bloco
+- a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
 - os dons de quem está aqui (os talentos: `talento.py mestre aqui`): Isabel: Dom em arcano (escondido) · Alba: Dom em manha (escondido) · Lourenço: Dom em pacto (escondido)
 - talento e dom de Ferroem: Negado em haste, Jeitoso em couro, Prodígio em pacto · inclinação do jogador: forja
 - peças malditas longe daqui: 2
 - a manha de quem está aqui: Úrsula, Treinado (298 blocos; gazua Comum) · Duarte, Iniciante (40 blocos; gazua Comum)
 - a Fome da Serra dorme na câmara do tesouro até o Dia 747 (`dragoes.py covil covil_dos_sinos_3`)
-- celeiro baixo: Pedra Verde (5 dias)
+- celeiro baixo: Pedra Verde (7 dias)
 - os laços: os amigos do peito: Tisso
-- as frentes, pelo passo de 6 (`frentes.py mestre` diz o nome e o que cada uma faz): f03 5 · f09 4 · f13 2 · f14 4 · f15 3 · f19 1 · f20 1 · f21 3 · f22 3 · f23 1; 5 barradas; 8 no desfecho
+- as frentes, pelo passo de 6 (`frentes.py mestre` diz o nome e o que cada uma faz): f03 5 · f09 3 · f13 2 · f14 4 · f15 3 · f19 1 · f20 1 · f21 3 · f22 3 · f23 1; 5 barradas; 8 no desfecho
 - a pauta do diretor (o que pode entrar em cena hoje): a guerra dos Astolan (passo 3, a 0 estradas daqui, andou nesta semana, toca gente dele) · os mortos da Cripta dos Miraves (passo 5, a 1 estrada daqui) · o herdeiro do erro (passo 4, a 1 estrada daqui)
-- dois fatos que não tocam o personagem (para a cena): Um mineiro que desceu do posto diz que lá faltam pregos, e ninguém os vendeu · **Osoro, da ronda:** A gente de Vale do Corvo reage, e a guerra dos Astolan perde terreno. Fechem a porta cedo
+- dois fatos que não tocam o personagem (para a cena): Valada fechou um negócio só com a palavra e a mão no amuleto, e ninguém pediu para ver a prata · A gente de Pedra Verde reage, e a seca de Pedra Verde perde terreno
 - rivais que estão aqui (as habilidades: `habilidade.py mao quem=ID`): Duarte, Jonas, Braggok, Rodrigo, Laura, Lourenço, Vesanado, Tarvok, Taskar, Mushag, Gilino
 - a conta do dom desperto do personagem: pecas 8, graus 2, obra3 7, escuro 2
 - classes: pedidos selados perto de abrir: Adelaide (2: visita), Águeda (2: segredo), Alba (2: recado), Alelia (2: recado), Beatriz (2: recado)
 - o fio: o mestre Urka · erro aprendiz · o inimigo Vesanado (1/1), relógio 1/6 · a próxima chave: heranca
-- a porta: a próxima batida no Dia 468, ou no primeiro dia com motivo
+- encomenda com história: A lâmina da conta velha (vinganca), de Graça, fase pedida
+- a porta: a próxima batida no Dia 475, ou no primeiro dia com motivo
 - duelo: o mundo volta a olhar no Dia 470
 - não seguram a mão num duelo, aqui: Mushag, Úrsula, Vesanado
 - o próximo da fila: gralha-sineira, do Dia 450 em diante
-- chega no Dia 468: rói-ferro
 - Passivas que a gente já tem:
 - Nuno: Um de Cada Vez
 - Simão: O Erro na Parede
@@ -219,7 +221,7 @@ Armado: fica com Temperar na Luta? (`ativas.py aceita`)
 - os pares quentes: grundar|orvalia -2 (materia) · mares|quitania -3 (letra)
 - Terra: a próxima pista é de a Terra Calada (chao): vagalume que apaga numa linha certa.
 - quem paga: Nororado dá 20 por semana a Vesanado
-- oficina: porta em -, agenda [[442, 'volta_boa'], [449, 'frase'], [456, 'falsa'], [463, 'dilema'], [470, 'volta_pesada'], [477, 'ditado'], [484, 'quebrador'], [492, 'vento']], visita 0% por mês
+- oficina: porta em -, agenda [[442, 'volta_boa'], [456, 'falsa'], [463, 'dilema'], [470, 'volta_pesada'], [477, 'ditado'], [484, 'quebrador'], [492, 'vento']], visita 0% por mês
 - conduta do mestre: nenhuma · ventos: nenhum
 - coro: Terina vida 2
 - resto largado no chão: 3 (dele, na dezena: 0)
@@ -230,6 +232,6 @@ Armado: fica com Temperar na Luta? (`ativas.py aceita`)
 - Graça sabe: Dois Fogos, Pagar com Notícia
 - Fausto sabe: Deixar o Silêncio Trabalhar, Levantar e Ir Embora
 - cabos: estrada_castro_do_sal_pedra_verde=Zulmira, estrada_pedra_verde_ponte_da_cruz=Belmiro da Foice, estrada_pedra_verde_varzea_brava=Ourico
-- o ritmo: 3 de 3 eventos grandes na semana que começou no Dia 458 (cada um merece o seu parágrafo no MUNDO, quando a notícia chega)
+- o ritmo: 1 de 3 eventos grandes na semana que começou no Dia 465 (cada um merece o seu parágrafo no MUNDO, quando a notícia chega)
 - no chão em Vale do Corvo (soltas; quem fica com elas entra por evento): i0305 Lança de Cecília · i0306 Armadura de malha de Cecília · e mais 8
 - o estado está inteiro.
