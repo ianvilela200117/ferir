@@ -5927,3 +5927,23 @@ O motor: `parceria.py`. As provas: `provas_parceria.py` (PC1 a PC21), numa cópi
 - **A peça em uso nunca se corta na MESA.** Saem todas; o corte (10), se houver, é só do que está na guarda, e a linha diz quantas ficaram de fora.
 - **Um número só por pergunta.** A pergunta nasce com o primeiro número livre e fica com ele na MESA, no RETOMAR e no save até ser respondida. O `fecha` não renumera. (Só na criação, antes de alguém nascer, as perguntas voltam a 1, 2, 3.)
 - O motor: `combinados.py` e `turno.py`. As provas: `provas_consertos.py c1` (19 conferências), num mundo de rascunho.
+
+### 53.2 O dado e a justiça (o conserto 2)
+
+- **O livro dos dados.** `dados.jsonl`, no save, só cresce. Cada dado rolado (teste solto, fala, prova, obra) e cada resposta do jogador entram nele na hora, com o turno, o dia e a conta inteira. O `fecha` limpa o caderno do turno; o livro fica. O dado oculto entra com a marca `oculto`.
+- **A mesma tentativa não se rola duas vezes.** No `teste.py`, a mesma pessoa, o mesmo atributo e o mesmo feito não se repetem com o relógio parado: o comando recusa. Para tentar de novo, o tempo anda ou a situação muda de verdade. Fechar o turno com `parado` não libera.
+- **O teste solto treina o atributo uma vez por bloco.** O segundo teste do mesmo atributo no mesmo bloco rola e vale, mas não treina; a tela diz.
+- **A mão do Mestre aparece.** Todo `estado.py mestre` que mexe em prata, nível, vida, experiência ou item sai no RETOMAR, à vista do jogador, com a marca **DO MESTRE** e a quantia ("prata de Ferroem: +50 (de 388 para 438)"). A luta largada (`ato.py luta larga`) também, com o que ficou de fora.
+- **Save não se volta para rolar de novo.** O dado rolado vale, bom ou ruim. Voltar o save (uma cópia, um commit antigo) para repetir um dado é trapaça do Mestre e não se faz. Se o save aparece mais velho do que o livro dos dados, o motor escreve uma linha VOLTOU no livro e avisa na tela. Conserto de save quebrado é outra coisa: faz-se com `confere.py` (53.3), e o Mestre diz ao jogador.
+- O motor: `estado.py` (guarda_dados, mao_diz), `teste.py`, `turno.py`. As provas: `provas_consertos.py c2` (14 conferências).
+
+### 53.3 Proteger o save (o conserto 3)
+
+- **Dois comandos não gravam ao mesmo tempo.** Todo comando pega a trava do save ao abrir e fica com ela até acabar. O segundo espera até 20 segundos; se o primeiro não acaba, sai com uma frase ("OUTRO COMANDO ESTÁ MEXENDO NESTE SAVE") e nada muda. A trava é a própria pasta do save (nenhum arquivo nasce) e some sozinha se o comando morrer.
+- **O erro de arquivo sai em português.** Arquivo do save que falta, que não abre ou que veio quebrado dá uma frase que diz qual é e manda ao `confere.py`; disco cheio e falta de permissão também. Só o defeito de programa mostra a pilha do Python, com uma frase antes.
+- **`python3 confere.py`** só lê: diz se cada arquivo abre, se o registro de eventos está inteiro e se o save bate com o registro (ele refaz o mundo inteiro dos eventos, em 2 segundos, e compara).
+- **`python3 confere.py conserta`** conserta: refaz do registro o arquivo que quebrou ou sumiu (relógio, lugares, gente, itens, mundo); corta a última linha cortada do registro e do livro dos dados; refaz o caderno do turno com as perguntas do RETOMAR; tira os restos de gravação interrompida. Antes de mexer, guarda uma cópia do que havia em `quebrados/N/`.
+- **Se a última linha do registro veio cortada**, o evento dela se perdeu: o save volta ao fim do último evento inteiro, e o Mestre refaz o último comando (o dado já rolado está no `dados.jsonl` e vale).
+- **O que não volta do registro:** os dados e as notas do turno que estava em curso, e o `combinados.json` (esse se recupera do git). O registro quebrado no meio também não se conserta sozinho: recupera-se o `eventos.jsonl` do git.
+- **O Mestre conta ao jogador** todo conserto de save, no mesmo turno.
+- O motor: `confere.py`, `estado.py` (trava, le_eventos). As provas: `provas_consertos.py c3` (15 conferências).

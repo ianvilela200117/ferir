@@ -27,9 +27,7 @@ import estado, corpo, pessoas, teste
 
 
 def _eventos_desde(n):
-    arq = os.path.join(estado.pasta(), 'eventos.jsonl')
-    if not os.path.exists(arq): return []
-    return [e for e in map(json.loads, open(arq, encoding='utf-8').read().splitlines()) if e['id'] > n]
+    return estado.le_eventos(n)      # (o conserto 3) a última linha cortada não derruba o turno
 
 
 def _mil(n): return f'{int(n):,}'.replace(',', '.')          # 18.279
@@ -365,6 +363,7 @@ def fatos(evs, teto=None, nasce=False, eu=None, lid=None):
 
 
 def fecha(E, resumo, parado=False, git=False):
+    estado.guarda_dados(E)                                 # (o conserto 2) o livro dos dados recebe o que faltar antes de o caderno do turno se limpar
     t = E['turno']; R = []; __import__('caixa').quita(E)    # (a junção) o pedido já resolvido não fica entre as perguntas abertas
     respondido = list(t['respondidas'])                     # o que o jogador respondeu neste turno (a linha "Respondido" do RETOMAR)
     sem_vivo = not any(isinstance(q, dict) and q.get('jogador') and q.get('estado') == 'vivo' for q in E['gente'].values())
@@ -393,6 +392,8 @@ def fecha(E, resumo, parado=False, git=False):
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
+    mao = [f"- DO MESTRE · Dia {e['dia']}" + ('' if secreto(e) or not e.get('texto') else f": {e['texto']}") + ' → ' + ' · '.join(e['mao']) for e in evs if e.get('mao')] + [f'- DO MESTRE · {x}' for x in t.get('do_mestre') or []]
+    if mao: L += ['', '**DO MESTRE** (a mão do Mestre em prata, nível, vida ou item, e a luta largada; com a quantia):'] + mao      # (o conserto 2)
     meus = fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E), lid=(E['gente'].get(estado.eu(E)) or {}).get('lugar'))
     if meus == ['- (nenhum fato registrado neste turno)']: meus = []
     L += ['', '**Os fatos do turno** (do registro de eventos):'] + (meus or ['- (nenhum fato registrado neste turno)'])
@@ -417,6 +418,7 @@ def fecha(E, resumo, parado=False, git=False):
     txt = '\n'.join(L) + '\n'; __import__('explica').aprende(E)      # (as pequenas coisas) o que a MESA deste turno explicou não volta a explicar
     segue = f(E) if estado.G.vale(E) and (f := getattr(estado.da_etapa('materiais'), 'conta_passa', None)) else []      # (variedade) o que as peças cobraram e o que houve de novo: fica na MESA até o próximo turno fechar
     E['turno'] = dict(n=t['n'] + 1, aberto=dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco']), evento0=E['relogio']['eventos'], dados=[], lutas=[], perguntas=t['perguntas'], respondidas=[], notas=[])
+    if isinstance(t.get('testes'), dict): E['turno']['testes'] = t['testes']      # (o conserto 2) o que já se testou neste bloco não se esquece ao fechar com o relógio parado
     if segue: E['turno']['conta'] = segue      # (variedade)
     E['turno']['antes'] = dict(n=leva['n'], resumo=f"{leva['resumo']} · depois (turno {t['n']}): {resumo}", fatos=leva.get('fatos') or []) if leva else dict(n=t['n'], resumo=resumo, fatos=meus)
     estado.grava(E); open(os.path.join(estado.pasta(), 'RETOMAR.md'), 'w', encoding='utf-8').write(txt); abre(E)

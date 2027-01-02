@@ -157,10 +157,18 @@ if __name__ == '__main__':
         v = op.get(k, pad)
         try: return int(v)
         except (TypeError, ValueError): sys.exit(f'"{k}=" pede um número inteiro (veio "{v}")')
+    # (o conserto 2) NÃO EXISTE ROLAR DE NOVO: a mesma tentativa (a mesma pessoa, o mesmo atributo, o mesmo feito) não se repete com o relógio parado; e o teste solto treina o atributo UMA vez por bloco
+    quem_ = op.get('quem') or estado.eu(E); ag = estado.agora(E); tb = E['turno'].get('testes')
+    if not isinstance(tb, dict) or tb.get('agora') != ag: tb = dict(agora=ag, feitos=[], treinou=[])
+    chave = f"{quem_}|{pos[1]}|{' '.join(pos[0].lower().split())}"
+    if chave in tb['feitos']: sys.exit(f'essa tentativa já foi rolada neste bloco ("{pos[0]}", {pos[1]}): o dado rola uma vez e vale. Para tentar de novo o tempo tem de andar (`ato.py esperar 1`) ou a situação mudar de verdade. Nada foi rolado.')
     imp = __import__('improviso').no_teste(E, op, 'oculto' in pos, pos[0])      # (a equipe, céu) o improviso preparado (e o retrochoque) entra em `mais`, uma vez
     r = rola(E, pos[0], pos[1], num('contra'), mais=num('mais', 0), quem=op.get('quem'), oculto='oculto' in pos)
     __import__('improviso').usou(E, r['quem'], imp, r)      # (a equipe, céu) e some
+    tb['feitos'].append(chave); ja = f"{r['quem']}|{pos[1]}" in tb['treinou']
     if E.get('_uso'):                                       # (a etapa dos atributos) o teste solto do Mestre: o treino dele vai num evento só dele
-        import atributos; ef = atributos.dos_testes(E, E.pop('_uso'), [])
+        import atributos; uso = E.pop('_uso'); ef = [] if ja else atributos.dos_testes(E, uso, [])      # (o conserto 2) o segundo teste do mesmo atributo no mesmo bloco não treina
         if ef: estado.aplica(E, 'mestre', ef, onde=estado.onde(E, r['quem']), quem=[r['quem']], texto=f"o teste treina {pos[1]}: {pos[0]}")
-    estado.grava(E); print(diz(E, r))
+        if not ja: tb['treinou'].append(f"{r['quem']}|{pos[1]}")
+    E['turno']['testes'] = tb
+    estado.grava(E); print(diz(E, r) + (f"\n({pos[1]} já treinou neste bloco: este teste não treina de novo)" if ja else ''))

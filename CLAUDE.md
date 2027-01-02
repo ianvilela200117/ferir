@@ -13,12 +13,13 @@ O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por 
 3. Com o código do jogador: `python3 turno.py responde "..."` e `python3 turno.py abre`. A saída do `abre` JÁ É a `mundo/MESA.md` inteira: ler essa saída toda antes de narrar e não abrir o arquivo de novo.
 4. Para o mundo novo NÃO se lê nada do Ferir (`MESTRE.md`, `protocolo_do_turno.md`, `BRIEFING.md`, `estado_vivo.md`, `RETOMAR_DIA407.md`, `compendio/`).
    O `motor10/REGRAS.md` (cerca de 780 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/mundo/saidas/` e é lida inteira quando decide algo.
-5. O que nunca muda: todo dado sai de script e rola uma vez; o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
+5. O que nunca muda: todo dado sai de script e rola uma vez (fica no `dados.jsonl`; SAVE NÃO SE VOLTA PARA ROLAR DE NOVO: REGRAS 53.2); o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
    no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
    O `turno.py fecha` escreve o RETOMAR e a MESA sozinho; a `mundo/HISTORIA.md` é do `python3 historia_publica.py` (rodar quando nasce alguém ou quando a história anda). O Mestre não reescreve esses livros à mão.
    O `mundo/eventos.jsonl` (15 MB) e as `saidas/` velhas nunca se abrem inteiros: grep, ou o arquivista.
    COMBINADOS E PRAZOS (REGRAS 53.1): o RETOMAR traz os COMBINADOS VIVOS e os PRAZOS DOS PRÓXIMOS 7 DIAS. Favor, promessa, recusa ou nota que ainda vale entra com
    `python3 combinados.py novo TIPO "texto" [ate DIA]` e só sai quando o jogador mandar. Prazo que vence em até 3 dias vira pergunta com a chave ("[c3] ..."), ou o `fecha` recusa.
+   SAVE QUEBRADO (REGRAS 53.3): erro de arquivo → `python3 confere.py` e `python3 confere.py conserta`; contar ao jogador. Um comando do jogo por vez (há trava).
 6. O ARQUIVISTA (subagente; pedido do jogador, Dia 128): a leitura pesada que só serve para ACHAR uma resposta (um capítulo do `REGRAS.md`, os `projeto/`,
    saídas e eventos velhos, o cânone do Ferir) vai ao subagente `arquivista` (`.claude/agents/arquivista.md`; só leitura), que devolve o trecho literal com arquivo:linha.
    O Mestre confere o trecho citado (Read só daquelas linhas) antes de aplicar a regra. Se o tipo `arquivista` não estiver na lista da sessão, usar o `Explore` com o mesmo pedido.

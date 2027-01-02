@@ -119,10 +119,69 @@ def pasta(): return os.environ.get('MOTOR10_MUNDO') or os.path.join(AQUI, 'mundo
 
 
 # ---------- ler e gravar ----------
+_TRAVAS = {}
+TRAVA_ESPERA = 20       # segundos que um comando espera o outro acabar de gravar
+def trava(p=None):
+    """(o conserto 3) DOIS COMANDOS NÃO GRAVAM AO MESMO TEMPO: o comando pega a trava do save ao abrir e fica com ela até acabar. O segundo espera até 20 segundos; se o primeiro
+    não acaba, sai com uma frase e NADA muda. A trava é a própria pasta do save (nenhum arquivo nasce) e some sozinha se o comando morrer. As provas não travam (rodam em rascunho,
+    e abrem o mesmo mundo por dentro e por comando)."""
+    p = os.path.realpath(p or pasta())
+    if p in _TRAVAS or os.path.basename(sys.argv[0] or '').startswith(('provas', 'estresse')) or os.environ.get('MOTOR10_SEM_TRAVA'): return
+    try: import fcntl, time
+    except ImportError: return                              # sem fcntl (fora do Linux e do Mac), o motor segue sem a trava
+    if not os.path.isdir(p): return
+    f = os.open(p, os.O_RDONLY); t0 = time.time()           # a trava é a própria pasta do save: nenhum arquivo nasce
+    while True:
+        try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+        except OSError:
+            if time.time() - t0 > float(os.environ.get('MOTOR10_TRAVA_ESPERA') or TRAVA_ESPERA): sys.exit('OUTRO COMANDO ESTÁ MEXENDO NESTE SAVE agora (dois comandos não gravam ao mesmo tempo). Espere ele acabar e rode de novo. Nada mudou.')
+            time.sleep(0.2)
+    _TRAVAS[p] = f
+
+
+def _le_json(arq):
+    """(o conserto 3) o arquivo do save, lido com a recusa em português: o que falta, o que não abre e o que veio quebrado mandam ao `confere.py`"""
+    nome = os.path.basename(arq)
+    try: return json.load(open(arq, encoding='utf-8'))
+    except FileNotFoundError: sys.exit(f'falta o arquivo {nome} no save ({os.path.dirname(arq)}). Rode `python3 confere.py` para conferir, e `python3 confere.py conserta` para refazê-lo a partir do registro de eventos. Nada mudou.')
+    except (ValueError, UnicodeDecodeError) as x: sys.exit(f'o arquivo {nome} do save está quebrado (não dá para ler: {str(x)[:80]}). Rode `python3 confere.py` para conferir, e `python3 confere.py conserta` para refazê-lo a partir do registro de eventos. Nada mudou.')
+    except OSError as x: sys.exit(f'não consegui abrir o arquivo {nome} do save ({x.strerror or x}). Nada mudou.')
+
+
+def le_eventos(desde=0, arq=None):
+    """(o conserto 3) os eventos do registro com id maior que `desde`. A ÚLTIMA linha cortada (o comando morreu no meio da escrita) não derruba a leitura: fica de fora, com um aviso
+    que manda ao `confere.py conserta`. Linha quebrada NO MEIO do arquivo é recusa."""
+    arq = arq or os.path.join(pasta(), 'eventos.jsonl')
+    if not os.path.exists(arq): return []
+    try: linhas = open(arq, encoding='utf-8', errors='replace').read().splitlines()
+    except OSError as x: sys.exit(f'não consegui abrir o registro de eventos ({x.strerror or x}). Nada mudou.')
+    out = []
+    for i, l in enumerate(linhas):
+        if not l.strip(): continue
+        try: e = json.loads(l)
+        except ValueError:
+            if i == len(linhas) - 1: print('ATENÇÃO: a última linha do registro de eventos veio cortada. Rode `python3 confere.py conserta`.', file=sys.stderr); break
+            sys.exit(f'o registro de eventos está quebrado na linha {i + 1} (de {len(linhas)}). Rode `python3 confere.py`. Nada mudou.')
+        if e.get('id', 0) > desde: out.append(e)
+    return out
+
+
+def _erro_em_portugues(tipo, x, tb):
+    """(o conserto 3) o erro de ARQUIVO sai em português, sem a pilha do Python; o defeito de programa mostra a pilha, com uma frase antes"""
+    if issubclass(tipo, (json.JSONDecodeError, UnicodeDecodeError)): print(f'um arquivo do save está quebrado (não dá para ler: {str(x)[:100]}). Rode `python3 confere.py` para conferir e `python3 confere.py conserta` para consertar. Nada foi gravado por este comando.', file=sys.stderr); sys.exit(1)
+    if issubclass(tipo, FileNotFoundError): print(f'falta um arquivo: {getattr(x, "filename", None) or x}. Se é do save, rode `python3 confere.py`. Nada foi gravado por este comando.', file=sys.stderr); sys.exit(1)
+    if issubclass(tipo, PermissionError): print(f'sem permissão para abrir ou gravar: {getattr(x, "filename", None) or x}. Nada foi gravado por este comando.', file=sys.stderr); sys.exit(1)
+    if issubclass(tipo, OSError): print(f'erro de arquivo ou de disco: {x.strerror or x}' + (f' ({x.filename})' if getattr(x, 'filename', None) else '') + '. Se o disco encheu, libere espaço. Depois rode `python3 confere.py`.', file=sys.stderr); sys.exit(1)
+    print('DEFEITO DO MOTOR (erro de programa, não de arquivo). O save em disco é o de antes deste comando. Mostre ao programador o que vem abaixo:', file=sys.stderr)
+    sys.__excepthook__(tipo, x, tb)
+if not os.path.basename(sys.argv[0] or '').startswith(('provas', 'estresse')): sys.excepthook = _erro_em_portugues
+
+
 def carrega():
     p = pasta()
-    if not os.path.exists(os.path.join(p, 'relogio.json')): sys.exit(f'não há mundo em {p} (falta o relogio.json)')
-    E = {k: json.load(open(os.path.join(p, k + '.json'), encoding='utf-8')) for k in ARQS if k != 'mundo' or os.path.exists(os.path.join(p, k + '.json'))}
+    if not os.path.exists(os.path.join(p, 'relogio.json')) and not os.path.exists(os.path.join(p, 'eventos.jsonl')): sys.exit(f'não há mundo em {p} (falta o relogio.json)')
+    trava(p)
+    E = {k: _le_json(os.path.join(p, k + '.json')) for k in ARQS if k != 'mundo' or os.path.exists(os.path.join(p, k + '.json'))}
     E.setdefault('mundo', {})                               # o save de antes da etapa final não tem o mundo.json: o mundo vazio
     E['_novos'] = []
     __import__('tempero').registra(E)                       # (a segunda leva) os feitiços que o mundo inventou entram no catálogo
@@ -169,12 +228,13 @@ def nas_arcas(E):      # (variedade)
 
 def grava(E):
     """escreve o estado inteiro (cada arquivo de uma vez, por troca) e junta os eventos novos ao histórico"""
-    p = pasta()
+    p = pasta(); trava(p)
     if os.path.basename(sys.argv[0] or '').startswith(('provas', 'estresse')) and os.path.realpath(p) == os.path.realpath(os.path.join(AQUI, 'mundo')):      # (o Mestre) a trava do save: uma prova que esquecia o rascunho gravava o mundo dela por cima do do jogador
         sys.exit('UMA PROVA NÃO GRAVA NO MUNDO DO JOGADOR: rode-a num rascunho (MOTOR10_MUNDO). Nada foi gravado.')
     os.makedirs(p, exist_ok=True); E.setdefault('mundo', {})
     if (x := mortes(E)): E['turno'].setdefault('notas', []).extend(x)      # (variedade)
     ditas = f(E) if G.vale(E) and (f := getattr(da_etapa('materiais'), 'na_hora', None)) else []      # (variedade) o que as peças cobraram neste ato, e o que chegou de novo: dito uma vez, com o ato já gravado
+    guarda_dados(E)      # (o conserto 2) cada dado e cada resposta do jogador, para sempre
     for k in ARQS:
         if k == 'mundo' and not E['mundo'] and not os.path.exists(os.path.join(p, 'mundo.json')): continue      # o save antigo segue sem o arquivo novo enquanto o mundo estiver vazio
         tmp = os.path.join(p, k + '.json.tmp')
@@ -185,6 +245,49 @@ def grava(E):
             for ev in E['_novos']: f.write(json.dumps(ev, ensure_ascii=False) + '\n')
         E['_novos'] = []
     for x in ditas: print(G.limpa(x))      # (variedade)
+
+
+def guarda_dados(E):
+    """(o conserto 2) O LIVRO DOS DADOS: `dados.jsonl`, no save, só cresce. Cada dado rolado (teste solto, fala, prova, obra) e cada resposta do jogador entram uma vez, na hora
+    em que o comando grava; o `fecha` limpa o caderno do turno, e o livro fica. O dado oculto entra com a marca `oculto` (é do Mestre). Se o relógio de eventos do save aparece
+    MENOR do que o da última linha do livro, o save foi voltado: entra uma linha "VOLTOU" (REGRAS 53.2: save não se volta para rolar de novo)."""
+    t = E.get('turno') or {}; d0 = t.get('dados_no_livro', 0); r0 = t.get('resp_no_livro', 0); dados = t.get('dados') or []; resp = t.get('respondidas') or []
+    novas = [dict(tipo='dado', turno=t.get('n'), ev=E['relogio'].get('eventos'), **r) for r in dados[d0:]] + [dict(tipo='resposta', turno=t.get('n'), dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], ev=E['relogio'].get('eventos'), n=r.get('n'), pergunta=r.get('texto'), cod=r.get('cod'), opcao=r.get('opcao')) for r in resp[r0:]]
+    if not novas: return
+    arq = os.path.join(pasta(), 'dados.jsonl'); ult = None
+    if os.path.exists(arq):
+        with open(arq, 'rb') as f:
+            f.seek(0, 2); tam = f.tell(); f.seek(max(0, tam - 8192)); fim = f.read().decode('utf-8', 'ignore').strip().splitlines()
+        try: ult = json.loads(fim[-1]) if fim else None
+        except ValueError: ult = None
+    with open(arq, 'a', encoding='utf-8') as f:
+        if ult and isinstance(ult.get('ev'), int) and isinstance(E['relogio'].get('eventos'), int) and E['relogio']['eventos'] < ult['ev']:
+            f.write(json.dumps(dict(tipo='VOLTOU', turno=t.get('n'), dia=E['relogio']['dia'], ev=E['relogio']['eventos'], era=ult['ev'], texto='o save apareceu mais velho do que o livro dos dados: alguém voltou o save'), ensure_ascii=False) + '\n')
+            print('ATENÇÃO: o save está mais velho do que o livro dos dados (dados.jsonl). Save não se volta para rolar de novo (REGRAS 53.2): ficou registrado.')
+        for x in novas: f.write(json.dumps(x, ensure_ascii=False) + '\n')
+    t['dados_no_livro'] = len(dados); t['resp_no_livro'] = len(resp)
+
+
+MAO_CAMPOS = dict(moedas='prata', nivel='nível', pv='vida (PV)', experiencia='experiência')
+def mao_antes(E, ef):
+    """(o conserto 2) o que a pessoa tinha antes de a mão do Mestre mexer: {pid: {campo: valor}}"""
+    return {x[1]: {c: E['gente'][x[1]].get(c) for c in MAO_CAMPOS} for x in ef if x[:1] == ['pessoa'] and len(x) > 2 and x[1] in E['gente']}
+def mao_diz(E, ef, antes):
+    """(o conserto 2) as frases DO MESTRE: a quantia em prata, nível, vida e experiência de cada pessoa tocada, e cada peça que nasceu, mudou de dono ou mudou"""
+    L = []
+    for pid, a in antes.items():
+        p = E['gente'].get(pid) or {}
+        for c, nome in MAO_CAMPOS.items():
+            v0, v1 = a.get(c), p.get(c)
+            if isinstance(v0, (int, float)) and isinstance(v1, (int, float)) and v0 != v1: L.append(f"{nome} de {p.get('nome', pid)}: {v1 - v0:+g} (de {v0:g} para {v1:g})".replace('-', '−'))
+    for x in ef:
+        if x[:1] != ['item']: continue
+        if x[1:2] == ['nasce'] and len(x) > 2 and isinstance(x[2], dict): L.append(f"peça nova: {x[2].get('nome') or x[2].get('tipo')}" + (f" (de {E['gente'][x[2]['dono']]['nome']})" if x[2].get('dono') in E['gente'] else ''))
+        elif len(x) >= 5:
+            it = E['itens']['itens'].get(x[1]) or {}; val = E['gente'][x[4]]['nome'] if x[2] == 'dono' and x[4] in E['gente'] else x[4]
+            L.append(f"peça {x[1]} ({it.get('nome', 'sumiu')}): {x[2]} {x[3]} {json.dumps(val, ensure_ascii=False) if not isinstance(val, str) else val}")
+        else: L.append('peça: ' + json.dumps(x[1:], ensure_ascii=False))
+    return L
 
 
 def novo(semente=1):
@@ -3033,8 +3136,11 @@ if __name__ == '__main__':
         except ValueError as x: sys.exit(f'os efeitos vêm em JSON: uma lista de efeitos, cada um uma lista ({x}). Veja os verbos: python3 estado.py')
         if not isinstance(ef, list) or not ef or not all(isinstance(x, list) for x in ef): sys.exit('os efeitos são uma lista de listas: \'[["pessoa","eu","moedas","soma",5]]\'')
         if len(a) < 3 or not a[2].strip(): sys.exit('diga o que houve, entre aspas: o evento do Mestre vai para o registro e para o RETOMAR com esse texto (`python3 estado.py mestre \'[["pessoa","eu","moedas","soma",5]]\' "achou cinco moedas"`)')
+        antes = mao_antes(E, ef)
         ev = aplica(E, 'mestre', ef, quem=[x[1] for x in ef if x[:1] == ['pessoa'] and len(x) > 1 and x[1] in E['gente']][:1], texto=a[2])
         if not ev: print('nada mudou: os efeitos já eram verdade. Nenhum evento foi registrado.'); sys.exit()
+        m = mao_diz(E, ef, antes)      # (o conserto 2) a mão do Mestre em prata, nível, vida ou item sai no RETOMAR com a marca DO MESTRE e a quantia
+        if m: ev['mao'] = m; print('DO MESTRE (vai ao RETOMAR, à vista do jogador): ' + ' · '.join(m))
         grava(E); print(f"evento #{ev['id']} (mestre): {ev['texto']} · {tantos(len(ev['efeitos']), 'efeito')}"); P = valida(E)
         if P: print('ATENÇÃO, o estado ficou com problema:\n  ' + '\n  '.join(P))
     elif a[:1] == ['entrada'] and len(a) == 2:

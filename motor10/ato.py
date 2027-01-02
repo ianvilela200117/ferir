@@ -598,6 +598,7 @@ def luta_larga(E, arq_luta, porque):
         return f"esta luta já tinha ACABADO ({luta.resultado_diz(S)}): o que acabou não se larga, volta ao estado.\n" + luta_fecha(E, S, estado.arq_abre(abertas[0]['arq']))
     for l in abertas: l['fim'] = 'largada'
     E['turno']['notas'].append(f"luta largada ({abertas[0]['arq']}): {porque}")
+    E['turno'].setdefault('do_mestre', []).append(f"Dia {E['relogio']['dia']}: o Mestre LARGOU uma luta aberta ({porque}). Nada do que houve nela voltou ao estado (PV, feridas, mortes, experiência, o que se gastou)" + (_larga_conta(E, S).replace('\n', ' ') if S else ''))      # (o conserto 2) sai no RETOMAR, à vista do jogador
     return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S) + _saida_dela(E, abertas[0]['arq'])
 
 

@@ -7,6 +7,12 @@
 C1 PRAZOS E COMBINADOS: o combinado entra, sai em todo RETOMAR e só sai com a palavra do jogador; o prazo que vence em até 3 dias sem pergunta RECUSA o fecha, e a
    pergunta com a chave o solta; o segundo `fecha` repete os fatos do primeiro; cada turno fica guardado em turnos/; a MESA diz toda peça em uso (12 de 12); a
    pergunta tem o mesmo número na MESA, no RETOMAR e no save.
+C2 O DADO E A JUSTIÇA: a mesma tentativa não se rola duas vezes no mesmo bloco; 30 testes seguidos com o relógio parado treinam o atributo uma vez só; o livro dos
+   dados (dados.jsonl) guarda cada dado e cada resposta, e o fecha não o apaga; a mão do Mestre na prata sai no RETOMAR com a marca DO MESTRE e a quantia; o save
+   voltado para rolar de novo fica marcado.
+C3 PROTEGER O SAVE: o arquivo quebrado e o que falta recusam em português (sem erro de Python); o `confere.py conserta` refaz do registro o arquivo igual ao que
+   era, guarda a cópia do quebrado, devolve o caderno do turno com as perguntas do RETOMAR e corta a última linha cortada; com o save ocupado o segundo comando
+   recusa; cinco comandos ao mesmo tempo entram um de cada vez.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -84,7 +90,76 @@ def c1():
     return _fim('C1 PRAZOS E COMBINADOS', R)
 
 
-PROVAS = [c1]
+def c2():
+    m = Mesa(); R = {}
+    try:
+        livro = lambda: [json.loads(x) for x in m.le('dados.jsonl').splitlines()] if os.path.exists(os.path.join(m.d, 'dados.jsonl')) else []
+        at = lambda: m.js('gente')[m.pid]; treino = lambda: json.dumps(at().get('treino_at'), sort_keys=True)
+        t0 = treino(); rc, t = m.da('teste.py', 'arrombar a porta', 'Força', 'contra=26'); R['o teste rola'] = rc == 0 and ('PASSA' in t or 'FALHA' in t)
+        t1 = treino(); R['o primeiro teste treina'] = t1 != t0
+        rc, t = m.da('teste.py', 'arrombar a porta', 'Força', 'contra=26'); R['a mesma tentativa no mesmo bloco é recusada'] = rc != 0 and 'já foi rolada' in t and 'Traceback' not in t
+        rc, t = m.da('teste.py', 'Arrombar  a PORTA', 'Força', 'contra=20'); R['nem com outra grafia ou outro número'] = rc != 0
+        for k in range(30): m.da('teste.py', f'empurrar a pedra {k}', 'Força', 'contra=26')
+        R['30 testes seguidos com o relógio parado não treinam mais'] = treino() == t1
+        R['e o aviso diz que não treinou'] = 'já treinou neste bloco' in m.da('teste.py', 'mais uma', 'Força', 'contra=26')[1]
+        m.da('turno.py', 'pergunta', 'Aonde?', 'a=lá', 'b=cá'); m.da('turno.py', 'pergunta', 'E depois?', 'a=lá', 'b=cá')
+        rc, t = m.da('turno.py', 'fecha', 'só testes', 'parado')
+        rc, t = m.da('teste.py', 'arrombar a porta', 'Força', 'contra=26'); R['fechar com o relógio parado não libera a repetição'] = rc != 0
+        m.da('ato.py', 'esperar', '1'); rc, t = m.da('teste.py', 'arrombar a porta', 'Força', 'contra=26'); R['andando o relógio, vale de novo'] = rc == 0
+        L = livro(); R['o livro guarda cada dado'] = sum(1 for x in L if x['tipo'] == 'dado') == 33 and all('total' in x and 'dados' in x for x in L if x['tipo'] == 'dado')
+        n = m.js('turno')['perguntas'][0]['n']; m.da('turno.py', 'responde', f'{n}a'); R['e cada resposta do jogador'] = any(x['tipo'] == 'resposta' and x['cod'] == 'a' for x in livro())
+        m.da('turno.py', 'pergunta', 'Outra?', 'a=lá', 'b=cá'); m.da('turno.py', 'fecha', 'andou'); m.da('turno.py', 'fecha', 'de novo', 'parado')
+        R['o fecha não apaga o livro'] = len(livro()) == len(L) + 1
+        # a mão do Mestre
+        prata = at()['moedas']; rc, t = m.da('estado.py', 'mestre', json.dumps([['pessoa', m.pid, 'moedas', 'soma', 50]]), 'achou uma bolsa'); R['a mão do Mestre diz a quantia na hora'] = rc == 0 and 'DO MESTRE' in t and '+50' in t
+        m.da('ato.py', 'esperar', '1'); rc, t = m.da('turno.py', 'fecha', 'a bolsa'); ret = m.le('RETOMAR.md')
+        R['e sai no RETOMAR com a marca e a quantia'] = rc == 0 and 'DO MESTRE · Dia' in ret and f'+50 (de {prata} para {prata + 50})' in ret and 'achou uma bolsa' in ret
+        # o save voltado
+        for f in ('relogio', 'turno', 'gente'): shutil.copy(os.path.join(m.d, f + '.json'), os.path.join(m.d, f + '.velho'))
+        m.da('ato.py', 'esperar', '1'); m.da('teste.py', 'pular o muro', 'Agilidade', 'contra=26')
+        for f in ('relogio', 'turno', 'gente'): shutil.copy(os.path.join(m.d, f + '.velho'), os.path.join(m.d, f + '.json'))
+        rc, t = m.da('teste.py', 'pular o muro', 'Agilidade', 'contra=26'); R['o save voltado para rolar de novo fica marcado'] = 'Save não se volta' in t and any(x['tipo'] == 'VOLTOU' for x in livro())
+    finally: m.fim()
+    return _fim('C2 O DADO E A JUSTIÇA', R)
+
+
+def c3():
+    m = Mesa(); R = {}
+    try:
+        m.da('turno.py', 'pergunta', 'Aonde ir?', 'a=lá', 'b=cá'); m.da('turno.py', 'pergunta', 'E depois?', 'a=lá', 'b=cá'); m.da('ato.py', 'esperar', '1'); m.da('turno.py', 'fecha', 'esperou')
+        rc, t = m.da('confere.py'); R['o save são confere inteiro'] = rc == 0 and 'O SAVE ESTÁ INTEIRO' in t
+        bom = {k: m.js(k) for k in ('relogio', 'lugares', 'gente', 'itens', 'mundo')}
+        # um arquivo quebrado: a recusa em português, e o conserto devolve o arquivo igual
+        arq = os.path.join(m.d, 'gente.json'); cru = open(arq, 'rb').read(); open(arq, 'wb').write(cru[:len(cru) // 3])
+        rc, t = m.da('ato.py', 'esperar', '1'); R['o arquivo quebrado recusa em português, sem erro de Python'] = rc != 0 and 'Traceback' not in t and 'gente.json' in t and 'confere.py' in t
+        rc, t = m.da('confere.py'); R['o confere acha o defeito'] = rc != 0 and 'RUIM  gente.json' in t
+        rc, t = m.da('confere.py', 'conserta'); R['o conserta refaz o arquivo do registro'] = 'refeito do registro de eventos: gente.json' in t and 'Traceback' not in t
+        R['e ele sai igual ao que era'] = m.js('gente') == bom['gente'] and m.da('confere.py')[0] == 0
+        R['a cópia do quebrado fica guardada'] = os.path.exists(os.path.join(m.d, 'quebrados', '1', 'gente.json'))
+        # um arquivo que sumiu
+        os.remove(os.path.join(m.d, 'itens.json')); rc, t = m.da('turno.py', 'abre'); R['o arquivo que falta recusa em português'] = rc != 0 and 'Traceback' not in t and 'itens.json' in t
+        m.da('confere.py', 'conserta'); R['e volta do registro, igual'] = m.js('itens') == bom['itens']
+        # o caderno do turno
+        pergs = [(q['n'], q['texto'], q['opcoes']) for q in m.js('turno')['perguntas']]; open(os.path.join(m.d, 'turno.json'), 'w').write('{"n": 2, "perg')
+        rc, t = m.da('confere.py', 'conserta'); t2 = m.js('turno'); R['o caderno do turno volta com as perguntas do RETOMAR'] = [(q['n'], q['texto'], q['opcoes']) for q in t2['perguntas']] == pergs and t2['n'] == 2
+        # a última linha cortada
+        m.da('ato.py', 'esperar', '1'); antes = m.js('relogio')['eventos']; arq = os.path.join(m.d, 'eventos.jsonl'); cru = open(arq, 'rb').read(); open(arq, 'wb').write(cru[:-25])
+        rc, t = m.da('confere.py'); R['a última linha cortada é achada'] = rc != 0 and 'a última linha veio cortada' in t
+        rc, t = m.da('confere.py', 'conserta'); R['e consertada: o save volta ao último evento inteiro'] = 'REFAÇA O ÚLTIMO COMANDO' in t and m.js('relogio')['eventos'] < antes and m.da('confere.py')[0] == 0
+        rc, t = m.da('ato.py', 'esperar', '1'); R['e o jogo segue'] = rc == 0 and m.da('confere.py')[0] == 0
+        # a trava
+        seg = subprocess.Popen([sys.executable, '-c', 'import estado, time; estado.carrega(); print("peguei", flush=True); time.sleep(5)'], cwd=AQUI, env=dict(os.environ, MOTOR10_MUNDO=m.d), stdout=subprocess.PIPE, text=True)
+        seg.stdout.readline(); ev0 = m.js('relogio')['eventos']; rc, t = m.da('ato.py', 'esperar', '1', env=dict(MOTOR10_TRAVA_ESPERA='1'))
+        R['com o save ocupado, o segundo comando recusa e nada muda'] = rc != 0 and 'OUTRO COMANDO' in t and m.js('relogio')['eventos'] == ev0
+        seg.wait(); rc, t = m.da('ato.py', 'esperar', '1'); R['solto, ele entra'] = rc == 0
+        ev0 = m.js('relogio')['eventos']; ps = [subprocess.Popen([sys.executable, os.path.join(AQUI, 'ato.py'), 'esperar', '1'], cwd=AQUI, env=dict(os.environ, MOTOR10_MUNDO=m.d), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(5)]
+        for x in ps: x.wait()
+        R['cinco comandos ao mesmo tempo entram um de cada vez e o save fica inteiro'] = all(x.returncode == 0 for x in ps) and m.da('confere.py')[0] == 0 and m.js('relogio')['eventos'] > ev0
+    finally: m.fim()
+    return _fim('C3 PROTEGER O SAVE', R)
+
+
+PROVAS = [c1, c2, c3]
 def main(so=None):
     ruim = 0
     for f in PROVAS:
