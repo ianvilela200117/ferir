@@ -1,69 +1,70 @@
-# RETOMAR · depois do turno 156
+# RETOMAR · depois do turno 157
 
-**Agora:** Dia 456, alvorada (4h) · verão · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 442 de prata
+**Agora:** Dia 462, manhã (8h) · verão · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 1) · 414 de prata
 
-**O que houve no turno 156:** Ferroem calou o segredo de Herorino. Forjou o Escudo da Raposa (Incomum, 142, Leve) e entregou a Mushag por 108. Sarou as duas feridas (Dia 454). Treinou malho: Força em 301 de 317. Tisso vingou Moninho com a adaga e pede a morte de um javali (o cão voltou aberto). Passaram do prazo os pedidos de Constança e Eulália (Várzea Brava, 25 de prata cada) e o recado de Herorino (opinião caiu a +2). Dia 456: a horda do Souto das Águas tomou Várzea da Névoa, a 4 blocos. O jogador confia ao Mestre as classes lendárias: o catálogo já tem 53 Lendárias, 11 Únicas, 1 Mítica e 1 Primordial; não criar mais.
+**O que houve no turno 157:** Ferroem matou o javali de Tisso em 1 rodada (ganhou 4 blocos de ensino com Simão). Treinou até Força 75 (Dia 462). Venceu Valora na prova do Temperador (63 contra 52): segundo elo cumprido; Firmada pede a Paciência e o Ler a Peça no Adepto. A vila reagiu e a guerra dos Astolan recua. Urko pede companhia até Várzea da Névoa (cx0030, até o Dia 465). Pendente: aceitar ou não Temperar na Luta.
 
 **Novidade:** Tibalde conta que a lança de um bicho do brejo lhe comeu a cota: ferro do brejo, barrento, com cheiro de fruta passada.
 
-**Respondido:** [cx0028] Herorino pede que você guarde o que prometeu, e alguém pergunta, do nada, por aquilo que lhe confiaram (prazo: Dia 452; calar vale "calar") → calar · A prova contra Valora é até o Dia 468. Como Ferroem passa os próximos dias? → só treina e forja o escudo de Mushag até a prova
+Há uma oferta de jeito novo sem resposta.
+
+**Respondido:** [cx0029] Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (prazo: Dia 457; calar vale "dizer não") → aceitar, por ensino (4 blocos de forja com Simão) (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1) · A horda tomou Várzea da Névoa, a 4 blocos daqui. E a prova contra Valora, quando? (até o Dia 468) → treina até a Força chegar a 75 (uns 5 ou 6 dias) e aí encara Valora, com uns 67 por cento
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 450, alvorada: o pedido cx0028 (Herorino: que você guarde o que prometeu, e alguém pergunta, do nada, por aquilo que lhe confiaram): calar
-- Dia 450, alvorada: Ferroem abre a obra: Escudo da Raposa (Incomum); entram 2 de madeira Incomum, 1 de metal Incomum
-- Dia 450, alvorada: Ferroem trabalha na obra: Escudo da Raposa (Incomum)
-- Dia 450, manhã: o Malho Quente de Ferroem: calor 1
-- Dia 450, a rotina: Ferroem espera (× 2) · Ferroem come em Vale do Corvo · Ferroem descansa · Ferroem paga a cama · Ferroem dorme (na cama)
-- Dia 451, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem espera (× 2) · Ferroem come em Vale do Corvo · Ferroem descansa · Ferroem paga a cama
-- Dia 451, alvorada: Ferroem trabalha na obra: Escudo da Raposa (Incomum)
-- Dia 451, manhã: o Malho Quente de Ferroem: calor 1
-- Dia 452, madrugada: Ferroem paga 5 de prata pela oficina, em Vale do Corvo
-- Dia 452, madrugada: a peça leva mais um remendo
-- Dia 452, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem espera (× 2) · Ferroem come em Vale do Corvo · Ferroem descansa · Ferroem paga a cama
-- Dia 452, alvorada: Ferroem trabalha na obra: Escudo da Raposa (Incomum)
-- Dia 452, manhã: o Malho Quente de Ferroem: calor 1
-- Dia 452, manhã: Ferroem forja Escudo da Raposa: soma 142, a peça sai Incomum; faltaram 18 para a Rara (160) (com o prumo 2, contam 15): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; leva o seu sinete
-- Dia 452, manhã: o fogo dá a Escudo da Raposa, de Ferroem, o efeito: Leve: pede 20 a menos de atributo (no sorteio)
-- Dia 452, manhã: Ferroem: o que a obra deixa
-- Dia 452, manhã: Ferroem entrega Escudo da Raposa a Mushag, pela parceria, por 108 de prata
-- Dia 452, manhã: Mushag passa a usar Escudo da Raposa
-- Dia 453, madrugada: (segredo do Mestre) o sinal espera a vez
-- Dia 453, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem espera (× 2) · Ferroem come em Vale do Corvo · Ferroem descansa · Ferroem paga a cama
-- Dia 453, alvorada: Ferroem treina com malho
-- Dia 454, madrugada: pedido na caixa (cx0029): Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (até o Dia 457)
-- Dia 454, madrugada: Ferroem: o corpo aprende
-- Dia 454, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 454, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 455, madrugada: a missão m0229 venceu no quadro, sem ninguém
-- Dia 455, madrugada: a classe na virada
-- Dia 455, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
-- Dia 455, alvorada a tarde: Ferroem treina com malho (× 3)
-- Dia 456, madrugada: Alinina chega à idade de pegar em armas em Várzea Brava
-- Dia 456, madrugada: Alinina entra com a classe que a mão explica
-- Dia 456, madrugada: Rafaela chega à idade de pegar em armas em Pedra Velha
-- Dia 456, madrugada: Rafaela entra com a classe que a mão explica
-- Dia 456, madrugada: a classe na virada
-- Dia 456, madrugada: a Única passa: a Lâmina-Mor
-- Dia 456, madrugada: ninguém o desafiou nesta semana
-- Dia 456, madrugada: (segredo do Mestre) gente nova no mundo
-- Dia 456, a rotina: Ferroem dorme (na cama)
+- (ficaram de fora 2 fatos mais antigos, do Dia 456: o registro inteiro do turno sai com `python3 estado.py eventos 511`)
+- Dia 456, alvorada: Ferroem vai ao ermo (o Matagal de Vale do Corvo)
+- Dia 456, manhã: Ferroem: atravessa a água sem pé
+- Dia 456, manhã: Ferroem procura rastro no Matagal de Vale do Corvo
+- Dia 456, tarde: Ferroem repara em uma coisa no Matagal de Vale do Corvo
+- Dia 456, tarde: Ferroem procura rastro no Matagal de Vale do Corvo
+- Dia 456, entardecer: aparece o javali no Matagal de Vale do Corvo
+- Dia 456, entardecer: Ferroem luta com o javali no Matagal de Vale do Corvo (começa colado, cerco, o bicho surpreendido)
+- Dia 456, entardecer: luta: a casa fica com o campo, em 1 rodada · morreram: o javali
+- Dia 456, entardecer: Ferroem guarda o que viu na luta
+- Dia 456, entardecer: Ferroem fica com o campo no Matagal de Vale do Corvo: 1 javali a menos; leva 6 de comida, 2 de couro Comum, 2 de osso Comum
+- Dia 456, entardecer: Ferroem volta do ermo
+- Dia 456, noite: Ferroem matou o que rondava a casa de Tisso: um javali
+- Dia 456, a rotina: Ferroem come em Vale do Corvo · Ferroem paga a cama · Ferroem dorme (na cama)
+- Dia 457, madrugada: Fábio reparte o cansaço de Ferroem
+- Dia 457, madrugada: Urraca reparte o cansaço de Ferroem
+- Dia 457, madrugada: alguém se despede na taverna de três pessoas, e diz a cada uma um destino diferente
+- Dia 457, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
+- Dia 457, alvorada a tarde: Ferroem treina com malho (× 3)
+- Dia 458, madrugada: a missão m0241 venceu no quadro, sem ninguém
+- Dia 458, madrugada: Ferroem: o corpo aprende
+- Dia 458, madrugada: (segredo do Mestre) o sinal espera a vez
+- Dia 458, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
+- Dia 458, alvorada a tarde: Ferroem treina com malho (× 3)
+- Dia 459, madrugada: Ferroem paga 5 de prata pela oficina, em Vale do Corvo
+- Dia 459, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
+- Dia 459, alvorada a tarde: Ferroem treina com malho (× 3)
+- Dia 460, madrugada: Ferroem: o corpo aprende
+- Dia 460, madrugada: (segredo do Mestre) um trato espera a vez
+- Dia 460, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
+- Dia 460, alvorada a tarde: Ferroem treina com malho (× 3)
+- Dia 461, a rotina: Ferroem dorme (na cama) (× 2) · Ferroem come em Vale do Corvo (× 2) · Ferroem descansa · Ferroem paga a cama
+- Dia 461, alvorada a tarde: Ferroem treina com malho (× 3)
+- Dia 462, madrugada: a missão m0238 venceu no quadro, sem ninguém
+- Dia 462, madrugada: pedido na caixa (cx0030): Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (até o Dia 465)
+- Dia 462, madrugada: (segredo do Mestre) o sinal espera a vez
+- Dia 462, a rotina: Ferroem dorme (na cama)
+- Dia 462, alvorada: o segundo elo do caminho do Temperador: venceu Valora na obra contra a obra
+- Dia 462, alvorada: o feito: venceu Valora na obra contra a obra
+- Dia 462, alvorada: a prova do Temperador
 
 ## PERGUNTAS ABERTAS
-1. [cx0029] Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (prazo: Dia 457; calar vale "dizer não")  **a)** aceitar, por ensino (4 blocos de forja com Simão) (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1) · **b)** aceitar sem cobrar: Tisso não esquece · **c)** dizer não
-2. A horda tomou Várzea da Névoa, a 4 blocos daqui. E a prova contra Valora, quando? (até o Dia 468)  **a)** treina até a Força chegar a 75 (uns 5 ou 6 dias) e aí encara Valora, com uns 67 por cento · **b)** encara Valora hoje, com 55 por cento, e fica livre para o que vier da horda · **c)** antes de tudo, procura Nuno e se oferece para forjar para a defesa da vila; a prova fica para depois
+1. [cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (prazo: Dia 465; calar vale "dizer não")  **a)** aceitar, por 16 de prata (4 blocos de estrada tranquila) · **b)** aceitar sem cobrar: Urko não esquece · **c)** dizer não
+2. O que Ferroem faz depois da prova?  **a)** forja dias seguidos para levar a Paciência e o Ler a Peça ao Adepto (classe Firmada) · **b)** procura Nuno e oferece forja para a defesa da vila contra a horda
+3. O corpo guardou um jeito da luta com o javali: Temperar na Luta (a peça crua bebe o que há de forte no inimigo colado; 2 ações). Fica com ele?  **a)** sim · **b)** não
 
 ## SÓ O MESTRE
-- o nome dele na lâmina (Braggok matou a sós um javali no Matagal de Vale do Corvo): +1 de fama; +5 de experiência (60 de 100)
-- (só o Mestre) a Lâmina-Mor passa a Nynena
-- Dia 451, madrugada: (segredo do Mestre) o que a mesa já disse (evento #38595, do Mestre: fora dos fatos)
-- Dia 451, madrugada: (segredo do Mestre) a resposta se cumpre (evento #38597, do Mestre: fora dos fatos)
-- Dia 452, manhã: (segredo do Mestre) a obra que ele fechou (evento #38713, do Mestre: fora dos fatos)
-- Dia 454, madrugada: (segredo do Mestre) quem paga, paga (evento #38870, do Mestre: fora dos fatos)
-- Dia 454, madrugada: (segredo do Mestre) um caso espera a vez (evento #38871, do Mestre: fora dos fatos)
-- Dia 455, madrugada: (segredo do Mestre) o ritmo do mundo: caravana (evento #38966, do Mestre: fora dos fatos)
-- Dia 456, madrugada: (segredo do Mestre) uma alma nova (evento #39217, do Mestre: fora dos fatos)
-- Dia 456, madrugada: (segredo do Mestre) o que o dia deixou entre as pessoas (evento #39218, do Mestre: fora dos fatos)
-- Dia 456, madrugada: (segredo do Mestre) o que cresce do outro lado da rua (evento #39219, do Mestre: fora dos fatos)
-- Dia 456, madrugada: (segredo do Mestre) uma alma anda (evento #39220, do Mestre: fora dos fatos)
-- Dia 456, madrugada: (segredo do Mestre) uma alma anda (evento #39221, do Mestre: fora dos fatos)
-- Dia 456, madrugada: (segredo do Mestre) o que já se pediu (evento #39223, do Mestre: fora dos fatos)
+- A MÃO DE BRASA (grau 1): o primeiro fogo de cada luta tira dele metade. O que custa: gelo morde um quarto a mais nele
+- Dia 457, madrugada: (segredo do Mestre) o que a mesa já disse (evento #39312, do Mestre: fora dos fatos)
+- Dia 457, madrugada: (segredo do Mestre) o que o dia deixou entre as pessoas (evento #39313, do Mestre: fora dos fatos)
+- Dia 458, madrugada: (segredo do Mestre) o que já se pediu (evento #39387, do Mestre: fora dos fatos)
+- Dia 458, madrugada: (segredo do Mestre) um caso espera a vez (evento #39388, do Mestre: fora dos fatos)
+- Dia 460, madrugada: (segredo do Mestre) alguém mede o mesmo caminho (evento #39562, do Mestre: fora dos fatos)
+- Dia 461, madrugada: (segredo do Mestre) quem paga, paga (evento #39642, do Mestre: fora dos fatos)
+- Dia 462, madrugada: (segredo do Mestre) o que já se pediu (evento #39720, do Mestre: fora dos fatos)
+- Dia 462, madrugada: (segredo do Mestre) um caso espera a vez (evento #39721, do Mestre: fora dos fatos)
+- Dia 462, madrugada: (segredo do Mestre) o ritmo do mundo: vira (evento #39733, do Mestre: fora dos fatos)

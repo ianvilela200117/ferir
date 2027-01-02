@@ -1,0 +1,1100 @@
+{
+ "r": 1,
+ "L": [
+  {
+   "nome": "Ferroem",
+   "nivel": 14,
+   "maestria": 2,
+   "pvmax": 163,
+   "folmax": 14,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 6,
+   "percep_b": 5,
+   "agil_b": 3,
+   "forca_b": 7,
+   "dormem": [],
+   "pv": 163,
+   "fol": 9,
+   "arma": {
+    "nome": "malho Raro",
+    "cat": 2,
+    "dado": "1d12",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 2,
+    "recarga": 0,
+    "haste": false,
+    "mult": 11.25,
+    "acerto": 12.5,
+    "aparo": 8,
+    "folego": 2,
+    "fmult": 1.21,
+    "efeitos": {
+     "segundo_golpe": 2
+    },
+    "item": "p1",
+    "d4": 3,
+    "mao": 2,
+    "feito_por": "eu_3"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "as mãos",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.21,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "item": "p2",
+    "d4": 3,
+    "mao": 0
+   },
+   "partes": {
+    "cabeça": {
+     "nome": "elmo de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p3",
+     "feito_por": "eu_3"
+    },
+    "tronco": {
+     "nome": "armadura de malha Rara",
+     "cat": 2,
+     "material": "malha",
+     "rd": 9.0,
+     "item": "p4",
+     "feito_por": "eu_3"
+    },
+    "braços": {
+     "nome": "armadura de malha Rara",
+     "cat": 2,
+     "material": "malha",
+     "rd": 9.0,
+     "item": "p4",
+     "feito_por": "eu_3"
+    },
+    "pernas": {
+     "nome": "armadura de malha Rara",
+     "cat": 2,
+     "material": "malha",
+     "rd": 9.0,
+     "item": "p4",
+     "feito_por": "eu_3"
+    }
+   },
+   "fontes": [
+    {
+     "item": "p3",
+     "efeitos": {
+      "robusta": [
+       4,
+       2
+      ],
+      "nao_quebra": true
+     },
+     "feito_por": "eu_3"
+    },
+    {
+     "item": "p4",
+     "efeitos": {
+      "leve": true,
+      "devolve": 0.3,
+      "regenera": 0.03
+     },
+     "feito_por": "eu_3"
+    }
+   ],
+   "nuas": [],
+   "def_fixa": 24.5,
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 0,
+   "id": "eu_3",
+   "controla": true,
+   "feiticos": [
+    "cura",
+    "amparo"
+   ],
+   "tradicao": "fé",
+   "mana_max": 12,
+   "mana": 12,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "tracos": [
+    "vê no escuro",
+    "resiste a veneno"
+   ],
+   "atributos": {
+    "Força": 74,
+    "Agilidade": 32,
+    "Vigor": 80,
+    "Vontade": 66,
+    "Percepção": 56,
+    "Afinidade": 60,
+    "Inteligência": 60,
+    "Sabedoria": 57,
+    "Carisma": 40,
+    "Astúcia": 45,
+    "Empatia": 51,
+    "Sorte": 47
+   },
+   "afin_b": 6,
+   "pena": 0,
+   "benzido": false,
+   "guarda_p": null,
+   "pena_laco": 0,
+   "cat_corpo": 0,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "fx": {
+    "robusta": [
+     4,
+     2
+    ],
+    "nao_quebra": true,
+    "leve": true,
+    "devolve": 0.3,
+    "regenera": 0.03
+   },
+   "robusta_fol": 2,
+   "firmeza0": 27.0,
+   "firmeza": 31.0,
+   "povo_conj": {
+    "verde": -3
+   },
+   "povo_fuga": -4,
+   "hab": {
+    "tranco": 1,
+    "giro_malho": 1,
+    "malho_quente": 2,
+    "tempera_certa": 1,
+    "bigorna": 1,
+    "paciencia": 1,
+    "ler_peca": 1,
+    "hora_certa": 1,
+    "guarda_fechada": 1,
+    "pancada_elmo": 1,
+    "soco_seco": 0
+   },
+   "dons": {
+    "raro": null,
+    "visto": false,
+    "raro_n": 0,
+    "jura": null,
+    "feitos": [],
+    "vicios": [
+     "olho_fogo"
+    ]
+   },
+   "classe": {
+    "acerto": 0,
+    "acerto1": 0,
+    "defesa": 0,
+    "coragem": 0,
+    "resist": 0,
+    "dano": 0.0,
+    "dano_propria": 0.0,
+    "temivel": 0,
+    "grave_leve": 0,
+    "expoe": 0,
+    "voto": null,
+    "nomes": [
+     "o Temperador"
+    ]
+   },
+   "unicas": {
+    "brasa_na_cinza": {
+     "g": 0,
+     "gat": [],
+     "pal": [
+      "cinza"
+     ],
+     "q": "ativa",
+     "v": "fundo"
+    }
+   },
+   "leva": {
+    "carga": {
+     "metal:0": 1,
+     "madeira:0": 4,
+     "chumbo-manso:1": 1
+    },
+    "prata": 442
+   },
+   "conta_golpes": true,
+   "rende": {
+    "i1206": {
+     "cat": 2,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i1169": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i1282": {
+     "cat": 2,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    }
+   },
+   "rx_sabe": [
+    "comb/nada_se_perde"
+   ],
+   "comb_viu": [
+    "nada_se_perde"
+   ],
+   "vs_noite": false,
+   "vs_sabe_foco": [],
+   "pas_x": {
+    "conta": 1
+   },
+   "lado": "A",
+   "x": 0,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 29,
+   "pv_visto": 163,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "moral": "testa",
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {
+    "segundo_golpe": 1
+   },
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": true,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "unica_usos": {},
+   "est": {},
+   "calejo": 0,
+   "canaliza": null,
+   "ceu_mana": "fé",
+   "jogador": true,
+   "com_carga": true,
+   "fera": null,
+   "fera_carga": {
+    "metal:0": 1
+   },
+   "cv_sabe": [],
+   "el_eu": true,
+   "el_corpo": [
+    {},
+    2,
+    []
+   ],
+   "comb_pode": [
+    "resposta_do_ferro",
+    "carne_de_bigorna"
+   ],
+   "comb_olhado": true,
+   "guarda": null,
+   "ess": {},
+   "mat_i": [],
+   "golpeou_t": true,
+   "uni_mana": 0,
+   "pas_x0": null,
+   "pas_x1": 0,
+   "av": {
+    "g": 67
+   },
+   "_ra": 1,
+   "_uni_ra": 1,
+   "_a_mais": false,
+   "_uni_tec": null,
+   "classe_golpes": 3,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "o segundo golpe",
+    "extra": true,
+    "trunfo": null,
+    "voto": 0
+   },
+   "classe_bateu": true,
+   "_fr": "ler_peca",
+   "uni_deu": 2,
+   "ja_feriu": true,
+   "mv_bichos": {
+    "javali": 1
+   },
+   "avisou_fol": false
+  },
+  {
+   "nome": "o javali",
+   "nivel": 10,
+   "maestria": 0,
+   "pvmax": 202,
+   "folmax": 16,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 5,
+   "percep_b": 4,
+   "agil_b": 5,
+   "forca_b": 7,
+   "dormem": [],
+   "bicho": "javali",
+   "tamanho": "médio",
+   "tracos": [
+    "investida"
+   ],
+   "ocupa": 1,
+   "cerco": [
+    4,
+    2
+   ],
+   "coragem": 4,
+   "pv": -676,
+   "fol": 13,
+   "arma": {
+    "nome": "presa Comum",
+    "cat": 0,
+    "dado": "1d6",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 3.0,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.21,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "presa Comum",
+    "cat": 0,
+    "dado": "1d6",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 3.0,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.21,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "armas_corpo": [
+    {
+     "nome": "presa Comum",
+     "cat": 0,
+     "dado": "1d6",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 3.0,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.21,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p5"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p5",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 27.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": 2,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 24.5,
+   "atributos": {
+    "Força": 70,
+    "Agilidade": 50,
+    "Vigor": 100,
+    "Vontade": 50,
+    "Percepção": 45,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 24.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "morto",
+   "feridas": [
+    [
+     "tronco",
+     false
+    ]
+   ],
+   "sangra": [
+    13,
+    3
+   ],
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [
+    "ferido"
+   ],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": "Ferroem",
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [
+    [
+     "Ferroem",
+     false
+    ]
+   ],
+   "ini": 40,
+   "pv_visto": 202,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 1,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 0,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": 1,
+   "hab_feitas": [],
+   "est": {},
+   "calejo": 0,
+   "canaliza": null,
+   "el_daqui": true,
+   "fera": {
+    "k": "javali",
+    "ess": "peso",
+    "q": [
+     "espinho",
+     "cala:investida"
+    ],
+    "pb": null,
+    "vezes": {},
+    "calado": {},
+    "junto": {},
+    "feridas_r": 0,
+    "atacada": 1,
+    "engodo": 0,
+    "maior": {
+     "Ferroem": 811
+    }
+   },
+   "mat_i": [],
+   "abertura": null,
+   "pas_fogo": false,
+   "feriram": [
+    "Ferroem"
+   ],
+   "levou": 2,
+   "moral_r": [
+    1,
+    "ferido"
+   ],
+   "uni_levou": [
+    "Ferroem",
+    "Ferroem"
+   ],
+   "uni_ferido": {
+    "Ferroem": 2
+   },
+   "uni": [],
+   "pas_feridas": [
+    [
+     "tronco",
+     false,
+     "golpe:impacto"
+    ]
+   ],
+   "var_dano": {
+    "impacto": 878
+   },
+   "var_fim": "impacto",
+   "av": {
+    "golpes_de": {
+     "Ferroem": 2
+    }
+   },
+   "var_jeito": "sono",
+   "mv_conta": 1,
+   "mat_contou": true,
+   "fa_caiu": true
+  }
+ ],
+ "itens": {
+  "p1": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "malho Raro",
+   "dur": [
+    25,
+    30
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 363: Ferroem forjou em Várzea Brava (a soma: 182; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 22 para a Épica (204): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 363: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 2 (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "malho",
+   "feito_por": "eu_3",
+   "dia": 363,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 4,
+    "madeira:1": 1
+   },
+   "id": "i1206",
+   "uso": "arma"
+  },
+  "p2": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "as mãos",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": null,
+   "familia": "punho"
+  },
+  "p3": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "elmo de malha Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "robusta"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 328: Ferroem forjou em Várzea Brava (a soma: 159; a obra era de matéria Incomum); a Incomum é o teto desta obra (a régua para em 2): faltaram 1 para a Rara (160) (com o prumo 1, contam 0): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 328: o fogo deu à peça o efeito: Robusta: resistência à carga +4 (metade na coragem) e fôlego máximo +2 (no sorteio)",
+    "Dia 328: o fogo deu à peça o efeito: Não Quebra: não perde durabilidade (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_3",
+   "dia": 328,
+   "teto_efeitos": 4,
+   "obra_levou": {
+    "metal:1": 1
+   },
+   "id": "i1169",
+   "uso": "veste"
+  },
+  "p4": {
+   "tipo": "armadura",
+   "cat": 2,
+   "nome": "armadura de malha Rara",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "devolve",
+     "cheio": true
+    },
+    {
+     "chave": "regenera"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 426: Ferroem forjou em Ribeira da Névoa (a soma: 187; a obra era de matéria Rara); a Rara é o teto desta obra (a régua para em 2): faltaram 17 para a Épica (204): 1 da faixa, 2 dos 20 = 3: 3 efeitos por escolher, e 1 cheio (o número da categoria de cima num efeito de número, com a têmpera)",
+    "Dia 426: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)",
+    "Dia 426: o fogo deu à peça o efeito: Devolve: 30% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima) (no sorteio)",
+    "Dia 426: o fogo deu à peça o efeito: Regenera: 3% do PV máximo volta por rodada (no teto da cura do dia) (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_3",
+   "dia": 426,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:2": 3
+   },
+   "id": "i1282",
+   "uso": "veste"
+  },
+  "p5": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de o javali",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  }
+ },
+ "lugar": {
+  "sem_saida": "B"
+ },
+ "tempo": [
+  "calor"
+ ],
+ "log": [
+  "— RODADA 1 —",
+  "  Ferroem golpeia o javali: 21,5 contra 27,5, erra",
+  "  Ferroem golpeia o javali: 45,5 contra 27,5, tronco: 67 (135/202)",
+  "    FERIDA no javali, tronco: perde o fôlego · sangra 13 por 3 rodadas",
+  "  Ferroem golpeia o javali (o segundo golpe): 41,5 contra 27,5, tronco: 811 (0/202)",
+  "    ☠ o javali MORRE"
+ ],
+ "paradas": [],
+ "fim": "A",
+ "ordens": {
+  "Ferroem": {
+   "acao": "atacar",
+   "alvo": "o javali"
+  }
+ },
+ "surpresa": "B",
+ "quieto": false,
+ "fila": [],
+ "comecou": true,
+ "usadas": [
+  "p1",
+  "p5"
+ ],
+ "sem_dano": 0,
+ "sem_parada": 1,
+ "dano_r": 4.346534653465346,
+ "houve_parada": false,
+ "fechada": 1,
+ "avisos": [
+  "o céu: os feitiços da fé custam 1 de Mana a menos"
+ ],
+ "var": true,
+ "ermo": [
+  "corça",
+  "javali",
+  "ratazana"
+ ],
+ "hab": true,
+ "artes": true,
+ "carga_cabeca": true,
+ "unicas": true,
+ "magia": true,
+ "ceu": {
+  "q": "calor",
+  "trad": "fé"
+ },
+ "dureza": {
+  "A": 1,
+  "B": 5
+ },
+ "el": {
+  "chao": "floresta",
+  "aberto": true,
+  "vento": "A",
+  "lid": "matagal_de_vale_do_corvo",
+  "sabe": []
+ },
+ "fera_ermo": "matagal_de_vale_do_corvo",
+ "fera_sabe": [],
+ "fera_brejo": false,
+ "fera_noite": false,
+ "fera_pedra": false,
+ "fera_luz": "sol",
+ "fera_ratos": 12,
+ "fera_reforco": "corça",
+ "cv_onde": "matagal_de_vale_do_corvo",
+ "fxv": {
+  "n": 2,
+  "comb_n": 2
+ },
+ "ov": {
+  "p1": {
+   "de": "eu_3",
+   "id": "i1206"
+  },
+  "p3": {
+   "de": "eu_3",
+   "id": "i1169"
+  },
+  "p4": {
+   "de": "eu_3",
+   "id": "i1282"
+  }
+ },
+ "degrau": 0,
+ "cena_lid": [
+  "matagal_de_vale_do_corvo",
+  "floresta"
+ ],
+ "cena_fala": {
+  "Ferroem": {
+   "bolsa": 442,
+   "comida": 0,
+   "forja": 4,
+   "cumpriu": 0,
+   "prometeu": 0,
+   "quebrou": 0,
+   "esp": []
+  }
+ },
+ "mundo": true,
+ "mat_abriu": true,
+ "parede": {
+  "B": 3
+ },
+ "nuc_ok": true,
+ "dada_frente": [],
+ "fera_passos": {},
+ "uni_vez": "Ferroem",
+ "uni_fundo": 0,
+ "conta": {
+  "segundo_golpe": 1
+ },
+ "luta_fechada": true
+}

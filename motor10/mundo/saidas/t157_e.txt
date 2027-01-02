@@ -1,0 +1,88 @@
+Ferroem come (fome 0; 441 de prata)
+Dia 456, noite (20h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 441 de prata · céu: limpo
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 457, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 457, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 439 de prata · céu: limpo, chove amanhã de madrugada
+=== treino dia 1
+Ferroem treina 2 blocos com malho
+Dia 457, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 439 de prata · céu: limpo, chove de madrugada
+Ferroem come (fome 0; 438 de prata)
+Dia 457, tarde (12h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 438 de prata · céu: limpo, chove de madrugada
+Ferroem treina 1 bloco com malho
+Dia 457, entardecer (16h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 438 de prata · céu: limpo, chove de madrugada
+Ferroem descansa 1 bloco
+Dia 457, noite (20h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 438 de prata · céu: limpo, chove de madrugada
+Ferroem come (fome 0; 437 de prata)
+Dia 457, noite (20h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 437 de prata · céu: limpo, chove de madrugada
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 458, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 458, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 435 de prata · céu: chuva, para de manhã e deixa lama
+=== treino dia 2
+Ferroem treina 2 blocos com malho
+Dia 458, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 435 de prata · céu: limpo, o chão em lama, seca ao entardecer
+Ferroem come (fome 0; 434 de prata)
+Dia 458, tarde (12h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 434 de prata · céu: limpo, o chão em lama, seca ao entardecer
+Ferroem treina 1 bloco com malho
+Dia 458, entardecer (16h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 434 de prata · céu: limpo
+Ferroem descansa 1 bloco
+Dia 458, noite (20h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 434 de prata · céu: limpo
+Ferroem come (fome 0; 433 de prata)
+Dia 458, noite (20h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 433 de prata · céu: limpo
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 459, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 459, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 426 de prata · céu: limpo
+=== treino dia 3
+Ferroem treina 2 blocos com malho
+Dia 459, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 426 de prata · céu: limpo
+Ferroem come (fome 0; 425 de prata)
+Dia 459, tarde (12h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 425 de prata · céu: limpo
+Ferroem treina 1 bloco com malho
+Dia 459, entardecer (16h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 425 de prata · céu: limpo
+Ferroem descansa 1 bloco
+Dia 459, noite (20h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 425 de prata · céu: limpo
+Ferroem come (fome 0; 424 de prata)
+Dia 459, noite (20h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 424 de prata · céu: limpo
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 460, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 460, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 422 de prata · céu: limpo
+=== treino dia 4
+Ferroem treina 2 blocos com malho
+Dia 460, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 422 de prata · céu: limpo
+Ferroem come (fome 0; 421 de prata)
+Dia 460, tarde (12h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 421 de prata · céu: limpo
+Ferroem treina 1 bloco com malho
+Dia 460, entardecer (16h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 421 de prata · céu: limpo
+Ferroem descansa 1 bloco
+Dia 460, noite (20h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 421 de prata · céu: limpo
+Ferroem come (fome 0; 420 de prata)
+Dia 460, noite (20h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 420 de prata · céu: limpo
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 461, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 461, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 418 de prata · céu: limpo
+=== treino dia 5
+Ferroem treina 2 blocos com malho
+Dia 461, tarde (12h) · verão · PV 163/163 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 418 de prata · céu: limpo, esquenta amanhã de manhã
+Ferroem come (fome 0; 417 de prata)
+Dia 461, tarde (12h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 417 de prata · céu: limpo, esquenta amanhã de manhã
+Ferroem treina 1 bloco com malho
+Dia 461, entardecer (16h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 417 de prata · céu: limpo, esquenta de manhã
+Ferroem descansa 1 bloco
+Dia 461, noite (20h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 417 de prata · céu: limpo, esquenta de manhã
+Ferroem come (fome 0; 416 de prata)
+Dia 461, noite (20h) · verão · PV 163/163 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 5) · fôlego máximo −1 · 416 de prata · céu: limpo, esquenta de manhã
+Ferroem dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 462, noite (20h)). PAROU: Ferroem acorda com o sono em dia
+Dia 462, alvorada (4h) · verão · PV 163/163 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 414 de prata · céu: limpo, esquenta de manhã
+- cx0030 · Urko: é a pergunta 3, abaixo · prazo: Dia 465 (em 3 dias) · calar: c · (dá para fazer até o Dia 470)
+  CORPO: Força 75 (+10, 3d6+1d3), Agilidade 32 (+1), Vigor 80 (+11, 4d6)
+O treino de cada um (o que já tem, contra o custo do próximo ponto): Força 0/339 · Agilidade 4/17 · Vigor 452/480 · Vontade 70/182 · Percepção 24/91 · Afinidade 0/120 · Inteligência 20/120 · Sabedoria 8/97 · Carisma 5/30 · Astúcia 27/42 · Empatia 10/64 · Sorte 23/49
+Pelo uso: Percepção +7, Sabedoria +2, Agilidade +2, Carisma +1, Força +1
+Pela subida: Percepção +4, Inteligência +1, Força +4
+Na obra da forja e do couro, cada um soma 5 com 50 e mais 1 a cada 5 pontos: MATÉRIA Percepção +6 e Inteligência +7 · PROCESSO Vigor +11 e Sabedoria +6 · TÉCNICA Força +10 e Agilidade +1 · ACASO Sorte em dobro +8 · PACIÊNCIA Vontade em dobro +16 (com núcleo, o processo é Afinidade e Sabedoria; a técnica do couro, a Agilidade em dobro)
+  O CAMINHO DO TEMPERADOR (2 de 3): a obra contra a obra, com Valora, aqui, até o Dia 468 (`caminho.py prova`: um dado só, e a sua chance agora é 67%)
+- Dia 462 (de Castro Real): **Úrsula, do beco:** Eu não disse nada, mas é a segunda vez que ouço: o couro some da feira em Castro Real, e quem abriu a porta foi outro
+- Dia 462: **Osoro, da ronda:** A gente de Vale do Corvo reage, e a guerra dos Astolan perde terreno. Fechem a porta cedo
+- Dia 461 (de Souto Negro): **Úrsula, do beco:** Eu não disse nada, mas dizem que no ano 1093, começa a guerra dos Dois Rios de 1093: os Astasal contra os Terigar; as Grutas do Vento são saqueadas. 30 de prata, em moeda velha
+- Dia 460 (de Castro do Sal): **Úrsula, do beco:** Eu não disse nada, mas dizem que o metal e o pão sobem de preço em Castro do Sal, e quem abriu a porta foi outro, e a paga foi 60 de prata, metade antes
+- Dia 460: **Fausto, da banca:** Taskar fez-se da Praça
+- Dia 456: Sebastião tirou 1 salteador da estrada de Pedra Verde a Várzea Brava, com a alabarda de Ferord.
+- Dia 455: Braggok matou a sós um javali no Matagal de Vale do Corvo, com a sua maça. Dizem o seu nome em Vale do Corvo.
+PEDIDO: Daninina confia em você e pede: ver se alguém limpa uma cova (em Ponte da Cruz) (até o Dia 469; queria pagar 25 de prata, e hoje tem 5)
+PEDIDO: Nara confia em você e pede: dizer, se perguntarem, que ela esteve com você naquela noite (até o Dia 546; queria pagar 25 de prata, e hoje tem 10)
+PEDIDO: Pedro confia em você e pede: calar o nome que ele tinha antes (até o Dia 547; queria pagar 25 de prata, e hoje tem 1)
+- cx0030 · Urko: é a pergunta 3, abaixo · prazo: Dia 465 (em 3 dias) · calar: c · (dá para fazer até o Dia 470)
+**Novidade:** Tibalde conta que a lança de um bicho do brejo lhe comeu a cota: ferro do brejo, barrento, com cheiro de fruta passada.

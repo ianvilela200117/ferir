@@ -1,0 +1,23 @@
+O CAMINHO DO TEMPERADOR, A PROVA contra Valora: a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas; você leva armadura de malha Rara.
+A chance era de 67%. #3 Ferroem, a prova do Temperador: 9 e 17, 3d6+1d3 (6+1+5+3), +10 de Força, +12 = 63 contra 52: PASSA: VENCEU
+O CAMINHO DO TEMPERADOR, O SEGUNDO ELO, CUMPRIDO: venceu Valora na obra contra a obra (+1 de fama)
+o feito com o Temperador: dureza 3
+Para a Firmada falta: a Paciência no Adepto; o Ler a Peça no Adepto
+  python3 classe.py aceita CHAVE [voto=V]          o "aceito" (a classe de antes sai; na mesma linha as assinaturas ficam como de classe, fora dela viram comuns)
+O CAMINHO DO TEMPERADOR
+  1. O MESTRE (cumprido): mostrar trabalho a quem sabe mais, na terra dele. Ele corrige a sua mão (+6 marcas numa habilidade da classe).
+  2. O RIVAL (cumprido): a obra contra a obra com alguém da mesma arte. Vencer é o feito que a Firmada pede.
+  3. A ESCOLHA (ainda não): já Firmada, dois brigam pelo nome da classe e você fica com um; o outro vira inimigo, e a prova é contra ele. Vencer é o feito que a Plena pede.
+  O feito está feito. Para a Firmada falta: a Paciência no Adepto; o Ler a Peça no Adepto.
+CLASSE: o Temperador (Incomum) · Recebida · a Paciência no Aprendiz, o Ler a Peça no Aprendiz · para Firmada: a Paciência no Adepto; o Ler a Peça no Adepto
+PEDIDO: Nara confia em você e pede: dizer, se perguntarem, que ela esteve com você naquela noite (até o Dia 546; queria pagar 25 de prata, e hoje tem 10)
+Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: MATÉRIA +23 · PROCESSO +30 · TÉCNICA +34 · ACASO +14
+**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):
+- cx0030 · Urko: é a pergunta 3, abaixo · prazo: Dia 465 (em 3 dias) · calar: c · (dá para fazer até o Dia 470)
+3. [cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (prazo: Dia 465; calar vale "dizer não")  **a)** aceitar, por 16 de prata (4 blocos de estrada tranquila) · **b)** aceitar sem cobrar: Urko não esquece · **c)** dizer não
+Fica com Temperar na Luta? (`ativas.py aceita` ou `ativas.py recusa`)
+GOLPES 4 de 4 · O QUE LEVO 0 de 3
+  o Malho Erguido: ?
+  As Três Bocas: ?
+  A Mão de Brasa (grau 1): ?
+Fica com Temperar na Luta? (`ativas.py aceita` ou `ativas.py recusa`)

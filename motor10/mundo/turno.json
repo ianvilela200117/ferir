@@ -1,39 +1,40 @@
 {
- "n": 157,
+ "n": 158,
  "aberto": {
-  "dia": 456,
-  "bloco": 1
+  "dia": 462,
+  "bloco": 2
  },
- "evento0": 39226,
+ "evento0": 39737,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0029] Tisso pede que você mate um javali no Matagal de Vale do Corvo: o cão que foi atrás voltou aberto (prazo: Dia 457; calar vale \"dizer não\")",
+   "texto": "[cx0030] Urko pede companhia na estrada até Várzea da Névoa: tem medo de ficar aqui, com o que se conta (o exército passa e come o que acha) (prazo: Dia 465; calar vale \"dizer não\")",
    "opcoes": {
-    "a": "aceitar, por ensino (4 blocos de forja com Simão) (contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1)",
-    "b": "aceitar sem cobrar: Tisso não esquece",
+    "a": "aceitar, por 16 de prata (4 blocos de estrada tranquila)",
+    "b": "aceitar sem cobrar: Urko não esquece",
     "c": "dizer não"
    },
-   "caixa": "cx0029"
+   "caixa": "cx0030"
   },
   {
    "n": 2,
-   "texto": "A horda tomou Várzea da Névoa, a 4 blocos daqui. E a prova contra Valora, quando? (até o Dia 468)",
+   "texto": "O que Ferroem faz depois da prova?",
    "opcoes": {
-    "a": "treina até a Força chegar a 75 (uns 5 ou 6 dias) e aí encara Valora, com uns 67 por cento",
-    "b": "encara Valora hoje, com 55 por cento, e fica livre para o que vier da horda",
-    "c": "antes de tudo, procura Nuno e se oferece para forjar para a defesa da vila; a prova fica para depois"
+    "a": "forja dias seguidos para levar a Paciência e o Ler a Peça ao Adepto (classe Firmada)",
+    "b": "procura Nuno e oferece forja para a defesa da vila contra a horda"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "O corpo guardou um jeito da luta com o javali: Temperar na Luta (a peça crua bebe o que há de forte no inimigo colado; 2 ações). Fica com ele?",
+   "opcoes": {
+    "a": "sim",
+    "b": "não"
    }
   }
  ],
  "respondidas": [],
- "notas": [],
- "conta": [
-  {
-   "n": 156,
-   "t": "Tibalde conta que a lança de um bicho do brejo lhe comeu a cota: ferro do brejo, barrento, com cheiro de fruta passada."
-  }
- ]
+ "notas": []
 }

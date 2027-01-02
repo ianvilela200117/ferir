@@ -1,0 +1,48 @@
+A LUTA ABRE: Ferroem contra o javali, começando colado; terreno: cerco; o bicho foi surpreendido (perde o primeiro turno).
+RODADA 0 · calor · lugar: o outro lado sem saída, folha seca que quebra (vida aqui: ?)
+A CASA:
+  Ferroem                de pé    PV  163/163  fôlego 14/14 casa   0 · Mana 12/12 · única: a Cinza Fria, FUNDO (`fazer cinza`)
+O OUTRO LADO:
+  o javali               de pé    PV  202/202  fôlego 16/16 casa   1 · bicho médio
+AVISOS: o céu: os feitiços da fé custam 1 de Mana a menos
+PAROU PORQUE: a luta vai começar
+O QUE ELES VÃO FAZER (se nada mudar): o javali não esperava: não age na primeira rodada
+(tira e leva: a média de uma rodada, a sua vez e a deles, sem o que eles ainda não mostraram)
+ORDENS DE AGORA, Ferroem (escreva `Ferroem: ORDEM`; sem ordem nova, ataca; a Arte sai uma vez, e com `sempre` no fim segue):
+  `atacar o javali`: tira uns 200, não leva nada; um a menos: 10 em 10
+  `fazer guarda fechada` Guarda Fechada: tira uns 160, leva quase nada; um a menos: 8 em 10 · +5 na Defesa; quem errar de perto se abre (Hora Certa); dura um turno e dá 1 de fôlego · as ações do turno
+  `atacar o javali agressiva` com tudo: tira uns 200, não leva nada; um a menos: 10 em 10 · acerta mais, defende menos (até trocar)
+  `fazer cinza` Cinza Fria (Brasa na Cinza): a mesma conta de cima · FUNDO: fecha os filetes de fogo... · apaga o fogo que arde nele ou num colado · sem ação, 2 de fôlego, depois fica exposto (+50% no dano que leva), resta 1
+  `fazer tranco no javali` Tranco de Luta: a mesma conta de cima · o golpe que acerta tira o turno do inimigo · resta 1 nesta luta
+  `atacar o javali bigorna` Guarda de Bigorna: a mesma conta de cima · a postura firme: mais Defesa, menos acerto · dura até outra postura
+  `fazer pancada no elmo no javali` Pancada no Elmo: a mesma conta de cima · fere menos, e vai deixando tonto até ele perder o turno · 3 de fôlego, dá para 4
+  `fazer giro do malho` Giro do Malho: tira uns 195, leva o mesmo de cima · bate em até 3 colados, e empurra quem ele fere · 3 de fôlego, dá para 4
+  `recuar`: leva uns 5 · a 8 casas deles, sai da luta (faltam 7)
+  `fugir`: 23% de sair; se falhar, leva um golpe livre e perde a vez · perde o campo e o despojo
+  também: `fugir largando a carga` (44%)
+  não agora: o Malho Erguido, não há "javali" de pé do outro lado. De pé: o javali
+Siga com `caca.py luta "Ferroem: atacar"` (ou `ato.py luta roda lutas/caca_eu_3_d456b4_1_luta.json "Ferroem: ORDEM"`); acabada a luta, `caca.py segue` ou `caca.py volta`.
+Dia 456, entardecer (16h) · verão · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta
+— RODADA 1 —
+  Ferroem golpeia o javali: 21,5 contra 27,5, erra
+  Ferroem golpeia o javali: 45,5 contra 27,5, tronco: 67 (135/202)
+    FERIDA no javali, tronco: perde o fôlego · sangra 13 por 3 rodadas
+  Ferroem golpeia o javali (o segundo golpe): 41,5 contra 27,5, tronco: 811 (0/202)
+    ☠ o javali MORRE
+
+RODADA 1 · calor · lugar: o outro lado sem saída, folha seca que quebra (vida aqui: ?)
+A CASA:
+  Ferroem                de pé    PV  163/163  fôlego  9/14 casa   0 · Mana 12/12 · única: a Cinza Fria, FUNDO (`fazer cinza`)
+O OUTRO LADO:
+  o javali               MORREU   PV    0/202  fôlego 13/16 casa   1 · feridas: tronco · bicho médio
+
+FIM: a casa fica com o campo, em 1 rodada · morreram: o javali · feridas: o javali (tronco)
+A LUTA VOLTOU AO ESTADO:
+  Ferroem: PV 163
+  sem experiência: era pouco para o nível 14 (conta o inimigo que tem dois terços dele para cima)
+  Do que se acabou de fazer ficou um jeito. Fica com isto? (`ativas.py aceita` ou `ativas.py recusa`)
+
+O javali morreu: sai da contagem no Matagal de Vale do Corvo.
+DESPOJO (Ferroem): 6 de comida, 2 de couro Comum, 2 de osso Comum.
+Não resta bloco de procura: `caca.py volta`.
+Dia 456, entardecer (16h) · verão · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 8) · fôlego máximo −2 · 442 de prata · céu: calor forte, refresca à noite

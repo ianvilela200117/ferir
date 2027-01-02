@@ -1,0 +1,24 @@
+cx0029: você aceitou (ensino (4 blocos de forja com Simão)). Até o Dia 463. `caca.py sair matagal_de_vale_do_corvo alvo=javali` (0 de 1), e depois `porta.py faz`. Descansado, contra um, de dia, só atacando e indo atrás do sangue, você o derruba em 99 de 100 e morre em 1. O que foge não conta: se vai ferido, `caca.py sangue` segue o rastro na hora, sem gastar bloco. No escuro é pior; quem usa as habilidades, e não só `atacar`, costuma sair-se melhor.
+Onde você está: cama e comida se pagam.
+O fio: tome a herança (O Martelo do Lobo): está com Nynena (`fio.py ver`).
+Tisso espera você (a fera que não larga a casa), até o Dia 463, por ensino (4 blocos de forja com Simão): `caca.py sair matagal_de_vale_do_corvo alvo=javali` (0 de 1), e depois `porta.py faz`.
+O que ficou das outras: Dia 429: Zeno e Estela já não se falam: a faca de um morto ficou onde estava · Dia 436: Leandro não pagou, e Tomé já não vende fiado a ninguém · Dia 445: a criação de Leandro amanheceu morta no quintal
+  ANTES DA LUTA O CAÇADOR LÊ A AMEAÇA (bichos.ameaca) e escolhe: atacar, deixar, fugir.
+    O bicho que viu o caçador pode investir em quem o deixa, e vir atrás de quem corre (Agilidade contra a dele; alcançado, luta colado e surpreendido).
+  A LUTA É A DO `ato.py luta`, com paradas e ordens: este script só monta o cenário e, no fim, faz as contas.
+    O DESPOJO É DE QUEM LUTOU ATÉ O FIM: reparte-se em partes iguais entre os da casa que acabaram a luta de pé no campo, ou caídos nele e vivos.
+    Quem saiu da luta antes do fim (recuou para fora dela, fugiu, rendeu-se) não leva nada. O núcleo fica com quem comanda, se ele ficou; senão, com o primeiro que ficou.
+  A PRESA FERIDA: o bicho que fugiu com ferida aberta deixa SANGUE. Quem ficou com o campo pode segui-lo na hora, sem gastar bloco: o rastro fica mais fácil,
+    lê-se a ameaça antes, e a luta é a mesma. O POVO (gente que veste) pode render-se: quem fica com o campo o leva, e ele sai da contagem como o morto. O despojo do
+  A TOCA: o ermo que tem covil (lugar.covil) esconde a toca do bando. `caca.py sair ERMO alvo=toca` procura a toca (o rastro é mais difícil, e a rolagem é oculta:
+    ninguém sabe de graça se há toca); achada, a luta é com quem está lá dentro (o chefe e a guarda dele, o líder, e o resto). Quem fica com o campo NA TOCA leva
+  python3 caca.py sair [ERMO] [alvo=ESPECIE|toca] [blocos=N] [com=ID,ID]      sai para caçar: a ida, e a procura até aparecer alguma coisa (sem alvo: o que aparecer; alvo=toca: a toca do covil).
+                                                        O bicho comum que aquele ermo não tem é recusado antes de sair; do chefe ninguém sabe: a saída segue
+  python3 caca.py atacar [inicio=longe|perto|colado] [vantagem=alto,cerco]    ataca o que apareceu: monta a luta e mostra o quadro
+  python3 caca.py luta ["Nome: ordem"] ["grupo: ordem"]  roda a luta aberta até a próxima parada (é o `ato.py luta roda`); no fim, faz as contas do despojo
+  python3 caca.py sangue                                segue o rastro de sangue da presa que fugiu ferida (sem gastar bloco: é agora ou nunca)
+  python3 caca.py volta                                 volta para casa: fecha a saída (com a luta acabada, faz antes as contas dela)
+  python3 caca.py larga "por quê"                       SÓ O MESTRE: fecha a saída SEM as contas (o arquivo da luta se perdeu, a cena mudou); o resto entra por evento
+  python3 caca.py sair|coletar ... devagar              pára na chegada e a cada bloco (qualquer um pode): é onde cabem as ordens do ermo. `caca.py segue` anda mais um bloco
+  python3 caca.py sair ... lua|certo|come               · python3 caca.py coletar ... veio|responde|dizimo|palmo      o que se diz ao sair
+  python3 caca.py agradece · coracao · cata             logo depois da luta ganha

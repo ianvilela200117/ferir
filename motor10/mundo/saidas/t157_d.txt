@@ -1,0 +1,9 @@
+Ferroem volta (1 bloco) e chega em Vale do Corvo. Carrega: 1 de metal Comum, 4 de madeira Comum, 1 de chumbo manso Incomum, 6 de comida, 2 de couro Comum, 2 de osso Comum.
+No caminho: Ferroem está no limite das forças.
+Dia 456, noite (20h) · verão · PV 163/163 · sem fome (fome 3) · sem sono (sono 4) · no limite das forças (cansaço 9) · pena −2 em todo teste · fôlego máximo −3 · 442 de prata · céu: limpo
+GOLPES 4 de 4 · O QUE LEVO 0 de 3
+  o Malho Erguido: ?
+  As Três Bocas: ?
+Fica com Temperar na Luta? (`ativas.py aceita` ou `ativas.py recusa`)
+Ferroem matou o que rondava a casa de Tisso: um javali.
+De Tisso: ensino (4 blocos de forja com Simão), fama +1, +10 de experiência (70 de 100).

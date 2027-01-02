@@ -1,0 +1,14 @@
+Ferroem sai para caçar javali no Matagal de Vale do Corvo: 1 bloco de ida, 2 de procura, 1 de volta.
+Pelo caminho: uma fila de pegadas finas que vai e volta da água.
+A água sem pé: o fundo some a três passos.
+Ferroem: de cara limpa, cansaço +3
+#1 Ferroem, rastrear javali no Matagal de Vale do Corvo: 13 e 1, 1d6+1d3 (5+3), +6 de Percepção = 28 contra 33: FALHA
+Nenhum rastro neste bloco.
+UM SINAL: o veio tem forma de folha, e o verdete volta na mesma noite. Chame de cobre folhado (o veio tem forma de folha, e o verdete volta na mesma noite): `caca.py coletar "cobre folhado" matagal_de_vale_do_corvo`.
+#2 Ferroem, rastrear javali no Matagal de Vale do Corvo: 18 e 17, 1d6+1d3 (2+3), +6 de Percepção = 46 contra 33: PASSA
+APARECE: o javali. O céu da luta: calor forte (a sua armadura de metal cansa 1 a mais por rodada; a fé corre cheia: cada feitiço seu custa 1 de Mana a menos).
+JAVALI · grau E (Comum): perigo de morte para quem está sozinho com peças Comuns · médio · está sozinho. O corpo: presa de categoria Comum; pelo Comum, que vale como couro. Traços: Investida: se correu 2 casas ou mais desde o último golpe, o golpe tem +8, rola os dados 3 vezes e derruba quem ferir. Sabe-se: vem de longe em linha reta e derruba; colado, sem espaço para correr, é só um porco bravo. Ferido, testa a coragem (+4) e pode fugir; encurralado, luta até o fim. A sua arma (Raro) no pelo dele (Comum): o golpe vale nove vezes. O golpe dele (Comum) na sua armadura (Raro): vale um nono.
+A CONTA, com o corpo de agora e só atacando: de cada 100 lutas como esta, você vence 99 e morre em 1.
+VOCÊ VIU PRIMEIRO (o rastro passou por 13): se atacar, o bicho perde o primeiro turno, e a luta começa longe, perto ou colado. Terreno: 2 vantagens à escolha: alto (você no alto: +1 no golpe, +2 no tiro, e quem sobe anda 1 casa por ação) · cerco (o bicho sem saída: não foge (e o encurralado luta até o fim)) · estreito (uma passagem de um: o bando chega um de cada vez, e o bicho grande luta apertado) · cobertura (você com cobertura: −4 no tiro e no sopro contra você).
+ESCOLHA: `caca.py atacar [inicio=longe|perto|colado] [vantagem=alto|cerco|estreito|cobertura] (até duas, com vírgula)` · `caca.py deixar` (deixa o bicho ir; não resta bloco de procura: é a volta) · `caca.py fugir` (larga a caçada e volta)
+Dia 456, entardecer (16h) · verão · PV 163/163 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 442 de prata · céu: calor forte, refresca à noite
