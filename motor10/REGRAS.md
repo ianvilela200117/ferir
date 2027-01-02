@@ -5899,6 +5899,6 @@ Regra: `16_oficina_viva.md`, `16_marca.md` e `16_legado.md`.
 - **A prata** sai da bolsa dos membros (primeiro de quem recebe), e cada um promete no máximo 60% do que tem. Sem bolsa, não há pedido. Nenhuma prata e nenhuma matéria nascem.
 - **O prazo** vai até a véspera do pedido seguinte. Peça não entregue: −2 com o líder, cada uma, e a matéria da Rara que não foi ao fogo volta. Dois prazos perdidos, seguidos ou não, acabam a parceria.
 - **A morte:** morto quem ia receber, o pedido dele cai sem falha; morto o líder, a parceria acaba.
-- **Sem regra ainda:** quem paga a matéria do grupo que se perde no fogo. Até o jogador decidir, o grupo arca com ela.
+- **A matéria que se perde no fogo** (o jogador, Dia 443: "2a"): o grupo arca com ela, é o risco da encomenda.
 
 O motor: `parceria.py`. As provas: `provas_parceria.py` (PC1 a PC21), numa cópia do save.
