@@ -1,4 +1,4 @@
-# MESA · turno 145 · Dia 443, alvorada (4h) · primavera · céu: limpo, venta à tarde
+# MESA · turno 146 · Dia 443, alvorada (4h) · primavera · céu: limpo, venta à tarde
 Na luta a céu aberto, agora: a fé corre cheia: cada feitiço seu custa 1 de Mana a menos.
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
@@ -123,11 +123,11 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 - para Várzea da Névoa: 4 blocos; tranquila (você já andou nela)
 
 **O que a gente daqui lembra de você:**
-- Gilela, Hilda, Nuno e mais 25: gostam de você (+2) — ouviram falar de Ferroem, o Sangue de Urka
+- Gilela, Hilda, Nuno e mais 24: gostam de você (+2) — ouviram falar de Ferroem, o Sangue de Urka
+- Leandro e Tomé: gostam de você (+1) — ouviram falar de Ferroem, o Sangue de Urka; disse não quando eu bati à porta
 - Herorino: confia em você (+5) — trouxe Pedro de volta; ouviu falar de Ferroem, o Sangue de Urka
 - Pedro: confia em você (+6) — me achou no mato; ouviu falar de Ferroem, o Sangue de Urka
 - Simão: gosta de você (+2) — deixou o pedido de confiança sem fazer; Dia 382: Ferroem pagou os dois favores, o de Ferord e o de Fenrir, com uma espada Rara e uma Incomum, e agradeceu por todos os ensinamentos; ouviu falar de Ferroem, o Sangue de Urka
-- Tomé: gosta de você (+1) — ouviu falar de Ferroem, o Sangue de Urka; disse não quando eu bati à porta
 - Tisso: confia em você (+5) — cumpriu a missão que eu paguei (colher no mato 5 de madeira Comum para Tisso); ouviu falar de Ferroem, o Sangue de Urka
 - Nara: faria tudo por você (+7) — devo-lhe a vida de Daninina; ouviu falar de Ferroem, o Sangue de Urka; fez a peça de que eu precisava
 - Úrsula: faria tudo por você (+8) — me deu adaga Rara; Dia 389: Ferroem avisou que Sancho procura quem lhe faça uma espada para acertar contas, que disse não a Sancho, e que vai forjar uma adaga para Úrsula se proteger; ouviu falar de Ferroem, o Sangue de Urka
@@ -150,9 +150,6 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 - f03 · os mortos da masmorra se mexem em Várzea da Névoa
 - f09 · o rio baixa em Pedra Verde
 
-**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):
-- cx0025 · Leandro: é a pergunta 1, abaixo · prazo: Dia 445 (em 2 dias) · calar: c · (dá para fazer até o Dia 449)
-
 **Notícias que chegaram aqui** (as mais novas):
 - Dia 443 (de Várzea da Névoa): **Fausto, da banca:** A estrada fecha: a horda está nela em Várzea da Névoa. Compre antes que o preço ande
 - Dia 443 (de Várzea Brava): dizem que Constança manda o anel por outra mão, e ele chega (em Várzea Brava)
@@ -171,15 +168,11 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 - Dia 439: Salvador matou a sós um javali no Brejo do Ferro, com a alabarda de Ferord.
 - Em mão alheia (21). Aqui: Gilino (3 feitos), com a besta de Ferord; Braggok (1 feito), com a sua maça; Duarte (1 feito), com a sua maça. Com mais 17 pessoas: `nome_lamina.py`
 
-**Novidade:** Tomé mostra dois torrões cinzentos, iguais à vista, e de peso diferente. O pesado tem nome: chumbo manso. Ensina a riscar na pedra, a provar no fogo, e a encostar no que se conhece o que não se conhece. Deixa um deles na sua mão.
-
-Em Vale do Corvo já o tratam como "o Ferro da Terra": o senhor manda contar o que você tem em casa. Responda quando quiser: ramos.py dada veste|nega (calar deixa como está).
-
 Gilino acende vela em dia que não é de ninguém.
 
 ## Perguntas abertas
-1. [cx0025] Leandro pede uma noite de guarda: um javali do Matagal de Vale do Corvo ronda a casa depois que escurece, e ninguém lá dentro dorme (prazo: Dia 445; calar vale "dizer não")  **a)** aceitar, por cama e comida por 5 dias (de 100 noites destas, só atacando, você vence 99 e morre em 1) · **b)** aceitar sem cobrar: Leandro não esquece · **c)** dizer não
-2. Como dar saída às suas peças?  **a)** criar a parceria de ferreiro com uma companhia (regra nova, a aprovar) · **b)** usar um mercador que leva as peças a outra cidade (já existe)
+1. A parceria de ferreiro (projeto/PARCERIA_FERREIRO.md): vale com esses números?  **a)** vale, pode programar · **b)** muda alguma coisa (diga o quê)
+2. Com quem tentar a parceria primeiro?  **a)** a Ordem da Raposa (líder Mushag; é a casa de Taskar) · **b)** a Mesa do Corvo Branco (líder Vesanado) · **c)** a Companhia do Lobo Cinzento (líder Kaggul, em Várzea da Névoa)
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
@@ -196,7 +189,7 @@ Gilino acende vela em dia que não é de ninguém.
 - a conta do dom desperto do personagem: pecas 8, graus 2, obra3 4, escuro 2
 - classes: pedidos selados perto de abrir: Adelaide (2: visita), Águeda (2: segredo), Alba (2: recado), Alelia (2: recado), Beatriz (2: recado)
 - o fio: o mestre Urka · erro aprendiz · o inimigo Vesanado (1/1), relógio 1/6 · a próxima chave: heranca
-- a porta: a noite de guarda, de Leandro, fase pedida
+- a porta: a noite de guarda, de Leandro, fase sem, acaba sem ele no Dia 445
 - duelo: o mundo volta a olhar no Dia 449
 - não seguram a mão num duelo, aqui: Mushag, Úrsula, Vesanado
 - o caminho da classe: o elo 2 abre no Dia 448

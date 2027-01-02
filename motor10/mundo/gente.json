@@ -723,12 +723,24 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Selina",
     "peso": 2
+   },
+   {
+    "dia": 443,
+    "de": "eu_3",
+    "o_que": "disse não quando eu bati à porta",
+    "peso": -1
    }
   ],
   "feiticos": [
    "conservar",
    "limpar"
-  ]
+  ],
+  "afeto": {
+   "eu_3": {
+    "a": 0,
+    "r": 8
+   }
+  }
  },
  "cecilia": {
   "nome": "Cecília",
@@ -39376,7 +39388,7 @@
      "onde": "vale_do_corvo",
      "desde": 442,
      "ate": 449,
-     "fase": "pedida",
+     "fase": "sem",
      "ev0": 37619,
      "de": "leandro",
      "er": "matagal_de_vale_do_corvo",
@@ -39390,7 +39402,8 @@
       "k": "casa",
       "dias": 5,
       "com": "leandro"
-     }
+     },
+     "depois": 445
     },
     "ult": 442,
     "quem": [

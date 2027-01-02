@@ -1,38 +1,31 @@
 {
- "n": 145,
+ "n": 146,
  "aberto": {
   "dia": 443,
   "bloco": 1
  },
- "evento0": 37717,
+ "evento0": 37718,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0025] Leandro pede uma noite de guarda: um javali do Matagal de Vale do Corvo ronda a casa depois que escurece, e ninguém lá dentro dorme (prazo: Dia 445; calar vale \"dizer não\")",
+   "texto": "A parceria de ferreiro (projeto/PARCERIA_FERREIRO.md): vale com esses números?",
    "opcoes": {
-    "a": "aceitar, por cama e comida por 5 dias (de 100 noites destas, só atacando, você vence 99 e morre em 1)",
-    "b": "aceitar sem cobrar: Leandro não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0025"
+    "a": "vale, pode programar",
+    "b": "muda alguma coisa (diga o quê)"
+   }
   },
   {
    "n": 2,
-   "texto": "Como dar saída às suas peças?",
+   "texto": "Com quem tentar a parceria primeiro?",
    "opcoes": {
-    "a": "criar a parceria de ferreiro com uma companhia (regra nova, a aprovar)",
-    "b": "usar um mercador que leva as peças a outra cidade (já existe)"
+    "a": "a Ordem da Raposa (líder Mushag; é a casa de Taskar)",
+    "b": "a Mesa do Corvo Branco (líder Vesanado)",
+    "c": "a Companhia do Lobo Cinzento (líder Kaggul, em Várzea da Névoa)"
    }
   }
  ],
  "respondidas": [],
- "notas": [],
- "conta": [
-  {
-   "n": 144,
-   "t": "Tomé mostra dois torrões cinzentos, iguais à vista, e de peso diferente. O pesado tem nome: chumbo manso. Ensina a riscar na pedra, a provar no fogo, e a encostar no que se conhece o que não se conhece. Deixa um deles na sua mão."
-  }
- ]
+ "notas": []
 }
