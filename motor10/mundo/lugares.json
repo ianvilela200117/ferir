@@ -17,7 +17,7 @@
    "osso:0": 598,
    "madeira:0": 2391,
    "erva:0": 1191,
-   "metal:1": 188,
+   "metal:1": 183,
    "couro:1": 197,
    "osso:1": 103,
    "madeira:1": 395,
@@ -92,7 +92,9 @@
    "pedra de bola-de-fogo:2": 2,
    "pedra de guarda:1": 8,
    "pedra de guarda:2": 3,
-   "pedra de raio:2": 3
+   "pedra de raio:2": 3,
+   "chumbo-manso:1": 4,
+   "chumbo-doce:2": 1
   },
   "x": 0.0,
   "y": 0.0,
@@ -232,7 +234,7 @@
    "couro:1": 64,
    "osso:1": 31,
    "madeira:1": 138,
-   "erva:1": 70,
+   "erva:1": 69,
    "prata": 3579,
    "cura:0": 25,
    "cura:1": 3,
@@ -287,7 +289,8 @@
    "pedra de bênção:1": 2,
    "pedra de lança-de-fogo:1": 0,
    "pedra de bola-de-fogo:1": 3,
-   "pedra de guarda:1": 3
+   "pedra de guarda:1": 3,
+   "leite-de-surucucu:1": 1
   },
   "x": -5.25,
   "y": -1.31,
@@ -1307,7 +1310,13 @@
   "povos": {
    "pequenino": 0.1
   },
-  "feira_masmorra": 1
+  "feira_masmorra": 1,
+  "veios": {
+   "ouro-de-tolo": 4
+  },
+  "veios_teto": {
+   "ouro-de-tolo": 4
+  }
  },
  "ponte_da_cruz": {
   "nome": "Ponte da Cruz",
@@ -1820,6 +1829,12 @@
    "anão": 0.25,
    "meio-orc": 0.05,
    "gnomo": 0.03
+  },
+  "veios": {
+   "roseira-da-penha": 2
+  },
+  "veios_teto": {
+   "roseira-da-penha": 2
   }
  },
  "souto_das_aguas": {
@@ -1876,6 +1891,14 @@
    "cheio": 424,
    "fora": 0,
    "desde": 1
+  },
+  "veios": {
+   "carvalho-do-raio": 1,
+   "cobre-de-raiz": 2
+  },
+  "veios_teto": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 2
   }
  },
  "bosque_do_urso": {
@@ -1926,7 +1949,23 @@
    "ermida_verde",
    "ruinas_da_garca",
    "toca_do_touro"
-  ]
+  ],
+  "veios": {
+   "avô-da-mata": 3,
+   "carvalho-do-raio": 0,
+   "cerne-verde": 1,
+   "cobre-de-raiz": 6,
+   "leite-de-surucucu": 1,
+   "seda-surda": 1
+  },
+  "veios_teto": {
+   "avô-da-mata": 3,
+   "carvalho-do-raio": 3,
+   "cerne-verde": 1,
+   "cobre-de-raiz": 6,
+   "leite-de-surucucu": 1,
+   "seda-surda": 1
+  }
  },
  "penhascos_das_aguas": {
   "nome": "os Penhascos das Águas",
@@ -1989,6 +2028,26 @@
    "cheio": 0,
    "fora": 77,
    "desde": 1
+  },
+  "veios": {
+   "aço-da-geada": 5,
+   "chumbo-doce": 3,
+   "chumbo-manso": 8,
+   "cálamo-de-grifo": 0,
+   "ferro-da-outra-margem": 5,
+   "ferro-ouriço": 4,
+   "flor-da-geada": 3,
+   "osso-de-gigante": 3
+  },
+  "veios_teto": {
+   "aço-da-geada": 5,
+   "chumbo-doce": 3,
+   "chumbo-manso": 8,
+   "cálamo-de-grifo": 1,
+   "ferro-da-outra-margem": 5,
+   "ferro-ouriço": 4,
+   "flor-da-geada": 3,
+   "osso-de-gigante": 3
   }
  },
  "brejo_do_ferro": {
@@ -2035,7 +2094,21 @@
   "longe": 1,
   "vizinhos": [
    "ribeira_da_nevoa"
-  ]
+  ],
+  "veios": {
+   "amieiro-afogado": 4,
+   "boca-do-brejo": 2,
+   "estanho-de-corrente": 4,
+   "ferro-do-brejo": 12,
+   "leite-de-surucucu": 1
+  },
+  "veios_teto": {
+   "amieiro-afogado": 4,
+   "boca-do-brejo": 3,
+   "estanho-de-corrente": 4,
+   "ferro-do-brejo": 12,
+   "leite-de-surucucu": 1
+  }
  },
  "charneca_dos_sinos": {
   "nome": "a Charneca dos Sinos",
@@ -2069,7 +2142,17 @@
    "pedra_velha",
    "varzea_brava",
    "toca_do_sal"
-  ]
+  ],
+  "veios": {
+   "carvalho-do-raio": 0,
+   "ferro-de-ceifa": 5,
+   "ferro-sineiro": 8
+  },
+  "veios_teto": {
+   "carvalho-do-raio": 3,
+   "ferro-de-ceifa": 5,
+   "ferro-sineiro": 8
+  }
  },
  "grutas_do_vento": {
   "nome": "as Grutas do Vento",
@@ -2108,7 +2191,19 @@
   "vizinhos": [
    "castro_branco",
    "ribeira_da_nevoa"
-  ]
+  ],
+  "veios": {
+   "cobre-de-brasa": 3,
+   "ferro-da-outra-margem": 5,
+   "ferro-de-amanhã": 2,
+   "ferro-do-vento": 6
+  },
+  "veios_teto": {
+   "cobre-de-brasa": 3,
+   "ferro-da-outra-margem": 5,
+   "ferro-de-amanhã": 6,
+   "ferro-do-vento": 6
+  }
  },
  "estrada_coval_do_vento_penha_das_rosas": {
   "nome": "a estrada de Coval do Vento a Penha das Rosas",
@@ -2495,7 +2590,20 @@
   ],
   "limpa": null,
   "origem": "a cripta onde os Valedel enterravam os seus, selada no ano 1112 depois da peste",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "cripta_dos_miraves_6",
+    "de": "souto_das_aguas",
+    "nome": "o poço seco do Souto"
+   },
+   "c": {
+    "sala": "cripta_dos_miraves_5",
+    "de": "vale_do_corvo",
+    "nome": "a escada de gente alta",
+    "blocos": 2
+   }
+  }
  },
  "cripta_dos_miraves_1": {
   "nome": "a escada",
@@ -2593,7 +2701,13 @@
   "em": "na câmara do túmulo",
   "vizinhos": [
    "cripta_dos_miraves_2"
-  ]
+  ],
+  "veios": {
+   "candeia-de-cova": 2
+  },
+  "veios_teto": {
+   "candeia-de-cova": 2
+  }
  },
  "cripta_dos_miraves_4": {
   "nome": "a câmara das oferendas",
@@ -2654,7 +2768,13 @@
   "tipo": "sala",
   "masmorra": "cripta_dos_miraves",
   "nivel": 1,
-  "em": "no nicho escondido"
+  "em": "no nicho escondido",
+  "veios": {
+   "chumbo-mudo": 4
+  },
+  "veios_teto": {
+   "chumbo-mudo": 4
+  }
  },
  "cripta_dos_vericor": {
   "nome": "a Cripta dos Vericor",
@@ -2716,7 +2836,14 @@
   ],
   "limpa": null,
   "origem": "a cripta onde os Orirena enterravam os seus, selada no ano 613 depois da peste",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "cripta_dos_vericor_9",
+    "de": "grutas_do_vento",
+    "nome": "o sopro do ossário"
+   }
+  }
  },
  "cripta_dos_vericor_1": {
   "nome": "a escada",
@@ -2754,7 +2881,14 @@
    "metal:1": 7,
    "tocha": 3,
    "prata": 490
-  }
+  },
+  "riscos": [
+   {
+    "de": "eu",
+    "dia": 183,
+    "t": "a de baixo tem sete. não desçam por mim. F."
+   }
+  ]
  },
  "cripta_dos_vericor_2": {
   "nome": "o corredor dos nichos",
@@ -2920,7 +3054,13 @@
   "em": "na câmara do túmulo",
   "vizinhos": [
    "cripta_dos_vericor_7"
-  ]
+  ],
+  "veios": {
+   "prata-viúva": 4
+  },
+  "veios_teto": {
+   "prata-viúva": 4
+  }
  },
  "cripta_dos_vericor_9": {
   "nome": "o ossário",
@@ -3015,7 +3155,20 @@
   ],
   "limpa": null,
   "origem": "a mina que dava ferro a Pinhal do Ferro, abandonada no ano 1152 quando o fundo desabou e o que morava embaixo subiu",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "mina_da_nevoa_13",
+    "de": "grutas_do_vento",
+    "nome": "a boca errada",
+    "regra": "passo"
+   },
+   "c": {
+    "sala": "mina_da_nevoa_6",
+    "de": "baldios_de_pinhal_do_ferro",
+    "nome": "a galeria roída"
+   }
+  }
  },
  "mina_da_nevoa_1": {
   "nome": "a boca da mina",
@@ -3152,7 +3305,14 @@
   ],
   "do_morto": {
    "prata": 750
-  }
+  },
+  "riscos": [
+   {
+    "de": "drastum",
+    "dia": 371,
+    "t": "isto não é a boca por onde entrei"
+   }
+  ]
  },
  "mina_da_nevoa_8": {
   "nome": "a galeria",
@@ -3292,7 +3452,13 @@
   "em": "no poço velho",
   "vizinhos": [
    "mina_da_nevoa_9"
-  ]
+  ],
+  "veios": {
+   "azougue-velho": 5
+  },
+  "veios_teto": {
+   "azougue-velho": 5
+  }
  },
  "mina_da_nevoa_14": {
   "nome": "o poço velho",
@@ -3457,7 +3623,20 @@
   ],
   "limpa": null,
   "origem": "o que sobrou de Vale da Bruma, saqueada no ano 1134 na guerra do Sal de 1133, e nunca mais erguida",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "ruinas_da_garca_16",
+    "de": "ermida_verde",
+    "nome": "a porta do poço"
+   },
+   "c": {
+    "sala": "ruinas_da_garca_36",
+    "de": "bosque_do_urso",
+    "nome": "a porta do Posto",
+    "guarda": "posto"
+   }
+  }
  },
  "ruinas_da_garca_1": {
   "nome": "o pórtico",
@@ -3647,7 +3826,13 @@
   "vizinhos": [
    "ruinas_da_garca_8",
    "ruinas_da_garca_10"
-  ]
+  ],
+  "veios": {
+   "ferro-de-soleira": 4
+  },
+  "veios_teto": {
+   "ferro-de-soleira": 4
+  }
  },
  "ruinas_da_garca_10": {
   "nome": "o salão",
@@ -3861,7 +4046,13 @@
   "vizinhos": [
    "ruinas_da_garca_19",
    "ruinas_da_garca_21"
-  ]
+  ],
+  "veios": {
+   "vespeiro-azul": 1
+  },
+  "veios_teto": {
+   "vespeiro-azul": 1
+  }
  },
  "ruinas_da_garca_21": {
   "nome": "a capela velha",
@@ -4206,7 +4397,13 @@
   "em": "na galeria das estátuas",
   "vizinhos": [
    "ruinas_da_garca_24"
-  ]
+  ],
+  "veios": {
+   "ouro-dalva": 4
+  },
+  "veios_teto": {
+   "ouro-dalva": 4
+  }
  },
  "ruinas_da_garca_37": {
   "nome": "o pátio de dentro",
@@ -4401,7 +4598,15 @@
   ],
   "limpa": null,
   "origem": "o que sobrou de Várzea Larga, saqueada no ano 745 na guerra da Ponte, e nunca mais erguida",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "ruinas_do_urso_24",
+    "de": "penha_das_rosas",
+    "nome": "a porta das crianças",
+    "guarda": "fiel"
+   }
+  }
  },
  "ruinas_do_urso_1": {
   "nome": "o pórtico",
@@ -4903,7 +5108,13 @@
   "em": "no salão",
   "vizinhos": [
    "ruinas_do_urso_11"
-  ]
+  ],
+  "veios": {
+   "cobre-irmão": 4
+  },
+  "veios_teto": {
+   "cobre-irmão": 4
+  }
  },
  "ruinas_do_urso_25": {
   "nome": "a cozinha",
@@ -5166,7 +5377,13 @@
   "em": "na capela velha",
   "vizinhos": [
    "ruinas_do_urso_30"
-  ]
+  ],
+  "veios": {
+   "ferro-cego": 5
+  },
+  "veios_teto": {
+   "ferro-cego": 5
+  }
  },
  "toca_do_sal": {
   "nome": "a Toca do Sal",
@@ -5246,7 +5463,14 @@
   ],
   "limpa": null,
   "origem": "a velha atalaia que os bichos tomaram no ano 716, quando a guarda deixou de subir",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "toca_do_sal_10",
+    "de": "varzea_brava",
+    "nome": "a cisterna"
+   }
+  }
  },
  "toca_do_sal_1": {
   "nome": "a entrada da toca",
@@ -5477,7 +5701,13 @@
    "toca_do_sal_13",
    "toca_do_sal_14",
    "toca_do_sal_15"
-  ]
+  ],
+  "veios": {
+   "prata-de-salina": 6
+  },
+  "veios_teto": {
+   "prata-de-salina": 6
+  }
  },
  "toca_do_sal_13": {
   "nome": "o trono de pedra",
@@ -5629,7 +5859,14 @@
   ],
   "limpa": null,
   "origem": "a velha atalaia que os bichos tomaram no ano 607, quando a guarda deixou de subir",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "toca_do_touro_10",
+    "de": "capoeiras_de_ponte_da_cruz",
+    "nome": "o túnel do soldo"
+   }
+  }
  },
  "toca_do_touro_1": {
   "nome": "a entrada da toca",
@@ -6015,7 +6252,14 @@
   ],
   "limpa": null,
   "origem": "a caverna onde o dragão desceu no ano 398, sobre o ouro do Reino de Souto Alto, e dorme desde então",
-  "estoque": {}
+  "estoque": {},
+  "bocas": {
+   "b": {
+    "sala": "covil_dos_sinos_4",
+    "de": "ribeira_do_lobo",
+    "nome": "a porta dos que devolvem"
+   }
+  }
  },
  "covil_dos_sinos_1": {
   "nome": "a boca da caverna",
@@ -6081,6 +6325,12 @@
    "ataques": 0,
    "fama": [],
    "prata_sono": 1718
+  },
+  "veios": {
+   "ouro-dormido": 6
+  },
+  "veios_teto": {
+   "ouro-dormido": 6
   }
  },
  "covil_dos_sinos_4": {
@@ -6125,7 +6375,15 @@
    "erva:0": 4
   },
   "x": 0.07,
-  "y": -0.48
+  "y": -0.48,
+  "veios": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 2
+  },
+  "veios_teto": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 2
+  }
  },
  "hortas_velhas_de_castro_real": {
   "nome": "as Hortas Velhas de Castro Real",
@@ -6157,7 +6415,15 @@
    "madeira:0": 15
   },
   "x": -3.23,
-  "y": -6.79
+  "y": -6.79,
+  "veios": {
+   "barrilheira": 6,
+   "ferro-sineiro": 2
+  },
+  "veios_teto": {
+   "barrilheira": 6,
+   "ferro-sineiro": 2
+  }
  },
  "rossio_de_castro_do_sal": {
   "nome": "o Rossio de Castro do Sal",
@@ -6189,7 +6455,15 @@
    "madeira:0": 15
   },
   "x": 3.01,
-  "y": -1.25
+  "y": -1.25,
+  "veios": {
+   "barrilheira": 6,
+   "ferro-sineiro": 2
+  },
+  "veios_teto": {
+   "barrilheira": 6,
+   "ferro-sineiro": 2
+  }
  },
  "devesa_de_pedra_verde": {
   "nome": "a Devesa de Pedra Verde",
@@ -6221,7 +6495,15 @@
    "erva:0": 17
   },
   "x": 5.3,
-  "y": 2.81
+  "y": 2.81,
+  "veios": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 3
+  },
+  "veios_teto": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 3
+  }
  },
  "capoeiras_de_ponte_da_cruz": {
   "nome": "as Capoeiras de Ponte da Cruz",
@@ -6253,7 +6535,15 @@
    "erva:0": 20
   },
   "x": 7.79,
-  "y": 2.53
+  "y": 2.53,
+  "veios": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 2
+  },
+  "veios_teto": {
+   "carvalho-do-raio": 3,
+   "cobre-de-raiz": 2
+  }
  },
  "baldios_de_pinhal_do_ferro": {
   "nome": "os Baldios de Pinhal do Ferro",
@@ -6285,6 +6575,14 @@
    "madeira:0": 15
   },
   "x": -2.97,
-  "y": 8.48
+  "y": 8.48,
+  "veios": {
+   "barrilheira": 6,
+   "ferro-sineiro": 2
+  },
+  "veios_teto": {
+   "barrilheira": 6,
+   "ferro-sineiro": 2
+  }
  }
 }

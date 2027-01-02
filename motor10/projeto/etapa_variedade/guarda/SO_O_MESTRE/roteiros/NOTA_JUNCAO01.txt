@@ -1,9 +1,0 @@
-Junção da área 1 já ensaiada em wt/junta2 (commits locais sobre 01c3862), com a cópia a01 no estado tree_01p (tree guardado em ./tree_01p).
-Quando a01 passar: tree final da a01 -> git diff <tree_01p> <tree final> | git apply --3way em junta2; depois levar junta2 (diff 01c3862..HEAD) ao ramo.
-jB1 = 1a bateria (masmorra, unicas, caca, mundo no fim); jB2 = 2a. soma 400 passa.
-13 e 15 já no ramo (d43a78e, e7d4036). Correndo: w16 (prog da 16, wt/a16), wkv88n069 (arremate 13 e 15, wt/c13 c15).
-junta2 (área 1) nasce de 01c3862: ao juntar, rebasear sobre o ramo novo.
-Área 1 no ramo: e5d4c96. Pendentes: jF1 (caca, unicas, masmorra, mundo, porta, coleta_fx, coletor, regiao), forca=1500, abertos_1.json (arremate).
-Programando: 4,5,6 (w_prog_4/5/6.js; wt/a04 a05 a06, de e5d4c96), 16 (wt/a16), 7 (wt/a07).
-13 e 15 arrematadas no ramo. Faltam: abertos_*.json (miudezas) na onda final.
-PROVA DO INTEGRADOR (fazer na próxima junção): abrir luta por ato.luta_nova com efeito, núcleo, marca, arma, veste e feitiço; ler agora.linhas(S); toda opção oferecida aceita; nenhuma serve-agora em 'não agora'; palavra NOME nunca na tela. Entrada de TODAS as frentes em 60 sementes.

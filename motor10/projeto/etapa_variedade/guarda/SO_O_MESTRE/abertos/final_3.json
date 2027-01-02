@@ -1,8 +1,0 @@
-[
- {
-  "grave": false,
-  "onde": "medidas_feras.json, nucleos/4 e nucleos/5, `longo`",
-  "o_que": "Medido por mim com outras sementes (1500 pares): serpe na Única +10,7 ±1,4 (gravado +7,8, teto 11) e golem na Lendária +15,5 ±1,8 (gravado +13,1, teto 15). Cabem no erro e a média das duas medidas fica abaixo do teto, mas são as duas linhas mais perto da borda. O erro delas não é gravado.",
-  "conserto": "Na medida depois da junção, fazer essas duas com 4500 pares e gravar também o erro do `longo`; se passar, subir `papo_longo` ou `engole_longo`."
- }
-]

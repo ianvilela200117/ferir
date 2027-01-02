@@ -39,7 +39,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "sangue_meu",
+     "hilda"
+    ],
+    "s": [
+     "penhor",
+     "fausto"
+    ],
+    "d": [
+     "prata",
+     "fausto",
+     51
+    ],
+    "f": "cerimonia",
+    "n": "joelho",
+    "t": "para pagar a guerra, deu em penhor as portas da cidade: o papel está com {com}, que só o guarda para outro"
+   }
   },
   "carga": {},
   "talento": {
@@ -229,7 +252,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_pe",
+     "gilela"
+    ],
+    "m": [
+     "vazia",
+     "gilela"
+    ],
+    "s": [
+     "semente",
+     null
+    ],
+    "d": [
+     "remedio",
+     "nara",
+     "gilela"
+    ],
+    "f": "corrige",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "B",
+     "vale_do_corvo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -369,7 +419,49 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livre",
+     "leandro"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "vida",
+     "herorino",
+     null
+    ],
+    "f": "alto",
+    "n": "casa",
+    "nv": [
+     "o_muro",
+     "C",
+     "vale_do_corvo"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "um_por_vez": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -542,7 +634,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "sangue_meu",
+     "nuno"
+    ],
+    "s": [
+     "abrigo",
+     "nuno"
+    ],
+    "d": [
+     "semente",
+     "petronila",
+     null
+    ],
+    "f": "ditado",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -752,7 +866,44 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f15"
+    ],
+    "m": [
+     "vazia",
+     "pedro"
+    ],
+    "s": [
+     "posto",
+     "nuno"
+    ],
+    "d": [
+     "nome",
+     "nuno",
+     null
+    ],
+    "f": "repete",
+    "n": "para_tras",
+    "nv": [
+     "o_muro",
+     "A",
+     "vale_do_corvo"
+    ],
+    "t": "na madrugada em que Cecília morreu, ele tinha saído do portão por uma hora, e {com} assinou o turno mesmo assim"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 395,
+     "o_que": "trouxe Pedro de volta"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -896,7 +1047,39 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "bicho_meu",
+     null
+    ],
+    "m": [
+     "escuro",
+     null
+    ],
+    "s": [
+     "viu",
+     "fausto"
+    ],
+    "d": [
+     "berco",
+     "herorino",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "mentir_morto",
+    "t": "quando se perdeu, viu um homem de luva fina enterrar uma pedra riscada, e o homem lhe deu um doce para calar"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 395,
+     "o_que": "me achou no mato"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -1008,7 +1191,33 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cair",
+     "herorino"
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "comprado",
+     "jonas"
+    ],
+    "d": [
+     "remedio",
+     "grurkok",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "nomes",
+    "b": [
+     "vale_do_corvo",
+     "guarda"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -1145,7 +1354,84 @@
    ],
    "pesados_dia": 63,
    "pesados": 1,
-   "cena": 374
+   "cena": 374,
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "calou",
+     "tome"
+    ],
+    "d": [
+     "ofensa",
+     "tome",
+     null
+    ],
+    "f": "pergunta",
+    "n": "mal_feito",
+    "t": "um núcleo falou com ele na bigorna, uma vez, e pediu. Ele entregou a peça assim mesmo"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "farpas": [
+     {
+      "k": "esperou",
+      "d": 411,
+      "p": 3,
+      "quem": null,
+      "erros": 0,
+      "ult": 432
+     }
+    ],
+    "teve": [
+     "esperou"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "erro_guardado": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "molde_quebrado",
+    "par": "molde",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -1359,7 +1645,55 @@
    "talento_novos": [
     "manha"
    ],
-   "duelo_casa": null
+   "duelo_casa": null,
+   "vs_ensina": [
+    "morder"
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "vista",
+     "simao"
+    ],
+    "d": [
+     "aluguel",
+     "gilela",
+     null
+    ],
+    "f": "comida",
+    "n": "viuva",
+    "b": 6
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "fila",
+    "par": "rua",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -1497,7 +1831,70 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "vs_ensina": [
+    "bico"
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_casa",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "trocado",
+     "feroria"
+    ],
+    "d": [
+     "oficio",
+     "tome",
+     null
+    ],
+    "f": "de_fora",
+    "n": "mal_feito",
+    "b": 0
+   },
+   "passivas": {
+    "regra": {
+     "ferro_primeiro": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "pano_velho",
+    "par": "pele",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -1656,7 +2053,49 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "oficina",
+     null
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "penhor",
+     "hilda"
+    ],
+    "d": [
+     "enterro",
+     "urraca",
+     "fupo"
+    ],
+    "f": "so_entre_nos",
+    "n": "vinganca",
+    "nv": [
+     "o_papel",
+     "A",
+     "vale_do_corvo"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "troca_palma": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -1805,7 +2244,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f15"
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "de_noite",
+     "osoro"
+    ],
+    "d": [
+     "silencio",
+     "gilela",
+     null
+    ],
+    "f": "conta",
+    "n": "palavra",
+    "nv": [
+     "o_muro",
+     "B",
+     "vale_do_corvo"
+    ],
+    "t": "não é dono do que vende: mede a cidade para quem comprou o papel, e enterra um marco por mês, de luva, no mato"
+   }
   },
   "carga": {},
   "talento": {
@@ -2195,7 +2662,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "moninho"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "balanca",
+     "isabel"
+    ],
+    "d": [
+     "nome",
+     "gilela",
+     null
+    ],
+    "f": "da_terra",
+    "n": "pao",
+    "nv": [
+     "porta_fechada",
+     "A",
+     "vale_do_corvo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -2337,7 +2831,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "terra",
+     "mushag"
+    ],
+    "m": [
+     "fechado",
+     null
+    ],
+    "s": [
+     "nao_le",
+     "tarvok"
+    ],
+    "d": [
+     "enterro",
+     "grurkok",
+     "taskin"
+    ],
+    "f": "pregao",
+    "n": "vinganca"
+   }
   },
   "carga": {},
   "talento": {
@@ -2601,7 +3117,49 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livro",
+     "isabel"
+    ],
+    "m": [
+     "esquecer",
+     "osoro"
+    ],
+    "s": [
+     "cartas",
+     "rodrigo"
+    ],
+    "d": [
+     "oficio",
+     "urraca",
+     null
+    ],
+    "f": "cerimonia",
+    "n": "pao",
+    "nv": [
+     "as_cartas",
+     "A",
+     "vale_do_corvo"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "suor_reza": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -2616,7 +3174,8 @@
    "amparo",
    "acender",
    "juízo",
-   "palavra-verdadeira"
+   "palavra-verdadeira",
+   "mão-limpa"
   ],
   "tradicao": "fé",
   "idade": 42,
@@ -2765,7 +3324,42 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ensinar",
+     null
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "peca_alheia",
+     null
+    ],
+    "d": [
+     "vida",
+     "eu_3",
+     null
+    ],
+    "f": "corrige",
+    "n": "sem_pedir",
+    "b": [
+     "daninina",
+     "violeta"
+    ]
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 428,
+     "o_que": "devo-lhe a vida de Daninina"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -2952,7 +3546,44 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "dever_nada",
+     null
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "matou",
+     null
+    ],
+    "d": [
+     "vida",
+     "eu_3",
+     null
+    ],
+    "f": "nega_antes",
+    "n": "de_pobre"
+   },
+   "passivas": {
+    "regra": {
+     "sai_chuva": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -3123,7 +3754,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cancao",
+     null
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "os_velhos",
+     null
+    ],
+    "d": [
+     "aposta",
+     "laura",
+     null
+    ],
+    "f": "colheita",
+    "n": "altar",
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -3228,7 +3882,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "casa_cheia",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "cartas",
+     "duarte"
+    ],
+    "d": [
+     "berco",
+     "grurkok",
+     null
+    ],
+    "f": "colheita",
+    "n": "dormindo",
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -3363,7 +4040,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "caixa",
+     "herorino"
+    ],
+    "d": [
+     "enterro",
+     "nara",
+     "moninho"
+    ],
+    "f": "conta",
+    "n": "casa",
+    "nv": [
+     "o_papel",
+     "C",
+     "vale_do_corvo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -3501,7 +4205,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "mesa",
+     null
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "aluguel",
+     "gilela",
+     null
+    ],
+    "f": "reza",
+    "n": "crianca"
+   }
   },
   "carga": {},
   "talento": {
@@ -3629,7 +4355,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f18"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "comprado",
+     "lesoril"
+    ],
+    "d": [
+     "remedio",
+     "hereu",
+     null
+    ],
+    "f": "o_morto",
+    "n": "nomes"
+   }
   },
   "carga": {},
   "talento": {
@@ -3812,7 +4560,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "largar",
+     null
+    ],
+    "m": [
+     "sangue_meu",
+     "hereu"
+    ],
+    "s": [
+     "abrigo",
+     "hereu"
+    ],
+    "d": [
+     "aposta",
+     "crispim",
+     null
+    ],
+    "f": "maos",
+    "n": "dormindo"
+   }
   },
   "carga": {},
   "talento": {
@@ -3985,7 +4755,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_pe",
+     "cosme"
+    ],
+    "m": [
+     "vazia",
+     "cosme"
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "oficio",
+     "iraria",
+     null
+    ],
+    "f": "baixo",
+    "n": "pao"
+   }
   },
   "carga": {},
   "talento": {
@@ -4124,7 +4916,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "nao_le",
+     "aemine"
+    ],
+    "d": [
+     "ofensa",
+     "bento",
+     null
+    ],
+    "f": "maos",
+    "n": "joelho"
+   }
   },
   "carga": {},
   "talento": {
@@ -4260,7 +5074,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f03"
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "vida",
+     "valter",
+     null
+    ],
+    "f": "insulta",
+    "n": "casa"
+   }
   },
   "carga": {},
   "talento": {
@@ -4383,7 +5219,47 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "vs_ensina": [
+    "feltro"
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "oficina",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "trocado",
+     "joranina"
+    ],
+    "d": [
+     "oficio",
+     "joranina",
+     null
+    ],
+    "f": "pergunta",
+    "n": "mal_feito"
+   },
+   "passivas": {
+    "regra": {
+     "ferro_pai": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -4526,7 +5402,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "fogo",
+     null
+    ],
+    "s": [
+     "vista",
+     "bento"
+    ],
+    "d": [
+     "enterro",
+     "neminho",
+     "borvin"
+    ],
+    "f": "corrige",
+    "n": "mal_feito"
+   }
   },
   "carga": {},
   "talento": {
@@ -4676,7 +5574,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "sepultura",
+     "herelino"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "penhor",
+     "danada"
+    ],
+    "d": [
+     "nome",
+     "rosa",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "A",
+     "varzea_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -4824,7 +5749,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_casa",
+     null
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "semente",
+     null
+    ],
+    "d": [
+     "aluguel",
+     "cosme",
+     null
+    ],
+    "f": "baixo",
+    "n": "pao",
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -4993,7 +5941,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "terra",
+     "lesoril"
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "caixa",
+     "iraria"
+    ],
+    "d": [
+     "aluguel",
+     "rosa",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "casa"
+   }
   },
   "carga": {},
   "talento": {
@@ -5123,7 +6093,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "bicho",
+     "lobo"
+    ],
+    "s": [
+     "anota",
+     "flora"
+    ],
+    "d": [
+     "prata",
+     "lesoril",
+     37
+    ],
+    "f": "reza",
+    "n": "altar",
+    "nv": [
+     "o_papel",
+     "C",
+     "varzea_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -5254,7 +6251,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "casa_cheia",
+     null
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "cartas",
+     "nynena"
+    ],
+    "d": [
+     "remedio",
+     "iraria",
+     null
+    ],
+    "f": "colheita",
+    "n": "crianca",
+    "nv": [
+     "as_cartas",
+     "A",
+     "varzea_da_nevoa"
+    ],
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -5427,7 +6452,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "denuncia",
+     "catarina"
+    ],
+    "d": [
+     "oficio",
+     "iraria",
+     null
+    ],
+    "f": "cerimonia",
+    "n": "altar",
+    "nv": [
+     "o_perdao",
+     "A",
+     "varzea_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -5447,7 +6499,8 @@
    "desfazer",
    "ver-através",
    "rajada",
-   "bola-de-fogo"
+   "bola-de-fogo",
+   "contra-palavra"
   ],
   "tradicao": "arcano",
   "idade": 21,
@@ -5590,7 +6643,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ensinar",
+     null
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "assina",
+     "lucinda"
+    ],
+    "d": [
+     "berco",
+     "jorarado",
+     null
+    ],
+    "f": "seco",
+    "n": "nome_dele",
+    "nv": [
+     "a_marca",
+     "A",
+     "varzea_da_nevoa"
+    ],
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -5750,7 +6831,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "_seu",
+     "que ninguém remexa no que houve com Constança"
+    ],
+    "m": [
+     "trovao",
+     null
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "remedio",
+     "roma",
+     null
+    ],
+    "f": "repete",
+    "n": "dormindo",
+    "nv": [
+     "o_muro",
+     "C",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {
    "metal:0": 34
@@ -5920,7 +7028,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "largar",
+     null
+    ],
+    "m": [
+     "vazia",
+     "damiao"
+    ],
+    "s": [
+     "abrigo",
+     "damiao"
+    ],
+    "d": [
+     "vida",
+     "zeno",
+     null
+    ],
+    "f": "o_morto",
+    "n": "joelho"
+   }
   },
   "carga": {},
   "talento": {
@@ -6087,7 +7217,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "semente",
+     "baltasar",
+     null
+    ],
+    "f": "reza",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -6194,7 +7346,29 @@
    "contrato": null,
    "caca": null,
    "ermo_dia": 365,
-   "cena": 2188
+   "cena": 2188,
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_limpo",
+     "gervasio"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "comprado",
+     "ernesto"
+    ],
+    "d": [
+     "vida",
+     "aerion",
+     null
+    ],
+    "f": "alto",
+    "n": "costas"
+   }
   },
   "carga": {},
   "talento": {
@@ -6338,7 +7512,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f03"
+    ],
+    "m": [
+     "sonho",
+     null
+    ],
+    "s": [
+     "de_noite",
+     "henrique"
+    ],
+    "d": [
+     "remedio",
+     "olga",
+     "valentina"
+    ],
+    "f": "o_morto",
+    "n": "nomes",
+    "nv": [
+     "o_muro",
+     "A",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -6470,7 +7671,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "fome",
+     null
+    ],
+    "s": [
+     "cartas",
+     "pascoal"
+    ],
+    "d": [
+     "oficio",
+     "roma",
+     null
+    ],
+    "f": "ditado",
+    "n": "sem_pedir",
+    "nv": [
+     "as_cartas",
+     "A",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -6609,7 +7837,57 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ensinar",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "assina",
+     "urbano"
+    ],
+    "d": [
+     "berco",
+     "madalena",
+     null
+    ],
+    "f": "seco",
+    "n": "mal_feito",
+    "nv": [
+     "a_marca",
+     "A",
+     "ribeira_da_nevoa"
+    ],
+    "b": []
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "aguas",
+    "par": "tempera",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -6803,7 +8081,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "aprender",
+     "estela"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "celeiro",
+     null
+    ],
+    "d": [
+     "silencio",
+     "olga",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "para_tras",
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -6909,7 +8210,32 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "vs_ensina": [
+    "fenda"
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "terra",
+     "ernesto"
+    ],
+    "m": [
+     "fechado",
+     null
+    ],
+    "s": [
+     "denuncia",
+     "iria"
+    ],
+    "d": [
+     "oficio",
+     "rogrin",
+     null
+    ],
+    "f": "corrige",
+    "n": "mentir_morto"
+   }
   },
   "carga": {},
   "talento": {
@@ -7045,7 +8371,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_casa",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "eloi"
+    ],
+    "d": [
+     "prata",
+     "ernesto",
+     21
+    ],
+    "f": "conta",
+    "n": "casa",
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -7193,7 +8542,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "penhor",
+     "zoddolo"
+    ],
+    "d": [
+     "silencio",
+     "zoddolo",
+     null
+    ],
+    "f": "pregao",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "A",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -7342,7 +8718,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "rogrin"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "anota",
+     "olga"
+    ],
+    "d": [
+     "enterro",
+     "baltasar",
+     "eu_2"
+    ],
+    "f": "cerimonia",
+    "n": "pao",
+    "nv": [
+     "as_cartas",
+     "B",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -7500,7 +8903,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f03"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "semente",
+     null
+    ],
+    "d": [
+     "enterro",
+     "roma",
+     "eu_2"
+    ],
+    "f": "so_entre_nos",
+    "n": "matar",
+    "nv": [
+     "o_muro",
+     "B",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -7631,7 +9061,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "davi"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "davi",
+     null
+    ],
+    "f": "baixo",
+    "n": "palavra"
+   }
   },
   "carga": {},
   "talento": {
@@ -7799,7 +9251,34 @@
     "manha"
    ],
    "cena": 776,
-   "prece_dia": 130
+   "prece_dia": 130,
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "sangue_meu",
+     "rosarado"
+    ],
+    "s": [
+     "inveja",
+     "inacio"
+    ],
+    "d": [
+     "ofensa",
+     "estela",
+     null
+    ],
+    "f": "baixo",
+    "n": "casa",
+    "nv": [
+     "o_papel",
+     "C",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -7987,7 +9466,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livre",
+     "zeno"
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "trocado",
+     "droggash"
+    ],
+    "d": [
+     "nome",
+     "madalena",
+     null
+    ],
+    "f": "comida",
+    "n": "vinganca"
+   }
   },
   "carga": {},
   "talento": {
@@ -8101,7 +9602,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "deixou",
+     "gilanado",
+     "justa"
+    ],
+    "d": [
+     "enterro",
+     "valentina",
+     "mirys"
+    ],
+    "f": "de_fora",
+    "n": "nomes"
+   }
   },
   "carga": {},
   "talento": {},
@@ -8406,7 +9930,52 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cair",
+     "baltasar"
+    ],
+    "m": [
+     "sangue_meu",
+     "gilanado"
+    ],
+    "s": [
+     "jogo",
+     "rosareu"
+    ],
+    "d": [
+     "aposta",
+     "inacio",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "pao",
+    "b": [
+     "ribeira_da_nevoa",
+     "curandeiro"
+    ]
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "farpas": [
+     {
+      "k": "mao_armada",
+      "d": 376,
+      "p": 3,
+      "quem": null,
+      "erros": 0,
+      "ult": 432,
+      "morto": "Justa",
+      "peca": "i1218"
+     }
+    ],
+    "teve": [
+     "mao_armada"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -8555,7 +10124,50 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_verdade",
+     null
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "viu",
+     "baltasar"
+    ],
+    "d": [
+     "berco",
+     "rosareu",
+     null
+    ],
+    "f": "repete",
+    "n": "mentir_morto",
+    "t": "viu a luta do começo: a primeira faca foi de Justa, e Davi mandou calar",
+    "b": []
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "farpas": [
+     {
+      "k": "mao_armada",
+      "d": 376,
+      "p": 3,
+      "quem": null,
+      "erros": 0,
+      "ult": 432,
+      "morto": "Justa",
+      "peca": "i1218"
+     }
+    ],
+    "teve": [
+     "mao_armada"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -8873,7 +10485,34 @@
    "xp_dia": [
     286,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "fernao"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "cartas",
+     "jororo"
+    ],
+    "d": [
+     "prata",
+     "irorino",
+     28
+    ],
+    "f": "seco",
+    "n": "palavra",
+    "nv": [
+     "as_cartas",
+     "A",
+     "castro_real"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -9072,7 +10711,47 @@
    "xp_dia": [
     406,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "eu_2"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "nao_quer",
+     null
+    ],
+    "d": [
+     "silencio",
+     null,
+     null
+    ],
+    "f": "pela_metade",
+    "n": "para_tras",
+    "t": "não quer ofício nenhum: anda atrás de quem lembra o irmão, e tem medo do dia em que a lembrança errar"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "farpas": [
+     {
+      "k": "esperou",
+      "d": 426,
+      "p": 3,
+      "quem": null,
+      "erros": 0,
+      "ult": 432
+     }
+    ],
+    "teve": [
+     "esperou"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -9236,7 +10915,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "gruskek"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "guiomar"
+    ],
+    "d": [
+     "prata",
+     "irorino",
+     34
+    ],
+    "f": "comida",
+    "n": "viuva",
+    "nv": [
+     "o_perdao",
+     "B",
+     "castro_real"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -9389,7 +11095,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_limpo",
+     "branca"
+    ],
+    "m": [
+     "sangue_meu",
+     "rute"
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "oficio",
+     "gruskek",
+     null
+    ],
+    "f": "ditado",
+    "n": "sem_pedir"
+   }
   },
   "carga": {},
   "talento": {
@@ -9882,7 +11610,32 @@
    "xp_dia": [
     379,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "casa_cheia",
+     null
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "nao_le",
+     "ermelinda"
+    ],
+    "d": [
+     "aposta",
+     "guiomar",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "casa",
+    "b": [
+     "genoveva"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -10078,7 +11831,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_verdade",
+     null
+    ],
+    "m": [
+     "sonho",
+     null
+    ],
+    "s": [
+     "celeiro",
+     null
+    ],
+    "d": [
+     "berco",
+     "branca",
+     null
+    ],
+    "f": "alto",
+    "n": "para_tras",
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -10177,7 +11953,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ensinar",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "rogrin"
+    ],
+    "s": [
+     "denuncia",
+     "rute"
+    ],
+    "d": [
+     "ofensa",
+     "guiomar",
+     null
+    ],
+    "f": "da_terra",
+    "n": "nomes",
+    "nv": [
+     "o_perdao",
+     "A",
+     "castro_real"
+    ],
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -10304,7 +12108,35 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "vazia",
+     "gruskek"
+    ],
+    "s": [
+     "balanca",
+     "salvador"
+    ],
+    "d": [
+     "nome",
+     "iria",
+     null
+    ],
+    "f": "comida",
+    "n": "mal_feito",
+    "nv": [
+     "as_cartas",
+     "C",
+     "ribeira_da_nevoa"
+    ],
+    "b": "ribeira_da_nevoa"
+   }
   },
   "carga": {},
   "talento": {
@@ -10405,7 +12237,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "penhor",
+     "irorino"
+    ],
+    "d": [
+     "aluguel",
+     "boskul",
+     null
+    ],
+    "f": "conta",
+    "n": "vinganca",
+    "nv": [
+     "as_cartas",
+     "C",
+     "castro_real"
+    ],
+    "b": "castro_real"
+   }
   },
   "carga": {},
   "talento": {
@@ -10547,7 +12407,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "trovao",
+     null
+    ],
+    "s": [
+     "os_velhos",
+     null
+    ],
+    "d": [
+     "vida",
+     "serafina",
+     null
+    ],
+    "f": "colheita",
+    "n": "hospede"
+   }
   },
   "carga": {},
   "talento": {
@@ -10694,7 +12576,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "caixa",
+     "ofelia"
+    ],
+    "d": [
+     "enterro",
+     "vesao",
+     "caio"
+    ],
+    "f": "conta",
+    "n": "mentir_morto",
+    "nv": [
+     "a_cadeira",
+     "B",
+     "castro_do_sal"
+    ]
+   }
   },
   "carga": {
    "comida": 1
@@ -10872,7 +12781,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "sancha"
+    ],
+    "m": [
+     "vazia",
+     "nororado"
+    ],
+    "s": [
+     "heroi",
+     "martim"
+    ],
+    "d": [
+     "nome",
+     "nororado",
+     null
+    ],
+    "f": "menino",
+    "n": "costas",
+    "nv": [
+     "as_cartas",
+     "B",
+     "castro_do_sal"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -11005,7 +12941,53 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "dom",
+     null
+    ],
+    "d": [
+     "prata",
+     null,
+     15
+    ],
+    "f": "maos",
+    "n": "mal_feito",
+    "t": "na Noite da Maré acordou sabendo mais do que remendar: a mão bate num compasso que ninguém lhe ensinou",
+    "b": 6
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "peca_so",
+    "par": "rua",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -11178,7 +13160,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "sangue_meu",
+     "tito"
+    ],
+    "s": [
+     "inveja",
+     "perina"
+    ],
+    "d": [
+     "nome",
+     "nororado",
+     null
+    ],
+    "f": "comida",
+    "n": "vinganca"
+   }
   },
   "carga": {},
   "talento": {
@@ -11306,7 +13310,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f15"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "enterrado",
+     null
+    ],
+    "d": [
+     "silencio",
+     "monda",
+     null
+    ],
+    "f": "alto",
+    "n": "casa"
+   }
   },
   "carga": {},
   "talento": {
@@ -11420,7 +13446,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "largar",
+     null
+    ],
+    "m": [
+     "bicho",
+     "ratazana"
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "vida",
+     "nororado",
+     null
+    ],
+    "f": "o_morto",
+    "n": "para_tras",
+    "nv": [
+     "a_cadeira",
+     "C",
+     "castro_do_sal"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -11556,7 +13609,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "semente",
+     "ofelia",
+     null
+    ],
+    "f": "ditado",
+    "n": "prenhe",
+    "nv": [
+     "as_cartas",
+     "C",
+     "castro_do_sal"
+    ],
+    "b": "castro_do_sal"
+   }
   },
   "carga": {},
   "talento": {
@@ -11723,7 +13804,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "oficio",
+     "monda",
+     null
+    ],
+    "f": "pergunta",
+    "n": "nomes"
+   }
   },
   "carga": {},
   "talento": {
@@ -11849,7 +13952,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "sepultura",
+     "caio"
+    ],
+    "m": [
+     "sonho",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "vesao"
+    ],
+    "d": [
+     "ofensa",
+     "tito",
+     null
+    ],
+    "f": "reza",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -11958,7 +14083,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f15"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "balanca",
+     "gilina"
+    ],
+    "d": [
+     "enterro",
+     "monda",
+     "caio"
+    ],
+    "f": "so_entre_nos",
+    "n": "viuva"
+   }
   },
   "carga": {},
   "talento": {
@@ -12112,7 +14259,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "terra",
+     "nororado"
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "penhor",
+     "nororado"
+    ],
+    "d": [
+     "semente",
+     "vesao",
+     null
+    ],
+    "f": "colheita",
+    "n": "pao"
+   }
   },
   "carga": {},
   "talento": {
@@ -12223,7 +14392,38 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "nororado"
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "os_velhos",
+     null
+    ],
+    "d": [
+     "aposta",
+     "sancha",
+     null
+    ],
+    "f": "corrige",
+    "n": "nome_dele",
+    "nv": [
+     "a_cadeira",
+     "A",
+     "castro_do_sal"
+    ],
+    "b": [
+     "castro_do_sal",
+     "senhor"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -12323,7 +14523,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "domingas"
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "nao_le",
+     "benedita"
+    ],
+    "d": [
+     "nome",
+     "celinia",
+     null
+    ],
+    "f": "nega_antes",
+    "n": "costas",
+    "nv": [
+     "o_perdao",
+     "B",
+     "pedra_verde"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -12562,7 +14789,57 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "assina",
+     "gila"
+    ],
+    "d": [
+     "silencio",
+     "afonso",
+     null
+    ],
+    "f": "o_morto",
+    "n": "matar",
+    "nv": [
+     "a_marca",
+     "A",
+     "pedra_verde"
+    ],
+    "b": "pedra_verde"
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "fogo_so",
+    "par": "tempera",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -12697,7 +14974,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "fernanda"
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "irmao",
+     "fernanda"
+    ],
+    "d": [
+     "ofensa",
+     "hugo",
+     null
+    ],
+    "f": "alto",
+    "n": "mal_feito"
+   }
   },
   "carga": {},
   "talento": {
@@ -12797,7 +15096,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "sepultura",
+     "amaro"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "denuncia",
+     "valada"
+    ],
+    "d": [
+     "remedio",
+     "fernanda",
+     null
+    ],
+    "f": "baixo",
+    "n": "vinganca",
+    "nv": [
+     "o_perdao",
+     "A",
+     "pedra_verde"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -13018,7 +15344,38 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "mesa",
+     null
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "de_noite",
+     "joaquim"
+    ],
+    "d": [
+     "semente",
+     "gila",
+     null
+    ],
+    "f": "maos",
+    "n": "palavra"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 331,
+     "o_que": "devo-lhe a vida de Hugo"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -13210,7 +15567,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livre",
+     "afonso"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "vista",
+     "valora"
+    ],
+    "d": [
+     "vida",
+     "louao",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "pao"
+   }
   },
   "carga": {},
   "talento": {
@@ -13326,7 +15705,42 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cair",
+     "gila"
+    ],
+    "m": [
+     "trovao",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "gila",
+     null
+    ],
+    "f": "insulta",
+    "n": "sem_pedir",
+    "b": [
+     "pedra_verde",
+     "aprendiz"
+    ]
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 331,
+     "o_que": "devo-lhe a vida"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -13450,7 +15864,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "escuro",
+     null
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "oficio",
+     "fernanda",
+     null
+    ],
+    "f": "cerimonia",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -13583,7 +16019,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_casa",
+     null
+    ],
+    "m": [
+     "fogo",
+     null
+    ],
+    "s": [
+     "peca_alheia",
+     null
+    ],
+    "d": [
+     "aluguel",
+     "valada",
+     null
+    ],
+    "f": "conta",
+    "n": "casa",
+    "nv": [
+     "a_marca",
+     "C",
+     "pedra_verde"
+    ],
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -13715,7 +16179,38 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "valada"
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "calou",
+     "domingas"
+    ],
+    "d": [
+     "berco",
+     "afonso",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "de_pobre",
+    "nv": [
+     "o_perdao",
+     "C",
+     "pedra_verde"
+    ],
+    "b": [
+     "pedra_verde",
+     "senhor"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -13817,7 +16312,35 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "celinia"
+    ],
+    "d": [
+     "prata",
+     "valora",
+     30
+    ],
+    "f": "repete",
+    "n": "joelho",
+    "nv": [
+     "a_marca",
+     "B",
+     "pedra_verde"
+    ],
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -14139,7 +16662,51 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "sepultura",
+     "filipa"
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "nao_le",
+     "felix"
+    ],
+    "d": [
+     "enterro",
+     "odete",
+     "eu"
+    ],
+    "f": "reza",
+    "n": "hospede"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "farpas": [
+     {
+      "k": "esperou",
+      "d": 377,
+      "p": 3,
+      "quem": null,
+      "erros": 0,
+      "ult": 432
+     }
+    ],
+    "grato": {
+     "n": 2,
+     "d": 347,
+     "o_que": "fez a peça de que eu precisava, e não quis prata"
+    },
+    "teve": [
+     "esperou"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -14287,7 +16854,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f15"
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "adelaide"
+    ],
+    "d": [
+     "nome",
+     "erado",
+     null
+    ],
+    "f": "baixo",
+    "n": "vinganca"
+   }
   },
   "carga": {},
   "talento": {
@@ -14429,7 +17018,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "vazia",
+     "felix"
+    ],
+    "s": [
+     "assina",
+     "erado"
+    ],
+    "d": [
+     "remedio",
+     "odete",
+     "felix"
+    ],
+    "f": "corrige",
+    "n": "mal_feito",
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -14565,7 +17177,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "largar",
+     null
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "denuncia",
+     "paio"
+    ],
+    "d": [
+     "vida",
+     "paio",
+     null
+    ],
+    "f": "menino",
+    "n": "joelho",
+    "nv": [
+     "o_perdao",
+     "A",
+     "pedra_velha"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -14697,7 +17336,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "semente",
+     "osorino",
+     null
+    ],
+    "f": "oferece",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -14890,7 +17551,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "osorino"
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "trocado",
+     "erado"
+    ],
+    "d": [
+     "oficio",
+     "odete",
+     null
+    ],
+    "f": "pergunta",
+    "n": "palavra",
+    "nv": [
+     "o_perdao",
+     "B",
+     "pedra_velha"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -15012,7 +17700,44 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "oficina",
+     null
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "anota",
+     "nora"
+    ],
+    "d": [
+     "prata",
+     "felix",
+     16
+    ],
+    "f": "nega_antes",
+    "n": "viuva"
+   },
+   "passivas": {
+    "regra": {
+     "lei_fogo": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -15158,7 +17883,35 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cancao",
+     null
+    ],
+    "m": [
+     "fogo",
+     null
+    ],
+    "s": [
+     "calou",
+     "osorino"
+    ],
+    "d": [
+     "aposta",
+     "odete",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "nome_dele",
+    "nv": [
+     "o_perdao",
+     "C",
+     "pedra_velha"
+    ],
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -15277,7 +18030,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "raul"
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "semente",
+     null
+    ],
+    "d": [
+     "silencio",
+     "terelao",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "joelho"
+   }
   },
   "carga": {},
   "talento": {
@@ -15441,7 +18216,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "norado"
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "comprado",
+     "kazzu"
+    ],
+    "d": [
+     "prata",
+     "kazzu",
+     17
+    ],
+    "f": "conta",
+    "n": "nome_dele",
+    "nv": [
+     "as_cartas",
+     "B",
+     "varzea_brava"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -15581,7 +18383,52 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "eu_3"
+    ],
+    "m": [
+     "vazia",
+     "eu_3"
+    ],
+    "s": [
+     "irmao",
+     "eu_3"
+    ],
+    "d": [
+     "silencio",
+     "lino",
+     null
+    ],
+    "f": "o_morto",
+    "n": "mentir_morto",
+    "t": "criou Ferroem como filho, e é a irmã mais velha: mesmo sangue, mais curto"
+   },
+   "ramo": {
+    "classe": null,
+    "lado": "peca_so",
+    "par": "rua",
+    "dia": 432,
+    "fundo": null,
+    "faltas": 0,
+    "cumpriu": null,
+    "mexeu": null,
+    "usos": {},
+    "alvo": null,
+    "velho": null,
+    "inimigo": null,
+    "dorme": null,
+    "traiu": null,
+    "par2": null,
+    "dev": null,
+    "prox": {},
+    "ult": -99,
+    "seg": 0,
+    "pede": null
+   }
   },
   "carga": {},
   "talento": {
@@ -15749,7 +18596,34 @@
    "xp_dia": [
     341,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f15"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "inveja",
+     "orlando"
+    ],
+    "d": [
+     "nome",
+     "orlando",
+     null
+    ],
+    "f": "baixo",
+    "n": "vinganca",
+    "nv": [
+     "o_muro",
+     "B",
+     "varzea_brava"
+    ]
+   }
   },
   "carga": {
    "madeira:0": 4
@@ -15910,7 +18784,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f15"
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "jogo",
+     "kazzu"
+    ],
+    "d": [
+     "remedio",
+     "irania",
+     null
+    ],
+    "f": "alto",
+    "n": "nomes",
+    "nv": [
+     "o_muro",
+     "A",
+     "varzea_brava"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -16063,7 +18964,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "semente",
+     "norado",
+     null
+    ],
+    "f": "pergunta",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -16238,7 +19161,43 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livro",
+     "felicia"
+    ],
+    "m": [
+     "esquecer",
+     "veseleu"
+    ],
+    "s": [
+     "cartas",
+     "dalva"
+    ],
+    "d": [
+     "enterro",
+     "constanca",
+     "raul"
+    ],
+    "f": "de_fora",
+    "n": "sem_pedir",
+    "nv": [
+     "as_cartas",
+     "A",
+     "varzea_brava"
+    ]
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 329,
+     "o_que": "trouxe Constança de volta"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -16381,7 +19340,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "irania",
+     null
+    ],
+    "f": "comida",
+    "n": "pao",
+    "nv": [
+     "o_muro",
+     "C",
+     "varzea_brava"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -16528,7 +19514,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "sonho",
+     null
+    ],
+    "s": [
+     "os_velhos",
+     null
+    ],
+    "d": [
+     "enterro",
+     "irania",
+     "raul"
+    ],
+    "f": "ditado",
+    "n": "crianca"
+   }
   },
   "carga": {},
   "talento": {
@@ -16622,7 +19630,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ensinar",
+     null
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "gilo"
+    ],
+    "d": [
+     "aposta",
+     "noemia",
+     null
+    ],
+    "f": "so_entre_nos",
+    "n": "de_pobre",
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -16724,7 +19755,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "terra",
+     "ines"
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "dose",
+     "branca",
+     "fernao"
+    ],
+    "d": [
+     "aluguel",
+     "selelina",
+     null
+    ],
+    "f": "repete",
+    "n": "vinganca"
+   }
   },
   "carga": {},
   "talento": {
@@ -16823,7 +19877,35 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_casa",
+     null
+    ],
+    "m": [
+     "sangue_meu",
+     "selelina"
+    ],
+    "s": [
+     "assina",
+     "noemia"
+    ],
+    "d": [
+     "ofensa",
+     "alelia",
+     null
+    ],
+    "f": "menino",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "B",
+     "castro_branco"
+    ],
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -16962,7 +20044,29 @@
    "xp_dia": [
     377,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "vista",
+     "irene"
+    ],
+    "d": [
+     "vida",
+     "terina",
+     null
+    ],
+    "f": "ditado",
+    "n": "casa"
+   }
   },
   "carga": {},
   "talento": {
@@ -17188,7 +20292,34 @@
      "forte": 2
     }
    },
-   "luta_dia": 402
+   "luta_dia": 402,
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "trasgo"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "penhor",
+     "louania"
+    ],
+    "d": [
+     "semente",
+     "gilo",
+     null
+    ],
+    "f": "maos",
+    "n": "prenhe",
+    "nv": [
+     "o_papel",
+     "A",
+     "castro_branco"
+    ]
+   }
   },
   "carga": {
    "couro:0": 2,
@@ -17343,7 +20474,31 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "deixou",
+     "danano",
+     "fernao"
+    ],
+    "d": [
+     "oficio",
+     "louania",
+     null
+    ],
+    "f": "corrige",
+    "n": "joelho",
+    "b": "castro_branco"
+   }
   },
   "carga": {},
   "talento": {
@@ -17439,7 +20594,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "os_velhos",
+     null
+    ],
+    "d": [
+     "semente",
+     null,
+     null
+    ],
+    "f": "baixo",
+    "n": "palavra",
+    "b": "ponte_da_cruz"
+   }
   },
   "carga": {},
   "talento": {
@@ -17544,7 +20722,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_pe",
+     "jordao"
+    ],
+    "m": [
+     "sangue_meu",
+     "jordao"
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "vida",
+     "bilita",
+     null
+    ],
+    "f": "comida",
+    "n": "crianca"
+   }
   },
   "carga": {},
   "talento": {
@@ -17705,7 +20905,35 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_casa",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "balanca",
+     "loueu"
+    ],
+    "d": [
+     "remedio",
+     "bilita",
+     "oselino"
+    ],
+    "f": "repete",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "B",
+     "ponte_da_cruz"
+    ],
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -17804,7 +21032,34 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "terra",
+     "bilita"
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "penhor",
+     "jordao"
+    ],
+    "d": [
+     "nome",
+     "gilelina",
+     null
+    ],
+    "f": "menino",
+    "n": "hospede",
+    "nv": [
+     "o_papel",
+     "A",
+     "ponte_da_cruz"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -17915,7 +21170,30 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cancao",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "norina"
+    ],
+    "s": [
+     "assina",
+     "alorada"
+    ],
+    "d": [
+     "aposta",
+     "alorada",
+     null
+    ],
+    "f": "colheita",
+    "n": "dormindo",
+    "b": 0
+   }
   },
   "carga": {},
   "talento": {
@@ -18012,7 +21290,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "mesa",
+     null
+    ],
+    "m": [
+     "escuro",
+     null
+    ],
+    "s": [
+     "viu",
+     "helena"
+    ],
+    "d": [
+     "silencio",
+     "helena",
+     null
+    ],
+    "f": "repete",
+    "n": "mentir_morto"
+   }
   },
   "carga": {},
   "talento": {
@@ -18106,7 +21406,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "calou",
+     "celso"
+    ],
+    "d": [
+     "semente",
+     "alorada",
+     null
+    ],
+    "f": "insulta",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -18276,7 +21598,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f15"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "vasco"
+    ],
+    "d": [
+     "prata",
+     "alorada",
+     15
+    ],
+    "f": "cerimonia",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "B",
+     "pinhal_do_ferro"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -18409,7 +21758,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "esperar",
+     "vasco"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "celeiro",
+     null
+    ],
+    "d": [
+     "berco",
+     "helena",
+     null
+    ],
+    "f": "alto",
+    "n": "para_tras"
+   }
   },
   "carga": {},
   "talento": {
@@ -18493,7 +21864,34 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "sonho",
+     null
+    ],
+    "s": [
+     "penhor",
+     "clara"
+    ],
+    "d": [
+     "vida",
+     "vasco",
+     null
+    ],
+    "f": "maos",
+    "n": "palavra",
+    "nv": [
+     "o_papel",
+     "A",
+     "pinhal_do_ferro"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -18582,7 +21980,44 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_pe",
+     "dulce"
+    ],
+    "m": [
+     "esquecer",
+     "dulce"
+    ],
+    "s": [
+     "os_velhos",
+     null
+    ],
+    "d": [
+     "silencio",
+     "eulalia",
+     null
+    ],
+    "f": "pela_metade",
+    "n": "nomes"
+   },
+   "passivas": {
+    "regra": {
+     "fiel_balanca": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -18680,7 +22115,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "nororao"
+    ],
+    "m": [
+     "sangue_meu",
+     "lino"
+    ],
+    "s": [
+     "caixa",
+     "herania"
+    ],
+    "d": [
+     "enterro",
+     "hereu",
+     "nororao"
+    ],
+    "f": "baixo",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -18993,7 +22450,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f03"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "semente",
+     "dulce",
+     null
+    ],
+    "f": "pergunta",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -19137,7 +22616,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "balanca",
+     "dulce"
+    ],
+    "d": [
+     "remedio",
+     "dulce",
+     "ferorada"
+    ],
+    "f": "repete",
+    "n": "casa"
+   }
   },
   "carga": {},
   "talento": {
@@ -19226,7 +22727,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "abrigo",
+     "paulina"
+    ],
+    "d": [
+     "aposta",
+     "selelada",
+     null
+    ],
+    "f": "baixo",
+    "n": "de_pobre"
+   }
   },
   "carga": {},
   "talento": {
@@ -19340,7 +22863,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "irino"
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "enterro",
+     "olga",
+     "irino"
+    ],
+    "f": "pela_metade",
+    "n": "palavra"
+   }
   },
   "carga": {},
   "talento": {
@@ -19475,7 +23020,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f15"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "nao_le",
+     "vicente"
+    ],
+    "d": [
+     "semente",
+     "paulina",
+     null
+    ],
+    "f": "seco",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -19707,7 +23274,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "coroa",
+     null
+    ],
+    "m": [
+     "bicho",
+     "grifo"
+    ],
+    "s": [
+     "jogo",
+     "vogrok"
+    ],
+    "d": [
+     "aposta",
+     "heria",
+     null
+    ],
+    "f": "repete",
+    "n": "para_tras"
+   }
   },
   "carga": {},
   "talento": {
@@ -19883,7 +23472,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "vida",
+     "vogrok",
+     null
+    ],
+    "f": "o_morto",
+    "n": "costas",
+    "nv": [
+     "as_cartas",
+     "C",
+     "ribeira_do_lobo"
+    ],
+    "b": "ribeira_do_lobo"
+   }
   },
   "carga": {},
   "talento": {
@@ -20003,7 +23620,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "grumbo"
+    ],
+    "m": [
+     "sangue_meu",
+     "quiteria"
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "semente",
+     "vogrok",
+     null
+    ],
+    "f": "colheita",
+    "n": "prenhe",
+    "nv": [
+     "as_cartas",
+     "B",
+     "ribeira_do_lobo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -20136,7 +23780,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "de_pe",
+     "olimpia"
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "assina",
+     "paula"
+    ],
+    "d": [
+     "berco",
+     "vogrok",
+     null
+    ],
+    "f": "corrige",
+    "n": "mentir_morto"
+   }
   },
   "carga": {},
   "talento": {
@@ -20243,7 +23909,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "lucro",
+     "f15"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "calou",
+     "quiteria"
+    ],
+    "d": [
+     "nome",
+     "paula",
+     null
+    ],
+    "f": "pregao",
+    "n": "matar"
+   }
   },
   "carga": {},
   "talento": {
@@ -20377,7 +24065,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "otavio"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "aposta",
+     "bernardo",
+     null
+    ],
+    "f": "alto",
+    "n": "dormindo"
+   }
   },
   "carga": {},
   "talento": {
@@ -20533,7 +24243,33 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "nelo"
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "vista",
+     "marado"
+    ],
+    "d": [
+     "vida",
+     "bernardo",
+     null
+    ],
+    "f": "da_terra",
+    "n": "nomes",
+    "b": [
+     "ermida_verde",
+     "capitão"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -20652,7 +24388,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "casa_cheia",
+     null
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "penhor",
+     "rolko"
+    ],
+    "d": [
+     "semente",
+     "marado",
+     null
+    ],
+    "f": "colheita",
+    "n": "palavra",
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -20776,7 +24535,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "anota",
+     "magrok"
+    ],
+    "d": [
+     "enterro",
+     "aldo",
+     "otavio"
+    ],
+    "f": "pergunta",
+    "n": "viuva",
+    "nv": [
+     "as_cartas",
+     "C",
+     "ermida_verde"
+    ],
+    "b": "ermida_verde"
+   }
   },
   "carga": {},
   "talento": {
@@ -20900,7 +24687,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "denuncia",
+     "zozzo"
+    ],
+    "d": [
+     "aposta",
+     "mauro",
+     null
+    ],
+    "f": "da_terra",
+    "n": "dormindo",
+    "nv": [
+     "o_perdao",
+     "A",
+     "penha_das_rosas"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -21057,7 +24871,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "mesa",
+     null
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "celeiro",
+     null
+    ],
+    "d": [
+     "berco",
+     "vesino",
+     null
+    ],
+    "f": "alto",
+    "n": "para_tras"
+   }
   },
   "carga": {},
   "talento": {
@@ -21155,7 +24991,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "muralha",
+     "f03"
+    ],
+    "m": [
+     "fome",
+     null
+    ],
+    "s": [
+     "comprado",
+     "zozzo"
+    ],
+    "d": [
+     "silencio",
+     "zozzo",
+     null
+    ],
+    "f": "pergunta",
+    "n": "costas"
+   }
   },
   "carga": {},
   "talento": {
@@ -21277,7 +25135,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livre",
+     "mauro"
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "enterrado",
+     null
+    ],
+    "d": [
+     "semente",
+     "lauro",
+     null
+    ],
+    "f": "oferece",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -21415,7 +25295,29 @@
    "talento_base": {},
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "voz_deus",
+     null
+    ],
+    "m": [
+     "vazia",
+     "vesino"
+    ],
+    "s": [
+     "achado",
+     null
+    ],
+    "d": [
+     "vida",
+     "heitor",
+     null
+    ],
+    "f": "seco",
+    "n": "casa"
+   }
   },
   "carga": {},
   "talento": {
@@ -21527,7 +25429,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "targo"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "rota",
+     null
+    ],
+    "d": [
+     "nome",
+     "targo",
+     null
+    ],
+    "f": "pregao",
+    "n": "vinganca",
+    "nv": [
+     "o_perdao",
+     "B",
+     "penha_das_rosas"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -21680,7 +25609,29 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "ratazana"
+    ],
+    "m": [
+     "fogo",
+     null
+    ],
+    "s": [
+     "heroi",
+     "mushag"
+    ],
+    "d": [
+     "aposta",
+     "tisso",
+     null
+    ],
+    "f": "pergunta",
+    "n": "dormindo"
+   }
   },
   "carga": {},
   "talento": {
@@ -21814,7 +25765,29 @@
     "o_que": "caca",
     "ate": 434
    },
-   "duelo_casa": null
+   "duelo_casa": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "javali"
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "heroi",
+     "gervasio"
+    ],
+    "d": [
+     "silencio",
+     "gervasio",
+     null
+    ],
+    "f": "maos",
+    "n": "costas"
+   }
   },
   "carga": {},
   "talento": {
@@ -22093,6 +26066,33 @@
    "plano": {
     "o_que": "caca",
     "ate": 433
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "surucucu"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "peca_alheia",
+     null
+    ],
+    "d": [
+     "prata",
+     "lesoril",
+     39
+    ],
+    "f": "pregao",
+    "n": "matar",
+    "nv": [
+     "a_marca",
+     "C",
+     "varzea_da_nevoa"
+    ]
    }
   },
   "carga": {},
@@ -22251,7 +26251,35 @@
     343,
     40
    ],
-   "cena": 2538
+   "cena": 2538,
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "jorano"
+    ],
+    "d": [
+     "silencio",
+     "danada",
+     null
+    ],
+    "f": "menino",
+    "n": "joelho",
+    "nv": [
+     "as_cartas",
+     "C",
+     "varzea_da_nevoa"
+    ],
+    "b": "varzea_da_nevoa"
+   }
   },
   "carga": {},
   "talento": {
@@ -22387,7 +26415,34 @@
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_castro_real"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "largar",
+     null
+    ],
+    "m": [
+     "sonho",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "gilino",
+     null
+    ],
+    "f": "o_morto",
+    "n": "para_tras",
+    "nv": [
+     "porta_fechada",
+     "C",
+     "vale_do_corvo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -22535,7 +26590,29 @@
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_castro_real"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "lourenco"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "ursula"
+    ],
+    "d": [
+     "enterro",
+     "fabio",
+     "hurgar"
+    ],
+    "f": "maos",
+    "n": "costas"
+   }
   },
   "carga": {},
   "talento": {
@@ -22663,7 +26740,33 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "cair",
+     "lesoril"
+    ],
+    "m": [
+     "trovao",
+     null
+    ],
+    "s": [
+     "irmao",
+     "garcia"
+    ],
+    "d": [
+     "nome",
+     "cosme",
+     null
+    ],
+    "f": "nega_antes",
+    "n": "dormindo",
+    "b": [
+     "varzea_da_nevoa",
+     "aventureiro"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -22785,7 +26888,34 @@
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_castro_real"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "urraca"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "do_bando",
+     null
+    ],
+    "d": [
+     "prata",
+     "mushag",
+     15
+    ],
+    "f": "menino",
+    "n": "prenhe",
+    "nv": [
+     "as_cartas",
+     "B",
+     "vale_do_corvo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -23148,7 +27278,30 @@
    "xp_dia": [
     357,
     40
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cancao",
+     null
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "heroi",
+     "felicia"
+    ],
+    "d": [
+     "vida",
+     "terelao",
+     null
+    ],
+    "f": "oferece",
+    "n": "hospede",
+    "b": 5
+   }
   },
   "carga": {},
   "talento": {
@@ -23296,7 +27449,29 @@
    "xp_dia": [
     377,
     20
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "goblin"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "heroi",
+     "valter"
+    ],
+    "d": [
+     "silencio",
+     "valter",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "costas"
+   }
   },
   "carga": {},
   "talento": {
@@ -23433,7 +27608,29 @@
     "o_que": "caca",
     "ate": 433
    },
-   "cena": 1134
+   "cena": 1134,
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "corça"
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "denuncia",
+     "daninina"
+    ],
+    "d": [
+     "silencio",
+     "fabio",
+     null
+    ],
+    "f": "de_fora",
+    "n": "crianca"
+   }
   },
   "carga": {},
   "talento": {
@@ -23569,7 +27766,29 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "oficina",
+     null
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "peca_alheia",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "veseleu",
+     null
+    ],
+    "f": "da_terra",
+    "n": "matar"
+   }
   },
   "carga": {},
   "talento": {
@@ -23702,7 +27921,33 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "cosme"
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "enterro",
+     "hereu",
+     "herelino"
+    ],
+    "f": "da_terra",
+    "n": "para_tras",
+    "b": [
+     "varzea_da_nevoa",
+     "capitão"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -23841,6 +28086,34 @@
    "plano": {
     "o_que": "caca",
     "ate": 433
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "eulalia"
+    ],
+    "d": [
+     "aposta",
+     "kazzu",
+     null
+    ],
+    "f": "pregao",
+    "n": "de_pobre",
+    "nv": [
+     "as_cartas",
+     "C",
+     "varzea_brava"
+    ],
+    "b": "varzea_brava"
    }
   },
   "carga": {},
@@ -24401,6 +28674,28 @@
    "plano": {
     "o_que": "caca",
     "ate": 433
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_limpo",
+     "gilino"
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "aposta",
+     "gilino",
+     null
+    ],
+    "f": "repete",
+    "n": "joelho"
    }
   },
   "carga": {},
@@ -24571,7 +28866,29 @@
    "xp_dia": [
     343,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "_seu",
+     "que ninguém remexa no que houve com Guiomar"
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "inveja",
+     "lenael"
+    ],
+    "d": [
+     "vida",
+     "rosa",
+     null
+    ],
+    "f": "de_fora",
+    "n": "mentir_morto"
+   }
   },
   "carga": {},
   "talento": {
@@ -24653,7 +28970,8 @@
    }
   },
   "feiticos": [
-   "vigiar"
+   "vigiar",
+   "parede-de-terra"
   ]
  },
  "vesanado": {
@@ -24697,7 +29015,30 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_limpo",
+     "eu_3"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "assina",
+     null
+    ],
+    "d": [
+     "prata",
+     null,
+     27
+    ],
+    "f": "oferece",
+    "n": "mentir_morto",
+    "t": "o nome com que assina custa juro por lua, e ele não sabe a quem paga"
+   }
   },
   "carga": {
    "metal:0": 399
@@ -24846,6 +29187,28 @@
    "plano": {
     "o_que": "caca",
     "ate": 434
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "vesanado"
+    ],
+    "m": [
+     "magia",
+     null
+    ],
+    "s": [
+     "jogo",
+     "mushag"
+    ],
+    "d": [
+     "nome",
+     "gilela",
+     null
+    ],
+    "f": "nega_antes",
+    "n": "matar"
    }
   },
   "carga": {},
@@ -24986,7 +29349,35 @@
    "desperta": {
     "grave": 1
    },
-   "cena": 798
+   "cena": 798,
+   "alma": {
+    "v": 1,
+    "q": [
+     "capa",
+     null
+    ],
+    "m": [
+     "fechado",
+     null
+    ],
+    "s": [
+     "anota",
+     "eu_3"
+    ],
+    "d": [
+     "vida",
+     "tarvok",
+     null
+    ],
+    "f": "da_terra",
+    "n": "nome_dele",
+    "t": "foi mandado para o sul com prata que não é dele: encomenda a mesma espada a cada ferreiro que ouve no compasso certo, e escreve para a serra o que achou",
+    "b": [
+     "i0596",
+     "i0597",
+     "i0598"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -25132,7 +29523,30 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "cancao",
+     null
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "prisca"
+    ],
+    "d": [
+     "aposta",
+     "mendo",
+     null
+    ],
+    "f": "insulta",
+    "n": "hospede",
+    "b": 22
+   }
   },
   "carga": {},
   "talento": {
@@ -25152,7 +29566,8 @@
    "limpar",
    "passo-curto",
    "destrancar",
-   "ver-através"
+   "ver-através",
+   "chama-mão"
   ],
   "tradicao": "arcano",
   "idade": 27,
@@ -25300,7 +29715,29 @@
    "xp_dia": [
     343,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_limpo",
+     "iroro"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "jogo",
+     "lesoril"
+    ],
+    "d": [
+     "ofensa",
+     "iroro",
+     null
+    ],
+    "f": "repete",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -25839,6 +30276,48 @@
    "graves": 1,
    "desperta": {
     "grave": 1
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "iria"
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "matou",
+     "danano",
+     "eu_2"
+    ],
+    "d": [
+     "aposta",
+     "damiao",
+     null
+    ],
+    "f": "de_fora",
+    "n": "matar",
+    "b": [
+     "ribeira_da_nevoa",
+     "capitão"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "barganha_chao": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
    }
   },
   "carga": {},
@@ -26009,7 +30488,29 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "dever_nada",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "do_bando",
+     null
+    ],
+    "d": [
+     "aposta",
+     "joranina",
+     null
+    ],
+    "f": "o_morto",
+    "n": "de_pobre"
+   }
   },
   "carga": {},
   "talento": {
@@ -26174,7 +30675,35 @@
     "estrada_pedra_verde_ribeira_do_lobo",
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cancao",
+     null
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "peca_alheia",
+     null
+    ],
+    "d": [
+     "aposta",
+     "ernesto",
+     null
+    ],
+    "f": "pela_metade",
+    "n": "de_pobre",
+    "nv": [
+     "a_marca",
+     "C",
+     "ribeira_da_nevoa"
+    ],
+    "b": 89
+   }
   },
   "carga": {},
   "talento": {
@@ -26356,7 +30885,48 @@
     "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_castro_real"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cair",
+     "jonas"
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "inveja",
+     "braggok"
+    ],
+    "d": [
+     "silencio",
+     "herinada",
+     null
+    ],
+    "f": "insulta",
+    "n": "hospede",
+    "b": [
+     "vale_do_corvo",
+     "aventureiro"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "dor_depois": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -26895,7 +31465,23 @@
    "desperta": {
     "grave": 1
    },
-   "cena": 714
+   "cena": 714,
+   "terras": {
+    "folhas": {
+     "grutas_do_vento": {
+      "tr": {
+       "duvida": {
+        "t": "a água é a mesma",
+        "fonte": "visto",
+        "dia": 371
+       }
+      },
+      "d": 371,
+      "onde": "carga",
+      "de": "drastum"
+     }
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -27064,7 +31650,34 @@
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_castro_real",
     "estrada_varzea_da_nevoa_penha_das_rosas"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "mendo"
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "heroi",
+     "crispim"
+    ],
+    "d": [
+     "nome",
+     "rosa",
+     null
+    ],
+    "f": "seco",
+    "n": "palavra",
+    "nv": [
+     "as_cartas",
+     "B",
+     "varzea_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -27451,6 +32064,27 @@
      ],
      "armadilhas": []
     }
+   },
+   "terras": {
+    "folhas": {
+     "cripta_dos_vericor": {
+      "tr": {
+       "perigo": {
+        "t": "as armadilhas ficam na escada e no corredor; os mortos vêm devagar e não sobem",
+        "fonte": "visto",
+        "dia": 183
+       },
+       "duvida": {
+        "t": "sete na mesma semana, e o livro não diz de quê",
+        "fonte": "visto",
+        "dia": 183
+       }
+      },
+      "d": 183,
+      "onde": "selelina",
+      "de": "eu"
+     }
+    }
    }
   },
   "carga": {},
@@ -27586,7 +32220,30 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "sepultura",
+     "eu_2"
+    ],
+    "m": [
+     "so",
+     null
+    ],
+    "s": [
+     "pediu",
+     "gilanado",
+     "justa"
+    ],
+    "d": [
+     "nome",
+     "iria",
+     null
+    ],
+    "f": "ri_no_fim",
+    "n": "dormindo"
+   }
   },
   "carga": {},
   "talento": {
@@ -27714,7 +32371,29 @@
     "manha"
    ],
    "plano": null,
-   "cena": 2520
+   "cena": 2520,
+   "alma": {
+    "v": 1,
+    "q": [
+     "dever_nada",
+     null
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "ernesto",
+     null
+    ],
+    "f": "insulta",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -27826,7 +32505,34 @@
    "xp_dia": [
     412,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "gilela"
+    ],
+    "m": [
+     "fome",
+     null
+    ],
+    "s": [
+     "pediu",
+     "tisso",
+     "moninho"
+    ],
+    "d": [
+     "nome",
+     "gilela",
+     null
+    ],
+    "f": "pregao",
+    "n": "de_pobre",
+    "b": [
+     "vale_do_corvo",
+     "senhor"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -27928,6 +32634,29 @@
    "plano": {
     "o_que": "caca",
     "ate": 434
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "capa",
+     null
+    ],
+    "m": [
+     "fechado",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "vida",
+     "bento",
+     null
+    ],
+    "f": "oferece",
+    "n": "palavra",
+    "b": []
    }
   },
   "carga": {},
@@ -28032,7 +32761,29 @@
    "xp_dia": [
     347,
     10
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "nome_limpo",
+     "martim"
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "vida",
+     "gilina",
+     null
+    ],
+    "f": "seco",
+    "n": "dormindo"
+   }
   },
   "carga": {},
   "talento": {
@@ -28284,7 +33035,28 @@
     "o_que": "a luta vencida"
    },
    "abates": 1,
-   "feito_caça": 0
+   "feito_caça": 0,
+   "terras": {
+    "folhas": {
+     "brejo_do_ferro": {
+      "tr": {
+       "abrigo": {
+        "t": "a laje seca, do lado do sol",
+        "fonte": "visto",
+        "dia": 310
+       },
+       "caminho": {
+        "t": "pela beira dos juncos, onde o chão segura",
+        "fonte": "visto",
+        "dia": 310
+       }
+      },
+      "d": 310,
+      "onde": "carga",
+      "de": "eu_2"
+     }
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -28436,7 +33208,34 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "mateus"
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "nome",
+     "boskul",
+     null
+    ],
+    "f": "de_fora",
+    "n": "dormindo",
+    "nv": [
+     "as_cartas",
+     "B",
+     "castro_real"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -28541,7 +33340,29 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "dever_nada",
+     null
+    ],
+    "m": [
+     "fome",
+     null
+    ],
+    "s": [
+     "do_bando",
+     null
+    ],
+    "d": [
+     "aposta",
+     "boskul",
+     null
+    ],
+    "f": "pela_metade",
+    "n": "de_pobre"
+   }
   },
   "carga": {},
   "talento": {
@@ -28641,7 +33462,33 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "cair",
+     "valelado"
+    ],
+    "m": [
+     "farda",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "vida",
+     "gruskek",
+     null
+    ],
+    "f": "maos",
+    "n": "joelho",
+    "b": [
+     "castro_real",
+     "aventureiro"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -28744,7 +33591,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "partir",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "irmao",
+     "petronila"
+    ],
+    "d": [
+     "silencio",
+     "isabel",
+     null
+    ],
+    "f": "reza",
+    "n": "nomes",
+    "nv": [
+     "as_cartas",
+     "C",
+     "vale_do_corvo"
+    ],
+    "b": "vale_do_corvo"
+   }
   },
   "carga": {},
   "talento": {
@@ -28757,7 +33632,8 @@
    "guarda",
    "muralha-de-luz",
    "casa-benta",
-   "aquietar"
+   "aquietar",
+   "risco-de-sal"
   ],
   "tradicao": "fé",
   "voto": {
@@ -28874,7 +33750,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "graca"
+    ],
+    "m": [
+     "febre",
+     null
+    ],
+    "s": [
+     "descrente",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "fabio",
+     null
+    ],
+    "f": "seco",
+    "n": "altar"
+   }
   },
   "carga": {},
   "povo": "meio-orc",
@@ -29007,7 +33905,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "sepultura",
+     "taskin"
+    ],
+    "m": [
+     "agua",
+     null
+    ],
+    "s": [
+     "ama",
+     "leandro"
+    ],
+    "d": [
+     "berco",
+     "hilda",
+     null
+    ],
+    "f": "comida",
+    "n": "matar"
+   }
   },
   "carga": {},
   "talento": {
@@ -29129,7 +34049,50 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "quieto",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "braggok"
+    ],
+    "s": [
+     "deixou",
+     "tisso",
+     "moninho"
+    ],
+    "d": [
+     "berco",
+     "rodrigo",
+     null
+    ],
+    "f": "oferece",
+    "n": "palavra",
+    "nv": [
+     "porta_fechada",
+     "B",
+     "vale_do_corvo"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "sonho_ferro": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -29251,7 +34214,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "passar",
+     "nara"
+    ],
+    "m": [
+     "trovao",
+     null
+    ],
+    "s": [
+     "dom",
+     null
+    ],
+    "d": [
+     "oficio",
+     "nara",
+     null
+    ],
+    "f": "insulta",
+    "n": "sem_pedir",
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -29354,7 +34340,38 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livro",
+     "nara"
+    ],
+    "m": [
+     "escuro",
+     null
+    ],
+    "s": [
+     "nao_quer",
+     "nara"
+    ],
+    "d": [
+     "aluguel",
+     "gilela",
+     null
+    ],
+    "f": "alto",
+    "n": "nome_dele"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 428,
+     "o_que": "devo-lhe a vida"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -29473,7 +34490,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livro",
+     "tomasia"
+    ],
+    "m": [
+     "esquecer",
+     "teodoro"
+    ],
+    "s": [
+     "calou",
+     "tomasia"
+    ],
+    "d": [
+     "enterro",
+     "mafalda",
+     "borvin"
+    ],
+    "f": "ditado",
+    "n": "sem_pedir",
+    "nv": [
+     "o_perdao",
+     "C",
+     "varzea_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -29605,7 +34649,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "dom",
+     null
+    ],
+    "d": [
+     "berco",
+     "roque",
+     null
+    ],
+    "f": "conta",
+    "n": "vinganca",
+    "nv": [
+     "a_marca",
+     "B",
+     "varzea_da_nevoa"
+    ],
+    "b": 6
+   }
   },
   "carga": {},
   "talento": {
@@ -29733,7 +34805,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "lucinda"
+    ],
+    "s": [
+     "vista",
+     "cosme"
+    ],
+    "d": [
+     "aluguel",
+     "cosme",
+     null
+    ],
+    "f": "pela_metade",
+    "n": "nome_dele"
+   }
   },
   "carga": {},
   "talento": {
@@ -29841,7 +34935,35 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "passar",
+     "tomasia"
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "nao_quer",
+     "tomasia"
+    ],
+    "d": [
+     "prata",
+     "lesoril",
+     32
+    ],
+    "f": "conta",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "B",
+     "varzea_da_nevoa"
+    ],
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -29945,7 +35067,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "perdao",
+     "tomasia"
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "balanca",
+     "teodoro"
+    ],
+    "d": [
+     "berco",
+     "aemine",
+     null
+    ],
+    "f": "alto",
+    "n": "crianca",
+    "nv": [
+     "o_perdao",
+     "B",
+     "varzea_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -30057,7 +35206,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livro",
+     "droggash"
+    ],
+    "m": [
+     "esquecer",
+     "aerion"
+    ],
+    "s": [
+     "enterrado",
+     null
+    ],
+    "d": [
+     "oficio",
+     "roma",
+     null
+    ],
+    "f": "colheita",
+    "n": "prenhe"
+   }
   },
   "carga": {},
   "talento": {
@@ -30199,7 +35370,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "casa_cheia",
+     null
+    ],
+    "m": [
+     "grandes",
+     null
+    ],
+    "s": [
+     "vista",
+     "madalena"
+    ],
+    "d": [
+     "prata",
+     "ernesto",
+     23
+    ],
+    "f": "alto",
+    "n": "nome_dele",
+    "b": []
+   }
   },
   "carga": {},
   "talento": {
@@ -30312,7 +35506,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "saber_morte",
+     "eu_2"
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "berco",
+     "olga",
+     null
+    ],
+    "f": "corrige",
+    "n": "nome_dele"
+   }
   },
   "carga": {},
   "povo": "meio-orc",
@@ -30327,7 +35543,8 @@
    "luz",
    "seta",
    "escudo",
-   "breu"
+   "breu",
+   "mão-de-chumbo"
   ],
   "tradicao": "arcano",
   "idade": 28,
@@ -30430,7 +35647,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "oficina",
+     null
+    ],
+    "m": [
+     "escuro",
+     null
+    ],
+    "s": [
+     "ama",
+     "zeno"
+    ],
+    "d": [
+     "aluguel",
+     "madalena",
+     null
+    ],
+    "f": "conta",
+    "n": "viuva",
+    "nv": [
+     "o_papel",
+     "B",
+     "ribeira_da_nevoa"
+    ]
+   }
   },
   "carga": {},
   "povo": "gnomo",
@@ -30532,7 +35776,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "passar",
+     "roma"
+    ],
+    "m": [
+     "bicho",
+     "surucucu"
+    ],
+    "s": [
+     "nao_quer",
+     "roma"
+    ],
+    "d": [
+     "remedio",
+     "valentina",
+     null
+    ],
+    "f": "maos",
+    "n": "sem_pedir",
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -30642,7 +35909,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "boskul"
+    ],
+    "d": [
+     "enterro",
+     "gruskek",
+     "chefe_sara"
+    ],
+    "f": "pergunta",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -30753,7 +36042,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "nicolau"
+    ],
+    "s": [
+     "cartas",
+     "nicolau"
+    ],
+    "d": [
+     "silencio",
+     "celao",
+     null
+    ],
+    "f": "da_terra",
+    "n": "sem_pedir",
+    "nv": [
+     "as_cartas",
+     "A",
+     "castro_do_sal"
+    ]
+   }
   },
   "carga": {},
   "povo": "pequenino",
@@ -30865,7 +36181,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "valora"
+    ],
+    "s": [
+     "pediu",
+     "valada",
+     "elvira"
+    ],
+    "d": [
+     "enterro",
+     "natalia",
+     "amaro"
+    ],
+    "f": "pergunta",
+    "n": "crianca"
+   }
   },
   "carga": {},
   "talento": {
@@ -30981,7 +36320,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "adelaide"
+    ],
+    "s": [
+     "outro_nome",
+     "berareu"
+    ],
+    "d": [
+     "silencio",
+     "tania",
+     null
+    ],
+    "f": "cerimonia",
+    "n": "pao"
+   }
   },
   "carga": {},
   "talento": {
@@ -31097,7 +36458,39 @@
    ],
    "jornada_dia": 345,
    "jornada": 1,
-   "cena": 2068
+   "cena": 2068,
+   "alma": {
+    "v": 1,
+    "q": [
+     "livre",
+     null
+    ],
+    "m": [
+     "cobranca",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "vida",
+     "eu_3",
+     null
+    ],
+    "f": "reza",
+    "n": "palavra",
+    "t": "fugiu de um contrato de Quitânia levando o próprio papel: quem tem o papel na mão é dono dela, pela lei de lá"
+   },
+   "vinculo": {
+    "de": "eu_3",
+    "d": 432,
+    "grato": {
+     "n": 3,
+     "d": 329,
+     "o_que": "me achou no mato"
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -31218,7 +36611,34 @@
    "talento_novos": [
     "manha"
    ],
-   "cena": 2246
+   "cena": 2246,
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "caixa",
+     "alelia"
+    ],
+    "d": [
+     "nome",
+     "selelina",
+     null
+    ],
+    "f": "cerimonia",
+    "n": "matar",
+    "nv": [
+     "o_papel",
+     "C",
+     "castro_branco"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -31231,7 +36651,8 @@
    "espinho",
    "afugentar",
    "aguaceiro",
-   "aquietar"
+   "aquietar",
+   "enxurrada"
   ],
   "tradicao": "verde",
   "laco": {
@@ -31332,7 +36753,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "esquecer",
+     "oselino"
+    ],
+    "s": [
+     "anota",
+     "gilelina"
+    ],
+    "d": [
+     "silencio",
+     "jordao",
+     null
+    ],
+    "f": "pela_metade",
+    "n": "sem_pedir",
+    "nv": [
+     "o_papel",
+     "C",
+     "ponte_da_cruz"
+    ]
+   }
   },
   "carga": {},
   "povo": "pequenino",
@@ -31438,7 +36886,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "verdade",
+     null
+    ],
+    "m": [
+     "inutil",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "helena"
+    ],
+    "d": [
+     "nome",
+     "helena",
+     null
+    ],
+    "f": "nega_antes",
+    "n": "sem_pedir",
+    "nv": [
+     "o_papel",
+     "C",
+     "pinhal_do_ferro"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -31547,7 +37022,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "livro",
+     "felicia"
+    ],
+    "m": [
+     "trovao",
+     null
+    ],
+    "s": [
+     "cartas",
+     "olimpia"
+    ],
+    "d": [
+     "remedio",
+     "monda",
+     null
+    ],
+    "f": "ditado",
+    "n": "sem_pedir",
+    "nv": [
+     "as_cartas",
+     "A",
+     "ribeira_do_lobo"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -31661,7 +37163,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "amor_mudo",
+     "rolko"
+    ],
+    "m": [
+     "mortos",
+     null
+    ],
+    "s": [
+     "outro_nome",
+     "rolko"
+    ],
+    "d": [
+     "silencio",
+     "aldo",
+     null
+    ],
+    "f": "oferece",
+    "n": "altar",
+    "nv": [
+     "as_cartas",
+     "B",
+     "ermida_verde"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -31767,7 +37296,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "ultimo",
+     null
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "calou",
+     "targo"
+    ],
+    "d": [
+     "oficio",
+     "lauro",
+     null
+    ],
+    "f": "pela_metade",
+    "n": "altar",
+    "nv": [
+     "o_perdao",
+     "C",
+     "penha_das_rosas"
+    ]
+   }
   },
   "carga": {},
   "talento": {
@@ -31782,7 +37338,8 @@
    "espinho",
    "vinha",
    "língua-de-bicho",
-   "conservar"
+   "conservar",
+   "carrapicho"
   ],
   "tradicao": "verde",
   "laco": {
@@ -31876,7 +37433,49 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "_seu",
+     "saber quem anda deixando laço armado no Bosque do Urso"
+    ],
+    "m": [
+     "bicho",
+     "surucucu"
+    ],
+    "s": [
+     "cartas",
+     "eria"
+    ],
+    "d": [
+     "oficio",
+     "eria",
+     null
+    ],
+    "f": "ditado",
+    "n": "sem_pedir",
+    "nv": [
+     "as_cartas",
+     "A",
+     "ermida_verde"
+    ]
+   },
+   "passivas": {
+    "regra": {
+     "deixa_um": {
+      "d": 432,
+      "de": "entrada"
+     }
+    },
+    "vida": {},
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   }
   },
   "carga": {},
   "talento": {
@@ -31892,7 +37491,8 @@
    "afugentar",
    "granizo",
    "olho-de-gavião",
-   "língua-de-bicho"
+   "língua-de-bicho",
+   "caminho-de-raiz"
   ],
   "tradicao": "verde",
   "laco": {
@@ -32013,7 +37613,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "oficina",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "nao_quer",
+     "aldo"
+    ],
+    "d": [
+     "aluguel",
+     "nelo",
+     null
+    ],
+    "f": "corrige",
+    "n": "mal_feito"
+   }
   },
   "carga": {},
   "talento": {
@@ -32122,7 +37744,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "_seu",
+     "uma muda de cada erva no Souto das Águas, viva, no pátio de casa"
+    ],
+    "m": [
+     "esquecer",
+     "vesino"
+    ],
+    "s": [
+     "anota",
+     "vesino"
+    ],
+    "d": [
+     "remedio",
+     "noreu",
+     null
+    ],
+    "f": "baixo",
+    "n": "sem_pedir"
+   }
   },
   "carga": {},
   "talento": {
@@ -32141,7 +37785,8 @@
    "olho-de-gavião",
    "língua-de-bicho",
    "aquietar",
-   "enxame"
+   "enxame",
+   "raiz-mestra"
   ],
   "tradicao": "verde",
   "laco": {
@@ -32274,7 +37919,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "passar",
+     "lauro"
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "aluguel",
+     "targo",
+     null
+    ],
+    "f": "conta",
+    "n": "joelho",
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -32394,7 +38062,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "_seu",
+     "saber o nome de quem espalha que ela seca o leite das vacas"
+    ],
+    "m": [
+     "esquecer",
+     "estela"
+    ],
+    "s": [
+     "outro_nome",
+     "terinada"
+    ],
+    "d": [
+     "prata",
+     "ernesto",
+     73
+    ],
+    "f": "colheita",
+    "n": "altar"
+   }
   },
   "carga": {},
   "talento": {
@@ -32534,7 +38224,36 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "sangue",
+     null
+    ],
+    "s": [
+     "dose",
+     "davi",
+     "justa"
+    ],
+    "d": [
+     "aluguel",
+     "iria",
+     null
+    ],
+    "f": "seco",
+    "n": "vinganca",
+    "nv": [
+     "a_marca",
+     "B",
+     "ribeira_da_nevoa"
+    ],
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -32646,7 +38365,29 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "_seu",
+     "os ossos inteiros de um bicho grande nas Grutas do Vento"
+    ],
+    "m": [
+     "esquecer",
+     "ines"
+    ],
+    "s": [
+     "outro_nome",
+     "terina"
+    ],
+    "d": [
+     "enterro",
+     "terina",
+     "erarina"
+    ],
+    "f": "nega_antes",
+    "n": "nomes"
+   }
   },
   "carga": {},
   "talento": {
@@ -32664,7 +38405,9 @@
    "mordaça",
    "sono",
    "sonho-emprestado",
-   "nó"
+   "nó",
+   "sombra-a-sombra",
+   "moeda-quente"
   ],
   "tradicao": "pacto",
   "divida": 2,
@@ -32788,7 +38531,30 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "alma": {
+    "v": 1,
+    "q": [
+     "obra",
+     null
+    ],
+    "m": [
+     "multidao",
+     null
+    ],
+    "s": [
+     "fugido",
+     null
+    ],
+    "d": [
+     "remedio",
+     "terina",
+     null
+    ],
+    "f": "comida",
+    "n": "crianca",
+    "b": 3
+   }
   },
   "carga": {},
   "talento": {
@@ -32895,7 +38661,29 @@
     "manha"
    ],
    "plano": null,
-   "duelo_casa": null
+   "duelo_casa": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "fera",
+     "ratazana"
+    ],
+    "m": [
+     "riso",
+     null
+    ],
+    "s": [
+     "pai_vivo",
+     null
+    ],
+    "d": [
+     "ofensa",
+     "celao",
+     null
+    ],
+    "f": "repete",
+    "n": "de_pobre"
+   }
   },
   "carga": {},
   "talento": {
@@ -33019,6 +38807,30 @@
    "plano": {
     "o_que": "caca",
     "ate": 433
+   },
+   "alma": {
+    "v": 1,
+    "q": [
+     "capa",
+     null
+    ],
+    "m": [
+     "gostar",
+     null
+    ],
+    "s": [
+     "posto",
+     "davi",
+     "justa"
+    ],
+    "d": [
+     "vida",
+     "urias",
+     null
+    ],
+    "f": "pregao",
+    "n": "para_tras",
+    "b": []
    }
   },
   "carga": {},
@@ -33031,7 +38843,8 @@
    "mau-olhado",
    "sangria",
    "sono",
-   "vigiar"
+   "vigiar",
+   "aposta"
   ],
   "tradicao": "pacto",
   "divida": 1,
@@ -33134,7 +38947,38 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "alma": {
+    "v": 1,
+    "q": [
+     "cargo",
+     "boskul"
+    ],
+    "m": [
+     "altura",
+     null
+    ],
+    "s": [
+     "calou",
+     "gruskek"
+    ],
+    "d": [
+     "enterro",
+     "guiomar",
+     "chefe_sara"
+    ],
+    "f": "pregao",
+    "n": "costas",
+    "nv": [
+     "o_perdao",
+     "C",
+     "castro_real"
+    ],
+    "b": [
+     "castro_real",
+     "ancião"
+    ]
+   }
   },
   "carga": {},
   "talento": {

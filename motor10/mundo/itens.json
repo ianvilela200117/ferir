@@ -1,5 +1,5 @@
 {
- "seq": 1290,
+ "seq": 1297,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -5254,9 +5254,15 @@
     30,
     30
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "passa_por_baixo"
+    }
+   ],
    "sob_medida": null,
-   "historia": [],
+   "historia": [
+    "Dia 432: ninguém soube dizer o que ela tem"
+   ],
    "dono": "gilela",
    "onde": null,
    "material": "malha",
@@ -5562,7 +5568,7 @@
    "dono": "herorino",
    "onde": null,
    "id": "i0312",
-   "uso": "escudo"
+   "uso": null
   },
   "i0313": {
    "tipo": "arma",
@@ -6019,9 +6025,15 @@
     30,
     30
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "le_na_ferida"
+    }
+   ],
    "sob_medida": null,
-   "historia": [],
+   "historia": [
+    "Dia 432: ninguém soube dizer o que ela tem"
+   ],
    "dono": "alba",
    "onde": null,
    "familia": "espada",
@@ -11132,10 +11144,15 @@
     30,
     30
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "arpeu"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa"
+    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa",
+    "Dia 432: ninguém soube dizer o que ela tem"
    ],
    "dono": "ernesto",
    "onde": null,
@@ -14568,7 +14585,7 @@
    "dia": 67,
    "teto_efeitos": 4,
    "id": "i0742",
-   "uso": "arma"
+   "uso": null
   },
   "i0743": {
    "tipo": "arma",
@@ -27148,6 +27165,141 @@
    },
    "id": "i1290",
    "uso": null
+  },
+  "i1291": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "alabarda Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "herorino",
+   "onde": null,
+   "familia": "alabarda",
+   "tipo_fino": "gola-de-ronda",
+   "id": "i1291",
+   "uso": "arma"
+  },
+  "i1292": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "casaco de Alorada",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "alorada",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco"
+   ],
+   "materia_de": "couro-de-inverneira",
+   "id": "i1292",
+   "uso": "veste"
+  },
+  "i1293": {
+   "tipo": "amuleto",
+   "nome": "amuleto de Iraria",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "cat": 1,
+   "historia": [],
+   "dono": "iraria",
+   "onde": null,
+   "materia_de": "ferro-sineiro",
+   "id": "i1293",
+   "uso": "pescoco"
+  },
+  "i1294": {
+   "tipo": "amuleto",
+   "nome": "amuleto de Noémia",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "cat": 1,
+   "historia": [],
+   "dono": "noemia",
+   "onde": null,
+   "materia_de": "cobre-de-raiz",
+   "id": "i1294",
+   "uso": "pescoco"
+  },
+  "i1295": {
+   "tipo": "armadura",
+   "cat": 3,
+   "nome": "gibão de Terina",
+   "dur": [
+    40,
+    40
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "terina",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco"
+   ],
+   "liga_de": [
+    "vida"
+   ],
+   "id": "i1295",
+   "uso": "veste"
+  },
+  "i1296": {
+   "tipo": "armadura",
+   "cat": 3,
+   "nome": "capuz de Terina",
+   "dur": [
+    40,
+    40
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "terina",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "cabeça"
+   ],
+   "liga_de": [
+    "vida"
+   ],
+   "id": "i1296",
+   "uso": "veste"
+  },
+  "i1297": {
+   "tipo": "amuleto",
+   "nome": "amuleto de Terina",
+   "dur": [
+    40,
+    40
+   ],
+   "efeitos": [],
+   "cat": 3,
+   "historia": [],
+   "dono": "terina",
+   "onde": null,
+   "liga_de": [
+    "vida"
+   ],
+   "id": "i1297",
+   "uso": "pescoco"
   }
  },
  "oseq": 83,

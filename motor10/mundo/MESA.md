@@ -1,4 +1,4 @@
-# MESA · turno 133 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
+# MESA · turno 134 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -32,8 +32,8 @@ TÍTULO: nenhum vale agora. Pode valer: o Sangue de Urka (+2 de coragem na luta)
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
 CLASSE: o Temperador (Incomum) · Recebida · a Paciência no Aprendiz, o Ler a Peça no Aprendiz · para Firmada: a Paciência no Adepto; o Ler a Peça no Adepto; um feito de dureza 3 com a classe
 ÚNICA: a Brasa na Cinza, no veio FUNDO (`oficio.py cinza OBRA parte=P`; 1 de cada vez) — gasta: já foi 1 ao mesmo tempo · sempre: o Fogo Certo
-PEDIDO: Constança confia em você e pede: guardar um segredo que lhe confia e trazê-lo de volta na hora certa (até o Dia 440; paga 25 de prata)
-PEDIDO: Eulália confia em você e pede: guardar um segredo que lhe confia e trazê-lo de volta na hora certa (até o Dia 440; paga 25 de prata)
+PEDIDO: Constança confia em você e pede: guardar uma caixinha de benzer, fechada, e não abrir nem se ela mesma pedir antes da hora (até o Dia 440; paga 25 de prata)
+PEDIDO: Eulália confia em você e pede: não dizer a ninguém, nem à família, que manda carta a Coval do Vento (até o Dia 440; paga 25 de prata)
 PEDIDO: Baltasar confia em você e pede: ir ver como estão as coisas no Rossio de Castro do Sal (até o Dia 454; paga 25 de prata)
 **O fio** (`fio.py ver`): 4 de 5 camadas · tome a herança (O Martelo do Lobo): está com Nynena
 ORGULHO: +1 de 20 · vai embora se a loja comprar: malho Raro (i1206): Vontade +1
@@ -51,12 +51,13 @@ Quem está aqui: Gilela, senhora (Talhador; No Mesmo Corte), Hilda (da casa dos 
 
 ## O mercado
 **Vale do Corvo** · 3.977 de povo · a loja tem 2.970 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 3% a menos
-**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 24/13 (caro hoje, você leva 1) · lenha 12/6 · carvão 23/12 · sal 34/18 · metal Comum 41/22 (caro hoje, você leva 8) · couro Comum 21/11 (você leva 7) · osso Comum 12/6 · madeira Comum 23/12 (você leva 1) · erva Comum 23/12 · água benta 35/17 · tocha 12/6
-**Os bens, um a um** (o que você paga/o que a loja paga): pano 6/3 · remédio 9/4 · ferramenta 14/7 · metal Incomum 21/11 · couro Incomum 14/7 · osso Incomum 7/3 · madeira Incomum 14/7 · erva Incomum 14/7
-**A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 7, a 271 (paga 140) · couro Raro 9, a 158 (paga 83) · osso Raro acabou (paga 67) · madeira Rara 19, a 152 (paga 82) · erva Rara 11, a 142 (paga 75)
+**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 25/13 (caro hoje, você leva 1) · lenha 13/6 · carvão 24/13 · sal 36/19 · metal Comum 43/23 (caro hoje, você leva 8) · couro Comum 22/12 (você leva 7) · osso Comum 12/6 · madeira Comum 24/13 (você leva 1) · erva Comum 24/13 · água benta 37/18 · tocha 12/6
+**Os bens, um a um** (o que você paga/o que a loja paga): pano 6/3 · remédio 10/5 · ferramenta 14/7 · metal Incomum 22/12 · couro Incomum 15/7 · osso Incomum 7/3 · madeira Incomum 15/7 · erva Incomum 15/7
+**A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 7, a 285 (paga 147) · couro Raro 9, a 166 (paga 87) · osso Raro acabou (paga 70) · madeira Rara 19, a 159 (paga 86) · erva Rara 11, a 150 (paga 79)
+**De nome, nesta loja**: 5 de chumbo estranho, a ?
 
 **O que o balcão conta** (a sua mão em comércio): hoje nada daqui, levado a um lugar a até 8 blocos, paga a compra.
-**As poções, os óleos, os frascos e as pedras** (o preço de um; todos: `mercado.py ver`): **Comum:** frasco de fogo, pedra de escudo, poção de coruja, de cura, óleo de brasa, de fera, a 7; antídoto, frasco de visgo, a 6; pedra de prender, poção de Mana, de fôlego, de quebra-maldição, de sapo, de vigília, a 8; frasco de fumo, pedra de bênção, de medo, de seta, poção de cinza, a 9; mais 3, de 10 a 12 · **Incomum:** 23, de 19 a 104 · **Rara:** 10, de 196 a 677.
+**As poções, os óleos, os frascos e as pedras** (o preço de um; todos: `mercado.py ver`): **Comum:** frasco de fogo, pedra de prender, poção de Mana, de cura, de quebra-maldição, de sapo, de vigília, óleo de brasa, de fera, a 8; antídoto, pedra de escudo, poção de coruja, a 7; frasco de fumo, pedra de bênção, de seta, poção de cinza, de fôlego, a 9; frasco de visgo, a 6; mais 4, de 10 a 12 · **Incomum:** 23, de 20 a 110 · **Rara:** 10, de 206 a 711.
 **A prateleira** (cada uma nova, com um id de cada feitio; no parêntese, quantas iguais):
 - Comum, a 8: elmo de couro i0038 · elmo de malha i0040
 - acima da sua bolsa: Comum (de 10 a 50): adaga, amuleto, arco, armadura de couro, armadura de malha e mais 14; Incomum (de 45 a 300): amuleto, arco, armadura de couro, armadura de malha, Besta de Ferord e mais 13; Raro (de 360 a 1.080): amuleto, arco, armadura de malha, escudo, espada e mais 2
@@ -72,7 +73,7 @@ Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo 
 Matéria na carga: 1 de madeira Comum, 7 de couro Comum, 8 de metal Comum
 Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: MATÉRIA +22 · PROCESSO +30 · TÉCNICA +33 · ACASO +14
 - consertar Couro de Ferroem (i1147, 5/10): você, 1 bloco e 1 de couro Comum; pago, 3 de prata e 1 bloco de espera
-- consertar malho Raro (i1206, 26/30): você, 1 bloco e 1 de metal Raro (o remendo: 8 por bloco); pago, 144 de prata e 1 bloco de espera
+- consertar malho Raro (i1206, 26/30): você, 1 bloco e 1 de metal Raro (o remendo: 7 por bloco); pago, 144 de prata e 1 bloco de espera
 Outras ordens: `oficio.py forjar arma espada Comum` · `consertar ITEM` (ou `consertar ITEM pago`) · `ajustar ITEM` (grau 2) · `jornal N`, 6 de prata por bloco (hoje: 0 de 2)
 
 ## A caça e a coleta
@@ -87,12 +88,12 @@ Quem tira a Rara, aqui não há: o mais perto é Olímpia [`olimpia`], mineira, 
 ## A magia daqui
 Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz pela gente do mundo sai sem cobrança): ler 10 · cura 3 o lance · bênção 5 por pessoa · tratar 2 e o remédio · benzer a arma 5 · o rito de quebrar: Comum 10, Incomum 60, Rara 360 de prata. Cada um ensina a 6 de prata por bloco (quem cobra outro preço, a linha diz), até 2 blocos por dia
 - Na rua, agora: Hilda acende os lampiões da rua com o dedo; Laura cola uma jarra quebrada com o polegar.
+- Fábio: palavra verdadeira, cura, bênção e mais 5 · lê maldição, dom e peça
 - Nara: lança de fogo, estilhaço, seta e mais 5 · ensina a 10 de prata por bloco
 - Rodrigo: lança de fogo, seta, escudo e mais 5
-- Fábio: palavra verdadeira, cura, bênção e mais 4 · lê maldição, dom e peça
 - Jonas: lança de fogo, seta, escudo e mais 4
-- Grurkok: castigo, palavra verdadeira, cura e mais 4 · lê maldição, dom e peça
-- e mais 4 que sabem magia: Urraca, Feroria, Violeta, Daninina
+- Urraca: guarda, muralha de luz, cura e mais 4 · lê maldição, dom e peça
+- e mais 4 que sabem magia: Grurkok, Feroria, Violeta, Daninina
 - um truque da casa (1 de prata): 24 daqui sabem (quem e qual: `gente.py quem`)
 - o santuário (+3): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)
 - o altar ensina a você os feitiços da fé, sem cobrar: `magia_mundo.py estudar FEITICO santuario`
@@ -134,11 +135,10 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 
 **Notícias que chegaram aqui** (as mais novas):
 - Dia 432 (de Ribeira da Névoa): Zeno e Estela já não se falam: a faca de um morto ficou onde estava
-- Dia 431: Duarte matou a sós um javali no Matagal de Vale do Corvo, com a maça de Ferroem na mão
-- Dia 430 (de Castro Real): Boskul conta da história: no ano 462, Alba faz forjar a Lança da Promessa (Épica).
-- Dia 429 (de Várzea da Névoa): A horda ataca de dia em Várzea da Névoa
+- Dia 431: No Matagal de Vale do Corvo, em 28 dias, caíram três javalis: Duarte, Braggok e Gilino
+- Dia 430 (de Castro Real): **Urraca, do altar:** Boskul jura que foi assim: no ano 462, Alba faz forjar a Lança da Promessa (Épica). Era promessa que não se pagou
+- Dia 429 (de Várzea da Névoa): **Leandro, da roça:** A horda ataca de dia em Várzea da Névoa. Quem me disse não parou
 - Dia 428: Daninina, da casa de Nara, voltou da estrada: quem levou o golpe foi a peça (Elmo de Daninina, obra de Ferroem)
-- Dia 426: O cartel de Selina acabou: o dono dela caiu.
 
 ## O que é seu
 **As peças que crescem com você** (a luta fácil não conta): malho Raro (i1206), nova na mão: 1 de 5 pontos para o grau 1 · Couro de Ferroem (i1147), nova na mão: 1 de 5 pontos para o grau 1; fora de uso, segura uma das 2 vagas (`bancada.py larga i1147` abre a vaga)
@@ -178,5 +178,33 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninin
 - não seguram a mão num duelo, aqui: Mushag, Úrsula, Vesanado
 - o caminho da classe: o elo 2 abre no Dia 448
 - céu (neblina): vale em toda luta ao ar livre daqui; a luta debaixo de teto (taverna, casa, templo) leva `"teto": true` no cenário
+- o próximo da fila: rói-ferro, do Dia 438 em diante
+- Passivas que a gente já tem:
+- Nuno: Um de Cada Vez
+- Simão: O Erro na Parede
+- Urko: O Ferro vai Primeiro
+- Graça: A Troca na Palma
+- Fábio: O Suor que Reza
+- Úrsula: Sai com a Chuva
+- Jorarado: O Ferro não Mata o Pai
+- Tânia: A Lei do Fogo
+- Lino: O Fiel da Balança
+- Ernesto: A Barganha no Chão
+- Mushag: A Dor Vem Depois
+- Feroria: O Ferro no Travesseiro
+- Aldo: Deixa Um
+- Reinos: o próximo sinal de fora é o 1 de 7 (Grundar), em Ribeira do Lobo: Vogrok deu de troco um prego com sinete, e não quis explicar
+- os pares quentes: grundar|orvalia -2 (materia) · mares|quitania -3 (letra)
+- quem paga: Nororado dá 20 por semana a Vesanado
+- oficina: porta em -, agenda [[437, 'sinal'], [442, 'volta_boa'], [449, 'frase'], [456, 'falsa'], [463, 'dilema'], [470, 'volta_pesada'], [477, 'ditado'], [484, 'quebrador'], [492, 'vento']], visita 0% por mês
+- conduta do mestre: nenhuma · ventos: nenhum
+- coro: Terina vida 2
+- Nuno sabe: Contar até Três
+- Herorino sabe: a Corda de Dois
+- Simão sabe: Ouvir o Ferro
+- Tomé sabe: Mudar de Ideia, Pôr a Obra na Mesa
+- Graça sabe: Dois Fogos, Pagar com Notícia
+- Fausto sabe: Deixar o Silêncio Trabalhar, Levantar e Ir Embora
+- cabos: estrada_castro_do_sal_pedra_verde=Zulmira, estrada_pedra_verde_ponte_da_cruz=Belmiro da Foice, estrada_pedra_verde_varzea_brava=Ourico
 - no chão em Vale do Corvo (soltas; quem fica com elas entra por evento): i0305 Lança de Cecília · i0306 Armadura de malha de Cecília · e mais 8
 - o estado está inteiro.

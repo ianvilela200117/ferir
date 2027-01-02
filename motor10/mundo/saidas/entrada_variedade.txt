@@ -1,0 +1,123 @@
+SÓ O MESTRE
+materiais: (segredo do Mestre) os veios dos Baldios de Pinhal do Ferro
+materiais: (segredo do Mestre) os veios do Bosque do Urso
+materiais: (segredo do Mestre) os veios do Brejo do Ferro
+materiais: (segredo do Mestre) os veios das Capoeiras de Ponte da Cruz
+materiais: (segredo do Mestre) os veios de Castro Branco
+materiais: (segredo do Mestre) os veios da Charneca dos Sinos
+materiais: (segredo do Mestre) os veios da câmara do tesouro
+materiais: (segredo do Mestre) os veios da câmara do túmulo
+materiais: (segredo do Mestre) os veios do nicho escondido
+materiais: (segredo do Mestre) os veios da câmara do túmulo
+materiais: (segredo do Mestre) os veios da Devesa de Pedra Verde
+materiais: (segredo do Mestre) os veios das Grutas do Vento
+materiais: (segredo do Mestre) os veios das Hortas Velhas de Castro Real
+materiais: (segredo do Mestre) os veios do Matagal de Vale do Corvo
+materiais: (segredo do Mestre) os veios do poço velho
+materiais: (segredo do Mestre) os veios de Penha das Rosas
+materiais: (segredo do Mestre) os veios dos Penhascos das Águas
+materiais: (segredo do Mestre) os veios do Rossio de Castro do Sal
+materiais: (segredo do Mestre) os veios da capela velha
+materiais: (segredo do Mestre) os veios da galeria das estátuas
+materiais: (segredo do Mestre) os veios da galeria das estátuas
+materiais: (segredo do Mestre) os veios do salão
+materiais: (segredo do Mestre) os veios da capela velha
+materiais: (segredo do Mestre) os veios do Souto das Águas
+materiais: (segredo do Mestre) os veios do canto dos ossos
+materiais: (segredo do Mestre) quem já sabe uma liga
+materiais: (segredo do Mestre) o que se guardava como outra coisa
+materiais: (segredo do Mestre) um pote que ninguém abriu
+materiais: 28 evento(s)
+reacoes: (segredo do Mestre) as peças grandes que já existiam acham o que são
+reacoes: (segredo do Mestre) Espada de Mirys tem uma coisa que ninguém sabe dizer
+reacoes: (segredo do Mestre) Armadura de malha de Gilela tem uma coisa que ninguém sabe dizer
+reacoes: (segredo do Mestre) Espada de Alba tem uma coisa que ninguém sabe dizer
+reacoes: 4 evento(s)
+feras: (segredo do Mestre) os que têm nome, e a fila do que chega
+feras: 1 evento(s)
+forja_alta: (segredo do Mestre) as peças que já têm história
+forja_alta: 1 evento(s)
+armas_var: na casa da guarda, um guarda leva uma vara com uma argola aberta, de espinhos por dentro
+armas_var: 1 evento(s)
+vestes: (segredo do Mestre) Alorada tem uma peça que responde
+vestes: (segredo do Mestre) Iraria tem uma peça que responde
+vestes: (segredo do Mestre) Noémia tem uma peça que responde
+vestes: (segredo do Mestre) Terina herdou três peças
+vestes: (segredo do Mestre) a capital tem a sua moda
+vestes: (segredo do Mestre) os lugares que pedem preparo
+vestes: (segredo do Mestre) quem sabe os cortes
+vestes: 7 evento(s)
+elementos: (segredo do Mestre) o chão do mundo começa a contar
+elementos: (segredo do Mestre) Aldo já sabia caminho de raiz, e não dizia
+elementos: (segredo do Mestre) Droggash já sabia mão de chumbo, e não dizia
+elementos: (segredo do Mestre) Fábio já sabia mão limpa, e não dizia
+elementos: (segredo do Mestre) Lauro já sabia raiz-mestra, e não dizia
+elementos: (segredo do Mestre) Lesoril já sabia parede de terra, e não dizia
+elementos: (segredo do Mestre) Mararada já sabia aposta falada, e não dizia
+elementos: (segredo do Mestre) Mécia já sabia de sombra a sombra e moeda quente, e não dizia
+elementos: (segredo do Mestre) Noreu já sabia carrapicho, e não dizia
+elementos: (segredo do Mestre) Roque já sabia chama-mão, e não dizia
+elementos: (segredo do Mestre) Terina já sabia enxurrada, e não dizia
+elementos: (segredo do Mestre) Tomásia já sabia contra-palavra, e não dizia
+elementos: (segredo do Mestre) Urraca já sabia risco de sal, e não dizia
+elementos: (segredo do Mestre) papéis que ninguém achou
+elementos: 14 evento(s)
+reinos: (segredo do Mestre) há terras além das quatro fronteiras
+reinos: (segredo do Mestre) o humor entre os cinco reinos
+reinos: 2 evento(s)
+alma: (segredo do Mestre) as almas de quem já existia
+alma: (segredo do Mestre) os laços começam a contar
+alma: (segredo do Mestre) o que já havia entre as pessoas
+alma: 3 evento(s)
+terras: (segredo do Mestre) dezoito lugares com regra, ainda por achar
+terras: (segredo do Mestre) as estradas têm o que mostrar
+terras: (segredo do Mestre) as outras bocas da Cripta dos Miraves
+terras: (segredo do Mestre) as outras bocas da Cripta dos Vericor
+terras: (segredo do Mestre) as outras bocas da Mina da Névoa
+terras: (segredo do Mestre) as outras bocas das Ruínas da Garça
+terras: (segredo do Mestre) as outras bocas das Ruínas do Urso
+terras: (segredo do Mestre) as outras bocas da Toca do Sal
+terras: (segredo do Mestre) as outras bocas da Toca do Touro
+terras: (segredo do Mestre) as outras bocas do Covil dos Sinos
+terras: (segredo do Mestre) o que ficou riscado na pedra
+terras: (segredo do Mestre) o que ficou riscado na pedra
+terras: (segredo do Mestre) a folha de quem morreu
+terras: (segredo do Mestre) a folha de quem morreu
+terras: (segredo do Mestre) a folha de quem morreu
+terras: 15 evento(s)
+tramas: (segredo do Mestre) por que cada papel foi posto
+tramas: (segredo do Mestre) as quedas
+tramas: (segredo do Mestre) os casos, a marca e quem paga
+tramas: 3 evento(s)
+oficina_viva: (segredo do Mestre) a oficina passa a ter porta, memória e herança
+oficina_viva: 1 evento(s)
+ativas: (segredo do Mestre) a etapa põe as ativas
+ativas: 1 evento(s)
+passivas: (segredo do Mestre) Ernesto já sabe um jeito
+passivas: (segredo do Mestre) Aldo já sabe um jeito
+passivas: (segredo do Mestre) Mushag já sabe um jeito
+passivas: (segredo do Mestre) Simão já sabe um jeito
+passivas: (segredo do Mestre) Jorarado já sabe um jeito
+passivas: (segredo do Mestre) Urko já sabe um jeito
+passivas: (segredo do Mestre) Lino já sabe um jeito
+passivas: (segredo do Mestre) Tânia já sabe um jeito
+passivas: (segredo do Mestre) Úrsula já sabe um jeito
+passivas: (segredo do Mestre) Feroria já sabe um jeito
+passivas: (segredo do Mestre) Fábio já sabe um jeito
+passivas: (segredo do Mestre) Graça já sabe um jeito
+passivas: (segredo do Mestre) Nuno já sabe um jeito
+passivas: (segredo do Mestre) as cadeiras das tavernas têm dono
+passivas: 14 evento(s)
+cena: (segredo do Mestre) o chão tem nome
+cena: 1 evento(s)
+indole: (segredo do Mestre) há quem mande nas estradas
+indole: 1 evento(s)
+ramos: (segredo do Mestre) os lados contam daqui
+ramos: (segredo do Mestre) Eulália já tem o seu lado
+ramos: (segredo do Mestre) Herarina já tem o seu lado
+ramos: (segredo do Mestre) Inácio já tem o seu lado
+ramos: (segredo do Mestre) Simão já tem o seu lado
+ramos: (segredo do Mestre) Tomé já tem o seu lado
+ramos: (segredo do Mestre) Urko já tem o seu lado
+ramos: (segredo do Mestre) Valora já tem o seu lado
+ramos: 8 evento(s)

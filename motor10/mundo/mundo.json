@@ -5689,7 +5689,14 @@
    "n": 1,
    "paga": 8,
    "cat": 0,
-   "porque": "Constança diz que já não é de ninguém daqui"
+   "porque": "Constança diz que já não é de ninguém daqui",
+   "trama": {
+    "m": "ferro_que_conta",
+    "c": "ouvido_na_porta",
+    "q": "bilita",
+    "v": 0,
+    "p": 1
+   }
   },
   "m0229": {
    "de": "nuno",
@@ -5704,7 +5711,14 @@
    "quem": null,
    "desde": 428,
    "cat": 0,
-   "nome_alvo": "os mortos da Cripta dos Miraves"
+   "nome_alvo": "os mortos da Cripta dos Miraves",
+   "trama": {
+    "m": "hora_escondida",
+    "c": "mora_ali",
+    "q": null,
+    "v": 0,
+    "p": 1
+   }
   },
   "m0230": {
    "de": "targo",
@@ -5741,7 +5755,14 @@
    "briga": [
     0.99,
     0.01
-   ]
+   ],
+   "trama": {
+    "m": "fera_de_casa",
+    "c": null,
+    "q": "lino",
+    "v": 0,
+    "p": 1
+   }
   },
   "m0232": {
    "onde": "varzea_da_nevoa",
@@ -5780,7 +5801,14 @@
    "cat": 0,
    "ermo": "matagal_de_vale_do_corvo",
    "porque": "é para o berço de quem ainda vai nascer",
-   "colhe": true
+   "colhe": true,
+   "trama": {
+    "m": "boca_de_outro",
+    "c": null,
+    "q": "josefa",
+    "v": 0,
+    "p": 1
+   }
   }
  },
  "noticias": {
@@ -13486,7 +13514,1707 @@
    "carta_taskar": 428,
    "fera_duarte": 431
   },
-  "regra/efeito_sorteado": 323
+  "regra/efeito_sorteado": 323,
+  "entrada/variedade": 432,
+  "liga/ferro-de-penhor": {
+   "de": "mestre Guiomar, de Ermida Verde",
+   "dia": 0,
+   "sabem": [
+    "valora"
+   ]
+  },
+  "liga/aço-anzol": {
+   "de": "Bastião do Arpão, dos portos",
+   "dia": 0,
+   "sabem": [
+    "simao"
+   ]
+  },
+  "liga/bronze-tardio": {
+   "de": "Celidônia, sineira da Charneca dos Sinos",
+   "dia": 0,
+   "sabem": [
+    "herarina"
+   ]
+  },
+  "liga/osso-de-responso": {
+   "de": "frei Anselmo, de Ermida Verde",
+   "dia": 0,
+   "sabem": [
+    "teodoro"
+   ]
+  },
+  "entrada/materiais": 432,
+  "singular/pesa": "fora",
+  "singular/abre": "fora",
+  "singular/poupa": "i0639",
+  "peca/i0639": {
+   "sing": "poupa",
+   "nome": {
+    "n": "A Acha da Promessa",
+    "quem": "laura",
+    "dia": 432
+   },
+   "ult": "laura",
+   "atos": 4
+  },
+  "singular/hospeda": "i0644",
+  "peca/i0644": {
+   "sing": "hospeda",
+   "nome": {
+    "n": "O Arnês do Juramento",
+    "quem": null,
+    "dia": 432
+   }
+  },
+  "singular/guarda_luto": "i0645",
+  "peca/i0645": {
+   "sing": "guarda_luto",
+   "nome": {
+    "n": "O Bordão da Viúva",
+    "quem": "gilela",
+    "dia": 432
+   },
+   "ult": "gilela",
+   "atos": 4
+  },
+  "singular/herda": "i0646",
+  "peca/i0646": {
+   "sing": "herda",
+   "nome": {
+    "n": "O Escudo do Rei Velho",
+    "quem": null,
+    "dia": 432
+   },
+   "tecnica": "brado"
+  },
+  "peca/i0655": {
+   "presenca": [
+    "porta",
+    "dorme_a_serra"
+   ],
+   "mitica": {
+    "fogo": "dragao",
+    "lugar": "trancada",
+    "saber": null,
+    "preco": null,
+    "palavra": "contra",
+    "alvo": "dragão",
+    "presenca": [
+     "porta"
+    ],
+    "modo": "uma",
+    "muda": false,
+    "dado": false,
+    "quem": null,
+    "d": null
+   }
+  },
+  "peca/i0297": {
+   "ult": "gilela"
+  },
+  "peca/i0301": {
+   "ult": "nuno"
+  },
+  "peca/i0337": {
+   "ult": "alba"
+  },
+  "peca/i0338": {
+   "ult": "alba"
+  },
+  "peca/i0344": {
+   "ult": "cosme"
+  },
+  "peca/i0376": {
+   "ult": "madalena"
+  },
+  "peca/i0424": {
+   "ult": "nororado"
+  },
+  "peca/i0440": {
+   "ult": "valada"
+  },
+  "peca/i0466": {
+   "ult": "orlando"
+  },
+  "peca/i0520": {
+   "ult": "targo"
+  },
+  "peca/i0571": {
+   "ult": "kaggul"
+  },
+  "peca/i0572": {
+   "ult": "kaggul"
+  },
+  "peca/i0574": {
+   "ult": "norado"
+  },
+  "peca/i0583": {
+   "ult": "aemine"
+  },
+  "peca/i0588": {
+   "ult": "lesoril"
+  },
+  "peca/i0589": {
+   "ult": "lesoril"
+  },
+  "peca/i0592": {
+   "ult": "vesanado"
+  },
+  "peca/i0594": {
+   "ult": "tarvok"
+  },
+  "peca/i0597": {
+   "ult": "taskar"
+  },
+  "peca/i0599": {
+   "ult": "roque"
+  },
+  "peca/i0600": {
+   "ult": "roque"
+  },
+  "peca/i0601": {
+   "ult": "flora"
+  },
+  "peca/i0603": {
+   "ult": "vesanado"
+  },
+  "peca/i0604": {
+   "ult": "vesanado"
+  },
+  "peca/i0605": {
+   "ult": "ernesto"
+  },
+  "peca/i0606": {
+   "ult": "ernesto"
+  },
+  "peca/i0608": {
+   "ult": "laura"
+  },
+  "peca/i0609": {
+   "ult": "laura"
+  },
+  "peca/i0610": {
+   "ult": "laura"
+  },
+  "peca/i0612": {
+   "ult": "ernesto"
+  },
+  "peca/i0613": {
+   "ult": "ernesto"
+  },
+  "peca/i0614": {
+   "ult": "ernesto"
+  },
+  "peca/i0616": {
+   "ult": "aemine"
+  },
+  "peca/i0617": {
+   "ult": "aemine"
+  },
+  "peca/i0619": {
+   "ult": "aerion"
+  },
+  "peca/i0620": {
+   "ult": "aerion"
+  },
+  "peca/i0623": {
+   "ult": "mushag"
+  },
+  "peca/i0626": {
+   "ult": "laura"
+  },
+  "peca/i0627": {
+   "ult": "laura"
+  },
+  "peca/i0629": {
+   "ult": "ernesto"
+  },
+  "peca/i0630": {
+   "ult": "ernesto"
+  },
+  "peca/i0631": {
+   "ult": "laura"
+  },
+  "peca/i0634": {
+   "ult": "nynena"
+  },
+  "peca/i0702": {
+   "ult": "nynena"
+  },
+  "peca/i1206": {
+   "ult": "eu_3"
+  },
+  "peca/i1217": {
+   "ult": "lourenco"
+  },
+  "peca/i1232": {
+   "ult": "simao"
+  },
+  "peca/i1241": {
+   "ult": "eu_3"
+  },
+  "peca/i1242": {
+   "ult": "ursula"
+  },
+  "peca/i1251": {
+   "ult": "eu_3"
+  },
+  "peca/i1266": {
+   "ult": "braggok"
+  },
+  "peca/i1274": {
+   "ult": "duarte"
+  },
+  "peca/i1282": {
+   "ult": "eu_3"
+  },
+  "peca/i1290": {
+   "ult": "eu_3"
+  },
+  "entrada/reacoes": 432,
+  "chefe/come-ferro": {
+   "nome": "o Come-Ferro",
+   "especie": "rói-ferro",
+   "cat": 2,
+   "essencia": "fome",
+   "habito": "vem de noite ao cheiro de forja acesa; come relha, prego e dobradiça, e dorme de dia onde o ferro o deixou pesado",
+   "motivo": "o ferro o acalma: algo na barriga dele queima",
+   "medo": "pedra-ímã: o ferro dentro dele puxa, e dói",
+   "partes": {},
+   "lugar": "matagal_de_vale_do_corvo",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/mao-leve": {
+   "nome": "a Mão-Leve",
+   "especie": "harpia",
+   "cat": 2,
+   "essencia": "sorte",
+   "habito": "leva só a melhor peça à vista, ao meio-dia, e larga a pior; nunca volta duas vezes à mesma casa na mesma lua",
+   "motivo": "forra o ninho com o que brilha porque os ovos não esquentam",
+   "medo": "espelho: ataca a outra que vê nele",
+   "partes": {},
+   "lugar": "ruinas_da_garca",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/coroa-rasa": {
+   "nome": "o Coroa-Rasa",
+   "especie": "lobo",
+   "cat": 2,
+   "essencia": "elo",
+   "habito": "deixa fugir o mais fraco e o segue até a casa; três uivos na véspera dizem em que clareira ele estará",
+   "motivo": "um aro de ferro lhe cresceu na testa, e a dor manda por ele",
+   "medo": "fogo no pelo dos seus",
+   "partes": {},
+   "lugar": "bosque_do_urso",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/sineiro": {
+   "nome": "o Sineiro",
+   "especie": "lobisomem",
+   "cat": 2,
+   "essencia": "som",
+   "habito": "anda na lua cheia, entre o segundo e o terceiro toque de qualquer sino; de dia é gente, e tem as mãos em carne viva",
+   "motivo": "procura um sino que toque certo, para dormir",
+   "medo": "sino afinado",
+   "partes": {},
+   "lugar": "charneca_dos_sinos",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/segura-teto": {
+   "nome": "o Segura-Teto",
+   "especie": "golem-de-barro",
+   "cat": 3,
+   "essencia": "terra",
+   "habito": "não sai de baixo da viga mestra; à noite escora a galeria com as mãos; não persegue ninguém",
+   "motivo": "mandaram-no segurar até o mestre voltar",
+   "medo": "água correndo",
+   "partes": {},
+   "lugar": "mina_da_nevoa",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/trovao-manco": {
+   "nome": "o Trovão Manco",
+   "especie": "grifo",
+   "cat": 3,
+   "essencia": "raio",
+   "habito": "voa para dentro do temporal e desce no ferro mais alto; em dia limpo não sai do chão",
+   "motivo": "tem um ferro enterrado na asa, e o raio o acha primeiro",
+   "medo": "o brilho de ponta de lança",
+   "partes": {},
+   "lugar": "baldios_de_pinhal_do_ferro",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/bolor": {
+   "nome": "o Bolor",
+   "especie": "trasgo",
+   "cat": 3,
+   "essencia": "podridão",
+   "habito": "ronda casa com doente, espera à porta e entra quando o doente fica só; não toca em gente sã",
+   "motivo": "come a febre, não a pessoa; nem sempre sabe parar",
+   "medo": "cal e sal",
+   "partes": {},
+   "lugar": "souto_das_aguas",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/mae-do-brejo": {
+   "nome": "a Mãe-do-Brejo",
+   "especie": "hidra",
+   "cat": 4,
+   "essencia": "vida",
+   "habito": "bebe a água ruim da nascente ao nascer do sol e fica mansa e tonta até o meio-dia",
+   "motivo": "guarda um ovo que não choca",
+   "medo": "fogo perto do ninho",
+   "partes": {},
+   "lugar": "brejo_do_ferro",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/mestre-ontem": {
+   "nome": "Mestre Ontem",
+   "especie": "necromante",
+   "cat": 3,
+   "essencia": "tempo",
+   "habito": "toda meia-noite os mortos da ruína repetem a mesma noite, passo por passo; quem decora a noite atravessa a ruína sem luta",
+   "motivo": "repete a noite até ela acabar de outro jeito",
+   "medo": "o que muda de lugar na noite dele",
+   "partes": {},
+   "lugar": "ruinas_da_garca",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/viuva": {
+   "nome": "a Viúva dos Penhascos",
+   "especie": "serpe",
+   "cat": 3,
+   "essencia": "vento",
+   "habito": "grita ao pôr do sol e espera a resposta; ataca quem leva couro, osso ou núcleo de serpe",
+   "motivo": "procura o par que não voltou",
+   "medo": "o grito da própria raça",
+   "partes": {},
+   "lugar": "penhascos_das_aguas",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/fiel": {
+   "nome": "o Fiel",
+   "especie": "cavaleiro-da-cova",
+   "cat": 3,
+   "essencia": "peso",
+   "habito": "guarda uma porta; luta com um de cada vez, saúda antes, e não toca em quem não tem arma",
+   "motivo": "jurou guardar a porta até ser rendido no posto",
+   "medo": "que lhe digam que a guarda acabou",
+   "partes": {},
+   "lugar": "ruinas_do_urso",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/rescaldo": {
+   "nome": "o Rescaldo",
+   "especie": "dragão",
+   "cat": 5,
+   "essencia": "fogo",
+   "habito": "na primeira neve desce de noite e se enrosca em volta de uma forja acesa; não fere quem segue trabalhando",
+   "motivo": "o fogo dele está acabando",
+   "medo": "água jogada no fogo",
+   "partes": {},
+   "lugar": "penhascos_das_aguas",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/credor": {
+   "nome": "o Credor de Sangue",
+   "especie": "vampiro",
+   "cat": 3,
+   "essencia": "sangue",
+   "habito": "empresta prata sem juro escrito, de porta em porta, sempre convidado; cobra no aniversário do empréstimo",
+   "motivo": "ele também deve a alguém",
+   "medo": "dívida quitada: não pode tocar em quem não lhe deve",
+   "partes": {},
+   "lugar": "ermida_verde",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "chefe/fiandeira": {
+   "nome": "a Fiandeira Cega",
+   "especie": "aranha",
+   "cat": 3,
+   "essencia": "silêncio",
+   "habito": "tece sem parar no mesmo ponto da gruta; não vê: escuta, e vai no que faz mais barulho",
+   "motivo": "a teia tapa uma fenda que zumbe; ela não aguenta o zumbido",
+   "medo": "metal que canta: um som longo a deixa sem saber onde está",
+   "partes": {},
+   "lugar": "grutas_do_vento",
+   "estado": "vivo",
+   "dia": 432,
+   "acorda": null
+  },
+  "feras/ordem": [
+   [
+    "espécie",
+    "rói-ferro",
+    "grutas_do_vento",
+    438
+   ],
+   [
+    "espécie",
+    "gralha-sineira",
+    "charneca_dos_sinos",
+    450
+   ],
+   [
+    "espécie",
+    "mutuca",
+    "brejo_do_ferro",
+    462
+   ],
+   [
+    "núcleo",
+    "rival",
+    null,
+    474
+   ],
+   [
+    "chefe",
+    "come-ferro",
+    "matagal_de_vale_do_corvo",
+    486
+   ],
+   [
+    "espécie",
+    "chama-nome",
+    "charneca_dos_sinos",
+    498
+   ],
+   [
+    "chefe",
+    "mao-leve",
+    "ruinas_da_garca",
+    510
+   ],
+   [
+    "espécie",
+    "raposa-de-duas-tocas",
+    "matagal_de_vale_do_corvo",
+    522
+   ],
+   [
+    "chefe",
+    "coroa-rasa",
+    "bosque_do_urso",
+    534
+   ],
+   [
+    "espécie",
+    "trança-de-ratos",
+    "brejo_do_ferro",
+    546
+   ],
+   [
+    "chefe",
+    "sineiro",
+    "charneca_dos_sinos",
+    558
+   ],
+   [
+    "espécie",
+    "cava-fundo",
+    "penhascos_das_aguas",
+    570
+   ],
+   [
+    "chefe",
+    "segura-teto",
+    "mina_da_nevoa",
+    582
+   ],
+   [
+    "espécie",
+    "apaga-lume",
+    "grutas_do_vento",
+    594
+   ],
+   [
+    "espécie",
+    "cervo-do-musgo",
+    "bosque_do_urso",
+    606
+   ],
+   [
+    "chefe",
+    "trovao-manco",
+    "baldios_de_pinhal_do_ferro",
+    618
+   ],
+   [
+    "chefe",
+    "bolor",
+    "souto_das_aguas",
+    630
+   ],
+   [
+    "espécie",
+    "poça-espelho",
+    "ruinas_da_garca",
+    642
+   ],
+   [
+    "chefe",
+    "rescaldo",
+    "penhascos_das_aguas",
+    654
+   ],
+   [
+    "chefe",
+    "mae-do-brejo",
+    "brejo_do_ferro",
+    666
+   ],
+   [
+    "chefe",
+    "mestre-ontem",
+    "ruinas_da_garca",
+    678
+   ],
+   [
+    "espécie",
+    "boi-de-cerro",
+    "penhascos_das_aguas",
+    690
+   ],
+   [
+    "chefe",
+    "fiel",
+    "ruinas_do_urso",
+    702
+   ],
+   [
+    "espécie",
+    "garça-velha",
+    "brejo_do_ferro",
+    714
+   ],
+   [
+    "chefe",
+    "viuva",
+    "penhascos_das_aguas",
+    726
+   ],
+   [
+    "chefe",
+    "fiandeira",
+    "grutas_do_vento",
+    738
+   ],
+   [
+    "chefe",
+    "credor",
+    "ermida_verde",
+    750
+   ],
+   [
+    "espécie",
+    "serpe-do-lodo",
+    "brejo_do_ferro",
+    632
+   ],
+   [
+    "espécie",
+    "andeja",
+    null,
+    732
+   ]
+  ],
+  "entrada/feras": 432,
+  "mitica/fogo/dragao": {
+   "iid": "i0655",
+   "dia": 432
+  },
+  "peca/i0636": {
+   "atos": 2
+  },
+  "peca/i0637": {
+   "atos": 7
+  },
+  "peca/i0638": {
+   "atos": 2
+  },
+  "peca/i0640": {
+   "atos": 2
+  },
+  "peca/i0641": {
+   "atos": 2
+  },
+  "peca/i0643": {
+   "atos": 2
+  },
+  "peca/i0647": {
+   "atos": 2
+  },
+  "peca/i0648": {
+   "atos": 2
+  },
+  "peca/i0654": {
+   "atos": 7
+  },
+  "entrada/forja_alta": 432,
+  "armas_var/entrada": [
+   "gola"
+  ],
+  "variedade/ultima": {
+   "dia": 432,
+   "area": "armas_var",
+   "k": "gola",
+   "espera": {}
+  },
+  "entrada/armas_var": 432,
+  "vestes/moda": 432,
+  "vestes/passo/grutas_do_vento": {
+   "k": "ouvido",
+   "forte": 1
+  },
+  "vestes/passo/penhascos_das_aguas": {
+   "k": "penha",
+   "forte": 1
+  },
+  "vestes/passo/brejo_do_ferro": {
+   "k": "ar",
+   "forte": 1
+  },
+  "vestes/passo/charneca_dos_sinos": {
+   "k": "frio",
+   "forte": 1
+  },
+  "vestes/passo/mina_da_nevoa": {
+   "k": "ar",
+   "forte": 1
+  },
+  "vestes/passo/ruinas_da_garca": {
+   "k": "mortos",
+   "forte": 1
+  },
+  "vestes/passo/ruinas_do_urso": {
+   "k": "mortos",
+   "forte": 1
+  },
+  "vestes/passo/coval_do_vento": {
+   "k": "mortos",
+   "forte": 1,
+   "noite": true
+  },
+  "vestes/passo/estrada_coval_do_vento_penha_das_rosas": {
+   "k": "mortos",
+   "forte": 1,
+   "noite": true
+  },
+  "vestes/passo/estrada_varzea_da_nevoa_coval_do_vento": {
+   "k": "mortos",
+   "forte": 1,
+   "noite": true
+  },
+  "vestes/passo/estrada_castro_real_coval_do_vento": {
+   "k": "mortos",
+   "forte": 1,
+   "noite": true
+  },
+  "vestes/passo/matagal_de_vale_do_corvo": {
+   "k": "fundo",
+   "forte": 1
+  },
+  "vestes/passo/baldios_de_pinhal_do_ferro": {
+   "k": "branco",
+   "forte": 1
+  },
+  "entrada/vestes": 432,
+  "elementos/charneca_dos_sinos": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/grutas_do_vento": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/brejo_do_ferro": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/souto_das_aguas": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/bosque_do_urso": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/penha_das_rosas": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/castro_do_sal": {
+   "n": [],
+   "acordado": null,
+   "fam": {}
+  },
+  "elementos/livro": {
+   "sopro-do-cogumelo": "souto_das_aguas",
+   "volta-para-casa": "ribeira_da_nevoa",
+   "hora-emprestada": "ruinas_da_garca_35",
+   "trovoada": "ruinas_do_urso_34",
+   "ferrugem": "cripta_dos_vericor_8",
+   "hora-surda": "cripta_dos_miraves_3",
+   "dobra": "ruinas_da_garca_35",
+   "prato-alheio": "ermida_verde",
+   "voz-de-dentro": "pinhal_do_ferro"
+  },
+  "entrada/elementos": 432,
+  "fora/r_grundar": {
+   "vergonha": "a forja funda foi trancada por vergonha: ali se fez o Bordão da Serra (544), e o rei que o fez vendeu o irmão por ele",
+   "mentira": "\"por respeito\"",
+   "trancou": 545,
+   "rei_velho": "Hodrun",
+   "irmao": "Ulvek",
+   "nome_raspado": "Ulvek",
+   "chave": [
+    "a do Terceiro Sino",
+    "a matriz de Urka"
+   ],
+   "pistas": []
+  },
+  "fora/r_mares": {
+   "vergonha": "afundaram o sétimo porto em 1141 para matar uma dívida com Quitânia",
+   "mentira": "\"são sete, conte\": são seis",
+   "fiador": "marulho",
+   "almas_mortas": 1300,
+   "vivos": [
+    "quinado",
+    "lanterna"
+   ],
+   "pistas": []
+  },
+  "fora/r_grundar/dolga": {
+   "nome": "Dolga",
+   "povo": "anão",
+   "idade": 39,
+   "onde": "escoria",
+   "mao": 8,
+   "segredo": "filha do rei; ele mandou raspar o nome dela porque ela forjou com núcleo, e hoje a coroa dele está de pé na bigorna dela",
+   "quer": "ouvir o nome dela dito na praça",
+   "medo": "virar igual a ele",
+   "nunca": "pôr núcleo de bicho que não morreu de frente"
+  },
+  "fora/r_mares/quinado": {
+   "nome": "Quinado",
+   "povo": "elfo",
+   "idade": 131,
+   "onde": "porto_manco",
+   "papel": "enfermeiro",
+   "segredo": "era o sineiro de Marulho: na noite de 1141 o sino não tocou, e ele acha que a culpa é dele",
+   "quer": "tocar aquele sino uma vez",
+   "nunca": "dizer o ano em que nasceu"
+  },
+  "fora/r_orvalia/altafonte": {
+   "pistas": 0
+  },
+  "fora/r_orvalia/runal": {
+   "pistas": 0
+  },
+  "fora/r_orvalia/vau_do_eco": {
+   "pistas": 0
+  },
+  "fora/r_orvalia/lume_de_baixo": {
+   "pistas": 0
+  },
+  "fora/r_orvalia/pomar_dos_sete": {
+   "pistas": 0
+  },
+  "fora/r_orvalia/barra_branca": {
+   "pistas": 0
+  },
+  "fora/r_quitania/mealha": {
+   "pistas": 0
+  },
+  "fora/r_quitania/penhor_da_ribeira": {
+   "pistas": 0
+  },
+  "fora/r_quitania/trigais": {
+   "pistas": 0
+  },
+  "fora/r_quitania/dois_fiadores": {
+   "pistas": 0
+  },
+  "fora/r_quitania/vila_quite": {
+   "pistas": 0
+  },
+  "fora/r_quitania/juramento": {
+   "pistas": 0
+  },
+  "fora/r_orvalia/torres": {
+   "altafonte": 1,
+   "runal": 1,
+   "vau_do_eco": 0,
+   "lume_de_baixo": 1,
+   "pomar_dos_sete": 1,
+   "barra_branca": 1,
+   "setima": 0
+  },
+  "fora/r_quitania/selo": {
+   "conta": 0
+  },
+  "reinos/clausula": {
+   "ano": 1219,
+   "lida": 0,
+   "deve": null
+  },
+  "reinos/sinal": 1,
+  "reinos/pares": {
+   "r_mares|r_orvalia": {
+    "h": 1,
+    "mot": {},
+    "ult": 432
+   },
+   "r_grundar|r_orvalia": {
+    "h": -2,
+    "mot": {
+     "materia": 432
+    },
+    "ult": 432
+   },
+   "r_orvalia|r_quitania": {
+    "h": 0,
+    "mot": {},
+    "ult": 432
+   },
+   "r_mares|r_quitania": {
+    "h": -3,
+    "mot": {
+     "letra": 432
+    },
+    "ult": 432
+   },
+   "r_grundar|r_quitania": {
+    "h": -1,
+    "mot": {},
+    "ult": 432
+   },
+   "r_grundar|r_mares": {
+    "h": 1,
+    "mot": {},
+    "ult": 432
+   },
+   "r_hoje|r_orvalia": {
+    "h": -1,
+    "mot": {},
+    "ult": 432
+   },
+   "r_hoje|r_quitania": {
+    "h": 0,
+    "mot": {},
+    "ult": 432
+   },
+   "r_grundar|r_hoje": {
+    "h": 0,
+    "mot": {},
+    "ult": 432
+   },
+   "r_hoje|r_mares": {
+    "h": -1,
+    "mot": {},
+    "ult": 432
+   }
+  },
+  "reinos/lances": [],
+  "entrada/reinos": 432,
+  "alma/dia0": 432,
+  "alma/vinc": [
+   "afonso",
+   "berareu",
+   "constanca",
+   "danano",
+   "daninina",
+   "davi",
+   "gilanado",
+   "herorino",
+   "hugo",
+   "irania",
+   "nara",
+   "pedro",
+   "simao"
+  ],
+  "entrada/alma": 432,
+  "terras/caldeiras": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/lingua": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/colo": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/mata": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/vela": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/calada": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/areia": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/fundo": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/mar": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/posto": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/cratera": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/campo": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/passo": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/lenta": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/encruzilhada": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/terceiro": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/boca": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/casal": {
+   "pistas": [],
+   "aberto": 0
+  },
+  "terras/achado/banca": 1,
+  "terras/achado/cavalo": 0,
+  "terras/achado/enforcado": 1,
+  "terras/achado/ponte": 1,
+  "terras/achado/eixo": 0,
+  "terras/achado/meio_mapa": 1,
+  "terras/achado/fogueiras": 1,
+  "terras/achado/crianca": 0,
+  "terras/achado/cova": 1,
+  "terras/achado/trocador": 0,
+  "terras/achado/fumaca": 0,
+  "terras/achado/bigorna": 0,
+  "terras/achado/pegada": 1,
+  "terras/achado/procissao": 1,
+  "entrada/terras": 432,
+  "tramas/ritmo": {},
+  "tramas/pedidos": [],
+  "tramas/ult": {},
+  "tramas/caidos": [],
+  "tramas/casos": {
+   "nasceu": 432
+  },
+  "tramas/atras/vesanado": {
+   "de": "nororado",
+   "desde": 432,
+   "paga": 20,
+   "n": 2
+  },
+  "tramas/atras/lesoril": {
+   "de": "nororado",
+   "desde": 432,
+   "paga": 20,
+   "n": 2
+  },
+  "tramas/atras/iria": {
+   "de": "nororado",
+   "desde": 432,
+   "paga": 20,
+   "n": 2
+  },
+  "tramas/atras/tarvok": {
+   "de": "vesanado",
+   "desde": 432,
+   "paga": 6,
+   "n": 1
+  },
+  "tramas/atras/valada": {
+   "de": null
+  },
+  "tramas/marca/eu_3": {
+   "v": 0,
+   "p": {},
+   "ult": null,
+   "fim": null
+  },
+  "entrada/tramas": 432,
+  "oficina/fora": [
+   "herarina",
+   "vesanado",
+   "simao",
+   "tome",
+   "taskar"
+  ],
+  "oficina/quer": {
+   "imitador": "eulalia",
+   "cara": "devoto",
+   "vestigios": [
+    "golpe",
+    "cuidado"
+   ],
+   "primeira": "varzea_da_nevoa",
+   "segundo": "valora",
+   "segundo_cara": "fome",
+   "segundo_vestigios": [
+    "pressa",
+    "peso"
+   ],
+   "quebrador": "davi",
+   "salvou": [
+    "i1267",
+    "i1158"
+   ],
+   "inocente": "i1218",
+   "do_mestre": "i0892"
+  },
+  "oficina/casa_fora": [
+   "vesanado",
+   "herarina",
+   "taskar",
+   "gilanado"
+  ],
+  "oficina/casa_quer": {
+   "sonho": {
+    "hugo": "ficar",
+    "adelaide": "passar",
+    "gilo": "nao_quer",
+    "joaquim": "nome_limpo",
+    "danano": "obra",
+    "quiteria": "arado"
+   },
+   "comprador": [
+    "zozzo",
+    "cofre:r_quitania"
+   ],
+   "dorme": {
+    "coval_do_vento": "resgate",
+    "penha_das_rosas": "deposito",
+    "ponte_da_cruz": "pedagio"
+   },
+   "ditado": {
+    "eu": "refaz",
+    "eu_2": "mata"
+   }
+  },
+  "oficina/ritmo": {
+   "agenda": [
+    [
+     437,
+     "sinal"
+    ],
+    [
+     442,
+     "volta_boa"
+    ],
+    [
+     449,
+     "frase"
+    ],
+    [
+     456,
+     "falsa"
+    ],
+    [
+     463,
+     "dilema"
+    ],
+    [
+     470,
+     "volta_pesada"
+    ],
+    [
+     477,
+     "ditado"
+    ],
+    [
+     484,
+     "quebrador"
+    ],
+    [
+     492,
+     "vento"
+    ]
+   ]
+  },
+  "oficina/desde": 432,
+  "oficina/praca/castro_branco": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/castro_do_sal": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/castro_real": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/coval_do_vento": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/ermida_verde": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/pedra_velha": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/pedra_verde": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/penha_das_rosas": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/pinhal_do_ferro": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/ponte_da_cruz": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/ribeira_da_nevoa": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/ribeira_do_lobo": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/souto_negro": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/vale_do_corvo": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/varzea_brava": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/praca/varzea_da_nevoa": {
+   "diz": {
+    "aguenta": 1
+   },
+   "visto": 432
+  },
+  "oficina/item0": 1297,
+  "legado": {
+   "eu": {
+    "nome": "Ferord",
+    "ano": 1,
+    "linhas": [
+     "fez Alabarda de Ferord",
+     "fez Martelo Incomum de Ferord",
+     "fez Martelo de Forja de Ferord"
+    ],
+    "ditado": "refaz",
+    "fora": [],
+    "obras": []
+   },
+   "eu_2": {
+    "nome": "Fenrir",
+    "ano": 1,
+    "linhas": [
+     "fez Martelo de Forja de Danano",
+     "fez Espada da Guarda de Castro Real",
+     "fez Tenaz de Fenrir"
+    ],
+    "ditado": "mata",
+    "fora": [],
+    "obras": []
+   }
+  },
+  "entrada/oficina_viva": 432,
+  "entrada/ativas": 432,
+  "passivas/cadeiras": {
+   "agueda": "graca",
+   "clara": "louinia",
+   "davi": "zoddolo",
+   "domingas": "hugo",
+   "felix": "odete",
+   "gilina": "nicolau",
+   "jorelada": "sebastiao",
+   "policarpo": "valentina",
+   "prisca": "iraria",
+   "rosarado": "damiao",
+   "rosareu": "eloi",
+   "rute": "irorino",
+   "tisso": "pascoal"
+  },
+  "passivas/gente": [
+   "adelaide",
+   "aemine",
+   "aerion",
+   "afonso",
+   "agueda",
+   "alba",
+   "aldo",
+   "alelia",
+   "alorada",
+   "amaro",
+   "aurora",
+   "baltasar",
+   "beatriz",
+   "benedita",
+   "bento",
+   "berareu",
+   "bernardo",
+   "bilita",
+   "borvin",
+   "boskul",
+   "braggok",
+   "branca",
+   "brites",
+   "caio",
+   "catarina",
+   "cecilia",
+   "celao",
+   "celinia",
+   "celso",
+   "chefe_sara",
+   "clara",
+   "constanca",
+   "cosme",
+   "crispim",
+   "dalva",
+   "damiao",
+   "danada",
+   "danano",
+   "daninina",
+   "davi",
+   "domingas",
+   "dora",
+   "drastum",
+   "droggash",
+   "duarte",
+   "dulce",
+   "eloi",
+   "elvira",
+   "erado",
+   "erarina",
+   "eria",
+   "ermelinda",
+   "ernesto",
+   "erorino",
+   "estela",
+   "eu",
+   "eu_2",
+   "eu_3",
+   "eulalia",
+   "fabio",
+   "fausto",
+   "felicia",
+   "felix",
+   "fernanda",
+   "fernao",
+   "ferorada",
+   "feroria",
+   "filipa",
+   "flora",
+   "fupo",
+   "garcia",
+   "genoveva",
+   "gervasio",
+   "gila",
+   "gilanado",
+   "gilela",
+   "gilelina",
+   "gilina",
+   "gilino",
+   "gilo",
+   "graca",
+   "grumbo",
+   "grurkok",
+   "gruskek",
+   "guiomar",
+   "heitor",
+   "helena",
+   "henrique",
+   "herado",
+   "herania",
+   "herarina",
+   "herelino",
+   "hereu",
+   "heria",
+   "herinada",
+   "herorino",
+   "hilda",
+   "hugo",
+   "hurgar",
+   "inacio",
+   "ines",
+   "irania",
+   "irarado",
+   "iraria",
+   "irene",
+   "iria",
+   "irino",
+   "irorino",
+   "iroro",
+   "isabel",
+   "isidoro",
+   "joaquim",
+   "jonas",
+   "joranina",
+   "jorano",
+   "jorarado",
+   "jorarino",
+   "jordao",
+   "jorelada",
+   "jororo",
+   "josefa",
+   "justa",
+   "kaggul",
+   "kazzu",
+   "laura",
+   "lauro",
+   "leandro",
+   "lenael",
+   "leonor",
+   "lesoril",
+   "lino",
+   "louado",
+   "louania",
+   "louao",
+   "loueu",
+   "louinia",
+   "lourenco",
+   "lucinda",
+   "madalena",
+   "mafalda",
+   "magrok",
+   "marado",
+   "mararada",
+   "marta",
+   "martim",
+   "mateus",
+   "mauro",
+   "mecia",
+   "mendo",
+   "mirys",
+   "monda",
+   "moninho",
+   "mushag",
+   "nara",
+   "natalia",
+   "nelo",
+   "neminho",
+   "nicolau",
+   "noemia",
+   "nora",
+   "norado",
+   "noreu",
+   "norina",
+   "nororado",
+   "nororao",
+   "nuno",
+   "nynena",
+   "odete",
+   "ofelia",
+   "olga",
+   "olimpia",
+   "onofre",
+   "orlando",
+   "oselino",
+   "osorino",
+   "osoro",
+   "otavio",
+   "paio",
+   "pascoal",
+   "paula",
+   "paulina",
+   "pedro",
+   "perina",
+   "petronila",
+   "policarpo",
+   "prisca",
+   "quirino",
+   "quiteria",
+   "raul",
+   "rodrigo",
+   "rogrin",
+   "rolko",
+   "roma",
+   "roque",
+   "rosa",
+   "rosarado",
+   "rosareu",
+   "rute",
+   "salvador",
+   "sancha",
+   "sancho",
+   "sebastiao",
+   "selelada",
+   "selelina",
+   "selina",
+   "serafina",
+   "silvia",
+   "simao",
+   "tambum",
+   "tania",
+   "targo",
+   "tarvok",
+   "taskar",
+   "taskin",
+   "teodoro",
+   "terelao",
+   "teresa",
+   "terina",
+   "terinada",
+   "tisso",
+   "tito",
+   "tomasia",
+   "tome",
+   "urbano",
+   "urias",
+   "urko",
+   "urraca",
+   "ursula",
+   "valada",
+   "valelado",
+   "valentina",
+   "valora",
+   "valter",
+   "vasco",
+   "vesanado",
+   "vesao",
+   "veseleu",
+   "vesino",
+   "vicente",
+   "vidal",
+   "violeta",
+   "vogrok",
+   "zeno",
+   "zoddolo",
+   "zozzo"
+  ],
+  "entrada/passivas": 432,
+  "cena/fixas": {
+   "vale_do_corvo": [
+    "sino",
+    "agua",
+    "vagoneta",
+    "fole",
+    "braseiro",
+    "farinha"
+   ],
+   "ponte_da_cruz": [
+    "ponte",
+    "altar"
+   ],
+   "castro_real": [
+    "porta",
+    "sino"
+   ],
+   "castro_do_sal": [
+    "mula",
+    "atoleiro"
+   ],
+   "pedra_verde": [
+    "estante",
+    "agua"
+   ],
+   "pinhal_do_ferro": [
+    "farinha",
+    "vagoneta"
+   ],
+   "coval_do_vento": [
+    "vao"
+   ],
+   "souto_negro": [
+    "altar",
+    "sino"
+   ],
+   "varzea_da_nevoa": [
+    "agua",
+    "vao"
+   ],
+   "bosque_do_urso": [
+    "vespeiro",
+    "esteio"
+   ],
+   "souto_das_aguas": [
+    "agua",
+    "vespeiro"
+   ],
+   "penhascos_das_aguas": [
+    "vao",
+    "vagoneta"
+   ],
+   "brejo_do_ferro": [
+    "atoleiro",
+    "agua"
+   ],
+   "charneca_dos_sinos": [
+    {
+     "k": "sino",
+     "nome": "a corda que sai do chão",
+     "mestre": 1,
+     "sinal": "uma corda nova num lugar sem ninguém"
+    },
+    "altar",
+    "atoleiro"
+   ],
+   "grutas_do_vento": [
+    "vao",
+    "esteio"
+   ],
+   "estrada_pedra_verde_ponte_da_cruz": [
+    {
+     "k": "lustre",
+     "ela": 1,
+     "nome": "o fardo na corda",
+     "sinal": "sapé amarrado alto demais para secar"
+    }
+   ],
+   "covil_dos_sinos_2": [
+    {
+     "k": "sino",
+     "nome": "o que pende na galeria",
+     "mestre": 1,
+     "despertar": 2,
+     "sinal": "um eco que chega antes do passo"
+    }
+   ]
+  },
+  "cena/lutas": 0,
+  "cena/degrau": 0,
+  "entrada/cena": 432,
+  "cabo/estrada_castro_do_sal_pedra_verde": {
+   "n": "Zulmira",
+   "ind": "segundo",
+   "cabo": "pe_leve",
+   "mo": "divida",
+   "teme": "agua",
+   "plano1": "trapo",
+   "outros": [],
+   "boca": "quem vem do sal paga taxa a uma mulher de luva, e ela dá recibo"
+  },
+  "cabo/estrada_pedra_verde_ponte_da_cruz": {
+   "n": "Belmiro da Foice",
+   "ind": "sem_nada",
+   "mo": "fome",
+   "teme": "fogo",
+   "plano1": "levar",
+   "outros": [
+    "arrastado",
+    "primeira"
+   ],
+   "boca": "os da estrada de Pedra Verde pediram pão antes de pedir prata"
+  },
+  "cabo/estrada_pedra_verde_varzea_brava": {
+   "n": "Ourico",
+   "ind": "couro_velho",
+   "mo": "ordem",
+   "teme": "sangue",
+   "plano1": "tempo",
+   "outros": [
+    "segundo"
+   ],
+   "boca": "na estrada da Várzea Brava há dois homens que param carroça, olham a carga e deixam passar"
+  },
+  "entrada/indole": 432,
+  "ramos/desde": 432,
+  "ramos/moldes": {},
+  "ramos/conta/eu_3": {
+   "obra_mesmo_fogo": {
+    "vale_do_corvo": 4
+   }
+  },
+  "entrada/ramos": 432
  },
  "feitos": {
   "laco_nucleo": {
@@ -14745,6 +16473,32 @@
    "motivo": "escreve de Vale do Corvo: ouviu que Braggok matou a sós um javali no Matagal de Vale do Corvo com a sua maça; entrega-se lá, com `oficio.py entrega ITEM`",
    "desde": 428,
    "fim": "a"
+  }
+ },
+ "fora": {
+  "r_orvalia": {
+   "nome": "Orvália",
+   "cofre": 2500,
+   "sabido": [],
+   "acordou": null
+  },
+  "r_quitania": {
+   "nome": "Quitânia",
+   "cofre": 2500,
+   "sabido": [],
+   "acordou": null
+  },
+  "r_grundar": {
+   "nome": "Grundar",
+   "cofre": 2500,
+   "sabido": [],
+   "acordou": null
+  },
+  "r_mares": {
+   "nome": "As Sete Marés",
+   "cofre": 2500,
+   "sabido": [],
+   "acordou": null
   }
  }
 }

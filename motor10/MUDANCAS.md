@@ -779,4 +779,8 @@ Ao capítulo dos acertos, cada linha no item dela:
 - As passivas de regra e os combinados têm vaga própria; as ativas de fora se escolhem.
 - Quem se rende a gente pode sair cativo, com preço e saída ditos pelo motor.
 
+**A bateria final** achou e consertou: o foco (cajado, varinha) não agia em quase nenhum feitiço da essência; a seta com foco Incomum economizava Mana demais (agora só 1 a menos, na hora boa do foco); o ferro-cego levava o mago a pagar com vida sem ordem; quem o chumbo-mudo calou ficava tentando lançar; missões sem história quebravam no fim; uma tela do Mestre quebrava. As armas de terra e de elo passaram a pesar na luta, e o espinho da Épica só prende com golpe fundo.
+
+**No save:** entrou no Dia 432 (turno 133), com a ficha do personagem, o relógio e a prata do mundo iguais. Falhas antigas que seguem, de antes da etapa: B0, HB13, CU7, CU11, VE10 e o ermo com gente a soldo (8% de mortes, meta 6%).
+
 **Os livros.** `REGRAS.md` 50, a seção A VARIEDADE do `GUIA_MUNDO.md`, o `LEIA.md` e as linhas antigas que a etapa contradiz. A fala da maré da espada mandava digitar um comando que não existe (`reinos_leis.py`): agora manda `ato.py duelo`.
