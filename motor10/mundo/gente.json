@@ -10489,7 +10489,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10932,7 +10932,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 17,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11112,7 +11112,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 15,
+  "moedas": 12,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11970,7 +11970,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12255,7 +12255,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 17,
+  "moedas": 13,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -36058,7 +36058,7 @@
    "fé": 40,
    "cura": 40
   },
-  "moedas": 14,
+  "moedas": 11,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -39277,18 +39277,18 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 278,
+   "forja": 280,
    "malho": 59,
    "comércio": 24,
    "coleta": 9,
    "fé": 15,
    "caça": 1
   },
-  "moedas": 20,
+  "moedas": 38,
   "corpo": {
    "fome": 3,
-   "sono": 4,
-   "cansaco": 9
+   "sono": 2,
+   "cansaco": 4
   },
   "pv": 163,
   "feridas": [
@@ -39400,13 +39400,13 @@
     "obras": 25,
     "vendas": 11,
     "viagens": 41,
-    "colheitas": 7,
+    "colheitas": 8,
     "bencaos": 2,
     "servicos": 18,
     "saidas_ermo": 1,
     "lutas": 4
    },
-   "vistos_ev": 36946,
+   "vistos_ev": 37016,
    "encomendas": {
     "L": [],
     "prox": 445,
@@ -39454,13 +39454,13 @@
     }
    },
    "cama": {
-    "ate": 2611,
+    "ate": 2617,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 435,
+   "pesados_dia": 436,
    "pesados": 2,
-   "jornada_dia": 410,
-   "jornada": 1,
+   "jornada_dia": 436,
+   "jornada": 2,
    "negocio_dia": 434,
    "tempera_certa": 428,
    "malho": null,
@@ -39552,7 +39552,8 @@
      "alvo": "coval_do_vento",
      "dia": 349,
      "ate": 440,
-     "abates0": 0
+     "abates0": 0,
+     "tenta": 437
     },
     "baltasar": {
      "tipo": "visita",
@@ -39781,7 +39782,8 @@
     "noites": [
      433,
      434,
-     435
+     435,
+     436
     ]
    },
    "coleta_fx": {
@@ -39790,10 +39792,9 @@
    }
   },
   "carga": {
-   "couro:0": 7,
    "metal:0": 5,
    "madeira:0": 5,
-   "comida": 8
+   "comida": 7
   },
   "jogador": true,
   "povo": "anão",
@@ -39890,9 +39891,9 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 257,
-   "Vigor": 390,
-   "Percepção": 54,
+   "Força": 259,
+   "Vigor": 392,
+   "Percepção": 56,
    "Carisma": 0,
    "Astúcia": 24,
    "Agilidade": 11,

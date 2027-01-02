@@ -1,27 +1,27 @@
 {
- "n": 141,
+ "n": 142,
  "aberto": {
-  "dia": 436,
-  "bloco": 1
+  "dia": 437,
+  "bloco": 0
  },
- "evento0": 36958,
+ "evento0": 37030,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Você volta no limite ao amanhecer do Dia 436. E o dia?",
+   "texto": "Faltam uns 560 de prata para o material da espada de Taskar. Pede o adiantamento de novo?",
    "opcoes": {
-    "a": "come, dorme e trabalha na forja por jornal (12 de prata)",
-    "b": "come, dorme e volta ao mato com o serrote (treina a coleta)"
+    "a": "pede (manso, falando do ofício)",
+    "b": "não pede, junta forjando e vendendo"
    }
   },
   {
    "n": 2,
-   "texto": "Tem 7 de couro parado na carga. Vende?",
+   "texto": "Forja um malho Comum com o que já tem, para vender?",
    "opcoes": {
-    "a": "vende na loja",
-    "b": "guarda para forjar"
+    "a": "forja e vende (a loja paga pouco agora)",
+    "b": "forja e guarda para vender quando o balcão voltar ao normal"
    }
   }
  ],

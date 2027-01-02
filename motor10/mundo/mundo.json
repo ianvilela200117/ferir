@@ -4016,7 +4016,7 @@
   "frente": 21,
   "missao": 236,
   "noticia": 421,
-  "caixa": 23
+  "caixa": 24
  },
  "frentes": {
   "f01": {
@@ -4646,25 +4646,6 @@
    "cat": 1,
    "nome_alvo": "a horda da toca do Souto das Águas"
   },
-  "m0174": {
-   "onde": "ponte_da_cruz",
-   "prazo": 376,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 362,
-   "perto": true,
-   "para": "eu_3",
-   "de": "rolko",
-   "com": "jordao",
-   "tipo": "entrega",
-   "leva": true,
-   "alvo": "um anel de noivado",
-   "n": 1,
-   "paga": 10,
-   "cat": 0,
-   "porque": "Jordão diz que já não é de ninguém daqui"
-  },
   "m0178": {
    "de": "nororado",
    "onde": "castro_do_sal",
@@ -4679,28 +4660,6 @@
    "desde": 365,
    "cat": 0,
    "nome_alvo": "a seca de Pedra Verde"
-  },
-  "m0180": {
-   "onde": "castro_do_sal",
-   "prazo": 376,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 365,
-   "perto": true,
-   "para": "eu_3",
-   "de": "perina",
-   "tipo": "caça",
-   "alvo": "corça",
-   "n": 2,
-   "paga": 16,
-   "cat": 0,
-   "ermo": "rossio_de_castro_do_sal",
-   "porque": "o trigo verde está deitado, e não foi o vento",
-   "briga": [
-    1.0,
-    0.0
-   ]
   },
   "m0181": {
    "onde": "pedra_velha",
@@ -4720,25 +4679,6 @@
    "paga": 12,
    "cat": 0,
    "porque": "Félix escreveu, e não quer que passe pela taverna"
-  },
-  "m0182": {
-   "onde": "souto_negro",
-   "prazo": 376,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 368,
-   "perto": true,
-   "para": "eu_3",
-   "de": "paulina",
-   "tipo": "entrega",
-   "alvo": "erva:0",
-   "n": 3,
-   "paga": 15,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos",
-   "porque": "é para um chá que não pode esperar",
-   "colhe": true
   },
   "m0183": {
    "de": "orlando",
@@ -12431,6 +12371,14 @@
     "pedra_verde": [
      436,
      5
+    ],
+    "ponte_da_cruz": [
+     437,
+     6
+    ],
+    "ribeira_do_lobo": [
+     437,
+     6
     ]
    },
    "janela": false
@@ -12491,6 +12439,14 @@
     "pedra_verde": [
      436,
      4
+    ],
+    "ponte_da_cruz": [
+     437,
+     5
+    ],
+    "ribeira_do_lobo": [
+     437,
+     5
     ]
    },
    "janela": false
@@ -12531,6 +12487,14 @@
     "castro_branco": [
      436,
      3
+    ],
+    "pedra_velha": [
+     437,
+     4
+    ],
+    "castro_do_sal": [
+     437,
+     4
     ]
    },
    "janela": false
@@ -12563,6 +12527,14 @@
     "castro_real": [
      436,
      2
+    ],
+    "ribeira_da_nevoa": [
+     437,
+     3
+    ],
+    "castro_branco": [
+     437,
+     3
     ]
    },
    "janela": false
@@ -12583,6 +12555,18 @@
     "varzea_da_nevoa": [
      436,
      1
+    ],
+    "coval_do_vento": [
+     437,
+     2
+    ],
+    "penha_das_rosas": [
+     437,
+     2
+    ],
+    "castro_real": [
+     437,
+     2
     ]
    },
    "janela": false,
@@ -12619,6 +12603,22 @@
     "coval_do_vento": [
      436,
      1
+    ],
+    "pedra_velha": [
+     437,
+     2
+    ],
+    "castro_do_sal": [
+     437,
+     2
+    ],
+    "vale_do_corvo": [
+     437,
+     2
+    ],
+    "penha_das_rosas": [
+     437,
+     2
     ]
    },
    "janela": false,
@@ -12647,6 +12647,22 @@
     "castro_real": [
      436,
      1
+    ],
+    "pedra_velha": [
+     437,
+     2
+    ],
+    "castro_do_sal": [
+     437,
+     2
+    ],
+    "varzea_da_nevoa": [
+     437,
+     2
+    ],
+    "coval_do_vento": [
+     437,
+     2
     ]
    },
    "janela": false,
@@ -12680,6 +12696,30 @@
     "pedra_verde": [
      436,
      1
+    ],
+    "souto_negro": [
+     437,
+     2
+    ],
+    "varzea_brava": [
+     437,
+     2
+    ],
+    "castro_branco": [
+     437,
+     2
+    ],
+    "castro_real": [
+     437,
+     2
+    ],
+    "ponte_da_cruz": [
+     437,
+     2
+    ],
+    "ribeira_do_lobo": [
+     437,
+     2
     ]
    },
    "janela": false
@@ -12696,6 +12736,10 @@
     "vale_do_corvo": [
      436,
      0
+    ],
+    "varzea_da_nevoa": [
+     437,
+     1
     ]
    },
    "janela": false
@@ -12712,6 +12756,10 @@
     "vale_do_corvo": [
      436,
      0
+    ],
+    "varzea_da_nevoa": [
+     437,
+     1
     ]
    },
    "janela": false
@@ -14139,19 +14187,23 @@
    "espera": {
     "oficios": [
      433,
-     433
+     437
     ],
     "tramas": [
      433,
-     433
+     437
     ],
     "armas_var": [
      433,
-     433
+     437
     ],
     "passivas": [
      434,
      434
+    ],
+    "alma": [
+     437,
+     437
     ]
    }
   },
@@ -14523,7 +14575,7 @@
   "terras/achado/procissao": 1,
   "entrada/terras": 432,
   "tramas/ritmo": {
-   "caixa": 434
+   "caixa": 437
   },
   "tramas/pedidos": [],
   "tramas/ult": {
@@ -15255,7 +15307,7 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 436,
+  "ramos/altar_dia": 437,
   "ramos/altar_mundo": {
    "fabio": {
     "prox": 447
@@ -15267,7 +15319,7 @@
     "prox": 440
    }
   },
-  "ramos/vira2": 436,
+  "ramos/vira2": 437,
   "ramos/recado": [
    [
     433,
@@ -15275,9 +15327,9 @@
     136
    ]
   ],
-  "ramos/vira_rua": 436,
+  "ramos/vira_rua": 437,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 436,
+  "ramos/vira_chao": 437,
   "chegou/marcas": [
    "raio"
   ],
@@ -15289,6 +15341,10 @@
     "materiais": [
      434,
      434
+    ],
+    "oficina_viva": [
+     437,
+     437
     ]
    }
   },
@@ -15414,7 +15470,17 @@
   "alma/fila_n": 140,
   "ativas/sinais": [
    "balcao"
-  ]
+  ],
+  "boca/n00417": {
+   "vale_do_corvo": [
+    "grurkok",
+    "altar",
+    null,
+    null,
+    34,
+    "Boskul jura que foi assim: no ano 1112, a cripta onde os Valedel enterravam os seus, selada no ano 1112 depois da peste. Era promessa que não se pagou"
+   ]
+  }
  },
  "feitos": {
   "laco_nucleo": {
@@ -16764,6 +16830,64 @@
    "motivo": "quem pediu não está aqui para ouvir",
    "desde": 434,
    "fim": "a"
+  },
+  "cx0024": {
+   "de": "eulalia",
+   "pede": "que você guarde o que prometeu, e alguém do sangue dela pergunta, preocupado de verdade, para quem ela anda escrevendo",
+   "prazo": 439,
+   "opcoes": {
+    "a": "calar",
+    "b": "contar",
+    "c": "usar o que sabe: a rua fica do seu lado"
+   },
+   "efeitos": {
+    "a": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/eulalia",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "eulalia",
+       "l": "a",
+       "dia": 437
+      }
+     ]
+    ],
+    "b": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/eulalia",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "eulalia",
+       "l": "b",
+       "dia": 437
+      }
+     ]
+    ],
+    "c": [
+     [
+      "mundo",
+      "oculto",
+      "tramas/resp/eulalia",
+      "poe",
+      {
+       "k": "tenta",
+       "q": "eulalia",
+       "l": "c",
+       "dia": 437
+      }
+     ]
+    ]
+   },
+   "padrao": "a",
+   "motivo": "quem pediu não está aqui para ouvir",
+   "desde": 437,
+   "fim": null
   }
  },
  "fora": {
