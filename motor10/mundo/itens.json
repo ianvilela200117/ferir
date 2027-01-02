@@ -1,5 +1,5 @@
 {
- "seq": 1313,
+ "seq": 1314,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -27778,31 +27778,34 @@
    },
    "id": "i1313",
    "uso": null
-  }
- },
- "oseq": 88,
- "obras": {
-  "o0088": {
-   "quem": "eu_3",
-   "lugar": "vale_do_corvo",
-   "tipo": "forjar",
-   "oficio": "forja",
-   "peca": {
-    "tipo": "escudo",
-    "cat": 1,
-    "nome": "escudo Incomum"
-   },
-   "cat": 1,
-   "blocos": 1,
-   "pede": 3,
-   "materia": {
+  },
+  "i1314": {
+   "tipo": "escudo",
+   "cat": 2,
+   "nome": "escudo Raro",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 443: Ferroem forjou em Vale do Corvo (a soma: 163; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 41 para a Épica (204) (com o prumo 3, contam 36): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "feito_por": "eu_3",
+   "dia": 443,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
     "madeira:1": 2,
     "metal:1": 1
    },
-   "nucleo": null,
-   "quarto": "acaso",
-   "id": "o0088",
-   "dia": 443
+   "id": "i1314",
+   "uso": null
   }
- }
+ },
+ "oseq": 88,
+ "obras": {}
 }

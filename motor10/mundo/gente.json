@@ -39303,7 +39303,7 @@
   "nome": "Ferroem",
   "lugar": "vale_do_corvo",
   "grau_oficio": "aprendiz",
-  "nivel": 13,
+  "nivel": 14,
   "atributos": {
    "Força": 74,
    "Agilidade": 31,
@@ -39312,7 +39312,7 @@
    "Percepção": 55,
    "Afinidade": 60,
    "Inteligência": 60,
-   "Sabedoria": 56,
+   "Sabedoria": 57,
    "Carisma": 40,
    "Astúcia": 45,
    "Empatia": 51,
@@ -39324,7 +39324,7 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 301,
+   "forja": 303,
    "malho": 59,
    "comércio": 26,
    "coleta": 9,
@@ -39333,9 +39333,9 @@
   },
   "moedas": 219,
   "corpo": {
-   "fome": 4,
-   "sono": 3,
-   "cansaco": 6
+   "fome": 2,
+   "sono": 5,
+   "cansaco": 10
   },
   "pv": 163,
   "feridas": [
@@ -39528,20 +39528,15 @@
     "onde": "vale_do_corvo"
    },
    "pesados_dia": 443,
-   "pesados": 2,
+   "pesados": 4,
    "jornada_dia": 436,
    "jornada": 2,
    "negocio_dia": 443,
    "tempera_certa": 428,
-   "malho": {
-    "obra": "o0088",
-    "dia": 443,
-    "calor": 1,
-    "ate": 2654
-   },
+   "malho": null,
    "xp_dia": [
     443,
-    20
+    40
    ],
    "desperta": {
     "pecas": 8,
@@ -39592,7 +39587,7 @@
    },
    "uso": {
     "Percepção": 7,
-    "Sabedoria": 1,
+    "Sabedoria": 2,
     "Agilidade": 1,
     "Carisma": 1
    },
@@ -39817,9 +39812,10 @@
       "tipos": {
        "malho": 2,
        "serrote": 1,
-       "espada": 1
+       "espada": 1,
+       "escudo": 1
       },
-      "fora": 1,
+      "fora": 2,
       "banca": 3
      },
      "cicatriz": {
@@ -39843,16 +39839,17 @@
     "aberta": [],
     "passado": 433
    },
-   "obras_metal": 4,
+   "obras_metal": 5,
    "ramo_conta": {
-    "obra_direta": 4,
+    "obra_direta": 5,
     "obra_mesmo_fogo": {
-     "vale_do_corvo": 8
+     "vale_do_corvo": 9
     },
     "tipo_igual": {
      "arma~malho~": 2,
      "ferramenta~serrote~": 1,
-     "arma~espada~": 1
+     "arma~espada~": 1,
+     "escudo~~": 1
     },
     "_ditos": [
      "fogo_so"
@@ -39863,9 +39860,10 @@
     "noite_ali": {
      "matagal_de_vale_do_corvo": 4
     },
-    "sem_repetir": 1,
+    "sem_repetir": 2,
     "_combos": [
-     "arma~espada~"
+     "arma~espada~",
+     "escudo~~"
     ]
    },
    "terras": {
@@ -39953,12 +39951,21 @@
      "1": 471,
      "2": 499
     }
+   },
+   "par": [
+    [
+     "Força",
+     "Vigor",
+     "Percepção"
+    ]
+   ],
+   "comb_viu": {
+    "nada_se_perde": 1
    }
   },
   "carga": {
    "metal:0": 2,
    "madeira:0": 4,
-   "comida": 1,
    "chumbo-manso:1": 1,
    "madeira:1": 2,
    "metal:1": 4
@@ -40058,19 +40065,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 280,
-   "Vigor": 413,
-   "Percepção": 0,
+   "Força": 282,
+   "Vigor": 415,
+   "Percepção": 3,
    "Carisma": 4,
    "Astúcia": 26,
-   "Agilidade": 13,
-   "Sabedoria": 90,
-   "Sorte": 18,
+   "Agilidade": 14,
+   "Sabedoria": 0,
+   "Sorte": 19,
    "Inteligência": 20,
    "Vontade": 45,
    "Empatia": 10
   },
-  "experiencia": 85,
+  "experiencia": 5,
   "fama": 20,
   "tradicao": "fé",
   "voto": {
@@ -40111,6 +40118,7 @@
    "linha": [
     "malhador"
    ]
-  }
+  },
+  "pontos": 1
  }
 }

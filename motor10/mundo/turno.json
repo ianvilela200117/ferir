@@ -1,27 +1,27 @@
 {
- "n": 149,
+ "n": 150,
  "aberto": {
   "dia": 443,
-  "bloco": 2
+  "bloco": 4
  },
- "evento0": 37727,
+ "evento0": 37735,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O escudo está em 1 de 3 e Ferroem está com fome. Como segue?",
+   "texto": "Ferroem subiu ao nível 14. Onde vai o ponto?",
    "opcoes": {
-    "a": "come da própria carga (de graça) e termina o escudo",
-    "b": "compra uma refeição (1 de prata), guarda a comida e termina o escudo"
+    "a": "Percepção (54 → 55: +1 na bancada)",
+    "b": "Vigor (80 → 81)"
    }
   },
   {
    "n": 2,
-   "texto": "Pronto o primeiro escudo, o que vem?",
+   "texto": "O primeiro escudo saiu Raro, e Ferroem está no limite das forças. O que faz com o escudo antes de dormir (cama por 2 de prata)?",
    "opcoes": {
-    "a": "o segundo escudo e depois a armadura",
-    "b": "uns dias de repouso para sarar as feridas (o prazo é o Dia 470)"
+    "a": "entrega já, no lugar de um Incomum, por 108, e dorme",
+    "b": "guarda o Raro, dorme, e amanhã forja outro para entregar"
    }
   }
  ],
