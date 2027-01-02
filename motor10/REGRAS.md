@@ -5902,3 +5902,11 @@ Regra: `16_oficina_viva.md`, `16_marca.md` e `16_legado.md`.
 - **A matéria que se perde no fogo** (o jogador, Dia 443: "2a"): o grupo arca com ela, é o risco da encomenda.
 
 O motor: `parceria.py`. As provas: `provas_parceria.py` (PC1 a PC21), numa cópia do save.
+
+## 52. O ritmo do mundo (o jogador, Dia 444: "pelo menos a cada 7 dias acontecer 3 eventos grandes")
+
+- **O piso:** pelo menos 3 eventos grandes a cada 7 dias, contados do dia em que a regra entrou. Conta o passo ou o fim de uma frente, a janela do mundo e a caravana. O fio do personagem não conta: é só dele.
+- **Quando falta:** no 3º, no 5º e no 7º dia da semana o motor confere se já houve 1, 2 e 3. Se falta, o acaso do mundo escolhe: uma frente anda um passo (peso 3), nasce uma frente nova com o primeiro sinal (3), um lugar reage e uma frente recua (2), uma caravana grande leva matéria de uma praça a outra (2). O jeito que já saiu na semana só volta se não houver outro.
+- **Perto dele:** o primeiro da semana é a até 2 estradas do personagem, se houver o que acontecer ali.
+- **Os freios:** o ritmo nunca causa o 6º passo (o desfecho só vem pelo dado da frente: 25.1); não mexe em frente que andou há menos de 7 dias; não faz nascer outra com 12 vivas. Nenhuma prata e nenhuma matéria nascem.
+- O motor: `ritmo.py`. As provas: `provas_ritmo.py` (RT1 a RT6), numa cópia do save.

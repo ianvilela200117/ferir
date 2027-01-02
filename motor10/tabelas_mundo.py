@@ -176,6 +176,7 @@ BENTA_DURA = 7 * BLOCOS_DIA     # a arma benta pelo clérigo vale tantos blocos 
 MODULOS += ['ceu', 'improviso']      # (a equipe, céu) o céu do dia e a magia de improviso
 MODULOS += ['materiais', 'feras', 'nucleos', 'forja_alta', 'passivas', 'ramos', 'reinos', 'terras', 'alma', 'tramas', 'oficina_viva']      # (variedade) sempre no FIM: a virada deles vê o dia pronto
 MODULOS += ['essencias', 'reacoes', 'armas_var', 'vestes', 'elementos', 'ativas', 'cena', 'indole', 'caderno']      # (variedade) o resto da etapa, também no fim: todo módulo de ganchos.MODULOS está aqui
+MODULOS.append('ritmo')      # o piso de eventos grandes da semana (REGRAS 52): depois de todos, conta o que o dia já fez
 ESTADOS = ['vivo', 'morto']
 
 # ---------- a etapa 4b no estado (as masmorras e o mundo de fantasia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------

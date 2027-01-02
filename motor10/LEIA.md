@@ -68,6 +68,7 @@ O jogador pediu uma equipe (um agente para cada coisa) e "não quero ter que, de
 - **A bancada inteira** (43): `bancada.py`, `encomendas.py`, `cozinha.py` e as tabelas delas · `provas_bancada.py`. **O nome na lâmina** (45): `nome_lamina.py`, `tabelas_nome.py` · `provas_nome.py`.
 - **A porta** (44): `porta.py`, `batida.py`, `tabelas_porta.py` · `provas_porta.py`. **O duelo, o inimigo que volta e a missão da classe** (46): `duelo.py`, `desafeto.py`, `caminho.py`, `tabelas_duelo.py` · `provas_duelo.py`. **A sombra** (47): `sombra.py`, `tabelas_sombra.py` · `provas_sombra.py`.
 - **A parceria de ferreiro** (51): `parceria.py` · `provas_parceria.py`.
+- **O ritmo do mundo** (52): `ritmo.py` · `provas_ritmo.py`.
 - **Os acertos** (48), o que o livro dizia e a mesa não fazia · `provas_acertos.py` (a AC7 dá cada comando escrito nestes livros).
 
 A entrada no save é a mesma da etapa, uma vez só: o `python3 etapa310.py entrada` chama as frentes que precisam dela (`etapa310.FRENTES`).
