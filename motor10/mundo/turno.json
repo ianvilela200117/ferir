@@ -1,5 +1,5 @@
 {
- "n": 146,
+ "n": 147,
  "aberto": {
   "dia": 443,
   "bloco": 1
@@ -10,19 +10,18 @@
  "perguntas": [
   {
    "n": 1,
-   "texto": "A parceria de ferreiro (projeto/PARCERIA_FERREIRO.md): vale com esses números?",
+   "texto": "Mushag está em Vale do Corvo. Como Ferroem pede a parceria, falando do ofício?",
    "opcoes": {
-    "a": "vale, pode programar",
-    "b": "muda alguma coisa (diga o quê)"
+    "a": "manso: 73% (49% limpo; 24% com um preço), e nunca ofende",
+    "b": "firme: 65% (40% limpo; 25% com um preço), e ofende em 8%"
    }
   },
   {
    "n": 2,
-   "texto": "Com quem tentar a parceria primeiro?",
+   "texto": "Regra que falta: se a matéria que o grupo comprou para a Rara se perder no fogo, quem paga?",
    "opcoes": {
-    "a": "a Ordem da Raposa (líder Mushag; é a casa de Taskar)",
-    "b": "a Mesa do Corvo Branco (líder Vesanado)",
-    "c": "a Companhia do Lobo Cinzento (líder Kaggul, em Várzea da Névoa)"
+    "a": "o grupo arca: é o risco da encomenda (já está assim)",
+    "b": "Ferroem paga a matéria perdida"
    }
   }
  ],

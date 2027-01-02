@@ -1,4 +1,4 @@
-# MESA · turno 146 · Dia 443, alvorada (4h) · primavera · céu: limpo, venta à tarde
+# MESA · turno 147 · Dia 443, alvorada (4h) · primavera · céu: limpo, venta à tarde
 Na luta a céu aberto, agora: a fé corre cheia: cada feitiço seu custa 1 de Mana a menos.
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
@@ -171,8 +171,8 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 Gilino acende vela em dia que não é de ninguém.
 
 ## Perguntas abertas
-1. A parceria de ferreiro (projeto/PARCERIA_FERREIRO.md): vale com esses números?  **a)** vale, pode programar · **b)** muda alguma coisa (diga o quê)
-2. Com quem tentar a parceria primeiro?  **a)** a Ordem da Raposa (líder Mushag; é a casa de Taskar) · **b)** a Mesa do Corvo Branco (líder Vesanado) · **c)** a Companhia do Lobo Cinzento (líder Kaggul, em Várzea da Névoa)
+1. Mushag está em Vale do Corvo. Como Ferroem pede a parceria, falando do ofício?  **a)** manso: 73% (49% limpo; 24% com um preço), e nunca ofende · **b)** firme: 65% (40% limpo; 25% com um preço), e ofende em 8%
+2. Regra que falta: se a matéria que o grupo comprou para a Rara se perder no fogo, quem paga?  **a)** o grupo arca: é o risco da encomenda (já está assim) · **b)** Ferroem paga a matéria perdida
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco

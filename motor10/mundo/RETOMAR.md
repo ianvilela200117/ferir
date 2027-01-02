@@ -1,19 +1,17 @@
-# RETOMAR · depois do turno 145
+# RETOMAR · depois do turno 146
 
 **Agora:** Dia 443, alvorada (4h) · primavera · Ferroem em Vale do Corvo · PV 163/163 · sem fome (fome 3) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 386 de prata
 
-**O que houve no turno 145:** Ferroem disse não à guarda de Leandro. O Mestre propôs a regra da parceria de ferreiro com um grupo; falta o jogador aprovar.
+**O que houve no turno 146:** O jogador aprovou a parceria de ferreiro (REGRAS 51): o motor está pronto e provado. Falta pedir a Mushag, da Ordem da Raposa.
 
-**Novidade:** Tomé mostra dois torrões cinzentos, iguais à vista, e de peso diferente. O pesado tem nome: chumbo manso. Ensina a riscar na pedra, a provar no fogo, e a encostar no que se conhece o que não se conhece. Deixa um deles na sua mão.
-
-**Respondido:** [cx0025] Leandro pede uma noite de guarda: um javali do Matagal de Vale do Corvo ronda a casa depois que escurece, e ninguém lá dentro dorme (prazo: Dia 445; calar vale "dizer não") → dizer não · Como dar saída às suas peças? → criar a parceria de ferreiro com uma companhia (regra nova, a aprovar)
+**Respondido:** A parceria de ferreiro (projeto/PARCERIA_FERREIRO.md): vale com esses números? → vale, pode programar · Com quem tentar a parceria primeiro? → a Ordem da Raposa (líder Mushag; é a casa de Taskar)
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 443, alvorada: o pedido cx0025 (Leandro): dizer não
+- (nenhum fato registrado neste turno)
 
 ## PERGUNTAS ABERTAS
-1. A parceria de ferreiro (projeto/PARCERIA_FERREIRO.md): vale com esses números?  **a)** vale, pode programar · **b)** muda alguma coisa (diga o quê)
-2. Com quem tentar a parceria primeiro?  **a)** a Ordem da Raposa (líder Mushag; é a casa de Taskar) · **b)** a Mesa do Corvo Branco (líder Vesanado) · **c)** a Companhia do Lobo Cinzento (líder Kaggul, em Várzea da Névoa)
+1. Mushag está em Vale do Corvo. Como Ferroem pede a parceria, falando do ofício?  **a)** manso: 73% (49% limpo; 24% com um preço), e nunca ofende · **b)** firme: 65% (40% limpo; 25% com um preço), e ofende em 8%
+2. Regra que falta: se a matéria que o grupo comprou para a Rara se perder no fogo, quem paga?  **a)** o grupo arca: é o risco da encomenda (já está assim) · **b)** Ferroem paga a matéria perdida
 
 ## SÓ O MESTRE
-- nada oculto neste turno.
+- parceria: antes de rolar, mostrar a conta de novo: parceria.py pede 'ordem da raposa' jeito=manso conta (a conta vale só no bloco); depois a mesma linha sem conta
