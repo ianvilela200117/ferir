@@ -158,7 +158,27 @@ ATIVAS['entrada'] = (   # (chave, dias depois da etapa, o que corre na boca de t
 PASSIVAS = dict(REGRA=dict(troca_palma='graca', um_por_vez='nuno', suor_reza='fabio', erro_guardado='simao', ouvido_credor='isabel', sai_chuva='ursula', dor_depois='mushag', deixa_um='aldo',
     lei_fogo=('rolko','tania','mateus'), fiel_balanca='lino', ferro_primeiro='urko', ferro_pai='jorarado', sonho_ferro=('nara','feroria'), barganha_chao='ernesto'),
   CADEIRA=dict(tisso='pascoal', agueda=None), BANCO=('hugo','adelaide','gilo'), LARGOU=dict(ernesto='terinada'))
-RAMOS = {}
+RAMOS_GENTE = {
+ 'inacio':   ('aguas',          {'agua': 'nevoa'}),
+ 'valora':   ('fogo_so',        {'memoria': ['peso', 'fome']}),
+ 'simao':    ('molde_quebrado', {}),
+ 'tome':     ('fila',           {}),
+ 'herarina': ('peca_so',        {}),
+ 'eulalia':  ('peca_so',        {}),
+ 'urko':     ('pano_velho',     {}),
+}
+FILA = [
+ (9,  'firma',     ('nuno', 'porta'),           ('herorino', 'porta')),
+ (16, 'sem_sombra','inacio',                    None),
+ (23, 'encomenda', ('herinada', 'pele_alheia'), ('lucinda', 'pele_alheia')),# Lucinda é do núcleo: só a encomenda, sem gravar lado
+ (37, 'dada',      'eu',                        None),
+ (44, 'panela',    None,                        None),
+ (52, 'sinal1',    ('cosme', 'porta'),          ('nelo', 'porta')),
+ (80, 'firma',     ('taskar', 'praca'),         None),
+]
+SINAIS_TRAICAO = {'sinal2': (14, 28), 'sinal3': (28, 42), 'ato': (42, 56)}
+PROVADOR = 'daninina'
+RAMOS = dict(GENTE=RAMOS_GENTE, FILA=FILA, SINAIS=SINAIS_TRAICAO, PROVADOR=PROVADOR)
 CABOS_DO_SAVE = {
  'estrada_pedra_verde_ponte_da_cruz': dict(n='Belmiro da Foice', ind='sem_nada', mo='fome', teme='fogo', plano1='levar', outros=['arrastado', 'primeira'],
     boca='os da estrada de Pedra Verde pediram pão antes de pedir prata'),

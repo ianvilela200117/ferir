@@ -1618,6 +1618,10 @@ def _coletor_nao_e_mina(n):
     """O COLETOR A SOLDO NÃO É MINA: quem contrata o coletor sempre que a conta paga, e vende o metal (ou a espada que sai dele, sem nunca errar a forja), por 120 dias, sem nenhum bicho no caminho"""
     import contrato
     vidas = max(6, n // 25); R = {}
+    def vende_(E, q):
+        try: mercado.vender(E, 'eu', 'metal:2', int(q))
+        except SystemExit as x:
+            if 'de prata e não paga' not in str(x): raise      # a loja sem prata: espera o dia seguinte, como qualquer um
     def vida_(sem, escolta):
         with rascunho():
             E = mundo(sem, 'caverna', 2, pop=1500, prata=1000, fauna={}); E['lugares']['vila']['tipo'] = 'cidade'; mercado.funda_rara(E, 'vila'); cacador(E, 'ines', 13, nome='Inês'); E['gente']['ines']['maestria'] = {'coleta': 4}; E['gente']['ines']['atributos']['Força'] = 73; ks = ['ines']
@@ -1628,13 +1632,13 @@ def _coletor_nao_e_mina(n):
                 if q >= 3:
                     it = item('arma', 2, 'Espada de prova', familia='espada', dono='eu')
                     if mercado.paga_peca(E, 'eu', it) > mercado.paga(E, 'eu', 'metal:2', 3): estado.aplica(E, 'gera', [['item', 'nasce', it], ['pessoa', 'eu', 'carga.metal:2', 'soma', -3]], texto='a forja de prova'); mercado.vender_peca(E, 'eu', f"i{E['itens']['seq']:04d}"); pecas += 1; passo = 5
-                    else: mercado.vender(E, 'eu', 'metal:2', int(q))
+                    else: vende_(E, q)
                 else:
                     ha = caca.coleta_de(E, 'mata').get('metal:2', 0); esp = min(ha, 4 * caca.coleta_conta(E, 'ines', 'mata', 'metal:2')[0] * 1.1)
                     if ha >= 1 and esp * M.SALARIO['oficial'] * 24 > sum(contrato.pede(E, 'eu', k) for k in ks):
                         for k in ks: quieto(contrato.contrata, E, 'eu', k, 1)
                         quieto(caca.coletar, E, 'eu', 'metal:2', 'mata', 4, ks[1:], 'ines'); encerra(E, 'eu'); idas += 1; passo = 1
-                    elif q: mercado.vender(E, 'eu', 'metal:2', int(q))
+                    elif q: vende_(E, q)
                 dias_sem_ninguem(E, passo); d += passo
                 if d >= 30 and m30 is None: m30 = E['gente']['eu']['moedas'] - m0
             return m30 / 30, (E['gente']['eu']['moedas'] - m0) / 120, idas, pecas, prata(E) == w and not estado.valida(E)

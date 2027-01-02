@@ -187,6 +187,10 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     dia = pede(E, eu, k); surdo = ((p.get('marca') or {}).get('surdo') or {}).get(k) == E['relogio']['dia']
     if dia is None: sys.exit(f"{q['nome']} {'guarda rancor de' if __import__('gente').degrau(E, k, eu)[0] == 'inimigo' else 'odeia'} {p['nome']}: não vai por prata nenhuma, enquanto for assim (" + (f"um presente e o tempo a mudam: `gente.py presente {k} PRATA`)" if __import__('gente')._vale(E) else 'um favor e o tempo a mudam)'))
     if surdo: sys.exit(f"{q['nome']} se ofendeu hoje com {p['nome']}: até amanhã, não há conversa")
+    so = _so(E, eu, k); visto = [eu, k, n, estado.agora(E)]
+    if so and not so_conta and E['turno'].get('contrato_viu') != visto:      # o limite se lê antes da prata
+        _sem_prata(p, q, dia * n, n) if jeito is None else None; E['turno']['contrato_viu'] = visto
+        return f"{q['nome']} pede {dia * n} de prata por {_dias(n)}, adiantado, e o contrato é só para {_nomes_de(E, so)}. Nada se pagou: o mesmo comando outra vez assina."
     if jeito is None and not so_conta:
         _sem_prata(p, q, dia * n, n); return _assina(E, eu, k, n, dia * n)
     import fala
@@ -195,8 +199,9 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     if p['moedas'] < meio * n: sys.exit(f"{q['nome']} pede {dia * n} de prata por {_dias(n)}, adiantado; na fala, passar por pouco ainda sai por {meio * n}, e {p['nome']} tem {p['moedas']}: não dá para regatear o que não se pode pagar")      # (o jogador de ofício) a recusa dizia o preço regateado como se fosse o pedido
     jeito = jeito or 'firme'; chave = f'contrata|{k}|{n}|{jeito}'; como = f'contrato.py contrata {k} dias={n} jeito={jeito} conta'
     if so_conta:
+        if so: E['turno']['contrato_viu'] = visto
         fala._presentes(E, eu, k, C.CONTRATO_FALA); c = fala.conta(E, eu, k, C.CONTRATO_FALA, jeito, 'negocio')
-        return fala.mostra(E, eu, chave, c, fala.diz_conta(E, c) + f"\n  hoje {q['nome']} pede {dia} por dia; passou bem, vai por {bem}; passou por pouco, por {meio}; não passou, não se fala mais em preço hoje" + (f"\n  O contrato é só para {_nomes_de(E, so)}." if (so := _so(E, eu, k)) else ''))
+        return fala.mostra(E, eu, chave, c, fala.diz_conta(E, c) + f"\n  hoje {q['nome']} pede {dia} por dia; passou bem, vai por {bem}; passou por pouco, por {meio}; não passou, não se fala mais em preço hoje" + (f"\n  O contrato é só para {_nomes_de(E, so)}." if so else ''))
     nq = len(E['turno']['perguntas'])
     R, txt = fala.pede(E, eu, k, C.CONTRATO_FALA, f"ir ao ermo por menos ({_dias(n)})", jeito, caminho='negocio', chave=chave, como=como)
     if R['faixa'] == 'preco' and len(E['turno']['perguntas']) > nq:      # o preço da vitória por pouco já está dito (o meio passo na diária): a pergunta geral do teste de fala não fica aberta

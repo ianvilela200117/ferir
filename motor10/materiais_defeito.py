@@ -38,6 +38,9 @@ def cobrou(E, peca, o_que, quanto=1, dito=False):
     for m in [x['soma']] + ([] if dito else [x.setdefault('novo', {})]): m[o_que] = 1 if o_que[0] == '=' else m.get(o_que, 0) + q
 
 
+SUMIU = 'não está onde foi guardada'
+
+
 def _e(L): return ', '.join(L[:-1]) + ' e ' + L[-1] if len(L) > 1 else ''.join(L)
 
 
@@ -71,7 +74,7 @@ def _conta_junta(E):
         if y is None: y = ps[x['p']] = dict(p=x['p'], nome=x['nome'], soma={}, dias=[], de=[]); out.append(y)
         y['de'].append(x); y['dias'] = sorted(set(y['dias']) | set(x['dias']))
         for k, q in x['soma'].items(): y['soma'][k] = 1 if k[0] == '=' else y['soma'].get(k, 0) + q
-    return out
+    return sorted(out, key=lambda y: 2 if y.get('t') else 0 if any(k.startswith('=' + SUMIU) for k in y['soma']) else 1)      # a peça que sumiu primeiro, depois o que se perdeu, depois a novidade
 
 
 def conta_mesa(E):
@@ -659,7 +662,7 @@ def virada(E):
         if n == 'erva-andeja' and not uso and d and sede('anda') < d / 30:
             v = sorted(k for k, l in E['lugares'].items() if l.get('tipo') in M.POVOADOS and k != lid)
             if v:
-                para = estado.sorte(E, f'materiais|aonde|{iid}').choice(v); tira([], 'não está onde foi guardada: andou de noite'); ef += [['item', real, 'dono', 'poe', None], ['item', real, 'onde', 'poe', para]] + noticias.nova(E, para, f"acharam {estado.em(E, para)} uma peça que ninguém perdeu ali: {it['nome']}", peso=1, tags=['achado'], ja=ef)
+                para = estado.sorte(E, f'materiais|aonde|{iid}').choice(v); tira([], SUMIU + ': andou de noite'); ef += [['item', real, 'dono', 'poe', None], ['item', real, 'onde', 'poe', para]] + noticias.nova(E, para, f"acharam {estado.em(E, para)} uma peça que ninguém perdeu ali: {it['nome']}", peso=1, tags=['achado'], ja=ef)
             continue
         if not d or not uso and n not in ('ouro-dormido', 'chapéu-de-coveiro', 'barrilheira', 'chumbo-doce', 'amieiro-afogado', 'bronze-da-maré', 'cobre-de-raiz'): continue
         c, prata = _resta(E, pid, ef); tempo = ceu.nome(E, lid, pid=pid) if lid else ''

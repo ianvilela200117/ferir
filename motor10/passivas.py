@@ -155,7 +155,8 @@ def fechada(p, k):
     for d in donos.get(k, []):
         base, _, gr = d.partition('@')
         if d.startswith('ramo:'):
-            if d[5:] in str(marca.get('ramo') or p.get('ramo') or ''): return 'o caminho que você escolheu fecha essa porta'
+            m_ = marca.get('ramo') or {}      # (variedade)
+            if d[5:] in (m_.get('lado'), m_.get('par2')) and m_.get('fundo') != 'solto' and p.get('classe'): return 'o caminho que você escolheu fecha essa porta'
         elif base == jura: return 'a sua jura fecha essa porta'
         elif base in tenho: return f'{TP.NOMES.get(base, "o que você já sabe")} fecha essa porta'
         elif base in TP.VIDA:

@@ -9,8 +9,8 @@ Nenhum dado do jogador rola, o relógio não anda, a prata do mundo só muda no 
 import sys, os, json, importlib, importlib.util
 
 MARCO = 'entrada/variedade'
-FRENTES = ()          # os módulos já fechados, na ordem em que entram. Uma área só entra aqui com a nota dela.
-FALTAM = ('classes',)   # as áreas sem a nota dos dois juízes. A entrada de verdade só abre com isto vazio
+FRENTES = ('materiais', 'reacoes', 'feras', 'forja_alta', 'armas_var', 'vestes', 'elementos', 'reinos', 'alma', 'terras', 'tramas', 'oficina_viva', 'ativas', 'passivas', 'cena', 'indole', 'ramos')      # os módulos já fechados, na ordem em que entram. Uma área só entra aqui com a nota dela.
+FALTAM = ()   # as áreas sem a nota dos dois juízes. A entrada de verdade só abre com isto vazio
 
 
 def pronta(frentes=None, faltam=None):

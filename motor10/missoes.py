@@ -252,7 +252,8 @@ def entrega(E, pid, mid):
     ok, pq = confere(E, mid, pid)
     if not ok: sys.exit(f"a missão {mid} ainda não está cumprida: {pq}")
     if longe_da_paga(E, m, p): sys.exit(f"a missão {mid} se entrega {estado.em(E, m['onde'])}, a {_quem(E, m['de'])}" + (f': vai-se {r}' if (r := __import__('viagem').rota(E, p['lugar'], m['onde'])) else '') + '. Nada mudou.')
-    xp = []; fm = __import__('porta').fama_diz(E, m, pid); paga = cumpre(E, mid, pid, diz=xp)      # (a equipe, porta) a fama dita é a que ele ganha
+    xp = []; fm = __import__('porta').fama_diz(E, m, pid); n0 = E['gente'][pid]['moedas']; paga = cumpre(E, mid, pid, diz=xp)      # (a equipe, porta) a fama dita é a que ele ganha
+    if m.get('cl') == 'testemunha': paga = E['gente'][pid]['moedas'] - n0      # o que entrou, com o que o lugar adiantou
     return f"Missão {mid} cumprida ({pq}): {__import__('porta').paga_diz(E, m, paga)}, {fm}." + ''.join(f'\n{x}' for x in xp)
 
 

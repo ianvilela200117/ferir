@@ -1121,6 +1121,8 @@ def f22b():
             _gente(E, 'ze'); da(E, ['item', i, 'dono', 'poe', 'ze']); oid = R['obra']; ok, t = _recusa(oficio.continua, E, 'eu', oid); da(E, ['item', i, 'some'], ['obra', oid, 'apuros', 'poe', [['-', '-']] * 3], ['obra', oid, 'blocos', 'poe', E['itens']['obras'][oid]['pede']]); t2 = oficio.continua(E, 'eu', oid, 0)['texto']
             if ok or 'Dente de Prova' not in t or 'larga' not in t or i in t2 or 'Dente de Prova' not in t2 and 'se perde' not in t2: ruim.append((cat, 'mudou de mão', t, t2[-300:]))
     confere(not ruim, f'F22c a mesma peça não vai a duas obras, e a que muda de mão no meio se diz pelo nome: {ruim[:2]}')
+    E = mundo(); E['mundo'].setdefault('oculto', {})['falha/b1'] = dict(k='bigorna', lid='vila', ate=9999, ess='fogo', quem='eu')
+    confere(F._pesos({'x': 1.0}, E, None, {}) == {'x': 1.0}, 'F22c2 com uma bigorna que lembra no mundo, o ferreiro que forja sem obra registrada não quebra o dia')
     ruim = []
     for ordem in (['caco', 'caco', 'caco', 'marca_velha'], ['marca_velha', 'caco', 'bigorna', 'torrao'], ['marca_velha'] * 5, ['fria', 'tardia', 'caco', 'marca_velha', 'clarao', 'caco']):
         E = mundo(); iids = []

@@ -229,6 +229,8 @@ def _paga_dever(E, pid, r, lid, cid, o_que):
     if o_que == 'prata':
         if p['moedas'] < C['prata']: sys.exit(f"o dever em prata é {C['prata']}, e {p['nome']} tem {p['moedas']}. Nada mudou.")
         ef = [['pessoa', pid, 'moedas', 'soma', -C['prata']], ['estoque', lid, 'prata', 'soma', C['prata']]]; t = f"{C['prata']} de prata"
+    elif o_que == 'nome' and __import__('ganchos').vale(E) and __import__('ramos_mundo').paga_cidadao(E, pid):      # (variedade)
+        ef = __import__('ramos_mundo').usa_cidadao_ef(E, pid); t = 'o dever do lado, feito em nome da cidade'      # (variedade)
     elif o_que == 'muro':
         n, pq = _bloco_de_muro(E, pid, lid, f"{p['nome']} serve no muro {estado.de(E, lid)}"); m = cid.get('muro', 0) + n
         if m < C['muro']:

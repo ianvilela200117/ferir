@@ -781,7 +781,7 @@ def chances(E, pid):
     """a chance de cada dado que um ato dele pode pedir onde está, dita antes de ele rolar; '' se nenhum (os golpes do lugar não são ato dele)"""
     import estado
     t = _t(E, pid)
-    if not t: return ''
+    if not t or t.get('luta'): return ''      # com a luta do lugar aberta, ato nenhum se faz
     k = t['k']; L = []
     if k == 'areia' and not t.get('largou'):
         C = _cena(E, pid, t); c = C.chefe()['id']; x = lambda f: f"{_pct(E, c, 'Agilidade', _areia_contra(C, f))}%"
@@ -815,6 +815,8 @@ def chances(E, pid):
         P = sorted({_pct(E, pid, a, n, m_) for m in M if not nao[m] for a, n, m_ in ([_tira_conta(E, pid, m)] if _sabe_cat(E, pid, m) else [_tira_conta(E, pid, m, c) for c in (1, 2, 3, 4, 5)])})
         if P: L.append(f"Tirar daqui (`faz {k} tirar MATÉRIA`): {P[0]}%{f' a {P[-1]}%' if len(P) > 1 else ''} por bloco.")
         elif M: L.append(f'Tirar daqui, agora não. {nao[M[0]]}')
+    if pid in (t.get('fora') or {}): L = [x for x in L if any(y in x for y in ('cavar', 'descer', 'buscar', 'patamar'))]      # preso fora, só isso ele faz
+    if L: L.insert(0, 'Com o corpo de agora (o cansaço do bloco pode baixar):')
     return ' '.join(L)
 
 

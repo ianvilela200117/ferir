@@ -1634,6 +1634,7 @@ def _nariz(E, pid, k, n, tocaia=None, **x):
 
 def surpresa(E, pid, surp, estrada=False, gente=False, ermo=None, especie=None, evento='cacar', morto=False, **x):
     """(caca, viagem, masmorra: _luta_abre) quem perde o primeiro turno ('A': os de casa)"""
+    if surp == 'B' and __import__('ramos_presa').nao_surpreende(E, pid): ALERTA[pid, 'diz'] = 'sozinho, quem é da Batida não pega ninguém de surpresa: ninguém perde o turno'; return None      # (variedade)
     p = _p(E, pid)
     if surp != 'A' or not (_tem_curso(p) or _de_fora(E)): return surp      # (variedade) _de_fora: a passiva de quem não tem classe
     if unica.mod(E, p, 'surpresa', estrada=estrada, ermo=ermo, especie=especie): ALERTA[pid, 'diz'] = 'a classe dele não se deixa surpreender aqui: ninguém perde o turno'; return None
@@ -2307,6 +2308,7 @@ def _derrete(E, pid, k, n, alvo=None, w=None, rec=None, nasce=None, **x):
     if it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja': _nada(f"{_nome(k)}: {it['nome']} não é peça de metal")
     if _est().fora(E, pid) or oficio.banca_dele(E, pid, lid) is None: _nada(f"{_nome(k)} pede fole: {oficio._sem_banca(E, lid, 'forja')}")      # (variedade) banca_dele: a bigorna de carroça serve
     if nao := __import__('forja_alta').ocupada_nao(E, alvo): sys.exit(nao)      # (variedade) também a que está na bancada de outro
+    if __import__('ramos_oficio').e_neve(E, alvo): _nada('obra de neve é gelo: não há metal a tirar dela')      # (variedade) ela não gastou matéria
     if it.get('uso') or any(o.get('item') == alvo or o.get('reforca') == alvo for o in E['itens'].get('obras', {}).values()): _nada(f"{it['nome']} está em uso (ou numa obra aberta): tire-a antes")
     # (o conserto da prata) volta do que a obra LEVOU (gravado na peça ao nascer: a categoria DA MATÉRIA e a conta já com o poupa-ferro), nunca da categoria da peça: a peça que nasceu acima da matéria dela
     # devolvia metal melhor do que entrou, e a obra com o poupa-ferro devolvia tudo (derreter e reforjar não gastava nada). Sem o registro (a comprada, a achada, a de antes): a receita, uma categoria abaixo

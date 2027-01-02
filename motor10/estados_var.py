@@ -969,9 +969,9 @@ def _vale_na_chuva(S, f, e):
     L = _L(); return bool(f.get('rx_corpo_ja')) and e['pv'] > e['pvmax'] * TX.FUNDO_PV and any(o is not f and not o['chao'] and L.dist(o, e) <= 1 for o in L.de_pe(S, f['lado']))
 
 
-def _prepara(S, f, so=None):
+def _prepara(S, f, so=None, alvo=None):
     """('rx_prepara', o quê, em quem): quem leva com que armar, e tem quem aproveite; e quem leva com que tocar, no que já está armado. `so`: só com esta coisa"""
-    L = _L(); ini = [e for e in L.inimigos(S, f) if not _tem(e, 'imaterial')]
+    L = _L(); ini = [e for e in L.inimigos(S, f) if not _tem(e, 'imaterial') and (alvo is None or e is alvo)]
     for k in f['rx_leva'] if so is None else (so,):
         P = TX.PREPARA[k]; al = [e for e in ini if L.dist(e, f) <= P['casas'] and (e['pv'] > e['pvmax'] * 0.15 if k == 'corpo' else _golpe(S, f, e) < e['pv'] * (TX.ARMA_GOLPE if P.get('poe') else 1))]
         if k == 'corpo': al = [e for e in al if L.dist(e, f) <= 1 and not e['chao'] and not f.get('sem_arma') and f['fol'] > 1 and (not _malha(S, f) and pronta(S, f, e, TX.IMPACTO) == 'trinca' if _gelou(S, e) else pronta(S, f, e, 'peso') and not _do_gelo(S, f, e) and (_rx(S, e, 'encharcado') or _vale_na_chuva(S, f, e)))]
@@ -991,6 +991,7 @@ def _ate(k): n = TX.PREPARA[k]['casas']; return f"até {n} casa{'s' if n > 1 els
 
 def _emenda(S, f, k, e):
     """o que f põe, no mesmo turno, em cima do que ele mesmo armou com k em e: a tocha no azeite ou no gelo, o corpo no ferro gelado ou no molhado, o gelo no molhado. None: fecha-se com o golpe, ou quem aproveita é outro dos seus, ou ninguém"""
+    if not _prepara(S, f, k, e): return None      # ordem dada no que não se armaria (PV no fim, já ardendo): só a coisa dita se gasta
     q = _aproveita(S, f, e, k, True); x = q and q[0] is f and dict(prende='gelo', derrete='tocha', pega='tocha', trinca='corpo', afunda='corpo').get(q[1])
     return x if x and x != k and x in (f.get('rx_leva') or ()) and not (x == 'corpo' and (q[1] == 'trinca' and _malha(S, f) or _L().dist(f, e) > 1)) else None
 

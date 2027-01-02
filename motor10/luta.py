@@ -469,6 +469,8 @@ def alvos(S, f, w, cerco=True):
 def golpe(S, a, e, w, livre='', extra=None):
     """o golpe (ou o tiro) de a em e com a arma w. (Fase 1b) O golpe EXTRA (o segundo golpe, a ceifadora, a varredura, a tempestade; e o golpe livre de hoje) não puxa
     outro golpe extra e põe metade da carga (P8); extra='meio' tira metade do dano (a varredura). O golpe de verdade, que acertou, puxa os extras da arma."""
+    if S.get('ramo_ha') and a.get('ramo') and not __import__('ramos_presa').golpeia(S, a): return None      # (variedade) a Flecha Só: um golpe por rodada, venha de onde vier
+    if S.get('ramo_ha') and __import__('ramos').duelo_barra(S, a, e): return None      # (variedade) o desafio da Praça: ninguém de fora bate, nem em reação
     if not livre and not extra: a['golpeou_t'] = True        # (fase 3) golpeou neste turno (o Peso não apaga; o pé não vale)
     fora = S.pop('gv', None) if S.get('var') else None      # (variedade) S['gv'], o golpe aberto (do dado ao fim dele): o golpe dentro de outro tem o seu, e devolve o de fora
     r = _golpe(S, a, e, w, livre, extra)
@@ -535,7 +537,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if S.get('lenda') and not w.get('area'):                                                    # (fase 5a) ninguém passa: o golpe em quem o dono guarda vai nele (e ele o espera: +Defesa)
         e0 = e; e = _ninguem_passa(S, e); xr = TPC.LENDAS['lenda_rei']
         rei_df = xr['defesa'] if e is not e0 or (xr['muro'] and _ld(e, 'rei') and any(o is not e and dist(o, e) <= xr['casas'] for o in de_pe(S, e['lado']))) else 0      # (o muro: o dono que guarda alguém apara todo golpe)
-    g = None if w.get('area') else next((x for x in de_pe(S, e['lado']) if x.get('guarda') == e['nome'] and x is not e and dist(x, e) <= 1 and (x['reac'] > 0 or _guardia(S, x) or x.get('classe') and classe.guarda_livre(S, x))), None)
+    g = None if w.get('area') else next((x for x in de_pe(S, e['lado']) if x.get('guarda') == e['nome'] and x is not e and dist(x, e) <= 1 and not (S.get('ramo_ha') and __import__('ramos').duelo_barra(S, a, x)) and (x['reac'] > 0 or _guardia(S, x) or x.get('classe') and classe.guarda_livre(S, x))), None)
     if g:
         if _guardia(S, g):
             gr = g.get('guardia_r') if isinstance(g.get('guardia_r'), list) else [0, 0]
@@ -1077,6 +1079,7 @@ def _cai(S, e, dano, manso=False):
     macico = (dano > e['pvmax'] * 0.5 and not manso) or desfaz          # (fase 1b) o Fio Manso: o golpe que mataria quem já estava abaixo de 1/4 do PV o deixa caído, vivo
     if macico and not desfaz and S.get('var') and _rea('vive', S, e): macico = False      # (variedade) o que não deixa ninguém morrer do golpe
     if not desfaz and S.get('var') and __import__('elementos_var').nao_mata(S, e): macico = False; e['morte'][0] = 3      # (variedade) o companheiro virado derruba, e não mata
+    if macico and not desfaz and S.get('var') and S.get('ramo_manso') == e['nome']: macico = False; e['morte'][0] = 3      # (variedade) o golpe de quem é de Todo Leito derruba, e não mata
     e['estado'] = 'morto' if macico else 'caido'; e['pv'] = min(e['pv'], 0)
     if manso and not macico: e['morte'][0] = 3; diz(S, f"    o Fio Manso deixa {e['nome']} caído e vivo (para fazer preso)")
     if S.get('magia') and e.get('canaliza'): magia.perde(S, e, 'sem teste')      # quem cai perde o feitiço que canalizava
@@ -1220,6 +1223,7 @@ def _golpe_livre(S, f, porque, quem=None, vinha_de=None):
     for e in sorted(quem if quem is not None else inimigos(S, f), key=lambda e: -arma_de(S, e)['alcance']):
         w = arma_de(S, e); alc = max(1, w['alcance'])
         if e['estado'] != 'pe' or e['reac'] <= 0 or w['distancia'] or dist(e, f) > alc or (e.get('est') or {}).get('cego'): continue      # (a bancada inteira) quem está cego não dá golpe livre
+        if S.get('ramo_ha') and __import__('ramos').duelo_barra(S, e, f): continue      # (variedade) o desafio da Praça: a reação de quem está de fora não se gasta
         if vinha_de is not None and (w['alcance'] <= meu or abs(vinha_de - e['x']) <= alc): continue
         e['reac'] -= 1; return e, golpe(S, e, f, w, livre=porque)
     return None
@@ -1440,7 +1444,7 @@ def _decide(S, f, pagou):
         acao = 'atacar' if colado else 'segurar'            # longe o bastante, segura; encurralado, luta
     if w['distancia'] and f['recarga'] > 0: return ('recarrega',)
     if not f.get('controla') and f['arma']['distancia'] and not f['sem_arma'] and colado and pode_recuar and not f['fugiu'] and not _nao_recua(S, f): return ('anda', tras, True, None)   # o atirador se afasta de quem colou (fase 3: menos quem jurou não recuar)
-    al = alvos(S, f, w); nome = o.get('alvo') or (None if f.get('controla') or acao == 'segurar' else f.get('cacado')); pref = next((x for x in inimigos(S, f) if x['nome'] == nome), None) if nome else None
+    al = alvos(S, f, w); face = G.primeiro('luta.encara', S, f) if S.get('var') else None; nome = face or o.get('alvo') or (None if f.get('controla') or acao == 'segurar' else f.get('cacado')); pref = next((x for x in inimigos(S, f) if x['nome'] == nome), None) if nome else None
     if nome and not pref:
         if f.get('controla'): _para(S, f, f"o alvo de {f['nome']} ({nome}) não está mais de pé")
         o['alvo'] = None
@@ -1451,6 +1455,7 @@ def _decide(S, f, pagou):
     if pref and not any(x[0] is pref for x in al) and not preso and not f.get('acuado'):      # o alvo da ordem está fora de alcance: vai até ele (o acuado não avança)
         dx = _rumo(S, f, w, pref)
         if dx and _livre(S, f, f['x'] + dx, True): return ('anda', dx, False, pref)
+    if face and pref and al and not any(x[0] is pref for x in al): return ('espera',)      # (variedade) quem encara um só espera por ele, e não bate no vizinho
     if al:
         e = next((x for x in al if x[0] is pref), None)
         if not e:
@@ -1605,6 +1610,7 @@ def _turno(S, f):
         if feitas >= base:                                     # a ação A MAIS (o esforço): só para golpear, e guardando um terço do fôlego (a postura agressiva gasta tudo)
             if ac[0] != 'golpe' or f['postura'] == 'defensiva': break
             if f['fol'] - w['folego'] * mult < (0 if f['postura'] == 'agressiva' else f['folmax'] // 3): break
+        if ac[0] == 'golpe' and S.get('ramo_ha') and f.get('ramo') and __import__('ramos_presa').parado(S, f): ac = ('espera',)      # (variedade) a Flecha Só já bateu (ou olha): o resto do turno é guarda
         if S.get('var') and (q := G.primeiro('luta.recusa', S, f, ac)): diz(S, f"  {q}"); _para(S, f, q, so_controlado=True); ac = ('espera',)      # (variedade) o que o caminho dele não faz
         if S.get('hab'): habilidade.acao(S, f, ac)            # (fase 2) a outra ação zera a Roda; o fôlego e o recuo apagam a Sanha (só a ação que acontece: a decidida e largada no freio acima não mexe)
         if _raro(f) == 'sangue_quente' and not f.get('sq_apagou') and f['pv'] < f['pvmax'] * 0.25 and ((ac[0] == 'anda' and ac[2]) or ac[0] == 'espera' and f.get('guarda')):      # (fase 3) o fardo do Sangue Quente

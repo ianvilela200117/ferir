@@ -483,6 +483,7 @@ def _fiado_ef(E, pid, it, credor, v, penhor=False):
     """(os efeitos, o texto) do fiado; (None, porque não). A prata sai da bolsa do credor: nenhuma nasce"""
     import mercado
     iid = it['id']; x = E['gente'][credor]; n = V.NOVOS['palavra_de_peso']['n']; r = _r(E, iid); teto = int(mercado.valor(it) * n['teto'])
+    if __import__('ramos_oficio').neve_fechada(E, iid): return None, 'obra de neve não se vende nem fica em penhor: só se dá'      # (variedade)
     if r.get('fiado'): return None, f"a palavra já está dada a {_nm(E, r['fiado']['credor'])}"
     if not MV._pode(E, iid, 'palavra', n['dias']): return None, f"a palavra pesa uma vez a cada {n['dias']} dias: de novo em {MV._falta(E, iid, 'palavra', n['dias'])}"
     if not 0 < v <= teto: return None, f'a palavra vale até o preço da peça: {teto} de prata'

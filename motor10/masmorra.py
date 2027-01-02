@@ -971,7 +971,8 @@ def _aqui(E, pid):
 
 def _junto_diz(E, sid):
     """a carga e a prata que ficaram junto do corpo de quem morreu na sala (estado.junto), como vão à mesa"""
-    return [f"{int(q) if q == int(q) else q} de {'prata' if b == 'prata' else estado.nome_bem(b)}" for b, q in sorted(estado.junto(E, sid).items(), key=lambda x: x[0] != 'prata')]
+    j = estado.junto(E, sid); L = [('prata', j.get('prata'))] + estado.bens_ditos({b: q for b, q in j.items() if b != 'prata'})
+    return [f"{int(q) if q == int(q) else q} de {nm}" for nm, q in L if q]
 
 
 def _tesouro(E, sid):
@@ -979,7 +980,8 @@ def _tesouro(E, sid):
     do estoque que era dele, estado.junto)"""
     est = {b: q for b, q in estado.livre(E, sid).items() if q > 0}
     its = [it for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it)]
-    return _e([f"{int(q)} de {'prata' if b == 'prata' else estado.nome_bem(b)}" for b, q in est.items()] + [it['nome'] for it in its])
+    L = [('prata', est['prata'])] if est.get('prata') else []; L += estado.bens_ditos({b: q for b, q in est.items() if b != 'prata'})
+    return _e([f"{int(q)} de {nm}" for nm, q in L] + [it['nome'] for it in its])
 
 
 # ---------- olhar e mexer na sala ----------

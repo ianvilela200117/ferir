@@ -1881,7 +1881,7 @@ def _dia_casa(E, eu):
     if len(x['parede']) != len(m['oficina_x'].get('parede') or {}): muda = True      # a que já não é dele, ou está em uso, sai do registro
     if x.get('armada') and m.get('viagem') and tem_lado(E, 'bigorna_carro', eu): x['armada'] = None; muda = True
     if tem_lado(E, 'brasa_velha', eu):
-        dorme = em_casa(E, eu) or bool(_quem_no_posto(E, 'fogueiro', eu))
+        dorme = em_casa(E, eu) or bool(_quem_no_posto(E, 'fogueiro', eu)) or __import__('ramos').vigia(E, eu)      # (variedade)
         if dorme:
             if x.get('fria'): x['fria'] = 0; muda = True
         else:

@@ -626,6 +626,14 @@ def t15():
         ok[f'quem fica, sabendo {len(sei)}'] = y == ('quem fica grato: ?' if not sei else y) and (not sei or f'guarda mágoa: {nm}' in y and 'a gente daqui' in y)
         v = q(X.comando, E, ['ver', mid]); ok[f'a aposta no ver {len(sei)}'] = 'Aposta pendente: 7 de prata' in v
         E2 = mundo(); mid = missao(E2, 'colhe', 'ultimo_gosto'); pronta(E2, mid, sei=sei); z = X.preco(E2, EU, mid, E2['mundo']['missoes'][mid], 'poupa', dict(est='falhou', suj=4, de=-2)); ok[f'no preço do fim {len(sei)}'] = z.startswith('sem paga, ') and ('quem fica grato: ?' in z if not sei else 'fica grato: ' in z)
+    for como in ('entrega', 'fim'):      # a missão sem história: a testemunha também adianta, por qualquer das duas portas
+        E = mundo(); provido(E); mid = missao(E, 'colhe'); pronta(E, mid, cl='testemunha'); bolsa(E, X.quem(E['mundo']['missoes'][mid]), 5); m0 = E['gente'][EU]['moedas']
+        with feito(): s = q(missoes.entrega, E, EU, mid) if como == 'entrega' else q(X.fim, E, EU, mid, 'a')
+        g = E['gente'][EU]['moedas'] - m0; ok[f'sem história ({como}): a testemunha adianta, entra {g}'] = g == 20 and ('20' in s or '+20' in s)
+    E = mundo(); provido(E); k = next(k for k, r in sorted(T.MOTIVOS.items()) if 'aperta' in r['x']); mid = missao(E, 'leva', k); pronta(E, mid); m = E['mundo']['missoes'][mid]; d = next(d for _, f, d in X.fins_de(mid, m) if f == 'aperta')
+    for tem in (20, 500):      # levar: a paga sai de quem recebe; o preço da verdade só anuncia o que ele pode pagar
+        bolsa(E, m['de'], tem); bolsa(E, X.quem(m), 100); m = E['mundo']['missoes'][mid]; n = X._nova_paga(E, m, d); y = X.preco(E, EU, mid, m, 'aperta', d); a = X._paga(E, dict(m, paga=n), 1)[0]
+        ok[f'o preço da verdade, quem paga com {tem}: dito {n}, sai {a}'] = X.quem(m) != m['de'] and n == a and (('não sobe' in y) if tem == 20 else n > m['paga'] and str(n) in y)
     conta('T15', ok, 'a letra cumpre o que diz')
 
 

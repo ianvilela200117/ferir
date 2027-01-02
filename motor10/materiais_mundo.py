@@ -1173,6 +1173,7 @@ def _cmd_ensina(E, pid, a, op):
     teto = int(10 * (C.base(bem(K)) or 0)); tem = int(q.get('moedas') or 0)
     if pr > min(teto, tem): sys.exit(f"{q['nome']} não paga {pr}: " + ('é mais do que a receita vale' if pr > teto else f'tem {tem}') + '. Nada mudou.')
     ef = [_poe(f'liga/{K}', dict(r, sabem=r['sabem'] + [k]))] + ([['pessoa', k, 'moedas', 'soma', -pr], ['pessoa', pid, 'moedas', 'soma', pr]] if pr else GT.lembra(E, k, pid, f"ensinou-me {m['nome']} sem cobrar", 4) + GT.afeto_ef(E, k, pid, 4))
+    if __import__('ganchos').vale(E): ef += __import__('ramos_mundo').soma_ef(E, pid, {'ensinou': 1}, ef)      # (variedade) o que chama o Molde na Rua
     estado.aplica(E, 'servico', ef, onde=p['lugar'], quem=[pid, k], texto=f"{p['nome']} ensina uma liga a {q['nome']}" + (f' por {pr} de prata' if pr else '')); n = len(r['sabem']) + 1
     return f"{q['nome']} sabe agora {m['nome']}" + (f' ({pr} de prata)' if pr else '') + f". Sabem dela {n}." + (' Já é de feira.' if n >= W.VAZA['feira'] else '')
 

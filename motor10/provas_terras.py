@@ -750,6 +750,8 @@ def A15():
     ap(E, ['pessoa', k, 'lugar', 'poe', aqui], ['pessoa', k, 'papel', 'poe', 'escriba'], ['pessoa', eu, 'moedas', 'soma', 500]); E2 = cru(); q(V.entra, E2, frentes=('terras',))
     longe_ = str(q(CONFERE, E, eu, [k], 4, onde='pinhal_do_ferro')); perto = str(q(CONFERE, E, eu, [k], 4, onde=l))
     diz('A15 antes da prata: aonde ele não vai, nenhum preço; aonde vai, o preço com o limite', 'a mais lado nenhum' in longe_ and 'de prata' not in longe_ and 'de prata por dia' in perto and 'é só para' in perto, (longe_, perto))
+    m0 = E['gente'][eu]['moedas']; s0 = txt(q(contrato.contrata, E, eu, k, 4))
+    diz('A15 o contrato só para um lugar se mostra antes: a primeira chamada não paga nem assina', 'só para' in s0 and E['gente'][eu]['moedas'] == m0 and not contrato.contrato(E, k), s0)
     s = txt(q(contrato.contrata, E, eu, k, 4)); c = contrato.contrato(E, k) or {}; contrato.confere = CONFERE
     try:
         fora = q(CONFERE, E, eu, [k], 4, onde='pinhal_do_ferro'); dentro = q(CONFERE, E, eu, [k], 4, onde=l); v = txt(q(caca.sair, E, eu, l, blocos='1', com=[k], devagar=True, preparo='a', recanto='campo' if Z.recanto('campo') else None))
@@ -767,8 +769,15 @@ def A15():
     diz('A15 as frases: o ponto na recusa, sem dois-pontos em dobro, a mata pelo nome, o crime do Sino na chegada', '`. Nada mudou.' in s and 'de graça: o que' not in a and 'nada sai de graça, e o que' in a and '_' not in t and 'o primeiro golpe já é crime' in b, (s, t, a[:300], b[:300]))
 
 
+def A16():
+    """a chance dita é de ato que se pode fazer agora"""
+    E = aberto(); eu = estado.eu(E); l = Z.lid(E, 'campo'); vai(E, l); ap(E, ['pessoa', eu, 'marca.terra', 'poe', dict(k='campo', lid=l, conta=0, folga=0, blocos=0, preparo='', com=[], limpa=1, fora={}, perg=1)])
+    a = Z.chances(E, eu); poe(E, fora={eu: ['preso', 0]}); b = Z.chances(E, eu); poe(E, fora={}, luta='todos'); c = Z.chances(E, eu)
+    diz('A16 preso fora, ou com a luta do lugar aberta, a tela não dá chance de ato recusado; e diz que o bloco pode baixá-la', 'Mentir o empate' in a and 'pode baixar' in a and 'Mentir' not in b and c == '', (a, b, c))
+
+
 if __name__ == '__main__':
-    quais = sys.argv[1:] or ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15']
+    quais = sys.argv[1:] or ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16']
     for n in quais:
         t = time.time(); c = time.process_time(); _R.seed(713)
         if n == quais[0] != 'A12' in quais: _J12.append(_a12()); next(_J12[0]); _R.seed(713)

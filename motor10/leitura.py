@@ -641,7 +641,7 @@ def volta(E, S, f, pid, ja=()):
         for x in ja:
             if len(x) > 4 and x[0] == 'pessoa' and x[1] == pid and str(x[2]).startswith('carga.') and x[3] == 'soma': foi[x[2][6:]] = foi.get(x[2][6:], 0) + x[4]
         fica = {b: q + foi.get(b, 0) for b, q in (p.get('carga') or {}).items() if q + foi.get(b, 0) > 0}
-        return [['pessoa', pid, 'carga.' + b, 'soma', -q] for b, q in fica.items()], ([f"  {p['nome']} deixou a carga para trás: {', '.join(f'{q} de {estado.nome_bem(b)}' for b, q in fica.items())}"] if fica else [])
+        return [['pessoa', pid, 'carga.' + b, 'soma', -q] for b, q in fica.items()], ([f"  {p['nome']} deixou a carga para trás: {', '.join(f'{q} de {nm}' for nm, q in estado.bens_ditos(fica))}"] if fica else [])
     iid = S['itens'][f['arma']['item']].get('id'); it = E['itens']['itens'].get(iid)
     if f.get('largou') != 'arma' or not it or it.get('dono') != pid: return [], []
     ef = [['item', iid, 'uso', 'poe', None], ['item', iid, 'dono', 'poe', None], ['item', iid, 'onde', 'poe', lid], ['item', iid, 'solto', 'poe', True], ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: largada {estado.em(E, lid)} por quem fugiu"]]

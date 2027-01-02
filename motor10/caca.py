@@ -385,6 +385,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     aviso = None
     if quer == 'caça':
         if alvo is not None: alvo = _especie(alvo)
+        if nao := __import__('ramos_presa').nao_procura(E, pid, alvo, com): sys.exit(nao)      # (variedade) a Batida sozinha
         if not tem_caca(E, ermo): sys.exit(f"{_cap(l['nome'])} não {'têm' if l['nome'].startswith(('as ', 'os ')) else 'tem'} caça")
         if alvo is not None: aviso = _nao_vive(E, ermo, alvo)
     elif not veio:      # (variedade)
@@ -875,7 +876,8 @@ def acerta(E, pid):
     if enc.get('toca'):                                     # A TOCA: o líder ou o chefe que caiu muda o covil; quem ficou com o campo leva o tesouro (o estoque do ermo)
         import criaturas
         ef2, tes, L2 = criaturas.depois_da_luta(E, ermo, S, campo, ficaram); L += L2; ef[:0] = [x for x in ef2 if x[:2] == ['item', 'nasce']]; ef += [x for x in ef2 if x[:2] != ['item', 'nasce']]      # (variedade) a parte do chefe da toca também nasce antes dos núcleos
-    if fugiram: L.append(f"{_nome(esp, fugiram).capitalize()} {_s(fugiram, 'fugiu', 'fugiram')}: {_s(fugiram, 'segue', 'seguem')} no ermo.")
+    foi = __import__('ramos_presa').foi(E, pid) if fugiram and G.vale(E) else None      # (variedade) a saída que a Batida deixou: [lugar, a frase]
+    if fugiram: L.append(f"{_nome(esp, fugiram).capitalize()} {_s(fugiram, 'fugiu', 'fugiram')}: " + (foi[1] if foi else f"{_s(fugiram, 'segue', 'seguem')} no ermo."))
     nuc_diz = f"{nucleos} {_s(nucleos, 'núcleo', 'núcleos')} {T.CATS[e['cat']]} (no Livro de Itens)" if nucleos else ''
     if leva and saem and len(ficaram) == 1: L.append(f"DESPOJO ({E['gente'][leva]['nome']}): {_lista(bens)}" + (f", e {nuc_diz}" if nucleos else '') + '.')
     elif leva and saem: L.append(f"DESPOJO, em partes iguais entre quem lutou até o fim: " + ' · '.join(f"{E['gente'][c]['nome']}: {_lista(partes[c])}" for c in ficaram) + (f". E {nuc_diz}, com {E['gente'][leva]['nome']}" if nucleos else '') + '.')
@@ -886,7 +888,7 @@ def acerta(E, pid):
     vivo = p['estado'] == 'vivo'; meu = next((f for f in S['L'] if f.get('id') == pid), {}); segue = vivo and S['fim'] in ('A', 'impasse', 'empate')
     fora_da_parte = [E['gente'][f['id']]['nome'] for f in S['L'] if f['lado'] == 'A' and f.get('id') in E['gente'] and f['id'] not in ficaram and E['gente'][f['id']]['estado'] == 'vivo'] if leva and saem else []
     if fora_da_parte: L.append(f"{_e(fora_da_parte)} {_s(len(fora_da_parte), 'saiu', 'saíram')} da luta antes do fim: não {_s(len(fora_da_parte), 'leva', 'levam')} parte do despojo.")
-    feridos = [dict(pv=f['pv'], feridas=f['feridas']) for f in bs if f['estado'] == 'fugiu' and f['feridas'] and f['pv'] > 0] if campo else []
+    feridos = [dict(pv=f['pv'], feridas=f['feridas']) for f in bs if f['estado'] == 'fugiu' and f['feridas'] and f['pv'] > 0] if campo and not foi else []
     sg = dict(especie=esp, feridos=feridos, vezes=(enc.get('perseguiu') or 0), escuro=bool(enc.get('escuro')), quando=estado.agora(E)) if feridos else None
     s2 = dict(s, fase='procura', encontro=None, luta=None, sangue=sg) if vivo else None
     s2, un_ef = unica_oficio.depois(E, pid, leva, esp, saem, bens, s2, bens != b0, S); ef += un_ef

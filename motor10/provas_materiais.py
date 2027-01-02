@@ -255,7 +255,7 @@ def vida():
     diz('MA6 quem sabe, vende o que sabe', bool(sab) and A.conhece(E['gente']['eu'], 'ferro-ouriço'), str(r)[:160])
     quem = next(k for k, g in sorted(E['gente'].items()) if g['lugar'] == E['gente']['eu']['lugar'] and k != 'eu' and g['estado'] == 'vivo'); E['gente'][quem]['memoria'] = [dict(dia=1, de='eu', o_que='x', peso=5)]; dá(E, 'pele-do-lobisomem'); r = q(A.pergunta_nome, E, 'eu', quem, 'pele quente'); diz('MA6 o nome que a matéria pede se ouve de alguém', bool(A.pagina(E['gente']['eu'], 'mat/pele-do-lobisomem@nome')), str(r)[:160])
     diz('MA6 o estado fica válido depois de tudo isto', not estado.valida(E), estado.valida(E)[:2] or '')
-    carrega(); defeitos(B); gula(B); almas(B); vivos(B); cuidados(B); segundo(B); lutas(B); conta(B); custo(B)
+    carrega(); defeitos(B); gula(B); almas(B); vivos(B); cuidados(B); segundo(B); lutas(B); conta(B); nome_e_ordem(B); custo(B)
     if clone(B) != B: raise SystemExit('a prova mexeu no mundo original')
 
 
@@ -555,6 +555,15 @@ def conta_fora(B):
     q(estado.grava, E); m0 = E['gente']['eu']['moedas']; roda = lambda *a: subprocess.run([sys.executable, '-B', *a], capture_output=True, text=True, cwd=RAIZ).stdout; t = roda('ato.py', 'esperar', '3'); E = estado.carrega(); foi = m0 - E['gente']['eu']['moedas']; u = roda('turno.py', 'abre')
     ruim += [('a linha de comando', foi, t[-400:], [x for x in u.splitlines() if 'Malho' in x or 'Capa' in x][:4])] * (foi <= 0 or f'Malho Guloso levou {foi} de prata' not in t or 'Capa Andeja não está onde foi guardada' not in t or f'**Malho Guloso** levou {foi} de prata' not in u or '**Capa Andeja** não está onde foi guardada' not in u or not A.pagina(E['gente']['eu'], 'mat/erva-andeja@defeito'))
     diz('MA8 na estrada, e pela linha de comando: `ato.py esperar` diz o que a peça levou e que a outra não está onde foi guardada, e o `turno.py abre` repete', not ruim, ruim or t.strip().splitlines()[:2])
+
+
+def nome_e_ordem(B):
+    """o aviso de perda traz só o nome: o comando o aceita; e a MESA diz primeiro a peça que sumiu, depois as perdas, depois a novidade"""
+    E = clone(B); i = poe(E, 'ferro-do-brejo'); nm = E['itens']['itens'][i]['nome']; a = A.acha_peca(E, 'eu', nm); b = A.acha_peca(E, 'eu', nm.upper() + '~'); j = poe(E, 'ferro-do-brejo', uso=False); E['itens']['itens'][j].update(dono='eu', nome=nm); c = q(A.acha_peca, E, 'eu', nm)
+    import sombra; p = q(sombra.palavras, 'materiais', ['cuida', 'Capa', 'Andeja'], {})
+    diz('MA8 cuida, peca e face aceitam o nome da peça quando só uma o usa', a == i and b == i + '~' and i in c and j in c and 'SAIU' in c and p == ['cuida', 'Capa', 'Andeja'], (a, b, c, p))
+    E = clone(B); E['turno']['conta'] = [dict(n=1, t='Notícia velha'), dict(n=1, p='x', nome='Malho', soma={'moedas': 1}, dias=[1]), dict(n=2, p='y', nome='Capa', soma={'=' + X.SUMIU + ': andou de noite': 1}, dias=[2])]
+    L = [x for x, _ in X.conta_mesa(E)]; diz('MA8 na MESA: a peça que sumiu, as perdas, a novidade', ['Capa' in L[0], 'Malho' in L[1], 'Notícia' in L[2]] == [True] * 3, L)
 
 
 def custo(B):

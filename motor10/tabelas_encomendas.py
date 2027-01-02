@@ -32,6 +32,7 @@ PEDE = {
     'doente':   dict(alquimia=('bem', 'cura', 2)),
     'gazua':    dict(forja=('peca', dict(tipo='gazua')), alquimia=('bem', 'fumo', 2)),
     'luto':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), encanto=('pedra', ('bênção',))),
+    'lado':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco']))),      # (variedade)
     'nome':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'fogo', 2), encanto=('pedra', ('seta', 'escudo', 'lança-de-fogo', 'raio', 'bola-de-fogo', 'prender', 'medo', 'bênção', 'guarda'))),
 }
 # peso: a chance relativa quando o motivo existe · base: a chance do desfecho bom com a peça pedida · sem: a mesma sem peça nenhuma (recusou, ou passou o prazo) · dias: quando o desfecho cai · prazo: os dias para entregar, se não forem os PRAZO
@@ -44,6 +45,7 @@ MODELOS = {
     'luto':     dict(peso=2, dias=(3, 8), base=0.65, sem=1.0, titulo='O nome do morto', pede='uma peça com o nome de {alvo}', conta='{alvo} morreu, e {de} não quer que o nome suma'),
     'gazua':    dict(peso=1, dias=(4, 9), base=0.70, sem=1.0, titulo='A chave perdida', pede='abrir a própria casa, porque perdeu a chave', conta='diz que perdeu a chave de casa'),
     'nome':     dict(peso=1, dias=(5, 12), base=0.60, sem=1.0, titulo='A peça com o seu nome', pede='ter uma peça da sua mão', conta='ouviu falar do seu nome, e quer a estrada sabendo quem fez a peça'),
+    'lado':     dict(peso=1, dias=(5, 12), base=0.60, sem=1.0, titulo='A peça de um jeito próprio', pede='uma peça para quem {fato}', conta='alguém que {fato} bate à porta'),      # (variedade)
 }
 PRESO = 0.35                    # na história da gazua, a chance de a guarda achar a peça e saber de quem é a mão
 FURTO = (0.25, 150)             # o que o ladrão leva da vítima: esta parte da bolsa, até tanto (sai de uma bolsa e entra na outra: prata não nasce)

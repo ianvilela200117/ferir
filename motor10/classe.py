@@ -528,6 +528,7 @@ def _degrau_ef(E, pid, L):
             if d == 2 and TC.FAMA.get(c.get('rar')): ef.append(['pessoa', pid, 'fama', 'soma', TC.FAMA[c['rar']]])
             L.append(f"★ A classe d{c['nome']} fica {TC.DEGRAUS[d].upper()}: " + ('tudo o que ela dá fica mais forte, e abre a classe de cima da mesma linha' if d == 1 else 'tudo o que ela dá chega ao cheio, e vêm o título, a fama e a porta da segunda classe') + ' (`classe.py ver`)')
             if d == 1 and campo == 'classe': __import__('veio').firmou(E, pid, ef, L)      # (a equipe, veio) quem nasceu com a escolha do veio pode trocá-lo, uma vez
+            if campo == 'classe' and __import__('ganchos').vale(E): __import__('ramos').firmou(E, pid, d, ef, L)      # (variedade)
     return ef
 
 
@@ -1158,7 +1159,7 @@ def linha_classe(E, pid, campo='classe'):
     hs = _h_suas(p, c['chave'], ficha_de(E, c['chave'])); fal = _falta_degrau(E, pid, campo)
     hd = ', '.join(f"{H.HABILIDADES[h]['nome']} no {H.GRAUS[r.get('grau', 0)]}" for h, r in hs.items())
     return [f"CLASSE{' 2' if campo == 'classe2' else ''}: {c['nome']} ({c['rar']}) · {TC.DEGRAUS[c.get('degrau', 0)]}" + (f" · {hd}" if hd else '') + (f" · voto: {TC.VOTOS[c['voto']]['nome']}" if c.get('voto') else '')
-            + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')] + _unicas_linha(E, pid, c) + (__import__('unica_oficio').em_curso_diz(E, pid) if campo == 'classe' else [])
+            + (__import__('ramos').no_nome(E, pid) if campo == 'classe' else '') + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')] + _unicas_linha(E, pid, c) + (__import__('unica_oficio').em_curso_diz(E, pid) if campo == 'classe' else [])      # (variedade)
 
 
 def pista(E, pid):

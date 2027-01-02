@@ -54,6 +54,8 @@ def reconhece(S, f, a):
     fam = _familia(S, a)
     g = 3 if mao >= O.MAO[2] or mao >= O.MAO[1] and fam and _familia(S, f) == fam else 2 if mao >= O.MAO[1] else 1 if mao >= O.MAO[0] else 0
     if f.get('licao') and f['licao'] == fam: g = 3                       # o desafeto que traz a lição dela
+    su = (a.get('ofi') or {}).get('so_uma')      # (variedade) a peça que nasceu só uma: ninguém a lê além da família
+    if su and (S['itens'].get((L.arma_de(S, a) or {}).get('item')) or {}).get('id') in su: return min(g, 1)
     if g >= 3: return 3
     if a['nome'] in _viram(S, j): g = max(g, 1)                         # visto é DESTE jeito: a arma sacada depois ninguém viu
     return max(g, ((f.get('av') or {}).get('conhece') or {}).get(a['nome'] + '|' + j, 0))

@@ -292,7 +292,7 @@ def da(E, eu, k, iid):
     if q.get('papel') == 'criança': sys.exit(f"{q['nome']} é criança: arma e armadura, só quando crescer")
     ped = _pedida(E, eu, k, it)
     if ped: sys.exit(ped)
-    unica_gente.vendavel(E, eu, iid, k)      # (variedade) k: o ponto venda.recusa
+    with __import__('ramos_oficio').presente(iid): unica_gente.vendavel(E, eu, iid, k)      # (variedade) k: o ponto venda.recusa; presente: a obra de neve só se dá
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} está num ajuste aberto: feche ou largue a obra antes de dar")
     if it.get('maldita'): sys.exit(f"{it['nome']} tem algo de errado, e {q['nome']} vê na hora: não aceita")
     if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes de dar")

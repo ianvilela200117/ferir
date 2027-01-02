@@ -764,7 +764,7 @@ Ao capítulo dos acertos, cada linha no item dela:
 | 7 Magia | 8,7 (jogo) e 8,6 (código) |
 | 8 Ativas | 8,6 e 8,6 |
 | 9 Passivas | 8,6 e 8,6 |
-| 10 Classes | NOTA-CLASSES |
+| 10 Classes | código 8,6 · jogo 8,7 |
 | 11 Luta | 8,8 (jogo) e 8,6 (código) |
 | 12 Reinos e 14 Gente | 8,6 e 8,6; 9,0 e 8,9 no arremate |
 | 13 Lugares | 8,6; 8,7 no arremate |

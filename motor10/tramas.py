@@ -465,6 +465,7 @@ def preco(E, pid, mid, m, f, d):
     L = []; x = d.get('paga', 0) if f != 'aperta' else 0; a, b = _paga(E, m, x); p = _p(E, pid)
     if m.get('troca') and x and f != 'aperta': L.append(porta.paga_diz(E, m))
     elif x != (T.FINS[f]['ef'].get('paga') or 0) and f not in ('feito', 'aperta') and not sabe(m): L.append('a paga: ?')      # o preço que contaria o segredo
+    elif f == 'aperta' and _nova_paga(E, m, d) <= m['paga']: L.append('a paga não sobe: quem a paga não tem com que dar mais')
     elif f == 'aperta': L.append(f"a paga vai a {_nova_paga(E, m, d)} de prata, se {_nome(E, quem(m))} ceder a um pedido médio; não cedendo, a paga fica, e fica a mágoa")
     else:
         n = a + b + (_adianta(E, m, x, a) if d.get('est') == 'cumprida' else 0); L.append(f'{n} de prata' if n else 'sem paga')
@@ -485,7 +486,7 @@ def preco(E, pid, mid, m, f, d):
 
 
 def _nova_paga(E, m, d):
-    a, b = _paga(E, m, d.get('paga', 1.5)); return max(m['paga'], a + b)
+    a, b = _paga(E, m, d.get('paga', 1.5)); return m['paga'] if m.get('troca') else max(m['paga'], min(a + b, _bolsa(E, m['de'])))      # só sobe o que o fim cobra, de quem ele cobra
 def _acerta(E, pid): import oficio; return oficio.conta(E, pid, 0, 'forja', _aqui(E, pid) if _aqui(E, pid) in E['lugares'] and E['lugares'][_aqui(E, pid)].get('tipo') in M.POVOADOS else None)['acerta']
 
 
@@ -517,7 +518,9 @@ def _var(E, m, d, pid):
 def _no_fim(E, mid, pid, ja=()):
     """os efeitos do fim que cumpre a missão, no evento dela. Cumprida por outro caminho, vale o fim do papel"""
     m = _todas(E).get(mid) or {}
-    if not m.get('trama'): return []
+    if not m.get('trama'):      # sem história só há a paga e a cláusula `testemunha`: o adiantamento que o lugar prometeu entra aqui, se o fim (`fecha`) já não o traz
+        if mid in _AGORA: return list(_AGORA[mid][2])
+        c = _adianta(E, m, 1, int(min(m['paga'], _bolsa(E, m['de'])))); return [['estoque', m['onde'], 'prata', 'soma', -c], ['pessoa', pid, 'moedas', 'soma', c]] if c else []
     f, d, mais = _AGORA.get(mid) or ('feito', fins_de(mid, m)[0][2], [])
     return list(mais) + efeitos(E, mid, pid, d, m, list(ja or ()) + list(mais), f) + _aposta_ef(E, pid, m, mid)
 

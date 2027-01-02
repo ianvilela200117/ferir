@@ -17,7 +17,7 @@ Este é o módulo principal da área 15. As quedas (cela, cativeiro, dívida, de
 | a mão | chegar ao lugar, ou receber a coisa | o caminho |
 
    Quando o motivo tem duas leituras, `pergunta MID cara` (ou `cara conta`) pergunta na cara qual delas é.
-4. **A cláusula**, uma por missão, antes de tomar: `clausula MID vivo | abrir | parar | dizer | testemunha`. Aceita, a paga cai a 80% e o fim combinado não tem castigo de quem pediu. Recusada, a paga cai a 90%. Só vale onde diz alguma coisa: `vivo`, com bicho ou gente no alvo (caça, matar, escolta, ou uma ameaça que tem dono); `abrir`, com coisa a levar (não na caça, no matar nem na escolta). Fora disso o comando recusa, diz quais cabem, e nada muda.
+4. **A cláusula**, uma por missão, antes de tomar: `clausula MID vivo | abrir | parar | dizer | testemunha`. Aceita, a paga cai a 80% e o fim combinado não tem castigo de quem pediu. Recusada, a paga cai a 90%. Só vale onde diz alguma coisa: `vivo`, com bicho ou gente no alvo (caça, matar, escolta, ou uma ameaça que tem dono); `abrir`, com coisa a levar (não na caça, no matar nem na escolta). Fora disso o comando recusa, diz quais cabem, e nada muda. A `testemunha` vale também na missão sem história: o que a bolsa de quem pede já não tem, o lugar adianta.
 5. **Os fins.** `ver MID` mostra os que se conhecem, com o preço. `python3 missoes.py fim MID LETRA` fecha; `missoes.py entrega MID` é o fim do papel.
 
 | Fim | Precisa | Dá | Cobra |
@@ -29,7 +29,7 @@ Este é o módulo principal da área 15. As quedas (cela, cativeiro, dívida, de
 | ficar com a coisa | nada | a coisa | farpa, e alguém procura |
 | devolver a quem é de direito | 2 pistas | a gratidão | sem paga |
 | deixar ir | estar lá | a pessoa do meio lembra | sem paga; quem volta nem sempre volta bem |
-| dizer o preço da verdade | 2 pistas | a paga sobe a 1,5, por um pedido médio, uma vez | falhou, a paga fica e fica a mágoa (a tela diz antes). Não fecha a missão |
+| dizer o preço da verdade | 2 pistas | a paga sobe a 1,5, até o que quem a paga tem na bolsa (em missão de levar, quem recebe), por um pedido médio, uma vez; se não sobe (também na paga em troca), a tela diz e o fim não se dá | falhou, a paga fica e fica a mágoa (a tela diz antes). Não fecha a missão |
 | pôr do seu | 1 pista | os dois lembram bem | a prata sai da sua bolsa |
 | resolver na bigorna | 1 pista, Forja 2, 2 de metal | a paga e a memória | 2 blocos; a obra que falha leva a matéria |
 | chamar quem manda | 2 pistas | a rua | sem paga; a lei leva também quem precisava |

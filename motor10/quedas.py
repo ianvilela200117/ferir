@@ -191,7 +191,7 @@ def _cativo_diz(E, pid):
     if not _sem_forja(E, pid, c) and not _rachada(c): k, m = _torto(E, pid); L.append(f"Rachar por dentro o fio da arma deles (`cativo torto`): Astúcia contra {k} ({round(100 * _chance(E, pid, 'Astúcia', k, m))}%); descoberto, ferida leve, mais guarda, e longe do fogo.")
     if c.get('guarda'): L.append(f"Quem o guarda à noite: {c['guarda']['nome']}. Quer {Q.GUARDA_QUER[c['guarda']['quer']][0]}{' (já tem)' if c['guarda'].get('feito') else f" (`cativo atende`; custa: {Q.GUARDA_QUER[c['guarda']['quer']][2]})"}; {estado.tantos(c['guarda']['n'], 'dia')} de conversa, de 3.")
     if c.get('cartas'): L.append('Cartas na estrada: ' + ', '.join(f"{_nm(E, x['a'])} (Dia {x['d']})" for x in c['cartas']) + '.')
-    if d - c['d'] <= 1: L.append('Cada verbo é um dia: ' + ' · '.join(f'`{k}` {v[0]}' + ('' if v[1] in ('o dia', 'a prata') else f' (custa: {v[1]})') for k, v in Q.CATIVO.items() if k not in ('diz', 'cala') and (k != 'aceita' or c['por'] == 'jurado') and (k not in ('paga', 'carta') or c['preco']) and (k != 'torto' or not _rachada(c)) and (k not in ('conversa', 'atende') or not _mudos(E, c)) and (k != 'atende' or c.get('guarda')) and (k not in ('forja', 'torto') or not _sem_forja(E, pid, c))) + '.')
+    if d - c['d'] <= 1: L.append('Cada verbo é um dia: ' + ' · '.join(f'`{k}` {v[0]}' + ('' if v[1] in ('o dia', 'a prata') else f' (custa: {v[1]})') for k, v in ((k, v) if k != 'carta' or c['preco'] else ('carta PESSOA nao_venha', ('dizer a alguém que não venha', v[1])) for k, v in Q.CATIVO.items()) if k not in ('diz', 'cala') and (k != 'aceita' or c['por'] == 'jurado') and (k != 'paga' or c['preco']) and (k != 'torto' or not _rachada(c)) and (k not in ('conversa', 'atende') or not _mudos(E, c)) and (k != 'atende' or c.get('guarda')) and (k not in ('forja', 'torto') or not _sem_forja(E, pid, c))) + '.')
     L += V.diz_atravessa(E, pid) if (V := estado.da_etapa('vestes')) is not None else []      # (variedade) a veste que atravessa parede
     return L
 def _sem_forja(E, pid, c):
@@ -987,7 +987,7 @@ def _muda_papel(E, pid, i, n, k=None, linha=None):
 
 def _em_risco(E, pid, dv):
     """o que a execução leva: (a peça, o que vale, a frase). A de menor valor que cobre a dívida; se nenhuma cobre, a de maior; sem peça, a oficina; sem nada, None"""
-    L = [(max(1, round(_valor(it))), k) for k, it in _itens(E, pid) if not it.get('uso') and not _peca_de_casa(it) and not estado._presa(E, it) and _valor(it) > 0]
+    L = [(max(1, round(_valor(it))), k) for k, it in _itens(E, pid) if not it.get('uso') and not _peca_de_casa(it) and not estado._presa(E, it) and not __import__('ramos_oficio').neve_fechada(E, k) and _valor(it) > 0]      # (variedade) a neve não paga dívida
     if L: v, k = min([x for x in L if x[0] >= dv] or [max(L)]); return k, v, f"levam {E['itens']['itens'][k]['nome']} (vale {v})"
     return (None, 0, f"levam a oficina {estado.de(E, _m(E, pid, 'oficina_propria'))}") if _m(E, pid, 'oficina_propria') else None
 

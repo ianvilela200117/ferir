@@ -697,7 +697,7 @@ def _nao_pode(E, pid, o):
         if quem == 'ajudante' and oficio.mao(E['gente'][com], o['oficio']) < 2: return f"{E['gente'][com]['nome']} não tem mão que ajude neste ofício (2 ou mais)"
     if pede.get('sem_ajudante') and com: return 'este jeito se faz sozinho'
     if pede.get('forca') and p['atributos']['Força'] < pede['forca']: return f"o jeito pede Força {pede['forca']}: a dele é {p['atributos']['Força']}"
-    if pede.get('rio') and not _lugar_tem(E, lid, 'rio') and colhe(E, pid).get('água') != 1: return 'este jeito pede água corrente: aqui não há'
+    if pede.get('rio') and not _lugar_tem(E, lid, 'rio') and colhe(E, pid).get('água') != 1 and not __import__('ramos').barril_vale(E, pid): return 'este jeito pede água corrente: aqui não há'      # (variedade)
     if pede.get('fora') and not _lugar_tem(E, lid, 'fora'): return 'este jeito se faz a céu aberto, no pátio: a oficina daqui é fechada demais'
     if pede.get('caverna') and not _lugar_tem(E, lid, 'caverna'): return 'este jeito se faz debaixo da terra'
     if pede.get('sem_runa') and (l.get('runas') or any(_presente(E, pid, q) and E['gente'][q].get('feiticos') for q in gente_perto(E, pid))): return 'perto de runa ou de quem lança, este jeito não pega'
@@ -992,6 +992,15 @@ def leva(E, pid, oid):
     return f'A obra {oid} agora está aqui: `oficio.py continua {oid}`.'
 
 
+def acha_peca(E, pid, dito):
+    """o ID da peça dita pelo ID ou pelo nome (o aviso de perda só traz o nome): o nome vale quando uma só peça dele o usa. `~` no fim segue junto"""
+    base = dito.rstrip('~'); cauda = dito[len(base):]
+    if base in E['itens']['itens']: return dito
+    L = [k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and raso(it['nome']) == raso(base)]
+    if len(L) > 1: sys.exit(f'há {len(L)} peças com esse nome: diga qual ({", ".join(L)}). Nada mudou.')
+    return L[0] + cauda if L else dito
+
+
 def face(E, pid, iid, ess):
     p = _pede_marco(E, pid); it = E['itens']['itens'].get(iid) or sys.exit(f'não há a peça "{iid}". Nada mudou.'); r = da_peca(E, iid); s = r.get('segunda'); n = it.get('materia_de')
     if it.get('dono') != pid or not s: sys.exit('essa peça tem uma cara só (ou não é dele). Nada mudou.')
@@ -1148,7 +1157,7 @@ def main(a):
     if c in (_da('COMANDOS') or {}): out = _da('comando')(E, pid, c, r, op)      # os verbos do mundo e das ligas: a lista é uma só, a de lá
     elif c == 'olha': falta(1, 'olha BEM'); print(olha(E, pid, ' '.join(r))); return
     elif c == 'peca':
-        falta(1, 'peca ITEM'); it = E['itens']['itens'].get(r[0]) or sys.exit(f'não há a peça "{r[0]}"')
+        falta(1, 'peca ITEM'); nm = ' '.join(r); it = E['itens']['itens'].get(acha_peca(E, pid, nm)) or sys.exit(f'não há a peça "{nm}"')
         print('\n'.join(_peca_mostra(E, it, pid) or ['não há matéria de nome que se veja nesta peça'])); return
     elif c == 'risca': falta(1, 'risca BEM'); vez = [raso(x) for x in r[-2:]] == ['outra', 'vez']; out = risca(E, pid, ' '.join(r[:-2] if vez else r), outra=vez)
     elif c == 'prova': falta(1, 'prova BEM'); out = prova(E, pid, ' '.join(r))
@@ -1157,7 +1166,7 @@ def main(a):
     elif c == 'pergunta' and r[1:2] == ['nome']: falta(3, 'pergunta PID nome BEM'); out = pergunta_nome(E, pid, r[0], ' '.join(r[2:]))
     elif c == 'pergunta': falta(2, 'pergunta PID BEM [paga|favor] (ou pergunta PID nome BEM)'); fv = r[-1] if len(r) > 2 and r[-1] in ('favor', 'paga') else None; out = pergunta(E, pid, r[0], ' '.join(r[1:-1] if fv else r[1:]), fv == 'favor', fv == 'paga')
     elif c == 'estuda': falta(2, 'estuda BEM USO'); out = estuda(E, pid, ' '.join(r[:-1]), r[-1])
-    elif c == 'face': falta(2, 'face ITEM ESSÊNCIA'); out = face(E, pid, r[0], r[1])
+    elif c == 'face': falta(2, 'face ITEM ESSÊNCIA'); out = face(E, pid, acha_peca(E, pid, ' '.join(r[:-1])), r[-1])
     elif c == 'prepara': falta(1, 'prepara BEM'); out = prepara(E, pid, ' '.join(r))
     elif c == 'leva': falta(1, 'leva OBRA'); out = leva(E, pid, r[0])
     elif c == 'queimada': falta(1, 'queimada ERMO'); out = queimada(E, pid, r[0])
@@ -1166,7 +1175,7 @@ def main(a):
         falta(1, 'usa BEM'); i = next((i for i in range(len(r), 0, -1) if qual(E, pid, r[:i])), len(r)); out = X.usa(E, pid, ' '.join(r[:i]), r[i:])
     elif c == 'cuida':
         import materiais_defeito as X
-        falta(1, 'cuida ITEM'); _pede_marco(E, pid); out = X.cuida(E, pid, r[0], solta='solta' in r[1:], com=op.get('com'), da=op.get('da'))
+        nm = ' '.join(x for x in r if x != 'solta'); falta(1, 'cuida ITEM'); _pede_marco(E, pid); out = X.cuida(E, pid, acha_peca(E, pid, nm), solta='solta' in r, com=op.get('com'), da=op.get('da'))
     else: sys.exit(f'não conheço "{c}": `python3 materiais.py` mostra os comandos')
     estado.grava(E); print(out)
 

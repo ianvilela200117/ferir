@@ -200,11 +200,16 @@ def preco_dito(v, o_que='paga='):
     return int(v)
 
 
+def _altar(E, f, *a):      # (variedade) os lados do Altar e do Adro
+    return getattr(__import__('ramos_altar'), f)(E, *a) if __import__('ganchos').vale(E) and __import__('ramos').PARTES else None
+
+
 def preco_servico(E, de, para, tabela, paga_=None):
     """O PREÇO DE UM SERVIÇO DE PESSOA A PESSOA, de quem é ajudado (`de`) para quem presta (`para`). SÓ O PERSONAGEM PAGA SERVIÇO: a gente do mundo não procura serviço
     sozinha nesta etapa (REGRAS 14.7 e 16.7), e o que se faz por ela sai sem cobrança (com paga=, recusa). O personagem paga o preço da tabela, ou o combinado (paga=, 0 ou mais)."""
     dito = None if paga_ is None else preco_dito(paga_)
     if de == para: return 0
+    if (nao := _altar(E, 'nao_serve', de, para)): sys.exit(nao)      # (variedade) o interdito
     if de != estado.eu(E):
         if dito: sys.exit(f"{E['gente'][de]['nome']} não paga o serviço: a gente do mundo não procura serviço sozinha, e o que se faz por ela sai sem cobrança (tire o paga=)")
         return 0
@@ -525,6 +530,8 @@ def lancar(E, pid, f, alvo=None, paga_=None, op=None):
         import tabelas_atributos as TA; ef += atributos.treina(E, pid, atributos.de(TA.PRECE), ef)      # (a etapa dos atributos) a cura treina a Sabedoria e a Vontade de quem cura
         txt = f"{p['nome']} lança cura{para}: {dd} = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}){rq} = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"      # (variedade) rq
     elif f == 'bênção':
+        if (nao := _altar(E, 'nao_pega', q, estado.onde(E, pid))): sys.exit(nao)      # (variedade) o Adro
+        ef += _altar(E, 'benzeu', pid, estado.onde(E, pid)) or []      # (variedade)
         ef.append(['pessoa', q, 'marca.bencao', 'poe', dict(ate=estado.agora(E) + W.BENCAO_DURA, por=pid)])
         txt = f"{p['nome']} benze {b['nome']}: a bênção vale na luta que abrir até o fim do bloco seguinte"
     else:
@@ -699,7 +706,7 @@ def agua(E, pid, n):
     erva = n * W.AGUA_BENTA['erva']; mana = n * W.AGUA_BENTA['mana']
     if (p.get('carga') or {}).get('erva:0', 0) < erva: sys.exit(f"{n} de água benta pedem {erva} de erva Comum; {p['nome']} leva {(p.get('carga') or {}).get('erva:0', 0)}")
     if estado.mana(p) < mana: sys.exit(f"{n} de água benta pedem {mana} de Mana; {p['nome']} tem {estado.mana(p)}")
-    _rito(E, pid, [['pessoa', pid, 'carga.erva:0', 'soma', -erva], ['pessoa', pid, 'mana', 'soma', -mana], ['pessoa', pid, 'carga.água benta', 'soma', n], ['pessoa', pid, 'treino.fé', 'soma', 1]], f"{p['nome']} benze água no santuário")
+    _rito(E, pid, [['pessoa', pid, 'carga.erva:0', 'soma', -erva], ['pessoa', pid, 'mana', 'soma', -mana], ['pessoa', pid, 'carga.água benta', 'soma', n], ['pessoa', pid, 'treino.fé', 'soma', 1]] + (_altar(E, 'benzeu', pid, lid) or []), f"{p['nome']} benze água no santuário")
     return f"{p['nome']} benze {n} de água: leva agora {(E['gente'][pid].get('carga') or {}).get('água benta', 0)} de água benta."
 
 
@@ -710,10 +717,11 @@ def benzer(E, pid, iid, paga_=None):
     it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('tipo') != 'arma' or not it.get('dono'): sys.exit(f"{it['nome']} não é uma arma com dono")
     q = _junto(E, pid, it['dono']); preco = preco_servico(E, q, pid, W.SERVICO['benzer'], paga_)
+    if (nao := _altar(E, 'nao_pega', q, lid)): sys.exit(nao)      # (variedade) o Adro
     custa = __import__('unica_gente').mana(E, p, 'benzer', W.BENZER_ARMA)      # (a etapa 310, a parte 10) a Mão de Casa
     if estado.mana(p) < custa: sys.exit(f"benzer a arma custa {custa} de Mana; {p['nome']} tem {estado.mana(p)}")
     ate = estado.agora(E) + W.RITO_BLOCOS + M.BENTA_DURA
-    _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custa], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + _paga(E, q, pid, preco), f"{p['nome']} benze {it['nome']}", com=(q,))
+    _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custa], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + (_altar(E, 'benzeu', pid, lid) or []) + _paga(E, q, pid, preco), f"{p['nome']} benze {it['nome']}", com=(q,))
     return f"{p['nome']} benze {it['nome']}: por 7 dias a arma conta inteira contra o que não tem corpo.{__import__('unica_gente').mana_diz(E, pid, 'benzer')}" + (f" {E['gente'][q]['nome']} pagou {preco} de prata." if preco else '')
 
 
@@ -729,6 +737,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     qs = [_junto(E, pid, paciente)] + ([_junto(E, pid, segundo)] if segundo else [])
     if segundo and not tr['dois']: sys.exit(f"tratar dois no mesmo bloco pede o Trato de Campo do Perito em diante ({p['nome']} {'não o tem' if not habilidade._reg(E, pid, 'trato') else 'o tem abaixo do Perito'})")
     if len(set(qs)) < len(qs): sys.exit('dois pacientes, duas pessoas')
+    if __import__('ganchos').vale(E) and (nao := __import__('ramos').PARTES and __import__('ramos_chao').leito_nega(E, pid, qs)): sys.exit(nao)      # (variedade) o Leito Contado
     esq = habilidade.esquenta_pilha(E, pid); dom = talento.dom(p, 'cura'); ef = []; feitos = []; remedios = {}
     import atributos, tabelas_atributos as TA
     for i, q in enumerate(qs):
@@ -751,6 +760,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         ef += [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)
         ef += habilidade.marca_tratar(E, pid, b, e_, tr, marca=(i == 0))
         feitos.append((q, b, preco, dias, e_))
+    if __import__('ganchos').vale(E) and any(q != pid and __import__('gente').opiniao(E, q, pid)[0] < 0 for q in qs): ef += __import__('ramos_mundo').soma_ef(E, pid, {'tratou_inimigo': 1}, ef)      # (variedade) o que chama o de Todo Leito
     if dom: ef += talento.mostra(E, pid)
     ef += __import__('unica_gente').leva(feitos[0][3])                  # (a etapa 310, a parte 10) o que a única põe por cima do tratamento, no mesmo evento
     junto = tuple(q for q in qs if q != pid)

@@ -368,6 +368,8 @@ def ev10():
     q, sai, fica = turno(['balde', 'gelo'], 'couro', com=lambda: g('Bia')); R['com um dos seus colado: a linha diz o gelo, e ele vai'] = 'Ana emenda com gelo de poço' in q and sai >= 11
     q, sai, fica = turno(['corpo', 'balde'], 'malha'); R['com balde e corpo: a linha diz o corpo, e ele vai'] = 'Ana emenda com o peso do corpo' in q and sai >= 11
     q, sai, fica = turno(['corpo', 'balde'], 'malha', com=lambda: druida('Rui', ('raio', 'seta'), trad='arcano', molde='mago')); R['quem aproveita é o do raio: a linha diz ele, e o corpo não lhe tira o molhado'] = 'Rui aproveita' in q and 'emenda' not in q and sai == 0
+    S = abre(b=[g('Gil', mat='couro')]); S['L'] += []; L.semente(3); S = L.nova([g('Ana', controla=True), g('Bia')], [g('Gil', mat='couro')], quieto=True, var=True, inicio='colado'); a, e = nm(S, 'Ana', 'Gil'); a['rx_leva'] = ['balde', 'gelo']; S['r'] = 1; nm(S, 'Bia')[0]['x'] = a['x']
+    cheio = X._emenda(S, a, 'balde', e); e['pv'] = max(1, X._golpe(S, a, e)); R['a emenda passa pelas condições de quem arma: no que um golpe derruba, só a coisa dita se gasta'] = cheio == 'gelo' and X._emenda(S, a, 'balde', e) is None
     # lutas inteiras: ela, mandada pelo que a tela oferece, contra ela sem comando nenhum
     conta = {}
     for m in (True, False):

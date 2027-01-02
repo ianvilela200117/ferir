@@ -314,7 +314,7 @@ def _companheiro(E):
 
 def namorador(s):
     import gente, mercado
-    E = mundo_com(800 + s, nome='Namorador'); entra(E); k = _alvo(E); M_ = dict(casou=None, peito=None, cortes=0, pedidos=0)
+    E = mundo_com(800 + s, nome='Namorador'); entra(E); E['gente']['eu']['idade'] = max(TL.CORTE_IDADE, E['gente']['eu'].get('idade') or 0); k = _alvo(E); M_ = dict(casou=None, peito=None, cortes=0, pedidos=0)
     p0 = mercado.prata_do_mundo(E)
     def dia(E, d):
         nonlocal k

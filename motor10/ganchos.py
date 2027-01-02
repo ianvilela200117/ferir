@@ -49,6 +49,8 @@ PONTOS = {
     'luta.fecha_rodada': ('avisa', 'S', 'o fim de cada rodada, antes do teste de medo'),
     'luta.turno': ('avisa', 'S, f', 'o começo do turno de f'),
     'luta.decide': ('primeiro', 'S, f, pagou', 'a ação do robô (uma tupla de luta._turno) ou None; só para quem não tem ordem'),
+    'luta.encara': ('primeiro', 'S, f', 'o nome do inimigo de pé que f encara agora (vale por cima do alvo da ordem e do de quem o jogador não comanda), ou None'),
+    'luta.selados': ('junta', 'S, f', 'os feitiços que f, sem comando do jogador, não tem como lançar agora: saem da escolha dele'),
     'luta.alvo': ('primeiro', 'S, f, limpos', 'o alvo do robô, um dos elementos de `limpos`, ou None'),
     'luta.acao': ('algum', 'S, f, ac', 'True se a ação `ac` (tupla) é deste módulo e foi feita. A que custa mais de uma põe f["var_mais"] = quantas a MAIS: o que não cabe neste turno sai das ações do próximo (f["var_deve"], que só o motor escreve; não é atordoamento)'),
     'luta.passo': ('passa', 'passo, S, f', 'quantas casas f anda por ação, já com a lama, a água e o lento; quem voa não passa aqui (a tela também pergunta)'),

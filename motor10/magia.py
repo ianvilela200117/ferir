@@ -1179,7 +1179,7 @@ def _robo5(S, f, inim, restam):
     alguém do lado caiu (ou os de pé do lado perderam mais que ROBO['volta'] do PV de todos); o Ermo, no ermo"""
     if f.get('g5_n') or restam < TM.ACOES[GRAU5] or f.get('canaliza') or f.get('bicho'): return None
     for k in f['feiticos']:
-        if grau(k) < GRAU5 or pode5(S, f, k) or f.get('mana', 0) < custo(f, k): continue
+        if grau(k) < GRAU5 or pode5(S, f, k) or f.get('mana', 0) < custo(f, k) or (S.get('var') and k in G.junta('luta.selados', S, f)): continue
         if moedas5(f) is not None and all(y.get('mata') for y in moedas5(f)): continue      # o robô não paga com a vida (os anos que passam do máximo do povo)
         sp = TM.FEITICOS[k]; t = sp['tipo']
         if t in ('hora', 'chuva', 'divida'):
@@ -1530,18 +1530,19 @@ def escolhe(S, f):
     if S.get('var') and (S.get('el') or {}).get('parede'): inim = __import__('elementos_var').deste_lado(S, f, inim)      # (variedade) a parede no meio: a palavra não a atravessa
     if not inim or restam <= 0: return None
     perto = min(inim, key=lambda e: L.dist(f, e)); d = L.dist(f, perto)
-    if f.get('feiticos') and not ve(f, 'mudo') and any(grau(k) >= GRAU5 for k in f['feiticos']):      # (fase 5b) o grau 5, quando cabe (uma vez por luta)
+    nao = set(G.junta('luta.selados', S, f)) if S.get('var') else set()      # (variedade) o selado e o arrancado saem da escolha: sobra outro feitiço, ou a arma
+    if not ve(f, 'mudo') and any(grau(k) >= GRAU5 for k in f.get('feiticos') or [] if k not in nao):      # (fase 5b) o grau 5, quando cabe (uma vez por luta)
         r = _robo5(S, f, inim, restam)
         if r: return r
     for i, e in enumerate(f.get('encantos') or []):                     # a peça encantada (uma vez por luta)
-        if e['carregado'] and not e['dorme'] and _ac(e['feitico']) <= restam:
+        if e['carregado'] and not e['dorme'] and _ac(e['feitico']) <= restam and e['feitico'] not in nao:
             r = _encanto_robo(S, f, e['feitico'], perto, d, i)
             if r: return r
     r = _bebe_robo(S, f)
     if r: return r
     if f.get('carga'): import bancada; r = bancada.robo(S, f)      # (a bancada inteira) o frasco
     if r: return r
-    sabe = [] if ve(f, 'mudo') else f.get('feiticos') or []
+    sabe = [] if ve(f, 'mudo') else [k for k in f.get('feiticos') or [] if k not in nao]
     if not sabe: return None
     if f.get('bicho') and d <= L._passo(S, f) * T.ACOES and not L._nao_anda(S, f): return None      # o bicho que lança, lança enquanto não alcança; ao alcance, usa o corpo
     mana = f.get('mana', 0) + (unica_luta.sangue_vale(f) if f.get('uni_rubro') else 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo_ja(S, f, k) and _ac(k) <= restam

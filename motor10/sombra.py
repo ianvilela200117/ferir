@@ -547,6 +547,7 @@ def furta(E, pid, alvo=None, ver=False):
     p, lid = _mundo(E, pid, 'a mão na bolsa'); v = _acha(E, pid, alvo); b = E['gente'][v]; em = estado.em(E, lid)
     if ver: return _quem_diz(E, pid, v, ' · (só olha: nada foi rolado)' + ('' if E['relogio']['bloco'] in TS.FURTO_HORAS else ' · só de dia, das 8h às 20h: agora a bolsa está em casa'))
     unica_gente.nao_volta(E, pid, lid); _hora(E)
+    if (nao := G.vale(E) and __import__('ramos').PARTES and __import__('ramos_altar').nao_furta(E, pid)): sys.exit(nao)      # (variedade) a Chave de Casa
     if _dic(p, 'tentou').get(v) == _dia(E): sys.exit(f"a mão já tentou a bolsa de {b['nome']} hoje: uma vez por pessoa por dia. Nada mudou.")
     if (b.get('moedas') or 0) < 1: sys.exit(f"a bolsa de {b['nome']} está vazia: não há o que levar. Nada mudou.")
     c, mais, gorda, pq = conta_furto(E, pid, v); a, pg = chance_furto(E, pid, v)
@@ -628,6 +629,7 @@ def presa(E):
     """(o gancho do estado.sem_luta) a guarda segura o personagem, e ele ainda não escolheu: a frase da tranca. None se ninguém o segura (longe daquela vila, ela só espera)"""
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _conta_da_guarda(p)
     if not m or p.get('estado') != 'vivo' or estado.onde(E, pid) != m['onde']: return None
+    if G.vale(E) and __import__('ramos').PARTES and __import__('ramos_altar').em_asilo(E, pid): return None      # (variedade) o asilo do Altar
     return f"a guarda segura {p['nome']} ({_por_que(E, m)}): nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
 
 
@@ -720,7 +722,7 @@ def recado(E, pid):
     if E['relogio']['bloco'] == TS.RECADO_NUNCA: sys.exit('de madrugada ninguém manda recado (`manha.py olheiro` e `manha.py achado` ainda podem). Nada mudou.')
     _jornada(E, pid); a, b, s = _de_quem(E, pid, 'recado'); q = min(TS.RECADO, E['gente'][a]['moedas'])
     diz = s.choice(TS.RECADO_DIZ).format(a=_nome(E, a), b=_nome(E, b) if b else 'a última casa da rua')
-    ef = _paga(E, pid, a, q) + [fez] + _uma_vez(E, a, pid, 'levou o meu recado, e não abriu', TS.RECADO_LEMBRA)
+    ef = _paga(E, pid, a, q) + [fez] + _uma_vez(E, a, pid, 'levou o meu recado, e não abriu', TS.RECADO_LEMBRA) + (__import__('ramos_mundo').soma_ef(E, pid, {'manha_para': (a, 1)}) if G.vale(E) else [])
     _, pq = ato.passa(E, pid, 1, 'trabalhar', esforco='leve', texto=f"{p['nome']} {diz}", mais=lambda i: ef)
     return f"{p['nome']} {diz}. {_nome(E, a)} paga {q} de prata, da própria bolsa." + (f" PAROU: {pq}" if pq else '')
 
@@ -739,7 +741,7 @@ def olheiro(E, pid):
     p, lid, fez = _pobre(E, pid, 'olheiro', 'o olheiro'); _jornada(E, pid); a, _, s = _de_quem(E, pid, 'olheiro', 'ladino'); q = min(TS.OLHEIRO, E['gente'][a]['moedas']); ch = chance_olho(E, pid, 'olheiro')
     t, c = _testa_olho(E, pid, 'olheiro'); r = _mh().testa(E, pid, t, contra=c, o_que='vigiar a rua'); diz = s.choice(TS.OLHEIRO_DIZ).format(a=_nome(E, a)); ef = list(r.get('efeitos') or []) + [fez]
     L = [f"A chance era {_pc(ch)}.", teste.diz(E, r)]
-    if r['passou']: ef += _paga(E, pid, a, q) + _uma_vez(E, a, pid, 'vigiou a rua para mim, e calou', TS.RECADO_LEMBRA); L.append(f"{p['nome']} {diz}. {_nome(E, a)} paga {q} de prata, da própria bolsa, e ninguém fala mais nisso.")
+    if r['passou']: ef += _paga(E, pid, a, q) + _uma_vez(E, a, pid, 'vigiou a rua para mim, e calou', TS.RECADO_LEMBRA) + (__import__('ramos_mundo').soma_ef(E, pid, {'manha_para': (a, 1)}) if G.vale(E) else []); L.append(f"{p['nome']} {diz}. {_nome(E, a)} paga {q} de prata, da própria bolsa, e ninguém fala mais nisso.")
     elif not r['falhou_feio']: L.append(f"{p['nome']} {diz}, mas a guarda dobra a esquina antes do aviso: {_nome(E, a)} desiste, e quem não avisa não recebe.")
     else:
         gs = [k for k in _daqui(E, pid) if E['gente'][k].get('papel') in ('guarda', 'capitão')]

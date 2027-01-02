@@ -1105,7 +1105,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre a obra: {_peca(peca)}; entram {_lista(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else '') + poupa + diz_molde + _diz_escolha(q, cap) + (A['diz'] if A else '') + fiou)      # (variedade)
     oid = f"o{E['itens']['oseq']:04d}"; ferro_ = __import__('nucleos').entra_diz(E, nid) if nid and G.vale(E) else ''      # (variedade)
     R = continua(E, pid, oid, __import__('forja_alta').abre_parada(E, E['itens']['obras'][oid], blocos)); ferro_ = ferro_ if R['feitos'] else ''      # (variedade)
-    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}{ferro_}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + fiou + '.\n' + R['texto']      # (variedade)
+    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}" + (f". Entraram {_lista(mat)}" + (f" e o núcleo {nid}{ferro_}" if nid else '') + poupa if mat or nid or not G.vale(E) else '') + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + fiou + '.\n' + R['texto']      # (variedade)
     return R
 
 

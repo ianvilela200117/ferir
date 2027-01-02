@@ -202,7 +202,8 @@ def _q_forja(E, pid, p, rs):
         if lei['cheios']: it['cheios_livres'] = lei['cheios']
         if lei['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * __import__('tabelas_oficio').TOSCA))
     v = int(mercado.valor(it) * mercado.C.PAGA_PECA); s0 = E['itens']['seq']
-    _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3], ['item', 'nasce', it]] + _paga(E, lid, pid, v), f"{p['nome']} forja {it['nome']} para a loja {estado.de(E, lid)}")
+    it, ef_m = __import__('ramos_oficio').pelo_molde(E, pid, lid, it) if G.viva(E) else (it, [])      # (variedade) o molde na rua: troca o tipo, não nasce peça a mais
+    _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3], ['item', 'nasce', it]] + ef_m + _paga(E, lid, pid, v), f"{p['nome']} forja {it['nome']} para a loja {estado.de(E, lid)}")
     if it.get('efeitos_livres'):                            # o mundo escolhe sozinho: pelo jeito do ferreiro (a peça não tem dono)
         import oficio; oficio.escolhe_sozinho(E, f"i{s0 + 1:04d}", quem=pid)
 
@@ -212,7 +213,8 @@ def _q_curte(E, pid, p, rs):
     lid = p['lugar']; est = E['lugares'][lid]['estoque']
     if est.get('couro:0', 0) < 4: return
     it = itens.item('armadura', 0, material='couro', onde=lid); v = int(mercado.valor(it) * mercado.C.PAGA_PECA)
-    _ap(E, pid, [['estoque', lid, 'couro:0', 'soma', -4], ['item', 'nasce', it]] + _paga(E, lid, pid, v), f"{p['nome']} curte o couro e faz {it['nome']} para a loja")
+    it, ef_m = __import__('ramos_oficio').pelo_molde(E, pid, lid, it) if G.viva(E) else (it, [])      # (variedade)
+    _ap(E, pid, [['estoque', lid, 'couro:0', 'soma', -4], ['item', 'nasce', it]] + ef_m + _paga(E, lid, pid, v), f"{p['nome']} curte o couro e faz {it['nome']} para a loja")
 
 
 def _ermo_perto(E, lid, quer=None):
@@ -548,7 +550,7 @@ def corte(E, eu, k):
     a, r = afeto(E, k, eu)
     if a < TL.CORTE_AFETO or r >= TL.CORTE_RANCOR: sys.exit(f"{q['nome']} não está para isso ({gesto(E, k, eu) or 'conhecido'})")
     if not (_livre(E, eu) and _livre(E, k)): sys.exit('os dois não estão livres')
-    if (q.get('idade') or 99) < TL.CORTE_IDADE or (p.get('idade') or 99) < TL.CORTE_IDADE or q.get('papel') == 'criança': sys.exit('não há corte com criança')
+    if (q.get('idade') or 99) < TL.CORTE_IDADE or (p.get('idade') or 99) < TL.CORTE_IDADE or q.get('papel') == 'criança': sys.exit('a corte é só entre adultos: os dois de 20 anos ou mais')
     if _familia(E, eu, k): sys.exit(f"{q['nome']} é da família: não há corte")
     contra = T.cd(TL.CORTE_CONTRA) - (a - TL.CORTE_AFETO) // 5
     rr = teste.rola(E, f"a corte a {q['nome']}", 'Carisma', contra, bonus=T.bonus(atributos.le(E, p, 'Carisma')))

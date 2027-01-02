@@ -805,6 +805,7 @@ def benze(E, pid, quem=()):
     p = E['gente'][pid]; dia = E['relogio']['dia']; ate = dia * M.BLOCOS_DIA; mal = max([m.get('cat', 0) + 1 for q in ids for m in E['gente'][q].get('maldicoes') or [] if isinstance(m, dict)] + [0])
     fortes = [q for q in ids if benzido(E, E['gente'][q]) > n]      # (o conferente) quem já está sob a bênção mais forte fica com ela, até o amanhecer DELA: a mão fraca não a estica
     ef = [['pessoa', q, 'marca.benzimento', 'poe', dict(ate=ate, n=n)] for q in ids if E['gente'][q]['estado'] == 'vivo' and q not in fortes] + [['pessoa', pid, 'hab.benzimento', 'usada', dia]]
+    ef += __import__('ramos_altar').benzeu(E, pid, lid) if __import__('ganchos').vale(E) and __import__('ramos').PARTES else []      # (variedade)
     ef += HB.marca_uso(E, pid, 'benzimento', None, True, 'benzeu os seus antes do pior', dureza=max(1, min(5, max(mal, _perigo(E, lid)))), diante=next((E['gente'][q]['nome'] for q in com), None))
     estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{_benze_diz(E, pid, ids)} ({_pt(n)} até o amanhecer do Dia {dia + 1})")
     return '\n'.join([f"{_benze_diz(E, pid, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer do Dia {dia + 1}." + (f" {_nomes(E, fortes)} já {'estão' if len(fortes) > 1 else 'está'} sob uma bênção mais forte, e {'ficam' if len(fortes) > 1 else 'fica'} com ela até ela acabar." if fortes else '') + (f' PAROU: {pq}' if pq else '')] + HB.sobe_mesa(E, pid))

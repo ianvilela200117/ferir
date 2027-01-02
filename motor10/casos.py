@@ -256,7 +256,7 @@ def _obra_do_rumo(E, eu, n, para, qual=None):
     """a obra dele que este rumo leva: feita por ele, na mão dele, da categoria pedida, que não esteja penhorada, nem noutra obra, nem na bancada de outro. A um lugar não serve arma, armadura nem escudo. A mais barata, se ele não disser qual"""
     import mercado
     P = {x.get('penhor') for x in ((_p(E, eu).get('marca') or {}).get('nos') or {}).values()}; I = E['itens']['itens']
-    L = [i for i, it in I.items() if it.get('dono') == eu and it.get('feito_por') == eu and (it.get('cat') or 0) >= n and i not in P and not __import__('forja_alta').ocupada_nao(E, i) and (para in E['gente'] or it.get('tipo') not in ('arma', 'armadura', 'escudo'))]
+    L = [i for i, it in I.items() if it.get('dono') == eu and it.get('feito_por') == eu and (it.get('cat') or 0) >= n and i not in P and not __import__('forja_alta').ocupada_nao(E, i) and not __import__('ramos_oficio').e_neve(E, i) and (para in E['gente'] or it.get('tipo') not in ('arma', 'armadura', 'escudo'))]
     return (qual if qual in L else None) if qual else min(L, key=lambda i: (I[i]['cat'], mercado.valor(I[i]), i), default=None)
 def _leva(E, eu, F, qual=None):
     """o que um rumo tira dele em coisa (a obra, a que vem em troca, a matéria da carga): (o que a tela diz, o que falta, os efeitos). A prata e a dívida têm a conta delas"""

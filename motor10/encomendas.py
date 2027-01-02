@@ -67,6 +67,7 @@ def _candidatos(E, pid, onde=None):
         if casa: out.append(('doente', k, dict(alvo=sorted(casa)[0])))
         if q.get('papel') == 'ladino': out.append(('gazua', k, dict(alvo=None)))
         if q.get('papel') == 'aventureiro' and ((p.get('fama') or 0) >= X.NOME_FAMA or _receita_falada(p)): out.append(('nome', k, dict(alvo=None)))
+        if x := __import__('ramos_mundo').lado_de_quem_pede(E, q): out.append(('lado', k, dict(alvo=None, fato=x)))      # (variedade) quem tem lado pede do jeito dele
     return out
 
 

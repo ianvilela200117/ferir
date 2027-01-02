@@ -505,6 +505,7 @@ def _corte(c, E, pid, o):
 @G.em('obra.pesos', 40)
 def _pesos(pesos, E, o, it):
     import tabelas_efeitos as TEF
+    if not o: return pesos      # o ferreiro do mundo forja sem obra registrada
     f = next((f for f in oc(E).values() if isinstance(f, dict) and f.get('k') == 'bigorna' and f.get('lid') == o.get('lugar') and f.get('ate', 0) >= _dia(E)), None)
     if not f: return pesos
     for k in pesos:
@@ -1901,6 +1902,7 @@ def c_entrega(E, pid, a):
     e = _E(); iid = a[0] if a else None; it = _I(E).get(iid or ''); pr = pm(E, iid).get('prometida') if it else None
     if not it or it.get('dono') != pid or not pr: sys.exit('diga uma peça sua prometida a alguém. Nada mudou.')
     q = pr['quem']; p = E['gente'][pid]
+    if __import__('ramos_oficio').neve_fechada(E, iid): sys.exit('obra de neve não se vende: só se dá de presente. Nada mudou.')      # (variedade)
     if (nao := pode_vestir(E, pid, iid)) and not pm(E, iid).get('luto'): sys.exit(f'{nao}. Nada mudou.')
     if E['gente'][q]['estado'] != 'vivo' or e.onde(E, q) != e.onde(E, pid): sys.exit(f"{E['gente'][q]['nome']} não está aqui. Nada mudou.")
     v = pr['resto']

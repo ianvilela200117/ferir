@@ -200,7 +200,7 @@ def q4():
 
 def q5():
     ok = {}; E = mundo(); P0 = mercado.prata_do_mundo(E); arma = peca(E, 1); ap(E, ['item', arma, 'uso', 'poe', 'arma']) if not any(it.get('dono') == EU and it.get('uso') == 'arma' for it in E['itens']['itens'].values()) else None
-    t = tomba(E); c = eu(E, 'cativo'); ok['a tela diz o que fazer'] = 'cativo diz' in t and '%' in t; ok['a tranca'] = 'cativo' in (K._tranca(E) or '') and estado.onde(E, EU) == EST; ok['levam a melhor'] = bool(c['peca']) and E['itens']['itens'][c['peca']]['onde'] == EST
+    t = tomba(E); c = eu(E, 'cativo'); ok['a carta de quem tem preço'] = '`carta`' in t; Z = mundo(); fraco(Z); tz = tomba(Z, 'culto'); ok['sem preço, a carta de dizer que não venham aparece'] = '`carta PESSOA nao_venha` dizer a alguém que não venha' in tz; ok['a tela diz o que fazer'] = 'cativo diz' in t and '%' in t; ok['a tranca'] = 'cativo' in (K._tranca(E) or '') and estado.onde(E, EU) == EST; ok['levam a melhor'] = bool(c['peca']) and E['itens']['itens'][c['peca']]['onde'] == EST
     pr = K._preco(E, EU, 'bando', True); cmd(E, 'cativo', 'cala'); c = eu(E, 'cativo'); ok['cala'] = c['preco'] in (56, 112) and c['vigia'] == 1; ok['diz só na primeira noite'] = 'SAIU' in cmd(E, 'cativo', 'diz')
     a, b, z = [k for k, p in sorted(E['gente'].items()) if p['estado'] == 'vivo' and p['lugar'] == LID and k != EU and p.get('papel') not in ('criança',) and not K._laco(E, k, EU)][:3]; af(E, a, 20, 0); prata(E, 60, a); af(E, b, 40, 0); prata(E, 300, b); af(E, z, 0, 0); mx = {k: max(E['gente'][k]['maestria'].values(), default=0) for k in (a, b)}
     [ap(E, ['pessoa', k, 'maestria.' + f, 'poe', 0]) for k in (a, b, z) for f in list(E['gente'][k]['maestria']) if f in T.FAMILIAS]      # nenhum dos três luta: ninguém vem buscar por enquanto

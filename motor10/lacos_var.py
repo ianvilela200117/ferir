@@ -1287,7 +1287,7 @@ def _rival_anda(E, eu):
 def _copia(E, eu, pid):
     """a cópia: uma peça do rival, do feitio da última que o personagem fez, na prateleira da praça dele, mais barata (peca.preco). Sai da mão do rival, ou da forja dele, com a matéria do lugar. {} se não dá"""
     import itens, mercado
-    lid = _p(E, eu)['lugar']; I = E['itens']['itens']; minha = max((i for i, it in I.items() if it.get('feito_por') == eu and it.get('tipo') in ('arma', 'armadura', 'escudo')), default=None)
+    lid = _p(E, eu)['lugar']; I = E['itens']['itens']; minha = max((i for i, it in I.items() if it.get('feito_por') == eu and it.get('tipo') in ('arma', 'armadura', 'escudo') and not ((_oc(E).get(f'peca/{i}') or {}).get('ramo') or {}).get('so_uma')), default=None)
     if not minha or not mercado.tem_mercado(E, lid): return {}
     m = I[minha]; est = E['lugares'][lid].get('estoque') or {}; igual = lambda it: (it.get('tipo'), it.get('familia'), it.get('material')) == (m.get('tipo'), m.get('familia'), m.get('material'))
     i = next((i for i, it in sorted(I.items()) if it.get('dono') == pid and not it.get('uso') and it.get('feito_por') != eu and igual(it) and mercado._e_peca(it)), None)

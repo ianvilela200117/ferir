@@ -754,6 +754,7 @@ def _penhor_teto(E, pid, ph):
     k, _, i = ph.partition(':')
     if k == 'peca':
         it = _peca(E, i, pid)
+        if __import__('ramos_oficio').neve_fechada(E, i): _nao('obra de neve não serve de penhor: ela derrete.')      # (variedade)
         if it.get('tipo') == 'nucleo' or any((n.get('penhor') or '') == ph for n in (_m(E, pid).get('nos') or {}).values()): _nao('essa peça não serve de penhor.')
         return math.floor(mercado.valor(it) * TL.PENHOR_ATE['peca'])
     if any((n.get('penhor') or '').split(':')[0] == k for n in (_m(E, pid).get('nos') or {}).values()): _nao('isso já está empenhado noutro nó.')
