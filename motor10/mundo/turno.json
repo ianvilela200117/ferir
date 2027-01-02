@@ -1,38 +1,30 @@
 {
- "n": 139,
+ "n": 140,
  "aberto": {
-  "dia": 434,
+  "dia": 435,
   "bloco": 0
  },
- "evento0": 36617,
+ "evento0": 36880,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "[cx0022] Tomé pede que você cobre Leandro: deve 13 de prata, e ri de quem pede (prazo: Dia 437; calar vale \"dizer não\")",
+   "texto": "Madrugada do Dia 435, cansado. E amanhã?",
    "opcoes": {
-    "a": "aceitar, por 3 de prata (no Dia 434, 42% na conversa, 71% pelo medo)",
-    "b": "aceitar sem cobrar: Tomé não esquece",
-    "c": "dizer não"
-   },
-   "caixa": "cx0022"
+    "a": "come, dorme e vai ao Matagal estrear o serrote",
+    "b": "come, dorme e trabalha na forja por jornal (12 de prata)"
+   }
   },
   {
    "n": 2,
-   "texto": "A madeira está pronta e você chegou no limite das forças. E agora?",
+   "texto": "[cx0023] Constança pede que você guarde o que prometeu, e um homem educado, de luva, que não passa da soleira, oferece 20 de prata só para ver a caixa por fora (prazo: Dia 436; calar vale \"calar\")",
    "opcoes": {
-    "a": "come, dorme e entrega a Tisso como foi pedido (15 de prata)",
-    "b": "come, dorme e entrega sem cobrar, pondo 3 de prata seus"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "O carvalho partido?",
-   "opcoes": {
-    "a": "volta só por ele depois de descansar",
-    "b": "deixa para outro dia"
-   }
+    "a": "calar",
+    "b": "contar",
+    "c": "usar o que sabe: 20 de prata"
+   },
+   "caixa": "cx0023"
   }
  ],
  "respondidas": [],

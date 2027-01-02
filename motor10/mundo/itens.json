@@ -1,5 +1,5 @@
 {
- "seq": 1298,
+ "seq": 1306,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -7814,12 +7814,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "vidal",
-   "onde": null,
+   "historia": [
+    "Dia 435: ficou com o corpo de Vidal em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "familia": "lança",
    "id": "i0431",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "vidal"
   },
   "i0432": {
    "tipo": "armadura",
@@ -7831,9 +7835,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "vidal",
-   "onde": null,
+   "historia": [
+    "Dia 435: ficou com o corpo de Vidal em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -7841,7 +7847,9 @@
     "pernas"
    ],
    "id": "i0432",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "vidal"
   },
   "i0433": {
    "tipo": "armadura",
@@ -7853,15 +7861,19 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "vidal",
-   "onde": null,
+   "historia": [
+    "Dia 435: ficou com o corpo de Vidal em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "material": "malha",
    "cobre": [
     "cabeça"
    ],
    "id": "i0433",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "vidal"
   },
   "i0434": {
    "tipo": "escudo",
@@ -7873,11 +7885,15 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "vidal",
-   "onde": null,
+   "historia": [
+    "Dia 435: ficou com o corpo de Vidal em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "id": "i0434",
-   "uso": "escudo"
+   "uso": null,
+   "solto": true,
+   "corpo": "vidal"
   },
   "i0435": {
    "tipo": "arma",
@@ -27345,8 +27361,229 @@
    },
    "id": "i1298",
    "uso": null
+  },
+  "i1299": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "vampira",
+     "cheio": true
+    },
+    {
+     "chave": "sangria",
+     "cheio": true
+    },
+    {
+     "chave": "perfura",
+     "cheio": true
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 435: o fogo deu à peça o efeito: Vampira: cura 25% do dano que faz (no teto da cura do dia) (cheio: o número da categoria de cima) (no sorteio)",
+    "Dia 435: o fogo deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (cheio: o número da categoria de cima) (no sorteio)",
+    "Dia 435: o fogo deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,8 (nunca abaixo de um terço) (cheio: o número da categoria de cima) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 3,
+   "feito_por": "tome",
+   "id": "i1299",
+   "uso": null
+  },
+  "i1300": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1300",
+   "uso": null
+  },
+  "i1301": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "leve"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 435: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)",
+    "Dia 435: o fogo deu à peça o efeito: Leve: pede 20 a menos de atributo (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1301",
+   "uso": null
+  },
+  "i1302": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1302",
+   "uso": null
+  },
+  "i1303": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "fio_manso"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 435: o fogo deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (no sorteio)",
+    "Dia 435: o fogo deu à peça o efeito: Fio Manso: o golpe que mataria quem está abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1303",
+   "uso": null
+  },
+  "i1304": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1304",
+   "uso": null
+  },
+  "i1305": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 435: o fogo deu à peça o efeito: Certeira: acerto: +1 (no sorteio)",
+    "Dia 435: o fogo deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (no sorteio)"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1305",
+   "uso": null
+  },
+  "i1306": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "serrote",
+   "cat": 1,
+   "nome": "serrote Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "mao_que_aprende"
+    }
+   ],
+   "historia": [
+    "Dia 435: Ferroem forjou em Vale do Corvo (a soma: 145; a obra era de matéria Incomum); faltaram 15 para a Rara (160) (com o prumo 3, contam 10): o terço de cima, 2 da faixa, 0 dos 20, 1 a menos pelo dado que abriu em 1 = 1: 1 efeito por escolher",
+    "Dia 435: o fogo deu à peça o efeito: Mão que Aprende: cada bloco de coleta conta 2 para a mão (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "feito_por": "eu_3",
+   "dia": 435,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:1": 2,
+    "madeira:1": 1
+   },
+   "id": "i1306",
+   "uso": null
   }
  },
- "oseq": 84,
+ "oseq": 85,
  "obras": {}
 }

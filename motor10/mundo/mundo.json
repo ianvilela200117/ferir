@@ -4013,9 +4013,9 @@
   }
  },
  "seq": {
-  "frente": 20,
-  "missao": 235,
-  "noticia": 414,
+  "frente": 21,
+  "missao": 236,
+  "noticia": 419,
   "caixa": 23
  },
  "frentes": {
@@ -4446,7 +4446,8 @@
    "alvo": "valada",
    "cat": 2,
    "barra": "dono",
-   "de_frente": "f05"
+   "de_frente": "f05",
+   "ramos": 1
   },
   "f16": {
    "nome": "o herdeiro do erro",
@@ -4585,6 +4586,33 @@
    "alvo": "comida",
    "cat": 0,
    "barra": "farto"
+  },
+  "f21": {
+   "nome": "a guerra dos Astolan",
+   "publico": "os recrutadores levam os moços em Castro do Sal",
+   "tipo": "ameaça",
+   "molde": "guerra",
+   "dono": "casa:c_astolan",
+   "onde": "castro_do_sal",
+   "meta": "tomar a terra pela espada",
+   "passo": 1,
+   "forca": 5,
+   "passos": [
+    "os recrutadores levam os moços",
+    "as estradas fecham para o exército",
+    "o metal e o pão sobem de preço",
+    "o exército passa e come o que acha",
+    "o senhor pede armas ao ferreiro",
+    "o saque: o lugar queima"
+   ],
+   "fim": null,
+   "desde": 435,
+   "ult": 435,
+   "alvo_missao": "matar",
+   "alvo": "valada",
+   "cat": 2,
+   "barra": "dono",
+   "ramo_de": "f15"
   }
  },
  "missoes": {
@@ -4633,25 +4661,6 @@
    "cat": 2,
    "nome_alvo": "a guerra dos Astolan"
   },
-  "m0173": {
-   "onde": "varzea_brava",
-   "prazo": 374,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 360,
-   "perto": true,
-   "para": "eu_3",
-   "de": "jorelada",
-   "tipo": "entrega",
-   "alvo": "madeira:0",
-   "n": 6,
-   "paga": 18,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos",
-   "porque": "a ponte do riacho perdeu duas tábuas",
-   "colhe": true
-  },
   "m0174": {
    "onde": "ponte_da_cruz",
    "prazo": 376,
@@ -4670,50 +4679,6 @@
    "paga": 10,
    "cat": 0,
    "porque": "Jordão diz que já não é de ninguém daqui"
-  },
-  "m0176": {
-   "onde": "ribeira_da_nevoa",
-   "prazo": 374,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 364,
-   "perto": true,
-   "para": "eu_3",
-   "de": "damiao",
-   "tipo": "caça",
-   "alvo": "surucucu",
-   "n": 1,
-   "paga": 36,
-   "cat": 1,
-   "ermo": "brejo_do_ferro",
-   "porque": "mordeu gente na lavoura",
-   "briga": [
-    0.88,
-    0.095
-   ]
-  },
-  "m0177": {
-   "onde": "castro_real",
-   "prazo": 374,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 364,
-   "perto": true,
-   "para": "eu_3",
-   "de": "castro_real",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 1,
-   "paga": 14,
-   "cat": 0,
-   "ermo": "hortas_velhas_de_castro_real",
-   "porque": "fez um homem passar a noite em cima da árvore",
-   "briga": [
-    0.995,
-    0.005
-   ]
   },
   "m0178": {
    "de": "nororado",
@@ -5563,7 +5528,7 @@
    "onde": "castro_do_sal",
    "prazo": 434,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 424,
    "perto": true,
@@ -5758,7 +5723,7 @@
    "onde": "vale_do_corvo",
    "prazo": 444,
    "frente": null,
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "eu_3",
    "desde": 431,
    "perto": true,
@@ -5838,314 +5803,34 @@
     "q": "nuno",
     "v": 0
    }
+  },
+  "m0236": {
+   "de": "orlando",
+   "onde": "varzea_brava",
+   "tipo": "entrega",
+   "alvo": "comida",
+   "n": 1,
+   "paga": 10,
+   "prazo": 451,
+   "frente": "f09",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 435,
+   "cat": 0,
+   "nome_alvo": "a seca de Pedra Verde",
+   "alma": {
+    "k": "saber_morte",
+    "t": "Orlando quer saber quem deixou Raul morrer"
+   },
+   "trama": {
+    "m": "fome_calada",
+    "c": "mora_ali",
+    "q": "dalva",
+    "v": 0
+   }
   }
  },
  "noticias": {
-  "n00322": {
-   "dia": 344,
-   "onde": "vale_do_corvo",
-   "texto": "Isabel conta da história: no ano 1177, morre Domingas (de febre); Valinado assume a casa dos Astolan.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     344,
-     0
-    ],
-    "varzea_da_nevoa": [
-     345,
-     1
-    ],
-    "coval_do_vento": [
-     346,
-     2
-    ],
-    "penha_das_rosas": [
-     346,
-     2
-    ],
-    "castro_real": [
-     346,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     347,
-     3
-    ],
-    "castro_branco": [
-     347,
-     3
-    ],
-    "pedra_velha": [
-     348,
-     4
-    ],
-    "castro_do_sal": [
-     348,
-     4
-    ],
-    "souto_negro": [
-     349,
-     5
-    ],
-    "varzea_brava": [
-     349,
-     5
-    ],
-    "pedra_verde": [
-     349,
-     5
-    ],
-    "ponte_da_cruz": [
-     350,
-     6
-    ],
-    "ribeira_do_lobo": [
-     350,
-     6
-    ],
-    "ermida_verde": [
-     351,
-     7
-    ],
-    "pinhal_do_ferro": [
-     351,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00323": {
-   "dia": 344,
-   "onde": "pedra_verde",
-   "texto": "Celinia conta da história: no ano 1130, Brarku faz forjar o Malho do Silêncio (Épica).",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pedra_verde": [
-     344,
-     0
-    ],
-    "ponte_da_cruz": [
-     345,
-     1
-    ],
-    "ribeira_do_lobo": [
-     345,
-     1
-    ],
-    "varzea_brava": [
-     345,
-     1
-    ],
-    "castro_do_sal": [
-     345,
-     1
-    ],
-    "ermida_verde": [
-     346,
-     2
-    ],
-    "souto_negro": [
-     346,
-     2
-    ],
-    "pinhal_do_ferro": [
-     346,
-     2
-    ],
-    "pedra_velha": [
-     346,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     346,
-     2
-    ],
-    "castro_branco": [
-     347,
-     3
-    ],
-    "castro_real": [
-     347,
-     3
-    ],
-    "varzea_da_nevoa": [
-     348,
-     4
-    ],
-    "coval_do_vento": [
-     348,
-     4
-    ],
-    "vale_do_corvo": [
-     349,
-     5
-    ],
-    "penha_das_rosas": [
-     349,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00324": {
-   "dia": 344,
-   "onde": "pinhal_do_ferro",
-   "texto": "Helena conta da história: no ano 1085, morre Valinina (de febre); Valorada assume a casa dos Terigar.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "pinhal_do_ferro": [
-     344,
-     0
-    ],
-    "ribeira_do_lobo": [
-     345,
-     1
-    ],
-    "pedra_verde": [
-     346,
-     2
-    ],
-    "ponte_da_cruz": [
-     347,
-     3
-    ],
-    "varzea_brava": [
-     347,
-     3
-    ],
-    "castro_do_sal": [
-     347,
-     3
-    ],
-    "ermida_verde": [
-     348,
-     4
-    ],
-    "souto_negro": [
-     348,
-     4
-    ],
-    "pedra_velha": [
-     348,
-     4
-    ],
-    "ribeira_da_nevoa": [
-     348,
-     4
-    ],
-    "castro_branco": [
-     349,
-     5
-    ],
-    "castro_real": [
-     349,
-     5
-    ],
-    "varzea_da_nevoa": [
-     350,
-     6
-    ],
-    "coval_do_vento": [
-     350,
-     6
-    ],
-    "vale_do_corvo": [
-     351,
-     7
-    ],
-    "penha_das_rosas": [
-     351,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00325": {
-   "dia": 344,
-   "onde": "varzea_da_nevoa",
-   "texto": "Um caçador não volta do mato em Várzea da Névoa",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f18"
-   ],
-   "chegou": {
-    "varzea_da_nevoa": [
-     344,
-     0
-    ],
-    "coval_do_vento": [
-     345,
-     1
-    ],
-    "vale_do_corvo": [
-     345,
-     1
-    ],
-    "penha_das_rosas": [
-     345,
-     1
-    ],
-    "castro_real": [
-     345,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     346,
-     2
-    ],
-    "castro_branco": [
-     346,
-     2
-    ],
-    "pedra_velha": [
-     347,
-     3
-    ],
-    "castro_do_sal": [
-     347,
-     3
-    ],
-    "souto_negro": [
-     348,
-     4
-    ],
-    "varzea_brava": [
-     348,
-     4
-    ],
-    "pedra_verde": [
-     348,
-     4
-    ],
-    "ponte_da_cruz": [
-     349,
-     5
-    ],
-    "ribeira_do_lobo": [
-     349,
-     5
-    ],
-    "ermida_verde": [
-     350,
-     6
-    ],
-    "pinhal_do_ferro": [
-     350,
-     6
-    ]
-   },
-   "janela": false
-  },
   "n00326": {
    "dia": 347,
    "onde": "castro_do_sal",
@@ -12312,6 +11997,14 @@
     "ribeira_do_lobo": [
      434,
      6
+    ],
+    "ermida_verde": [
+     435,
+     7
+    ],
+    "pinhal_do_ferro": [
+     435,
+     7
     ]
    },
    "janela": false
@@ -12609,6 +12302,14 @@
     "ribeira_do_lobo": [
      434,
      6
+    ],
+    "ermida_verde": [
+     435,
+     7
+    ],
+    "pinhal_do_ferro": [
+     435,
+     7
     ]
    },
    "janela": false
@@ -12725,6 +12426,14 @@
     "castro_branco": [
      434,
      3
+    ],
+    "pedra_velha": [
+     435,
+     4
+    ],
+    "castro_do_sal": [
+     435,
+     4
     ]
    },
    "janela": false
@@ -12765,6 +12474,14 @@
     "castro_branco": [
      434,
      2
+    ],
+    "pedra_velha": [
+     435,
+     3
+    ],
+    "castro_do_sal": [
+     435,
+     3
     ]
    },
    "janela": false
@@ -12785,13 +12502,122 @@
     "varzea_da_nevoa": [
      434,
      1
+    ],
+    "coval_do_vento": [
+     435,
+     2
+    ],
+    "penha_das_rosas": [
+     435,
+     2
+    ],
+    "castro_real": [
+     435,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00415": {
+   "dia": 434,
+   "onde": "vale_do_corvo",
+   "texto": "Ferroem cumpriu a missão de Vale do Corvo: colher no mato 5 de madeira Comum para Tisso",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     434,
+     0
+    ],
+    "varzea_da_nevoa": [
+     435,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00416": {
+   "dia": 435,
+   "onde": "vale_do_corvo",
+   "texto": "Isabel conta da história: no ano 1207, morre Jorelada (num duelo); Gilela assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     435,
+     0
+    ]
+   },
+   "janela": false,
+   "f": {
+    "m": "historia",
+    "quem": "isabel"
+   }
+  },
+  "n00417": {
+   "dia": 435,
+   "onde": "castro_real",
+   "texto": "Boskul conta da história: no ano 1112, a cripta onde os Valedel enterravam os seus, selada no ano 1112 depois da peste.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_real": [
+     435,
+     0
+    ]
+   },
+   "janela": false,
+   "f": {
+    "m": "historia",
+    "quem": "boskul"
+   }
+  },
+  "n00418": {
+   "dia": 435,
+   "onde": "castro_branco",
+   "texto": "Selelina conta da história: no ano 577, morre Clara (à traição, por um parente); Zélia assume a casa dos Astasal.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_branco": [
+     435,
+     0
+    ]
+   },
+   "janela": false,
+   "f": {
+    "m": "historia",
+    "quem": "selelina"
+   }
+  },
+  "n00419": {
+   "dia": 435,
+   "onde": "castro_do_sal",
+   "texto": "Os recrutadores levam os moços em Castro do Sal (Vidal morreu)",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f21"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     435,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 62,
+  "semana": 63,
   "lista": [
    [
     "nynena",
@@ -14611,7 +14437,8 @@
     "hora_escondida",
     "fera_de_casa",
     "boca_de_outro",
-    "herda_a_briga"
+    "herda_a_briga",
+    "fome_calada"
    ],
    "com": [
     0,
@@ -14626,21 +14453,21 @@
     0,
     0,
     0,
-    0,
     1,
     1,
     0,
     1,
     0,
+    1,
     1,
     1
    ],
-   "n": 235
+   "n": 236
   },
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
-   "obra": 432
+   "obra": 435
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -15327,7 +15154,7 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 434,
+  "ramos/altar_dia": 435,
   "ramos/altar_mundo": {
    "fabio": {
     "prox": 447
@@ -15339,7 +15166,7 @@
     "prox": 440
    }
   },
-  "ramos/vira2": 434,
+  "ramos/vira2": 435,
   "ramos/recado": [
    [
     433,
@@ -15347,9 +15174,9 @@
     136
    ]
   ],
-  "ramos/vira_rua": 434,
+  "ramos/vira_rua": 435,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 434,
+  "ramos/vira_chao": 435,
   "chegou/marcas": [
    "raio"
   ],
@@ -15455,7 +15282,45 @@
   },
   "ativas/descanso": {
    "souto_das_aguas@carvalho-do-raio": 524
-  }
+  },
+  "contos": [
+   267,
+   230,
+   28
+  ],
+  "ramo_perto/eu_3": 435,
+  "alma/xp": 1345,
+  "alma/fila": [
+   {
+    "n": 139,
+    "d": 435,
+    "t": "Rodrigo puxa a manga para baixo"
+   }
+  ],
+  "alma/ruas": [
+   "rodrigo"
+  ],
+  "boca/n00415": {
+   "vale_do_corvo": [
+    "simao",
+    "bancada",
+    "magoado",
+    "eu_3",
+    31,
+    "Ferroem deu conta do que se pediu em Vale do Corvo: colher no mato 5 de madeira Comum para Tisso, e que Ferroem não venha aqui buscar aplauso"
+   ]
+  },
+  "boca/n00416": {
+   "vale_do_corvo": [
+    "isabel",
+    "velho",
+    null,
+    null,
+    6,
+    "No ano 1207, morre Jorelada (num duelo); Gilela assume a casa dos Orirena, e está escrito"
+   ]
+  },
+  "indole/bocas": 1
  },
  "feitos": {
   "laco_nucleo": {
@@ -16732,7 +16597,7 @@
    "padrao": "c",
    "motivo": "dá para fazer até o Dia 443; no Dia 434, na conversa: `porta.py faz`, Empatia, 42% (com `calma` no fim, 55%) · pelo medo: `porta.py faz aperta`, Força, 71% (com `calma` no fim, 81%)",
    "desde": 434,
-   "fim": null
+   "fim": "c"
   },
   "cx0023": {
    "de": "constanca",
