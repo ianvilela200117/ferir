@@ -1,4 +1,4 @@
-# MESA · turno 142 · Dia 437, madrugada (0h) · primavera · céu: limpo, a neblina desce na alvorada
+# MESA · turno 143 · Dia 437, madrugada (0h) · primavera · céu: limpo, a neblina desce na alvorada
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
@@ -162,8 +162,8 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninin
 **O que se conta:** Um carreteiro jura que ninguém no reino voltou sozinho do fundo de uma cova. Entrar, entram. Quem voltasse seria lembrado.
 
 ## Perguntas abertas
-1. Faltam uns 560 de prata para o material da espada de Taskar. Pede o adiantamento de novo?  **a)** pede (manso, falando do ofício) · **b)** não pede, junta forjando e vendendo
-2. Forja um malho Comum com o que já tem, para vender?  **a)** forja e vende (a loja paga pouco agora) · **b)** forja e guarda para vender quando o balcão voltar ao normal
+1. Forja um malho Comum com o que já tem, para vender?  **a)** forja e vende (a loja paga pouco agora) · **b)** forja e guarda para vender quando o balcão voltar ao normal
+2. Taskar aceita o pedido (um adiantamento de 565 de prata pela espada Rara, para comprar o metal Raro), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco

@@ -39640,8 +39640,8 @@
    },
    "fala_cena": {
     "lugar": "vale_do_corvo",
-    "dia": 432,
-    "dureza": 2,
+    "dia": 437,
+    "dureza": 1,
     "usos": {},
     "dadas": {}
    },
@@ -39894,13 +39894,13 @@
    "Força": 259,
    "Vigor": 392,
    "Percepção": 56,
-   "Carisma": 0,
+   "Carisma": 1,
    "Astúcia": 24,
    "Agilidade": 11,
    "Sabedoria": 88,
    "Sorte": 17,
    "Inteligência": 20,
-   "Vontade": 42,
+   "Vontade": 43,
    "Empatia": 10
   },
   "experiencia": 55,

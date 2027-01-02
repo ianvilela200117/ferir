@@ -1,27 +1,29 @@
 {
- "n": 142,
+ "n": 143,
  "aberto": {
   "dia": 437,
   "bloco": 0
  },
- "evento0": 37030,
+ "evento0": 37032,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Faltam uns 560 de prata para o material da espada de Taskar. Pede o adiantamento de novo?",
-   "opcoes": {
-    "a": "pede (manso, falando do ofício)",
-    "b": "não pede, junta forjando e vendendo"
-   }
-  },
-  {
-   "n": 2,
    "texto": "Forja um malho Comum com o que já tem, para vender?",
    "opcoes": {
     "a": "forja e vende (a loja paga pouco agora)",
     "b": "forja e guarda para vender quando o balcão voltar ao normal"
+   }
+  },
+  {
+   "n": 2,
+   "texto": "Taskar aceita o pedido (um adiantamento de 565 de prata pela espada Rara, para comprar o metal Raro), com um preço: qual?",
+   "opcoes": {
+    "a": "um favor (ele cobra depois)",
+    "b": "um prazo (fica para outro dia)",
+    "c": "prata (o que ele pedir, dentro do justo)",
+    "d": "desisto do pedido"
    }
   }
  ],
