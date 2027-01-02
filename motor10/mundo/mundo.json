@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 21,
   "missao": 241,
-  "noticia": 432,
+  "noticia": 434,
   "caixa": 25
  },
  "frentes": {
@@ -4616,21 +4616,6 @@
   }
  },
  "missoes": {
-  "m0178": {
-   "de": "nororado",
-   "onde": "castro_do_sal",
-   "tipo": "entrega",
-   "alvo": "comida",
-   "n": 1,
-   "paga": 10,
-   "prazo": 384,
-   "frente": "f09",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 365,
-   "cat": 0,
-   "nome_alvo": "a seca de Pedra Verde"
-  },
   "m0183": {
    "de": "orlando",
    "onde": "varzea_brava",
@@ -5777,158 +5762,6 @@
   }
  },
  "noticias": {
-  "n00339": {
-   "dia": 354,
-   "onde": "vale_do_corvo",
-   "texto": "Gilino matou a sós um javali no Matagal de Vale do Corvo, com a besta de Ferord na mão",
-   "peso": 1,
-   "tags": [
-    "rival"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     354,
-     0
-    ],
-    "varzea_da_nevoa": [
-     355,
-     1
-    ],
-    "coval_do_vento": [
-     356,
-     2
-    ],
-    "penha_das_rosas": [
-     356,
-     2
-    ],
-    "castro_real": [
-     356,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     357,
-     3
-    ],
-    "castro_branco": [
-     357,
-     3
-    ],
-    "pedra_velha": [
-     358,
-     4
-    ],
-    "castro_do_sal": [
-     358,
-     4
-    ],
-    "souto_negro": [
-     359,
-     5
-    ],
-    "varzea_brava": [
-     359,
-     5
-    ],
-    "pedra_verde": [
-     359,
-     5
-    ],
-    "ponte_da_cruz": [
-     360,
-     6
-    ],
-    "ribeira_do_lobo": [
-     360,
-     6
-    ],
-    "ermida_verde": [
-     361,
-     7
-    ],
-    "pinhal_do_ferro": [
-     361,
-     7
-    ]
-   },
-   "janela": false
-  },
-  "n00340": {
-   "dia": 354,
-   "onde": "varzea_brava",
-   "texto": "2 corças voltaram à casa de Orlando",
-   "peso": 1,
-   "tags": [
-    "porta"
-   ],
-   "chegou": {
-    "varzea_brava": [
-     354,
-     0
-    ],
-    "ponte_da_cruz": [
-     355,
-     1
-    ],
-    "pedra_velha": [
-     355,
-     1
-    ],
-    "souto_negro": [
-     355,
-     1
-    ],
-    "pedra_verde": [
-     355,
-     1
-    ],
-    "ermida_verde": [
-     356,
-     2
-    ],
-    "castro_do_sal": [
-     356,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     356,
-     2
-    ],
-    "ribeira_do_lobo": [
-     356,
-     2
-    ],
-    "castro_branco": [
-     357,
-     3
-    ],
-    "castro_real": [
-     357,
-     3
-    ],
-    "pinhal_do_ferro": [
-     357,
-     3
-    ],
-    "varzea_da_nevoa": [
-     358,
-     4
-    ],
-    "coval_do_vento": [
-     358,
-     4
-    ],
-    "vale_do_corvo": [
-     359,
-     5
-    ],
-    "penha_das_rosas": [
-     359,
-     5
-    ]
-   },
-   "janela": false
-  },
   "n00341": {
    "dia": 357,
    "onde": "pedra_velha",
@@ -12334,6 +12167,14 @@
     "coval_do_vento": [
      444,
      5
+    ],
+    "vale_do_corvo": [
+     445,
+     6
+    ],
+    "penha_das_rosas": [
+     445,
+     6
     ]
    },
    "janela": false
@@ -12538,6 +12379,14 @@
     "ribeira_da_nevoa": [
      444,
      2
+    ],
+    "castro_branco": [
+     445,
+     3
+    ],
+    "castro_real": [
+     445,
+     3
     ]
    },
    "janela": false,
@@ -12582,6 +12431,26 @@
     "coval_do_vento": [
      444,
      2
+    ],
+    "souto_negro": [
+     445,
+     3
+    ],
+    "varzea_brava": [
+     445,
+     3
+    ],
+    "pedra_verde": [
+     445,
+     3
+    ],
+    "vale_do_corvo": [
+     445,
+     3
+    ],
+    "penha_das_rosas": [
+     445,
+     3
     ]
    },
    "janela": false,
@@ -12630,6 +12499,18 @@
     "ermida_verde": [
      444,
      2
+    ],
+    "castro_branco": [
+     445,
+     3
+    ],
+    "castro_real": [
+     445,
+     3
+    ],
+    "ribeira_do_lobo": [
+     445,
+     3
     ]
    },
    "janela": false,
@@ -12675,6 +12556,14 @@
     "coval_do_vento": [
      444,
      2
+    ],
+    "pedra_velha": [
+     445,
+     3
+    ],
+    "castro_do_sal": [
+     445,
+     3
     ]
    },
    "janela": false
@@ -12695,6 +12584,18 @@
     "castro_real": [
      444,
      1
+    ],
+    "ribeira_da_nevoa": [
+     445,
+     2
+    ],
+    "castro_branco": [
+     445,
+     2
+    ],
+    "varzea_da_nevoa": [
+     445,
+     2
     ]
    },
    "janela": false
@@ -12715,6 +12616,46 @@
     "varzea_da_nevoa": [
      444,
      1
+    ],
+    "penha_das_rosas": [
+     445,
+     2
+    ],
+    "castro_real": [
+     445,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00433": {
+   "dia": 445,
+   "onde": "vale_do_corvo",
+   "texto": "a criação de Leandro amanheceu morta no quintal",
+   "peso": 1,
+   "tags": [
+    "porta"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     445,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00434": {
+   "dia": 445,
+   "onde": "ribeira_da_nevoa",
+   "texto": "um carvoeiro chegou chamuscado do brejo: \"eu só acendi o cachimbo\"",
+   "peso": 1,
+   "tags": [
+    "magia"
+   ],
+   "chegou": {
+    "ribeira_da_nevoa": [
+     445,
+     0
     ]
    },
    "janela": false
@@ -14156,11 +14097,11 @@
    "espera": {
     "tramas": [
      433,
-     441
+     445
     ],
     "armas_var": [
      433,
-     441
+     445
     ],
     "passivas": [
      434,
@@ -14168,11 +14109,11 @@
     ],
     "alma": [
      437,
-     441
+     445
     ],
     "reinos": [
      438,
-     438
+     445
     ],
     "oficios": [
      440,
@@ -14180,7 +14121,7 @@
     ],
     "ramos": [
      441,
-     441
+     445
     ],
     "oficina_viva": [
      444,
@@ -14609,7 +14550,7 @@
   "tramas/caidos": [],
   "tramas/casos": {
    "nasceu": 432,
-   "obra": 444
+   "obra": 445
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -15299,7 +15240,7 @@
   },
   "volta/penhascos_das_aguas@cálamo-de-grifo": 433,
   "volta/brejo_do_ferro@boca-do-brejo": 433,
-  "ramos/altar_dia": 444,
+  "ramos/altar_dia": 445,
   "ramos/altar_mundo": {
    "fabio": {
     "prox": 447
@@ -15311,7 +15252,7 @@
     "prox": 468
    }
   },
-  "ramos/vira2": 444,
+  "ramos/vira2": 445,
   "ramos/recado": [
    [
     438,
@@ -15319,21 +15260,17 @@
     144
    ]
   ],
-  "ramos/vira_rua": 444,
+  "ramos/vira_rua": 445,
   "ramos/rua_em": "vale_do_corvo",
-  "ramos/vira_chao": 444,
+  "ramos/vira_chao": 445,
   "chegou/marcas": [
    "raio"
   ],
   "variedade/miuda": {
-   "dia": 442,
-   "area": "oficina_viva",
-   "k": "sinal",
+   "dia": 445,
+   "area": "elementos",
+   "k": "gas",
    "espera": {
-    "elementos": [
-     438,
-     442
-    ],
     "reacoes": [
      439,
      443
@@ -15352,7 +15289,7 @@
     ],
     "ativas": [
      441,
-     441
+     445
     ]
    }
   },
@@ -15598,7 +15535,7 @@
   },
   "tramas/fez": {
    "obra:2": [
-    443,
+    445,
     "viu"
    ]
   },
@@ -15622,7 +15559,21 @@
    "n": 2,
    "dele": 0,
    "dias": []
-  }
+  },
+  "entrada/ritmo": 444,
+  "boca/n00428": {
+   "vale_do_corvo": [
+    "ursula",
+    "beco",
+    null,
+    null,
+    9,
+    "Eu não disse nada, mas dizem que no ano 857, morre Vicente (de uma flecha na estrada); Beatriz assume a casa dos Astolan, e a paga foi 15 de prata, metade antes"
+   ]
+  },
+  "chegou/elementos": [
+   "gas"
+  ]
  },
  "feitos": {
   "laco_nucleo": {

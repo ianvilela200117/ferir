@@ -1,27 +1,27 @@
 {
- "n": 151,
+ "n": 152,
  "aberto": {
-  "dia": 444,
-  "bloco": 3
+  "dia": 445,
+  "bloco": 2
  },
- "evento0": 37822,
+ "evento0": 37920,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Ferroem está no limite das forças, na tarde do Dia 444. E agora?",
+   "texto": "A armadura de malha saiu Rara. O que fazer com ela?",
    "opcoes": {
-    "a": "dorme (cama paga até as 16h; paga outra se precisar) e depois forja a armadura de malha",
-    "b": "tira uns dias de repouso para sarar as feridas"
+    "a": "entrega a Braggok já, por 108, e fecha essa linha do pedido",
+    "b": "guarda a Rara e forja outra Incomum (faltam 2 de metal, cerca de 46)"
    }
   },
   {
    "n": 2,
-   "texto": "Falta 1 escudo (de Incomum). O que fazer?",
+   "texto": "Ferroem está esgotado, e a criação de Leandro morreu no quintal, depois do não à guarda. E agora?",
    "opcoes": {
-    "a": "guarda o Raro e compra matéria para outro Incomum (cerca de 53)",
-    "b": "entrega o Raro no lugar, por 108"
+    "a": "dorme e forja o escudo de Mushag (a matéria já está com você)",
+    "b": "dorme e vai ver Leandro antes da forja"
    }
   }
  ],
