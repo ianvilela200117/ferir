@@ -1,9 +1,9 @@
-# MESA · turno 135 · Dia 432, manhã (8h) · primavera · céu: neblina, abre à tarde
+# MESA · turno 136 · Dia 432, tarde (12h) · primavera · céu: limpo, venta amanhã de manhã
 (MESA curta; com as listas e as explicações inteiras: `turno.py abre tudo`)
 
 ## Você
 **Ferroem**, nível 13 · PV 163/163 · 9 de prata · em Vale do Corvo
-Corpo: sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0)
+Corpo: sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 2)
 Ferida: braços · −2 no acerto (Dia 375; 3,5 de 7 dias de repouso)
 Ferida: tronco · −3 de fôlego ao começar a luta (Dia 402; 0 de 7 dias de repouso) · conta o dia sem luta, sem ermo nem estrada, e com menos de 2 blocos pesados
 ```
@@ -12,9 +12,9 @@ Ferroem (nível 13, mão de Iniciante) · PV 163/163 · fôlego 16 · 2 ações 
   Defesa 32,5 · proteção: cabeça 3 · tronco 9 · braços 9 · pernas 9 · vê no escuro, resiste a veneno
   magia (fé): Mana 12/12 · sabe: cura, amparo · Conjuração −1 · Firmeza 31 · sem foco (lança com as mãos: Comum, −4) · sem amuleto: contra a magia, a armadura guarda 0,6
 ```
-Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i1147 Couro de Ferroem (Comum, 5/10) · na guarda · i1148 martelo de forja Incomum (16/20) · ferramenta, na carga · afinada · i1149 Elmo de Ferroem (Comum, 10/10) · na guarda · Temível 20 · Robusta +3 · i1157 malho Comum (10/10) · na guarda · Gume +10% · Segundo Golpe ×1 · i1167 elmo de malha Comum (10/10) · na guarda · Não Quebra · Temível 20 · i1168 Tenaz de Ferroem (Incomum, 20/20) · ferramenta, na carga · remendo 8 · i1169 elmo de malha Incomum (20/20) · EM USO, na cabeça · Robusta +4 · Não Quebra · i1206 malho Raro (26/30) · EM USO, na mão · Segundo Golpe ×2 · e mais 4
-Carga: 1 de madeira Comum, 1 de comida, 7 de couro Comum, 8 de metal Comum (`ato.py comer carga` come da sua comida)
-Treino: forja: 274 blocos (Treinado) · malho: 59 blocos (Iniciante) · comércio: 21 dias de negócio (Iniciante) · coleta: 2 blocos (Leigo) · fé: 15 blocos (Leigo) · caça: 1 bloco (Leigo)
+Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i1147 Couro de Ferroem (Comum, 5/10) · na guarda · i1148 martelo de forja Incomum (16/20) · ferramenta, na carga · afinada · i1149 Elmo de Ferroem (Comum, 10/10) · na guarda · Temível 20 · Robusta +3 · i1157 malho Comum (10/10) · na guarda · Gume +10% · Segundo Golpe ×1 · i1167 elmo de malha Comum (10/10) · na guarda · Não Quebra · Temível 20 · i1168 Tenaz de Ferroem (Incomum, 20/20) · ferramenta, na carga · remendo 8 · i1169 elmo de malha Incomum (20/20) · EM USO, na cabeça · Robusta +4 · Não Quebra · i1206 malho Raro (26/30) · EM USO, na mão · Segundo Golpe ×2 · e mais 5
+Carga: 1 de comida, 7 de couro Comum, 5 de metal Comum (`ato.py comer carga` come da sua comida)
+Treino: forja: 275 blocos (Treinado) · malho: 59 blocos (Iniciante) · comércio: 21 dias de negócio (Iniciante) · coleta: 2 blocos (Leigo) · fé: 15 blocos (Leigo) · caça: 1 bloco (Leigo)
 Magia: Mana 12 de 12 · a fé: Leigo (15 blocos) · sabe: remendar, cura, amparo · voto da lâmina (em Várzea Brava)
 O VOTO da lâmina (feito em Várzea Brava): não pôr em uso arma de corte nem de ponta. QUEBRAR o voto apaga a Mana, tira a magia da fé e deixa uma marca (o Voto Quebrado), que só sai com a penitência de um clérigo Mestre. Das suas peças de hoje, nenhuma o quebra; quebra a arma de corte ou de ponta (adaga, espada, machado, lança, montante, alabarda, arco, besta): guardar pode, pôr em uso não.
 A palavra dada e o que lhe devem: a encomenda: espada Raro, por 972 de prata, em Vale do Corvo, até o Dia 470 (`oficio.py entrega PEÇA`).
@@ -26,7 +26,7 @@ CORPO: Força 74 (+9, 3d6), Agilidade 31 (+1), Vigor 80 (+11, 4d6)
 MENTE: Inteligência 60 (+7, 2d6), Sabedoria 56 (+6, 1d6+1d3), Percepção 54 (+5, 1d6)
 PRESENÇA: Carisma 39 (+2), Astúcia 45 (+4, 1d3), Empatia 51 (+5, 1d6)
 ESPÍRITO: Vontade 66 (+8, 2d6+1d3), Sorte 47 (+4, 1d3), Afinidade 60 (+7, 2d6)
-NÍVEL 13 · 25 de 100 de experiência (hoje 10 de 100) · subida posta: Percepção +3, Inteligência +1, Força +4
+NÍVEL 13 · 35 de 100 de experiência (hoje 20 de 100) · subida posta: Percepção +3, Inteligência +1, Força +4
 ALCUNHAS: o Sangue de Urka (a boa se recusa: `dons.py alcunha tira NOME`)
 TÍTULO: nenhum vale agora. Pode valer: o Sangue de Urka (+2 de coragem na luta) (`dons.py titulo NOME`, num povoado)
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
@@ -51,7 +51,7 @@ Quem está aqui: Gilela, senhora (Talhador; No Mesmo Corte), Hilda (da casa dos 
 
 ## O mercado
 **Vale do Corvo** · 3.977 de povo · a loja tem 2.970 de prata (sem prata, ela não compra) · comprar custa 11% a mais (1% que o mercador do balcão puxa) · a loja paga 64% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante; o mercador do balcão: −1 nos bens); o seu Carisma: 3% a menos
-**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 25/13 (caro hoje, você leva 1) · lenha 13/6 · carvão 24/13 · sal 36/19 · metal Comum 43/23 (caro hoje, você leva 8) · couro Comum 22/12 (você leva 7) · osso Comum 12/6 · madeira Comum 24/13 (você leva 1) · erva Comum 24/13 · água benta 37/18 · tocha 12/6
+**Os bens, de 10 em 10** (o que você paga/o que a loja paga): comida 25/13 (caro hoje, você leva 1) · lenha 13/6 · carvão 24/13 · sal 36/19 · metal Comum 43/23 (caro hoje, você leva 5) · couro Comum 22/12 (você leva 7) · osso Comum 12/6 · madeira Comum 24/13 · erva Comum 24/13 · água benta 37/18 · tocha 12/6
 **Os bens, um a um** (o que você paga/o que a loja paga): pano 6/3 · remédio 10/5 · ferramenta 14/7 · metal Incomum 22/12 · couro Incomum 15/7 · osso Incomum 7/3 · madeira Incomum 15/7 · erva Incomum 15/7
 **A feira rara** (o que há, o preço de uma e o que a loja paga): metal Raro 7, a 285 (paga 147) · couro Raro 9, a 166 (paga 87) · osso Raro acabou (paga 70) · madeira Rara 19, a 159 (paga 86) · erva Rara 11, a 150 (paga 79)
 **De nome, nesta loja**: 5 de chumbo estranho, a ?
@@ -61,16 +61,16 @@ Quem está aqui: Gilela, senhora (Talhador; No Mesmo Corte), Hilda (da casa dos 
 **A prateleira** (cada uma nova, com um id de cada feitio; no parêntese, quantas iguais):
 - Comum, a 8: elmo de couro i0038 · elmo de malha i0040
 - acima da sua bolsa: Comum (de 10 a 50): adaga, amuleto, arco, armadura de couro, armadura de malha e mais 14; Incomum (de 45 a 300): amuleto, arco, armadura de couro, armadura de malha, Besta de Ferord e mais 13; Raro (de 360 a 1.080): amuleto, arco, armadura de malha, escudo, espada e mais 2
-**O balcão** hoje paga 70% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 1 lugar ocupado; desocupa um a cada 7 dias, e volta ao preço inteiro em 7 dias). **As suas peças**, o que a loja paga hoje por uma: i1147 Couro de Ferroem (Comum, 5/10): 0 · i1149 Elmo de Ferroem (Comum, 10/10): 1 · i1157 malho Comum (10/10): 15 · i1167 elmo de malha Comum (10/10): 1
+**O balcão** hoje paga 70% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 1 lugar ocupado; desocupa um a cada 7 dias, e volta ao preço inteiro em 7 dias). **As suas peças**, o que a loja paga hoje por uma: i1147 Couro de Ferroem (Comum, 5/10): 0 · i1149 Elmo de Ferroem (Comum, 10/10): 1 · i1157 malho Comum (10/10): 15 · i1167 elmo de malha Comum (10/10): 1 · i1298 malho Incomum (20/20): 91
 Negociar não gasta bloco (`mercado.py ...`): `comprar BEM N` · `vender BEM N` · `vender tudo` · `comprar ITEM` · `vender ITEM` · `preco BEM N` · tudo, com os ids e os preços: `mercado.py ver`
 
 ## A oficina
 **Vale do Corvo:** grande forja (+3) · conserta, pago, até o Único
-Mão: forja Treinado (274 blocos de bancada; Mestre aos 375 e uma obra Épica)
+Mão: forja Treinado (275 blocos de bancada; Mestre aos 375 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: até o Comum · fogo: até o Raro · bigorna: até o Raro
 Ferramentas (somam na Lei do Valor): martelo de forja: i1241 martelo de forja Raro, +5 · tenaz: i1251 tenaz Rara, +5 · poder: a matéria só se perde 8 abaixo da CD do Comum (a peça sai Comum, tosca)
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): recobro, sinete, poupa-ferro, mão de medida (o ajuste: metade dos blocos, +2)
-Matéria na carga: 1 de madeira Comum, 7 de couro Comum, 8 de metal Comum
+Matéria na carga: 7 de couro Comum, 5 de metal Comum
 Na bancada (`oficio.py ver` mostra a Lei do Valor inteira; `oficio.py pede arma espada Comum`, a matéria e a chance de uma obra). Os quatro dados da obra Comum, hoje: MATÉRIA +22 · PROCESSO +30 · TÉCNICA +33 · ACASO +14
 - consertar Couro de Ferroem (i1147, 5/10): você, 1 bloco e 1 de couro Comum; pago, 3 de prata e 1 bloco de espera
 - consertar malho Raro (i1206, 26/30): você, 1 bloco e 1 de metal Raro (o remendo: 7 por bloco); pago, 144 de prata e 1 bloco de espera
@@ -87,7 +87,7 @@ Quem tira a Rara, aqui não há: o mais perto é Olímpia [`olimpia`], mineira, 
 
 ## A magia daqui
 Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz pela gente do mundo sai sem cobrança): ler 10 · cura 3 o lance · bênção 5 por pessoa · tratar 2 e o remédio · benzer a arma 5 · o rito de quebrar: Comum 10, Incomum 60, Rara 360 de prata. Cada um ensina a 6 de prata por bloco (quem cobra outro preço, a linha diz), até 2 blocos por dia
-- Na rua, agora: Hilda acende os lampiões da rua com o dedo; Laura cola uma jarra quebrada com o polegar.
+- Na rua, agora: Daninina acende os lampiões da rua com o dedo; Simão corre a mão por cima do peixe da banca, para durar mais um dia.
 - Fábio: palavra verdadeira, cura, bênção e mais 5 · lê maldição, dom e peça
 - Nara: lança de fogo, estilhaço, seta e mais 5 · ensina a 10 de prata por bloco
 - Rodrigo: lança de fogo, seta, escudo e mais 5
@@ -123,7 +123,8 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 **O quadro de missões daqui** (`missoes.py toma MID`):
 - m0213 · limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali · 258 de prata · prazo: Dia 435 · de Alba · cumprida, segura uma ameaça do mundo
 - m0229 · limpar a Cripta dos Miraves, até o chefe do fundo · 6 de prata · prazo: Dia 454 · de Nuno · são muitas salas, e quem conhece não vai só: o que costuma morar lá, e a conta, `masmorra.py ver` em Várzea da Névoa · cumprida, segura uma ameaça do mundo
-- m0233 · colher no mato 5 de madeira Comum para Tisso (a da loja não serve) · 15 de prata · prazo: Dia 444 · de Tisso · é para o berço de quem ainda vai nascer
+**As suas missões** (`missoes.py entrega MID`):
+- m0233 · colher no mato 5 de madeira Comum para Tisso (a da loja não serve) · prazo: Dia 444 · colheu 0 de 5 · `caca.py coletar madeira:0 matagal_de_vale_do_corvo`
 
 **O ranking da semana 62** (fama e peças): 1. Nynena (352) · 2. Ernesto (118) · 3. Aerion (104) · 4. Aemine (98) · 5. Mushag (88) · você: 39
 
@@ -142,7 +143,7 @@ De outros povos, aqui (meio-orcs: Urko, Braggok, Mushag, Grurkok; pequeninos: Ti
 
 ## O que é seu
 **As peças que crescem com você** (a luta fácil não conta): malho Raro (i1206), nova na mão: 1 de 5 pontos para o grau 1 · Couro de Ferroem (i1147), nova na mão: 1 de 5 pontos para o grau 1; fora de uso, segura uma das 2 vagas (`bancada.py larga i1147` abre a vaga)
-**A bancada de agora** (o que a matéria que você leva já dá aqui, e a chance): malho Comum 100% · elmo de malha Comum 100%; falta pouco: escudo Comum (falta 1 de madeira Comum) (`oficio.py forjar arma malho Comum`)
+**A bancada de agora** (o que a matéria que você leva já dá aqui, e a chance): elmo de malha Comum 100%; falta pouco: malho Comum (falta 1 de madeira Comum), escudo Comum (faltam 2 de madeira Comum) (`oficio.py forjar armadura malha Comum cobre=cabeça`)
 
 ## Encomendas
 O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninina, da casa de Nara, voltou da estrada: quem levou o golpe foi a peça (Elmo de Daninina, obra de Ferroem)
@@ -154,9 +155,11 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninin
 - Dia 428: Duarte (aventureiro, nível 7) comprou em Várzea da Névoa a sua maça Rara. Contra um urso, a sós, vencia 1 em 4; agora, 3 em 5.
 - Em mão alheia (19). Aqui: Gilino (3 feitos), com a besta de Ferord; Braggok (1 feito), com a sua maça; Duarte (1 feito), com a sua maça. Com mais 15 pessoas: `nome_lamina.py`
 
+m0233: 0 de 2 pistas
+
 ## Perguntas abertas
-1. Manhã na forja. O que Ferroem faz?  **a)** forja um malho agora, simples (1 bloco; 96% de sair Incomum, a loja paga uns 91) · **b)** forja o malho com paciência e capricho (3 blocos; 100% Incomum, um pouco mais de efeito)
-2. Tisso pede 5 de madeira Comum do mato, por 15 de prata, até o Dia 444. Pega a missão?  **a)** pega · **b)** deixa
+1. O malho Incomum: o que fazer?  **a)** vende na loja (91 de prata) · **b)** guarda
+2. E a tarde?  **a)** vai ao Matagal colher a madeira de Tisso · **b)** trabalha na forja por jornal (12 de prata, 2 blocos)
 
 ## SÓ O MESTRE
 - a contagem no Matagal de Vale do Corvo: corça 14/14 · javali 3/6 · ratazana 12/12 · acaso 0% por bloco
@@ -170,14 +173,13 @@ O que a sua obra fez, ou o que se deu sem ela: Dia 428: O filho que vai. Daninin
 - a pauta do diretor (o que pode entrar em cena hoje): a guerra dos Astolan (passo 4, a 0 estradas daqui) · a horda da toca do Souto das Águas (passo 4, a 1 estrada daqui, andou nesta semana) · o herdeiro do erro (passo 4, a 1 estrada daqui)
 - dois fatos que não tocam o personagem (para a cena): Zeno e Estela já não se falam: a faca de um morto ficou onde estava
 - rivais que estão aqui (as habilidades: `habilidade.py mao quem=ID`): Duarte, Jonas, Braggok, Rodrigo, Laura, Lourenço, Vesanado, Tarvok, Taskar, Mushag, Gilino
-- a conta do dom desperto do personagem: pecas 6, graus 2, obra3 2, escuro 2
+- a conta do dom desperto do personagem: pecas 6, graus 2, obra3 3, escuro 2
 - classes: pedidos selados perto de abrir: Adelaide (2: visita), Águeda (2: segredo), Alba (2: recado), Alelia (2: recado), Beatriz (2: recado)
 - o fio: o mestre Urka · erro aprendiz · o inimigo Vesanado (1/1), relógio 1/6 · a próxima chave: heranca
 - a porta: a próxima batida no Dia 433, ou no primeiro dia com motivo
 - duelo: o mundo volta a olhar no Dia 435
 - não seguram a mão num duelo, aqui: Mushag, Úrsula, Vesanado
 - o caminho da classe: o elo 2 abre no Dia 448
-- céu (neblina): vale em toda luta ao ar livre daqui; a luta debaixo de teto (taverna, casa, templo) leva `"teto": true` no cenário
 - o próximo da fila: rói-ferro, do Dia 438 em diante
 - Passivas que a gente já tem:
 - Nuno: Um de Cada Vez

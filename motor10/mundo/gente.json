@@ -39078,7 +39078,7 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 274,
+   "forja": 275,
    "malho": 59,
    "comércio": 21,
    "coleta": 2,
@@ -39088,8 +39088,8 @@
   "moedas": 9,
   "corpo": {
    "fome": 1,
-   "sono": 0,
-   "cansaco": 0
+   "sono": 1,
+   "cansaco": 2
   },
   "pv": 163,
   "feridas": [
@@ -39252,8 +39252,8 @@
     "ate": 2592,
     "onde": "vale_do_corvo"
    },
-   "pesados_dia": 428,
-   "pesados": 4,
+   "pesados_dia": 432,
+   "pesados": 1,
    "jornada_dia": 410,
    "jornada": 1,
    "negocio_dia": 424,
@@ -39261,12 +39261,12 @@
    "malho": null,
    "xp_dia": [
     432,
-    10
+    20
    ],
    "desperta": {
     "pecas": 6,
     "graus": 2,
-    "obra3": 2,
+    "obra3": 3,
     "escuro": 2
    },
    "viagem": null,
@@ -39424,11 +39424,15 @@
     "danano": {
      "dia": 378,
      "degrau": 2
+    },
+    "taskar": {
+     "dia": 432,
+     "degrau": 1
     }
    },
    "fala_cena": {
-    "lugar": "castro_real",
-    "dia": 398,
+    "lugar": "vale_do_corvo",
+    "dia": 432,
     "dureza": 2,
     "usos": {},
     "dadas": {}
@@ -39461,13 +39465,69 @@
       "fama": 0
      }
     ]
+   },
+   "caderno": {
+    "gente/taskar@fala": {
+     "d": 432,
+     "t": "Taskar: põe palavra da terra dele e não traduz"
+    },
+    "hab/jeito-malho": {
+     "d": 432,
+     "t": "o Malho Erguido: 1 ação e 1 de fôlego: o malho sobe, todos veem, e só cai no PRÓXIMO turno do dono, no primeiro golpe. Esse golpe não se apara (a guarda do alvo não conta, salvo a de quem conhece o jeito), fere +170% e, se tira PV, joga o alvo 1 casa (a lei do `_move`). Ruim: com ele no alto, -2 na Defesa. Golpe que tire 20% do PV máximo o derruba dos braços: perdeu a ação e o fôlego. Ninguém ao alcance quando ele cai: racha o chão, mais 1 de fôlego. Ordem que não seja atacar baixa o malho e perde tudo. O que a cala: sair de perto (a ação dele pela sua); feri-lo antes; pô-lo no chão; quem conhece entra por baixo do cabo (1 de fôlego): a guarda conta e o golpe perde metade do que juntou."
+    }
+   },
+   "passivas": {
+    "regra": {},
+    "vida": {
+     "mao_brasa": {
+      "n": 1,
+      "g": 0,
+      "u": 432,
+      "z": 0
+     },
+     "sangue_amargo": {
+      "n": 1,
+      "g": 0,
+      "u": 402,
+      "z": 0
+     },
+     "ferro_so": {
+      "n": 1,
+      "g": 0,
+      "u": 432,
+      "z": 0,
+      "tipos": {
+       "malho": 1
+      },
+      "fora": 0,
+      "banca": 3
+     }
+    },
+    "visto": {},
+    "perdeu": {},
+    "largou": {},
+    "saindo": {},
+    "feito": {},
+    "aberta": []
+   },
+   "obras_metal": 1,
+   "ramo_conta": {
+    "obra_direta": 1,
+    "obra_mesmo_fogo": {
+     "vale_do_corvo": 5
+    },
+    "tipo_igual": {
+     "arma~malho~": 1
+    },
+    "_ditos": [
+     "fogo_so"
+    ]
    }
   },
   "carga": {
-   "madeira:0": 1,
    "comida": 1,
    "couro:0": 7,
-   "metal:0": 8
+   "metal:0": 5
   },
   "jogador": true,
   "povo": "anão",
@@ -39564,19 +39624,19 @@
    "amparo"
   ],
   "treino_at": {
-   "Força": 248,
-   "Vigor": 375,
-   "Percepção": 37,
-   "Carisma": 24,
+   "Força": 249,
+   "Vigor": 376,
+   "Percepção": 39,
+   "Carisma": 25,
    "Astúcia": 21,
-   "Agilidade": 9,
-   "Sabedoria": 75,
-   "Sorte": 15,
+   "Agilidade": 10,
+   "Sabedoria": 76,
+   "Sorte": 16,
    "Inteligência": 20,
-   "Vontade": 41,
+   "Vontade": 42,
    "Empatia": 10
   },
-  "experiencia": 25,
+  "experiencia": 35,
   "fama": 19,
   "tradicao": "fé",
   "voto": {

@@ -5788,8 +5788,8 @@
    "onde": "vale_do_corvo",
    "prazo": 444,
    "frente": null,
-   "estado": "aberta",
-   "quem": null,
+   "estado": "tomada",
+   "quem": "eu_3",
    "desde": 431,
    "perto": true,
    "para": "eu_3",
@@ -5808,7 +5808,8 @@
     "q": "josefa",
     "v": 0,
     "p": 1
-   }
+   },
+   "ev0": 36419
   }
  },
  "noticias": {
@@ -14559,7 +14560,8 @@
   "tramas/ult": {},
   "tramas/caidos": [],
   "tramas/casos": {
-   "nasceu": 432
+   "nasceu": 432,
+   "obra": 432
   },
   "tramas/atras/vesanado": {
    "de": "nororado",
@@ -15214,7 +15216,13 @@
     "vale_do_corvo": 4
    }
   },
-  "entrada/ramos": 432
+  "entrada/ramos": 432,
+  "alma/conv": {
+   "taskar": [
+    1,
+    432
+   ]
+  }
  },
  "feitos": {
   "laco_nucleo": {

@@ -1,5 +1,5 @@
 {
- "seq": 1297,
+ "seq": 1298,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -27300,8 +27300,52 @@
    ],
    "id": "i1297",
    "uso": "pescoco"
+  },
+  "i1298": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "malho Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "atar"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 432: Ferroem forjou em Vale do Corvo (a soma: 194; a obra era de matéria Comum); a Incomum é o teto desta obra e a soma passou da CD trancada (Rara 160): 2 da faixa, 2 dos 20 = 4: 4 efeitos por escolher",
+    "Dia 432: o fogo deu à peça o efeito: Segundo Golpe: o golpe que acerta dá outro, de graça: quantos por luta, 2 (no sorteio)",
+    "Dia 432: o fogo deu à peça o efeito: Aturdir: carga de cabeça 3 por golpe que fere (cheia, atordoa: perde o turno e fica aberto) (no sorteio)",
+    "Dia 432: o fogo deu à peça o efeito: Certeira: acerto: +2 (no sorteio)",
+    "Dia 432: o fogo deu à peça o efeito: Atar: carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos (no sorteio)"
+   ],
+   "dono": "eu_3",
+   "onde": null,
+   "familia": "malho",
+   "feito_por": "eu_3",
+   "dia": 432,
+   "teto_efeitos": 4,
+   "sinete": "eu_3",
+   "obra_levou": {
+    "metal:0": 3,
+    "madeira:0": 1
+   },
+   "id": "i1298",
+   "uso": null
   }
  },
- "oseq": 83,
+ "oseq": 84,
  "obras": {}
 }

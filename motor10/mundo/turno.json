@@ -1,27 +1,27 @@
 {
- "n": 135,
+ "n": 136,
  "aberto": {
   "dia": 432,
-  "bloco": 2
+  "bloco": 3
  },
- "evento0": 36417,
+ "evento0": 36434,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Manhã na forja. O que Ferroem faz?",
+   "texto": "O malho Incomum: o que fazer?",
    "opcoes": {
-    "a": "forja um malho agora, simples (1 bloco; 96% de sair Incomum, a loja paga uns 91)",
-    "b": "forja o malho com paciência e capricho (3 blocos; 100% Incomum, um pouco mais de efeito)"
+    "a": "vende na loja (91 de prata)",
+    "b": "guarda"
    }
   },
   {
    "n": 2,
-   "texto": "Tisso pede 5 de madeira Comum do mato, por 15 de prata, até o Dia 444. Pega a missão?",
+   "texto": "E a tarde?",
    "opcoes": {
-    "a": "pega",
-    "b": "deixa"
+    "a": "vai ao Matagal colher a madeira de Tisso",
+    "b": "trabalha na forja por jornal (12 de prata, 2 blocos)"
    }
   }
  ],
